@@ -87,6 +87,15 @@ not per-agent duplicates: read it fully before changing code.
    enforces this.
 10. Respect the network pacing/cooldown constants in `Core/Constants.lua`
     (`NS.Network`). Do not add timers or traffic that ignore them.
+11. Ask, do not guess. If an instruction is ambiguous, contradicts an
+    earlier statement or an existing rule, or admits several plausible
+    readings with materially different outcomes, stop and ask the user
+    before doing the work. When there are options, present them concisely,
+    rate each 1-10 against the user's stated goals and this document,
+    recommend one, and wait for a decision before anything user-facing or
+    irreversible (pushes, tags, releases, deletions). Never make ungrounded
+    assumptions about intent, environment, or earlier decisions; an unasked
+    question costs one exchange, a wrong guess costs a retraction.
 
 ## Module rules
 
