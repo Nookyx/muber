@@ -48,7 +48,10 @@ not per-agent duplicates: read it fully before changing code.
 | `Muber.lua` | Lifecycle and event wiring; handlers protected at the boundary. |
 | `tests/harness.lua` | Fake WoW environment (Lua 5.1 only, no WoW client). |
 | `tests/run.lua` | Test runner. |
-| `tools/check.lua` | Static checks: parse, TOC vs modules, load-time API access, sizes. |
+| `tools/check.lua` | Static checks: parse, TOC vs modules, load-time API access, sizes, pkgmeta coverage. |
+| `tools/package.lua` | Builds the runtime release zip from the TOC file list; used by the release workflow. |
+| `.pkgmeta` | CurseForge automatic-packaging config. `tools/check.lua` fails when a new top-level path is neither runtime content nor listed under `ignore:`. |
+| `.github/workflows/release.yml` | Tag-triggered release: gates, package, publish the GitHub release that the CurseForge webhook imports. |
 | `.agents/skills/muber-addon-workflow/` | Agent workflow skill and copied external references (see its `references/README.md` for attribution). |
 
 ## Hard rules
@@ -118,10 +121,27 @@ not per-agent duplicates: read it fully before changing code.
 lua5.1 tools/check.lua              # static checks
 lua5.1 tests/run.lua                # all tests
 lua5.1 tests/run.lua "<filter>"     # tests whose file name contains the filter
+lua5.1 tools/package.lua            # build dist/Muber-<version>.zip (runtime files only)
 ```
 
-Both must pass before a change is considered done. `tests/run.lua` derives its
-file list from `Muber.toc`, so a file missing from the TOC is never tested.
+Both gates must pass before a change is considered done. `tests/run.lua` derives
+its file list from `Muber.toc`, so a file missing from the TOC is never tested.
+
+## Release process
+
+1. Bump `## Version:` in `Muber.toc` and `NS.Version` in `Core/Constants.lua`
+   together (the version-sync check enforces this) and add a `## <version>`
+   section to `CHANGELOG.md`; the release workflow uses that section as the
+   release body.
+2. Commit and push `main`.
+3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag must match
+   the TOC version or the workflow fails.
+4. The release workflow (`.github/workflows/release.yml`) then verifies the
+   tag, runs both gates, packages the TOC-listed runtime files with
+   `tools/package.lua`, and publishes the GitHub release with the zip.
+5. CurseForge imports the release automatically through its repository webhook
+   (project Settings → Webhooks); it packages the repository per `.pkgmeta`,
+   so anything dev-only must stay listed under `ignore:` there.
 
 ## Git rules
 

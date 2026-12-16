@@ -12,6 +12,9 @@
 --                  TOC entry exists
 -- 7. version:       the TOC "## Version:" matches NS.Version in
 --                  Core/Constants.lua
+-- 8. pkgmeta:       every top-level path is runtime content or listed under
+--                  ignore: in .pkgmeta, so CurseForge automatic packaging
+--                  can never ship dev-only files
 --
 -- Usage: lua5.1 tools/check.lua   (run from anywhere; paths resolve from the script)
 
@@ -302,6 +305,78 @@ do
 end
 
 -- ---------------------------------------------------------------------------
+-- 8. pkgmeta coverage: CurseForge's webhook packages the repository and
+--    ships everything not listed under ignore: in .pkgmeta. Fail when a
+--    top-level path is neither runtime content nor explicitly ignored, so
+--    dev-only files can never leak into a distributed package.
+-- ---------------------------------------------------------------------------
+
+do
+    local RUNTIME_TOP = {
+        ["Core"] = true, ["Services"] = true, ["UI"] = true,
+        ["Muber.toc"] = true, ["Muber.lua"] = true,
+        ["README.md"] = true, ["LICENSE"] = true, ["NOTICE"] = true,
+        ["CHANGELOG.md"] = true, [".pkgmeta"] = true,
+    }
+
+    local fh = io.open(rootDir .. "/.pkgmeta", "r")
+    if not fh then
+        fail(".pkgmeta is missing; CurseForge automatic packaging needs it")
+    else
+        local source = fh:read("*a")
+        fh:close()
+
+        local ignored = {}
+        local inIgnore = false
+        for line in source:gmatch("([^\r\n]+)") do
+            local stripped = (line:gsub("^%s+", "")):gsub("%s+$", "")
+            if stripped:match("^ignore:%s*$") then
+                inIgnore = true
+            elseif inIgnore then
+                local entry = stripped:match("^-%s+(.+)$")
+                if entry then
+                    ignored[(entry:gsub("^%s+", "")):gsub("%s+$", "")] = true
+                elseif stripped:sub(1, 1) ~= "-" and stripped:match("^%S") then
+                    inIgnore = false
+                end
+            end
+        end
+
+        if not ("\n" .. source):match("\npackage%-as:%s*%S+") then
+            fail(".pkgmeta has no package-as: directive")
+        end
+        for _, dir in ipairs({ "Core", "Services", "UI" }) do
+            if ignored[dir] then
+                fail(".pkgmeta ignores runtime directory %s", dir)
+            end
+        end
+
+        local pipe
+        if package.config:sub(1, 1) == "\\" then
+            pipe = io.popen('dir /b /a "' .. rootDir .. '" 2>nul')
+        else
+            pipe = io.popen('ls -A "' .. rootDir .. '" 2>/dev/null')
+        end
+        if pipe then
+            local names = {}
+            for line in pipe:lines() do
+                line = (line:gsub("^%s+", "")):gsub("%s+$", ""):gsub("\\", "/")
+                if line ~= "" and line ~= "." and line ~= ".." and line ~= ".git" then
+                    names[#names + 1] = line
+                end
+            end
+            pipe:close()
+            table.sort(names)
+            for _, name in ipairs(names) do
+                if not RUNTIME_TOP[name] and not ignored[name] then
+                    fail("top-level path is neither runtime content nor ignored in .pkgmeta: %s", name)
+                end
+            end
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------
 -- Report
 -- ---------------------------------------------------------------------------
 
@@ -329,5 +404,6 @@ print("  global writes: ok")
 print("  sizes: ok")
 print("  coverage: ok")
 print("  version sync: ok")
+print("  pkgmeta coverage: ok")
 print("All checks passed.")
 os.exit(0)
