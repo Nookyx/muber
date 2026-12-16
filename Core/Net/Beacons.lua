@@ -1,0 +1,188 @@
+-- Net.Beacons
+-- Muber adaptation of Wuber's D/X/Q beacon behaviour. Provider data is sourced
+-- only from the provider's own D beacon; Q is a discovery ping, X withdraws it.
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+local Beacons = NS.Module("Core.Net.Beacons", { "Core.Constants", "Core.Util", "Core.Protocol", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "Services.PortalServices" }, { "UI.MainFrame" })
+NS.Net = NS.Net or {}
+NS.Net.Beacons = Beacons
+local UtilMod = NS.Mod("Core.Util")
+local ConstantsMod = NS.Mod("Core.Constants")
+local ProtocolMod = NS.Mod("Core.Protocol")
+local TransportMod = NS.Mod("Core.Net.Transport")
+local PresenceMod = NS.Mod("Core.Net.Presence")
+local DiscoveryMod = NS.Mod("Core.Net.Discovery")
+local ServicesMod = NS.Mod("Services.PortalServices")
+local ProtocolModVersion = ConstantsMod.ProtocolVersion
+
+local riderKeep = ConstantsMod.Network.RiderKeep
+local queryQuiet = ConstantsMod.Network.QueryQuiet
+local riders = {}
+local lastChannelQueryAt = -1000
+local lastQueryReplyAt = {}
+local lastBeaconAt = 0
+local lastBeaconSignature
+local lastOfflineAt = 0
+
+local function FactionCode()
+    local faction = UtilMod.Faction()
+    if faction == "Alliance" then return "A" end
+    if faction == "Horde" then return "H" end
+    return ""
+end
+
+local function Now()
+    return UtilMod.Now()
+end
+
+local function IsOnlineProvider()
+    return MuberDB and MuberDB.online and UtilMod.IsMage() and #ServicesMod.EnabledPortals() > 0
+end
+
+local function ChannelFlag()
+    local at = NS.State and NS.State.channelOthersAt
+    return (at and Now() - at < 180 and TransportMod.OnNetwork()) and "1" or "0"
+end
+
+local function BuildBeacon()
+    local summary = ServicesMod.PortalSummary()
+    if summary == "" then return nil end
+    return {
+        "D", ProtocolModVersion, FactionCode(), NS.Version,
+        ChannelFlag(), UtilMod.RealmName() or "", UtilMod.ZoneName(), summary,
+    }
+end
+
+local function SendToRiders(fields, maxCount)
+    local now, sent = Now(), 0
+    local names = {}
+    for key, entry in pairs(riders) do
+        if now - (entry.at or 0) > riderKeep then
+            riders[key] = nil
+        else
+            names[#names + 1] = entry.name
+        end
+    end
+    table.sort(names)
+    for index = 1, math.min(#names, maxCount or 24) do
+        local name = names[index]
+        if TransportMod.SendWhisper(name, fields, "whisper:" .. string.lower(name) .. ":" .. fields[1]) then
+            sent = sent + 1
+        end
+    end
+    return sent
+end
+
+function Beacons.SendBeacon(force, channelOnly)
+    if not IsOnlineProvider() then return false, "provider is offline" end
+    local fields = BuildBeacon()
+    if not fields then return false, "no enabled portals" end
+    local signature = table.concat(fields, "|")
+    local changed = signature ~= lastBeaconSignature
+    local now = Now()
+    if not force and not changed and now - lastBeaconAt < NS.HeartbeatSeconds then return false, "beacon is still fresh" end
+    if not force and changed and now - lastBeaconAt < 5 then return false, "beacon change is being coalesced" end
+
+    local channelOK = TransportMod.SendChannel(fields, "channel:D")
+    local whisperCount = 0
+    if not channelOnly and (changed or now - lastBeaconAt >= NS.HeartbeatSeconds) then
+        whisperCount = SendToRiders(fields, 24)
+    end
+    lastBeaconSignature = signature
+    lastBeaconAt = now
+    NS.State.lastListingSent = now
+    NS.Mod("UI.MainFrame"):Refresh()
+    return channelOK or whisperCount > 0, nil
+end
+
+function Beacons.SendOffline()
+    if TransportMod and TransportMod.CancelQueuedPrefix then TransportMod.CancelQueuedPrefix("channel:D") end
+    local fields = { "X", ProtocolModVersion, FactionCode(), UtilMod.RealmName() or "" }
+    local channelOK = TransportMod.SendChannel(fields, "channel:X")
+    local whisperCount = SendToRiders(fields, 24)
+    lastBeaconSignature = nil
+    lastOfflineAt = Now()
+    return channelOK or whisperCount > 0
+end
+
+function Beacons.PingChannel(force)
+    if not TransportMod.OnNetwork() then return false end
+    local now = Now()
+    if not force and now - lastChannelQueryAt < ConstantsMod.Network.QueryQuiet then return false end
+    lastChannelQueryAt = now
+    local fields = { "Q", ProtocolModVersion, FactionCode(), UtilMod.RealmName() or "" }
+    return TransportMod.SendChannel(fields, "channel:Q")
+end
+
+function Beacons.SendWhisperQuery(target)
+    local fields = { "Q", ProtocolModVersion, FactionCode(), UtilMod.RealmName() or "" }
+    return TransportMod.SendWhisper(target, fields, "query:" .. string.lower(target))
+end
+
+function Beacons.HeardQuery(sender, fields, distribution)
+    if fields[3] ~= FactionCode() then return end
+    local now = Now()
+    if distribution == "WHISPER" then
+        local key = UtilMod.NameKey(sender) or string.lower(sender)
+        riders[key] = { name = sender, address = sender, at = now }
+        NS.State.riders = riders
+        local last = lastQueryReplyAt[key] or -1000
+        if now - last < queryQuiet then return end
+        lastQueryReplyAt[key] = now
+        local delay = 0.5 + math.random() * 2.5
+        UtilMod.After(delay, function()
+            -- Every Muber client can confirm network presence. Only actual portal
+            -- providers additionally send a D service listing.
+            if PresenceMod then PresenceMod.Announce(true, sender) end
+            if IsOnlineProvider() then
+                local beacon = BuildBeacon()
+                if beacon then TransportMod.SendWhisper(sender, beacon, "replyD:" .. key) end
+            end
+        end, "whisper query response")
+        return
+    end
+
+    if distribution == "CHANNEL" and PresenceMod.IsEnabled() and
+        now - (lastQueryReplyAt.channel or -1000) >= queryQuiet then
+        lastQueryReplyAt.channel = now
+        local delay = 0.5 + math.random() * 2.5
+        UtilMod.After(delay, function()
+            -- Every client answers a channel query with H. Only a Mage with an
+            -- enabled, learned portal additionally answers with a D provider beacon.
+            if PresenceMod.IsEnabled() then PresenceMod.Announce(true) end
+            if IsOnlineProvider() then Beacons.SendBeacon(true, true) end
+        end, "channel query response")
+    end
+end
+
+function Beacons.OnChannelJoined()
+    lastBeaconAt = 0
+    Beacons.PingChannel(true)
+    if IsOnlineProvider() then Beacons.SendBeacon(true, true) end
+end
+
+function Beacons.Tick()
+    local now = Now()
+    for key, entry in pairs(riders) do
+        if now - (entry.at or 0) > riderKeep then riders[key] = nil end
+    end
+    if IsOnlineProvider() and now - lastBeaconAt >= NS.HeartbeatSeconds + math.random(0, NS.BeaconJitterSeconds) then
+        Beacons.SendBeacon(false)
+    end
+    if now - lastOfflineAt > 10 then
+        -- Purge per-rider query cooldowns to keep this table bounded.
+        for key, at in pairs(lastQueryReplyAt) do
+            if key ~= "channel" and now - at > 3600 then lastQueryReplyAt[key] = nil end
+        end
+    end
+end
+
+function Beacons.StatusText()
+    local count, now = 0, Now()
+    for key, entry in pairs(riders) do
+        if now - (entry.at or 0) <= riderKeep then count = count + 1 else riders[key] = nil end
+    end
+    return string.format("%d recent whisper requester(s)", count)
+end

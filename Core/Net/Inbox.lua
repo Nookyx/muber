@@ -1,0 +1,147 @@
+-- Net.Inbox
+-- Validates routes and dispatches incoming Muber packets. As in Wuber, only
+-- D/X/Q/H/G are channel kinds; K and booking messages are whisper-only.
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+local Inbox = NS.Module("Core.Net.Inbox", { "Core.Util", "Core.Protocol", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Beacons", "Services.PortalServices" })
+NS.Net = NS.Net or {}
+NS.Net.Inbox = Inbox
+local UtilMod = NS.Mod("Core.Util")
+local ProtocolMod = NS.Mod("Core.Protocol")
+local PresenceMod = NS.Mod("Core.Net.Presence")
+local DiscoveryMod = NS.Mod("Core.Net.Discovery")
+local BeaconsMod = NS.Mod("Core.Net.Beacons")
+local ServicesMod = NS.Mod("Services.PortalServices")
+local TransportMod = NS.Mod("Core.Net.Transport")
+local ConstantsMod = NS.Mod("Core.Constants")
+local ProtocolModVersion = ConstantsMod.ProtocolVersion
+
+local CHANNEL_KINDS = { D = true, X = true, Q = true, H = true, G = true }
+local VALID_KINDS = {
+    D = true, X = true, Q = true, H = true, G = true,
+    K = true, R = true, A = true, N = true,
+}
+
+local function FactionCode()
+    local faction = UtilMod.Faction()
+    if faction == "Alliance" then return "A" end
+    if faction == "Horde" then return "H" end
+    return ""
+end
+
+local function IsSameFactionPacket(kind, fields, sender)
+    local faction = FactionCode()
+    if faction == "" then return false end
+    if kind == "R" then return fields[5] == faction end
+    if kind == "A" or kind == "N" then
+        return ServicesMod.HasPendingOutgoing(sender, fields[3])
+    end
+    return fields[3] == faction
+end
+
+local function RecordSelfEcho(distribution)
+    if not NS.State then return end
+    local stats = NS.State.selfEchoStats
+    if type(stats) ~= "table" then
+        stats = { total = 0, byRoute = { CHANNEL = 0, WHISPER = 0 }, lastAt = 0 }
+        NS.State.selfEchoStats = stats
+    end
+    stats.total = (stats.total or 0) + 1
+    stats.byRoute = stats.byRoute or { CHANNEL = 0, WHISPER = 0 }
+    stats.byRoute[distribution] = (stats.byRoute[distribution] or 0) + 1
+    stats.lastAt = UtilMod.Now()
+    -- Wuber tracks its own channel echo separately; an echo is useful for checking
+    -- channel membership, but is never a remote sender or a peer.
+    if distribution == "CHANNEL" then NS.State.channelEchoAt = stats.lastAt end
+end
+
+local function RecordIncoming(sender, distribution, kind)
+    if not NS.State then return end
+    local stats = NS.State.incomingStats
+    if type(stats) ~= "table" then
+        stats = { total = 0, byRoute = { CHANNEL = 0, WHISPER = 0 }, bySender = {}, last = nil }
+        NS.State.incomingStats = stats
+    end
+    stats.total = (stats.total or 0) + 1
+    stats.byRoute = stats.byRoute or { CHANNEL = 0, WHISPER = 0 }
+    stats.byRoute[distribution] = (stats.byRoute[distribution] or 0) + 1
+    stats.bySender = stats.bySender or {}
+    local key = UtilMod.NameKey(sender) or string.lower(sender)
+    local entry = stats.bySender[key] or { name = sender, total = 0, CHANNEL = 0, WHISPER = 0 }
+    entry.name = sender
+    entry.total = (entry.total or 0) + 1
+    entry[distribution] = (entry[distribution] or 0) + 1
+    entry.lastAt = UtilMod.Now()
+    entry.lastKind = kind
+    stats.bySender[key] = entry
+    stats.last = { name = sender, route = distribution, kind = kind, at = entry.lastAt }
+
+    -- Keep diagnostics bounded even if a busy channel sends many packets.
+    local count, oldestKey, oldestAt = 0, nil, nil
+    for senderKey, senderEntry in pairs(stats.bySender) do
+        count = count + 1
+        local at = senderEntry.lastAt or 0
+        if not oldestAt or at < oldestAt then oldestKey, oldestAt = senderKey, at end
+    end
+    if count > 40 and oldestKey and oldestKey ~= key then stats.bySender[oldestKey] = nil end
+end
+
+function Inbox.OnAddonMessage(prefix, message, distribution, sender, target, zoneChannelID, localID, channelName)
+    if prefix ~= ConstantsMod.AddonMessagePrefix then return end
+    sender = UtilMod.Str(sender, 80)
+    if not sender then return end
+    if distribution ~= "CHANNEL" and distribution ~= "WHISPER" then return end
+
+    -- Same pattern as Wuber Net.Inbox: resolve the sender's canonical player key,
+    -- compare it with our local player key, record a channel echo, and return before
+    -- decoding or counting it as remote traffic. The aliases cover Forever's
+    -- UnitName / UnitFullName split (e.g. "Tinks" + "Ashbourne" vs "Tinks Ashbourne").
+    if UtilMod.IsPlayerName(sender) or UtilMod.NameKey(sender) == UtilMod.PlayerKey() then
+        RecordSelfEcho(distribution)
+        return
+    end
+
+    local fields = ProtocolMod.Unpack(message)
+    if not fields then return end
+    -- This build only defines protocol v1. Reject future versions in case a
+    -- newer peer changes the packet meaning while retaining the same prefix.
+    if fields[2] ~= ProtocolModVersion then return end
+    local kind = fields[1]
+    if not VALID_KINDS[kind] then return end
+    if not IsSameFactionPacket(kind, fields, sender) then return end
+
+    if distribution == "CHANNEL" then
+        if not TransportMod.IsOurChannelEvent(target, localID, channelName) then return end
+        if not CHANNEL_KINDS[kind] then return end
+        NS.State.channelOthersAt = UtilMod.Now()
+    end
+    if NS.State then NS.State.validAddonMessages = (NS.State.validAddonMessages or 0) + 1 end
+    RecordIncoming(sender, distribution, kind)
+
+    if distribution == "WHISPER" then
+        -- Only the CHAT_MSG_ADDON sender is used as the contact identity.
+        DiscoveryMod.OnWhisperContact(sender)
+    elseif kind ~= "G" then
+        -- Every valid event sender is direct evidence of a Muber client.
+        -- It is not a verified whisper contact unless the route is WHISPER.
+        DiscoveryMod.RememberDirect(sender, sender, "CHANNEL", kind)
+    end
+
+    if kind == "H" then
+        PresenceMod.Receive(sender, fields, distribution)
+    elseif kind == "G" then
+        PresenceMod.ReceiveGoodbye(sender, fields)
+    elseif kind == "D" then
+        ServicesMod.ReceiveBeacon(sender, fields, distribution)
+    elseif kind == "X" then
+        ServicesMod.ReceiveOffline(sender, fields, distribution)
+    elseif kind == "Q" then
+        BeaconsMod.HeardQuery(sender, fields, distribution)
+    elseif kind == "K" and distribution == "WHISPER" then
+        DiscoveryMod.ReceiveGossip(sender, fields)
+    elseif (kind == "R" or kind == "A" or kind == "N") and distribution == "WHISPER" then
+        ServicesMod.HandleBookingMessage(sender, fields)
+    end
+end

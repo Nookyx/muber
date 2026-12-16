@@ -1,0 +1,445 @@
+-- Mage portal service logic: learned spells, offers, listings and bookings.
+-- Network transport/discovery lives in Core/Net and is not coupled to the UI.
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+local Services = NS.Module("Services.PortalServices", { "Core.Constants", "Core.Util", "Core.Database", "Core.Protocol", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery" }, { "Core.Net.Beacons", "UI.MainFrame" })
+NS.Services = Services
+local UtilMod = NS.Mod("Core.Util")
+local ConstantsMod = NS.Mod("Core.Constants")
+local ProtocolMod = NS.Mod("Core.Protocol")
+local TransportMod = NS.Mod("Core.Net.Transport")
+local PresenceMod = NS.Mod("Core.Net.Presence")
+local DiscoveryMod = NS.Mod("Core.Net.Discovery")
+
+local function FactionCode()
+    return UtilMod.Faction() == "Alliance" and "A" or (UtilMod.Faction() == "Horde" and "H" or "")
+end
+
+local function IsSpellLearned(spellID)
+    local spellBook = C_SpellBook
+    local apis = {}
+    if spellBook and type(spellBook.IsSpellKnown) == "function" then apis[#apis + 1] = spellBook.IsSpellKnown end
+    if spellBook and type(spellBook.IsSpellInSpellBook) == "function" then apis[#apis + 1] = spellBook.IsSpellInSpellBook end
+    if type(IsSpellKnown) == "function" then apis[#apis + 1] = IsSpellKnown end
+    if type(IsPlayerSpell) == "function" then apis[#apis + 1] = IsPlayerSpell end
+    for _, api in ipairs(apis) do
+        local ok, known = pcall(api, spellID)
+        if ok and known ~= nil then return not not known end
+    end
+    return nil
+end
+
+function Services.InitializeLearnedPortals()
+    if not MuberDB or not UtilMod.IsMage() then return end
+    for _, portal in ipairs(ConstantsMod.Portals) do
+        if portal.faction == UtilMod.Faction() and MuberDB.destinations[portal.code] == nil then
+            if IsSpellLearned(portal.spellID) == true then MuberDB.destinations[portal.code] = true end
+        end
+    end
+end
+
+function Services.IsPortalLearned(portal)
+    if not portal then return false end
+    return IsSpellLearned(portal.spellID)
+end
+
+function Services.EnabledPortals()
+    local enabled = {}
+    if not MuberDB then return enabled end
+    for _, portal in ipairs(ConstantsMod.Portals) do
+        if portal.faction == UtilMod.Faction() and MuberDB.destinations[portal.code] then
+            if IsSpellLearned(portal.spellID) ~= false then enabled[#enabled + 1] = portal end
+        end
+    end
+    return enabled
+end
+
+function Services.PortalPrice(portalCode)
+    if MuberDB.free then return 0 end
+    local price = MuberDB.prices[portalCode]
+    if price == nil then price = MuberDB.defaultPrice end
+    return UtilMod.ClampWholeGold(price, MuberDB.defaultPrice)
+end
+
+function Services.PortalSummary()
+    local parts = {}
+    for _, portal in ipairs(Services.EnabledPortals()) do
+        parts[#parts + 1] = portal.code .. ":" .. tostring(Services.PortalPrice(portal.code))
+    end
+    return table.concat(parts, ",")
+end
+
+local function ParsePortalSummary(summary)
+    local prices, faction = {}, UtilMod.Faction()
+    for entry in (tostring(summary or "") .. ","):gmatch("(.-),") do
+        local code, price = entry:match("^([%u]+):(%d+)$")
+        local portal = code and ConstantsMod.PortalByCode[code]
+        if portal and portal.faction == faction then prices[code] = UtilMod.ClampWholeGold(price, 0) end
+    end
+    return prices
+end
+
+local function SendWhisper(target, fields, key)
+    return TransportMod.SendWhisper(target, fields, key)
+end
+
+-- All addon protocol traffic uses the shared throttled addon-message outbox.
+-- Muber never emits a normal chat line or a text-encoded booking protocol.
+local function SendBookingReply(target, fields)
+    return SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":" .. fields[1])
+end
+
+function Services.BroadcastListing(quiet, channelOnly)
+    if not MuberDB or not MuberDB.online or not UtilMod.IsMage() then return false end
+    local ok, reason = NS.Mod("Core.Net.Beacons").SendBeacon(true, channelOnly)
+    if not ok and not quiet then
+        UtilMod.Print("Muber couldn't send its portal beacon: " .. tostring(reason or "no route is available") .. ".")
+    end
+    return ok, reason
+end
+
+function Services.BroadcastOffline(quiet)
+    if not MuberDB then return false end
+    local ok = NS.Mod("Core.Net.Beacons").SendOffline()
+    if not ok and not quiet then UtilMod.Print("Muber couldn't send an offline beacon; listings will expire automatically.") end
+    return ok
+end
+
+function Services.ScanForMages(useWho)
+    if not UtilMod.Faction() then
+        UtilMod.Print("Faction is not available yet. Try again after entering the world.")
+        return false
+    end
+    -- Keep valid current providers until they expire; scan adds fresh results instead
+    -- of briefly emptying the directory while the network replies arrive.
+    local channelOK = NS.Mod("Core.Net.Beacons").PingChannel(true)
+    local knownPeers = DiscoveryMod.QueryKnown()
+    local whoOK = false
+    if useWho and NS.WhoDiscovery then whoOK = NS.WhoDiscovery.Start() end
+
+    if channelOK and knownPeers > 0 then
+        UtilMod.Print("Scanning MuberNet and refreshing " .. knownPeers .. " saved whisper contact(s).")
+    elseif channelOK then
+        UtilMod.Print("Scanning MuberNet. Whisper discovery and peer gossip will refresh the Mage directory.")
+    elseif knownPeers > 0 then
+        UtilMod.Print("MuberNet is not joined; refreshing " .. knownPeers .. " known whisper contact(s).")
+    else
+        UtilMod.Print("Muber is searching its known peers. For a fresh server Mage candidate list, use Scan for Mages again when WHO is available.")
+    end
+    NS.Mod("UI.MainFrame"):Refresh()
+    return channelOK or knownPeers > 0 or whoOK
+end
+
+local function TrimRequests()
+    while #MuberDB.incoming > ConstantsMod.RequestLimit do table.remove(MuberDB.incoming) end
+    while #MuberDB.outgoing > ConstantsMod.RequestLimit do table.remove(MuberDB.outgoing) end
+end
+
+local function FindIncoming(sender, portalCode)
+    local senderKey = UtilMod.NameKey(sender)
+    for _, request in ipairs(MuberDB.incoming) do
+        if UtilMod.NameKey(request.customer) == senderKey and
+            request.portalCode == portalCode and request.status == "New" then return request end
+    end
+end
+
+local function SendUnavailable(sender, portalCode, reason)
+    SendWhisper(sender, { "N", ConstantsMod.ProtocolVersion, portalCode or "", reason or "Unavailable" },
+        "booking-unavailable:" .. string.lower(sender))
+end
+
+local function HandleIncomingRequest(sender, fields, requestTransport)
+    local portalCode, tip = fields[3], UtilMod.ClampWholeGold(fields[4], 0)
+    local requesterFaction = fields[5]
+    local portal = ConstantsMod.PortalByCode[portalCode]
+    if requesterFaction ~= FactionCode() then
+        SendUnavailable(sender, portalCode, "Different faction")
+        return false
+    end
+    if not portal or portal.faction ~= UtilMod.Faction() then
+        SendUnavailable(sender, portalCode, "Destination not available for your faction")
+        return false
+    end
+    if not UtilMod.IsMage() or not MuberDB.online then
+        SendUnavailable(sender, portalCode, "Mage is offline")
+        return false
+    end
+    if not MuberDB.destinations[portalCode] or Services.IsPortalLearned(portal) == false then
+        SendUnavailable(sender, portalCode, "Portal not listed")
+        return false
+    end
+    -- The advertised price is informational; the customer's offer is voluntary.
+    -- Payment is handled manually in-game and must never be enforced by the addon.
+    if FindIncoming(sender, portalCode) then return true end
+
+    table.insert(MuberDB.incoming, 1, {
+        customer = sender, portalCode = portalCode, tip = tip,
+        status = "New", transport = requestTransport or "ADDON", created = UtilMod.Now(),
+    })
+    TrimRequests()
+    UtilMod.Print("Portal request: " .. UtilMod.ShortName(sender) .. " → " .. portal.name .. " (offer " .. tip .. "g).")
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+local function SamePlayer(a, b)
+    local aKey, bKey = UtilMod.NameKey(a), UtilMod.NameKey(b)
+    if aKey and bKey and aKey == bKey then return true end
+    return UtilMod.NameKey(UtilMod.ShortName(a)) == UtilMod.NameKey(UtilMod.ShortName(b))
+end
+
+local function UpdateOutgoing(sender, status, portalCode, reason)
+    for _, request in ipairs(MuberDB.outgoing) do
+        if SamePlayer(request.mage, sender) and request.portalCode == portalCode and
+            (request.status == "Pending" or request.status == "Queued") then
+            request.status, request.response, request.updated = status, reason, UtilMod.Now()
+            if status == "Accepted" then
+                UtilMod.Print(UtilMod.ShortName(sender) .. " accepted. Join their party or invite them so they can open the portal.")
+            elseif status == "Declined" then
+                UtilMod.Print(UtilMod.ShortName(sender) .. " cannot provide that portal: " .. tostring(reason or "unavailable") .. ".")
+            end
+            NS.Mod("UI.MainFrame"):Refresh()
+            return true
+        end
+    end
+    return false -- Ignore stale or spoofed replies that do not match a live booking.
+end
+
+function Services.ReceiveBeacon(sender, fields, distribution)
+    local faction, version, channelFlag = fields[3], fields[4], fields[5]
+    local realm, zone, summary = fields[6], fields[7], fields[8]
+    if faction ~= FactionCode() then return end
+    local prices = ParsePortalSummary(summary)
+    if next(prices) == nil then return end
+
+    local identity = UtilMod.PlayerIdentity(sender)
+    if not identity then return end
+    NS.State.listings[identity.canonicalKey] = {
+        name = identity.displayName, canonicalKey = identity.canonicalKey,
+        whisperAddress = identity.whisperAddress,
+        faction = faction, version = version or "?", realm = realm or "",
+        zone = zone or "Unknown", prices = prices, seen = UtilMod.Now(),
+        via = distribution, channelFlag = channelFlag == "1",
+    }
+    DiscoveryMod.RememberMage(sender, distribution, sender)
+    NS.Mod("UI.MainFrame"):Refresh()
+end
+
+function Services.ReceiveOffline(sender, fields, distribution)
+    if fields[3] ~= FactionCode() then return end
+    local identity = UtilMod.PlayerIdentity(sender)
+    if identity then NS.State.listings[identity.canonicalKey] = nil end
+    DiscoveryMod.ForgetProvider(sender)
+    NS.Mod("UI.MainFrame"):Refresh()
+end
+
+function Services.HasPendingOutgoing(sender, portalCode)
+    for _, request in ipairs(MuberDB and MuberDB.outgoing or {}) do
+        if SamePlayer(request.mage, sender) and request.portalCode == portalCode and
+            (request.status == "Pending" or request.status == "Queued") then
+            return true
+        end
+    end
+    return false
+end
+
+function Services.HandleBookingMessage(sender, fields)
+    local command = fields[1]
+    if fields[2] ~= ConstantsMod.ProtocolVersion then return end
+    if command == "R" then
+        HandleIncomingRequest(sender, fields, "ADDON")
+    elseif command == "A" then
+        UpdateOutgoing(sender, "Accepted", fields[3])
+    elseif command == "N" then
+        UpdateOutgoing(sender, "Declined", fields[3], fields[4])
+    end
+end
+
+
+function Services.SetOnline(enabled)
+    if enabled then
+        -- Being connected to the Muber network does not require having portals.
+        -- The network peer can help discovery even before learning Portal spells.
+        local _, presenceAnnounced = PresenceMod.SetEnabled(true)
+        local networkMessage = presenceAnnounced and "Muber presence announced." or "Muber presence enabled; it will announce when a network route is available."
+        if not UtilMod.IsMage() then
+            MuberDB.online = false
+            UtilMod.Print(networkMessage .. " Portal advertising is Mage-only; you can still find providers and participate in peer discovery.")
+            NS.Mod("UI.MainFrame"):Refresh()
+            return true
+        end
+        if #Services.EnabledPortals() == 0 then
+            MuberDB.online = false
+            UtilMod.Print(networkMessage .. " No learned portal spells are enabled, so you're a network peer but not listed as a portal provider.")
+            NS.Mod("UI.MainFrame"):Refresh()
+            return true
+        end
+
+        MuberDB.online = true
+        local ok, reason = Services.BroadcastListing(true)
+        if ok then
+            UtilMod.Print("You're online and advertising portals. Muber network presence and peer discovery are active.")
+        else
+            UtilMod.Print("Portal service is enabled. Muber will advertise when a network route becomes available. " .. tostring(reason or ""))
+        end
+    else
+        if MuberDB.online then Services.BroadcastOffline(true) end
+        MuberDB.online = false
+        UtilMod.Print("Portal advertising stopped. Your Muber network connection remains active, so you can still find portals.")
+    end
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+function Services.Disconnect()
+    if MuberDB.online then Services.BroadcastOffline(true) end
+    MuberDB.online = false
+    PresenceMod.SetEnabled(false)
+    UtilMod.Print("Disconnected from Muber network. You will no longer announce presence or relay peer discovery.")
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+function Services.SetDestination(portalCode, enabled)
+    local portal = ConstantsMod.PortalByCode[portalCode]
+    if not portal or portal.faction ~= UtilMod.Faction() then return false end
+    if enabled and Services.IsPortalLearned(portal) == false then
+        UtilMod.Print("You haven't learned Portal: " .. portal.name .. ". It won't be advertised.")
+        return false
+    end
+    MuberDB.destinations[portalCode] = not not enabled
+    if MuberDB.online then
+        if #Services.EnabledPortals() == 0 then
+            Services.BroadcastOffline(true)
+            MuberDB.online = false
+            UtilMod.Print("No portals remain enabled; you've been taken offline.")
+        else
+            Services.BroadcastListing(true)
+        end
+    end
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+function Services.SetPrice(portalCode, amount)
+    local price = tonumber(amount)
+    if not price or price < 0 or price > 1000000 then
+        UtilMod.Print("Enter a whole-gold price from 0 to 1,000,000.")
+        return false
+    end
+    price = math.floor(price)
+    if portalCode and ConstantsMod.PortalByCode[portalCode] then
+        MuberDB.prices[portalCode] = price
+        UtilMod.Print(ConstantsMod.PortalByCode[portalCode].name .. " price set to " .. price .. "g.")
+    else
+        MuberDB.defaultPrice = price
+        UtilMod.Print("Default portal price set to " .. price .. "g.")
+    end
+    if MuberDB.online then Services.BroadcastListing(true) end
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+function Services.SetFree(enabled)
+    MuberDB.free = not not enabled
+    if MuberDB.online then Services.BroadcastListing(true) end
+    UtilMod.Print(MuberDB.free and "All listed portals are now free." or "Paid portal prices are active.")
+    NS.Mod("UI.MainFrame"):Refresh()
+end
+
+function Services.RequestPortal(mage, portalCode, tip)
+    local portal = ConstantsMod.PortalByCode[portalCode]
+    local mageKey = UtilMod.NameKey(mage)
+    local listing = mageKey and NS.State.listings[mageKey]
+    if not mage or mage == "" or not portal or not listing or UtilMod.Now() - listing.seen > ConstantsMod.ListingTTL then
+        UtilMod.Print("Select a current Mage listing and destination first.")
+        return false
+    end
+    if listing.prices[portalCode] == nil then
+        UtilMod.Print("That Mage does not advertise this destination.")
+        return false
+    end
+    local offer = UtilMod.ClampWholeGold(tip, listing.prices[portalCode])
+    local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(offer), FactionCode(), UtilMod.RealmName() or "" }
+    local target = listing.whisperAddress or listing.name
+    local sent, transport = SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R"), "ADDON"
+    if not sent then
+        UtilMod.Print("Portal request could not be sent through Muber's addon-message outbox. Try again when addon messaging is available.")
+        return false
+    end
+    table.insert(MuberDB.outgoing, 1, {
+        mage = listing.name, whisperAddress = target, portalCode = portalCode, tip = offer, transport = transport,
+        status = "Pending", created = UtilMod.Now(),
+    })
+    TrimRequests()
+    UtilMod.Print("Portal request sent to " .. UtilMod.ShortName(mage) .. ".")
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+function Services.ReplyToRequest(requestOrIndex, accept)
+    local request
+    if type(requestOrIndex) == "table" then
+        request = requestOrIndex
+    else
+        local wanted, pending = tonumber(requestOrIndex) or 0, 0
+        for _, candidate in ipairs(MuberDB.incoming) do
+            if candidate.status == "New" then
+                pending = pending + 1
+                if pending == wanted then request = candidate; break end
+            end
+        end
+    end
+    if not request or request.status ~= "New" then return false end
+
+    local fields
+    if accept then
+        fields = { "A", ConstantsMod.ProtocolVersion, request.portalCode }
+    else
+        fields = { "N", ConstantsMod.ProtocolVersion, request.portalCode, "Mage declined" }
+    end
+    local sent = SendBookingReply(request.customer, fields)
+    if not sent then
+        UtilMod.Print("Could not send booking response: " .. tostring(transport) .. ". Request remains pending.")
+        return false
+    end
+    request.status = accept and "Accepted" or "Declined"
+    request.responseTransport, request.updated = "ADDON", UtilMod.Now()
+    if accept then
+        UtilMod.Print("Accepted " .. UtilMod.ShortName(request.customer) .. ". Invite them or join their party manually before casting.")
+    else
+        UtilMod.Print("Declined " .. UtilMod.ShortName(request.customer) .. "'s request.")
+    end
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+function Services.PruneListings()
+    if not NS.State or not NS.State.listings then return end
+    local now, changed = UtilMod.Now(), false
+    for name, listing in pairs(NS.State.listings) do
+        local ttl = listing.via == "WHISPER" and ConstantsMod.WhisperListingTTL or ConstantsMod.ListingTTL
+        if now - (listing.seen or 0) > ttl then NS.State.listings[name] = nil; changed = true end
+    end
+    if changed then NS.Mod("UI.MainFrame"):Refresh() end
+end
+
+function Services.ListingsSorted()
+    local result, now = {}, UtilMod.Now()
+    for _, listing in pairs(NS.State.listings or {}) do
+        local ttl = listing.via == "WHISPER" and ConstantsMod.WhisperListingTTL or ConstantsMod.ListingTTL
+        if now - (listing.seen or 0) <= ttl then result[#result + 1] = listing end
+    end
+    table.sort(result, function(a, b) return tostring(a.canonicalKey or UtilMod.NameKey(a.name) or "") < tostring(b.canonicalKey or UtilMod.NameKey(b.name) or "") end)
+    return result
+end
+
+function Services.PendingIncoming()
+    local result = {}
+    for _, request in ipairs(MuberDB.incoming or {}) do
+        if request.status == "New" then result[#result + 1] = request end
+    end
+    return result
+end

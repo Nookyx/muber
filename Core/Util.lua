@@ -1,0 +1,242 @@
+-- Shared utilities. Keep live game reads inside functions, not at file load.
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+local Util = NS.Module("Core.Util", { "Core.Constants" })
+NS.Util = Util
+
+function Util.Plain(value)
+    if type(issecretvalue) == "function" then
+        local ok, secret = pcall(issecretvalue, value)
+        if not ok or secret == true then return nil end
+    end
+    return value
+end
+
+function Util.Str(value, maxLength)
+    value = Util.Plain(value)
+    if type(value) ~= "string" or value == "" then return nil end
+    value = value:gsub("[%c]", "")
+    if maxLength and #value > maxLength then value = value:sub(1, maxLength) end
+    return value ~= "" and value or nil
+end
+
+function Util.Num(value, minimum, maximum)
+    value = Util.Plain(value)
+    if type(value) ~= "number" or value ~= value then return nil end
+    if minimum and value < minimum then return nil end
+    if maximum and value > maximum then return nil end
+    return value
+end
+
+function Util.CopyDefaults(defaults, target)
+    if type(target) ~= "table" then target = {} end
+    for key, value in pairs(defaults) do
+        if type(value) == "table" then
+            target[key] = Util.CopyDefaults(value, target[key])
+        elseif target[key] == nil then
+            target[key] = value
+        end
+    end
+    return target
+end
+
+function Util.Print(message)
+    local text = Util.Str(tostring(message or ""), 500) or ""
+    if DEFAULT_CHAT_FRAME and type(DEFAULT_CHAT_FRAME.AddMessage) == "function" then
+        DEFAULT_CHAT_FRAME:AddMessage("|cff69ccf0Muber:|r " .. text)
+    end
+end
+
+function Util.Now()
+    if type(time) == "function" then
+        local ok, value = pcall(time)
+        if ok and type(value) == "number" then return value end
+    end
+    return 0
+end
+
+function Util.After(delay, callback, label)
+    if not C_Timer or type(C_Timer.After) ~= "function" or type(callback) ~= "function" then return false end
+    local ok, err = pcall(C_Timer.After, delay, function()
+        local ran, failure = pcall(callback)
+        if not ran then Util.Print("A scheduled " .. tostring(label or "Muber") .. " task failed: " .. tostring(failure)) end
+    end)
+    if not ok then Util.Print("Could not schedule " .. tostring(label or "Muber") .. ": " .. tostring(err)) end
+    return ok
+end
+
+function Util.SafeCall(fn, ...)
+    if type(fn) ~= "function" then return false, "API unavailable" end
+    return pcall(fn, ...)
+end
+
+function Util.PlayerName()
+    if type(UnitFullName) == "function" then
+        local ok, name, realm = pcall(UnitFullName, "player")
+        name, realm = ok and Util.Str(name, 40) or nil, ok and Util.Str(realm, 80) or nil
+        if name and realm then return name .. "-" .. realm end
+        if name then return name end
+    end
+    if type(UnitName) == "function" then
+        local ok, name = pcall(UnitName, "player")
+        name = ok and Util.Str(name, 80) or nil
+        if name then return name end
+    end
+    return "Unknown"
+end
+
+function Util.ShortName(name)
+    name = Util.Str(name, 80)
+    if not name then return "Unknown" end
+    return name:gsub("%-.*$", "")
+end
+
+function Util.CleanPlayerName(name)
+    name = Util.Str(name, 80)
+    if not name then return nil end
+    name = name:gsub("^%s+", ""):gsub("%s+$", "")
+    local first, last = name:match("^(%S+) (%S+)$")
+    if not first or #name > 40 then return nil end
+    local wordPattern = "^[%a\128-\255][%a\128-\255'%-]*$"
+    if not first:match(wordPattern) or not last:match(wordPattern) then return nil end
+    return first .. " " .. last
+end
+
+function Util.NameKey(name)
+    name = Util.Str(name, 80)
+    if not name then return nil end
+    name = name:gsub("^%s+", ""):gsub("%s+$", "")
+    if name == "" then return nil end
+    -- Keep the canonical key separate from the display name and whisper address.
+    return string.lower(name):gsub("[%s%-]+", "")
+end
+
+function Util.PlayerKey()
+    local name
+    if type(UnitName) == "function" then
+        local ok, value = pcall(UnitName, "player")
+        name = ok and Util.Str(value, 80) or nil
+    end
+    return Util.NameKey(name or Util.PlayerName())
+end
+
+function Util.IsPlayerName(candidate)
+    local wanted = Util.NameKey(candidate)
+    if not wanted then return false end
+    local aliases = {}
+    local function add(value)
+        local key = Util.NameKey(value)
+        if key then aliases[key] = true end
+    end
+
+    if type(UnitName) == "function" then
+        local ok, name = pcall(UnitName, "player")
+        if ok then add(name) end
+    end
+    add(Util.PlayerName())
+    if type(UnitFullName) == "function" then
+        local ok, name, realm = pcall(UnitFullName, "player")
+        if ok then
+            add(name)
+            if name and realm and realm ~= "" then
+                add(name .. " " .. realm)
+                add(name .. "-" .. realm)
+            end
+        end
+    end
+    if type(GetUnitName) == "function" then
+        local ok, fullName = pcall(GetUnitName, "player", true)
+        if ok then add(fullName) end
+    end
+    return aliases[wanted] == true
+end
+
+function Util.PlayerIdentity(value)
+    local address = Util.Str(value, 80)
+    local display = address and Util.CleanPlayerName(address) or nil
+    if not display then return nil end
+    return {
+        displayName = display,
+        canonicalKey = Util.NameKey(display),
+        whisperAddress = address,
+    }
+end
+
+function Util.PlayerClassToken()
+    if type(UnitClass) ~= "function" then return nil end
+    local ok, _, class = pcall(UnitClass, "player")
+    return ok and Util.Str(class, 20) or nil
+end
+
+function Util.IsMage()
+    return Util.PlayerClassToken() == "MAGE"
+end
+
+function Util.Faction()
+    if type(UnitFactionGroup) ~= "function" then return nil end
+    local ok, faction = pcall(UnitFactionGroup, "player")
+    faction = ok and Util.Str(faction, 20) or nil
+    if faction == "Alliance" or faction == "Horde" then return faction end
+    return nil
+end
+
+function Util.RealmName()
+    if type(GetRealmName) == "function" then
+        local ok, realm = pcall(GetRealmName)
+        realm = ok and Util.Str(realm, 80) or nil
+        if realm then return realm end
+    end
+    if type(GetNormalizedRealmName) == "function" then
+        local ok, realm = pcall(GetNormalizedRealmName)
+        realm = ok and Util.Str(realm, 80) or nil
+        if realm then return realm end
+    end
+    if type(UnitFullName) == "function" then
+        local ok, _, realm = pcall(UnitFullName, "player")
+        realm = ok and Util.Str(realm, 80) or nil
+        if realm then return realm end
+    end
+    return nil
+end
+
+function Util.Ruleset()
+    local realm = Util.RealmName()
+    if not realm then return nil end
+    local lower = string.lower(realm):gsub("roleplay", "rp")
+    local region = lower:match("eu") and "EU" or (lower:match("us") and "US" or nil)
+    if not region then return nil end
+    local rule
+    if lower:match("rppvp") or lower:match("rp[%s%-]+pvp") then rule = "RPPvP"
+    elseif lower:match("hardcore") or lower:match("%f[%a]hc%f[%A]") then rule = "HC"
+    elseif lower:match("pvp") then rule = "PvP"
+    elseif lower:match("pve") or lower:match("normal") then rule = "PvE"
+    elseif lower:match("rp") then rule = "RP" end
+    return rule and (region .. "-" .. rule) or nil
+end
+
+function Util.ZoneName()
+    if type(GetZoneText) ~= "function" then return "Unknown" end
+    local ok, zone = pcall(GetZoneText)
+    return (ok and Util.Str(zone, 60)) or "Unknown"
+end
+
+function Util.IsSameRealm(realm)
+    local current = Util.RealmName()
+    if current then return type(realm) == "string" and string.lower(realm) == string.lower(current) end
+    return realm == nil or realm == ""
+end
+
+function Util.IsSameFaction(faction)
+    return Util.Faction() ~= nil and faction == Util.Faction()
+end
+
+function Util.ClampWholeGold(value, fallback)
+    local number = tonumber(value)
+    if not number then number = fallback or 0 end
+    number = math.floor(number)
+    if number < 0 then number = 0 end
+    if number > 1000000 then number = 1000000 end
+    return number
+end

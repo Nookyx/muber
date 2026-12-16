@@ -1,0 +1,84 @@
+-- SavedVariables lifecycle and schema migration.
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+local Database = NS.Module("Core.Database", { "Core.Constants", "Core.Util" })
+NS.Database = Database
+local UtilMod = NS.Mod("Core.Util")
+local ConstantsMod = NS.Mod("Core.Constants")
+
+local function EnsureTable(parent, key)
+    if type(parent[key]) ~= "table" then parent[key] = {} end
+    return parent[key]
+end
+
+function Database.Initialize()
+    local old = type(MuberDB) == "table" and MuberDB or {}
+    local previousPrice = old.price
+    local previousDefaultPrice = old.defaultPrice
+
+    MuberDB = UtilMod.CopyDefaults(ConstantsMod.Defaults, old)
+    EnsureTable(MuberDB, "prices")
+    EnsureTable(MuberDB, "destinations")
+    EnsureTable(MuberDB, "incoming")
+    EnsureTable(MuberDB, "outgoing")
+    local network = EnsureTable(MuberDB, "network")
+    if network.enabled == nil then network.enabled = true end
+    EnsureTable(network, "peers")
+    EnsureTable(network, "direct")
+    EnsureTable(network, "candidates")
+    EnsureTable(network, "offline")
+    EnsureTable(network, "seenMages")
+
+    for _, portal in ipairs(ConstantsMod.Portals) do
+        if MuberDB.destinations[portal.code] == nil and MuberDB.destinations[portal.name] ~= nil then
+            MuberDB.destinations[portal.code] = MuberDB.destinations[portal.name]
+        end
+        MuberDB.destinations[portal.name] = nil
+    end
+    if previousDefaultPrice == nil and previousPrice ~= nil then MuberDB.defaultPrice = previousPrice end
+    MuberDB.defaultPrice = UtilMod.ClampWholeGold(MuberDB.defaultPrice, 1)
+    MuberDB.free = not not MuberDB.free
+    MuberDB.online = false -- Advertising always requires an explicit action after login.
+    MuberDB.schemaVersion = ConstantsMod.Defaults.schemaVersion
+
+    for _, request in ipairs(MuberDB.incoming) do
+        if type(request) == "table" and request.status == "New" then request.status = "Expired" end
+    end
+    for _, request in ipairs(MuberDB.outgoing) do
+        if type(request) == "table" and request.status == "Pending" then request.status = "Expired" end
+    end
+
+    NS.State = NS.State or {}
+    NS.State.listings = {}
+    NS.State.initialized = true
+    NS.State.lastListingSent = 0
+    NS.State.lastChannelQuery = 0
+    NS.State.lastWhoScan = 0
+    NS.State.whoScan = nil
+    NS.State.querySent = {}
+    NS.State.gossipAt = {}
+    NS.State.riders = {}
+    NS.State.presence = {}
+    NS.State.validAddonMessages = 0
+    NS.State.incomingStats = {
+        total = 0,
+        byRoute = { CHANNEL = 0, WHISPER = 0 },
+        bySender = {},
+        last = nil,
+    }
+    NS.State.selfEchoStats = {
+        total = 0,
+        byRoute = { CHANNEL = 0, WHISPER = 0 },
+        lastAt = 0,
+    }
+    NS.State.channelEchoAt = nil
+    NS.State.channelOthersAt = nil
+    NS.State.channelJoinedAt = nil
+    NS.State.beaconSignature = nil
+    NS.State.networkCounts = { who = 0, gossip = 0, helper = 0, seeds = 0 }
+    NS.State.whisperAttempts = {}
+    NS.State.offlineEvents = 0
+    return MuberDB
+end

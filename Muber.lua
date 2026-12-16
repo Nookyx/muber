@@ -1,0 +1,96 @@
+-- Addon lifecycle and event wiring. All event handlers are protected at the boundary.
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+local frame = CreateFrame("Frame")
+for _, event in ipairs({
+    "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "CHAT_MSG_ADDON",
+    "CHAT_MSG_SYSTEM", "WHO_LIST_UPDATE", "CHANNEL_UI_UPDATE",
+    "CHAT_MSG_CHANNEL_NOTICE", "CHAT_MSG_CHANNEL_NOTICE_USER", "ZONE_CHANGED_NEW_AREA",
+    "SPELLS_CHANGED",
+}) do
+    frame:RegisterEvent(event)
+end
+
+local tickersStarted = false
+local bootstrapLoaded = false
+
+local function StartMaintenance()
+    if tickersStarted or not C_Timer or type(C_Timer.NewTicker) ~= "function" then return end
+    tickersStarted = true
+    local ok, err = pcall(C_Timer.NewTicker, 5, function()
+        local ran, failure = pcall(function()
+            if not MuberDB or not NS.State or not NS.State.initialized then return end
+            NS.Transport.CheckChannel(true)
+            NS.Net.Discovery.Maintain()
+            NS.Net.Beacons.Tick()
+            NS.Net.Presence.Tick()
+            NS.Services.PruneListings()
+        end)
+        if not ran then NS.Util.Print("Network maintenance failed: " .. tostring(failure)) end
+    end)
+    if not ok then NS.Util.Print("Could not start network maintenance: " .. tostring(err)) end
+end
+
+local function RefreshAfterLogin()
+    NS.Services.InitializeLearnedPortals()
+    NS.Transport.RegisterPrefix()
+    NS.Transport.CheckChannel(true)
+    NS.Net.Discovery.RemoveSelfEntries()
+    NS.Net.Discovery.WhisperRound("full", false)
+    if NS.UI then NS.UI:Refresh() end
+end
+
+local function HandleEvent(event, ...)
+    if event == "ADDON_LOADED" then
+        local loadedAddon = ...
+        if loadedAddon ~= ADDON_NAME then return end
+        NS.Database.Initialize()
+        NS.Transport.RegisterPrefix()
+        NS.Services.InitializeLearnedPortals()
+        NS.Transport.InstallFilters()
+        NS.Util.Print("Loaded v" .. NS.Version .. ". Type /muber to open the window.")
+        if not NS.Util.IsMage() then
+            NS.Util.Print("This character is not a Mage. You can find portal providers, but cannot advertise services.")
+        end
+        NS.Util.Print("Muber automatically joins MuberNet and announces network presence. Portal advertising is separate and requires learned Portal spells.")
+
+    elseif event == "PLAYER_LOGIN" then
+        StartMaintenance()
+        if not bootstrapLoaded then
+            bootstrapLoaded = true
+            NS.Net.Bootstrap.Initialize()
+        end
+        RefreshAfterLogin()
+        NS.Util.After(8, function() NS.Net.Discovery.WhisperRound("full", false) end, "initial discovery round")
+
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        NS.Util.After(2, RefreshAfterLogin, "world-entry refresh")
+
+    elseif event == "CHAT_MSG_ADDON" then
+        NS.Net.Inbox.OnAddonMessage(...)
+
+    elseif event == "CHAT_MSG_SYSTEM" then
+        local message = ...
+        NS.Net.Discovery.OnSystemMessage(message)
+
+    elseif event == "WHO_LIST_UPDATE" then
+        NS.WhoDiscovery.HandleResults()
+
+    elseif event == "CHANNEL_UI_UPDATE" or event == "CHAT_MSG_CHANNEL_NOTICE" or
+        event == "CHAT_MSG_CHANNEL_NOTICE_USER" or event == "ZONE_CHANGED_NEW_AREA" then
+        NS.Transport.OnChannelEvent()
+        if NS.UI then NS.UI:Refresh() end
+
+    elseif event == "SPELLS_CHANGED" then
+        NS.Services.InitializeLearnedPortals()
+        if MuberDB.online then NS.Services.BroadcastListing(true) end
+        if NS.UI then NS.UI:Refresh() end
+    end
+end
+
+frame:SetScript("OnEvent", function(_, event, ...)
+    local ok, err = pcall(HandleEvent, event, ...)
+    if not ok then NS.Util.Print("Event " .. tostring(event) .. " failed: " .. tostring(err)) end
+end)

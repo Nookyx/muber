@@ -1,0 +1,28 @@
+# Changelog
+
+## 0.10.1
+- Hide only `CHAT_MSG_SYSTEM` not-found lines that match a recent Muber addon whisper; unrelated player-generated not-found messages remain visible.
+- Keep the not-found cooldown handler active regardless of chat-frame filter ordering, using a short exact-message suppression receipt.
+- Keep the chat filter read-only because the client may invoke it once per chat frame.
+- Added two regression tests covering filter-before-handler and handler-before-filter ordering, plus preservation of unrelated system messages.
+- No new addon files were added; `/reload` is sufficient to install this update.
+
+## 0.10.0
+- Refactored peer discovery into separate verified contacts, directly heard clients, unverified candidates and actual portal providers.
+- Gossip now contains only clients directly heard through valid MUBER addon-message events; WHO, gossip, helper and static seed suggestions are never treated as peers or providers.
+- Added persistent whisper retry state, not-found cooldowns and silence-based offline back-off for candidates, direct clients and verified contacts.
+- Added separate Muber-owned helper and seed registry formats; both are faction/ruleset/time validated, bounded to 40 entries and remain unverified candidates until they reply. No personal names or privileged seed identities are bundled.
+- Added explicit display-name, canonical-key and whisper-address fields throughout discovery records.
+- Every Muber client now answers channel discovery pings with H presence; only learned/enabled Mage portals produce D provider beacons.
+- Fixed protocol-version bindings that previously resolved as an undefined global.
+- Removed visible-chat booking fallbacks and logout-time state reads; all addon protocol messages use the shared paced outbox.
+- Added Lua 5.1 compatibility checks, a forbidden-API scan and a multi-client fake-WoW regression harness.
+- Fixed forced probes recreating candidates while a not-found cooldown is active.
+- Removed offline or silent peers from active contact, direct-client and provider directories while retaining a bounded cooldown record.
+- Graceful G departures now clear direct presence and provider listings but retain verified contacts for later rediscovery.
+- Added regression coverage for the `/muber peers` slash route, event-sender identity, helper/seed trust boundaries, provider lifecycle, SavedVariables persistence and the 250-byte protocol limit.
+- Fixed listen-only recovery so three consecutive hard send failures trigger cooldown even after earlier successful sends; a successful recovery probe clears it.
+- New modules were added: a full game restart is required when installing this release.
+
+## 0.9.2
+- Normalised local character identity, ignored own channel and whisper echoes, and implemented `/muber peers`.

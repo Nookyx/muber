@@ -1,0 +1,111 @@
+-- Muber constants and static data.
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+local Constants = NS.Module("Core.Constants", {})
+NS.Constants = Constants
+
+NS.Name = ADDON_NAME or "Muber"
+NS.Version = "0.10.1"
+NS.ProtocolVersion = "1"
+NS.AddonMessagePrefix = "MUBER" -- Intentionally distinct from Wuber's WUBER prefix.
+NS.InterfaceVersion = 16001
+NS.NetworkChannel = "MuberNet" -- Muber's own hidden channel; independent from WuberNet.
+NS.ListingTTL = 150
+NS.WhisperListingTTL = 660
+NS.HeartbeatSeconds = 60
+NS.BeaconJitterSeconds = 10
+NS.ScanReplyCooldown = 15
+NS.RequestLimit = 25
+NS.MaxVisibleMages = 7
+NS.MaxVisibleRequests = 5
+NS.MaxAddonMessageLength = 250
+NS.Network = {
+    DriverTTL = 150,
+    WhisperDriverTTL = 660,
+    RiderKeep = 330,
+    QueryQuiet = 15,
+    QueryRoundMax = 8,
+    QueryRoundStep = 1,
+    QueryCap = 16,
+    QueryCapWindow = 70,
+    QueryGap = 45,
+    ContactGap = 600,
+    ChannelFresh = 90,
+    OfflineCooldown = 300,
+    RejectedCooldown = 1800,
+    CandidateTries = 2,
+    CandidateRetryGap = 300,
+    CandidateTTL = 14 * 24 * 60 * 60,
+    GossipFresh = 1800,
+    GossipGap = 600,
+    GossipNames = 8,
+    GossipCap = 6,
+    GossipCapWindow = 60,
+    MaxPeers = 30,
+    PeerTTL = 14 * 24 * 60 * 60,
+    MaxCandidates = 60,
+    MaxDirect = 60,
+    WhisperNotFoundWindow = 20,
+    WhisperRoundGap = 60,
+    HelperSeedLimit = 40,
+}
+
+NS.Portals = {
+    { code = "SW",  name = "Stormwind",      spellID = 10059, faction = "Alliance" },
+    { code = "IF",  name = "Ironforge",      spellID = 11416, faction = "Alliance" },
+    { code = "DN",  name = "Darnassus",      spellID = 11419, faction = "Alliance" },
+    { code = "ORG", name = "Orgrimmar",      spellID = 11417, faction = "Horde" },
+    { code = "UC",  name = "Undercity",      spellID = 11418, faction = "Horde" },
+    { code = "TB",  name = "Thunder Bluff", spellID = 11420, faction = "Horde" },
+}
+
+NS.PortalByCode = {}
+NS.PortalByName = {}
+for _, portal in ipairs(NS.Portals) do
+    NS.PortalByCode[portal.code] = portal
+    NS.PortalByName[string.lower(portal.name)] = portal
+end
+
+NS.Defaults = {
+    schemaVersion = 11,
+    online = false,
+    free = false,
+    defaultPrice = 1,
+    prices = {},
+    destinations = {},
+    incoming = {},
+    outgoing = {},
+    earnings = 0,
+    network = {
+        enabled = true,     -- Network presence is independent of portal-service availability.
+        peers = {},       -- Direct Muber whisper contacts, saved between sessions.
+        direct = {},      -- Muber clients heard directly on MuberNet or by whisper.
+        candidates = {},  -- WHO, gossip, helper and static seed suggestions; never trusted.
+        offline = {},     -- Temporary not-found back-off; not a trust state.
+        seenMages = {},   -- Directly heard portal providers, not WHO candidates.
+    },
+}
+
+
+-- Public module data for dependency-declared consumers.
+Constants.Version = NS.Version
+Constants.ProtocolVersion = NS.ProtocolVersion
+Constants.AddonMessagePrefix = NS.AddonMessagePrefix
+Constants.InterfaceVersion = NS.InterfaceVersion
+Constants.NetworkChannel = NS.NetworkChannel
+Constants.ListingTTL = NS.ListingTTL
+Constants.WhisperListingTTL = NS.WhisperListingTTL
+Constants.HeartbeatSeconds = NS.HeartbeatSeconds
+Constants.BeaconJitterSeconds = NS.BeaconJitterSeconds
+Constants.ScanReplyCooldown = NS.ScanReplyCooldown
+Constants.RequestLimit = NS.RequestLimit
+Constants.MaxVisibleMages = NS.MaxVisibleMages
+Constants.MaxVisibleRequests = NS.MaxVisibleRequests
+Constants.MaxAddonMessageLength = NS.MaxAddonMessageLength
+Constants.Network = NS.Network
+Constants.Portals = NS.Portals
+Constants.PortalByCode = NS.PortalByCode
+Constants.PortalByName = NS.PortalByName
+Constants.Defaults = NS.Defaults

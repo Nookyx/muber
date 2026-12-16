@@ -1,0 +1,25 @@
+## Interface: 16001
+## Title: Muber - Mage Uber
+## Notes: Independent Mage portal services with MuberNet discovery and whisper gossip.
+## X-License: GPL-3.0-only
+## Author: Muber contributors
+## Version: 0.10.1
+## SavedVariablesPerCharacter: MuberDB
+
+Core/Module.lua
+Core/Constants.lua
+Core/Util.lua
+Core/Database.lua
+Core/Protocol.lua
+Core/Net/Transport.lua
+Core/Net/Presence.lua
+Core/Net/Discovery.lua
+Core/Net/Bootstrap.lua
+Services/PortalServices.lua
+Core/Net/Beacons.lua
+Core/Net/Inbox.lua
+Core/Net/Diagnostics.lua
+Core/WhoDiscovery.lua
+UI/MainFrame.lua
+Core/Commands.lua
+Muber.lua

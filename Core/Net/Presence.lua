@@ -1,0 +1,170 @@
+-- Net.Presence
+-- Network participation is deliberately separate from portal-provider status.
+-- Any Muber user can announce presence and relay peer discovery, even without portals.
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+local Presence = NS.Module("Core.Net.Presence", { "Core.Constants", "Core.Util", "Core.Database", "Core.Net.Transport" }, { "Core.Net.Discovery", "UI.MainFrame" })
+NS.Net = NS.Net or {}
+NS.Net.Presence = Presence
+local UtilMod = NS.Mod("Core.Util")
+local ConstantsMod = NS.Mod("Core.Constants")
+local TransportMod = NS.Mod("Core.Net.Transport")
+
+local HEARTBEAT_SECONDS = 120
+local GOODBYE_MAX_PEERS = 24
+local lastHelloAt = 0
+local lastGoodbyeAt = 0
+
+local function Now()
+    return UtilMod.Now()
+end
+
+local function FactionCode()
+    local faction = UtilMod.Faction()
+    if faction == "Alliance" then return "A" end
+    if faction == "Horde" then return "H" end
+    return ""
+end
+
+local function BuildHello(active)
+    local level = 0
+    if type(UnitLevel) == "function" then
+        local ok, value = pcall(UnitLevel, "player")
+        if ok then level = UtilMod.Num(value, 0, 100) or 0 end
+    end
+    return {
+        "H", ConstantsMod.ProtocolVersion, FactionCode(), UtilMod.RealmName() or "",
+        UtilMod.ZoneName(), UtilMod.PlayerClassToken() or "UNKNOWN",
+        tostring(level or 0), active and "1" or "0",
+    }
+end
+
+function Presence.IsEnabled()
+    return MuberDB and MuberDB.network and MuberDB.network.enabled ~= false
+end
+
+function Presence.Announce(force, target)
+    if not Presence.IsEnabled() then return false, "network presence is disabled" end
+    if FactionCode() == "" then return false, "faction is not available" end
+    local now = Now()
+    if not force and now - lastHelloAt < HEARTBEAT_SECONDS then return false, "presence heartbeat is still fresh" end
+
+    local fields = BuildHello(true)
+    local ok, reason
+    if target then
+        ok, reason = TransportMod.SendWhisper(target, fields, "presence:" .. string.lower(target))
+    elseif TransportMod.OnNetwork() then
+        ok, reason = TransportMod.SendChannel(fields, "channel:H")
+    else
+        ok, reason = false, "not joined to MuberNet"
+    end
+    if ok then
+        lastHelloAt = now
+        if NS.State then NS.State.lastPresenceSent = now end
+    end
+    return ok, reason
+end
+
+function Presence.SendGoodbye()
+    if not MuberDB or not MuberDB.network then return false end
+    local fields = { "G", ConstantsMod.ProtocolVersion, FactionCode(), UtilMod.RealmName() or "" }
+    local sent = 0
+    if TransportMod.OnNetwork() and TransportMod.SendChannel(fields, "channel:G") then sent = sent + 1 end
+
+    local peers = NS.Mod("Core.Net.Discovery").ListPeers(false)
+    for index = 1, math.min(#peers, GOODBYE_MAX_PEERS) do
+        if TransportMod.SendWhisper(peers[index].name, fields, "goodbye:" .. string.lower(peers[index].name)) then
+            sent = sent + 1
+        end
+    end
+    lastGoodbyeAt = Now()
+    return sent > 0
+end
+
+function Presence.SetEnabled(enabled)
+    if not MuberDB or not MuberDB.network then return false end
+    enabled = not not enabled
+    if enabled then
+        MuberDB.network.enabled = true
+        local ok = Presence.Announce(true)
+        return true, ok
+    end
+
+    if Presence.IsEnabled() then Presence.SendGoodbye() end
+    MuberDB.network.enabled = false
+    return true
+end
+
+function Presence.Receive(sender, fields, distribution)
+    if fields[3] ~= FactionCode() then return false end
+    local active = fields[8] ~= "0"
+    if not active then
+        if NS.State and NS.State.presence then NS.State.presence[UtilMod.NameKey(sender)] = nil end
+        NS.Mod("Core.Net.Discovery").ForgetDirect(sender)
+        NS.Mod("UI.MainFrame"):Refresh()
+        return true
+    end
+
+    local entry = {
+        name = sender,
+        faction = fields[3],
+        realm = fields[4] or "",
+        zone = fields[5] or "Unknown",
+        class = fields[6] or "UNKNOWN",
+        level = tonumber(fields[7]) or 0,
+        seen = Now(),
+        via = distribution,
+    }
+    NS.State.presence = NS.State.presence or {}
+    NS.State.presence[UtilMod.NameKey(sender)] = entry
+
+    -- The event sender is direct evidence of a Muber client. CHANNEL presence
+    -- is direct but not a verified whisper contact; WHISPER contacts are marked
+    -- verified by Inbox before this handler runs.
+    NS.Mod("Core.Net.Discovery").RememberDirect(sender, sender, distribution, "H")
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+function Presence.ReceiveGoodbye(sender, fields)
+    if fields[3] ~= FactionCode() then return false end
+    local key = UtilMod.NameKey(sender)
+    if NS.State and NS.State.presence then NS.State.presence[key] = nil end
+    if NS.State and NS.State.listings then NS.State.listings[key] = nil end
+    local discovery = NS.Mod("Core.Net.Discovery")
+    discovery.ForgetDirect(sender)
+    discovery.ForgetProvider(sender)
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+function Presence.OnChannelJoined()
+    Presence.Announce(true)
+end
+
+function Presence.Tick()
+    if not Presence.IsEnabled() then return end
+    if not TransportMod.OnNetwork() then return end
+    local jitter = math.random(0, 20)
+    if Now() - lastHelloAt >= HEARTBEAT_SECONDS + jitter then
+        Presence.Announce(true)
+    end
+
+    -- Keep only recent observed Muber clients in the transient presence table.
+    if NS.State and NS.State.presence then
+        for key, entry in pairs(NS.State.presence) do
+            if Now() - (entry.seen or 0) > 15 * 60 then NS.State.presence[key] = nil end
+        end
+    end
+end
+
+function Presence.StatusText()
+    if not Presence.IsEnabled() then return "presence disabled" end
+    local count, now = 0, Now()
+    for _, entry in pairs((NS.State and NS.State.presence) or {}) do
+        if now - (entry.seen or 0) <= 15 * 60 then count = count + 1 end
+    end
+    return string.format("presence enabled; %d other Muber client(s) heard recently", count)
+end

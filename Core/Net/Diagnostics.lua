@@ -1,0 +1,158 @@
+-- Network diagnostics. Local API acceptance is not remote delivery proof.
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+local Diagnostics = NS.Module("Core.Net.Diagnostics", { "Core.Util", "Core.Protocol", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Bootstrap" })
+NS.Net = NS.Net or {}
+NS.Net.Diagnostics = Diagnostics
+local UtilMod = NS.Mod("Core.Util")
+local ProtocolMod = NS.Mod("Core.Protocol")
+local TransportMod = NS.Mod("Core.Net.Transport")
+local PresenceMod = NS.Mod("Core.Net.Presence")
+local DiscoveryMod = NS.Mod("Core.Net.Discovery")
+local BootstrapMod = NS.Mod("Core.Net.Bootstrap")
+local ConstantsMod = NS.Mod("Core.Constants")
+local ProtocolModVersion = ConstantsMod.ProtocolVersion
+
+local function PrefixRegistered()
+    local api = C_ChatInfo and C_ChatInfo.IsAddonMessagePrefixRegistered
+    if type(api) == "function" then
+        local ok, result = pcall(api, ConstantsMod.AddonMessagePrefix)
+        if ok then return result == true end
+    end
+    return TransportMod.prefixRegistered == true
+end
+
+local function LocalProtocolTest()
+    local packet = ProtocolMod.Pack({
+        "H", ProtocolModVersion, UtilMod.Faction() == "Alliance" and "A" or "H",
+        UtilMod.RealmName() or "", UtilMod.ZoneName(), UtilMod.PlayerClassToken() or "UNKNOWN", "37", "1",
+    })
+    if not packet then return false end
+    local fields = ProtocolMod.Unpack(packet)
+    return fields ~= nil and fields[1] == "H" and fields[2] == ProtocolModVersion and fields[8] == "1"
+end
+
+local function Age(at)
+    return math.max(0, UtilMod.Now() - (UtilMod.Num(at, 0) or UtilMod.Now()))
+end
+
+local function PrintEntries(label, entries, timeKey, limit, detail)
+    if #entries == 0 then return 0 end
+    local shown = math.min(#entries, limit or 6)
+    for index = 1, shown do
+        local entry = entries[index]
+        local age = Age(entry[timeKey])
+        local suffix = detail and detail(entry) or ""
+        UtilMod.Print(string.format("%s: %s (%ds ago)%s.", label, entry.name, age, suffix))
+    end
+    if #entries > shown then UtilMod.Print(string.format("%d more %s not shown.", #entries - shown, string.lower(label))) end
+    return shown
+end
+
+function Diagnostics.ReportInbound()
+    local stats = NS.State and NS.State.incomingStats or {}
+    local byRoute = stats.byRoute or {}
+    local senders = {}
+    for _, entry in pairs(stats.bySender or {}) do senders[#senders + 1] = entry end
+    table.sort(senders, function(a, b)
+        if (a.lastAt or 0) ~= (b.lastAt or 0) then return (a.lastAt or 0) > (b.lastAt or 0) end
+        return (a.total or 0) > (b.total or 0)
+    end)
+    UtilMod.Print(string.format("Remote incoming packets: %d (CHANNEL %d, WHISPER %d) from %d sender(s).",
+        stats.total or 0, byRoute.CHANNEL or 0, byRoute.WHISPER or 0, #senders))
+    if stats.last then
+        UtilMod.Print(string.format("Last packet: %s via %s, kind %s, %ds ago.",
+            stats.last.name, stats.last.route, stats.last.kind, Age(stats.last.at)))
+    end
+    for index = 1, math.min(5, #senders) do
+        local entry = senders[index]
+        UtilMod.Print(string.format("Received from %s: %d total (CHANNEL %d, WHISPER %d).",
+            entry.name, entry.total or 0, entry.CHANNEL or 0, entry.WHISPER or 0))
+    end
+    UtilMod.Print("Verified whisper contacts: " .. #DiscoveryMod.Contacts() .. ".")
+end
+
+function Diagnostics.ReportPeers()
+    local discovery = DiscoveryMod
+    local contacts = discovery.Contacts()
+    local direct = discovery.DirectClients()
+    local who = discovery.Candidates("WHO")
+    local gossip = discovery.Candidates("GOSSIP")
+    local helpers = discovery.Candidates("HELPER")
+    local seeds = discovery.Candidates("SEED")
+    local providers = discovery.Providers()
+    local offline = discovery.Offline()
+    local contactKeys, shown = {}, 0
+
+    UtilMod.Print(string.format("Muber directory: %d verified whisper contact(s), %d direct client(s), %d portal provider(s).",
+        #contacts, #direct, #providers))
+    shown = shown + PrintEntries("Verified whisper contact", contacts, "seenAt", 8)
+    for _, entry in ipairs(contacts) do contactKeys[entry.key] = true end
+
+    local directOnly = {}
+    for _, entry in ipairs(direct) do
+        if not contactKeys[entry.key] then directOnly[#directOnly + 1] = entry end
+    end
+    shown = shown + PrintEntries("Direct Muber client", directOnly, "seenAt", 8,
+        function(entry) return " via " .. tostring(entry.via or "?") end)
+    shown = shown + PrintEntries("Portal provider", providers, "seenAt", 8)
+    shown = shown + PrintEntries("WHO suggestion (unverified)", who, "suggestedAt", 5,
+        function(entry) return entry.tries > 0 and "; probes " .. entry.tries or "; not probed yet" end)
+    shown = shown + PrintEntries("Gossip suggestion (unverified)", gossip, "suggestedAt", 5,
+        function(entry) return entry.suggestedBy and "; suggested by " .. entry.suggestedBy or "" end)
+    shown = shown + PrintEntries("Helper suggestion (unverified)", helpers, "suggestedAt", 5)
+    shown = shown + PrintEntries("Static seed suggestion (unverified)", seeds, "suggestedAt", 5)
+    shown = shown + PrintEntries("Offline/back-off contact", offline, "seenAt", 8, function(entry)
+        local seconds = math.max(0, (entry.offlineUntil or 0) - UtilMod.Now())
+        return "; " .. tostring(entry.reason or "COOLDOWN") .. ", retry in about " .. math.ceil(seconds) .. "s"
+    end)
+
+    local bootstrap = BootstrapMod and BootstrapMod.Info() or {}
+    UtilMod.Print(string.format("Bootstrap: %d helper name(s), %d static seed(s); no seed is trusted before a reply.",
+        bootstrap.count or 0, BootstrapMod and BootstrapMod.StaticSeedCount() or 0))
+    if shown == 0 then UtilMod.Print("No other Muber clients or discovery suggestions are currently known.") end
+
+    local echoes = NS.State and NS.State.selfEchoStats or {}
+    local echoRoutes = echoes.byRoute or {}
+    UtilMod.Print(string.format("Own echoes ignored: %d (CHANNEL %d, WHISPER %d).",
+        echoes.total or 0, echoRoutes.CHANNEL or 0, echoRoutes.WHISPER or 0))
+    Diagnostics.ReportInbound()
+end
+
+function Diagnostics.Run()
+    TransportMod.CheckChannel(true)
+    local localOK = LocalProtocolTest()
+    local prefixOK = PrefixRegistered()
+    local joined = TransportMod.OnNetwork()
+    local sentBefore = TransportMod.sent or 0
+    local failedBefore = TransportMod.failed or 0
+    local queueBefore = TransportMod.QueueLength()
+    local ok, reason = PresenceMod.Announce(true)
+
+    local function Report()
+        local sentDelta = (TransportMod.sent or 0) - sentBefore
+        local failedDelta = (TransportMod.failed or 0) - failedBefore
+        local queued = TransportMod.QueueLength() - queueBefore
+        UtilMod.Print("Network self-test:")
+        UtilMod.Print("Local protocol round-trip: " .. (localOK and "PASS" or "FAIL"))
+        UtilMod.Print("Addon prefix MUBER: " .. (prefixOK and "registered" or "NOT REGISTERED"))
+        UtilMod.Print("MuberNet: " .. (joined and "joined" or "not joined"))
+        if sentDelta > 0 then
+            UtilMod.Print("Outgoing API: accepted " .. sentDelta .. " addon message(s). This confirms local API acceptance, not remote receipt.")
+        elseif queued > 0 then
+            UtilMod.Print("Outgoing API: message queued; no successful API return observed yet.")
+        elseif failedDelta > 0 then
+            UtilMod.Print("Outgoing API: attempted but rejected/failed: " .. tostring(TransportMod.lastError or reason or "unknown send error") .. ".")
+        else
+            UtilMod.Print("Outgoing API: no message accepted (" .. tostring(reason or TransportMod.lastError or "route unavailable") .. ").")
+        end
+        UtilMod.Print("Valid incoming Muber packets this session: " .. tostring(NS.State.validAddonMessages or 0))
+        Diagnostics.ReportInbound()
+        UtilMod.Print("Outgoing API acceptance is local only; remote incoming packets prove that another client reached you.")
+    end
+
+    UtilMod.After(1.5, Report, "network self-test report")
+    return localOK and prefixOK and joined and ok
+end

@@ -1,0 +1,7 @@
+Muber is an independent Mage portal-service addon.
+
+Its networking implementation adapts the architecture and relevant behaviors of the Wuber project and its contributors (https://github.com/WuberAddon/wuber), including the paced addon-message transport, hidden-channel lifecycle, provider beacons, whisper discovery and bounded peer gossip. Wuber is licensed GPL-3.0-only. Muber is also distributed under GPL-3.0-only; see LICENSE.
+
+Muber uses its own hidden channel name (MuberNet), its own addon-message prefix (MUBER), and a Mage-specific packet/service protocol. It does not use Wuber's WuberNet channel or WUBER prefix. Muber does not include Wuber's logo or artwork.
+
+Muber is not affiliated with Blizzard Entertainment or the Wuber maintainers.
