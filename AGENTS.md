@@ -57,45 +57,45 @@ not per-agent duplicates: read it fully before changing code.
 
 ## Hard rules
 
-1. Use Lua 5.1 syntax only. No LuaJIT-only or Lua 5.2+ features.
-2. Keep the addon dependency-free: no external libraries, no Ace3 or similar
+1. Ask, do not guess. If an instruction is ambiguous, contradicts an
+   earlier statement or an existing rule, or admits several plausible
+   readings with materially different outcomes, stop and ask the user
+   before doing the work. When there are options, present them concisely,
+   rate each 1-10 against the user's stated goals and this document,
+   recommend one, and wait for a decision before anything user-facing or
+   irreversible (pushes, tags, releases, deletions). Never make ungrounded
+   assumptions about intent, environment, or earlier decisions; an unasked
+   question costs one exchange, a wrong guess costs a retraction.
+2. Use Lua 5.1 syntax only. No LuaJIT-only or Lua 5.2+ features.
+3. Keep the addon dependency-free: no external libraries, no Ace3 or similar
    frameworks, no network access.
-3. Never call live WoW API during file load. Put live reads inside functions
+4. Never call live WoW API during file load. Put live reads inside functions
    or guarded initialization. `tools/check.lua` fails on load-time access to
    known WoW globals (see its `LOAD_TIME_GLOBALS` list).
-4. Guard every optional modern API with a type check. Never assume an API
+5. Guard every optional modern API with a type check. Never assume an API
    exists.
-5. Do not assume UI mutations are combat-gated: `UI/MainFrame.lua` has no
+6. Do not assume UI mutations are combat-gated: `UI/MainFrame.lua` has no
    combat gating. The only lockdown deferrals in the codebase are in
    `Core/Net/Transport.lua` (channel slot swaps behind `InCombatLockdown()`,
    chat/whisper sends behind `C_ChatInfo.InChatMessagingLockdown()`); follow
    that pattern for any new lockdown-sensitive call. Measured client behavior
    and diagnostics (taintLog, `ADDON_ACTION_BLOCKED`): see
    `.agents/skills/muber-addon-workflow/references/taint-and-combat.md`.
-6. If aura data is ever needed, prefer modern `C_UnitAuras` / `AuraUtil`
+7. If aura data is ever needed, prefer modern `C_UnitAuras` / `AuraUtil`
    helpers over legacy `UnitAura` index polling, and confirm each function
    exists on the supported client before use (guard with a type check, as in
-   rule 4). Measured secret-value behavior on the live client: see
+   rule 5). Measured secret-value behavior on the live client: see
    `.agents/skills/muber-addon-workflow/references/secret-values.md`.
-7. Keep MUBER independent from Wuber. Do not import Wuber code or identifiers,
+8. Keep MUBER independent from Wuber. Do not import Wuber code or identifiers,
    and do not add runtime references to Wuber.
-8. `Core/WhoDiscovery.lua` is a disposable WHO-list experiment: keep it
+9. `Core/WhoDiscovery.lua` is a disposable WHO-list experiment: keep it
    separate from the production discovery pipeline, do not let it drive
    production behavior, and do not edit it unless the task is explicitly about
    the WHO experiment.
-9. Keep addon messages within 250 bytes; the codec in `Core/Protocol.lua`
-   enforces this.
-10. Respect the network pacing/cooldown constants in `Core/Constants.lua`
+10. Keep addon messages within 250 bytes; the codec in `Core/Protocol.lua`
+    enforces this.
+11. Respect the network pacing/cooldown constants in `Core/Constants.lua`
     (`NS.Network`). Do not add timers or traffic that ignore them.
-11. Ask, do not guess. If an instruction is ambiguous, contradicts an
-    earlier statement or an existing rule, or admits several plausible
-    readings with materially different outcomes, stop and ask the user
-    before doing the work. When there are options, present them concisely,
-    rate each 1-10 against the user's stated goals and this document,
-    recommend one, and wait for a decision before anything user-facing or
-    irreversible (pushes, tags, releases, deletions). Never make ungrounded
-    assumptions about intent, environment, or earlier decisions; an unasked
-    question costs one exchange, a wrong guess costs a retraction.
 
 ## Module rules
 
