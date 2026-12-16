@@ -1,0 +1,148 @@
+---
+name: "muber-release"
+description: "Use when releasing or pre-releasing Muber: version bump, CHANGELOG section, gates, package smoke test, tagging, pushing, and verifying the GitHub release workflow and CurseForge import with gh. The tag-triggered workflow is the publisher; this skill is the cockpit around it."
+---
+
+# Muber release
+
+Release Muber from this machine. `.github/workflows/release.yml` (triggered
+by `v*` tag pushes) is the single publisher: it verifies the tag against the
+TOC version, runs both gates, packages the TOC-listed runtime files, and
+creates the GitHub release. CurseForge then imports it through its repository
+webhook. This skill is the cockpit: it prepares, tags, pushes, and verifies.
+
+Do NOT create releases with `gh release create` directly unless the workflow
+is broken and the maintainer explicitly approves the fallback.
+
+## 0. Preconditions
+
+- Read the "Release process" section of `AGENTS.md`; this skill implements it.
+- `git status` clean, on `main`, and `main` contains everything to ship.
+- `gh auth status` succeeds and `gh api repos/Nookyx/muber --jq .full_name`
+  returns the repository. The gh/HTTPS path works even when the ssh push
+  does not (see §3).
+- Both gates pass locally: `lua5.1 tools/check.lua` and `lua5.1 tests/run.lua`.
+
+## 1. Version and changelog
+
+1. Bump `## Version:` in `Muber.toc` and `NS.Version` in `Core/Constants.lua`
+   together, in the same commit — check 7 of `tools/check.lua` enforces the
+   sync and fails if only one moved.
+2. Add a `## <version>` section at the top of `CHANGELOG.md`, newest first,
+   matching the existing style. The workflow uses that section verbatim as
+   the release body; for prerelease labels without their own section,
+   `tools/package.lua` falls back to the base version's section.
+3. Re-run both gates after the bump, then commit as `Release X.Y.Z` (the
+   convention in the history).
+
+## 2. Package smoke test
+
+```bash
+lua5.1 tools/package.lua dist                  # final: dist/Muber-<version>.zip
+lua5.1 tools/package.lua dist 0.11.0-beta.2    # prerelease label
+```
+
+- The zip is named `Muber-<label>.zip`; an empty or missing label falls back
+  to the TOC version. The packer self-verifies (`unzip -t` plus exact
+  entry-list equality); a failure there is a packaging bug, not a release to
+  retry blindly.
+- Spot-check `unzip -l dist/Muber-<label>.zip` (expect 21 entries: the 18
+  TOC-listed files plus README.md, LICENSE, NOTICE) and `cat
+  dist/release-notes.md` (the intended section, nothing from other versions).
+- `dist/` is git-ignored; never commit it.
+
+## 3. Tag and push
+
+**The tag must point at a commit that contains the current workflow file**:
+Actions runs the workflow from the tagged commit, not from `main`. A tag on
+an older commit runs the older workflow — or none at all. Push `main` first,
+then tag the pushed HEAD.
+
+- Final: `git tag vX.Y.Z && git push origin vX.Y.Z`. The base version must
+  equal the TOC version or the workflow fails.
+- Prerelease: `git tag vX.Y.Z-<suffix>` — anything after the first dash
+  (`-alpha`, `-beta`, `-beta.2`, `-rc.1`, …) is accepted and marks the GitHub
+  release as a prerelease; CurseForge marks tags containing `alpha`/`beta`
+  as beta files.
+- A local tag left on the wrong commit from an earlier attempt must be
+  re-pointed before pushing: `git tag -f vX.Y.Z HEAD`. That is safe only
+  while the tag is unpushed; once pushed, follow §6 instead.
+
+Pushing: `origin` is the HTTPS remote authenticated by gh (`gh auth setup-git`
+configures the credential helper), so pushes work from any shell without an
+ssh-agent. If the remote is ever switched back to ssh and pushes fail with
+`Permission denied (publickey)` plus an `ssh_askpass` error, either hand the
+push command to the maintainer or restore HTTPS:
+
+```bash
+gh auth setup-git
+git remote set-url origin https://github.com/Nookyx/muber.git
+```
+
+## 4. Monitor and verify
+
+```bash
+gh run list --workflow=release.yml --limit 5   # find the run for the tag
+gh run watch <run-id> --exit-status            # block until it finishes
+gh run view <run-id> --log-failed              # only on failure
+```
+
+On success, verify what was published:
+
+```bash
+gh release view <tag> --json tagName,name,isPrerelease,assets \
+  --jq '{tag:.tagName,name,isPrerelease,assets:[.assets[].name]}'
+```
+
+Expect exactly one asset `Muber-<version[-suffix]>.zip`; `isPrerelease` is
+true only for suffixed tags. CurseForge imports the release through its
+webhook automatically — there is no step here. If the file never appears on
+CurseForge, the cause is CurseForge-side (project Settings → Webhooks).
+
+## 5. Dry run without publishing
+
+After any change to the workflow or the packager, exercise it before tagging
+a real release:
+
+```bash
+gh workflow run release.yml                  # workflow_dispatch
+gh run watch <run-id> --exit-status
+gh run download <run-id> -n Muber-package    # the zip, without publishing
+```
+
+Manual runs skip the tag check and the publish step and upload the zip as
+the `Muber-package` artifact.
+
+## 6. Retrying a failed release
+
+A failed run is usually a gate failure or a tag/TOC mismatch — nothing was
+published. Fix forward on `main`, then re-trigger:
+
+```bash
+git tag -d <tag> && git push origin :refs/tags/<tag>
+git tag <tag> <fixed-commit> && git push origin <tag>
+```
+
+If a release was created but is wrong (bad assets, wrong prerelease flag):
+
+```bash
+gh release delete <tag> --cleanup-tag   # deletes the release and remote tag
+git tag -d <tag>                         # deletes the local tag
+# fix, then re-tag and push as above
+```
+
+Deleting and re-pushing the tag re-triggers the workflow — that is the point.
+Never delete or re-tag a public release without the maintainer's approval.
+
+## Hard rules
+
+- The workflow is the single publisher. Never `gh release create` from this
+  machine unless the maintainer explicitly approves it as an emergency
+  fallback; if approved, mirror the workflow exactly: zip
+  `dist/Muber-<tag-version>.zip`, `--prerelease` for suffixed tags, the
+  CHANGELOG section as the notes file.
+- Never tag a commit that predates a workflow fix (§3).
+- Never bump only one of TOC / `NS.Version`, and never ship a version
+  without its CHANGELOG section.
+- Only push tags of the form `v<version>` or `v<version>-<suffix>`; any
+  other shape fails the workflow or confuses CurseForge.

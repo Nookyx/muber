@@ -53,6 +53,7 @@ not per-agent duplicates: read it fully before changing code.
 | `.pkgmeta` | CurseForge automatic-packaging config. `tools/check.lua` fails when a new top-level path is neither runtime content nor listed under `ignore:`. |
 | `.github/workflows/release.yml` | Tag-triggered release: gates, package, publish the GitHub release that the CurseForge webhook imports. |
 | `.agents/skills/muber-addon-workflow/` | Agent workflow skill and copied external references (see its `references/README.md` for attribution). |
+| `.agents/skills/muber-release/` | Release cockpit skill: version bump, gates, tagging, push, and `gh` verification around the release workflow. |
 
 ## Hard rules
 
@@ -128,6 +129,10 @@ Both gates must pass before a change is considered done. `tests/run.lua` derives
 its file list from `Muber.toc`, so a file missing from the TOC is never tested.
 
 ## Release process
+
+The `muber-release` agent skill (`.agents/skills/muber-release/`) implements
+these steps with `gh` monitoring and verification; the tag-triggered workflow
+remains the single publisher.
 
 1. Bump `## Version:` in `Muber.toc` and `NS.Version` in `Core/Constants.lua`
    together (the version-sync check enforces this) and add a `## <version>`
