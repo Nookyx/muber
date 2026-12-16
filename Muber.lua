@@ -63,6 +63,7 @@ local function HandleEvent(event, ...)
             NS.Net.Bootstrap.Initialize()
         end
         RefreshAfterLogin()
+        if NS.MinimapButton then NS.MinimapButton:Ensure() end
         NS.Util.After(8, function() NS.Net.Discovery.WhisperRound("full", false) end, "initial discovery round")
 
     elseif event == "PLAYER_ENTERING_WORLD" then

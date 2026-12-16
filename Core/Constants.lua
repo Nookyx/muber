@@ -63,6 +63,12 @@ NS.Portals = {
     { code = "TB",  name = "Thunder Bluff", spellID = 11420, faction = "Horde", icon = "Interface\\Icons\\spell_arcane_portalthunderbluff" },
 }
 
+-- Minimap button art: 32x32 minimap atlas elements, one per faction.
+NS.MinimapIcons = {
+    Alliance = "mageportalalliance",
+    Horde = "mageportalhorde",
+}
+
 NS.PortalByCode = {}
 NS.PortalByName = {}
 for _, portal in ipairs(NS.Portals) do
@@ -110,4 +116,5 @@ Constants.Network = NS.Network
 Constants.Portals = NS.Portals
 Constants.PortalByCode = NS.PortalByCode
 Constants.PortalByName = NS.PortalByName
+Constants.MinimapIcons = NS.MinimapIcons
 Constants.Defaults = NS.Defaults

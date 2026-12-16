@@ -1,5 +1,5 @@
--- Main window tests: control behavior, combat gating, icons, and the
--- two-client request flow through the UI.
+-- Main window and minimap button tests: control behavior, combat gating,
+-- icons, and the two-client request flow through the UI.
 local T = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
@@ -71,6 +71,55 @@ T.test("portal buttons carry city icons and disable unlearned portals", function
     T.ok(sw:IsEnabled(), "learned portal button enabled")
     T.ok(ironforge:GetText():find("NOT LEARNED", 1, true), "unlearned portal labeled")
     T.ok(not ironforge:IsEnabled(), "unlearned portal button disabled")
+    T.clean(world)
+end)
+
+T.test("minimap button uses the faction portal atlas anchored to the Minimap", function()
+    local world = T.newWorld()
+    local alliance = world:addClient("A")
+    local horde = world:addClient("H", { faction = "Horde" })
+    T.settle(world)
+
+    local aButton = alliance.env.Muber.MinimapButton.button
+    T.ok(aButton, "alliance client has a minimap button")
+    T.eq(aButton.normalAtlas, "mageportalalliance")
+    T.eq(aButton.points[1][1], "TOPRIGHT")
+    T.eq(aButton.points[1][2], alliance.env.Minimap, "anchored to the Minimap frame")
+
+    local hButton = horde.env.Muber.MinimapButton.button
+    T.eq(hButton.normalAtlas, "mageportalhorde")
+    T.clean(world)
+end)
+
+T.test("minimap button toggles the window and respects combat lockdown", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = client.env.Muber.UI
+    local button = client.env.Muber.MinimapButton.button
+
+    button:RunScript("OnClick")
+    T.ok(ui.frame:IsShown(), "click opens the window")
+    client.env.SetInCombatLockdownForTests(true)
+    button:RunScript("OnClick")
+    T.ok(ui.frame:IsShown(), "close is blocked during lockdown")
+    client.env.SetInCombatLockdownForTests(false)
+    button:RunScript("OnClick")
+    T.ok(not ui.frame:IsShown(), "click closes the window out of combat")
+    T.clean(world)
+end)
+
+T.test("minimap button tracks the online state while the window is hidden", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local button = client.env.Muber.MinimapButton.button
+
+    T.eq(client.env.MuberDB.online, false)
+    T.ok(button.vertexColor and button.vertexColor[1] < 1, "dimmed while offline")
+    client.env.Muber.Services.SetOnline(true)
+    T.eq(client.env.MuberDB.online, true)
+    T.eq(button.vertexColor[1], 1, "bright while offering")
     T.clean(world)
 end)
 
