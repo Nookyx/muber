@@ -225,6 +225,10 @@ end
 -- ---------------------------------------------------------------------------
 
 local entries = {}
+-- The TOC itself ships first: the client only recognises a folder as an
+-- addon when it finds <AddonName>.toc inside it, and the TOC never lists
+-- itself, so deriving the list from tocFiles alone would drop it.
+entries[#entries + 1] = { name = "Muber/Muber.toc", data = readFile(rootDir .. "/Muber.toc") }
 for _, path in ipairs(tocFiles) do
     entries[#entries + 1] = { name = "Muber/" .. path, data = readFile(rootDir .. "/" .. path) }
 end

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.11.0
+- Fixed the release package: the zip now contains `Muber.toc` at the root of the `Muber/` folder. The packaging script only shipped the files the TOC lists, and the TOC never lists itself, so installed copies had no TOC and the client did not list the addon at all.
 - Redesigned the main window: cleaner two-column layout, a close button, and a single Go Online/Go Offline toggle replacing the separate connect controls.
 - Added a mandatory minimap button using the faction Mage-portal atlas art; it opens and closes the main window, dims while offline, and is anchored to the minimap without dragging or saved coordinates.
 - Portal destination buttons now show their city portal icon next to the label.
