@@ -121,7 +121,7 @@ not per-agent duplicates: read it fully before changing code.
 lua5.1 tools/check.lua              # static checks
 lua5.1 tests/run.lua                # all tests
 lua5.1 tests/run.lua "<filter>"     # tests whose file name contains the filter
-lua5.1 tools/package.lua            # build dist/Muber-<version>.zip (runtime files only)
+lua5.1 tools/package.lua [label]    # build dist/Muber-<label>.zip; label defaults to the TOC version
 ```
 
 Both gates must pass before a change is considered done. `tests/run.lua` derives
@@ -134,11 +134,15 @@ its file list from `Muber.toc`, so a file missing from the TOC is never tested.
    section to `CHANGELOG.md`; the release workflow uses that section as the
    release body.
 2. Commit and push `main`.
-3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag must match
-   the TOC version or the workflow fails.
+3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag's base
+   version must match the TOC version; a prerelease suffix such as `-alpha`,
+   `-beta.2` or `-rc1` is allowed and marks the GitHub release as a
+   prerelease.
 4. The release workflow (`.github/workflows/release.yml`) then verifies the
    tag, runs both gates, packages the TOC-listed runtime files with
-   `tools/package.lua`, and publishes the GitHub release with the zip.
+   `tools/package.lua` into `dist/Muber-<tag-version>.zip` (so a beta and
+   the final release never share a file name), and publishes the GitHub
+   release with the zip.
 5. CurseForge imports the release automatically through its repository webhook
    (project Settings → Webhooks); it packages the repository per `.pkgmeta`,
    so anything dev-only must stay listed under `ignore:` there.

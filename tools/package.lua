@@ -1,6 +1,6 @@
 -- Build the runtime release package from Muber.toc and verify it.
 --
--- Usage: lua5.1 tools/package.lua [output-dir]   (default: dist)
+-- Usage: lua5.1 tools/package.lua [output-dir] [release-label]   (default: dist)
 --
 -- The zip contains exactly what the addon needs to load in game: the TOC,
 -- the files it lists, plus README.md, LICENSE and NOTICE. Nothing else —
@@ -8,9 +8,14 @@
 -- derived from the TOC (the single load-order source of truth), so the
 -- whitelist has no room for anything outside the TOC.
 --
+-- The zip is named Muber-<release-label>.zip. The label defaults to the
+-- TOC version; the release workflow passes the tag's version (e.g.
+-- 0.11.0-beta.2) so a prerelease and the final release never share a
+-- file name.
+--
 -- Also writes <output-dir>/release-notes.md: the CHANGELOG.md section for
--- the packaged version, used as the GitHub release body. The file is only
--- written when the section exists.
+-- the release label (falling back to the TOC version's section), used as
+-- the GitHub release body. The file is only written when a section exists.
 
 local scriptPath = (arg and arg[0]) or "tools/package.lua"
 local scriptDir = scriptPath:match("^(.*)[/\\][^/\\]*$") or "."
@@ -49,6 +54,16 @@ do
     assert(version, "Muber.toc has no ## Version: line")
     assert(#tocFiles > 0, "Muber.toc lists no files")
 end
+
+-- Release label used for the zip name; an empty or missing argument falls
+-- back to the TOC version (the addon's real in-game version).
+local releaseLabel = trim((arg and arg[2]) or "")
+if releaseLabel == "" then
+    releaseLabel = version
+end
+-- The label goes into a file name; keep it to path-safe characters.
+assert(not releaseLabel:find("[/\\]") and releaseLabel ~= "." and releaseLabel ~= "..",
+    "invalid release label: " .. releaseLabel)
 
 -- ---------------------------------------------------------------------------
 -- CRC-32 (zlib polynomial) and a stored-method zip writer
@@ -236,13 +251,19 @@ end
 
 ensureDir(outDir)
 
-local zipPath = outDir .. "/Muber-" .. version .. ".zip"
+local zipPath = outDir .. "/Muber-" .. releaseLabel .. ".zip"
 local fh = assert(io.open(zipPath, "wb"))
 assert(fh:write(zipStore(entries)))
 fh:close()
 verify(zipPath, expected)
 
-local notes = changelogSection(readFile(rootDir .. "/CHANGELOG.md"), version)
+local changelog = readFile(rootDir .. "/CHANGELOG.md")
+local notes = changelogSection(changelog, releaseLabel)
+if notes == "" and releaseLabel ~= version then
+    -- No CHANGELOG section for the exact label (e.g. a -beta tag): fall
+    -- back to the base version's section.
+    notes = changelogSection(changelog, version)
+end
 if notes ~= "" then
     local nh = assert(io.open(outDir .. "/release-notes.md", "wb"))
     nh:write(notes, "\n")
@@ -250,5 +271,5 @@ if notes ~= "" then
     print("release notes: " .. outDir .. "/release-notes.md")
 end
 
-print(string.format("packaged version %s: %d files -> %s",
-    version, #entries, zipPath))
+print(string.format("packaged version %s (release %s): %d files -> %s",
+    version, releaseLabel, #entries, zipPath))
