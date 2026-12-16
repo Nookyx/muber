@@ -5,3 +5,5 @@ Its networking implementation adapts the architecture and relevant behaviors of 
 Muber uses its own hidden channel name (MuberNet), its own addon-message prefix (MUBER), and a Mage-specific packet/service protocol. It does not use Wuber's WuberNet channel or WUBER prefix. Muber does not include Wuber's logo or artwork.
 
 Muber is not affiliated with Blizzard Entertainment or the Wuber maintainers.
+
+Documentation under `.agents/skills/muber-addon-workflow/references/` includes files copied from the wow-forever-addon-creator project (https://github.com/toresoysal/wow-forever-addon-creator), which is MIT-licensed (Copyright (c) 2026 Devsoy). Those files are reference documentation only and are not part of the addon at runtime; Muber itself remains GPL-3.0-only.

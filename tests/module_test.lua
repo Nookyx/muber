@@ -1,0 +1,65 @@
+-- Module registry and load-order smoke tests.
+local T = ...
+
+T.test("all TOC modules register", function()
+    local world = T.newWorld()
+    local client = world:addClient("Alice")
+    local NS = client.env.Muber
+    T.ok(NS, "Muber namespace exists")
+    -- 17 TOC files minus Core/Module.lua and Muber.lua, which never declare.
+    local count = 0
+    for _ in pairs(NS.Modules) do count = count + 1 end
+    T.eq(count, 15)
+    for _, name in ipairs({
+        "Core.Constants", "Core.Util", "Core.Protocol", "Core.Database",
+        "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery",
+        "Core.Net.Bootstrap", "Core.Net.Beacons", "Core.Net.Inbox",
+        "Core.Net.Diagnostics", "Core.WhoDiscovery", "Services.PortalServices",
+        "UI.MainFrame", "Core.Commands",
+    }) do
+        T.ok(NS.Modules[name], "module registered: " .. name)
+    end
+    T.clean(world)
+end)
+
+T.test("MuberDB initialized with defaults on ADDON_LOADED", function()
+    local world = T.newWorld()
+    local client = world:addClient("Alice")
+    T.settle(world)
+    local db = client.env.MuberDB
+    T.ok(type(db) == "table", "MuberDB is a table")
+    T.eq(db.schemaVersion, 11)
+    T.eq(db.online, false)
+    T.eq(db.free, false)
+    T.eq(db.defaultPrice, 1)
+    T.eq(db.network.enabled, true)
+    T.ok(type(db.network.peers) == "table", "network.peers table")
+    T.ok(client.env.Muber.State.initialized, "State.initialized set")
+    T.clean(world)
+end)
+
+T.test("module registry rejects duplicates and bad dependencies", function()
+    local world = T.newWorld()
+    local client = world:addClient("Alice")
+    local NS = client.env.Muber
+
+    local okDuplicate = pcall(NS.Module, "Core.Constants", {})
+    T.ok(not okDuplicate, "re-declaring a module fails")
+
+    local okMissing = pcall(NS.Module, "Test.Bad", { "Does.Not.Exist" })
+    T.ok(not okMissing, "declaring with an unknown dependency fails")
+
+    local okUnknown = pcall(NS.Mod, "No.Such.Module")
+    T.ok(not okUnknown, "looking up an unknown module fails")
+
+    T.clean(world)
+end)
+
+T.test("slash commands are registered", function()
+    local world = T.newWorld()
+    local client = world:addClient("Alice")
+    T.eq(client.env.SLASH_MUBER1, "/muber")
+    T.eq(client.env.SLASH_MUBER2, "/mu")
+    T.ok(type(client.env.SlashCmdList.MUBER) == "function", "SlashCmdList.MUBER is a function")
+    T.clean(world)
+end)

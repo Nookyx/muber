@@ -1,0 +1,131 @@
+# Muber Agent Guide
+
+Muber is a standalone World of Warcraft Classic addon for Mage portal services.
+Keep the project dependency-free: vanilla Lua 5.1, the WoW Forever addon API,
+and the addon's own namespace only.
+
+This file is the single steering document for all coding agents working in this
+repository (Qwen4/OpenCode, or anything else). There is intentionally one file,
+not per-agent duplicates: read it fully before changing code.
+
+## Product behavior
+
+- MUBER is a Mage portal/teleport services addon for WoW Forever (Interface
+  16001; Classic content on the modern Midnight-engine client), published
+  under GPL-3.0-only.
+- MUBER is an independent addon. It must not read, write, depend on, or
+  coordinate with Wuber at runtime. The MUBER wire prefix, hidden channel
+  (`MuberNet`), and saved variables (`MuberDB`) are deliberately distinct from
+  Wuber's (`WUBER`, `WuberNet`, `WuberDB`).
+- MUBER whispers gossip, offers, and booking traffic through the player's own
+  client; it never automates the player.
+- The addon must remain playable under combat lockdown. While locked, it must
+  not create, show, hide, raise, move, resize, anchor, or otherwise modify
+  frames, and must never call `SetOwner`, `SetParent`, `SetPoint`,
+  `EnableMouse`, or `RegisterForDrag`.
+
+## Repository map
+
+| Path | Role |
+| --- | --- |
+| `Muber.toc` | Interface, saved variables, and load order. The TOC is the single load-order source of truth; tests and tools read it. |
+| `Core/Module.lua` | Tiny dependency registry (`NS.Module` / `NS.Mod`). |
+| `Core/Constants.lua` | Constants: network pacing/cooldown budgets, listing TTLs, heartbeats, portals, DB defaults. |
+| `Core/Util.lua` | Shared sanitizers and helpers. |
+| `Core/Database.lua` | `MuberDB` defaults and migration. |
+| `Core/Protocol.lua` | MUBER codec; every addon message stays within 250 bytes. |
+| `Core/Net/Transport.lua` | Outbox pacing, channel checks, whisper traffic; the only file with combat/chat lockdown deferrals. |
+| `Core/Net/Presence.lua` | Hello/goodbye, heartbeats, offline tracking. |
+| `Core/Net/Discovery.lua` | Production discovery pipeline (drivers, riders, queries). |
+| `Core/Net/Bootstrap.lua` | First-load bootstrap and channel join. |
+| `Services/PortalServices.lua` | Learned spells, offers, listings, bookings. |
+| `Core/Net/Beacons.lua` | Periodic beacon traffic. |
+| `Core/Net/Inbox.lua` | Incoming MUBER packet routing. |
+| `Core/Net/Diagnostics.lua` | Debug dumps and counters. |
+| `Core/WhoDiscovery.lua` | Disposable WHO-list experiment; no production coupling. |
+| `UI/MainFrame.lua` | The one UI frame; refresh functions are called directly from network events. |
+| `Core/Commands.lua` | Slash commands. |
+| `Muber.lua` | Lifecycle and event wiring; handlers protected at the boundary. |
+| `tests/harness.lua` | Fake WoW environment (Lua 5.1 only, no WoW client). |
+| `tests/run.lua` | Test runner. |
+| `tools/check.lua` | Static checks: parse, TOC vs modules, load-time API access, sizes. |
+| `.agents/skills/muber-addon-workflow/` | Agent workflow skill and copied external references (see its `references/README.md` for attribution). |
+
+## Hard rules
+
+1. Use Lua 5.1 syntax only. No LuaJIT-only or Lua 5.2+ features.
+2. Keep the addon dependency-free: no external libraries, no Ace3 or similar
+   frameworks, no network access.
+3. Never call live WoW API during file load. Put live reads inside functions
+   or guarded initialization. `tools/check.lua` fails on load-time access to
+   known WoW globals (see its `LOAD_TIME_GLOBALS` list).
+4. Guard every optional modern API with a type check. Never assume an API
+   exists.
+5. Do not assume UI mutations are combat-gated: `UI/MainFrame.lua` has no
+   combat gating. The only lockdown deferrals in the codebase are in
+   `Core/Net/Transport.lua` (channel slot swaps behind `InCombatLockdown()`,
+   chat/whisper sends behind `C_ChatInfo.InChatMessagingLockdown()`); follow
+   that pattern for any new lockdown-sensitive call. Measured client behavior
+   and diagnostics (taintLog, `ADDON_ACTION_BLOCKED`): see
+   `.agents/skills/muber-addon-workflow/references/taint-and-combat.md`.
+6. If aura data is ever needed, prefer modern `C_UnitAuras` / `AuraUtil`
+   helpers over legacy `UnitAura` index polling, and confirm each function
+   exists on the supported client before use (guard with a type check, as in
+   rule 4). Measured secret-value behavior on the live client: see
+   `.agents/skills/muber-addon-workflow/references/secret-values.md`.
+7. Keep MUBER independent from Wuber. Do not import Wuber code or identifiers,
+   and do not add runtime references to Wuber.
+8. `Core/WhoDiscovery.lua` is a disposable WHO-list experiment: keep it
+   separate from the production discovery pipeline, do not let it drive
+   production behavior, and do not edit it unless the task is explicitly about
+   the WHO experiment.
+9. Keep addon messages within 250 bytes; the codec in `Core/Protocol.lua`
+   enforces this.
+10. Respect the network pacing/cooldown constants in `Core/Constants.lua`
+    (`NS.Network`). Do not add timers or traffic that ignore them.
+
+## Module rules
+
+- Every file after `Core/Module.lua` declares its module via
+  `NS.Module("Path.From.Toc", { "dependencies" })` with load-time dependencies
+  that match the TOC order. `Core/Module.lua` itself never declares a module.
+- Files receive `ADDON_NAME, NS` via `...` and fall back to `_G.Muber`.
+- Add new files to `Muber.toc` after their dependencies. The TOC is the only
+  load order; do not maintain a second list.
+- Namespace everything through the module table. Do not create new globals;
+  `tools/check.lua` fails the build on new global writes.
+- Keep saved variables under `MuberDB` (SavedVariablesPerCharacter). Use
+  `Core/Database.lua` defaults and migration for new fields.
+
+## Testing rules
+
+- Tests run under plain Lua 5.1 against `tests/harness.lua`, which fakes the
+  WoW environment. No WoW client is needed.
+- Tests must not require a running game, network, or live Blizzard APIs.
+- Every new bug fix gets a regression test that fails before the fix.
+- Every new behavior gets a test. Prefer testing through the module boundary
+  (`NS.Protocol`, `NS.Transport`, etc.) rather than reaching into internals.
+- Use the helper-table interface from `tests/harness.lua`:
+  `T.test`, `T.eq`, `T.ok`, `T.newWorld()`, `world:addClient(name, opts)`,
+  `T.settle(world)`, `T.clean(world)`, `world:visibleTexts()`.
+- Do not add test-only branches to production code.
+- Gate methodology prior art (offline checks, negative tests, stub harness):
+  see `.agents/skills/muber-addon-workflow/references/testing-gates.md`.
+
+## Commands
+
+```bash
+lua5.1 tools/check.lua              # static checks
+lua5.1 tests/run.lua                # all tests
+lua5.1 tests/run.lua "<filter>"     # tests whose file name contains the filter
+```
+
+Both must pass before a change is considered done. `tests/run.lua` derives its
+file list from `Muber.toc`, so a file missing from the TOC is never tested.
+
+## Git rules
+
+- One logical change per commit; do not commit unrelated churn.
+- Update `CHANGELOG.md` under a version heading when behavior changes.
+- Do not commit generated artifacts or anything under a local scratch
+  directory.

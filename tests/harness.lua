@@ -1,0 +1,946 @@
+-- Offline harness for Muber's test suite.
+--
+-- Fakes the WoW Forever environment Muber actually touches: one client env per
+-- simulated player, frames and controls, a C_Timer pump, C_ChatInfo addon
+-- messages with validation and delivery, and the small channel API surface
+-- Transport uses. Nothing here talks to a real client or network.
+--
+-- Test files receive this table via varargs: `local T = ...`.
+--
+-- Public surface:
+--   T.test(name, fn)      register a test
+--   T.eq(actual, expected)
+--   T.ok(value, message)
+--   T.newWorld()          fresh world; T.settle/clean drive it
+--   world:addClient(name, opts)
+--   T.settle(world)       advance until the queue drains
+--   T.clean(world)        no errors, no violations, packets within protocol cap
+--   world:advance(seconds)
+--   world:after(seconds, fn)
+--   world:visibleTexts()
+
+local harness = {}
+local tests = {}
+local worldStack = {}
+
+local function Fail(message, level)
+    error(message, (level or 2) + 1)
+end
+
+function harness.test(name, fn)
+    tests[#tests + 1] = { Name = name, Fn = fn }
+end
+harness.tests = tests
+
+function harness.eq(actual, expected)
+    if actual ~= expected then
+        Fail("expected " .. tostring(expected) .. ", got " .. tostring(actual), 3)
+    end
+    return actual
+end
+
+function harness.ok(value, message)
+    if not value then Fail(message or "expected truthy value", 3) end
+    return value
+end
+
+-- ---------------------------------------------------------------------------
+-- World
+-- ---------------------------------------------------------------------------
+
+local worldMeta = {}
+worldMeta.__index = worldMeta
+
+local clientMeta = {}
+clientMeta.__index = clientMeta
+
+local frameMeta = {}
+frameMeta.__index = frameMeta
+
+-- Forward declaration: CreateFontString/CreateTexture below build child
+-- controls; the constructor itself is defined after the metatable.
+local NewControl
+
+function frameMeta:Show() self.shown = true end
+function frameMeta:Hide() self.shown = false end
+function frameMeta:IsShown() return self.shown and true or false end
+function frameMeta:SetShown(shown) self.shown = shown and true or false end
+function frameMeta:ClearPoints() self.points = nil end
+function frameMeta:ClearAllPoints() self.points = nil end
+function frameMeta:SetPoint(point, relativeTo, relPoint, x, y)
+    self.points = self.points or {}
+    self.points[#self.points + 1] = { point, relativeTo, relPoint, x, y }
+end
+function frameMeta:SetSize(w, h) self.width, self.height = w, h end
+function frameMeta:SetWidth(w) self.width = w end
+function frameMeta:SetHeight(h) self.height = h end
+function frameMeta:SetUserPlaced(placed) self.userPlaced = placed and true or false end
+function frameMeta:SetFrameStrata(strata) self.strata = strata end
+function frameMeta:SetFrameLevel(level) self.level = level end
+function frameMeta:SetAlpha(alpha) self.alpha = alpha end
+function frameMeta:EnableMouse(enabled) self.mouseEnabled = enabled and true or false end
+function frameMeta:RegisterForDrag(...) self.dragRegisters = (self.dragRegisters or 0) + 1 end
+function frameMeta:SetOwner(...) self.owner = true end
+function frameMeta:ClearLines() self.lines = {} end
+function frameMeta:AddLine(...) self.lines = self.lines or {}; self.lines[#self.lines + 1] = { ... } end
+function frameMeta:SetWrapText(text) self.wrappedText = text end
+
+function frameMeta:SetScript(name, fn)
+    if name == "OnEvent" then
+        self.scripts.OnEvent = fn
+        return
+    end
+    self.scripts[name] = fn
+end
+function frameMeta:GetScript(name) return self.scripts[name] end
+function frameMeta:RunScript(name, ...)
+    local fn = self.scripts[name]
+    if not fn then return nil end
+    return fn(self, ...)
+end
+
+function frameMeta:RegisterEvent(event)
+    self.registered[event] = true
+    local client = self.client
+    if client then
+        client.registrations[event] = client.registrations[event] or {}
+        client.registrations[event][#client.registrations[event] + 1] = self
+    end
+end
+function frameMeta:RegisterUnitEvent(event, ...) self:RegisterEvent(event) end
+function frameMeta:UnregisterEvent(event)
+    self.registered[event] = nil
+    local client = self.client
+    if client then
+        local list = client.registrations[event]
+        if list then
+            for i = #list, 1, -1 do
+                if list[i] == self then table.remove(list, i) end
+            end
+        end
+    end
+end
+function frameMeta:UnregisterAllEvents()
+    local client = self.client
+    for event in pairs(self.registered) do
+        if client then
+            local list = client.registrations[event]
+            if list then
+                for i = #list, 1, -1 do
+                    if list[i] == self then table.remove(list, i) end
+                end
+            end
+        end
+    end
+    self.registered = {}
+end
+
+function frameMeta:SetNormalTexture(path) self.normalTexture = path end
+function frameMeta:SetPushedTexture(path) self.pushedTexture = path end
+function frameMeta:SetHighlightTexture(path) self.highlightTexture = path end
+function frameMeta:SetDisabledTexture(path) self.disabledTexture = path end
+function frameMeta:SetColorTexture(...) self.colorTexture = { ... } end
+function frameMeta:SetTexture(path) self.texture = path end
+function frameMeta:SetAtlas(atlas) self.atlas = atlas end
+function frameMeta:SetNormalAtlas(atlas) self.normalAtlas = atlas end
+function frameMeta:RegisterForClicks(...) self.clicksRegistered = { ... } end
+function frameMeta:GetText() return self.text end
+function frameMeta:SetText(text) self.text = text; self:InvalidateLayout() end
+function frameMeta:SetFormattedText(format, ...)
+    local text = string.format(tostring(format), ...)
+    self.text = text
+    return text
+end
+function frameMeta:GetTextHeight() return 14 end
+function frameMeta:GetTextWidth() return #tostring(self.text or "") * 7 end
+function frameMeta:SetTextColor(...) self.textColor = { ... } end
+function frameMeta:SetVertexColor(...) self.vertexColor = { ... } end
+function frameMeta:SetFont(...) self.font = { ... } end
+function frameMeta:SetFontObject(...) self.fontObject = ... end
+function frameMeta:SetJustifyH(justify) self.justifyH = justify end
+function frameMeta:SetJustifyV(justify) self.justifyV = justify end
+function frameMeta:SetMaxLetters(letters) self.maxLetters = letters end
+function frameMeta:SetAutoFocus(focus) self.autoFocus = focus end
+function frameMeta:Enable() self.enabled = true end
+function frameMeta:Disable() self.enabled = false end
+function frameMeta:IsEnabled() return self.enabled and true or false end
+function frameMeta:SetEnabled(enabled) self.enabled = enabled and true or false end
+function frameMeta:SetMotionScriptsWhileAllowed(allowed) self.motionScripts = allowed and true or false end
+function frameMeta:SetClampedToScreen(clamped) self.clamped = clamped and true or false end
+function frameMeta:SetToplevel(top) self.toplevel = top and true or false end
+function frameMeta:SetIgnoreParentAlpha(alpha) end
+function frameMeta:GetParent() return self.parent end
+function frameMeta:GetName() return self.name end
+function frameMeta:GetNumPoints() return self.points and #self.points or 0 end
+function frameMeta:GetPoint(i)
+    if not self.points then return nil end
+    local point = self.points[i or 1]
+    return point and point[1], point and point[2], point and point[3], point and point[4], point and point[5]
+end
+
+function frameMeta:SetAttribute(...) end
+function frameMeta:GetAttribute() return nil end
+
+function frameMeta:ClearFocus() end
+function frameMeta:SetMovable(movable) self.movable = movable and true or false end
+function frameMeta:SetNumeric(numeric) self.numeric = numeric and true or false end
+function frameMeta:SetWordWrap(wrap) self.wordWrap = wrap and true or false end
+function frameMeta:SetNormalFontObject(font) self.normalFontObject = font end
+function frameMeta:SetHighlightFontObject(font) self.highlightFontObject = font end
+function frameMeta:StartMoving() self.moving = true end
+function frameMeta:StopMovingOrSizing() self.moving = false end
+
+-- Child creation (labels, textures). Children inherit the frame methods.
+function frameMeta:CreateFontString(name, layer, template)
+    return NewControl(self.client, "FontString", name)
+end
+function frameMeta:CreateTexture(name, layer, template)
+    return NewControl(self.client, "Texture", name)
+end
+
+function frameMeta:SetMinMaxValues(min, max) self.minValue, self.maxValue = min, max end
+function frameMeta:SetValue(value) self.value = value end
+function frameMeta:GetValue() return self.value end
+
+function frameMeta:SetHeaderHeight(height) self.headerHeight = height end
+function frameMeta:SetTemplate(template) self.template = template end
+
+function frameMeta:InvalidateLayout() end
+
+-- Text entries the client would print into chat. Tests assert against these.
+function frameMeta:AddMessage(text)
+    local client = self.client
+    if client then
+        client.chatTexts[#client.chatTexts + 1] = tostring(text)
+    end
+end
+
+NewControl = function(client, kind, name)
+    local frame = setmetatable({
+        client = client,
+        kind = kind,
+        name = name,
+        scripts = {},
+        registered = {},
+        shown = false,
+        children = {},
+        enabled = true,
+    }, frameMeta)
+    if client then
+        if name then
+            local existing = client.controls[name]
+            if existing then return existing end
+        end
+        if name then client.controls[name] = frame end
+        client.frames[#client.frames + 1] = frame
+    end
+    return frame
+end
+
+-- ---------------------------------------------------------------------------
+-- Client
+-- ---------------------------------------------------------------------------
+
+local GAME_CHANNELS = {
+    General = true,
+    Trade = true,
+    Services = true,
+    LookingForGroup = true,
+    LocalDefense = true,
+    WorldDefense = true,
+    GuildRecruitment = true,
+}
+
+local function AddDefaultChannels(client)
+    -- Channel ids are per-client array positions, like the real client's
+    -- GetChannelList()/ChatFrame channel indices.
+    client.channelList = {
+        { 1, "General", false },
+        { 2, "Trade", false },
+    }
+end
+
+local function ChannelNameById(client, id)
+    local entry = client.channelList[id]
+    return entry and entry[2] or nil
+end
+
+local function FindChannelByName(client, name)
+    for _, entry in ipairs(client.channelList) do
+        if entry[2] == name then return entry[1], entry[2] end
+    end
+    return nil
+end
+
+local function NewClient(world, name, opts)
+    opts = opts or {}
+    local client = setmetatable({
+        world = world,
+        name = name,
+        playerName = opts.playerName or ("Test " .. name),
+        realm = opts.realm or "Testrealm",
+        class = opts.class or "Mage",
+        faction = opts.faction or "Alliance",
+        level = opts.level or 60,
+        gender = opts.gender or 0,
+        race = opts.race or 1,
+        env = {},
+        frames = {},
+        controls = {},
+        chatTexts = {},
+        sent = {},            -- every addon message this client sent
+        received = {},        -- every addon message delivered to this client
+        registrations = {},
+        channelList = {},
+        timers = {},          -- one-shot and repeating C_Timer work
+        time = 0,
+        seq = 0,
+        sendResult = opts.sendResult,
+        throttleUntil = opts.throttleUntil,
+        chatLocked = opts.chatLocked,
+        hardFail = opts.hardFail,
+        knownSpells = opts.spells or {},
+        combat = opts.combat or false,
+        loaded = false,
+        whoResults = opts.whoResults or {},
+        whoCount = 0,
+    }, clientMeta)
+
+    AddDefaultChannels(client)
+
+    -- Per-client environment. Production files load via loadfile + setfenv and
+    -- receive ADDON_NAME via varargs; env._G keeps `_G` reads working inside them.
+    -- The __index fallback provides the Lua base library (type, pcall, string,
+    -- table, ...); unknown WoW API names resolve to nil, exactly like the real
+    -- client, so tests cannot accidentally depend on a fake that production
+    -- would not have.
+    local env = client.env
+    setmetatable(env, { __index = _G })
+    env._G = env
+    env.Muber = nil
+    world.clients[name] = client
+
+    -- Chat frame surface.
+    env.DEFAULT_CHAT_FRAME = NewControl(client, "Frame", "DEFAULT_CHAT_FRAME")
+    env.ChatFrame1 = NewControl(client, "Frame", "ChatFrame1")
+    env.ChatFrame2 = NewControl(client, "Frame", "ChatFrame2")
+    env.ChatFrame3 = NewControl(client, "Frame", "ChatFrame3")
+    env.ChatFrame4 = NewControl(client, "Frame", "ChatFrame4")
+    env.ChatFrame5 = NewControl(client, "Frame", "ChatFrame5")
+    env.ChatFrame6 = NewControl(client, "Frame", "ChatFrame6")
+    env.ChatFrame7 = NewControl(client, "Frame", "ChatFrame7")
+    env.ChatFrame8 = NewControl(client, "Frame", "ChatFrame8")
+    env.ChatFrame9 = NewControl(client, "Frame", "ChatFrame9")
+    env.ChatFrame10 = NewControl(client, "Frame", "ChatFrame10")
+    env.NUM_CHAT_WINDOWS = 10
+
+    env.FauxScrollFrameTemplate = { Name = "FauxScrollFrameTemplate" }
+    env.UIPanelButtonTemplate = { Name = "UIPanelButtonTemplate" }
+    env.InputBoxTemplate = { Name = "InputBoxTemplate" }
+    env.BasicFrameTemplateWithInset = { Name = "BasicFrameTemplateWithInset" }
+
+    env.UIParent = NewControl(client, "Frame", "UIParent")
+    env.Minimap = NewControl(client, "Frame", "Minimap")
+    env.GameTooltip = NewControl(client, "Tooltip", "GameTooltip")
+
+    env.SlashCmdList = {}
+    world.slashCmdLists = world.slashCmdLists or {}
+    world.slashCmdLists[name] = env.SlashCmdList
+
+    -- Frames.
+    function env.CreateFrame(frameType, name, parent, template)
+        return NewControl(client, frameType, name)
+    end
+
+    -- Timer pump. GetTime/time share world.time so pacing logic is consistent.
+    function env.C_Timer_After(delay, fn)
+        client.seq = client.seq + 1
+        local timer = { at = client.time + (delay or 0), seq = client.seq, fn = fn, repeatDelay = nil, iterations = nil }
+        client.timers[#client.timers + 1] = timer
+        return { Cancel = function() timer.cancelled = true end }
+    end
+    function env.C_Timer_NewTimer(delay, fn)
+        return env.C_Timer_After(delay, fn)
+    end
+    function env.C_Timer_NewTicker(delay, fn, iterations)
+        client.seq = client.seq + 1
+        local timer = { at = client.time + (delay or 0), seq = client.seq, fn = fn, repeatDelay = delay or 0, iterations = iterations }
+        client.timers[#client.timers + 1] = timer
+        return { Cancel = function() timer.cancelled = true end }
+    end
+    env.C_Timer = {
+        After = env.C_Timer_After,
+        NewTimer = env.C_Timer_NewTimer,
+        NewTicker = env.C_Timer_NewTicker,
+    }
+    function env.GetTime() return client.time end
+    function env.time() return client.time end
+
+    -- Unit info used by Util/Presence/MainFrame. Return shapes match the
+    -- Forever client: UnitClass -> className, classFilename, classID;
+    -- UnitFullName -> name, realm; UnitFactionGroup -> group, factionTag.
+    function env.UnitName(unit)
+        if unit == "player" then return client.playerName end
+        return nil
+    end
+    function env.UnitFullName(unit)
+        if unit == "player" then return client.playerName, client.realm end
+        return nil
+    end
+    function env.UnitClass(unit)
+        if unit == "player" then
+            local token = string.upper(client.class)
+            local display = token:sub(0, 1) .. string.lower(token):sub(2)
+            return display, token, 8
+        end
+        return nil
+    end
+    function env.UnitFactionGroup(unit)
+        if unit == "player" then
+            return (client.faction == "Horde") and "Horde" or "Alliance", client.faction
+        end
+        return nil
+    end
+    function env.UnitRace(unit)
+        if unit == "player" then return "Human", client.race end
+        return nil
+    end
+    function env.UnitSex(unit)
+        if unit == "player" then return client.gender and "Male" or "Female" end
+        return nil
+    end
+    function env.UnitLevel(unit)
+        if unit == "player" then return client.level end
+        return nil
+    end
+    function env.UnitIsPlayerControlled() return true end
+
+    function env.GetRealmName() return client.realm end
+    function env.GetNormalizedRealmName() return client.realm end
+    function env.GetZoneText() return "Stormwind City" end
+    function env.GetSubZoneText() return "Mage District" end
+    function env.GetRealZoneText() return "Stormwind City" end
+
+    -- Combat state.
+    function env.InCombatLockdown() return client.combat end
+    function env.SetInCombatLockdownForTests(value) client.combat = value and true or false end
+
+    -- Spell book. opts.spells lists known spell ids.
+    local spellSet = {}
+    for _, id in ipairs(client.knownSpells) do spellSet[id] = true end
+    function env.C_SpellBook_IsSpellKnown(spellID) return spellSet[tonumber(spellID) or 0] and true or false end
+    env.C_SpellBook = { IsSpellKnown = env.C_SpellBook_IsSpellKnown }
+    function env.IsSpellKnown(spellID) return env.C_SpellBook_IsSpellKnown(spellID) end
+    function env.IsPlayerSpell(spellID) return env.C_SpellBook_IsSpellKnown(spellID) end
+
+    -- WHO list surface for WhoDiscovery (type-guarded; safe to fire manually).
+    function env.C_FriendList_SetWhoToUi(flag) client.whoToUi = flag end
+    function env.C_FriendList_SendWho(query)
+        client.whoQuery = query
+        client.whoCount = #client.whoResults
+    end
+    function env.C_FriendList_GetNumWhoResults() return client.whoCount, client.whoCount end
+    function env.C_FriendList_GetWhoInfo(index) return client.whoResults[index] end
+    env.C_FriendList = {
+        SetWhoToUi = env.C_FriendList_SetWhoToUi,
+        SendWho = env.C_FriendList_SendWho,
+        GetNumWhoResults = env.C_FriendList_GetNumWhoResults,
+        GetWhoInfo = env.C_FriendList_GetWhoInfo,
+    }
+
+    -- Chat/channel API. All addon sends go through C_ChatInfo.SendAddonMessage.
+    local registeredPrefixes = {}
+
+    -- Whisper addresses may be bare names or carry a realm suffix; Muber's
+    -- CleanPlayerName only accepts "First Last", so match leniently.
+    local function NameMatches(playerName, address)
+        local cleaned = string.lower(tostring(address or "")):gsub("%s*%-.*$", "")
+        cleaned = (cleaned:gsub("^%s+", "")):gsub("%s+$", "")
+        return cleaned ~= "" and cleaned == string.lower(playerName)
+    end
+
+    local function DeliverAddonMessage(sender, prefix, text, distribution, target)
+        -- Async delivery: the real client delivers on a later frame, and
+        -- synchronous delivery would expose reentrancy that does not exist
+        -- in-game (Transport.FlushQueue is called from event handlers).
+        -- Channel messages echo back to the sender, as the client does;
+        -- Inbox filters the self-echo. The localID in the payload is the
+        -- RECEIVER's own channel index.
+        local recipients = {}
+        if distribution == "WHISPER" then
+            for _, other in pairs(world.clients) do
+                if NameMatches(other.playerName, target) then
+                    recipients[#recipients + 1] = { client = other, localID = 0 }
+                end
+            end
+        elseif distribution == "CHANNEL" then
+            -- SendRaw passes the sender's numeric channel id (ResolveChannel);
+            -- resolve the channel name from the sender's own list, as the
+            -- client does, then deliver by name to each receiver's own index.
+            local name = (type(target) == "number") and ChannelNameById(sender, target)
+                or tostring(target or "")
+            if not name or name == "" then return end
+            for _, other in pairs(world.clients) do
+                local otherID = FindChannelByName(other, name)
+                if otherID then
+                    recipients[#recipients + 1] = { client = other, localID = otherID, name = name }
+                end
+            end
+        end
+
+        for _, entry in ipairs(recipients) do
+            local receiver = entry.client
+            local receiverLocalID = entry.localID or 0
+            local receiverChannelName = entry.name or ""
+            world.pendingDeliveries = world.pendingDeliveries or {}
+            world.pendingDeliveries[#world.pendingDeliveries + 1] = {
+                at = world.time,
+                receiver = receiver,
+                -- Forever CHAT_MSG_ADDON order: prefix, text, channel,
+                -- sender, target, zoneChannelID, localID, channelName, instanceID.
+                -- The sender is "First Last" (no realm) to satisfy
+                -- Util.CleanPlayerName.
+                payload = { prefix, text, distribution, sender.playerName,
+                            distribution == "WHISPER" and tostring(target or "") or "",
+                            0, receiverLocalID, receiverChannelName, 0 },
+            }
+            receiver.received[#receiver.received + 1] = { prefix, text, distribution, sender.playerName, target, receiverLocalID }
+        end
+    end
+
+    function env.C_ChatInfo_SendAddonMessage(prefix, text, distribution, target)
+        prefix = tostring(prefix or "")
+        text = tostring(text or "")
+        distribution = tostring(distribution or "")
+
+        local result
+        if client.hardFail then
+            result = 3 -- throttled hard
+        elseif client.chatLocked then
+            result = 11
+        elseif client.throttleUntil and client.time < client.throttleUntil then
+            result = 3
+        elseif client.sendResult ~= nil then
+            result = client.sendResult
+        else
+            result = 0
+        end
+
+        if result == 0 then
+            client.sent[#client.sent + 1] = { prefix, text, distribution, target }
+            if distribution == "WHISPER" then
+                local found = false
+                for _, other in pairs(world.clients) do
+                    if NameMatches(other.playerName, target) then found = true; break end
+                end
+                if not found then
+                    -- Match the client's whisper-to-unknown behavior so tests
+                    -- can assert the not-found path (Discovery parses this).
+                    world.pendingDeliveries = world.pendingDeliveries or {}
+                    world.pendingDeliveries[#world.pendingDeliveries + 1] = {
+                        at = world.time,
+                        receiver = client,
+                        systemText = "No player named '" .. tostring(target) .. "' is currently playing.",
+                    }
+                end
+            end
+            DeliverAddonMessage(client, prefix, text, distribution, target)
+        end
+        return result
+    end
+
+    function env.C_ChatInfo_RegisterAddonMessagePrefix(prefix)
+        if registeredPrefixes[prefix] then return 1 end -- DuplicatePrefix
+        registeredPrefixes[prefix] = true
+        return 0 -- Success
+    end
+
+    function env.C_ChatInfo_IsAddonMessagePrefixRegistered(prefix)
+        return registeredPrefixes[prefix] and true or false
+    end
+
+    function env.C_ChatInfo_GetChannelShortcut(id)
+        return ChannelNameById(client, id)
+    end
+
+    env.C_ChatInfo = {
+        SendAddonMessage = env.C_ChatInfo_SendAddonMessage,
+        RegisterAddonMessagePrefix = env.C_ChatInfo_RegisterAddonMessagePrefix,
+        IsAddonMessagePrefixRegistered = env.C_ChatInfo_IsAddonMessagePrefixRegistered,
+        GetChannelShortcut = env.C_ChatInfo_GetChannelShortcut,
+    }
+
+    -- Channel globals. Channel ids are display positions: entry[1] always
+    -- equals the entry's index in channelList, matching the real client's
+    -- GetChannelList()/GetChannelName() ids. Transport calls
+    -- GetChannelName(name) for the localID, GetChannelList() for triplets,
+    -- and legacy JoinTemporaryChannel/JoinChannelByName(name) to join.
+    function env.GetChannelName(nameOrId)
+        local entry
+        if type(nameOrId) == "number" then
+            entry = client.channelList[nameOrId]
+        else
+            for _, candidate in ipairs(client.channelList) do
+                if candidate[2] == nameOrId then entry = candidate break end
+            end
+        end
+        if entry then return entry[1], entry[2], 0, false end
+        return 0, nil, 0, false
+    end
+    function env.GetChannelList()
+        local out = {}
+        for i, entry in ipairs(client.channelList) do
+            out[#out + 1] = entry[1]
+            out[#out + 1] = entry[2]
+            out[#out + 1] = entry[3]
+        end
+        if #out == 0 then return 0, nil end
+        return unpack(out)
+    end
+    function env.GetChannelInfoFromIdentifier(identifier)
+        local id = tonumber(identifier) or FindChannelByName(client, identifier)
+        if not id then return nil end
+        return { localID = id, channelID = id, id = id, name = ChannelNameById(client, id) }
+    end
+    function env.JoinTemporaryChannel(name)
+        -- One-argument legacy join. false means failure.
+        if client.joinFails and client.joinFails[name] then return false end
+        local id = #client.channelList + 1
+        client.channelList[id] = { id, name, false }
+        return 1, id
+    end
+    function env.JoinChannelByName(name)
+        return env.JoinTemporaryChannel(name)
+    end
+    function env.ChatFrame_RemoveChannel(frame, name)
+        -- Record-only no-op: the harness does not model channel removal.
+        client.removedChannels = client.removedChannels or {}
+        client.removedChannels[#client.removedChannels + 1] = name
+    end
+    function env.ChatFrame_AddMessageEventFilter(...) end
+
+    -- Channel swap used by Transport.KeepAfterGameChannels: swaps display
+    -- positions and keeps the id == position invariant.
+    function env.SwapChatChannelsByChannelIndex(a, b)
+        local list = client.channelList
+        list[a], list[b] = list[b], list[a]
+        if list[a] then list[a][1] = a end
+        if list[b] then list[b][1] = b end
+    end
+
+    -- Misc globals Muber may touch.
+    function env.GetSpellName(spellID)
+        for _, id in ipairs(client.knownSpells) do
+            if id == tonumber(spellID) then return "Portal: " .. id end
+        end
+        return nil
+    end
+    function env.GetSpellLink(spellID)
+        for _, id in ipairs(client.knownSpells) do
+            if id == tonumber(spellID) then return "|Hspell:" .. id .. ":Muber|hPortal " .. id .. "|h" end
+        end
+        return nil
+    end
+    function env.CleanUpGift() end
+    function env.CursorHasItem() return false end
+    function env.PickupInventoryItem() end
+    function env.PickupContainerItem() end
+    function env.ClearCursor() end
+    function env.GetCursorInfo() return nil end
+    function env.PlaySound(...) end
+    function env.UIErrorsFrame_AddMessageEventFilter(...) end
+
+    return client
+end
+
+function clientMeta:fire(event, ...)
+    local list = self.registrations[event]
+    if not list then return false end
+    local any = false
+    for _, frame in ipairs(list) do
+        local fn = frame.scripts.OnEvent
+        if fn then
+            any = true
+            local ok, err = pcall(fn, frame, event, ...)
+            if not ok then
+                self.world.errors[#self.world.errors + 1] = {
+                    client = self.name,
+                    event = event,
+                    err = tostring(err),
+                }
+            end
+        end
+    end
+    return any
+end
+
+-- Send an addon message as this client through the world's delivery system.
+function clientMeta:sendAddon(prefix, text, distribution, target)
+    local fn = self.env.C_ChatInfo and self.env.C_ChatInfo.SendAddonMessage
+    if not fn then error("C_ChatInfo.SendAddonMessage missing") end
+    return fn(prefix, text, distribution, target)
+end
+
+function clientMeta:print(text)
+    self.chatTexts[#self.chatTexts + 1] = tostring(text)
+end
+
+-- ---------------------------------------------------------------------------
+-- World methods
+-- ---------------------------------------------------------------------------
+
+function worldMeta:addClient(name, opts)
+    opts = opts or {}
+    local client = NewClient(self, name, opts)
+    if opts.noInit then return client end
+
+    -- Load production files per TOC order. Paths are TOC-relative; resolve
+    -- them against the repo root when the harness knows it.
+    local tocFiles = self.tocFiles
+    local rootDir = self.rootDir
+    for _, path in ipairs(tocFiles) do
+        local full = (rootDir and rootDir ~= "" and (rootDir .. "/" .. path)) or path
+        local chunk, err = loadfile(full)
+        if not chunk then error("failed to load " .. full .. ": " .. tostring(err)) end
+        setfenv(chunk, client.env)
+        local ok, loadErr = pcall(chunk, "Muber")
+        if not ok then
+            error("failed to run " .. path .. " in " .. name .. ": " .. tostring(loadErr))
+        end
+    end
+
+    -- Pre-seed SavedVariables for migration tests. Database.Initialize runs
+    -- on ADDON_LOADED and reads MuberDB from the client env.
+    if opts.db ~= nil then client.env.MuberDB = opts.db end
+
+    -- Init events. ADDON_LOADED gates on the addon name string.
+    self:queueEvent(client, "ADDON_LOADED", "Muber")
+    self:queueEvent(client, "PLAYER_LOGIN")
+    self:queueEvent(client, "PLAYER_ENTERING_WORLD")
+
+    return client
+end
+
+function worldMeta:queueEvent(client, event, ...)
+    -- Queue through the pump so event order matches the client's frame flow.
+    local args = { ... }
+    self.pendingEvents = self.pendingEvents or {}
+    self.pendingEvents[#self.pendingEvents + 1] = { at = self.time, client = client, event = event, args = args }
+end
+
+function worldMeta:flushPendingDeliveries()
+    local deliveries = self.pendingDeliveries
+    if not deliveries then return end
+    local remaining = {}
+    for _, delivery in ipairs(deliveries) do
+        if delivery.at <= self.time then
+            if delivery.systemText then
+                delivery.receiver:fire("CHAT_MSG_SYSTEM", delivery.systemText)
+            else
+                delivery.receiver:fire("CHAT_MSG_ADDON", unpack(delivery.payload))
+            end
+        else
+            remaining[#remaining + 1] = delivery
+        end
+    end
+    self.pendingDeliveries = remaining
+end
+
+function worldMeta:flushPendingEvents()
+    local events = self.pendingEvents
+    if not events then return end
+    local remaining = {}
+    for _, event in ipairs(events) do
+        if event.at <= self.time then
+            event.client:fire(event.event, unpack(event.args))
+        else
+            remaining[#remaining + 1] = event
+        end
+    end
+    self.pendingEvents = remaining
+end
+
+local function RunDueTimers(world)
+    -- Run every timer whose deadline has arrived, in (time, seq) order,
+    -- including timers created during this pass. Repeaters re-arm.
+    local guard = 0
+    while true do
+        local best, bestIndex
+        local found = false
+        for _, client in pairs(world.clients) do
+            for i, timer in ipairs(client.timers) do
+                if not timer.cancelled and timer.at <= world.time then
+                    if not best or timer.at < best.at or (timer.at == best.at and timer.seq < best.seq) then
+                        best, bestIndex, found = timer, i, true
+                        best.__client = client
+                    end
+                end
+            end
+        end
+        if not found then break end
+        guard = guard + 1
+        if guard > 100000 then error("timer pump exceeded 100000 iterations") end
+
+        local timer = best
+        local client = timer.__client
+        if timer.repeatDelay then
+            if timer.iterations then
+                if timer.iterations <= 0 then
+                    timer.cancelled = true
+                    table.remove(client.timers, bestIndex)
+                else
+                    timer.iterations = timer.iterations - 1
+                    if timer.iterations <= 0 then
+                        timer.cancelled = true
+                        table.remove(client.timers, bestIndex)
+                        local ok, err = pcall(timer.fn)
+                        if not ok then world.errors[#world.errors + 1] = { client = client.name, event = "timer", err = tostring(err) } end
+                    else
+                        timer.at = world.time + timer.repeatDelay
+                        local ok, err = pcall(timer.fn)
+                        if not ok then world.errors[#world.errors + 1] = { client = client.name, event = "timer", err = tostring(err) } end
+                    end
+                end
+            else
+                timer.at = world.time + timer.repeatDelay
+                local ok, err = pcall(timer.fn)
+                if not ok then world.errors[#world.errors + 1] = { client = client.name, event = "timer", err = tostring(err) } end
+            end
+        else
+            table.remove(client.timers, bestIndex)
+            local ok, err = pcall(timer.fn)
+            if not ok then world.errors[#world.errors + 1] = { client = client.name, event = "timer", err = tostring(err) } end
+        end
+    end
+end
+
+function worldMeta:advance(seconds)
+    local target = self.time + (seconds or 0)
+    -- Step in small increments so timers and deliveries interleave correctly.
+    while self.time < target do
+        local step = target - self.time
+        if step > 0.1 then step = 0.1 end
+        self.time = self.time + step
+        for _, client in pairs(self.clients) do
+            if client.time < self.time then client.time = self.time end
+        end
+        RunDueTimers(self)
+        self:flushPendingEvents()
+        self:flushPendingDeliveries()
+    end
+    self.time = target
+    for _, client in pairs(self.clients) do
+        if client.time < self.time then client.time = self.time end
+    end
+    return self
+end
+
+function worldMeta:after(seconds, fn)
+    self:advance(seconds)
+    fn()
+    self:advance(0.05)
+    return self
+end
+
+function worldMeta:frame(fn)
+    self:advance(0.05)
+    fn()
+    self:advance(0.05)
+    return self
+end
+
+function worldMeta:visibleTexts(clientName)
+    local out = {}
+    if clientName then
+        local client = self.clients[clientName]
+        if not client then return out end
+        for _, text in ipairs(client.chatTexts) do out[#out + 1] = text end
+        return out
+    end
+    for _, client in pairs(self.clients) do
+        for _, text in ipairs(client.chatTexts) do out[#out + 1] = text end
+    end
+    return out
+end
+
+function worldMeta:cleanup()
+    for _, client in pairs(self.clients) do
+        for _, frame in ipairs(client.frames) do
+            frame:UnregisterAllEvents()
+        end
+        client.timers = {}
+    end
+    self.pendingEvents = {}
+    self.pendingDeliveries = {}
+end
+
+-- ---------------------------------------------------------------------------
+-- Public constructors
+-- ---------------------------------------------------------------------------
+
+function harness.newWorld(opts)
+    opts = opts or {}
+    local world = setmetatable({
+        time = 0,
+        clients = {},
+        errors = {},
+        violations = {},
+        tocFiles = opts.tocFiles or harness.tocFiles or {},
+        rootDir = opts.rootDir or harness.rootDir,
+    }, worldMeta)
+    return world
+end
+
+-- Settle the world: advance until all scheduled one-shot work (timers,
+-- events, deliveries) has run, bounded by maxSeconds. Perpetual tickers
+-- (the 5s maintenance loop) do not hold settle open; tests that need
+-- ticker-driven behavior advance explicitly.
+function harness.settle(world, maxSeconds)
+    maxSeconds = maxSeconds or 30
+    local elapsed = 0
+    while elapsed < maxSeconds do
+        world:advance(0.5)
+        elapsed = elapsed + 0.5
+        local pending = (world.pendingEvents and #world.pendingEvents or 0)
+            + (world.pendingDeliveries and #world.pendingDeliveries or 0)
+        for _, client in pairs(world.clients) do
+            for _, timer in ipairs(client.timers) do
+                -- Only one-shots due inside this settle window hold it open;
+                -- far-future probes (e.g. the 300s listen-only retry) do not.
+                if not timer.cancelled and not timer.repeatDelay
+                    and timer.at <= world.time + maxSeconds - elapsed then
+                    pending = pending + 1
+                end
+            end
+        end
+        if pending == 0 and world.time > 0 then break end
+    end
+    return world
+end
+
+function harness.clean(world)
+    for _, error in ipairs(world.errors) do
+        Fail("event error on " .. error.client .. " (" .. error.event .. "): " .. error.err)
+    end
+    for _, violation in ipairs(world.violations) do
+        Fail("protocol violation: " .. tostring(violation))
+    end
+    -- Every addon message must fit the protocol cap.
+    for _, client in pairs(world.clients) do
+        for _, sent in ipairs(client.sent) do
+            local payload = sent[2]
+            if #payload > 250 then
+                Fail("addon message exceeds 250 bytes: " .. #payload)
+            end
+        end
+    end
+    return true
+end
+
+-- Exposed for tests that want to poke the world directly.
+harness._internals = {
+    NewClient = NewClient,
+    RunDueTimers = RunDueTimers,
+}
+
+return harness
