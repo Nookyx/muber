@@ -3,7 +3,7 @@
 ## Notes: Independent Mage portal services with MuberNet discovery and whisper gossip.
 ## X-License: GPL-3.0-only
 ## Author: Muber contributors
-## Version: 0.10.1
+## Version: 0.11.0
 ## SavedVariablesPerCharacter: MuberDB
 
 Core/Module.lua

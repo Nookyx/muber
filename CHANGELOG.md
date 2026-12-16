@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0
+- Redesigned the main window: cleaner two-column layout, a close button, and a single Go Online/Go Offline toggle replacing the separate connect controls.
+- Added a mandatory minimap button using the faction Mage-portal atlas art; it opens and closes the main window, dims while offline, and is anchored to the minimap without dragging or saved coordinates.
+- Portal destination buttons now show their city portal icon next to the label.
+- Closing the window (via the close button or the minimap toggle) is skipped silently during combat lockdown; opening mirrors the `/muber` path.
+- New module `UI/MinimapButton.lua`; `/reload` is sufficient to install this update.
+- Added a static version-sync check so `Muber.toc` and `Core/Constants.lua` can no longer drift apart.
+
 ## 0.10.1
 - Hide only `CHAT_MSG_SYSTEM` not-found lines that match a recent Muber addon whisper; unrelated player-generated not-found messages remain visible.
 - Keep the not-found cooldown handler active regardless of chat-frame filter ordering, using a short exact-message suppression receipt.
