@@ -46,9 +46,10 @@ lua5.1 tools/package.lua dist 0.11.0-beta.2    # prerelease label
   to the TOC version. The packer self-verifies (`unzip -t` plus exact
   entry-list equality); a failure there is a packaging bug, not a release to
   retry blindly.
-- Spot-check `unzip -l dist/Muber-<label>.zip` (expect 21 entries: the 18
-  TOC-listed files plus README.md, LICENSE, NOTICE) and `cat
-  dist/release-notes.md` (the intended section, nothing from other versions).
+- Spot-check `unzip -l dist/Muber-<label>.zip` (expect 22 entries: the 18
+  TOC-listed files plus Muber.toc itself, README.md, LICENSE, NOTICE) and
+  `cat dist/release-notes.md` (the intended section, nothing from other
+  versions).
 - `dist/` is git-ignored; never commit it.
 
 ## 3. Tag and push
