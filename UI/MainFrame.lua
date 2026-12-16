@@ -43,6 +43,15 @@ local function CreateButton(parent, text, x, y, width, height, callback, tooltip
     return button
 end
 
+-- Right-aligned counterpart of CreateButton: anchors to the parent's right
+-- edge so a row of buttons stays tidy regardless of their widths.
+local function CreateRightButton(parent, text, rightInset, y, width, height, callback, tooltip)
+    local button = CreateButton(parent, text, 0, y, width, height, callback, tooltip)
+    button:ClearAllPoints()
+    button:SetPoint("TOPRIGHT", parent, "TOPRIGHT", rightInset, y)
+    return button
+end
+
 local function CreateLabel(parent, text, x, y, width, fontObject)
     local label = parent:CreateFontString(nil, "OVERLAY", fontObject or "GameFontHighlight")
     label:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
@@ -50,6 +59,24 @@ local function CreateLabel(parent, text, x, y, width, fontObject)
     label:SetJustifyH("LEFT")
     label:SetText(text or "")
     return label
+end
+
+-- Adds a small icon inside a panel button and left-aligns the button text so
+-- it clears the icon. The Text child comes from UIPanelButtonTemplate; guard
+-- it because not every client/button exposes it.
+local function AddButtonIcon(button, iconPath)
+    if not iconPath or iconPath == "" then return nil end
+    local icon = button:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(16, 16)
+    icon:SetPoint("LEFT", button, "LEFT", 7, 0)
+    icon:SetTexture(iconPath)
+    button.icon = icon
+    if button.Text then
+        button.Text:ClearAllPoints()
+        button.Text:SetPoint("LEFT", button, "LEFT", 28, 0)
+        button.Text:SetJustifyH("LEFT")
+    end
+    return icon
 end
 
 local function CreateNumericEditBox(parent, width, initialValue, tooltip)
@@ -76,7 +103,20 @@ local function DestinationsForListing(listing)
     return result
 end
 
+-- The minimap button mirrors the same online state as this frame. It is
+-- registered by UI/MinimapButton.lua and refreshed from Refresh() below.
+function UI:SetMinimapButton(button)
+    self.minimapButton = button
+    if button and type(button.Refresh) == "function" then button:Refresh() end
+end
+
 function UI:Refresh()
+    -- Refresh the minimap button before the frame-shown early return: every
+    -- Services mutator calls Refresh() directly, so this is the single update
+    -- chokepoint, and the icon must stay accurate while the frame is hidden.
+    if self.minimapButton and type(self.minimapButton.Refresh) == "function" then
+        self.minimapButton:Refresh()
+    end
     if not self.frame or not self.frame:IsShown() then return end
 
     local learned = #ServicesMod.EnabledPortals()
@@ -86,6 +126,9 @@ function UI:Refresh()
         self.status:SetText("Portal service: |cffffcc66NOT OFFERING|r (no learned portals yet)")
     else
         self.status:SetText("Portal service: |cffff5555NOT OFFERING|r")
+    end
+    if self.onlineButton then
+        self.onlineButton:SetText(MuberDB.online and "Go Offline" or "Go Online")
     end
     self.network:SetText("Network: " .. PresenceMod.StatusText() .. "    |    " .. TransportMod.StatusText() .. "    |    Peers: " .. DiscoveryMod.StatusText())
     self.location:SetText("Location: " .. UtilMod.ZoneName() .. "    Default price: " ..
@@ -212,7 +255,7 @@ end
 function UI:Show()
     if not self.frame then
         local frame = CreateFrame("Frame", "MuberMainFrame", UIParent, "BasicFrameTemplateWithInset")
-        frame:SetSize(735, 610)
+        frame:SetSize(860, 600)
         frame:SetPoint("CENTER")
         frame:SetMovable(true)
         frame:EnableMouse(true)
@@ -224,22 +267,34 @@ function UI:Show()
         title:SetPoint("TOP", frame, "TOP", 0, -5)
         title:SetText("Muber — Mage Uber")
 
-        self.status = CreateLabel(frame, "Portal service: NOT OFFERING", 18, -38, 360, "GameFontNormalLarge")
-        self.network = CreateLabel(frame, "Network: connecting to MuberNet automatically...", 18, -64, 695, "GameFontHighlightSmall")
-        self.location = CreateLabel(frame, "Location: Unknown", 18, -86, 695, "GameFontHighlight")
+        -- UIPanelCloseButtonNoScripts is pure art with no scripts of its own;
+        -- hiding frames is blocked during combat lockdown, so skip silently.
+        local closeButton = CreateFrame("Button", nil, frame, "UIPanelCloseButtonNoScripts")
+        closeButton:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -5, -5)
+        closeButton:SetScript("OnClick", function()
+            if not UtilMod.CanMutateUI() then return end
+            frame:Hide()
+        end)
+        SetControlTooltip(closeButton, "Close the Muber window.")
+        self.closeButton = closeButton
 
-        CreateButton(frame, "Go Online / Connect", 18, -111, 125, 26, function() ServicesMod.SetOnline(true) end)
-        CreateButton(frame, "Stop Offering", 149, -111, 105, 26, function() ServicesMod.SetOnline(false) end)
-        CreateButton(frame, "Scan for Mages", 260, -111, 120, 26, function() ServicesMod.ScanForMages(true) end)
-        CreateButton(frame, "Network Test", 386, -111, 105, 26, function() DiagnosticsMod.Run() end)
-        CreateButton(frame, "Help", 622, -111, 90, 26, function() NS.Mod("Core.Commands").Help() end)
+        self.status = CreateLabel(frame, "Portal service: NOT OFFERING", 18, -36, 520, "GameFontNormalLarge")
+        self.network = CreateLabel(frame, "Network: connecting to MuberNet automatically...", 18, -62, 824, "GameFontHighlightSmall")
+        self.location = CreateLabel(frame, "Location: Unknown", 18, -82, 824, "GameFontHighlight")
 
-        CreateLabel(frame, "Available Mages", 18, -151, 320, "GameFontNormal")
-        CreateLabel(frame, "Your Portal Services", 385, -151, 300, "GameFontNormal")
+        self.onlineButton = CreateButton(frame, "Go Online", 18, -106, 120, 26, function()
+            ServicesMod.SetOnline(not MuberDB.online)
+        end, "Offer or stop offering portal services. Network presence is unaffected.")
+        CreateRightButton(frame, "Help", -18, -106, 80, 26, function() NS.Mod("Core.Commands").Help() end)
+        CreateRightButton(frame, "Network Test", -104, -106, 105, 26, function() DiagnosticsMod.Run() end)
+        CreateRightButton(frame, "Scan for Mages", -215, -106, 120, 26, function() ServicesMod.ScanForMages(true) end)
+
+        CreateLabel(frame, "Available Mages", 18, -148, 400, "GameFontNormal")
+        CreateLabel(frame, "Your Portal Services", 445, -148, 380, "GameFontNormal")
 
         self.mageRows = {}
         for index = 1, ConstantsMod.MaxVisibleMages do
-            local row = CreateButton(frame, "", 18, -173 - ((index - 1) * 31), 345, 27, function(button)
+            local row = CreateButton(frame, "", 18, -170 - ((index - 1) * 30), 400, 26, function(button)
                 if not button.mageName then return end
                 UI.selectedMage = button.mageName
                 local choices = DestinationsForListing(NS.State.listings[UtilMod.NameKey(button.mageName)])
@@ -251,59 +306,60 @@ function UI:Show()
             self.mageRows[index] = row
         end
 
-        self.selectedInfo = CreateLabel(frame, "Select a Mage above to request a portal.", 18, -407, 345, "GameFontHighlight")
-        self.destinationButton = CreateButton(frame, "Destination: —", 18, -431, 230, 26, function() UI:CycleDestination() end)
-        CreateLabel(frame, "Offer (gold)", 258, -427, 85, "GameFontNormalSmall")
-        self.tipEdit = CreateNumericEditBox(frame, 65, 0, "Enter the optional amount of gold the customer offers.")
-        self.tipEdit:SetPoint("TOPLEFT", frame, "TOPLEFT", 258, -450)
-        self.requestButton = CreateButton(frame, "Request Portal", 18, -469, 135, 27, function()
+        self.selectedInfo = CreateLabel(frame, "Select a Mage above to request a portal.", 18, -386, 405, "GameFontHighlight")
+        self.destinationButton = CreateButton(frame, "Destination: —", 18, -408, 245, 26, function() UI:CycleDestination() end)
+        CreateLabel(frame, "Offer (gold)", 275, -404, 90, "GameFontNormalSmall")
+        self.tipEdit = CreateNumericEditBox(frame, 60, 0, "Enter the optional amount of gold the customer offers.")
+        self.tipEdit:SetPoint("TOPLEFT", frame, "TOPLEFT", 275, -422)
+        self.requestButton = CreateButton(frame, "Request Portal", 18, -442, 140, 26, function()
             local tip = tonumber(UI.tipEdit:GetText()) or 0
             if UI.selectedMage and UI.selectedPortal then
                 ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal, tip)
             end
         end)
-        self.outgoingInfo = CreateLabel(frame, "No portal requests sent.", 18, -507, 345, "GameFontHighlightSmall")
+        self.outgoingInfo = CreateLabel(frame, "No portal requests sent.", 18, -478, 405, "GameFontHighlightSmall")
 
         self.portalButtons = {}
         local portalPositions = {
-            { 385, -174 }, { 545, -174 },
-            { 385, -205 }, { 545, -205 },
-            { 385, -236 }, { 545, -236 },
+            { 445, -170 }, { 647, -170 },
+            { 445, -202 }, { 647, -202 },
+            { 445, -234 }, { 647, -234 },
         }
         for index, portal in ipairs(ConstantsMod.Portals) do
             local position = portalPositions[index]
-            local button = CreateButton(frame, portal.name, position[1], position[2], 155, 27, function()
+            local button = CreateButton(frame, portal.name, position[1], position[2], 192, 28, function()
                 ServicesMod.SetDestination(portal.code, not MuberDB.destinations[portal.code])
             end, "Toggle whether " .. portal.name .. " is included in your portal advert. You must know the Portal spell.")
             button:SetNormalFontObject("GameFontHighlightSmall")
+            AddButtonIcon(button, portal.icon)
             self.portalButtons[index] = button
         end
 
-        CreateLabel(frame, "Default price (gold)", 385, -278, 120, "GameFontNormalSmall")
-        self.defaultPriceEdit = CreateNumericEditBox(frame, 65, MuberDB.defaultPrice, "Enter the default advertised price in whole gold.")
-        self.defaultPriceEdit:SetPoint("TOPLEFT", frame, "TOPLEFT", 510, -291)
-        CreateButton(frame, "Set default", 580, -288, 105, 26, function()
+        CreateLabel(frame, "Default price (gold)", 445, -272, 130, "GameFontNormalSmall")
+        self.defaultPriceEdit = CreateNumericEditBox(frame, 60, MuberDB.defaultPrice, "Enter the default advertised price in whole gold.")
+        self.defaultPriceEdit:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, -288)
+        CreateButton(frame, "Set default", 515, -290, 105, 26, function()
             ServicesMod.SetPrice(nil, UI.defaultPriceEdit:GetText())
         end)
-        CreateButton(frame, "Free portals", 385, -320, 105, 26, function() ServicesMod.SetFree(true) end)
-        CreateButton(frame, "Paid portals", 496, -320, 105, 26, function() ServicesMod.SetFree(false) end)
+        CreateButton(frame, "Free portals", 445, -322, 105, 26, function() ServicesMod.SetFree(true) end)
+        CreateButton(frame, "Paid portals", 560, -322, 105, 26, function() ServicesMod.SetFree(false) end)
 
-        CreateLabel(frame, "Incoming Requests", 385, -359, 300, "GameFontNormal")
+        CreateLabel(frame, "Incoming Requests", 445, -358, 380, "GameFontNormal")
         self.requestRows = {}
         for index = 1, ConstantsMod.MaxVisibleRequests do
-            local y = -382 - ((index - 1) * 33)
+            local y = -380 - ((index - 1) * 31)
             local holder = CreateFrame("Frame", nil, frame)
-            holder:SetSize(325, 29)
-            holder:SetPoint("TOPLEFT", frame, "TOPLEFT", 385, y)
-            holder.label = CreateLabel(holder, "", 0, 0, 172, "GameFontHighlightSmall")
-            holder.accept = CreateButton(holder, "Accept", 175, 1, 68, 23, function() ServicesMod.ReplyToRequest(index, true) end)
-            holder.decline = CreateButton(holder, "Decline", 247, 1, 72, 23, function() ServicesMod.ReplyToRequest(index, false) end)
+            holder:SetSize(397, 28)
+            holder:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, y)
+            holder.label = CreateLabel(holder, "", 0, 0, 225, "GameFontHighlightSmall")
+            holder.accept = CreateButton(holder, "Accept", 232, 2, 72, 24, function() ServicesMod.ReplyToRequest(index, true) end)
+            holder.decline = CreateButton(holder, "Decline", 309, 2, 84, 24, function() ServicesMod.ReplyToRequest(index, false) end)
             self.requestRows[index] = holder
         end
 
         local footer = CreateLabel(frame,
             "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. Scan for Mages also runs a Blizzard WHO search. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery. Portal casting, grouping, and payment remain manual.",
-            18, -565, 695, "GameFontDisableSmall")
+            18, -548, 824, "GameFontDisableSmall")
         footer:SetWordWrap(true)
         self.frame = frame
     end

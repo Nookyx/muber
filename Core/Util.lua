@@ -232,6 +232,18 @@ function Util.IsSameFaction(faction)
     return Util.Faction() ~= nil and faction == Util.Faction()
 end
 
+-- Combat-lockdown gate for UI mutations (frames, buttons, minimap toggles).
+-- Follows the guarded pattern in Core/Net/Transport.lua: never assume the API
+-- exists, and treat a failed lockdown query as "not locked" so behaviour
+-- matches the rest of the codebase.
+function Util.CanMutateUI()
+    if type(InCombatLockdown) == "function" then
+        local ok, locked = pcall(InCombatLockdown)
+        if ok and locked then return false end
+    end
+    return true
+end
+
 function Util.ClampWholeGold(value, fallback)
     local number = tonumber(value)
     if not number then number = fallback or 0 end

@@ -52,13 +52,15 @@ NS.Network = {
     HelperSeedLimit = 40,
 }
 
+-- icon is UI-only art (a city portal icon per destination); the wire protocol
+-- never reads it, so adding it is safe for the codec.
 NS.Portals = {
-    { code = "SW",  name = "Stormwind",      spellID = 10059, faction = "Alliance" },
-    { code = "IF",  name = "Ironforge",      spellID = 11416, faction = "Alliance" },
-    { code = "DN",  name = "Darnassus",      spellID = 11419, faction = "Alliance" },
-    { code = "ORG", name = "Orgrimmar",      spellID = 11417, faction = "Horde" },
-    { code = "UC",  name = "Undercity",      spellID = 11418, faction = "Horde" },
-    { code = "TB",  name = "Thunder Bluff", spellID = 11420, faction = "Horde" },
+    { code = "SW",  name = "Stormwind",      spellID = 10059, faction = "Alliance", icon = "Interface\\Icons\\spell_arcane_portalstormwind" },
+    { code = "IF",  name = "Ironforge",      spellID = 11416, faction = "Alliance", icon = "Interface\\Icons\\spell_arcane_portalironforge" },
+    { code = "DN",  name = "Darnassus",      spellID = 11419, faction = "Alliance", icon = "Interface\\Icons\\spell_arcane_portaldarnassus" },
+    { code = "ORG", name = "Orgrimmar",      spellID = 11417, faction = "Horde", icon = "Interface\\Icons\\spell_arcane_portalorgrimmar" },
+    { code = "UC",  name = "Undercity",      spellID = 11418, faction = "Horde", icon = "Interface\\Icons\\spell_arcane_portalundercity" },
+    { code = "TB",  name = "Thunder Bluff", spellID = 11420, faction = "Horde", icon = "Interface\\Icons\\spell_arcane_portalthunderbluff" },
 }
 
 NS.PortalByCode = {}
