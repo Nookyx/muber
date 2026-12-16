@@ -142,7 +142,9 @@ remains the single publisher.
 3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag's base
    version must match the TOC version; a prerelease suffix such as `-alpha`,
    `-beta.2` or `-rc1` is allowed and marks the GitHub release as a
-   prerelease.
+   prerelease. Each new prerelease for the same base version takes the next
+   suffix number (`-beta` → `-beta.2`); published prereleases are never
+   re-cut.
 4. The release workflow (`.github/workflows/release.yml`) then verifies the
    tag, runs both gates, packages the TOC-listed runtime files with
    `tools/package.lua` into `dist/Muber-<tag-version>.zip` (so a beta and

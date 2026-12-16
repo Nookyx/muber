@@ -64,6 +64,12 @@ then tag the pushed HEAD.
   (`-alpha`, `-beta`, `-beta.2`, `-rc.1`, …) is accepted and marks the GitHub
   release as a prerelease; CurseForge marks tags containing `alpha`/`beta`
   as beta files.
+- Prerelease numbering: each new prerelease for the same base version takes
+  the next suffix number (`-beta` → `-beta.2` → `-beta.3`); moving to a
+  later channel (`-alpha` → `-beta` → `-rc.1`) needs no number. Zip names
+  follow the tag, so artifacts never collide. Never re-cut or delete a
+  published prerelease to "update" it — cut the next number instead (§6 is
+  only for releases that never published or are fundamentally broken).
 - A local tag left on the wrong commit from an earlier attempt must be
   re-pointed before pushing: `git tag -f vX.Y.Z HEAD`. That is safe only
   while the tag is unpushed; once pushed, follow §6 instead.
@@ -132,7 +138,9 @@ git tag -d <tag>                         # deletes the local tag
 ```
 
 Deleting and re-pushing the tag re-triggers the workflow — that is the point.
-Never delete or re-tag a public release without the maintainer's approval.
+For a *published* prerelease, prefer cutting the next suffix number (§3)
+over deleting it; never delete or re-tag a public release without the
+maintainer's approval.
 
 ## Hard rules
 
@@ -146,3 +154,5 @@ Never delete or re-tag a public release without the maintainer's approval.
   without its CHANGELOG section.
 - Only push tags of the form `v<version>` or `v<version>-<suffix>`; any
   other shape fails the workflow or confuses CurseForge.
+- Never re-cut a published tag: a new prerelease for the same base version
+  takes the next suffix number (`-beta` → `-beta.2`), per §3.
