@@ -1,7 +1,8 @@
 # Muber playtest issue specs
 
 Per-issue requirement and design documents for the v0.11.0-beta.4 playtest
-issue batch. Each file is self-contained: it records the requirement, the
+issue batch (items 1-12) and the v0.11.0-beta.5 playtest issue batch (items
+13-18). Each file is self-contained: it records the requirement, the
 grounded current behavior with file and line references, the root cause (once
 confirmed), the design (decided, or options with a recommendation), and the
 test plan. Implementation must not require re-analyzing the project.
@@ -16,7 +17,7 @@ Status vocabulary:
 
 | Item | Title | Status | Decision | File |
 | --- | --- | --- | --- | --- |
-| 1 | Minimap button runtime error (SetVertexColor) | decided | SetAlpha on the button | `01-minimap-refresh-error.md` |
+| 1 | Minimap button runtime error (SetVertexColor) | decided (dimming superseded by 16) | SetAlpha on the button; dimming removed by item 16 | `01-minimap-refresh-error.md` |
 | 2 | "No player named ..." chat lines | decided | Bug: harden suppression + diagnostics | `02-not-found-suppression.md` |
 | 3 | Network self-test looks good | resolved | Informational; nothing to do | this file |
 | 4 | "Available Mages" list scaling | decided | Scrollable list | `04-mage-list-scaling.md` |
@@ -28,6 +29,12 @@ Status vocabulary:
 | 10 | AddOns menu icon | decided | Game-shipped inv_12_mage_portal | `10-addon-icon.md` |
 | 11 | AddOns menu category | decided | Mage Services | `11-addon-category.md` |
 | 12 | Version display suffix | decided | Show suffix in TOC during betas | `12-version-display.md` |
+| 13 | Unresponsive peers re-probed every 60s | open | Proactive back-off proposed; root cause pending debug output | `13-not-found-reprobe-storm.md` |
+| 14 | Main frame strata too low | open | HIGH recommended | `14-main-frame-strata.md` |
+| 15 | Minimap button strata too low | open | LibDBIcon recipe (MEDIUM + level 8) recommended | `15-minimap-button-strata.md` |
+| 16 | Minimap icon must always be 100% visible | decided | Remove alpha dimming entirely (supersedes item 1) | `16-minimap-icon-always-visible.md` |
+| 17 | Minimap icon invisible in manager addon | blocked | Waiting on manager addon identity; diagnostics fix first | `17-minimap-manager-invisible.md` |
+| 18 | Portal services layout holes | open | Own-faction-only compact grid recommended | `18-portal-services-layout.md` |
 
 ## Decision log (user, this session)
 
@@ -45,6 +52,27 @@ Status vocabulary:
   betas; drop it for the final release.
 - Item 3: informational only ("network self test looks good"); nothing to
   do. No spec file, no code change.
+
+## Decision log (v0.11.0-beta.5 playtest batch)
+
+- Numbering: the beta.5 findings continue the existing item numbering as
+  items 13-18 (the user restarted at 1 in the report; the README table is
+  the source of truth).
+- Item 16: the minimap icon must always be 100% visible; the "not offering"
+  alpha dimming is removed entirely. This supersedes the item 1 dimming
+  decision (the item 1 root-cause fix itself stays valid as history).
+- Item 13: fix direction not yet decided. Leading candidate is proactive
+  per-peer back-off that works even when the not-found chat line is
+  unreadable; the user's `/muber debug` output decides the root cause.
+- Items 14/15: strata levels not yet decided (HIGH for the main frame and
+  the LibDBIcon MEDIUM + level 8 recipe are the recommendations).
+- Item 17: blocked on the identity of the user's minimap-button manager
+  addon ("minimapbuttonbutton addon" as written); the diagnostics fix
+  (minimap status in `/muber debug`, recorded registration errors) can land
+  regardless.
+- Item 18: layout approach not yet decided (own-faction-only compact grid
+  recommended; every faction has exactly three portals, so the compacted
+  grid is deterministic).
 
 ## Item 3
 

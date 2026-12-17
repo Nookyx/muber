@@ -3,6 +3,12 @@
 Status: decided. Root cause confirmed against the Forever API index and the
  Forever client behavior observed in the v0.11.0-beta.4 playtest.
 
+> **Superseded in part (v0.11.0-beta.5 playtest, item 16):** the `SetAlpha`
+> dimming decided below is removed entirely; the minimap icon must always be
+> 100% visible. The root-cause fix (never call `SetVertexColor` on a Button)
+> stays valid; only the dimming behavior it enabled is gone. See
+> `16-minimap-icon-always-visible.md`.
+
 ## Requirement
 
 No runtime errors during play. The playtest logged:
