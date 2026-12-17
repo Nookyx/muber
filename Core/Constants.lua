@@ -34,6 +34,11 @@ NS.Network = {
     ChannelFresh = 90,
     OfflineCooldown = 300,
     RejectedCooldown = 1800,
+    -- A trusted peer that never answers gets at most this many probes per
+    -- silent episode before Discovery marks it offline (reason SILENT).
+    -- On Forever the not-found line can arrive as an unreadable secret value,
+    -- so the reactive not-found back-off never runs for such peers.
+    SilentProbeLimit = 1,
     CandidateTries = 2,
     CandidateRetryGap = 300,
     CandidateTTL = 14 * 24 * 60 * 60,

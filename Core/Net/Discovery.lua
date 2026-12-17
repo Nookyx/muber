@@ -461,7 +461,17 @@ function Discovery.WhisperRound(scope, force)
             if not blockedNow and not maxed and not (record.offlineUntil and record.offlineUntil > now) and
                 not (record.rejectedUntil and record.rejectedUntil > now) and
                 now - (record.lastQueryAt or 0) >= (force and 15 or gap) then
-                selected[#selected + 1] = entry
+                if (entry.contact or entry.direct) and (record.tries or 0) >= ConstantsMod.Network.SilentProbeLimit then
+                    -- Item 13: a trusted peer that would be probed now but has
+                    -- already used its probe budget is taken offline with reason
+                    -- SILENT instead of being re-probed. On Forever the not-found
+                    -- line can arrive as an unreadable secret value, so the
+                    -- reactive not-found back-off never runs for such peers and
+                    -- rounds would otherwise whisper them every round forever.
+                    Discovery.MarkOffline(entry.name, "SILENT")
+                else
+                    selected[#selected + 1] = entry
+                end
             end
         end
     end

@@ -185,6 +185,139 @@ T.test("a secret system line without a recent Muber whisper is not suspected (it
     T.clean(world)
 end)
 
+T.test("a silent trusted peer is taken offline instead of re-probed every round (item 13)", function()
+    -- Beta.7 item 13, option B: on Forever the not-found line can arrive as an
+    -- unreadable secret value, so the reactive MarkOffline path never runs and
+    -- a trusted peer that never answers is re-probed every round. The round
+    -- must bound this addon-side: at most one probe per silent episode, then
+    -- the peer goes offline with reason SILENT.
+    local world = T.newWorld()
+    local client = world:addClient("Alara", { secretNotFound = true })
+    T.settle(world)
+
+    local Discovery = client.env.Muber.Net.Discovery
+    -- A directly heard peer that never answers; its not-found lines arrive
+    -- secret (secretNotFound), so only the round-level bound can stop it.
+    T.ok(Discovery.RememberDirect("Silent Peer", "Silent Peer", "WHISPER", "H"), "peer seeded")
+
+    local function probesTo(name)
+        local count = 0
+        for _, sent in ipairs(client.sent) do
+            if sent[3] == "WHISPER" and sent[4] == name then count = count + 1 end
+        end
+        return count
+    end
+
+    -- Round 1: the peer gets its single probe.
+    world:advance(10)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(probesTo("Silent Peer"), 1, "one probe sent")
+    T.ok(client.env.MuberDB.network.direct.silentpeer, "peer still active after one probe")
+    T.ok(not client.env.MuberDB.network.offline.silentpeer, "no offline record yet")
+
+    -- Round 2 after the gap: the bound fires instead of a second probe.
+    world:advance(20)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(probesTo("Silent Peer"), 1, "no second probe for a silent peer")
+    local offline = client.env.MuberDB.network.offline.silentpeer
+    T.ok(offline, "silent peer marked offline")
+    T.eq(offline.reason, "SILENT")
+    T.ok(not offline.rejectedUntil, "one probe keeps the short cooldown only")
+    T.ok(not client.env.MuberDB.network.direct.silentpeer, "peer removed from the direct table")
+
+    -- Round 3: the peer is gone from every table; nothing to probe.
+    world:advance(20)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(probesTo("Silent Peer"), 1, "no further probes in later rounds")
+
+    -- The visible storm is bounded: at most one not-found line per silent
+    -- episode (the first line may still be visible; that residue is parked).
+    local lines = 0
+    for _, text in ipairs(world:visibleTexts("Alara")) do
+        if text:find("No player named 'Silent Peer'", 1, true) then lines = lines + 1 end
+    end
+    T.eq(lines, 1, "one visible not-found line for the whole episode")
+    T.clean(world)
+end)
+
+T.test("inbound traffic re-establishes a silent peer with a fresh probe budget (item 13)", function()
+    -- The SILENT bound must not be permanent: inbound traffic (RememberPeer /
+    -- RememberDirect) lifts the offline record, and a rediscovered peer earns
+    -- one more probe before the bound fires again.
+    local world = T.newWorld()
+    local client = world:addClient("Alara", { secretNotFound = true })
+    T.settle(world)
+
+    local Discovery = client.env.Muber.Net.Discovery
+    T.ok(Discovery.RememberDirect("Silent Peer", "Silent Peer", "WHISPER", "H"), "peer seeded")
+
+    local function probesTo(name)
+        local count = 0
+        for _, sent in ipairs(client.sent) do
+            if sent[3] == "WHISPER" and sent[4] == name then count = count + 1 end
+        end
+        return count
+    end
+
+    -- First episode: one probe, then the bound takes the peer offline.
+    world:advance(10)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(probesTo("Silent Peer"), 1, "first episode probe")
+    world:advance(20)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.ok(client.env.MuberDB.network.offline.silentpeer, "peer offline after the silent episode")
+
+    -- The peer comes back through the verified-contact path.
+    T.ok(Discovery.RememberPeer("Silent Peer", "Silent Peer", "WHISPER"), "peer re-established")
+    T.ok(not client.env.MuberDB.network.offline.silentpeer, "offline record lifted by inbound traffic")
+    T.ok(client.env.MuberDB.network.peers.silentpeer, "peer restored as a verified contact")
+
+    -- Fresh budget: the next round probes it once more.
+    world:advance(20)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(probesTo("Silent Peer"), 2, "re-established peer gets one fresh probe")
+
+    -- And the bound fires again after that single probe.
+    world:advance(20)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(probesTo("Silent Peer"), 2, "the bound applies again to the re-established peer")
+    T.eq(client.env.MuberDB.network.offline.silentpeer.reason, "SILENT")
+    T.clean(world)
+end)
+
+T.test("/muber debug prints the secret not-found counters (item 13)", function()
+    -- The beta.6 CHANGELOG claimed /muber debug counts secret lines, but the
+    -- two counters only printed inside the Network self-test report. The
+    -- /muber debug branch must print both labels too.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    client:systemSecretText("Some unreadable system line.")
+    T.settle(world)
+    T.ok((client.env.Muber.State.secretSystemMessages or 0) >= 1, "secret line counted")
+
+    client.env.SlashCmdList.MUBER("debug")
+    local secretSeen, suspected = false, false
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        if text:find("Unreadable (secret) system chat lines seen:", 1, true) then
+            secretSeen = true
+            T.ok(not text:find(": 0", 1, true), "counter prints its value, not zero")
+        end
+        if text:find("suspected not-found", 1, true) then suspected = true end
+    end
+    T.ok(secretSeen, "secret line counter printed by /muber debug")
+    T.ok(suspected, "suspected not-found counter printed by /muber debug")
+    T.clean(world)
+end)
+
 T.test("InstallFilters retries from the maintenance ticker after a failure", function()
     -- Hardening: a failed install (API missing or throwing) is counted and
     -- retried by the 5s maintenance ticker instead of being marked done.
