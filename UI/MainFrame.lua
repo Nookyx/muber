@@ -340,15 +340,24 @@ function UI:Show()
         self.network = CreateLabel(frame, "Network: connecting to MuberNet automatically...", 18, -62, 824, "GameFontHighlightSmall")
         self.location = CreateLabel(frame, "Location: Unknown", 18, -82, 824, "GameFontHighlight")
 
+        -- Item 21 (beta.7 playtest): the Go Online tooltip is class-aware.
+        -- A non-mage can never turn advertising on (Services.SetOnline
+        -- forces MuberDB.online false), so the generic "Offer or stop
+        -- offering" text would mislead.
+        local onlineTooltip
+        if UtilMod.IsMage() then
+            onlineTooltip = "Offer or stop offering portal services. Network presence is unaffected."
+        else
+            onlineTooltip = "Connect to the Muber network to find Mages and request portals. Portal advertising is Mage-only."
+        end
         self.onlineButton = CreateButton(frame, "Go Online", 18, -106, 120, 26, function()
             ServicesMod.SetOnline(not MuberDB.online)
-        end, "Offer or stop offering portal services. Network presence is unaffected.")
+        end, onlineTooltip)
         CreateRightButton(frame, "Help", -18, -106, 80, 26, function() NS.Mod("Core.Commands").Help() end)
         CreateRightButton(frame, "Network Test", -104, -106, 105, 26, function() DiagnosticsMod.Run() end)
         CreateRightButton(frame, "Scan for Mages", -215, -106, 120, 26, function() ServicesMod.ScanForMages(true) end)
 
         CreateLabel(frame, "Available Mages", 18, -148, 400, "GameFontNormal")
-        CreateLabel(frame, "Your Portal Services", 445, -148, 380, "GameFontNormal")
 
         -- Spec 04: the mage list lives in a scroll frame so any listing count
         -- is reachable. 210px shows seven 30px rows; the template's scrollbar
@@ -382,62 +391,82 @@ function UI:Show()
         end)
         self.outgoingInfo = CreateLabel(frame, "No portal requests sent.", 18, -478, 405, "GameFontHighlightSmall")
 
-        -- Item 18 (beta.5 playtest): every faction has exactly three portals,
-        -- so only the player's own-faction portals get buttons, compacted into
-        -- the slots - no holes for the other faction. Each button carries its
-        -- portal reference; UI:Refresh iterates this compact list.
+        -- Item 21 (beta.7 playtest): offering portal services and answering
+        -- requests is Mage-only. Non-mages keep the request side above and
+        -- the footer below, and get a note in place of the offering column.
+        -- Class cannot change during a session, so this is a build-time
+        -- branch; Refresh's loops over portalButtons and requestRows stay
+        -- valid no-ops on empty tables.
         self.portalButtons = {}
-        local slot = 0
-        for _, portal in ipairs(ConstantsMod.Portals) do
-            if portal.faction == UtilMod.Faction() then
-                local col = slot % 2
-                local row = (slot - col) / 2
-                local button = CreateButton(frame, portal.name, 445 + col * 202, -170 - row * 32, 192, 28, function()
-                    ServicesMod.SetDestination(portal.code, not MuberDB.destinations[portal.code])
-                end, PortalTooltip(portal, ServicesMod.IsPortalLearned(portal)))
-                button:SetNormalFontObject("GameFontHighlightSmall")
-                -- Without the highlight font the button falls back to the default
-                -- (larger) highlight font on hover and the label visibly grows.
-                button:SetHighlightFontObject("GameFontHighlightSmall")
-                AddButtonIcon(button, portal.icon)
-                button.portal = portal
-                self.portalButtons[#self.portalButtons + 1] = button
-                slot = slot + 1
-            end
-        end
-
-        -- The price section and everything below it sit 32px higher than the
-        -- six-slot layout did (item 18), so the right column stays contiguous.
-        CreateLabel(frame, "Default price (gold)", 445, -240, 130, "GameFontNormalSmall")
-        self.defaultPriceEdit = CreateNumericEditBox(frame, 60, MuberDB.defaultPrice, "Enter the default advertised price in whole gold.")
-        self.defaultPriceEdit:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, -256)
-        CreateButton(frame, "Set default", 515, -258, 105, 26, function()
-            ServicesMod.SetPrice(nil, UI.defaultPriceEdit:GetText())
-        end)
-        CreateButton(frame, "Free portals", 445, -290, 105, 26, function() ServicesMod.SetFree(true) end)
-        CreateButton(frame, "Paid portals", 560, -290, 105, 26, function() ServicesMod.SetFree(false) end)
-
-        -- Spec 05: inbound requests get their own titled section, visually
-        -- separated from the outbound services column above it.
-        local separator = frame:CreateTexture(nil, "ARTWORK")
-        separator:SetSize(397, 1)
-        separator:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, -319)
-        separator:SetColorTexture(1, 1, 1, 0.25)
-        self.requestSeparator = separator
-        self.requestsTitle = CreateLabel(frame, "Requests", 445, -326, 380, "GameFontNormal")
         self.requestRows = {}
-        for index = 1, ConstantsMod.MaxVisibleRequests do
-            local y = -348 - ((index - 1) * 31)
-            local holder = CreateFrame("Frame", nil, frame)
-            holder:SetSize(397, 28)
-            holder:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, y)
-            holder.label = CreateLabel(holder, "", 0, 0, 225, "GameFontHighlightSmall")
-            -- Refresh() wires per-item Accept/Decline handlers before showing
-            -- a row; the creation-time handlers are no-ops so a stale row
-            -- index can never fire ReplyToRequest.
-            holder.accept = CreateButton(holder, "Accept", 232, 2, 72, 24, function() end)
-            holder.decline = CreateButton(holder, "Decline", 309, 2, 84, 24, function() end)
-            self.requestRows[index] = holder
+        if UtilMod.IsMage() then
+            CreateLabel(frame, "Your Portal Services", 445, -148, 380, "GameFontNormal")
+
+            -- Item 18 (beta.5 playtest): every faction has exactly three
+            -- portals, so only the player's own-faction portals get buttons,
+            -- compacted into the slots - no holes for the other faction.
+            -- Each button carries its portal reference; UI:Refresh iterates
+            -- this compact list.
+            local slot = 0
+            for _, portal in ipairs(ConstantsMod.Portals) do
+                if portal.faction == UtilMod.Faction() then
+                    local col = slot % 2
+                    local row = (slot - col) / 2
+                    local button = CreateButton(frame, portal.name, 445 + col * 202, -170 - row * 32, 192, 28, function()
+                        ServicesMod.SetDestination(portal.code, not MuberDB.destinations[portal.code])
+                    end, PortalTooltip(portal, ServicesMod.IsPortalLearned(portal)))
+                    button:SetNormalFontObject("GameFontHighlightSmall")
+                    -- Without the highlight font the button falls back to the
+                    -- default (larger) highlight font on hover and the label
+                    -- visibly grows.
+                    button:SetHighlightFontObject("GameFontHighlightSmall")
+                    AddButtonIcon(button, portal.icon)
+                    button.portal = portal
+                    self.portalButtons[#self.portalButtons + 1] = button
+                    slot = slot + 1
+                end
+            end
+
+            -- The price section and everything below it sit 32px higher than
+            -- the six-slot layout did (item 18), so the right column stays
+            -- contiguous.
+            CreateLabel(frame, "Default price (gold)", 445, -240, 130, "GameFontNormalSmall")
+            self.defaultPriceEdit = CreateNumericEditBox(frame, 60, MuberDB.defaultPrice, "Enter the default advertised price in whole gold.")
+            self.defaultPriceEdit:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, -256)
+            CreateButton(frame, "Set default", 515, -258, 105, 26, function()
+                ServicesMod.SetPrice(nil, UI.defaultPriceEdit:GetText())
+            end)
+            CreateButton(frame, "Free portals", 445, -290, 105, 26, function() ServicesMod.SetFree(true) end)
+            CreateButton(frame, "Paid portals", 560, -290, 105, 26, function() ServicesMod.SetFree(false) end)
+
+            -- Spec 05: inbound requests get their own titled section,
+            -- visually separated from the outbound services column above it.
+            local separator = frame:CreateTexture(nil, "ARTWORK")
+            separator:SetSize(397, 1)
+            separator:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, -319)
+            separator:SetColorTexture(1, 1, 1, 0.25)
+            self.requestSeparator = separator
+            self.requestsTitle = CreateLabel(frame, "Requests", 445, -326, 380, "GameFontNormal")
+            for index = 1, ConstantsMod.MaxVisibleRequests do
+                local y = -348 - ((index - 1) * 31)
+                local holder = CreateFrame("Frame", nil, frame)
+                holder:SetSize(397, 28)
+                holder:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, y)
+                holder.label = CreateLabel(holder, "", 0, 0, 225, "GameFontHighlightSmall")
+                -- Refresh() wires per-item Accept/Decline handlers before
+                -- showing a row; the creation-time handlers are no-ops so a
+                -- stale row index can never fire ReplyToRequest.
+                holder.accept = CreateButton(holder, "Accept", 232, 2, 72, 24, function() end)
+                holder.decline = CreateButton(holder, "Decline", 309, 2, 84, 24, function() end)
+                self.requestRows[index] = holder
+            end
+        else
+            -- Item 21: the offering column is replaced by a note for
+            -- non-mages. The request side above and below stays untouched.
+            self.serviceNote = CreateLabel(frame,
+                "Portal services are Mage-only. You can still join the Muber network, browse the Available Mages list, and request portals from a Mage.",
+                445, -170, 380, "GameFontHighlight")
+            self.serviceNote:SetWordWrap(true)
         end
 
         local footer = CreateLabel(frame,

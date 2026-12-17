@@ -654,3 +654,44 @@ T.test("destination button cycles through the selected mage's portals", function
     T.eq(ui.selectedPortal, "SW", "cycle wraps around")
     T.clean(world)
 end)
+
+T.test("non-mages get no offering or requests column", function()
+    -- Item 21 (beta.7 playtest): the requests section must only be shown and
+    -- active for Mages; offering the service is mage-only; other classes can
+    -- only ask available mages to use their portals. Fails before the fix
+    -- (the right column is built for every class and the Go Online tooltip
+    -- is the generic text).
+    local world = T.newWorld()
+    local grunt = world:addClient("Grunt", { class = "Warrior" })
+    T.settle(world)
+    local ui = openWindow(grunt)
+
+    -- The right column is never built for a non-mage.
+    T.eq(#ui.portalButtons, 0, "no portal buttons for a non-mage")
+    T.eq(#ui.requestRows, 0, "no request rows for a non-mage")
+    T.eq(ui.requestsTitle, nil, "no Requests title for a non-mage")
+    T.eq(ui.requestSeparator, nil, "no request separator for a non-mage")
+    T.ok(ui.serviceNote, "a note explains the Mage-only offering")
+    T.ok(ui.serviceNote.text:find("Mage-only", 1, true), "the note mentions the Mage-only rule")
+
+    -- The request side stays for everyone.
+    T.ok(ui.mageScroll, "the Available Mages list survives")
+    T.ok(ui.requestButton, "the Request Portal button survives")
+    T.ok(ui.destinationButton, "the destination button survives")
+
+    -- Go Online is still there but its tooltip is class-aware.
+    ui.onlineButton:RunScript("OnEnter")
+    local tip = grunt.env.GameTooltip.text or ""
+    T.ok(tip:find("Mage-only", 1, true), "Go Online tooltip explains the Mage-only offering")
+
+    -- Clicking Go Online keeps advertising off for a non-mage and prints
+    -- the existing SetOnline guard message.
+    ui.onlineButton:RunScript("OnClick")
+    T.eq(grunt.env.MuberDB.online, false, "a non-mage cannot turn advertising on")
+    local guardMessage = false
+    for _, text in ipairs(world:visibleTexts("Grunt")) do
+        if text:find("Portal advertising is Mage-only", 1, true) then guardMessage = true end
+    end
+    T.ok(guardMessage, "the SetOnline non-mage message prints")
+    T.clean(world)
+end)
