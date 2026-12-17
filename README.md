@@ -1,4 +1,4 @@
-# Muber — Mage Uber
+# Muber - Mage Uber
 
 Muber is a standalone World of Warcraft Forever Mage portal-services addon. It has no Wuber runtime dependency. Its network uses its own `MuberNet` channel and `MUBER` addon-message prefix.
 
@@ -24,13 +24,13 @@ Muber is a standalone World of Warcraft Forever Mage portal-services addon. It h
 
 ## Commands
 
-- `/muber` — open the interface
-- `/muber on` / `/muber off` — start or stop portal advertising (network presence stays enabled)
-- `/muber disconnect` — leave network presence
-- `/muber test` — run the local diagnostics
-- `/muber scan` — refresh known peers and channel presence
-- `/muber peers` — list verified contacts, direct clients, providers and unverified suggestions by source
-- `/muber status` / `/muber debug` — inspect service and transport status
+- `/muber` - open the interface
+- `/muber on` / `/muber off` - start or stop portal advertising (network presence stays enabled)
+- `/muber disconnect` - leave network presence
+- `/muber test` - run the local diagnostics
+- `/muber scan` - refresh known peers and channel presence
+- `/muber peers` - list verified contacts, direct clients, providers and unverified suggestions by source
+- `/muber status` / `/muber debug` - inspect service and transport status
 - `/muber price <gold>` or `/muber price <destination> <gold>`
 - `/muber free` / `/muber paid`
 - `/muber dest <destination>`

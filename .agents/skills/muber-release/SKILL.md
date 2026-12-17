@@ -26,7 +26,7 @@ is broken and the maintainer explicitly approves the fallback.
 ## 1. Version and changelog
 
 1. Bump `## Version:` in `Muber.toc` and `NS.Version` in `Core/Constants.lua`
-   together, in the same commit — check 7 of `tools/check.lua` enforces the
+   together, in the same commit - check 7 of `tools/check.lua` enforces the
    sync and fails if only one moved.
 2. Add a `## <version>` section at the top of `CHANGELOG.md`, newest first,
    matching the existing style. The workflow uses that section verbatim as
@@ -56,12 +56,12 @@ lua5.1 tools/package.lua dist 0.11.0-beta.2    # prerelease label
 
 **The tag must point at a commit that contains the current workflow file**:
 Actions runs the workflow from the tagged commit, not from `main`. A tag on
-an older commit runs the older workflow — or none at all. Push `main` first,
+an older commit runs the older workflow - or none at all. Push `main` first,
 then tag the pushed HEAD.
 
 - Final: `git tag vX.Y.Z && git push origin vX.Y.Z`. The base version must
   equal the TOC version or the workflow fails.
-- Prerelease: `git tag vX.Y.Z-<suffix>` — anything after the first dash
+- Prerelease: `git tag vX.Y.Z-<suffix>` - anything after the first dash
   (`-alpha`, `-beta`, `-beta.2`, `-rc.1`, …) is accepted and marks the GitHub
   release as a prerelease; CurseForge marks tags containing `alpha`/`beta`
   as beta files.
@@ -69,7 +69,7 @@ then tag the pushed HEAD.
   the next suffix number (`-beta` → `-beta.2` → `-beta.3`); moving to a
   later channel (`-alpha` → `-beta` → `-rc.1`) needs no number. Zip names
   follow the tag, so artifacts never collide. Never re-cut or delete a
-  published prerelease to "update" it — cut the next number instead (§6 is
+  published prerelease to "update" it - cut the next number instead (§6 is
   only for releases that never published or are fundamentally broken).
 - A local tag left on the wrong commit from an earlier attempt must be
   re-pointed before pushing: `git tag -f vX.Y.Z HEAD`. That is safe only
@@ -103,7 +103,7 @@ gh release view <tag> --json tagName,name,isPrerelease,assets \
 
 Expect exactly one asset `Muber-<version[-suffix]>.zip`; `isPrerelease` is
 true only for suffixed tags. CurseForge imports the release through its
-webhook automatically — there is no step here. If the file never appears on
+webhook automatically - there is no step here. If the file never appears on
 CurseForge, the cause is CurseForge-side (project Settings → Webhooks).
 
 ## 5. Dry run without publishing
@@ -122,7 +122,7 @@ the `Muber-package` artifact.
 
 ## 6. Retrying a failed release
 
-A failed run is usually a gate failure or a tag/TOC mismatch — nothing was
+A failed run is usually a gate failure or a tag/TOC mismatch - nothing was
 published. Fix forward on `main`, then re-trigger:
 
 ```bash
@@ -138,7 +138,7 @@ git tag -d <tag>                         # deletes the local tag
 # fix, then re-tag and push as above
 ```
 
-Deleting and re-pushing the tag re-triggers the workflow — that is the point.
+Deleting and re-pushing the tag re-triggers the workflow - that is the point.
 For a *published* prerelease, prefer cutting the next suffix number (§3)
 over deleting it; never delete or re-tag a public release without the
 maintainer's approval.

@@ -148,8 +148,8 @@ function UI:Refresh()
             row.mageName = listing.name
             row:Show()
             row:SetText((self.selectedMage == listing.name and "|cffffff00» |r" or "") ..
-                UtilMod.ShortName(listing.name) .. " — " .. (listing.zone or "Unknown") ..
-                " — " .. table.concat(portalBits, ", "))
+                UtilMod.ShortName(listing.name) .. " - " .. (listing.zone or "Unknown") ..
+                " - " .. table.concat(portalBits, ", "))
             if self.selectedMage == listing.name and
                 (not self.selectedPortal or listing.prices[self.selectedPortal] == nil) then
                 local choices = DestinationsForListing(listing)
@@ -168,7 +168,7 @@ function UI:Refresh()
         local portal = ConstantsMod.PortalByCode[self.selectedPortal]
         if portal and selected.prices[portal.code] ~= nil then
             local price = selected.prices[portal.code]
-            self.destinationButton:SetText("Destination: " .. portal.name .. " — " .. (price == 0 and "FREE" or (price .. "g")) .. "  ▾")
+            self.destinationButton:SetText("Destination: " .. portal.name .. " - " .. (price == 0 and "FREE" or (price .. "g")) .. "  ▾")
             self.destinationButton:Enable()
             self.requestButton:Enable()
         else
@@ -180,7 +180,7 @@ function UI:Refresh()
         self.selectedMage = nil
         self.selectedPortal = nil
         self.selectedInfo:SetText("Select a Mage above to request a portal.")
-        self.destinationButton:SetText("Destination: —")
+        self.destinationButton:SetText("Destination: -")
         self.destinationButton:Disable()
         self.requestButton:Disable()
     end
@@ -229,8 +229,8 @@ function UI:Refresh()
     local latest = MuberDB.outgoing[1]
     if latest then
         local portal = ConstantsMod.PortalByCode[latest.portalCode]
-        self.outgoingInfo:SetText("Latest request: " .. UtilMod.ShortName(latest.mage) .. " — " ..
-            (portal and portal.name or latest.portalCode) .. " — " .. latest.status)
+        self.outgoingInfo:SetText("Latest request: " .. UtilMod.ShortName(latest.mage) .. " - " ..
+            (portal and portal.name or latest.portalCode) .. " - " .. latest.status)
     else
         self.outgoingInfo:SetText("No portal requests sent.")
     end
@@ -265,7 +265,7 @@ function UI:Show()
 
         local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         title:SetPoint("TOP", frame, "TOP", 0, -5)
-        title:SetText("Muber — Mage Uber")
+        title:SetText("Muber - Mage Uber")
 
         -- UIPanelCloseButtonNoScripts is pure art with no scripts of its own;
         -- hiding frames is blocked during combat lockdown, so skip silently.
@@ -307,7 +307,7 @@ function UI:Show()
         end
 
         self.selectedInfo = CreateLabel(frame, "Select a Mage above to request a portal.", 18, -386, 405, "GameFontHighlight")
-        self.destinationButton = CreateButton(frame, "Destination: —", 18, -408, 245, 26, function() UI:CycleDestination() end)
+        self.destinationButton = CreateButton(frame, "Destination: -", 18, -408, 245, 26, function() UI:CycleDestination() end)
         CreateLabel(frame, "Offer (gold)", 275, -404, 90, "GameFontNormalSmall")
         self.tipEdit = CreateNumericEditBox(frame, 60, 0, "Enter the optional amount of gold the customer offers.")
         self.tipEdit:SetPoint("TOPLEFT", frame, "TOPLEFT", 275, -422)

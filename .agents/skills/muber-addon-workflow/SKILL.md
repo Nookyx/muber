@@ -48,7 +48,7 @@ agents (Qwen4/OpenCode or otherwise); do not create per-agent duplicates.
   change while locked. `UI/MainFrame.lua` has no combat gating; the only
   lockdown deferrals in the codebase are in `Core/Net/Transport.lua`
   (`InCombatLockdown()` for channel slot swaps,
-  `C_ChatInfo.InChatMessagingLockdown()` for chat sends) — follow that
+  `C_ChatInfo.InChatMessagingLockdown()` for chat sends) - follow that
   pattern for new lockdown-sensitive calls.
 - Addon messages stay within 250 bytes through the single paced outbox in
   `Core/Net/Transport.lua`. Never bypass the network pacing/cooldown
@@ -94,7 +94,7 @@ agents (Qwen4/OpenCode or otherwise); do not create per-agent duplicates.
 ## 4. A fix round
 
 1. Reproduce the finding as a failing test against today's code. If no test
-   can fail, it is not a bug yet — say so.
+   can fail, it is not a bug yet - say so.
 2. Grep every helper and API you plan to call before writing it; confirm it
    exists in the fake and in the real API surface.
 3. Make the fix minimal and local. Do not fix adjacent things in the same
@@ -137,4 +137,4 @@ When adapting a pattern from Wuber or another addon: read the original
 behavior, rewrite it against Muber's modules and identifiers, drop anything
 specific to the source's infrastructure (CI, roles, localization, sites), and
 add or update a test that pins the new behavior. Do not copy harness code
-blindly — Muber's harness is smaller and covers exactly Muber's API surface.
+blindly - Muber's harness is smaller and covers exactly Muber's API surface.

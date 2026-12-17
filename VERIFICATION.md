@@ -60,12 +60,12 @@ Recommended setup:
 - [ ] A clicks Request (or uses the request flow) → B receives the request.
 - [ ] `/muber accept <number>` on B → A gets the portal; A's portal actually
       opens/teleports correctly on the Forever client (Classic destination
-      behavior — verify each supported destination at least once: Stormwind,
+      behavior - verify each supported destination at least once: Stormwind,
       Ironforge, Darnassus, Orgrimmar, Undercity, Thunder Bluff).
 - [ ] `/muber decline <number>` on B → A is told the request was declined; no
       portal opens.
 - [ ] **Sender-of-event identity**: with both A and B offering, B requests from
-      A — the portal that opens must be **A's** (A's destination/price), never
+      A - the portal that opens must be **A's** (A's destination/price), never
       B's own or a spoofed third party's.
 - [ ] Price shown to A matches B's current advertised price after B changes it
       with `/muber price` (update propagates without relogging).
@@ -77,7 +77,7 @@ Recommended setup:
 - [ ] A client that only *requests* portals does not advertise itself as a
       provider.
 - [ ] Requests/beacons appearing to come from a character not in B's verified
-      contacts are treated as **unverified suggestions** only — they never
+      contacts are treated as **unverified suggestions** only - they never
       auto-populate the trusted portal list (check `/muber peers` source
       labels: verified contacts, direct clients, providers, unverified
       suggestions).
@@ -86,14 +86,14 @@ Recommended setup:
 
 - [ ] Send many messages rapidly (spam `/muber scan` / price toggles, or have
       many peers trigger beacons): no chat spam errors, no "message too long"
-      failures — the 250-byte limit plus coalescing must keep every send
+      failures - the 250-byte limit plus coalescing must keep every send
       under the limit.
 - [ ] With several peers connected, watch that D beacons are coalesced (no
       per-peer message floods) and `/muber status` shows sends succeeding with
       drops/hard-fails at 0.
 - [ ] If a channel send is ever rejected (`cantSend` set), the transport falls
       back to whispers for known contacts and recovers when the channel works
-      again — observable as WHISPER route counters increasing in status.
+      again - observable as WHISPER route counters increasing in status.
 
 ## 7. Combat and lockdown behavior
 
@@ -112,7 +112,7 @@ Recommended setup:
       saved variables).
 - [ ] Disable and re-enable the addon (or `/reload`): rejoining happens
       automatically; peers reappear on other clients.
-- [ ] Simulate a channel drop: `/muber disconnect` then `/muber on` — join
+- [ ] Simulate a channel drop: `/muber disconnect` then `/muber on` - join
       succeeds, prefix re-registers, status clean.
 
 ## 9. WoW Forever client compatibility
@@ -123,7 +123,7 @@ Recommended setup:
       spell/tooltip errors for Classic portal spells).
 - [ ] `C_UnitAuras`-style modern API availability: any aura-dependent code path
       (currently none in Muber core) must be availability-checked before use if
-      added later — re-verify this checklist item if aura logic is introduced.
+      added later - re-verify this checklist item if aura logic is introduced.
 
 ---
 

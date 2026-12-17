@@ -3,7 +3,7 @@
 -- Usage: lua5.1 tools/package.lua [output-dir] [release-label]   (default: dist)
 --
 -- The zip contains exactly what the addon needs to load in game: the TOC,
--- the files it lists, plus README.md, LICENSE and NOTICE. Nothing else —
+-- the files it lists, plus README.md, LICENSE and NOTICE. Nothing else -
 -- no tests, no dev tools, no copied reference docs. The file list is
 -- derived from the TOC (the single load-order source of truth), so the
 -- whitelist has no room for anything outside the TOC.
