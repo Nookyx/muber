@@ -376,6 +376,22 @@ T.test("minimap Refresh runs without error and no longer dims the icon", functio
     T.clean(world)
 end)
 
+T.test("own minimap button escapes the LOW minimap cluster (LibDBIcon recipe)", function()
+    -- Item 15 (beta.5 playtest): the minimap cluster is LOW strata and its
+    -- backdrop art draws above the Minimap frame, so a default button parented
+    -- to Minimap renders half-covered by the compass ring. The LibDBIcon
+    -- recipe (MEDIUM strata + level 8) lifts the own button out of the
+    -- cluster. When LibDBIcon is installed it governs its own buttons instead.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local button = client.env.Muber.MinimapButton.button
+    T.ok(button, "own button exists without LibStub")
+    T.eq(button.strata, "MEDIUM", "own button escapes the LOW cluster strata")
+    T.eq(button.level, 8, "own button uses the LibDBIcon level")
+    T.clean(world)
+end)
+
 T.test("location label shows the zone after a refresh (item 1 cascade guard)", function()
     -- The v0.11.0-beta.4 playtest showed "Location: Unknown" in Thunder Bluff:
     -- the SetVertexColor error in MinimapButton:Refresh() aborted UI:Refresh()

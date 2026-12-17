@@ -151,6 +151,15 @@ function MinimapButton:Ensure()
     button:RegisterForDrag("LeftButton")
     button:EnableMouse(true)
 
+    -- Item 15 (beta.5 playtest, LibDBIcon recipe): the MinimapCluster is LOW
+    -- strata and MinimapBackdrop draws above the Minimap frame, so a default
+    -- button parented to Minimap renders half-covered by the compass ring.
+    -- MEDIUM strata escapes the cluster entirely; level 8 matches what
+    -- LibDBIcon-1.0 applies to its own buttons. The library path above is
+    -- deliberately untouched: when LibDBIcon is installed, its recipe governs.
+    button:SetFrameStrata("MEDIUM")
+    button:SetFrameLevel(8)
+
     -- Faction-specific portal atlas (32x32 minimap art); fall back to the
     -- Alliance icon for neutral or unknown factions.
     local atlas = ConstantsMod.MinimapIcons[UtilMod.Faction()] or ConstantsMod.MinimapIcons.Alliance
