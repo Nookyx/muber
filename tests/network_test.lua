@@ -141,6 +141,50 @@ T.test("a not-found line without a Muber whisper stays visible", function()
     T.clean(world)
 end)
 
+T.test("a secret not-found line after a Muber whisper is counted as suspected (item 13)", function()
+    -- Beta.5 playtest: the player keeps seeing "No player named ..." lines.
+    -- The engine-level investigation (canaccessvalue gate in Blizzard's
+    -- ChatFrameFilters ApplyFilter wrapper) says a secret-argument line can
+    -- never be suppressed addon-side, so MarkOffline never runs and the peer
+    -- keeps being re-probed. This test pins the diagnostics that confirm the
+    -- hypothesis in the field: the suspected counter increments, the line
+    -- stays visible (no filter can see it), and the peer is NOT marked
+    -- offline.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { secretNotFound = true })
+    T.settle(world)
+
+    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:secret")
+    T.ok(ok, "whisper queued")
+    T.settle(world)
+
+    T.eq(client.env.Muber.State.secretNotFoundSuspected, 1, "suspected not-found counted")
+    T.ok((client.env.Muber.State.secretSystemMessages or 0) >= 1, "secret line counted")
+    T.ok(not client.env.MuberDB.network.offline.ghostpeer, "peer NOT marked offline (line unreadable)")
+    local found = false
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        if text:find("No player named 'Ghost Peer'", 1, true) then found = true end
+    end
+    T.ok(found, "secret line visible: filters cannot suppress it")
+    T.clean(world)
+end)
+
+T.test("a secret system line without a recent Muber whisper is not suspected (item 13)", function()
+    -- The counter must stay zero for secret lines that are not correlated
+    -- with a Muber whisper window, so /muber debug can tell suspected
+    -- not-found responses apart from unrelated secret lines.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    client:systemSecretText("Some other system message.")
+    T.settle(world)
+
+    T.eq(client.env.Muber.State.secretSystemMessages, 1, "secret line counted")
+    T.ok(not client.env.Muber.State.secretNotFoundSuspected, "no suspicion without a whisper")
+    T.clean(world)
+end)
+
 T.test("InstallFilters retries from the maintenance ticker after a failure", function()
     -- Hardening: a failed install (API missing or throwing) is counted and
     -- retried by the 5s maintenance ticker instead of being marked done.

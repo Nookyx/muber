@@ -438,6 +438,7 @@ local function NewClient(world, name, opts)
         hardFail = opts.hardFail,
         knownSpells = opts.spells or {},
         combat = opts.combat or false,
+        secretNotFound = opts.secretNotFound,
         loaded = false,
         whoResults = opts.whoResults or {},
         whoCount = 0,
@@ -487,6 +488,18 @@ local function NewClient(world, name, opts)
     -- pixels (y up, like frames); tests place it with client:SetCursor(x, y).
     client.cursorX, client.cursorY = 0, 0
     function env.GetCursorPosition() return client.cursorX, client.cursorY end
+
+    -- Secret-value representation (item 13): the real client can deliver some
+    -- chat event arguments as "secret" values that addons can neither read nor
+    -- match; issecretvalue() returns true for them. The harness represents
+    -- such values as tables flagged secret = true, keeping the would-be text
+    -- in .text so the chat window can still display the line: the player sees
+    -- it, the addon cannot. Blizzard's filter wrapper skips callbacks on
+    -- secret arguments (canaccessvalue gate, ChatFrameFilters.lua), so
+    -- secret deliveries bypass chatFilterSuppresses (see flushPendingDeliveries).
+    function env.issecretvalue(value)
+        return type(value) == "table" and value.secret == true or false
+    end
 
     env.SlashCmdList = {}
     world.slashCmdLists = world.slashCmdLists or {}
@@ -686,12 +699,23 @@ local function NewClient(world, name, opts)
                 if not found then
                     -- Match the client's whisper-to-unknown behavior so tests
                     -- can assert the not-found path (Discovery parses this).
+                    -- With secretNotFound the line arrives as a secret value
+                    -- instead (the beta.5 item-13 hypothesis).
                     world.pendingDeliveries = world.pendingDeliveries or {}
-                    world.pendingDeliveries[#world.pendingDeliveries + 1] = {
-                        at = world.time,
-                        receiver = client,
-                        systemText = "No player named '" .. tostring(target) .. "' is currently playing.",
-                    }
+                    local notFound = "No player named '" .. tostring(target) .. "' is currently playing."
+                    if client.secretNotFound then
+                        world.pendingDeliveries[#world.pendingDeliveries + 1] = {
+                            at = world.time,
+                            receiver = client,
+                            secretText = { secret = true, text = notFound },
+                        }
+                    else
+                        world.pendingDeliveries[#world.pendingDeliveries + 1] = {
+                            at = world.time,
+                            receiver = client,
+                            systemText = notFound,
+                        }
+                    end
                 end
             end
             DeliverAddonMessage(client, prefix, text, distribution, target)
@@ -888,6 +912,19 @@ function clientMeta:systemText(text)
     }
 end
 
+-- Simulate a system line that arrives as a secret value (item 13): the
+-- engine's filter wrapper skips every message filter on secret arguments
+-- (canaccessvalue gate), so the line is always displayed while the addon
+-- cannot read or match it.
+function clientMeta:systemSecretText(text)
+    self.world.pendingDeliveries = self.world.pendingDeliveries or {}
+    self.world.pendingDeliveries[#self.world.pendingDeliveries + 1] = {
+        at = self.world.time,
+        receiver = self,
+        secretText = { secret = true, text = tostring(text) },
+    }
+end
+
 -- ---------------------------------------------------------------------------
 -- World methods
 -- ---------------------------------------------------------------------------
@@ -946,6 +983,12 @@ function worldMeta:flushPendingDeliveries()
                 if not delivery.receiver:chatFilterSuppresses("CHAT_MSG_SYSTEM", delivery.systemText) then
                     delivery.receiver:print(delivery.systemText)
                 end
+            elseif delivery.secretText then
+                -- Secret lines bypass the filter pipeline by engine design
+                -- (canaccessvalue gate in ChatFrameFilters.lua ApplyFilter):
+                -- the event always fires and the line is always displayed.
+                delivery.receiver:fire("CHAT_MSG_SYSTEM", delivery.secretText)
+                delivery.receiver:print(delivery.secretText.text)
             else
                 delivery.receiver:fire("CHAT_MSG_ADDON", unpack(delivery.payload))
             end

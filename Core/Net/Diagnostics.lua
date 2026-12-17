@@ -143,6 +143,10 @@ function Diagnostics.Run()
             TransportMod.filterInstallAttempts or 0, TransportMod.filterInstallFailures or 0,
             TransportMod.lastFilterError and ("; last error: " .. tostring(TransportMod.lastFilterError)) or ""))
         UtilMod.Print("Unreadable (secret) system chat lines seen: " .. tostring(NS.State and NS.State.secretSystemMessages or 0))
+        -- Item 13 diagnostics: a nonzero value here confirms the beta.5
+        -- hypothesis - the visible not-found lines arrive as secret values,
+        -- so the chat filter can never suppress them (canaccessvalue gate).
+        UtilMod.Print("Secret system lines right after a Muber whisper (suspected not-found): " .. tostring(NS.State and NS.State.secretNotFoundSuspected or 0))
         UtilMod.Print("MuberNet: " .. (joined and "joined" or "not joined"))
         if sentDelta > 0 then
             UtilMod.Print("Outgoing API: accepted " .. sentDelta .. " addon message(s). This confirms local API acceptance, not remote receipt.")

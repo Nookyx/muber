@@ -622,6 +622,23 @@ function Discovery.OnSystemMessage(message)
         local ok, secret = pcall(issecretvalue, message)
         if ok and secret == true then
             if NS.State then NS.State.secretSystemMessages = (NS.State.secretSystemMessages or 0) + 1 end
+            -- Item 13 diagnostics (beta.6): a secret system line right after a
+            -- Muber whisper is a suspected (unreadable) not-found response.
+            -- Blizzard's filter wrapper skips callbacks on secret arguments
+            -- (canaccessvalue gate, ChatFrameFilters.lua ApplyFilter), so such
+            -- a line can never be hidden addon-side and MarkOffline never runs
+            -- for the peer, which then keeps being re-probed. Correlate
+            -- against the whisper window so /muber debug can tell suspected
+            -- not-found responses apart from unrelated secret lines.
+            if NS.State and TransportMod and type(TransportMod.recentWhispers) == "table" then
+                local now = Now()
+                for _, attempt in pairs(TransportMod.recentWhispers) do
+                    if now - (attempt.at or 0) <= ConstantsMod.Network.WhisperNotFoundWindow then
+                        NS.State.secretNotFoundSuspected = (NS.State.secretNotFoundSuspected or 0) + 1
+                        break
+                    end
+                end
+            end
             return false
         end
     end

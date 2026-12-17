@@ -5,6 +5,7 @@
 - The main window now uses HIGH frame strata, so other addons' frames no longer cover it.
 - The own minimap button now uses the LibDBIcon strata recipe (MEDIUM + level 8), escaping the LOW-strata minimap cluster that covered it half behind the compass ring. When LibDBIcon-1.0 is installed, the library's own recipe governs.
 - The portal services grid now creates only the player's own-faction portals, compacted with no empty row or hole for the other faction. The price section and the requests list move up 32px so the right column stays contiguous.
+- Diagnostics for the recurring "player not found" whisper lines: `/muber debug` now counts secret (unreadable) system chat lines that arrive right after a Muber whisper. Blizzard's chat-filter wrapper skips callbacks on secret arguments by design, so such lines can never be suppressed addon-side; this counter confirms whether the visible lines are engine-secret. No probing behavior changes yet - the item is parked pending the debug output.
 
 ## 0.11.0-beta.5
 - The "Available Mages" list is now scrollable: rows live in a `UIPanelScrollFrameTemplate` scroll area and are created on demand, so any listing count (1, 13, 50, 100+) is reachable. The old seven-row `MaxVisibleMages` cap is removed; the scroll offset clamps automatically when the list shrinks.
