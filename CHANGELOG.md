@@ -3,6 +3,7 @@
 ## 0.11.0-beta.7
 - Muber's own minimap button is now named (`MuberMinimapButton`), so minimap-button managers that collect named frames (such as MinimapButtonButton) list it. Previously the frame was unnamed and invisible to name-based managers.
 - The addon list now shows a Mage-portal icon for Muber: the TOC switches from `IconTexture` (a texture path that does not resolve on Forever, leaving the default question mark) to `IconAtlas: portalblue`, which is verified present in the client's atlas data.
+- Unlearned portal buttons no longer overflow: the label is a compact grey `Name (unlearned)` instead of the long `[NOT LEARNED]` prefix. The buttons stay enabled (Forever has no `SetMotionScriptsWhileAllowed`, so a disabled button could never show a tooltip) and their tooltip now tracks the learned state; clicking an unlearned portal prints why it cannot be offered.
 
 ## 0.11.0-beta.6
 - The minimap icon is now always 100% visible: the "not offering" alpha dimming is removed. The online state is still communicated by the button tooltip and the frame's status line.

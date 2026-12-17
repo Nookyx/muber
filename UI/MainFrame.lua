@@ -43,6 +43,18 @@ local function CreateButton(parent, text, x, y, width, height, callback, tooltip
     return button
 end
 
+-- Item 19: portal-button tooltip that matches the current learned state.
+-- SetMotionScriptsWhileAllowed does not exist on Forever, so a disabled
+-- button can never fire OnEnter/OnLeave; unlearned portals stay enabled and
+-- explain themselves here (clicking is refused by Services.SetDestination,
+-- which prints the guidance).
+local function PortalTooltip(portal, learned)
+    if learned == false then
+        return "You haven't learned Portal: " .. portal.name .. " yet, so it cannot be offered."
+    end
+    return "Toggle whether " .. portal.name .. " is included in your portal advert."
+end
+
 -- Right-aligned counterpart of CreateButton: anchors to the parent's right
 -- edge so a row of buttons stays tidy regardless of their widths.
 local function CreateRightButton(parent, text, rightInset, y, width, height, callback, tooltip)
@@ -230,7 +242,9 @@ function UI:Refresh()
         local enabled = MuberDB.destinations[portal.code]
         local label
         if learned == false then
-            label = "|cff888888[NOT LEARNED]|r " .. portal.name
+            -- Item 19: compact grey label; the old "[NOT LEARNED] Name"
+            -- prefix overflowed the 192px button.
+            label = "|cff888888" .. portal.name .. " (unlearned)|r"
         else
             label = (enabled and "|cff00ff00[ON]|r " or "|cffff6666[OFF]|r ") .. portal.name
             if learned == true then
@@ -240,7 +254,12 @@ function UI:Refresh()
         end
         button:SetText(label)
         button:Show()
-        if learned == false then button:Disable() else button:Enable() end
+        -- Item 19: never Disable() here - a disabled button cannot show a
+        -- tooltip on Forever. The tooltip tracks the learned state; clicking
+        -- an unlearned portal is refused by Services.SetDestination with a
+        -- printed explanation.
+        button:Enable()
+        SetControlTooltip(button, PortalTooltip(portal, learned))
     end
 
     local pending = ServicesMod.PendingIncoming()
@@ -375,7 +394,7 @@ function UI:Show()
                 local row = (slot - col) / 2
                 local button = CreateButton(frame, portal.name, 445 + col * 202, -170 - row * 32, 192, 28, function()
                     ServicesMod.SetDestination(portal.code, not MuberDB.destinations[portal.code])
-                end, "Toggle whether " .. portal.name .. " is included in your portal advert. You must know the Portal spell.")
+                end, PortalTooltip(portal, ServicesMod.IsPortalLearned(portal)))
                 button:SetNormalFontObject("GameFontHighlightSmall")
                 -- Without the highlight font the button falls back to the default
                 -- (larger) highlight font on hover and the label visibly grows.

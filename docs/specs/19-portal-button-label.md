@@ -67,15 +67,19 @@ Rewrite the existing test "portal buttons carry city icons and disable
 unlearned portals" (`tests/ui_test.lua:56-89`), which asserts the old
 `[NOT LEARNED]` text and disabled state:
 
-1. Unlearned button text contains `Stormwind (unlearned)` and does not
-   contain `[NOT LEARNED]`.
+1. Unlearned button text contains `Ironforge (unlearned)` and does not
+   contain `[NOT LEARNED]` (the test client knows only Stormwind).
 2. The unlearned button is still enabled (`IsEnabled()`).
 3. Clicking the unlearned button prints the SetDestination guidance
-   ("You haven't learned Portal: Stormwind").
+   ("You haven't learned Portal: Ironforge").
 4. Tooltip is dynamic: run `OnEnter` on the unlearned button and assert
    `GameTooltip.text` says the portal is not learned; learn the spell
-   (`client.knownSpells` + `UI:Refresh()`), run `OnEnter` again, and assert
-   the text switched to the toggle wording.
+   mid-session with the test-only harness helper
+   `env.LearnSpellForTests(spellID)` (the harness builds the IsSpellKnown
+   set once at client creation, so mutating `knownSpells` alone does not
+   work), call `UI:Refresh()`, run `OnEnter` again, and assert the text
+   switched to the toggle wording without the old "You must know the
+   Portal spell" clause.
 
 The test fails before the fix (old label form, disabled button, static
 tooltip) and passes after.

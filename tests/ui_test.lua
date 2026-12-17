@@ -53,7 +53,13 @@ T.test("main frame sits above other addon frames (HIGH strata)", function()
     T.clean(world)
 end)
 
-T.test("portal buttons carry city icons and disable unlearned portals", function()
+T.test("portal buttons carry city icons and explain unlearned portals via label and tooltip", function()
+    -- Item 19 (beta.7 playtest): the "[NOT LEARNED]" prefix overflowed the
+    -- 192px button. SetMotionScriptsWhileAllowed does not exist on Forever,
+    -- so a disabled button can never fire OnEnter/OnLeave and show a
+    -- tooltip; the button stays enabled, the label is a compact grey
+    -- "Name (unlearned)", and the tooltip explains the state. Fails before
+    -- the fix (old label form, disabled button, static build-time tooltip).
     local world = T.newWorld()
     local learner = world:addClient("Learner", { spells = { 10059 } }) -- only Stormwind
     T.settle(world)
@@ -76,15 +82,40 @@ T.test("portal buttons carry city icons and disable unlearned portals", function
         T.ok(button.shown, portal.code .. " button visible")
     end
 
-    -- Stormwind is learned and enabled; Ironforge is learned=false.
+    -- Stormwind is learned and enabled; Ironforge is unlearned.
     local sw, ironforge
     for index, portal in ipairs(own) do
         if portal.code == "SW" then sw = ui.portalButtons[index] end
         if portal.code == "IF" then ironforge = ui.portalButtons[index] end
     end
     T.ok(sw:IsEnabled(), "learned portal button enabled")
-    T.ok(ironforge:GetText():find("NOT LEARNED", 1, true), "unlearned portal labeled")
-    T.ok(not ironforge:IsEnabled(), "unlearned portal button disabled")
+    T.ok(ironforge:GetText():find("Ironforge (unlearned)", 1, true), "unlearned label is the compact form")
+    T.ok(not ironforge:GetText():find("NOT LEARNED", 1, true), "old overflowing prefix is gone")
+    T.ok(ironforge:IsEnabled(), "unlearned portal button stays enabled so it can show a tooltip")
+
+    -- Dynamic tooltip: the unlearned state explains the missing spell.
+    ironforge:RunScript("OnEnter")
+    local tip = learner.env.GameTooltip.text or ""
+    T.ok(tip:find("haven't learned", 1, true), "unlearned tooltip explains the missing spell")
+
+    -- Clicking an unlearned portal hits the SetDestination guard and prints
+    -- the guidance instead of silently doing nothing.
+    ironforge:RunScript("OnClick")
+    local guidance = false
+    for _, text in ipairs(world:visibleTexts("Learner")) do
+        if text:find("You haven't learned Portal: Ironforge", 1, true) then guidance = true end
+    end
+    T.ok(guidance, "click prints the SetDestination guidance")
+
+    -- Learn Ironforge mid-session and refresh: label and tooltip switch.
+    learner.env.LearnSpellForTests(11416)
+    ui:Refresh()
+    T.ok(ironforge:IsEnabled(), "learned portal button enabled")
+    T.ok(not ironforge:GetText():find("unlearned", 1, true), "learned label drops the unlearned marker")
+    ironforge:RunScript("OnEnter")
+    tip = learner.env.GameTooltip.text or ""
+    T.ok(tip:find("Toggle", 1, true), "learned tooltip explains the toggle")
+    T.ok(not tip:find("haven't learned", 1, true), "learned tooltip no longer claims the spell is missing")
     T.clean(world)
 end)
 

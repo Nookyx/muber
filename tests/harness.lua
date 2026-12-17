@@ -595,6 +595,15 @@ local function NewClient(world, name, opts)
     env.C_SpellBook = { IsSpellKnown = env.C_SpellBook_IsSpellKnown }
     function env.IsSpellKnown(spellID) return env.C_SpellBook_IsSpellKnown(spellID) end
     function env.IsPlayerSpell(spellID) return env.C_SpellBook_IsSpellKnown(spellID) end
+    -- Test-only (mirrors SetInCombatLockdownForTests): learn a spell
+    -- mid-session. Updates the array read by GetSpellName/GetSpellLink and
+    -- the IsSpellKnown set, so UI state can be re-refreshed afterwards.
+    function env.LearnSpellForTests(spellID)
+        spellID = tonumber(spellID)
+        if not spellID then return end
+        client.knownSpells[#client.knownSpells + 1] = spellID
+        spellSet[spellID] = true
+    end
 
     -- WHO list surface for WhoDiscovery (type-guarded; safe to fire manually).
     function env.C_FriendList_SetWhoToUi(flag) client.whoToUi = flag end
