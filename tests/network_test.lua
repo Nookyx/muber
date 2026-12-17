@@ -98,7 +98,7 @@ T.test("whisper to an unknown player records a not-found back-off", function()
 end)
 
 T.test("the not-found line for a Muber whisper is hidden from chat", function()
-    -- Item 2: the beta.4 playtest leaked "No player named ..." lines for stale
+    -- The beta.4 playtest leaked "No player named ..." lines for stale
     -- persisted peers. The suppression filter must be registered on the client
     -- and the client-generated line must never reach chat text, while the
     -- back-off bookkeeping still runs through the addon's own handler.
@@ -141,7 +141,7 @@ T.test("a not-found line without a Muber whisper stays visible", function()
     T.clean(world)
 end)
 
-T.test("a secret not-found line after a Muber whisper is counted as suspected (item 13)", function()
+T.test("a secret not-found line after a Muber whisper is counted as suspected", function()
     -- Beta.5 playtest: the player keeps seeing "No player named ..." lines.
     -- The engine-level investigation (canaccessvalue gate in Blizzard's
     -- ChatFrameFilters ApplyFilter wrapper) says a secret-argument line can
@@ -169,7 +169,7 @@ T.test("a secret not-found line after a Muber whisper is counted as suspected (i
     T.clean(world)
 end)
 
-T.test("a secret system line without a recent Muber whisper is not suspected (item 13)", function()
+T.test("a secret system line without a recent Muber whisper is not suspected", function()
     -- The counter must stay zero for secret lines that are not correlated
     -- with a Muber whisper window, so /muber debug can tell suspected
     -- not-found responses apart from unrelated secret lines.
@@ -185,8 +185,8 @@ T.test("a secret system line without a recent Muber whisper is not suspected (it
     T.clean(world)
 end)
 
-T.test("a silent trusted peer is taken offline instead of re-probed every round (item 13)", function()
-    -- Beta.7 item 13, option B: on Forever the not-found line can arrive as an
+T.test("a silent trusted peer is taken offline instead of re-probed every round", function()
+    -- MUB-1 option B (beta.7): on Forever the not-found line can arrive as an
     -- unreadable secret value, so the reactive MarkOffline path never runs and
     -- a trusted peer that never answers is re-probed every round. The round
     -- must bound this addon-side: at most one probe per silent episode, then
@@ -243,7 +243,7 @@ T.test("a silent trusted peer is taken offline instead of re-probed every round 
     T.clean(world)
 end)
 
-T.test("inbound traffic re-establishes a silent peer with a fresh probe budget (item 13)", function()
+T.test("inbound traffic re-establishes a silent peer with a fresh probe budget", function()
     -- The SILENT bound must not be permanent: inbound traffic (RememberPeer /
     -- RememberDirect) lifts the offline record, and a rediscovered peer earns
     -- one more probe before the bound fires again.
@@ -292,7 +292,7 @@ T.test("inbound traffic re-establishes a silent peer with a fresh probe budget (
     T.clean(world)
 end)
 
-T.test("/muber debug prints the secret not-found counters (item 13)", function()
+T.test("/muber debug prints the secret not-found counters", function()
     -- The beta.6 CHANGELOG claimed /muber debug counts secret lines, but the
     -- two counters only printed inside the Network self-test report. The
     -- /muber debug branch must print both labels too.

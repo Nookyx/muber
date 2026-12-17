@@ -19,11 +19,11 @@ handled. The full method is the `muber-issues` agent skill
   `CHANGELOG.md` at the repository root, and the full record stays in git
   history.
 
-## Item 13
+## MUB-1
 
-Item 13 (legacy numbering) is parked, not resolved: the "never visible"
-not-found goal waits at an engine wall. Its durable facts and the rejected
-design live in `KNOWLEDGE.md`.
+MUB-1 (the "never visible" not-found goal) is parked, not resolved: it
+waits at an engine wall. Its durable facts and the rejected design live in
+`KNOWLEDGE.md`.
 
 `docs/` is dev-only (listed under `ignore:` in `.pkgmeta`), so none of this
 ships.

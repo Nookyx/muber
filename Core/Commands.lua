@@ -127,7 +127,7 @@ local function HandleSlashCommand(input)
         UtilMod.Print("Outgoing addon messaging restriction flag (diagnostic only): " .. restricted)
         UtilMod.Print("Transport diagnostics: " .. TransportMod.DebugText())
         DiagnosticsMod.ReportInbound()
-        -- Item 13: the secret not-found counters belong here too, not only in
+        -- MUB-1: the secret not-found counters belong here too, not only in
         -- the network self-test report, so /muber debug shows them on its own.
         DiagnosticsMod.ReportSecretLines()
     else

@@ -43,7 +43,7 @@ local function CreateButton(parent, text, x, y, width, height, callback, tooltip
     return button
 end
 
--- Item 19: portal-button tooltip that matches the current learned state.
+-- Portal-button tooltip that matches the current learned state.
 -- SetMotionScriptsWhileAllowed does not exist on Forever, so a disabled
 -- button can never fire OnEnter/OnLeave; unlearned portals stay enabled and
 -- explain themselves here (clicking is refused by Services.SetDestination,
@@ -116,7 +116,7 @@ local function DestinationsForListing(listing)
 end
 
 -- Mage rows are children of the mage-list scroll child and are created on
--- demand by Refresh() (spec 04), so the pool always covers the full listing
+-- demand by Refresh(), so the pool always covers the full listing
 -- count. Rows keep the old 30px pitch and 26px height inside the 396px-wide
 -- scroll area.
 local function CreateMageRow(scrollChild, index)
@@ -171,7 +171,7 @@ function UI:Refresh()
         local row = rows[index]
         if not row then
             -- Rows are created on demand so any listing count is reachable
-            -- (spec 04). This follows the panel's existing pattern: the whole
+            -- This follows the panel's existing pattern: the whole
             -- window is built and mutated outside combat gating; the only
             -- lockdown deferrals in the codebase live in Core/Net/Transport.
             row = CreateMageRow(self.mageScrollChild, index)
@@ -232,7 +232,7 @@ function UI:Refresh()
         self.requestButton:Disable()
     end
 
-    -- Item 18: the grid only contains own-faction portals (compacted at frame
+    -- The grid only contains own-faction portals (compacted at frame
     -- build), so every button is refreshed directly; there is no other-faction
     -- Hide() branch anymore. Show() stays because the harness (and a frame
     -- shown during lockdown) can present a button as hidden.
@@ -242,7 +242,7 @@ function UI:Refresh()
         local enabled = MuberDB.destinations[portal.code]
         local label
         if learned == false then
-            -- Item 19: compact grey label; the old "[NOT LEARNED] Name"
+            -- Compact grey label; the old "[NOT LEARNED] Name"
             -- prefix overflowed the 192px button.
             label = "|cff888888" .. portal.name .. " (unlearned)|r"
         else
@@ -254,7 +254,7 @@ function UI:Refresh()
         end
         button:SetText(label)
         button:Show()
-        -- Item 19: never Disable() here - a disabled button cannot show a
+        -- Never Disable() here - a disabled button cannot show a
         -- tooltip on Forever. The tooltip tracks the learned state; clicking
         -- an unlearned portal is refused by Services.SetDestination with a
         -- printed explanation.
@@ -309,7 +309,7 @@ end
 function UI:Show()
     if not self.frame then
         local frame = CreateFrame("Frame", "MuberMainFrame", UIParent, "BasicFrameTemplateWithInset")
-        -- Item 14 (beta.5 playtest): the template inherits the default MEDIUM
+        -- Beta.5 playtest: the template inherits the default MEDIUM
         -- strata, so other addons' frames covered the panel. HIGH sits above
         -- most addon frames and below Blizzard's DIALOG popups.
         frame:SetFrameStrata("HIGH")
@@ -340,7 +340,7 @@ function UI:Show()
         self.network = CreateLabel(frame, "Network: connecting to MuberNet automatically...", 18, -62, 824, "GameFontHighlightSmall")
         self.location = CreateLabel(frame, "Location: Unknown", 18, -82, 824, "GameFontHighlight")
 
-        -- Item 21 (beta.7 playtest): the Go Online tooltip is class-aware.
+        -- Beta.7 playtest: the Go Online tooltip is class-aware.
         -- A non-mage can never turn advertising on (Services.SetOnline
         -- forces MuberDB.online false), so the generic "Offer or stop
         -- offering" text would mislead.
@@ -359,7 +359,7 @@ function UI:Show()
 
         CreateLabel(frame, "Available Mages", 18, -148, 400, "GameFontNormal")
 
-        -- Spec 04: the mage list lives in a scroll frame so any listing count
+        -- The mage list lives in a scroll frame so any listing count
         -- is reachable. 210px shows seven 30px rows; the template's scrollbar
         -- lands at x 420..436, clear of the right column at 445. The template
         -- ships wheel handlers but the client only dispatches wheel events to
@@ -391,7 +391,7 @@ function UI:Show()
         end)
         self.outgoingInfo = CreateLabel(frame, "No portal requests sent.", 18, -478, 405, "GameFontHighlightSmall")
 
-        -- Item 21 (beta.7 playtest): offering portal services and answering
+        -- Beta.7 playtest: offering portal services and answering
         -- requests is Mage-only. Non-mages keep the request side above and
         -- the footer below, and get a note in place of the offering column.
         -- Class cannot change during a session, so this is a build-time
@@ -402,7 +402,7 @@ function UI:Show()
         if UtilMod.IsMage() then
             CreateLabel(frame, "Your Portal Services", 445, -148, 380, "GameFontNormal")
 
-            -- Item 18 (beta.5 playtest): every faction has exactly three
+            -- Beta.5 playtest: every faction has exactly three
             -- portals, so only the player's own-faction portals get buttons,
             -- compacted into the slots - no holes for the other faction.
             -- Each button carries its portal reference; UI:Refresh iterates
@@ -428,7 +428,7 @@ function UI:Show()
             end
 
             -- The price section and everything below it sit 32px higher than
-            -- the six-slot layout did (item 18), so the right column stays
+            -- the six-slot layout did, so the right column stays
             -- contiguous.
             CreateLabel(frame, "Default price (gold)", 445, -240, 130, "GameFontNormalSmall")
             self.defaultPriceEdit = CreateNumericEditBox(frame, 60, MuberDB.defaultPrice, "Enter the default advertised price in whole gold.")
@@ -439,7 +439,7 @@ function UI:Show()
             CreateButton(frame, "Free portals", 445, -290, 105, 26, function() ServicesMod.SetFree(true) end)
             CreateButton(frame, "Paid portals", 560, -290, 105, 26, function() ServicesMod.SetFree(false) end)
 
-            -- Spec 05: inbound requests get their own titled section,
+            -- Inbound requests get their own titled section,
             -- visually separated from the outbound services column above it.
             local separator = frame:CreateTexture(nil, "ARTWORK")
             separator:SetSize(397, 1)
@@ -461,7 +461,7 @@ function UI:Show()
                 self.requestRows[index] = holder
             end
         else
-            -- Item 21: the offering column is replaced by a note for
+            -- The offering column is replaced by a note for
             -- non-mages. The request side above and below stays untouched.
             self.serviceNote = CreateLabel(frame,
                 "Portal services are Mage-only. You can still join the Muber network, browse the Available Mages list, and request portals from a Mage.",

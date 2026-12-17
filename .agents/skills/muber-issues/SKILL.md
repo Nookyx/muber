@@ -30,7 +30,8 @@ The overview lives in `docs/specs/README.md`; the code rules live in
 - `docs/specs/ISSUES.md` is the only place live issue status lives; the
   README never tracks status.
 - Status vocabulary: `open`, `in progress`, `awaiting confirmation`,
-  `blocked` (waiting on information only the user has).
+  `blocked` (waiting on information only the user has), `parked` (waiting
+  on an external change; not being worked).
 - Update the row as work progresses. Keep the title short; detail belongs in
   the analysis spec (section 2), the commit, or `CHANGELOG.md`.
 - Fixes follow the `muber-addon-workflow` skill: a failing test first for
@@ -63,11 +64,3 @@ The overview lives in `docs/specs/README.md`; the code rules live in
   4. Confirm `CHANGELOG.md` covers the behavior change (AGENTS.md git
      rules).
 - Never delete an entry the user has not confirmed.
-
-## 4. Legacy numbering
-
-- Prose "item N" (items 1-21, the beta.4 through beta.7 rounds) predates
-  ticket ids and is a separate namespace: `MUB-13` is not item 13. Do not
-  renumber old items or reuse their numbers as MUB ids.
-- Item 13 is parked, not resolved: its durable facts and the rejected design
-  live in `docs/specs/KNOWLEDGE.md`.

@@ -489,7 +489,7 @@ local function NewClient(world, name, opts)
     client.cursorX, client.cursorY = 0, 0
     function env.GetCursorPosition() return client.cursorX, client.cursorY end
 
-    -- Secret-value representation (item 13): the real client can deliver some
+    -- Secret-value representation (MUB-1): the real client can deliver some
     -- chat event arguments as "secret" values that addons can neither read nor
     -- match; issecretvalue() returns true for them. The harness represents
     -- such values as tables flagged secret = true, keeping the would-be text
@@ -709,7 +709,7 @@ local function NewClient(world, name, opts)
                     -- Match the client's whisper-to-unknown behavior so tests
                     -- can assert the not-found path (Discovery parses this).
                     -- With secretNotFound the line arrives as a secret value
-                    -- instead (the beta.5 item-13 hypothesis).
+                    -- instead (the beta.5 MUB-1 hypothesis).
                     world.pendingDeliveries = world.pendingDeliveries or {}
                     local notFound = "No player named '" .. tostring(target) .. "' is currently playing."
                     if client.secretNotFound then
@@ -921,7 +921,7 @@ function clientMeta:systemText(text)
     }
 end
 
--- Simulate a system line that arrives as a secret value (item 13): the
+-- Simulate a system line that arrives as a secret value (MUB-1): the
 -- engine's filter wrapper skips every message filter on secret arguments
 -- (canaccessvalue gate), so the line is always displayed while the addon
 -- cannot read or match it.

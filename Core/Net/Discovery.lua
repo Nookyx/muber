@@ -462,7 +462,7 @@ function Discovery.WhisperRound(scope, force)
                 not (record.rejectedUntil and record.rejectedUntil > now) and
                 now - (record.lastQueryAt or 0) >= (force and 15 or gap) then
                 if (entry.contact or entry.direct) and (record.tries or 0) >= ConstantsMod.Network.SilentProbeLimit then
-                    -- Item 13: a trusted peer that would be probed now but has
+                    -- MUB-1: a trusted peer that would be probed now but has
                     -- already used its probe budget is taken offline with reason
                     -- SILENT instead of being re-probed. On Forever the not-found
                     -- line can arrive as an unreadable secret value, so the
@@ -632,7 +632,7 @@ function Discovery.OnSystemMessage(message)
         local ok, secret = pcall(issecretvalue, message)
         if ok and secret == true then
             if NS.State then NS.State.secretSystemMessages = (NS.State.secretSystemMessages or 0) + 1 end
-            -- Item 13 diagnostics (beta.6): a secret system line right after a
+            -- MUB-1 diagnostics (beta.6): a secret system line right after a
             -- Muber whisper is a suspected (unreadable) not-found response.
             -- Blizzard's filter wrapper skips callbacks on secret arguments
             -- (canaccessvalue gate, ChatFrameFilters.lua ApplyFilter), so such

@@ -7,7 +7,7 @@ decisions whose reasoning would otherwise be lost.
 House rules for this file:
 
 - Keep entries tight: one fact, one to three lines, plus the source
-  (item number, CHANGELOG version, commit, or shipped-source file).
+  (ticket id, CHANGELOG version, commit, or shipped-source file).
 - Do not duplicate what already has a home: AGENTS.md rules, the
   `.agents/skills/muber-addon-workflow/references/` pages (taint,
   combat, secret values, testing gates), CHANGELOG. Link instead.
@@ -24,18 +24,18 @@ House rules for this file:
   the callback is skipped silently and the line renders anyway from the
   client-side event data. `ChatFrame_AddMessageEventFilter` inserts into
   the same registry, so there is no alternative registration surface.
-  (item 13, beta.6/beta.7)
+  (MUB-1, beta.6/beta.7)
 - `CHAT_MSG_ADDON` carries no guid and the client exposes no name-to-guid
-  API, so addons cannot build guid-based chat filters. (item 13, beta.7)
+  API, so addons cannot build guid-based chat filters. (MUB-1, beta.7)
 - The addon-list `IconTexture` path `Interface\Icons\inv_12_mage_portal`
   did not resolve on Forever (the playtest showed the default question
-  mark); `## IconAtlas:` is the verified surface. (item 20, beta.7)
+  mark); `## IconAtlas:` is the verified surface. (beta.7)
 - Forever has no `SetMotionScriptsWhileAllowed`; a disabled button can
-  never show a tooltip. (item 19, beta.7)
+  never show a tooltip. (beta.7)
 - MinimapButtonButton collects a frame only when `frame:GetName()` is
-  non-nil; unnamed addon frames are invisible to it. (item 17, beta.7)
+  non-nil; unnamed addon frames are invisible to it. (beta.7)
 
-## Item 13: the parked "never visible" not-found goal
+## MUB-1: the parked "never visible" not-found goal
 
 The v0.11.0-beta.7 fix (`NS.Network.SilentProbeLimit`) bounded the
 not-found whisper storm but parked the "never visible" goal at the engine

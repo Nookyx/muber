@@ -56,7 +56,7 @@ T.test("module registry rejects duplicates and bad dependencies", function()
 end)
 
 T.test("the load message shows whatever NS.Version holds (Policy B suffix)", function()
-    -- Item 12: the in-game version print must read NS.Version, never a
+    -- The in-game version print must read NS.Version, never a
     -- hardcoded string, so a prerelease suffix carried in the TOC and
     -- NS.Version (Policy B) shows up in game automatically.
     local world = T.newWorld()

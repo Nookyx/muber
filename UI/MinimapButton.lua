@@ -37,11 +37,11 @@ local function ShowTooltip(button)
     GameTooltip:Show()
 end
 
--- Item 16 (beta.5 playtest): the icon is always 100% visible; the "not
+-- Beta.5 playtest: the icon is always 100% visible; the "not
 -- offering" alpha dimming is removed. The online state stays communicated by
 -- the tooltip (ShowTooltip above) and the frame's status line. Refresh()
 -- remains as a documented no-op hook: UI:SetMinimapButton and UI:Refresh call
--- it (UI:Refresh pcall-wraps it as item-7 hardening), so the contract and the
+-- it (UI:Refresh pcall-wraps it as a hardening), so the contract and the
 -- hardening stay intact for any future refresh behavior.
 function MinimapButton:Refresh()
 end
@@ -145,7 +145,7 @@ function MinimapButton:Ensure()
         end
     end
 
-    -- Item 17 (beta.7 playtest): button-manager addons (e.g.
+    -- Beta.7 playtest: button-manager addons (e.g.
     -- MinimapButtonButton) only list minimap buttons whose frame has a name;
     -- an unnamed frame is invisible to them. The name is a plain string
     -- argument, not a Lua global.
@@ -155,7 +155,7 @@ function MinimapButton:Ensure()
     button:RegisterForDrag("LeftButton")
     button:EnableMouse(true)
 
-    -- Item 15 (beta.5 playtest, LibDBIcon recipe): the MinimapCluster is LOW
+    -- Beta.5 playtest (LibDBIcon recipe): the MinimapCluster is LOW
     -- strata and MinimapBackdrop draws above the Minimap frame, so a default
     -- button parented to Minimap renders half-covered by the compass ring.
     -- MEDIUM strata escapes the cluster entirely; level 8 matches what

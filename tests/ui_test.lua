@@ -42,7 +42,7 @@ T.test("close button hides the window but not during combat lockdown", function(
 end)
 
 T.test("main frame sits above other addon frames (HIGH strata)", function()
-    -- Item 14 (beta.5 playtest): other addons covered the Muber frame because
+    -- Beta.5 playtest: other addons covered the Muber frame because
     -- it inherited the default MEDIUM strata. HIGH puts it above most addon
     -- frames while staying below Blizzard's DIALOG popups.
     local world = T.newWorld()
@@ -54,7 +54,7 @@ T.test("main frame sits above other addon frames (HIGH strata)", function()
 end)
 
 T.test("portal buttons carry city icons and explain unlearned portals via label and tooltip", function()
-    -- Item 19 (beta.7 playtest): the "[NOT LEARNED]" prefix overflowed the
+    -- Beta.7 playtest: the "[NOT LEARNED]" prefix overflowed the
     -- 192px button. SetMotionScriptsWhileAllowed does not exist on Forever,
     -- so a disabled button can never fire OnEnter/OnLeave and show a
     -- tooltip; the button stays enabled, the label is a compact grey
@@ -66,7 +66,7 @@ T.test("portal buttons carry city icons and explain unlearned portals via label 
     local ui = openWindow(learner)
 
     local portals = learner.env.Muber.Portals
-    -- Item 18: only own-faction portals get buttons now (compact grid, no
+    -- Only own-faction portals get buttons now (compact grid, no
     -- holes for the other faction).
     local own = {}
     for _, portal in ipairs(portals) do
@@ -120,7 +120,7 @@ T.test("portal buttons carry city icons and explain unlearned portals via label 
 end)
 
 T.test("horde portal grid is compact: three own-faction buttons, no empty row", function()
-    -- Item 18 (beta.5 playtest): six buttons in fixed 2x3 slots left a fully
+    -- Beta.5 playtest: six buttons in fixed 2x3 slots left a fully
     -- empty first row and a hole beside Orgrimmar for a Horde player. Only
     -- the player's own faction portals are created now, compacted into three
     -- slots, and the price section below moves up 32px to close the gap.
@@ -154,7 +154,7 @@ T.test("horde portal grid is compact: three own-faction buttons, no empty row", 
 end)
 
 T.test("portal buttons keep a small highlight font so hover does not grow the label", function()
-    -- Item 8: without SetHighlightFontObject the buttons fell back to the
+    -- Without SetHighlightFontObject the buttons fell back to the
     -- default (larger) highlight font on hover and the label visibly grew.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
@@ -168,7 +168,7 @@ T.test("portal buttons keep a small highlight font so hover does not grow the la
     T.clean(world)
 end)
 
--- Angle-based placement asserts (item 9): offsets are cos/sin of the saved
+-- Angle-based placement asserts: offsets are cos/sin of the saved
 -- angle times (minimap half-size + radius), y up, LibDBIcon convention.
 local function near(a, b)
     return type(a) == "number" and math.abs(a - (b or 0)) < 0.001
@@ -383,7 +383,7 @@ T.test("a missing or broken LibStub falls back to the own minimap button", funct
 end)
 
 T.test("own minimap button is named so button managers can list it", function()
-    -- Item 17 (beta.7 playtest): MinimapButtonButton only lists minimap
+    -- Beta.7 playtest: MinimapButtonButton only lists minimap
     -- buttons whose frame has a non-nil name; Muber's own button was created
     -- unnamed and never appeared in the manager. Naming the frame makes it
     -- listable. Fails before the fix (the frame is unnamed).
@@ -414,7 +414,7 @@ T.test("minimap button toggles the window and respects combat lockdown", functio
 end)
 
 T.test("minimap icon stays fully visible in both online states", function()
-    -- Item 16 (beta.5 playtest): the "not offering" alpha dimming is removed;
+    -- Beta.5 playtest: the "not offering" alpha dimming is removed;
     -- the icon must be 100% visible at all times. Before the fix the offline
     -- state set alpha 0.4, so this test fails until the dimming is gone.
     local world = T.newWorld()
@@ -436,9 +436,9 @@ T.test("minimap Refresh runs without error and no longer dims the icon", functio
     -- Regression test for the v0.11.0-beta.4 playtest error: the button used
     -- SetVertexColor, which does not exist on Button in Forever (SimpleRegionAPI
     -- only). The harness no longer provides it on Button, so a direct, unwrapped
-    -- Refresh() call errors before the fix and passes after. Item 16: the
+    -- Refresh() call errors before the fix and passes after. The
     -- refresh no longer dims the icon either; Refresh stays a no-op hook so
-    -- the SetMinimapButton/UI:Refresh contract and the item-7 pcall hardening
+    -- the SetMinimapButton/UI:Refresh contract and the pcall hardening
     -- remain intact.
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -457,7 +457,7 @@ T.test("minimap Refresh runs without error and no longer dims the icon", functio
 end)
 
 T.test("own minimap button escapes the LOW minimap cluster (LibDBIcon recipe)", function()
-    -- Item 15 (beta.5 playtest): the minimap cluster is LOW strata and its
+    -- Beta.5 playtest: the minimap cluster is LOW strata and its
     -- backdrop art draws above the Minimap frame, so a default button parented
     -- to Minimap renders half-covered by the compass ring. The LibDBIcon
     -- recipe (MEDIUM strata + level 8) lifts the own button out of the
@@ -472,7 +472,7 @@ T.test("own minimap button escapes the LOW minimap cluster (LibDBIcon recipe)", 
     T.clean(world)
 end)
 
-T.test("location label shows the zone after a refresh (item 1 cascade guard)", function()
+T.test("location label shows the zone after a refresh (cascade guard)", function()
     -- The v0.11.0-beta.4 playtest showed "Location: Unknown" in Thunder Bluff:
     -- the SetVertexColor error in MinimapButton:Refresh() aborted UI:Refresh()
     -- before the location label (and every widget below it) could update. The
@@ -490,7 +490,7 @@ T.test("location label shows the zone after a refresh (item 1 cascade guard)", f
 end)
 
 T.test("a failing minimap refresh cannot take down the panel refresh", function()
-    -- Item 7 hardening: UI:Refresh() pcall-wraps the minimap refresh, so one
+    -- UI:Refresh() pcall-wraps the minimap refresh, so one
     -- widget's failure can never abort the location, mage and request updates
     -- again (the beta.4 single-point-of-failure pattern).
     local world = T.newWorld()
@@ -544,7 +544,7 @@ T.test("mage rows list peers and a request round-trips through the window", func
 end)
 
 T.test("mage list scales past the old seven-row cap through the scroll area", function()
-    -- Item 4 (spec 04, Option A): any listing count must be reachable. With
+    -- Any listing count must be reachable. With
     -- the old fixed pool of MaxVisibleMages rows the 8th listing had no row
     -- at all, so this test fails before the scroll-area fix.
     local world = T.newWorld()
@@ -615,7 +615,7 @@ T.test("mage list scales past the old seven-row cap through the scroll area", fu
 end)
 
 T.test("incoming requests live in their own titled section", function()
-    -- Item 5 (spec 05, Option C): the Accept/Decline pair answers inbound
+    -- The Accept/Decline pair answers inbound
     -- requests and now sits under a dedicated "Requests" title, separated
     -- from the outbound services column.
     local world = T.newWorld()
@@ -656,7 +656,7 @@ T.test("destination button cycles through the selected mage's portals", function
 end)
 
 T.test("non-mages get no offering or requests column", function()
-    -- Item 21 (beta.7 playtest): the requests section must only be shown and
+    -- Beta.7 playtest: the requests section must only be shown and
     -- active for Mages; offering the service is mage-only; other classes can
     -- only ask available mages to use their portals. Fails before the fix
     -- (the right column is built for every class and the Go Online tooltip

@@ -6,9 +6,8 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-1
+Next ticket id: MUB-2
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
-
-No open issues.
+| MUB-1 | design | never-visible not-found lines | parked | KNOWLEDGE.md | Parked at the engine wall: a secret not-found line cannot be hidden addon-side. Facts and the rejected design in KNOWLEDGE.md; full investigation retrievable from git history. |

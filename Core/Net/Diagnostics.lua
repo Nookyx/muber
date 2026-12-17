@@ -74,7 +74,7 @@ function Diagnostics.ReportInbound()
     UtilMod.Print("Verified whisper contacts: " .. #DiscoveryMod.Contacts() .. ".")
 end
 
--- Item 13 diagnostics: the secret-line counters live here so both the
+-- MUB-1 diagnostics: the secret-line counters live here so both the
 -- network self-test report and /muber debug print them.
 function Diagnostics.ReportSecretLines()
     UtilMod.Print("Unreadable (secret) system chat lines seen: " .. tostring(NS.State and NS.State.secretSystemMessages or 0))
