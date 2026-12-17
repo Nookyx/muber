@@ -154,7 +154,6 @@ end
 function frameMeta:GetTextHeight() return 14 end
 function frameMeta:GetTextWidth() return #tostring(self.text or "") * 7 end
 function frameMeta:SetTextColor(...) self.textColor = { ... } end
-function frameMeta:SetVertexColor(...) self.vertexColor = { ... } end
 function frameMeta:SetFont(...) self.font = { ... } end
 function frameMeta:SetFontObject(...) self.fontObject = ... end
 function frameMeta:SetJustifyH(justify) self.justifyH = justify end
@@ -226,6 +225,13 @@ NewControl = function(client, kind, name)
         children = {},
         enabled = true,
     }, frameMeta)
+    -- SetVertexColor is SimpleRegionAPI on the real client: it exists on
+    -- regions and textures, not on Button or Frame. Attach it only to
+    -- Texture-kind controls so tests cannot hide a Button call that would
+    -- error in-game (the v0.11.0-beta.4 minimap playtest error).
+    if kind == "Texture" then
+        frame.SetVertexColor = function(self, ...) self.vertexColor = { ... } end
+    end
     if client then
         if name then
             local existing = client.controls[name]

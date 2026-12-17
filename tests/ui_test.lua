@@ -116,10 +116,31 @@ T.test("minimap button tracks the online state while the window is hidden", func
     local button = client.env.Muber.MinimapButton.button
 
     T.eq(client.env.MuberDB.online, false)
-    T.ok(button.vertexColor and button.vertexColor[1] < 1, "dimmed while offline")
+    T.ok(button.alpha and button.alpha < 1, "dimmed while offline")
     client.env.Muber.Services.SetOnline(true)
     T.eq(client.env.MuberDB.online, true)
-    T.eq(button.vertexColor[1], 1, "bright while offering")
+    T.eq(button.alpha, 1, "bright while offering")
+    T.clean(world)
+end)
+
+T.test("minimap Refresh runs without error and dims via alpha, not vertex color", function()
+    -- Regression test for the v0.11.0-beta.4 playtest error: the button used
+    -- SetVertexColor, which does not exist on Button in Forever (SimpleRegionAPI
+    -- only). The harness no longer provides it on Button, so a direct, unwrapped
+    -- Refresh() call errors before the fix and passes after.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+    T.ok(button, "minimap button exists")
+
+    -- Direct call, not through any pcall-wrapped path: an error propagates.
+    NS.MinimapButton:Refresh()
+    T.eq(button.alpha, 0.4, "offline alpha after direct refresh")
+    client.env.MuberDB.online = true
+    NS.MinimapButton:Refresh()
+    T.eq(button.alpha, 1, "online alpha after direct refresh")
     T.clean(world)
 end)
 

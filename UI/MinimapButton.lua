@@ -10,14 +10,16 @@ local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local UIMod = NS.Mod("UI.MainFrame")
 
--- Mirrors the frame's online state: bright atlas while offering, dimmed
--- otherwise. Vertex colouring is not lockdown-sensitive, so this is ungated.
+-- Mirrors the frame's online state: full alpha while offering, dimmed
+-- otherwise. Alpha dimming is not lockdown-sensitive, so this is ungated.
+-- SetAlpha is core frame API on every client; SetVertexColor is not available
+-- on Button (SimpleRegionAPI only), which errored in the beta.4 playtest.
 function MinimapButton:Refresh()
     if not self.button then return end
     if MuberDB and MuberDB.online then
-        self.button:SetVertexColor(1, 1, 1, 1)
+        self.button:SetAlpha(1)
     else
-        self.button:SetVertexColor(0.4, 0.4, 0.4, 1)
+        self.button:SetAlpha(0.4)
     end
 end
 
