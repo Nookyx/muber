@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0-beta.8
+- Internal release: no runtime, gameplay, or UI changes. The packaged addon is functionally identical to beta.7; the only code differences are comments.
+- Development workflow only: added the MUB issue-ticket workflow (live issue tracker and per-issue analysis specs), retired the legacy "item N" numbering in favor of ticket ids, and tidied the steering docs and dev tooling.
+- The in-game version print now reads `Loaded v0.11.0-beta.8`.
+
 ## 0.11.0-beta.7
 - Muber's own minimap button is now named (`MuberMinimapButton`), so minimap-button managers that collect named frames (such as MinimapButtonButton) list it. Previously the frame was unnamed and invisible to name-based managers.
 - The addon list now shows a Mage-portal icon for Muber: the TOC switches from `IconTexture` (a texture path that does not resolve on Forever, leaving the default question mark) to `IconAtlas: portalblue`, which is verified present in the client's atlas data.
