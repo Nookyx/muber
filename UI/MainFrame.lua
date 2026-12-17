@@ -290,6 +290,10 @@ end
 function UI:Show()
     if not self.frame then
         local frame = CreateFrame("Frame", "MuberMainFrame", UIParent, "BasicFrameTemplateWithInset")
+        -- Item 14 (beta.5 playtest): the template inherits the default MEDIUM
+        -- strata, so other addons' frames covered the panel. HIGH sits above
+        -- most addon frames and below Blizzard's DIALOG popups.
+        frame:SetFrameStrata("HIGH")
         frame:SetSize(860, 600)
         frame:SetPoint("CENTER")
         frame:SetMovable(true)

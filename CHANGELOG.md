@@ -2,6 +2,7 @@
 
 ## 0.11.0-beta.6
 - The minimap icon is now always 100% visible: the "not offering" alpha dimming is removed. The online state is still communicated by the button tooltip and the frame's status line.
+- The main window now uses HIGH frame strata, so other addons' frames no longer cover it.
 
 ## 0.11.0-beta.5
 - The "Available Mages" list is now scrollable: rows live in a `UIPanelScrollFrameTemplate` scroll area and are created on demand, so any listing count (1, 13, 50, 100+) is reachable. The old seven-row `MaxVisibleMages` cap is removed; the scroll offset clamps automatically when the list shrinks.

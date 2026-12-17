@@ -41,6 +41,18 @@ T.test("close button hides the window but not during combat lockdown", function(
     T.clean(world)
 end)
 
+T.test("main frame sits above other addon frames (HIGH strata)", function()
+    -- Item 14 (beta.5 playtest): other addons covered the Muber frame because
+    -- it inherited the default MEDIUM strata. HIGH puts it above most addon
+    -- frames while staying below Blizzard's DIALOG popups.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+    T.eq(ui.frame.strata, "HIGH", "main frame uses HIGH strata")
+    T.clean(world)
+end)
+
 T.test("portal buttons carry city icons and disable unlearned portals", function()
     local world = T.newWorld()
     local learner = world:addClient("Learner", { spells = { 10059 } }) -- only Stormwind
