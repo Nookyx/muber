@@ -220,27 +220,27 @@ function UI:Refresh()
         self.requestButton:Disable()
     end
 
-    for index, portal in ipairs(ConstantsMod.Portals) do
-        local button = self.portalButtons[index]
-        if portal.faction == UtilMod.Faction() then
-            local learned = ServicesMod.IsPortalLearned(portal)
-            local enabled = MuberDB.destinations[portal.code]
-            local label
-            if learned == false then
-                label = "|cff888888[NOT LEARNED]|r " .. portal.name
-            else
-                label = (enabled and "|cff00ff00[ON]|r " or "|cffff6666[OFF]|r ") .. portal.name
-                if learned == true then
-                    local price = ServicesMod.PortalPrice(portal.code)
-                    label = label .. "  " .. (price == 0 and "FREE" or (price .. "g"))
-                end
-            end
-            button:SetText(label)
-            button:Show()
-            if learned == false then button:Disable() else button:Enable() end
+    -- Item 18: the grid only contains own-faction portals (compacted at frame
+    -- build), so every button is refreshed directly; there is no other-faction
+    -- Hide() branch anymore. Show() stays because the harness (and a frame
+    -- shown during lockdown) can present a button as hidden.
+    for _, button in ipairs(self.portalButtons) do
+        local portal = button.portal
+        local learned = ServicesMod.IsPortalLearned(portal)
+        local enabled = MuberDB.destinations[portal.code]
+        local label
+        if learned == false then
+            label = "|cff888888[NOT LEARNED]|r " .. portal.name
         else
-            button:Hide()
+            label = (enabled and "|cff00ff00[ON]|r " or "|cffff6666[OFF]|r ") .. portal.name
+            if learned == true then
+                local price = ServicesMod.PortalPrice(portal.code)
+                label = label .. "  " .. (price == 0 and "FREE" or (price .. "g"))
+            end
         end
+        button:SetText(label)
+        button:Show()
+        if learned == false then button:Disable() else button:Enable() end
     end
 
     local pending = ServicesMod.PendingIncoming()
@@ -363,45 +363,52 @@ function UI:Show()
         end)
         self.outgoingInfo = CreateLabel(frame, "No portal requests sent.", 18, -478, 405, "GameFontHighlightSmall")
 
+        -- Item 18 (beta.5 playtest): every faction has exactly three portals,
+        -- so only the player's own-faction portals get buttons, compacted into
+        -- the slots - no holes for the other faction. Each button carries its
+        -- portal reference; UI:Refresh iterates this compact list.
         self.portalButtons = {}
-        local portalPositions = {
-            { 445, -170 }, { 647, -170 },
-            { 445, -202 }, { 647, -202 },
-            { 445, -234 }, { 647, -234 },
-        }
-        for index, portal in ipairs(ConstantsMod.Portals) do
-            local position = portalPositions[index]
-            local button = CreateButton(frame, portal.name, position[1], position[2], 192, 28, function()
-                ServicesMod.SetDestination(portal.code, not MuberDB.destinations[portal.code])
-            end, "Toggle whether " .. portal.name .. " is included in your portal advert. You must know the Portal spell.")
-            button:SetNormalFontObject("GameFontHighlightSmall")
-            -- Without the highlight font the button falls back to the default
-            -- (larger) highlight font on hover and the label visibly grows.
-            button:SetHighlightFontObject("GameFontHighlightSmall")
-            AddButtonIcon(button, portal.icon)
-            self.portalButtons[index] = button
+        local slot = 0
+        for _, portal in ipairs(ConstantsMod.Portals) do
+            if portal.faction == UtilMod.Faction() then
+                local col = slot % 2
+                local row = (slot - col) / 2
+                local button = CreateButton(frame, portal.name, 445 + col * 202, -170 - row * 32, 192, 28, function()
+                    ServicesMod.SetDestination(portal.code, not MuberDB.destinations[portal.code])
+                end, "Toggle whether " .. portal.name .. " is included in your portal advert. You must know the Portal spell.")
+                button:SetNormalFontObject("GameFontHighlightSmall")
+                -- Without the highlight font the button falls back to the default
+                -- (larger) highlight font on hover and the label visibly grows.
+                button:SetHighlightFontObject("GameFontHighlightSmall")
+                AddButtonIcon(button, portal.icon)
+                button.portal = portal
+                self.portalButtons[#self.portalButtons + 1] = button
+                slot = slot + 1
+            end
         end
 
-        CreateLabel(frame, "Default price (gold)", 445, -272, 130, "GameFontNormalSmall")
+        -- The price section and everything below it sit 32px higher than the
+        -- six-slot layout did (item 18), so the right column stays contiguous.
+        CreateLabel(frame, "Default price (gold)", 445, -240, 130, "GameFontNormalSmall")
         self.defaultPriceEdit = CreateNumericEditBox(frame, 60, MuberDB.defaultPrice, "Enter the default advertised price in whole gold.")
-        self.defaultPriceEdit:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, -288)
-        CreateButton(frame, "Set default", 515, -290, 105, 26, function()
+        self.defaultPriceEdit:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, -256)
+        CreateButton(frame, "Set default", 515, -258, 105, 26, function()
             ServicesMod.SetPrice(nil, UI.defaultPriceEdit:GetText())
         end)
-        CreateButton(frame, "Free portals", 445, -322, 105, 26, function() ServicesMod.SetFree(true) end)
-        CreateButton(frame, "Paid portals", 560, -322, 105, 26, function() ServicesMod.SetFree(false) end)
+        CreateButton(frame, "Free portals", 445, -290, 105, 26, function() ServicesMod.SetFree(true) end)
+        CreateButton(frame, "Paid portals", 560, -290, 105, 26, function() ServicesMod.SetFree(false) end)
 
         -- Spec 05: inbound requests get their own titled section, visually
         -- separated from the outbound services column above it.
         local separator = frame:CreateTexture(nil, "ARTWORK")
         separator:SetSize(397, 1)
-        separator:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, -351)
+        separator:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, -319)
         separator:SetColorTexture(1, 1, 1, 0.25)
         self.requestSeparator = separator
-        self.requestsTitle = CreateLabel(frame, "Requests", 445, -358, 380, "GameFontNormal")
+        self.requestsTitle = CreateLabel(frame, "Requests", 445, -326, 380, "GameFontNormal")
         self.requestRows = {}
         for index = 1, ConstantsMod.MaxVisibleRequests do
-            local y = -380 - ((index - 1) * 31)
+            local y = -348 - ((index - 1) * 31)
             local holder = CreateFrame("Frame", nil, frame)
             holder:SetSize(397, 28)
             holder:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, y)

@@ -60,29 +60,65 @@ T.test("portal buttons carry city icons and disable unlearned portals", function
     local ui = openWindow(learner)
 
     local portals = learner.env.Muber.Portals
-    T.eq(#ui.portalButtons, #portals, "one button per destination")
-    for index, portal in ipairs(portals) do
+    -- Item 18: only own-faction portals get buttons now (compact grid, no
+    -- holes for the other faction).
+    local own = {}
+    for _, portal in ipairs(portals) do
+        if portal.faction == learner.env.Muber.Util.Faction() then own[#own + 1] = portal end
+    end
+    T.eq(#ui.portalButtons, #own, "one button per own-faction destination")
+    for index, portal in ipairs(own) do
         local button = ui.portalButtons[index]
-        if portal.faction == learner.env.Muber.Util.Faction() then
-            T.ok(portal.icon, portal.code .. " has an icon path")
-            T.ok(portal.icon:find("spell_arcane_portal", 1, true), portal.code .. " icon is a city portal")
-            T.ok(button.icon, portal.code .. " button has an icon control")
-            T.eq(button.icon.texture, portal.icon, portal.code .. " button shows its icon")
-            T.ok(button.shown, portal.code .. " button visible for own faction")
-        else
-            T.ok(not button.shown, portal.code .. " button hidden for other faction")
-        end
+        T.ok(portal.icon, portal.code .. " has an icon path")
+        T.ok(portal.icon:find("spell_arcane_portal", 1, true), portal.code .. " icon is a city portal")
+        T.ok(button.icon, portal.code .. " button has an icon control")
+        T.eq(button.icon.texture, portal.icon, portal.code .. " button shows its icon")
+        T.ok(button.shown, portal.code .. " button visible")
     end
 
     -- Stormwind is learned and enabled; Ironforge is learned=false.
     local sw, ironforge
-    for index, portal in ipairs(portals) do
+    for index, portal in ipairs(own) do
         if portal.code == "SW" then sw = ui.portalButtons[index] end
         if portal.code == "IF" then ironforge = ui.portalButtons[index] end
     end
     T.ok(sw:IsEnabled(), "learned portal button enabled")
     T.ok(ironforge:GetText():find("NOT LEARNED", 1, true), "unlearned portal labeled")
     T.ok(not ironforge:IsEnabled(), "unlearned portal button disabled")
+    T.clean(world)
+end)
+
+T.test("horde portal grid is compact: three own-faction buttons, no empty row", function()
+    -- Item 18 (beta.5 playtest): six buttons in fixed 2x3 slots left a fully
+    -- empty first row and a hole beside Orgrimmar for a Horde player. Only
+    -- the player's own faction portals are created now, compacted into three
+    -- slots, and the price section below moves up 32px to close the gap.
+    local world = T.newWorld()
+    local horde = world:addClient("H", { faction = "Horde" })
+    T.settle(world)
+    local ui = openWindow(horde)
+
+    T.eq(#ui.portalButtons, 3, "only own-faction portals get buttons")
+    local expected = { { 445, -170 }, { 647, -170 }, { 445, -202 } }
+    local labels = {}
+    for index, button in ipairs(ui.portalButtons) do
+        local point = button.points and button.points[1]
+        T.ok(point, "button " .. index .. " is anchored")
+        T.eq(point[4], expected[index][1], "button " .. index .. " x offset")
+        T.eq(point[5], expected[index][2], "button " .. index .. " y offset")
+        T.ok(button.shown, "button " .. index .. " visible")
+        labels[#labels + 1] = button:GetText()
+    end
+    local text = table.concat(labels, "|")
+    T.ok(text:find("Orgrimmar", 1, true), "Orgrimmar button present")
+    T.ok(text:find("Undercity", 1, true), "Undercity button present")
+    T.ok(text:find("Thunder Bluff", 1, true), "Thunder Bluff button present")
+    T.ok(not text:find("Stormwind", 1, true), "no Alliance portal button")
+
+    -- Price section moved up 32px; the requests column follows so the right
+    -- column stays contiguous.
+    T.eq(ui.defaultPriceEdit.points[1][5], -256, "price edit box moved up 32px")
+    T.eq(ui.requestRows[1].points[1][5], -348, "first request row moved up 32px")
     T.clean(world)
 end)
 

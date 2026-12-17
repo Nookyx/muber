@@ -4,6 +4,7 @@
 - The minimap icon is now always 100% visible: the "not offering" alpha dimming is removed. The online state is still communicated by the button tooltip and the frame's status line.
 - The main window now uses HIGH frame strata, so other addons' frames no longer cover it.
 - The own minimap button now uses the LibDBIcon strata recipe (MEDIUM + level 8), escaping the LOW-strata minimap cluster that covered it half behind the compass ring. When LibDBIcon-1.0 is installed, the library's own recipe governs.
+- The portal services grid now creates only the player's own-faction portals, compacted with no empty row or hole for the other faction. The price section and the requests list move up 32px so the right column stays contiguous.
 
 ## 0.11.0-beta.5
 - The "Available Mages" list is now scrollable: rows live in a `UIPanelScrollFrameTemplate` scroll area and are created on demand, so any listing count (1, 13, 50, 100+) is reachable. The old seven-row `MaxVisibleMages` cap is removed; the scroll offset clamps automatically when the list shrinks.
