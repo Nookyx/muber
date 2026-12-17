@@ -179,6 +179,12 @@ function frameMeta:GetPoint(i)
     return point and point[1], point and point[2], point and point[3], point and point[4], point and point[5]
 end
 
+-- Geometry the minimap drag math needs. Frames have no real position in the
+-- harness, so GetCenter returns the (default 0, 0) center and GetEffectiveScale
+-- the (default 1) scale; tests can override either field.
+function frameMeta:GetCenter() return self.centerX or 0, self.centerY or 0 end
+function frameMeta:GetEffectiveScale() return self.scale or 1 end
+
 function frameMeta:SetAttribute(...) end
 function frameMeta:GetAttribute() return nil end
 
@@ -472,7 +478,15 @@ local function NewClient(world, name, opts)
 
     env.UIParent = NewControl(client, "Frame", "UIParent")
     env.Minimap = NewControl(client, "Frame", "Minimap")
+    -- A real size so angle-based placement math (half-width + radius) has
+    -- something to work with; 140 matches the in-game default minimap frame.
+    env.Minimap:SetSize(140, 140)
     env.GameTooltip = NewControl(client, "Tooltip", "GameTooltip")
+
+    -- Cursor position for drag tests. GetCursorPosition returns screen-ish
+    -- pixels (y up, like frames); tests place it with client:SetCursor(x, y).
+    client.cursorX, client.cursorY = 0, 0
+    function env.GetCursorPosition() return client.cursorX, client.cursorY end
 
     env.SlashCmdList = {}
     world.slashCmdLists = world.slashCmdLists or {}
@@ -842,6 +856,11 @@ end
 
 function clientMeta:print(text)
     self.chatTexts[#self.chatTexts + 1] = tostring(text)
+end
+
+-- Place the fake cursor (see env.GetCursorPosition) for drag tests.
+function clientMeta:SetCursor(x, y)
+    self.cursorX, self.cursorY = x or 0, y or 0
 end
 
 -- Mirrors ChatFrame_OnEvent: a registered filter returning true for the event

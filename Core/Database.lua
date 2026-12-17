@@ -31,6 +31,13 @@ function Database.Initialize()
     EnsureTable(network, "offline")
     EnsureTable(network, "seenMages")
 
+    -- Minimap button position (schema 12): sanitize the saved angle so a
+    -- corrupt or out-of-range value can never break placement; fall back to
+    -- the default. Normalize into [0, 360).
+    local minimap = EnsureTable(MuberDB, "minimap")
+    local angle = UtilMod.Num(minimap.minimapPos, 0, 360)
+    minimap.minimapPos = angle and (angle % 360) or ConstantsMod.MinimapLayout.DefaultAngle
+
     for _, portal in ipairs(ConstantsMod.Portals) do
         if MuberDB.destinations[portal.code] == nil and MuberDB.destinations[portal.name] ~= nil then
             MuberDB.destinations[portal.code] = MuberDB.destinations[portal.name]

@@ -89,7 +89,21 @@ T.test("portal buttons keep a small highlight font so hover does not grow the la
     T.clean(world)
 end)
 
-T.test("minimap button uses the faction portal atlas anchored to the Minimap", function()
+-- Angle-based placement asserts (item 9): offsets are cos/sin of the saved
+-- angle times (minimap half-size + radius), y up, LibDBIcon convention.
+local function near(a, b)
+    return type(a) == "number" and math.abs(a - (b or 0)) < 0.001
+end
+
+local function expectedOffset(client, angle)
+    local layout = client.env.Muber.MinimapLayout
+    local w = client.env.Minimap:GetWidth() / 2 + layout.Radius
+    local h = client.env.Minimap:GetHeight() / 2 + layout.Radius
+    local rad = math.rad(angle)
+    return math.cos(rad) * w, math.sin(rad) * h
+end
+
+T.test("minimap button uses the faction portal atlas anchored to the Minimap at the default angle", function()
     local world = T.newWorld()
     local alliance = world:addClient("A")
     local horde = world:addClient("H", { faction = "Horde" })
@@ -98,12 +112,195 @@ T.test("minimap button uses the faction portal atlas anchored to the Minimap", f
     local aButton = alliance.env.Muber.MinimapButton.button
     T.ok(aButton, "alliance client has a minimap button")
     T.eq(aButton.normalAtlas, "mageportalalliance")
-    T.eq(aButton.points[1][1], "TOPRIGHT")
+    T.eq(aButton.points[1][1], "CENTER")
     T.eq(aButton.points[1][2], alliance.env.Minimap, "anchored to the Minimap frame")
+    T.eq(aButton.points[1][3], "CENTER")
+    local defaultAngle = alliance.env.Muber.MinimapLayout.DefaultAngle
+    local ex, ey = expectedOffset(alliance, defaultAngle)
+    T.ok(near(aButton.points[1][4], ex) and near(aButton.points[1][5], ey),
+        "first-run button sits at the default angle (" .. defaultAngle .. ")")
 
     local hButton = horde.env.Muber.MinimapButton.button
     T.eq(hButton.normalAtlas, "mageportalhorde")
     T.clean(world)
+end)
+
+T.test("a saved minimap angle survives Database.Initialize and re-anchors the button", function()
+    -- Per-character round-trip: the saved angle is what a previous session
+    -- wrote, and Initialize must preserve it (CopyDefaults deep-merge).
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { db = { minimap = { minimapPos = 270 } } })
+    T.settle(world)
+
+    T.eq(client.env.MuberDB.minimap.minimapPos, 270, "saved angle preserved through Initialize")
+    local button = client.env.Muber.MinimapButton.button
+    local ex, ey = expectedOffset(client, 270)
+    T.ok(near(button.points[1][4], ex) and near(button.points[1][5], ey),
+        "button anchored at the saved angle")
+    T.clean(world)
+end)
+
+T.test("a schema 11 database without a minimap table migrates cleanly", function()
+    -- v11 saves have no minimap field; Initialize must not error and must
+    -- fill in the default.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { db = { schemaVersion = 11, online = true } })
+    T.settle(world)
+
+    T.eq(client.env.MuberDB.schemaVersion, 12, "schema stamped to 12")
+    T.eq(client.env.MuberDB.minimap.minimapPos,
+        client.env.Muber.MinimapLayout.DefaultAngle, "default angle filled in")
+    T.ok(client.env.Muber.MinimapButton.button, "button still created after migration")
+    T.clean(world)
+end)
+
+T.test("a corrupt or out-of-range saved angle falls back to the default", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { db = { minimap = { minimapPos = "banana" } } })
+    T.settle(world)
+    T.eq(client.env.MuberDB.minimap.minimapPos,
+        client.env.Muber.MinimapLayout.DefaultAngle, "non-numeric angle replaced")
+
+    local world2 = T.newWorld()
+    local client2 = world2:addClient("Solo", { db = { minimap = { minimapPos = 400 } } })
+    T.settle(world2)
+    T.eq(client2.env.MuberDB.minimap.minimapPos,
+        client2.env.Muber.MinimapLayout.DefaultAngle, "out-of-range angle replaced")
+    T.clean(world)
+    T.clean(world2)
+end)
+
+T.test("/muber minimap reset restores the default angle and re-anchors the button", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { db = { minimap = { minimapPos = 270 } } })
+    T.settle(world)
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+
+    client.env.SlashCmdList.MUBER("minimap reset")
+    T.eq(NS.MinimapButton:SavedAngle(), NS.MinimapLayout.DefaultAngle, "angle reset in the DB")
+    local ex, ey = expectedOffset(client, NS.MinimapLayout.DefaultAngle)
+    T.ok(near(button.points[1][4], ex) and near(button.points[1][5], ey),
+        "button re-anchored at the default angle")
+
+    -- Bare "minimap" is usage help, not a reset: if it reset, the erroring
+    -- stub below would surface as a "Command failed" chat line.
+    NS.MinimapButton.ResetPosition = function() error("must not reset on bare usage") end
+    client.env.SlashCmdList.MUBER("minimap")
+    local failed = false
+    for _, text in ipairs(client.chatTexts) do
+        if text:find("Command failed", 1, true) then failed = true end
+    end
+    T.ok(not failed, "bare /muber minimap does not reset")
+    T.clean(world)
+end)
+
+T.test("dragging the minimap button saves the cursor angle and re-anchors", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+
+    -- Cursor directly north of the minimap center: atan2(100, 0) = 90 degrees.
+    client:SetCursor(0, 100)
+    button:RunScript("OnDragStart")
+    button:RunScript("OnUpdate")
+    button:RunScript("OnDragStop")
+    T.ok(near(NS.MinimapButton:SavedAngle(), 90), "drag saved 90 degrees, got " .. tostring(NS.MinimapButton:SavedAngle()))
+    local ex, ey = expectedOffset(client, 90)
+    T.ok(near(button.points[1][4], ex) and near(button.points[1][5], ey),
+        "button re-anchored under the cursor")
+
+    -- A second drag to the west: OnDragStop alone must also save.
+    client:SetCursor(-100, 0)
+    button:RunScript("OnDragStop")
+    T.ok(near(NS.MinimapButton:SavedAngle(), 180), "second drag saved 180 degrees")
+    T.clean(world)
+end)
+
+T.test("minimap drag saves the angle but never re-anchors during lockdown", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+    local pointCount = #button.points
+
+    client.env.SetInCombatLockdownForTests(true)
+    client:SetCursor(100, 0)
+    button:RunScript("OnDragStop")
+    T.ok(near(NS.MinimapButton:SavedAngle(), 0), "angle saved even while locked")
+    T.eq(#button.points, pointCount, "no new anchor while locked")
+    T.ok(near(button.points[1][4], expectedOffset(client, NS.MinimapLayout.DefaultAngle)),
+        "anchor untouched while locked")
+
+    -- Unlocked: the same drag re-anchors again.
+    client.env.SetInCombatLockdownForTests(false)
+    button:RunScript("OnDragStop")
+    local ex, ey = expectedOffset(client, 0)
+    T.ok(near(button.points[1][4], ex) and near(button.points[1][5], ey),
+        "re-anchor resumes out of combat")
+    T.clean(world)
+end)
+
+T.test("LibDBIcon grouping takes over the button when the library is installed", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    -- Install the fake between addClient (file load) and settle (PLAYER_LOGIN
+    -- runs Ensure), mirroring a user who has LibDBIcon-1.0 loaded.
+    local calls = {}
+    local fakeLib = {
+        Register = function(_, name, object, db)
+            calls.name, calls.object, calls.db = name, object, db
+        end,
+        SetButtonToPosition = function(_, name, position)
+            calls.positionName, calls.position = name, position
+        end,
+    }
+    client.env.LibStub = function(major, silent)
+        if major == "LibDBIcon-1.0" then return fakeLib end
+        return nil
+    end
+    T.settle(world)
+    local NS = client.env.Muber
+
+    T.eq(calls.name, NS.Name, "registered under the addon name")
+    T.ok(calls.object and calls.object.icon, "icon path handed to the library")
+    T.eq(calls.object.icon, NS.Constants.MinimapButtonIcon, "icon is the file-path portal icon")
+    T.eq(calls.db, client.env.MuberDB.minimap, "library drags write into MuberDB.minimap")
+    T.ok(type(calls.object.OnClick) == "function", "click callback provided")
+    T.eq(NS.MinimapButton.button, nil, "no own button when the library owns it")
+
+    -- The library callback toggles the window like the own button does.
+    calls.object.OnClick(nil, "LeftButton")
+    T.ok(NS.UI.frame:IsShown(), "library OnClick opens the window")
+
+    -- Reset goes through the library's public reposition method.
+    client.env.MuberDB.minimap.minimapPos = 270
+    client.env.SlashCmdList.MUBER("minimap reset")
+    T.eq(client.env.MuberDB.minimap.minimapPos, NS.MinimapLayout.DefaultAngle, "DB reset")
+    T.eq(calls.position, NS.MinimapLayout.DefaultAngle, "library repositioned")
+    T.eq(calls.positionName, NS.Name, "reposition targeted the registered name")
+    T.clean(world)
+end)
+
+T.test("a missing or broken LibStub falls back to the own minimap button", function()
+    -- LibStub present but the library not registered (silent nil).
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    client.env.LibStub = function() return nil end
+    T.settle(world)
+    T.ok(client.env.Muber.MinimapButton.button, "own button when LibDBIcon is absent")
+    T.clean(world)
+
+    -- LibStub itself errors: the guard must swallow it and still draw the button.
+    local world2 = T.newWorld()
+    local client2 = world2:addClient("Solo")
+    client2.env.LibStub = function() error("simulated broken LibStub") end
+    T.settle(world2)
+    T.ok(client2.env.Muber.MinimapButton.button, "own button when LibStub errors")
+    T.clean(world2)
 end)
 
 T.test("minimap button toggles the window and respects combat lockdown", function()

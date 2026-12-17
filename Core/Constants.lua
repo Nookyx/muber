@@ -68,6 +68,18 @@ NS.MinimapIcons = {
     Horde = "mageportalhorde",
 }
 
+-- Minimap button layout. Angle follows the LibDBIcon-1.0 convention: degrees,
+-- 0 = east, 90 = up (y-up frame space). Radius is the extra distance beyond
+-- the minimap frame edge the button center sits at.
+NS.MinimapLayout = {
+    Radius = 5,
+    DefaultAngle = 45, -- matches the old TOPRIGHT corner look
+}
+-- LibDBIcon applies its icon with SetTexture, which takes a texture path and
+-- not an atlas, so the library path uses this file-path icon. Verified
+-- present on Forever (interface/icons/inv_12_mage_portal.blp).
+NS.MinimapButtonIcon = "Interface\\Icons\\inv_12_mage_portal"
+
 NS.PortalByCode = {}
 NS.PortalByName = {}
 for _, portal in ipairs(NS.Portals) do
@@ -76,7 +88,7 @@ for _, portal in ipairs(NS.Portals) do
 end
 
 NS.Defaults = {
-    schemaVersion = 11,
+    schemaVersion = 12,
     online = false,
     free = false,
     defaultPrice = 1,
@@ -85,6 +97,12 @@ NS.Defaults = {
     incoming = {},
     outgoing = {},
     earnings = 0,
+    -- Minimap button position: a per-character angle in degrees around the
+    -- minimap edge (LibDBIcon-1.0 convention). The optional LibDBIcon path
+    -- writes drags straight back into this same table.
+    minimap = {
+        minimapPos = NS.MinimapLayout.DefaultAngle,
+    },
     network = {
         enabled = true,     -- Network presence is independent of portal-service availability.
         peers = {},       -- Direct Muber whisper contacts, saved between sessions.
@@ -115,4 +133,6 @@ Constants.Portals = NS.Portals
 Constants.PortalByCode = NS.PortalByCode
 Constants.PortalByName = NS.PortalByName
 Constants.MinimapIcons = NS.MinimapIcons
+Constants.MinimapLayout = NS.MinimapLayout
+Constants.MinimapButtonIcon = NS.MinimapButtonIcon
 Constants.Defaults = NS.Defaults

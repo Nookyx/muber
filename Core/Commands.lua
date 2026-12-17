@@ -3,7 +3,7 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-local Commands = NS.Module("Core.Commands", { "Core.Util", "Services.PortalServices", "Core.Net.Diagnostics", "Core.Net.Discovery", "Core.Net.Transport", "Core.Net.Presence", "UI.MainFrame" })
+local Commands = NS.Module("Core.Commands", { "Core.Util", "Services.PortalServices", "Core.Net.Diagnostics", "Core.Net.Discovery", "Core.Net.Transport", "Core.Net.Presence", "UI.MainFrame", "UI.MinimapButton" })
 NS.Commands = Commands
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
@@ -12,6 +12,7 @@ local DiagnosticsMod = NS.Mod("Core.Net.Diagnostics")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local UIMod = NS.Mod("UI.MainFrame")
+local MinimapMod = NS.Mod("UI.MinimapButton")
 
 local function ResolvePortal(value)
     if not value then return nil end
@@ -31,6 +32,7 @@ function Commands.Help()
     UtilMod.Print("/muber price <gold> | price <destination> <gold>")
     UtilMod.Print("/muber free | paid | dest <destination>")
     UtilMod.Print("/muber accept <number> | decline <number>")
+    UtilMod.Print("/muber minimap reset - restore the default minimap button position (the button is draggable)")
     UtilMod.Print("Destinations: Stormwind, Ironforge, Darnassus, Orgrimmar, Undercity, Thunder Bluff")
 end
 
@@ -104,6 +106,13 @@ local function HandleSlashCommand(input)
             UtilMod.Print("Usage: /muber accept <number> OR /muber decline <number>")
         else
             ServicesMod.ReplyToRequest(math.floor(index), command == "accept")
+        end
+    elseif command == "minimap" then
+        if rest == "reset" then
+            MinimapMod:ResetPosition()
+            UtilMod.Print("Minimap button position reset.")
+        else
+            UtilMod.Print("Usage: /muber minimap reset - restore the default minimap button position, or drag the button to move it.")
         end
     elseif command == "debug" then
         TransportMod.RefreshChannel()
