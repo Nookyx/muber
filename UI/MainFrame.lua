@@ -114,8 +114,10 @@ function UI:Refresh()
     -- Refresh the minimap button before the frame-shown early return: every
     -- Services mutator calls Refresh() directly, so this is the single update
     -- chokepoint, and the icon must stay accurate while the frame is hidden.
+    -- pcall so one widget's failure can never abort the whole panel again: the
+    -- beta.4 SetVertexColor error took the location label down with it.
     if self.minimapButton and type(self.minimapButton.Refresh) == "function" then
-        self.minimapButton:Refresh()
+        pcall(self.minimapButton.Refresh, self.minimapButton)
     end
     if not self.frame or not self.frame:IsShown() then return end
 

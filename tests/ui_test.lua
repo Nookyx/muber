@@ -144,6 +144,42 @@ T.test("minimap Refresh runs without error and dims via alpha, not vertex color"
     T.clean(world)
 end)
 
+T.test("location label shows the zone after a refresh (item 1 cascade guard)", function()
+    -- The v0.11.0-beta.4 playtest showed "Location: Unknown" in Thunder Bluff:
+    -- the SetVertexColor error in MinimapButton:Refresh() aborted UI:Refresh()
+    -- before the location label (and every widget below it) could update. The
+    -- initial label text is "Location: Unknown", so this test fails whenever
+    -- the refresh chain breaks again, whatever widget causes the break.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    local text = ui.location.text
+    T.ok(text:find("Stormwind City", 1, true), "location label shows the faked zone: " .. tostring(text))
+    T.ok(not text:find("Unknown", 1, true), "location label is not the initial placeholder")
+    T.clean(world)
+end)
+
+T.test("a failing minimap refresh cannot take down the panel refresh", function()
+    -- Item 7 hardening: UI:Refresh() pcall-wraps the minimap refresh, so one
+    -- widget's failure can never abort the location, mage and request updates
+    -- again (the beta.4 single-point-of-failure pattern).
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    local minimap = client.env.Muber.MinimapButton
+    local original = minimap.Refresh
+    minimap.Refresh = function() error("simulated widget failure") end
+    local ok = pcall(function() ui:Refresh() end)
+    minimap.Refresh = original
+    T.ok(ok, "UI:Refresh survives a broken minimap widget")
+    T.ok(ui.location.text:find("Stormwind City", 1, true), "location label still updates")
+    T.clean(world)
+end)
+
 T.test("mage rows list peers and a request round-trips through the window", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
