@@ -74,7 +74,7 @@ not per-agent duplicates: read it fully before changing code.
    frameworks, no network access.
 4. Never call live WoW API during file load. Put live reads inside functions
    or guarded initialization. `tools/check.lua` fails on load-time access to
-   known WoW globals (see its `LOAD_TIME_GLOBALS` list).
+   known WoW globals (see its `FORBIDDEN` list).
 5. Guard every optional modern API with a type check. Never assume an API
    exists.
 6. Do not assume UI mutations are combat-gated: `UI/MainFrame.lua` has no
