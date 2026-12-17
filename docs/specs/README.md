@@ -5,7 +5,9 @@ spec files for items 1-21 (the beta.4, beta.5, beta.6 and beta.7 rounds)
 are all resolved and have been removed from the tree; they remain in git
 history (`git log --oneline -- docs/specs/`). Decisions for resolved
 items live in `CHANGELOG.md` and the shipped code; this README no longer
-repeats them. What follows is everything a future spec iteration needs.
+repeats them. Grounded facts that must be retained (platform quirks,
+parked goals, and why) live in `KNOWLEDGE.md`; keep that file compact.
+What follows is everything a future spec iteration needs.
 
 ## Numbering
 
@@ -14,34 +16,6 @@ repeats them. What follows is everything a future spec iteration needs.
   `22-<topic>.md`.
 - The missing `03-*.md` is intentional: item 3 was informational (the
   network self-test "looked good"), not a bug. Do not fill the gap.
-
-## Item 13 archive: the parked "never visible" not-found goal
-
-Item 13 (bounded in v0.11.0-beta.7 via `NS.Network.SilentProbeLimit`)
-parked its "never visible" goal at an engine-level wall. Durable facts:
-
-- On WoW Forever the "No player named X" not-found line arrives with
-  secret (unreadable) event arguments. Blizzard's chat-filter registry
-  gates every filter callback behind `canaccessvalue` (shipped source
-  `ChatFrameFilters.lua:112-124`), so no addon filter can match or hide
-  such a line; the line renders anyway from the client-side event data.
-  `ChatFrame_AddMessageEventFilter` inserts into the same registry, so
-  there is no alternative registration surface.
-- A stronger filter is impossible: Forever's `CHAT_MSG_ADDON` carries no
-  guid and the client exposes no name-to-guid API.
-- The only true "never visible" fix is upstream: the not-found line
-  should be readable, or the whisper-to-unknown path should not fire for
-  addon whispers. That is a report to the Forever client team.
-- Proactive back-off (N silent probes, then a 5/15/60 min schedule) was
-  rejected by the user as insufficient: it delays but does not eliminate
-  the visible lines.
-- Current bounded behavior: a trusted silent peer gets at most one probe
-  per silent episode, then goes offline with reason `SILENT` and a
-  five-minute cooldown; inbound traffic or rediscovery restores it with
-  a fresh budget. The first line of an episode may still be visible.
-- Full investigation, the branch-by-branch `/muber debug` revisit
-  playbook, and the rejected design:
-  `git show 59fd533:docs/specs/13-not-found-reprobe-storm.md`.
 
 ## Ground rules for spec work
 
