@@ -49,8 +49,8 @@ parked its "never visible" goal at an engine-level wall. Durable facts:
   `lua5.1 tools/check.lua` and `lua5.1 tests/run.lua`.
 - Every bug fix gets a regression test that fails before the fix
   (AGENTS.md testing rules).
-- No em dashes in any new or edited Muber text; specs follow the same
-  rule (`tools/check.lua` scans every `.md` file in the repo).
+- No em dashes in any new or edited Muber text (AGENTS.md hard rule 12);
+  specs follow the same rule.
 - `docs/` is dev-only: it is listed under `ignore:` in `.pkgmeta`, so it
   never ships.
 

@@ -96,6 +96,10 @@ not per-agent duplicates: read it fully before changing code.
     enforces this.
 11. Respect the network pacing/cooldown constants in `Core/Constants.lua`
     (`NS.Network`). Do not add timers or traffic that ignore them.
+12. Never write em dashes (U+2014) in any Muber text: code, comments,
+    docs, specs, changelogs, skills, or agent instructions. Use a
+    regular dash (hyphen) or rephrase. There is no automated scan for
+    this; every agent enforces the rule by writing correct text.
 
 ## Module rules
 

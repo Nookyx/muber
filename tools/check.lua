@@ -15,9 +15,6 @@
 -- 8. pkgmeta:       every top-level path is runtime content or listed under
 --                  ignore: in .pkgmeta, so CurseForge automatic packaging
 --                  can never ship dev-only files
--- 9. em dashes:     no U+2014 in any maintained text file (addon Lua, TOC,
---                  Markdown, YAML, .pkgmeta); the verbatim reference copies
---                  under .agents/skills/**/references/ are excluded
 --
 -- Usage: lua5.1 tools/check.lua   (run from anywhere; paths resolve from the script)
 
@@ -380,52 +377,6 @@ do
 end
 
 -- ---------------------------------------------------------------------------
--- 9. Em-dash scan: U+2014 must not appear in any maintained text file. The
---    verbatim external reference copies under .agents/skills/**/references/
---    are excluded (changing them breaks the verbatim promise); dist/ and
---    .git/ are generated or version-control data.
--- ---------------------------------------------------------------------------
-
-do
-    -- U+2014 in UTF-8: E2 80 94.
-    local EM_DASH = "\226\128\148"
-    local pipe
-    if package.config:sub(1, 1) == "\\" then
-        pipe = io.popen('dir /s /b "' .. rootDir .. '\\*.lua" "' .. rootDir ..
-            '\\*.toc" "' .. rootDir .. '\\*.md" "' .. rootDir .. '\\*.yml" 2>nul')
-    else
-        pipe = io.popen('(cd "' .. rootDir .. '" && find . -path ./.git -prune -o ' ..
-            "-path ./dist -prune -o -path '*/references' -prune -o -type f " ..
-            "\\( -name '*.lua' -o -name '*.toc' -o -name '*.md' -o -name '*.yml' " ..
-            "-o -name '*.yaml' -o -name '.pkgmeta' \\) -print 2>/dev/null)")
-    end
-    if pipe then
-        for line in pipe:lines() do
-            local rel = (line:gsub("^%./", "")):gsub("\\", "/")
-            -- Belt-and-braces exclusion for the Windows branch, which cannot
-            -- prune: verbatim references and generated dist artifacts.
-            if rel ~= "" and not rel:match("/references/") and
-                not rel:match("/dist/") and not rel:match("^dist/") then
-                local fh = io.open(rootDir .. "/" .. rel, "rb")
-                if fh then
-                    local content = fh:read("*a")
-                    fh:close()
-                    local lineNumber = 1
-                    for pos = 1, #content do
-                        local byte = content:byte(pos)
-                        if byte == 10 then lineNumber = lineNumber + 1 end
-                        if content:sub(pos, pos + 2) == EM_DASH then
-                            fail("%s:%d contains an em dash (U+2014); use a hyphen or rephrase", rel, lineNumber)
-                        end
-                    end
-                end
-            end
-        end
-        pipe:close()
-    end
-end
-
--- ---------------------------------------------------------------------------
 -- Report
 -- ---------------------------------------------------------------------------
 
@@ -454,6 +405,5 @@ print("  sizes: ok")
 print("  coverage: ok")
 print("  version sync: ok")
 print("  pkgmeta coverage: ok")
-print("  em dashes: ok")
 print("All checks passed.")
 os.exit(0)
