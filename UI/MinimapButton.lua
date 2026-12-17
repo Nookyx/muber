@@ -37,17 +37,13 @@ local function ShowTooltip(button)
     GameTooltip:Show()
 end
 
--- Mirrors the frame's online state: full alpha while offering, dimmed
--- otherwise. Alpha dimming is not lockdown-sensitive, so this is ungated.
--- SetAlpha is core frame API on every client; SetVertexColor is not available
--- on Button (SimpleRegionAPI only), which errored in the beta.4 playtest.
+-- Item 16 (beta.5 playtest): the icon is always 100% visible; the "not
+-- offering" alpha dimming is removed. The online state stays communicated by
+-- the tooltip (ShowTooltip above) and the frame's status line. Refresh()
+-- remains as a documented no-op hook: UI:SetMinimapButton and UI:Refresh call
+-- it (UI:Refresh pcall-wraps it as item-7 hardening), so the contract and the
+-- hardening stay intact for any future refresh behavior.
 function MinimapButton:Refresh()
-    if not self.button then return end
-    if MuberDB and MuberDB.online then
-        self.button:SetAlpha(1)
-    else
-        self.button:SetAlpha(0.4)
-    end
 end
 
 -- The saved angle in degrees, normalized into [0, 360). Corrupt or missing

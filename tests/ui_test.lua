@@ -321,25 +321,33 @@ T.test("minimap button toggles the window and respects combat lockdown", functio
     T.clean(world)
 end)
 
-T.test("minimap button tracks the online state while the window is hidden", function()
+T.test("minimap icon stays fully visible in both online states", function()
+    -- Item 16 (beta.5 playtest): the "not offering" alpha dimming is removed;
+    -- the icon must be 100% visible at all times. Before the fix the offline
+    -- state set alpha 0.4, so this test fails until the dimming is gone.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local button = client.env.Muber.MinimapButton.button
 
     T.eq(client.env.MuberDB.online, false)
-    T.ok(button.alpha and button.alpha < 1, "dimmed while offline")
     client.env.Muber.Services.SetOnline(true)
     T.eq(client.env.MuberDB.online, true)
-    T.eq(button.alpha, 1, "bright while offering")
+    T.ok(button.alpha == nil or button.alpha == 1, "fully visible while offering")
+    client.env.Muber.Services.SetOnline(false)
+    T.eq(client.env.MuberDB.online, false)
+    T.ok(button.alpha == nil or button.alpha == 1, "fully visible while not offering")
     T.clean(world)
 end)
 
-T.test("minimap Refresh runs without error and dims via alpha, not vertex color", function()
+T.test("minimap Refresh runs without error and no longer dims the icon", function()
     -- Regression test for the v0.11.0-beta.4 playtest error: the button used
     -- SetVertexColor, which does not exist on Button in Forever (SimpleRegionAPI
     -- only). The harness no longer provides it on Button, so a direct, unwrapped
-    -- Refresh() call errors before the fix and passes after.
+    -- Refresh() call errors before the fix and passes after. Item 16: the
+    -- refresh no longer dims the icon either; Refresh stays a no-op hook so
+    -- the SetMinimapButton/UI:Refresh contract and the item-7 pcall hardening
+    -- remain intact.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -349,10 +357,10 @@ T.test("minimap Refresh runs without error and dims via alpha, not vertex color"
 
     -- Direct call, not through any pcall-wrapped path: an error propagates.
     NS.MinimapButton:Refresh()
-    T.eq(button.alpha, 0.4, "offline alpha after direct refresh")
+    T.ok(button.alpha == nil or button.alpha == 1, "no dimming after direct refresh")
     client.env.MuberDB.online = true
     NS.MinimapButton:Refresh()
-    T.eq(button.alpha, 1, "online alpha after direct refresh")
+    T.ok(button.alpha == nil or button.alpha == 1, "no dimming while offering")
     T.clean(world)
 end)
 
