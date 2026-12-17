@@ -333,6 +333,9 @@ function UI:Show()
                 ServicesMod.SetDestination(portal.code, not MuberDB.destinations[portal.code])
             end, "Toggle whether " .. portal.name .. " is included in your portal advert. You must know the Portal spell.")
             button:SetNormalFontObject("GameFontHighlightSmall")
+            -- Without the highlight font the button falls back to the default
+            -- (larger) highlight font on hover and the label visibly grows.
+            button:SetHighlightFontObject("GameFontHighlightSmall")
             AddButtonIcon(button, portal.icon)
             self.portalButtons[index] = button
         end

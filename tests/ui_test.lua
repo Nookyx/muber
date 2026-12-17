@@ -74,6 +74,21 @@ T.test("portal buttons carry city icons and disable unlearned portals", function
     T.clean(world)
 end)
 
+T.test("portal buttons keep a small highlight font so hover does not grow the label", function()
+    -- Item 8: without SetHighlightFontObject the buttons fell back to the
+    -- default (larger) highlight font on hover and the label visibly grew.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+
+    for index, button in ipairs(ui.portalButtons) do
+        T.eq(button.normalFontObject, "GameFontHighlightSmall", "normal font set, row " .. index)
+        T.eq(button.highlightFontObject, "GameFontHighlightSmall", "highlight font set, row " .. index)
+    end
+    T.clean(world)
+end)
+
 T.test("minimap button uses the faction portal atlas anchored to the Minimap", function()
     local world = T.newWorld()
     local alliance = world:addClient("A")
