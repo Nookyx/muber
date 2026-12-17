@@ -19,12 +19,8 @@ What follows is everything a future spec iteration needs.
 
 ## Ground rules for spec work
 
-- Both gates must pass before a spec counts as done:
-  `lua5.1 tools/check.lua` and `lua5.1 tests/run.lua`.
-- Every bug fix gets a regression test that fails before the fix
-  (AGENTS.md testing rules).
-- No em dashes in any new or edited Muber text (AGENTS.md hard rule 12);
-  specs follow the same rule.
+- AGENTS.md applies in full: both gates must pass, every bug fix gets a
+  regression test that fails first, and hard rule 12 (no em dashes) holds.
 - `docs/` is dev-only: it is listed under `ignore:` in `.pkgmeta`, so it
   never ships.
 

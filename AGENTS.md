@@ -44,14 +44,17 @@ not per-agent duplicates: read it fully before changing code.
 | `Core/Net/Diagnostics.lua` | Debug dumps and counters. |
 | `Core/WhoDiscovery.lua` | Disposable WHO-list experiment; no production coupling. |
 | `UI/MainFrame.lua` | The one UI frame; refresh functions are called directly from network events. |
+| `UI/MinimapButton.lua` | The minimap button: toggles the main window, drags with a per-character saved position, joins LibDBIcon-1.0 when installed. |
 | `Core/Commands.lua` | Slash commands. |
 | `Muber.lua` | Lifecycle and event wiring; handlers protected at the boundary. |
 | `tests/harness.lua` | Fake WoW environment (Lua 5.1 only, no WoW client). |
 | `tests/run.lua` | Test runner. |
-| `tools/check.lua` | Static checks: parse, TOC vs modules, load-time API access, sizes, pkgmeta coverage. |
+| `tools/check.lua` | Static checks: parse, TOC vs modules, load-time API access, global writes, sizes, coverage, version sync, pkgmeta. |
 | `tools/package.lua` | Builds the runtime release zip from the TOC file list; used by the release workflow. |
 | `.pkgmeta` | CurseForge automatic-packaging config. `tools/check.lua` fails when a new top-level path is neither runtime content nor listed under `ignore:`. |
 | `.github/workflows/release.yml` | Tag-triggered release: gates, package, publish the GitHub release that the CurseForge webhook imports. |
+| `docs/specs/` | Playtest issue specs and the `KNOWLEDGE.md` grounded-facts file (dev-only; see its README). |
+| `VERIFICATION.md` | The maintainer's in-game verification checklist for network and UI changes. |
 | `.agents/skills/muber-addon-workflow/` | Agent workflow skill and copied external references (see its `references/README.md` for attribution). |
 | `.agents/skills/muber-release/` | Release cockpit skill: version bump, gates, tagging, push, and `gh` verification around the release workflow. |
 
@@ -100,6 +103,9 @@ not per-agent duplicates: read it fully before changing code.
     docs, specs, changelogs, skills, or agent instructions. Use a
     regular dash (hyphen) or rephrase. There is no automated scan for
     this; every agent enforces the rule by writing correct text.
+13. Trust only the sender of an event, never a name embedded in a payload.
+14. Wire-format changes must stay compatible with the previous version for
+    one release cycle when possible; say so explicitly when they are not.
 
 ## Module rules
 
@@ -143,31 +149,15 @@ its file list from `Muber.toc`, so a file missing from the TOC is never tested.
 
 ## Release process
 
-The `muber-release` agent skill (`.agents/skills/muber-release/`) implements
-these steps with `gh` monitoring and verification; the tag-triggered workflow
-remains the single publisher.
-
-1. Bump `## Version:` in `Muber.toc` and `NS.Version` in `Core/Constants.lua`
-   together (the version-sync check enforces this) and add a `## <version>`
-   section to `CHANGELOG.md`; the release workflow uses that section as the
-   release body. During prereleases both carry the full suffix (Policy B:
-   `0.11.0-beta.5`, not `0.11.0`), so the in-game version print shows it;
-   the final release drops the suffix.
-2. Commit and push `main`.
-3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag version
-   must match the TOC version exactly (suffix included); a prerelease suffix
-   such as `-alpha`, `-beta.2` or `-rc1` marks the GitHub release as a
-   prerelease. Each new prerelease for the same base version takes the next
-   suffix number (`-beta` → `-beta.2`); published prereleases are never
-   re-cut.
-4. The release workflow (`.github/workflows/release.yml`) then verifies the
-   tag, runs both gates, packages the TOC-listed runtime files with
-   `tools/package.lua` into `dist/Muber-<tag-version>.zip` (so a beta and
-   the final release never share a file name), and publishes the GitHub
-   release with the zip.
-5. CurseForge imports the release automatically through its repository webhook
-   (project Settings → Webhooks); it packages the repository per `.pkgmeta`,
-   so anything dev-only must stay listed under `ignore:` there.
+Releases are tag-triggered: `.github/workflows/release.yml` is the single
+publisher (it verifies the tag, runs both gates, packages the TOC-listed
+runtime files, and creates the GitHub release that CurseForge imports via
+its webhook). The `muber-release` agent skill
+(`.agents/skills/muber-release/`) is the cockpit that prepares, tags,
+pushes, and verifies each release; follow it for every step. Two invariants
+always hold: never bump a version without its `CHANGELOG.md` section, and
+never re-cut a published tag (a new prerelease for the same base version
+takes the next suffix number).
 
 ## Git rules
 
@@ -175,9 +165,7 @@ remains the single publisher.
 - Update `CHANGELOG.md` under a version heading when behavior changes.
 - Do not commit generated artifacts or anything under a local scratch
   directory.
-- Git transport is SSH: `origin` is `git@github.com:Nookyx/muber.git`,
-  authenticated by the ssh-agent holding the maintainer's key. If the
-  ssh-agent is not running or the key is not loaded (`ssh-add -l` lists
-  nothing), ask the user to load it via their `sshkey` alias
-  (`ssh-add ~/.ssh/id_ed25519`) before pushing. The `muber-release` skill
-  §3 carries the full push procedure.
+- Git transport is SSH: `origin` is `git@github.com:Nookyx/muber.git`. If
+  the ssh-agent holds no key (`ssh-add -l` lists nothing), ask the user to
+  load it via their `sshkey` alias before pushing; the `muber-release`
+  skill §3 carries the full push procedure.

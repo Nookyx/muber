@@ -16,7 +16,8 @@ is broken and the maintainer explicitly approves the fallback.
 
 ## 0. Preconditions
 
-- Read the "Release process" section of `AGENTS.md`; this skill implements it.
+- This skill is the release process: `AGENTS.md` §Release process points
+  here. Read the Hard rules at the bottom of this file before tagging.
 - `git status` clean, on `main`, and `main` contains everything to ship.
 - `gh auth status` succeeds and `gh api repos/Nookyx/muber --jq .full_name`
   returns the repository (gh covers the API and release verification).
@@ -29,13 +30,16 @@ is broken and the maintainer explicitly approves the fallback.
 
 1. Bump `## Version:` in `Muber.toc` and `NS.Version` in `Core/Constants.lua`
    together, in the same commit - check 7 of `tools/check.lua` enforces the
-   sync and fails if only one moved. During prereleases both carry the full
-   suffix (Policy B: `0.11.0-beta.5`, not `0.11.0`) so the in-game version
-   print shows it; the final release drops the suffix.
+   sync and fails if only one moved. Never reuse a released number. During
+   prereleases both carry the full suffix (Policy B: `0.11.0-beta.5`, not
+   `0.11.0`) so the in-game version print shows it; the final release drops
+   the suffix.
 2. Add a `## <version>` section at the top of `CHANGELOG.md`, newest first,
    matching the existing style. The workflow uses that section verbatim as
    the release body; for prerelease labels without their own section,
-   `tools/package.lua` falls back to the base version's section.
+   `tools/package.lua` falls back to the base version's section. The section
+   must cover everything since the last release players got; read the diff
+   for anything that talks to other players (wire format, payloads).
 3. Re-run both gates after the bump, then commit as `Release X.Y.Z` (the
    convention in the history).
 

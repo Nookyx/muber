@@ -6,7 +6,7 @@ Muber is a standalone World of Warcraft Forever Mage portal-services addon. It h
 
 1. Extract the `Muber` folder into `World of Warcraft/_forever_/Interface/AddOns/`.
 2. Enable Muber on the character selection AddOns screen if it is not already enabled.
-3. If Muber is already installed, type `/reload`; no full restart is required for this update.
+3. If Muber is already installed, type `/reload`; a full game restart is only needed when the update adds new Lua files to the TOC.
 4. Log in and type `/muber`.
 
 ## Networking model
@@ -45,7 +45,6 @@ The UI's **Scan for Mages** control launches the Blizzard WHO query from a real 
 - A test harness is a simulation. Live channel membership, WHISPER routing, WHO throttling, name formatting and layer crossing still require in-game verification.
 - The addon does not automatically cast portals, invite players, conduct trades or move gold. All payment and party actions remain manual.
 - A faction-wide mesh is emergent: discovery depends on active Muber clients, valid channel visibility, WHO suggestions and directly reachable whisper contacts. No addon API can guarantee global visibility if the client/server hides all bootstrap paths.
-- No new Lua files were added in this release. `/reload` is sufficient; a full restart is not required.
 - The fake game is a simulation. The two-client tests do not replace a live Forever test for channel visibility, addon whisper delivery, WHO behaviour or cross-layer reachability.
 
 ## Licence and attribution
