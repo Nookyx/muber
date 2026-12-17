@@ -567,36 +567,75 @@ function Transport.IsOurChannelEvent(target, localID, channelName)
     return IsOurChannelName(fromTarget)
 end
 
-local filtersInstalled = false
+-- Chat filter installation state. Each filter is tracked on its own so a
+-- partial failure retries only the missing side on the next maintenance tick;
+-- the counters feed the diagnostics report so a playtest can tell whether
+-- suppression was ever installed at all.
+local channelFilterInstalled = false
+local systemFilterInstalled = false
+Transport.filtersInstalled = false
+Transport.filterInstallAttempts = 0
+Transport.filterInstallFailures = 0
+Transport.lastFilterError = nil
+
+-- The filter closures are created once and reused: the Forever registry
+-- (ChatFrameUtil.AddMessageEventFilter) deduplicates by callback identity, so
+-- a retry re-registers the same functions instead of stacking duplicates.
+local function ChannelFilter(frame, event, text, author, language, channelString, target, flags, zoneID, channelIndex, channelBase)
+    local ok, hide = pcall(function()
+        if IsOurChannelName(channelString) or IsOurChannelName(channelBase) then return true end
+        local id = UtilMod.Num(channelIndex, 1)
+        return id and Transport.channelID and id == Transport.channelID or false
+    end)
+    return ok and hide == true or false
+end
+local function AddonNotFoundFilter(frame, event, message, ...)
+    -- This callback is intentionally read-only: WoW may invoke a chat filter
+    -- once per chat frame. Only suppress a line matching a recent Muber
+    -- addon whisper; ordinary player-generated not-found messages stay visible.
+    local ok, hide = pcall(function()
+        local discovery = NS.Mod("Core.Net.Discovery")
+        return discovery and type(discovery.ShouldSuppressNotFoundMessage) == "function" and
+            discovery.ShouldSuppressNotFoundMessage(message) == true
+    end)
+    return ok and hide == true or false
+end
+
 function Transport.InstallFilters()
-    if filtersInstalled then return end
+    if channelFilterInstalled and systemFilterInstalled then return true end
+    Transport.filterInstallAttempts = Transport.filterInstallAttempts + 1
     local add = type(ChatFrame_AddMessageEventFilter) == "function" and ChatFrame_AddMessageEventFilter
     if not add and type(ChatFrameUtil) == "table" and type(ChatFrameUtil.AddMessageEventFilter) == "function" then
         add = ChatFrameUtil.AddMessageEventFilter
     end
-    if type(add) ~= "function" then return end
-    local function ChannelFilter(frame, event, text, author, language, channelString, target, flags, zoneID, channelIndex, channelBase)
-        local ok, hide = pcall(function()
-            if IsOurChannelName(channelString) or IsOurChannelName(channelBase) then return true end
-            local id = UtilMod.Num(channelIndex, 1)
-            return id and Transport.channelID and id == Transport.channelID or false
-        end)
-        return ok and hide == true or false
+    if type(add) ~= "function" then
+        Transport.filterInstallFailures = Transport.filterInstallFailures + 1
+        Transport.lastFilterError = "no ChatFrame_AddMessageEventFilter on this client"
+        return false
     end
-    local function AddonNotFoundFilter(frame, event, message, ...)
-        -- This callback is intentionally read-only: WoW may invoke a chat filter
-        -- once per chat frame. Only suppress a line matching a recent Muber
-        -- addon whisper; ordinary player-generated not-found messages stay visible.
-        local ok, hide = pcall(function()
-            local discovery = NS.Mod("Core.Net.Discovery")
-            return discovery and type(discovery.ShouldSuppressNotFoundMessage) == "function" and
-                discovery.ShouldSuppressNotFoundMessage(message) == true
-        end)
-        return ok and hide == true or false
+    local installed = true
+    if not channelFilterInstalled then
+        local ok, err = pcall(add, "CHAT_MSG_CHANNEL", ChannelFilter)
+        if ok then
+            channelFilterInstalled = true
+        else
+            installed = false
+            Transport.filterInstallFailures = Transport.filterInstallFailures + 1
+            Transport.lastFilterError = tostring(err)
+        end
     end
-    pcall(add, "CHAT_MSG_CHANNEL", ChannelFilter)
-    pcall(add, "CHAT_MSG_SYSTEM", AddonNotFoundFilter)
-    filtersInstalled = true
+    if not systemFilterInstalled then
+        local ok, err = pcall(add, "CHAT_MSG_SYSTEM", AddonNotFoundFilter)
+        if ok then
+            systemFilterInstalled = true
+        else
+            installed = false
+            Transport.filterInstallFailures = Transport.filterInstallFailures + 1
+            Transport.lastFilterError = tostring(err)
+        end
+    end
+    Transport.filtersInstalled = channelFilterInstalled and systemFilterInstalled
+    return installed
 end
 
 function Transport.OnChannelEvent()

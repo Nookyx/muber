@@ -615,6 +615,16 @@ function Discovery.ShouldSuppressNotFoundMessage(message)
 end
 
 function Discovery.OnSystemMessage(message)
+    -- The client can deliver chat lines as secret values (combat/taint rules);
+    -- string matching and tostring would error on those. Count them instead so
+    -- a playtest can tell whether a leaked not-found line arrived unreadable.
+    if type(issecretvalue) == "function" then
+        local ok, secret = pcall(issecretvalue, message)
+        if ok and secret == true then
+            if NS.State then NS.State.secretSystemMessages = (NS.State.secretSystemMessages or 0) + 1 end
+            return false
+        end
+    end
     message = UtilMod.Str(message, 500)
     if not message then return false end
     local key, attempt = Discovery.MatchRecentNotFound(message)

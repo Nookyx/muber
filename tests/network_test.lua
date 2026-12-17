@@ -97,6 +97,85 @@ T.test("whisper to an unknown player records a not-found back-off", function()
     T.clean(world)
 end)
 
+T.test("the not-found line for a Muber whisper is hidden from chat", function()
+    -- Item 2: the beta.4 playtest leaked "No player named ..." lines for stale
+    -- persisted peers. The suppression filter must be registered on the client
+    -- and the client-generated line must never reach chat text, while the
+    -- back-off bookkeeping still runs through the addon's own handler.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    local systemFilters = 0
+    for _, entry in ipairs(client.messageFilters) do
+        if entry.event == "CHAT_MSG_SYSTEM" then systemFilters = systemFilters + 1 end
+    end
+    T.eq(systemFilters, 1, "one CHAT_MSG_SYSTEM filter registered")
+
+    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:hidden")
+    T.ok(ok, "whisper queued")
+    T.settle(world)
+
+    T.ok(client.env.MuberDB.network.offline.ghostpeer, "not-found back-off recorded")
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        T.ok(not text:find("No player named", 1, true), "not-found line suppressed: " .. text)
+    end
+    T.clean(world)
+end)
+
+T.test("a not-found line without a Muber whisper stays visible", function()
+    -- Suppression is exact-match only: ordinary not-found messages (from the
+    -- player's own whispers) must not be hidden.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    client:systemText("No player named 'Random Person' is currently playing.")
+    T.settle(world)
+
+    local found = false
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        if text:find("No player named 'Random Person'", 1, true) then found = true end
+    end
+    T.ok(found, "unrelated not-found line visible")
+    T.clean(world)
+end)
+
+T.test("InstallFilters retries from the maintenance ticker after a failure", function()
+    -- Hardening: a failed install (API missing or throwing) is counted and
+    -- retried by the 5s maintenance ticker instead of being marked done.
+    local world = T.newWorld()
+    local client = world:addClient("Flaky", { chatFiltersThrow = true })
+    T.settle(world)
+
+    local Transport = client.env.Muber.Transport
+    T.eq(Transport.filtersInstalled, false, "not installed while the API throws")
+    T.ok(Transport.filterInstallAttempts >= 1, "install attempted")
+    T.ok(Transport.filterInstallFailures >= 1, "failure counted")
+
+    -- Repair the API the way a late UI load would, then let the ticker retry.
+    client.env.ChatFrame_AddMessageEventFilter = function(event, fn)
+        for _, entry in ipairs(client.messageFilters) do
+            if entry.event == event and entry.fn == fn then return end
+        end
+        client.messageFilters[#client.messageFilters + 1] = { event = event, fn = fn }
+    end
+    world:advance(6)
+    T.eq(Transport.filtersInstalled, true, "installed on the retry tick")
+    T.clean(world)
+end)
+
+T.test("InstallFilters survives a client without the filter API", function()
+    local world = T.newWorld()
+    local client = world:addClient("Ancient", { noChatFilters = true })
+    T.settle(world)
+
+    local Transport = client.env.Muber.Transport
+    T.eq(Transport.filtersInstalled, false, "not installed without the API")
+    T.ok(Transport.filterInstallFailures >= 1, "missing API counted as a failure")
+    T.clean(world)
+end)
+
 T.test("offline beacon removes the listing", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })

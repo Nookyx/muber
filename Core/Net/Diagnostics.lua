@@ -138,6 +138,11 @@ function Diagnostics.Run()
         UtilMod.Print("Network self-test:")
         UtilMod.Print("Local protocol round-trip: " .. (localOK and "PASS" or "FAIL"))
         UtilMod.Print("Addon prefix MUBER: " .. (prefixOK and "registered" or "NOT REGISTERED"))
+        UtilMod.Print(string.format("Chat filters: %s (attempts %d, failures %d%s)",
+            TransportMod.filtersInstalled and "installed" or "NOT INSTALLED",
+            TransportMod.filterInstallAttempts or 0, TransportMod.filterInstallFailures or 0,
+            TransportMod.lastFilterError and ("; last error: " .. tostring(TransportMod.lastFilterError)) or ""))
+        UtilMod.Print("Unreadable (secret) system chat lines seen: " .. tostring(NS.State and NS.State.secretSystemMessages or 0))
         UtilMod.Print("MuberNet: " .. (joined and "joined" or "not joined"))
         if sentDelta > 0 then
             UtilMod.Print("Outgoing API: accepted " .. sentDelta .. " addon message(s). This confirms local API acceptance, not remote receipt.")

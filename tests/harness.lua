@@ -623,7 +623,30 @@ local function NewClient(world, name, opts)
         client.removedChannels = client.removedChannels or {}
         client.removedChannels[#client.removedChannels + 1] = name
     end
-    function env.ChatFrame_AddMessageEventFilter(...) end
+
+    -- Real message-event filter registry, faithful to Forever's
+    -- ChatFrameUtil.AddMessageEventFilter (Blizzard_ChatFrameBase): filters
+    -- are stored per event and deduplicated by callback identity; the first
+    -- filter returning true discards the line. On the real client the global
+    -- ChatFrame_AddMessageEventFilter is a deprecated alias to the same
+    -- function (Blizzard_DeprecatedChatInfo/Deprecated_ChatFrame.lua), so
+    -- both names are defined here. Options let tests simulate a client
+    -- without the API (noChatFilters) or a broken one (chatFiltersThrow).
+    client.messageFilters = {}
+    local function AddMessageEventFilter(event, callback)
+        if type(event) ~= "string" or type(callback) ~= "function" then return end
+        for _, entry in ipairs(client.messageFilters) do
+            if entry.event == event and entry.fn == callback then return end
+        end
+        client.messageFilters[#client.messageFilters + 1] = { event = event, fn = callback }
+    end
+    if opts.chatFiltersThrow then
+        env.ChatFrame_AddMessageEventFilter = function() error("ChatFrame_AddMessageEventFilter fault injected by test") end
+        env.ChatFrameUtil = { AddMessageEventFilter = env.ChatFrame_AddMessageEventFilter }
+    elseif not opts.noChatFilters then
+        env.ChatFrame_AddMessageEventFilter = AddMessageEventFilter
+        env.ChatFrameUtil = { AddMessageEventFilter = AddMessageEventFilter }
+    end
 
     -- Channel swap used by Transport.KeepAfterGameChannels: swaps display
     -- positions and keeps the id == position invariant.
@@ -691,6 +714,31 @@ function clientMeta:print(text)
     self.chatTexts[#self.chatTexts + 1] = tostring(text)
 end
 
+-- Mirrors ChatFrame_OnEvent: a registered filter returning true for the event
+-- keeps the line out of the chat frame. On the real client the filters run via
+-- ChatFrameUtil.ProcessMessageEventFilters before display, while frames
+-- registered with RegisterEvent still receive the event itself.
+function clientMeta:chatFilterSuppresses(event, ...)
+    for _, entry in ipairs(self.messageFilters or {}) do
+        if entry.event == event then
+            local ok, hide = pcall(entry.fn, nil, event, ...)
+            if ok and hide == true then return true end
+        end
+    end
+    return false
+end
+
+-- Simulate a client-generated system line (e.g. a not-found message from the
+-- player's own whisper) without a Muber whisper behind it.
+function clientMeta:systemText(text)
+    self.world.pendingDeliveries = self.world.pendingDeliveries or {}
+    self.world.pendingDeliveries[#self.world.pendingDeliveries + 1] = {
+        at = self.world.time,
+        receiver = self,
+        systemText = tostring(text),
+    }
+end
+
 -- ---------------------------------------------------------------------------
 -- World methods
 -- ---------------------------------------------------------------------------
@@ -742,6 +790,13 @@ function worldMeta:flushPendingDeliveries()
         if delivery.at <= self.time then
             if delivery.systemText then
                 delivery.receiver:fire("CHAT_MSG_SYSTEM", delivery.systemText)
+                -- Faithful display: the real client shows CHAT_MSG_SYSTEM lines
+                -- in the default chat frame unless a registered filter hides
+                -- them (ChatFrameOverrides.lua: ProcessMessageEventFilters ->
+                -- shouldDiscardMessage -> return true).
+                if not delivery.receiver:chatFilterSuppresses("CHAT_MSG_SYSTEM", delivery.systemText) then
+                    delivery.receiver:print(delivery.systemText)
+                end
             else
                 delivery.receiver:fire("CHAT_MSG_ADDON", unpack(delivery.payload))
             end

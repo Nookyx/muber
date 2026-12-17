@@ -80,5 +80,6 @@ function Database.Initialize()
     NS.State.networkCounts = { who = 0, gossip = 0, helper = 0, seeds = 0 }
     NS.State.whisperAttempts = {}
     NS.State.offlineEvents = 0
+    NS.State.secretSystemMessages = 0
     return MuberDB
 end

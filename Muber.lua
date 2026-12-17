@@ -22,6 +22,9 @@ local function StartMaintenance()
     local ok, err = pcall(C_Timer.NewTicker, 5, function()
         local ran, failure = pcall(function()
             if not MuberDB or not NS.State or not NS.State.initialized then return end
+            -- Idempotent: retries only if the ADDON_LOADED install failed or
+            -- the filter API was not available yet on this client build.
+            NS.Transport.InstallFilters()
             NS.Transport.CheckChannel(true)
             NS.Net.Discovery.Maintain()
             NS.Net.Beacons.Tick()
