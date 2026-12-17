@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0-beta.5
+- The "Available Mages" list is now scrollable: rows live in a `UIPanelScrollFrameTemplate` scroll area and are created on demand, so any listing count (1, 13, 50, 100+) is reachable. The old seven-row `MaxVisibleMages` cap is removed; the scroll offset clamps automatically when the list shrinks.
+- Incoming requests moved into a dedicated, titled "Requests" section with a separator line, visually distinct from the outbound services column. Accept/Decline handlers are wired per item at refresh time, so a stale row index can never fire a reply.
+
 ## 0.11.0
 - Fixed the release package: the zip now contains `Muber.toc` at the root of the `Muber/` folder. The packaging script only shipped the files the TOC lists, and the TOC never lists itself, so installed copies had no TOC and the client did not list the addon at all.
 - Redesigned the main window: cleaner two-column layout, a close button, and a single Go Online/Go Offline toggle replacing the separate connect controls.

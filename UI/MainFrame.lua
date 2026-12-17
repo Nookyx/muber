@@ -103,6 +103,23 @@ local function DestinationsForListing(listing)
     return result
 end
 
+-- Mage rows are children of the mage-list scroll child and are created on
+-- demand by Refresh() (spec 04), so the pool always covers the full listing
+-- count. Rows keep the old 30px pitch and 26px height inside the 396px-wide
+-- scroll area.
+local function CreateMageRow(scrollChild, index)
+    local row = CreateButton(scrollChild, "", 0, -((index - 1) * 30), 396, 26, function(button)
+        if not button.mageName then return end
+        UI.selectedMage = button.mageName
+        local choices = DestinationsForListing(NS.State.listings[UtilMod.NameKey(button.mageName)])
+        UI.selectedPortal = choices[1] and choices[1].code or nil
+        UI:Refresh()
+    end)
+    row:SetNormalFontObject("GameFontHighlightSmall")
+    row:SetHighlightFontObject("GameFontHighlightSmall")
+    return row
+end
+
 -- The minimap button mirrors the same online state as this frame. It is
 -- registered by UI/MinimapButton.lua and refreshed from Refresh() below.
 function UI:SetMinimapButton(button)
@@ -137,30 +154,46 @@ function UI:Refresh()
         (MuberDB.free and "FREE" or (MuberDB.defaultPrice .. "g")))
 
     local mages = ServicesMod.ListingsSorted()
-    for index, row in ipairs(self.mageRows) do
-        local listing = mages[index]
-        if listing then
-            local portalBits = {}
-            for _, portal in ipairs(ConstantsMod.Portals) do
-                local price = listing.prices[portal.code]
-                if price ~= nil then
-                    portalBits[#portalBits + 1] = portal.name .. " " .. (price == 0 and "FREE" or (price .. "g"))
-                end
-            end
-            row.mageName = listing.name
-            row:Show()
-            row:SetText((self.selectedMage == listing.name and "|cffffff00» |r" or "") ..
-                UtilMod.ShortName(listing.name) .. " - " .. (listing.zone or "Unknown") ..
-                " - " .. table.concat(portalBits, ", "))
-            if self.selectedMage == listing.name and
-                (not self.selectedPortal or listing.prices[self.selectedPortal] == nil) then
-                local choices = DestinationsForListing(listing)
-                self.selectedPortal = choices[1] and choices[1].code or nil
-            end
-        else
-            row.mageName = nil
-            row:Hide()
+    local rows = self.mageRows
+    for index, listing in ipairs(mages) do
+        local row = rows[index]
+        if not row then
+            -- Rows are created on demand so any listing count is reachable
+            -- (spec 04). This follows the panel's existing pattern: the whole
+            -- window is built and mutated outside combat gating; the only
+            -- lockdown deferrals in the codebase live in Core/Net/Transport.
+            row = CreateMageRow(self.mageScrollChild, index)
+            rows[index] = row
         end
+        local portalBits = {}
+        for _, portal in ipairs(ConstantsMod.Portals) do
+            local price = listing.prices[portal.code]
+            if price ~= nil then
+                portalBits[#portalBits + 1] = portal.name .. " " .. (price == 0 and "FREE" or (price .. "g"))
+            end
+        end
+        row.mageName = listing.name
+        row:Show()
+        row:SetText((self.selectedMage == listing.name and "|cffffff00» |r" or "") ..
+            UtilMod.ShortName(listing.name) .. " - " .. (listing.zone or "Unknown") ..
+            " - " .. table.concat(portalBits, ", "))
+        if self.selectedMage == listing.name and
+            (not self.selectedPortal or listing.prices[self.selectedPortal] == nil) then
+            local choices = DestinationsForListing(listing)
+            self.selectedPortal = choices[1] and choices[1].code or nil
+        end
+    end
+    for index = #mages + 1, #rows do
+        rows[index].mageName = nil
+        rows[index]:Hide()
+    end
+
+    -- Size the scroll child to the used extent and clamp the offset so a
+    -- shrunken list cannot leave the view scrolled past the last row.
+    self.mageScrollChild:SetSize(396, #mages * 30)
+    local scrollRange = self.mageScroll:GetVerticalScrollRange()
+    if self.mageScroll:GetVerticalScroll() > scrollRange then
+        self.mageScroll:SetVerticalScroll(scrollRange)
     end
 
     local selectedKey = self.selectedMage and UtilMod.NameKey(self.selectedMage)
@@ -294,19 +327,24 @@ function UI:Show()
         CreateLabel(frame, "Available Mages", 18, -148, 400, "GameFontNormal")
         CreateLabel(frame, "Your Portal Services", 445, -148, 380, "GameFontNormal")
 
+        -- Spec 04: the mage list lives in a scroll frame so any listing count
+        -- is reachable. 210px shows seven 30px rows; the template's scrollbar
+        -- lands at x 420..436, clear of the right column at 445. The template
+        -- ships wheel handlers but the client only dispatches wheel events to
+        -- frames that opt in, so enable it once here, at creation time.
+        local mageScroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
+        mageScroll:SetSize(396, 210)
+        mageScroll:SetPoint("TOPLEFT", frame, "TOPLEFT", 18, -170)
+        mageScroll:EnableMouseWheel(true)
+        local mageScrollChild = CreateFrame("Frame", nil, mageScroll)
+        mageScroll:SetScrollChild(mageScrollChild)
+        mageScrollChild:SetSize(396, 30)
+        self.mageScroll = mageScroll
+        self.mageScrollChild = mageScrollChild
+
+        -- Rows are children of the scroll child and are created on demand by
+        -- Refresh() (CreateMageRow above), so the pool covers any count.
         self.mageRows = {}
-        for index = 1, ConstantsMod.MaxVisibleMages do
-            local row = CreateButton(frame, "", 18, -170 - ((index - 1) * 30), 400, 26, function(button)
-                if not button.mageName then return end
-                UI.selectedMage = button.mageName
-                local choices = DestinationsForListing(NS.State.listings[UtilMod.NameKey(button.mageName)])
-                UI.selectedPortal = choices[1] and choices[1].code or nil
-                UI:Refresh()
-            end)
-            row:SetNormalFontObject("GameFontHighlightSmall")
-            row:SetHighlightFontObject("GameFontHighlightSmall")
-            self.mageRows[index] = row
-        end
 
         self.selectedInfo = CreateLabel(frame, "Select a Mage above to request a portal.", 18, -386, 405, "GameFontHighlight")
         self.destinationButton = CreateButton(frame, "Destination: -", 18, -408, 245, 26, function() UI:CycleDestination() end)
@@ -349,7 +387,14 @@ function UI:Show()
         CreateButton(frame, "Free portals", 445, -322, 105, 26, function() ServicesMod.SetFree(true) end)
         CreateButton(frame, "Paid portals", 560, -322, 105, 26, function() ServicesMod.SetFree(false) end)
 
-        CreateLabel(frame, "Incoming Requests", 445, -358, 380, "GameFontNormal")
+        -- Spec 05: inbound requests get their own titled section, visually
+        -- separated from the outbound services column above it.
+        local separator = frame:CreateTexture(nil, "ARTWORK")
+        separator:SetSize(397, 1)
+        separator:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, -351)
+        separator:SetColorTexture(1, 1, 1, 0.25)
+        self.requestSeparator = separator
+        self.requestsTitle = CreateLabel(frame, "Requests", 445, -358, 380, "GameFontNormal")
         self.requestRows = {}
         for index = 1, ConstantsMod.MaxVisibleRequests do
             local y = -380 - ((index - 1) * 31)
@@ -357,8 +402,11 @@ function UI:Show()
             holder:SetSize(397, 28)
             holder:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, y)
             holder.label = CreateLabel(holder, "", 0, 0, 225, "GameFontHighlightSmall")
-            holder.accept = CreateButton(holder, "Accept", 232, 2, 72, 24, function() ServicesMod.ReplyToRequest(index, true) end)
-            holder.decline = CreateButton(holder, "Decline", 309, 2, 84, 24, function() ServicesMod.ReplyToRequest(index, false) end)
+            -- Refresh() wires per-item Accept/Decline handlers before showing
+            -- a row; the creation-time handlers are no-ops so a stale row
+            -- index can never fire ReplyToRequest.
+            holder.accept = CreateButton(holder, "Accept", 232, 2, 72, 24, function() end)
+            holder.decline = CreateButton(holder, "Decline", 309, 2, 84, 24, function() end)
             self.requestRows[index] = holder
         end
 

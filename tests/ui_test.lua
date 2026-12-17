@@ -230,6 +230,97 @@ T.test("mage rows list peers and a request round-trips through the window", func
     T.clean(world)
 end)
 
+T.test("mage list scales past the old seven-row cap through the scroll area", function()
+    -- Item 4 (spec 04, Option A): any listing count must be reachable. With
+    -- the old fixed pool of MaxVisibleMages rows the 8th listing had no row
+    -- at all, so this test fails before the scroll-area fix.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+    local NS = client.env.Muber
+    local Util = NS.Util
+
+    -- Inject listings directly (the beacon path is covered by the network
+    -- tests); each needs a fresh `seen` so TTL pruning keeps them.
+    local function injectListings(count)
+        NS.State.listings = {}
+        for index = 1, count do
+            local name = "Mage" .. index
+            NS.State.listings[Util.NameKey(name)] = {
+                name = name,
+                zone = "Stormwind City",
+                prices = { SW = 5 },
+                seen = Util.Now(),
+            }
+        end
+        ui:Refresh()
+    end
+
+    -- The fails-before case: the 8th listing.
+    injectListings(8)
+    local eighth = ui.mageRows[8]
+    T.ok(eighth, "the 8th listing gets a row (the old seven-row cap hid it)")
+    T.ok(eighth.shown, "the 8th row is visible")
+    T.ok(eighth.text:find("Mage8", 1, true), "the 8th row names its mage")
+    T.ok(ui.mageScroll, "the mage list lives in a scroll frame")
+    T.ok(ui.mageScroll.mouseWheelEnabled, "wheel dispatch is enabled once at creation")
+    T.eq(ui.mageScrollChild.height, 8 * 30, "scroll child spans every row")
+    T.eq(ui.mageScroll:GetVerticalScrollRange(), 8 * 30 - 210, "range is child minus viewport")
+
+    -- One wheel notch scrolls by half the bar height, clamped to the range.
+    ui.mageScroll:RunScript("OnMouseWheel", -1)
+    T.eq(ui.mageScroll:GetVerticalScroll(), 30, "one notch reaches the bottom of an 8-row list")
+
+    -- 50 listings: every row exists and is shown; the offset spans the range.
+    injectListings(50)
+    T.ok(ui.mageRows[50] and ui.mageRows[50].shown, "row 50 exists and is shown")
+    T.eq(ui.mageScrollChild.height, 50 * 30, "child spans 50 rows")
+    T.eq(ui.mageScroll:GetVerticalScrollRange(), 50 * 30 - 210, "range covers 50 rows")
+    local guard = 0
+    while ui.mageScroll:GetVerticalScroll() < ui.mageScroll:GetVerticalScrollRange() and guard < 200 do
+        ui.mageScroll:RunScript("OnMouseWheel", -1)
+        guard = guard + 1
+    end
+    T.eq(ui.mageScroll:GetVerticalScroll(), ui.mageScroll:GetVerticalScrollRange(), "wheel reaches the last row")
+    ui.mageScroll:RunScript("OnMouseWheel", 1)
+    T.ok(ui.mageScroll:GetVerticalScroll() < ui.mageScroll:GetVerticalScrollRange(), "wheel up scrolls back")
+
+    -- Shrink: the offset clamps to the new range and spare rows hide.
+    injectListings(3)
+    T.eq(ui.mageScroll:GetVerticalScroll(), 0, "offset clamps to zero when the list shrinks")
+    T.eq(ui.mageScroll:GetVerticalScrollRange(), 0, "three rows fit without scrolling")
+    T.ok(ui.mageRows[4] and not ui.mageRows[4].shown, "spare row 4 stays pooled but hidden")
+
+    -- 1 and 120 listings (the spec's 1 and 100+ cases).
+    injectListings(1)
+    T.ok(ui.mageRows[1].shown and ui.mageRows[1].text:find("Mage1", 1, true), "single listing renders")
+    injectListings(120)
+    T.ok(ui.mageRows[120] and ui.mageRows[120].shown, "row 120 exists and is shown")
+    T.eq(ui.mageScroll:GetVerticalScrollRange(), 120 * 30 - 210, "range covers 120 rows")
+    T.clean(world)
+end)
+
+T.test("incoming requests live in their own titled section", function()
+    -- Item 5 (spec 05, Option C): the Accept/Decline pair answers inbound
+    -- requests and now sits under a dedicated "Requests" title, separated
+    -- from the outbound services column.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    T.ok(ui.requestsTitle, "the requests section has a stored title")
+    T.eq(ui.requestsTitle.text, "Requests")
+    T.ok(ui.requestSeparator and ui.requestSeparator.colorTexture, "a drawn separator marks the section")
+
+    -- With no pending requests every pooled row is hidden.
+    for index, row in ipairs(ui.requestRows) do
+        T.ok(not row.shown, "request row " .. index .. " hidden with no pending request")
+    end
+    T.clean(world)
+end)
+
 T.test("destination button cycles through the selected mage's portals", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
