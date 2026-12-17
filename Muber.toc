@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Muber - Mage Uber
 ## Notes: Independent Mage portal services with MuberNet discovery and whisper gossip.
-## IconTexture: Interface\Icons\inv_12_mage_portal
+## IconAtlas: portalblue
 ## Category: Mage Services
 ## X-License: GPL-3.0-only
 ## Author: Muber contributors

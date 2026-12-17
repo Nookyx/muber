@@ -2,6 +2,7 @@
 
 ## 0.11.0-beta.7
 - Muber's own minimap button is now named (`MuberMinimapButton`), so minimap-button managers that collect named frames (such as MinimapButtonButton) list it. Previously the frame was unnamed and invisible to name-based managers.
+- The addon list now shows a Mage-portal icon for Muber: the TOC switches from `IconTexture` (a texture path that does not resolve on Forever, leaving the default question mark) to `IconAtlas: portalblue`, which is verified present in the client's atlas data.
 
 ## 0.11.0-beta.6
 - The minimap icon is now always 100% visible: the "not offering" alpha dimming is removed. The online state is still communicated by the button tooltip and the frame's status line.
