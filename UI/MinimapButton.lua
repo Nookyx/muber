@@ -145,7 +145,11 @@ function MinimapButton:Ensure()
         end
     end
 
-    local button = CreateFrame("Button", nil, Minimap)
+    -- Item 17 (beta.7 playtest): button-manager addons (e.g.
+    -- MinimapButtonButton) only list minimap buttons whose frame has a name;
+    -- an unnamed frame is invisible to them. The name is a plain string
+    -- argument, not a Lua global.
+    local button = CreateFrame("Button", "MuberMinimapButton", Minimap)
     button:SetSize(30, 30)
     button:RegisterForClicks("LeftButtonUp")
     button:RegisterForDrag("LeftButton")

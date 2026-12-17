@@ -351,6 +351,19 @@ T.test("a missing or broken LibStub falls back to the own minimap button", funct
     T.clean(world2)
 end)
 
+T.test("own minimap button is named so button managers can list it", function()
+    -- Item 17 (beta.7 playtest): MinimapButtonButton only lists minimap
+    -- buttons whose frame has a non-nil name; Muber's own button was created
+    -- unnamed and never appeared in the manager. Naming the frame makes it
+    -- listable. Fails before the fix (the frame is unnamed).
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local button = client.env.Muber.MinimapButton.button
+    T.eq(button:GetName(), "MuberMinimapButton", "own button carries a manager-visible name")
+    T.clean(world)
+end)
+
 T.test("minimap button toggles the window and respects combat lockdown", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
