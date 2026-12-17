@@ -55,6 +55,23 @@ T.test("module registry rejects duplicates and bad dependencies", function()
     T.clean(world)
 end)
 
+T.test("the load message shows whatever NS.Version holds (Policy B suffix)", function()
+    -- Item 12: the in-game version print must read NS.Version, never a
+    -- hardcoded string, so a prerelease suffix carried in the TOC and
+    -- NS.Version (Policy B) shows up in game automatically.
+    local world = T.newWorld()
+    local client = world:addClient("Alice")
+    T.settle(world)
+    local NS = client.env.Muber
+    local needle = "Loaded v" .. NS.Version
+    local found = false
+    for _, text in ipairs(client.chatTexts) do
+        if text:find(needle, 1, true) then found = true end
+    end
+    T.ok(found, "load message contains the NS.Version string: " .. needle)
+    T.clean(world)
+end)
+
 T.test("slash commands are registered", function()
     local world = T.newWorld()
     local client = world:addClient("Alice")

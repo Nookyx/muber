@@ -146,11 +146,13 @@ remains the single publisher.
 1. Bump `## Version:` in `Muber.toc` and `NS.Version` in `Core/Constants.lua`
    together (the version-sync check enforces this) and add a `## <version>`
    section to `CHANGELOG.md`; the release workflow uses that section as the
-   release body.
+   release body. During prereleases both carry the full suffix (Policy B:
+   `0.11.0-beta.5`, not `0.11.0`), so the in-game version print shows it;
+   the final release drops the suffix.
 2. Commit and push `main`.
-3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag's base
-   version must match the TOC version; a prerelease suffix such as `-alpha`,
-   `-beta.2` or `-rc1` is allowed and marks the GitHub release as a
+3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag version
+   must match the TOC version exactly (suffix included); a prerelease suffix
+   such as `-alpha`, `-beta.2` or `-rc1` marks the GitHub release as a
    prerelease. Each new prerelease for the same base version takes the next
    suffix number (`-beta` → `-beta.2`); published prereleases are never
    re-cut.
