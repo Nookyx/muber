@@ -53,10 +53,11 @@ not per-agent duplicates: read it fully before changing code.
 | `tools/package.lua` | Builds the runtime release zip from the TOC file list; used by the release workflow. |
 | `.pkgmeta` | CurseForge automatic-packaging config. `tools/check.lua` fails when a new top-level path is neither runtime content nor listed under `ignore:`. |
 | `.github/workflows/release.yml` | Tag-triggered release: gates, package, publish the GitHub release that the CurseForge webhook imports. |
-| `docs/specs/` | Playtest issue specs and the `KNOWLEDGE.md` grounded-facts file (dev-only; see its README). |
+| `docs/specs/` | Issue workflow docs: README (overview), `ISSUES.md` (live tracker), `MUB-*` analysis specs, `KNOWLEDGE.md` grounded facts (dev-only). |
 | `VERIFICATION.md` | The maintainer's in-game verification checklist for network and UI changes. |
 | `.agents/skills/muber-addon-workflow/` | Agent workflow skill and copied external references (see its `references/README.md` for attribution). |
 | `.agents/skills/muber-release/` | Release cockpit skill: version bump, gates, tagging, push, and `gh` verification around the release workflow. |
+| `.agents/skills/muber-issues/` | Issue intake and tracking: MUB ticket ids, the `ISSUES.md` tracker, analysis specs, and the user-confirmed resolution gate. |
 
 ## Hard rules
 

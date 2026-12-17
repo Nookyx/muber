@@ -1,0 +1,73 @@
+---
+name: "muber-issues"
+description: "Use when the user files an issue (new feature, bug, or design question) or follows up on one: assigning MUB ticket ids, maintaining the docs/specs/ISSUES.md tracker, writing analysis specs, and closing issues on user confirmation."
+---
+
+# Muber issue workflow
+
+The method for issues: features, bugs, and design questions the user files.
+The overview lives in `docs/specs/README.md`; the code rules live in
+`AGENTS.md` and are not restated here.
+
+## 0. Intake: assign the ticket id
+
+- Every filed issue gets a unique ticket id: `MUB-1`, `MUB-2`, and so on.
+  The id is the primary key for that issue for as long as it lives.
+- Take the next id from the `Next ticket id:` line at the top of
+  `docs/specs/ISSUES.md`, then bump that line in the same edit. Ids are
+  never reused and never taken from the numbering of a list the issue
+  arrived in; the user reuses those numbers on purpose.
+- If the tracker was ever lost or reset, recover the highest id used so far
+  from git history (`git log --all -- docs/specs/ISSUES.md` and the
+  `MUB-*` spec file names) and continue above it.
+- Announce the ids transparently: list each filed issue with its new id and
+  a short title in the reply, so the user can reference ids on iterations.
+- Add a tracker row with the kind (`feature`, `bug`, or `design`), a short
+  title, and status `open`.
+
+## 1. Tracker upkeep
+
+- `docs/specs/ISSUES.md` is the only place live issue status lives; the
+  README never tracks status.
+- Status vocabulary: `open`, `in progress`, `awaiting confirmation`,
+  `blocked` (waiting on information only the user has).
+- Update the row as work progresses. Keep the title short; detail belongs in
+  the analysis spec (section 2), the commit, or `CHANGELOG.md`.
+- Fixes follow the `muber-addon-workflow` skill: a failing test first for
+  bugs, both gates green before the row moves on.
+
+## 2. Analysis specs
+
+- An issue that needs analysis (a design question, or a bug whose root cause
+  is not yet grounded) gets a spec file: `docs/specs/MUB-<id>-<topic>.md`.
+- The spec is self-contained: requirement, grounded current behavior with
+  file and line references, root cause once confirmed, design (decided, or
+  options with a recommendation and a rate), test plan, gates. Implementation
+  must not require re-analyzing the project.
+- Link the spec from the tracker row's Spec column.
+- Simple issues (a known small fix, a quick feature) need no spec file; the
+  tracker row carries what is needed.
+
+## 3. Resolution: the user-confirmed gate
+
+- An issue is resolved only when the user confirms it. After the fix ships
+  and the gates pass, move the row to `awaiting confirmation` and say what
+  proof is still outstanding. Never close an issue on the agent's own
+  judgment.
+- On the user's confirmation:
+  1. Delete the row from `docs/specs/ISSUES.md`.
+  2. Delete the analysis spec file if one exists; the full record remains in
+     git history.
+  3. Move durable facts (platform quirks, parked goals, and why) to
+     `docs/specs/KNOWLEDGE.md` per its house rules.
+  4. Confirm `CHANGELOG.md` covers the behavior change (AGENTS.md git
+     rules).
+- Never delete an entry the user has not confirmed.
+
+## 4. Legacy numbering
+
+- Prose "item N" (items 1-21, the beta.4 through beta.7 rounds) predates
+  ticket ids and is a separate namespace: `MUB-13` is not item 13. Do not
+  renumber old items or reuse their numbers as MUB ids.
+- Item 13 is parked, not resolved: its durable facts and the rejected design
+  live in `docs/specs/KNOWLEDGE.md`.
