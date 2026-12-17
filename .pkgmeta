@@ -19,6 +19,7 @@ ignore:
     - .agents
     - .github
     - dist
+    - docs
     - .gitignore
     - AGENTS.md
     - VERIFICATION.md
