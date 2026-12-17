@@ -171,3 +171,9 @@ remains the single publisher.
 - Update `CHANGELOG.md` under a version heading when behavior changes.
 - Do not commit generated artifacts or anything under a local scratch
   directory.
+- Git transport is SSH: `origin` is `git@github.com:Nookyx/muber.git`,
+  authenticated by the ssh-agent holding the maintainer's key. If the
+  ssh-agent is not running or the key is not loaded (`ssh-add -l` lists
+  nothing), ask the user to load it via their `sshkey` alias
+  (`ssh-add ~/.ssh/id_ed25519`) before pushing. The `muber-release` skill
+  §3 carries the full push procedure.

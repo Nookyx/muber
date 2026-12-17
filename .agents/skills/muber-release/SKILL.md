@@ -19,8 +19,10 @@ is broken and the maintainer explicitly approves the fallback.
 - Read the "Release process" section of `AGENTS.md`; this skill implements it.
 - `git status` clean, on `main`, and `main` contains everything to ship.
 - `gh auth status` succeeds and `gh api repos/Nookyx/muber --jq .full_name`
-  returns the repository. The gh/HTTPS path works even when the ssh push
-  does not (see §3).
+  returns the repository (gh covers the API and release verification).
+- Git transport is SSH (see §3): the ssh-agent runs with the maintainer's
+  key loaded (`ssh-add -l` lists it). If it does not, ask the user to load
+  the key via their `sshkey` alias before pushing.
 - Both gates pass locally: `lua5.1 tools/check.lua` and `lua5.1 tests/run.lua`.
 
 ## 1. Version and changelog
@@ -79,16 +81,15 @@ then tag the pushed HEAD.
   re-pointed before pushing: `git tag -f vX.Y.Z HEAD`. That is safe only
   while the tag is unpushed; once pushed, follow §6 instead.
 
-Pushing: `origin` is the HTTPS remote authenticated by gh (`gh auth setup-git`
-configures the credential helper), so pushes work from any shell without an
-ssh-agent. If the remote is ever switched back to ssh and pushes fail with
-`Permission denied (publickey)` plus an `ssh_askpass` error, either hand the
-push command to the maintainer or restore HTTPS:
-
-```bash
-gh auth setup-git
-git remote set-url origin https://github.com/Nookyx/muber.git
-```
+Pushing: `origin` is the SSH remote `git@github.com:Nookyx/muber.git`,
+authenticated by the ssh-agent holding the maintainer's key. `~/.ssh/config`
+pins github.com to `~/.ssh/id_ed25519` (`IdentitiesOnly yes`) and GitHub's
+host keys are already in `known_hosts`. Check the agent before pushing:
+`ssh-add -l` must list the key. If the ssh-agent is not running, the key is
+not loaded, or a push fails with `Permission denied (publickey)`, stop and
+ask the user to load the key via their `sshkey` alias
+(`alias sshkey='ssh-add ~/.ssh/id_ed25519'`), then retry the push. Do not
+switch the remote back to HTTPS.
 
 ## 4. Monitor and verify
 
