@@ -1,9 +1,12 @@
 # 13 - Unresponsive peers re-probed every 60 seconds
 
-Status: parked (per the user's instruction; root-cause confirmation awaits
-the user's `/muber debug` output. Diagnostics for the confirmation land in
-the beta.6 round; the proactive back-off design below is REJECTED as the
-fix - see "Requirement change").
+Status: decided (option B, user decision this round: park the never-visible
+goal, bound the storm addon-side). The engine-level root cause is confirmed
+(canaccessvalue gate); the addon cannot suppress secret lines at all. What
+lands in beta.7 is a bound that drops the visible storm to at most one line
+per silent peer, plus the `/muber debug` counter placement fix. The
+proactive back-off design below remains REJECTED as the fix - see
+"Requirement change".
 
 ## Playtest report (beta.5)
 
@@ -87,7 +90,89 @@ suppress a chat line whose event arguments are secret values**:
   (b) the event never reached the filter pipeline for another reason. The
   beta.5/beta.6 diagnostics discriminate between the two.
 
-## What lands in the beta.6 round (diagnostics only)
+## User decision (this round): option B - park + storm bound
+
+The user was presented with the engine findings (a secret not-found line
+cannot be hidden addon-side: the chat-filter wrapper in Forever's shipped
+source gates every filter callback behind `canaccessvalue`, and Muber
+cannot capture the peer GUID to build a stronger filter because Forever's
+`CHAT_MSG_ADDON` carries no guid and there is no name-to-guid API on the
+client). The user chose option B: **park the "never visible" goal and bound
+the storm addon-side.**
+
+What "bounded" means concretely:
+
+- A silent peer (one that never answers Muber probes) is re-probed at most
+  once before being treated as offline. The visible not-found line therefore
+  drops from one per 60-second round to at most one line per silent episode.
+- The first line of an episode may still be visible if it arrives as a secret
+  value; that residue is unavoidable addon-side and is what remains parked.
+- Inbound traffic from the peer (any Muber packet, whisper reply, or channel
+  presence) re-establishes it immediately: `RememberPeer`/`RememberDirect`
+  reset the state and `TouchOffline` lifts the offline record.
+- Rediscovery paths (gossip, channel pings, WHO) can also re-add the peer,
+  which restarts the one-probe budget. That is correct behavior: a peer that
+  shows up again deserves one more probe.
+
+## Fix design (decided): SilentProbeLimit
+
+### Discovery-side bound (the storm fix)
+
+Add `NS.Network.SilentProbeLimit = 1` to `Core/Constants.lua` (in the
+`NS.Network` table, mirrored to `Constants.Network` like the other network
+constants).
+
+In `Discovery.WhisperRound`'s selection loop
+(`Core/Net/Discovery.lua:443-470`):
+
+- When a **trusted** entry (`entry.contact` or `entry.direct`) has
+  `record.tries >= SilentProbeLimit` and the query gap has elapsed, call
+  `Discovery.MarkOffline(entry.name, "SILENT")` instead of selecting it for
+  this round.
+- `MarkOffline` removes the peer from all peer tables, clears State
+  presence/listings, and sets a bounded offline record. With `tries = 1 <
+  CandidateTries = 2`, only `offlineUntil = now + OfflineCooldown` is set
+  (no `rejectedUntil`), matching the existing candidate expiry shape.
+- Candidates are untouched: the existing `maxed` cap and
+  `ExpireSilentCandidates` continue to govern them.
+
+Placement rule: the cap lives in **Discovery** (`WhisperRound`/`Probe`), not
+in `Transport.SendWhisper`. The existing regression test "direct SendWhisper
+does not mark the peer offline" (`tests/network_test.lua:163`) must stay
+valid: a direct transport send is not a discovery probe and must not trip
+the counter.
+
+### Why the existing machinery never fires for trusted peers (storm root
+cause, confirmed end-to-end this round)
+
+- `WhisperRound`'s `maxed` cap (`Discovery.lua:459`) explicitly excludes
+  `contact`/`direct` entries, so trusted peers are never capped.
+- `Probe` (`Discovery.lua:375-411`) refreshes `lastQueryAt` and increments
+  `tries` on every probe.
+- `ExpireSilentCandidates` requires `lastQueryAt` older than
+  `CandidateRetryGap` (300s); continuous probing resets that clock, so it
+  never fires for trusted peers.
+- The only removal path is the readable not-found chat line
+  (`MatchRecentNotFound` -> `MarkOffline`); when the line arrives secret
+  (confirmed root cause above), that path is dead.
+
+### Diagnostics placement fix (`/muber debug` never printed the counters)
+
+The beta.6 CHANGELOG claims "`/muber debug` now counts secret ... lines",
+but the two counters print only inside `Diagnostics.Run`'s `Report()`
+closure (the Network Test button, `Core/Net/Diagnostics.lua:145,149`); the
+`/muber debug` branch (`Core/Commands.lua:117-133`) never calls them.
+
+Fix:
+
+- Extract the two counter prints into `Diagnostics.ReportSecretLines()`.
+- Call it from `Diagnostics.Run`'s `Report()` (replacing the inline prints)
+  and from the `/muber debug` branch after `DiagnosticsMod.ReportInbound()`
+  (`Core/Commands.lua:129`; `DiagnosticsMod` is already in scope there).
+- This makes the beta.6 claim true and gives the user the counter they were
+  asked to run.
+
+## What landed in the beta.6 round (diagnostics, history)
 
 - `Discovery.OnSystemMessage` correlates a secret system line with a Muber
   whisper: if a secret `CHAT_MSG_SYSTEM` line arrives while any entry in
@@ -101,7 +186,11 @@ suppress a chat line whose event arguments are secret values**:
   `client:systemSecretText(text)` injection and a `secretNotFound` client
   option for the whisper simulation, so the full chain is testable offline.
 
-## Investigation plan (what the user's `/muber debug` output decides)
+## Investigation plan (resolved by the user decision; kept for history)
+
+The user chose option B before running the diagnostics, so the branches
+below were never exercised in-game. They remain the playbook if the parked
+"never visible" goal is ever revisited.
 
 Run `/muber debug` after seeing a visible not-found line, and read:
 
@@ -139,6 +228,27 @@ Run `/muber debug` after seeing a visible not-found line, and read:
    filter and a readable text would be a genuine filter bug to chase in
    `Transport.AddonNotFoundFilter` (the matcher is covered by the
    end-to-end suppression test, so this is the least likely branch).
+
+## Test plan
+
+1. **Storm bound (Discovery round test)**: two clients where the peer never
+   answers (`secretNotFound` option so the not-found line is unreadable, or
+   simply no reply). Settle, advance past `WhisperRoundGap`, run discovery
+   rounds. Assert: the peer is probed once (one whisper attempt in the
+   transport counter), then `Discovery.MarkOffline` removes it (absent from
+   `NS.State` peer tables), and no further probes occur in subsequent rounds.
+   The test fails before the fix (the peer is re-probed every round).
+2. **Re-establishment**: after the bound fires, an inbound packet from the
+   peer (`RememberPeer` path) restores it as a direct peer, and a later
+   probe round selects it again with a fresh one-probe budget.
+3. **Existing tests stay green**: the "direct SendWhisper does not mark the
+   peer offline" test (`tests/network_test.lua:163`) and the not-found
+   back-off test (`tests/network_test.lua:82`) must pass unchanged; the cap
+   lives in Discovery, not Transport.
+4. **`/muber debug` counter placement**: run `/muber debug` on a client with
+   `secretSystemMessages > 0` (harness `systemSecretText` injection) and
+   assert the printed lines include both counter labels. Fails before the
+   fix (the branch never prints them).
 
 ## Rejected design (kept for history)
 

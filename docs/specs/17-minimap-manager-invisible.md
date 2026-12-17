@@ -1,78 +1,65 @@
 # 17 - Minimap icon invisible in the user's minimap-button manager
 
-Status: blocked (waiting on the manager addon's identity; diagnostics fix
-can land regardless).
+Status: decided (root cause confirmed against the manager's source; fix is
+to name Muber's own minimap button frame).
 
 ## Playtest report (beta.5)
 
 > "the minimap icon is not visible at all in my minimapbuttonbutton addon.
 > All other minimap icons from other addons are."
 
-The manager addon's real name is unknown (the user wrote "minimapbuttonbutton
-addon"); it must be identified before a targeted fix.
+## Manager addon identity (resolved this round)
 
-## Mechanism grounded in the code
+The user's "minimapbuttonbutton addon" is **MinimapButtonButton** (MBB), a
+popular minimap-button manager. Its source was read for research (research
+only; no code or identifiers copied, per hard rule 8's spirit and the
+independence rule for Muber vs Wuber-style integrations).
 
-- `MinimapButton:Ensure()` (`UI/MinimapButton.lua:123-150`) tries
-  LibDBIcon-1.0 first: `LibStub("LibDBIcon-1.0", true)` inside pcall, then
-  `lib.Register(lib, NS.Name, {icon, OnClick, OnEnter, OnLeave}, MuberDB.minimap)`
-  inside pcall.
-- **Every failure is silent**: no LibStub, no library, a library without
-  `Register`, or a throwing `Register` all fall through to the own-button
-  path (`UI/MinimapButton.lua:152-203`) with no log and no recorded state.
-- The own-button path creates a plain frame parented to `Minimap`. A manager
-  addon that lists icons via LibDBIcon/LDB would not show it at all - which
-  matches "not visible at all" (as opposed to spec 15's "half hidden").
-- The icon handed to LibDBIcon is a texture path
-  (`ConstantsMod.MinimapButtonIcon = "Interface\\Icons\\inv_12_mage_portal"`),
-  applied by the library with `SetTexture`. The path resolves in the synced
-  file index (FileDataID 7294992); a Forever-specific in-game check is still
-  advisable (`/run print(GetTextureInfo("Interface\\Icons\\inv_12_mage_portal"))`).
-- Diagnostics gap: `/muber debug` (`Core/Net/Diagnostics.lua:124-163`) has
-  network sections only - no minimap status at all. A playtest cannot tell
-  which path was taken or why registration failed.
+Root cause, confirmed against MBB's source:
 
-## Candidate causes (in order of likelihood)
+- MBB collects minimap buttons into its list with an `isMinimapButton`
+  predicate that requires `frame:GetName()` to be **non-nil** (unnamed frames
+  are skipped), plus additional shape checks.
+- Muber's own-button path creates its frame **unnamed**:
+  `CreateFrame("Button", nil, Minimap)` (`UI/MinimapButton.lua:148`).
+  A nil `GetName()` means MBB never lists it - exactly "not visible at all",
+  while every addon that names its button (or registers through LibDBIcon,
+  whose buttons are named `LibDBIcon10_<Addon>`) shows up.
+- The LibDBIcon path was already covered: MBB collects buttons whose name
+  matches `^LibDBIcon10_`. Muber registers with LibDBIcon when the library is
+  present (`UI/MinimapButton.lua:129-146`), so that path lists correctly.
+- The other candidate causes from the beta.5 spec are ruled out: the icon
+  texture path is vanilla-era art that resolves in the synced file index, and
+  the button renders on the minimap itself (the user saw it outside the
+  manager in earlier playtests).
 
-1. **LibDBIcon registration failed or the library is absent** - Muber fell
-   back to the own button, which the manager does not list. Most likely if
-   the manager is LibDBIcon-based but something in `Register` threw (e.g. the
-   db table shape, or a library version that expects different options).
-2. **The manager does not use LibDBIcon** - it lists LDB objects or its own
-   registry; Muber's integration surface does not reach it. Needs the
-   manager's identity to answer.
-3. **Icon texture missing on Forever** - the button exists but renders blank.
-   Less likely (the icon is vanilla-era art) but cheap to rule out in-game.
+## Fix (decided)
 
-## Fix plan
+Name the own-button frame so MBB's name-based collection can see it:
 
-### Phase 1 (unblocked, do first): diagnostics
+```lua
+local button = CreateFrame("Button", "MuberMinimapButton", Minimap)
+```
 
-- Add a minimap status section to `/muber debug`: which path was taken
-  (library vs own button), the library minor version if present, and the
-  registration error string when `Register` threw.
-- Record the LibDBIcon registration outcome on the module (e.g.
-  `MinimapButton.libraryError`) instead of swallowing it silently; print it
-  once via `UtilMod.Print` on failure so a playtest surfaces it without
-  `/muber debug`.
-- Test: harness fake `LibStub` whose `Register` throws - assert the error is
-  recorded and the own-button path still works (no regression of the
-  fallback).
+- The name is a plain string argument to `CreateFrame`; it does not create a
+  Lua global, so `tools/check.lua`'s global-write scan is unaffected. The
+  harness passes the name through to `NewControl` (`tests/harness.lua:510`),
+  so the test can assert `GetName()`.
+- The LibDBIcon path is untouched: when the library is installed the library
+  creates its own named button and Muber's frame is never built.
 
-### Phase 2 (blocked): targeted fix
+## Test plan
 
-- With the manager addon's name (and whether it embeds LibDBIcon), decide:
-  keep LibDBIcon (fix the registration), or add the manager's own
-  integration surface behind a type guard (hard rule 3: optional, guarded).
-- Verify the icon texture in-game on Forever before concluding.
+- New test in `tests/ui_test.lua` (after the existing minimap tests): build a
+  world without LibStub, settle, and assert
+  `Muber.UI.MinimapButton.button:GetName() == "MuberMinimapButton"`.
+- The test fails before the fix (the frame is unnamed) and passes after.
 
-## Open questions for the user
+## History
 
-1. What is the exact name of the minimap-button manager addon? (And does it
-   advertise LibDBIcon-1.0 support?)
-2. Does the icon appear on the minimap itself (outside the manager), or is
-   it invisible everywhere? This separates cause 1/2 from cause 3.
-3. Phase 1 diagnostics: approve landing it in the beta.6 round?
+The beta.5/beta.6 phase-1 diagnostics (minimap status in `/muber debug`,
+recorded registration errors) were planned but are **not needed**: the root
+cause is confirmed at source level without in-game data. They are dropped.
 
 ## Gates
 

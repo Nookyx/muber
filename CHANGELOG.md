@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.11.0-beta.7
+
 ## 0.11.0-beta.6
 - The minimap icon is now always 100% visible: the "not offering" alpha dimming is removed. The online state is still communicated by the button tooltip and the frame's status line.
 - The main window now uses HIGH frame strata, so other addons' frames no longer cover it.
