@@ -29,12 +29,12 @@ Status vocabulary:
 | 10 | AddOns menu icon | decided | Game-shipped inv_12_mage_portal | `10-addon-icon.md` |
 | 11 | AddOns menu category | decided | Mage Services | `11-addon-category.md` |
 | 12 | Version display suffix | decided | Show suffix in TOC during betas | `12-version-display.md` |
-| 13 | Unresponsive peers re-probed every 60s | open | Proactive back-off proposed; root cause pending debug output | `13-not-found-reprobe-storm.md` |
-| 14 | Main frame strata too low | open | HIGH recommended | `14-main-frame-strata.md` |
-| 15 | Minimap button strata too low | open | LibDBIcon recipe (MEDIUM + level 8) recommended | `15-minimap-button-strata.md` |
+| 13 | Unresponsive peers re-probed every 60s | parked | Never-visible requirement; canaccessvalue gate confirmed; diagnostics + investigation plan | `13-not-found-reprobe-storm.md` |
+| 14 | Main frame strata too low | decided | `SetFrameStrata("HIGH")` | `14-main-frame-strata.md` |
+| 15 | Minimap button strata too low | decided | LibDBIcon recipe (MEDIUM + level 8) on the own-button path | `15-minimap-button-strata.md` |
 | 16 | Minimap icon must always be 100% visible | decided | Remove alpha dimming entirely (supersedes item 1) | `16-minimap-icon-always-visible.md` |
 | 17 | Minimap icon invisible in manager addon | blocked | Waiting on manager addon identity; diagnostics fix first | `17-minimap-manager-invisible.md` |
-| 18 | Portal services layout holes | open | Own-faction-only compact grid recommended | `18-portal-services-layout.md` |
+| 18 | Portal services layout holes | decided | Own-faction-only compact grid; price section up 32px | `18-portal-services-layout.md` |
 
 ## Decision log (user, this session)
 
@@ -61,18 +61,27 @@ Status vocabulary:
 - Item 16: the minimap icon must always be 100% visible; the "not offering"
   alpha dimming is removed entirely. This supersedes the item 1 dimming
   decision (the item 1 root-cause fix itself stays valid as history).
-- Item 13: fix direction not yet decided. Leading candidate is proactive
-  per-peer back-off that works even when the not-found chat line is
-  unreadable; the user's `/muber debug` output decides the root cause.
-- Items 14/15: strata levels not yet decided (HIGH for the main frame and
-  the LibDBIcon MEDIUM + level 8 recipe are the recommendations).
+- Item 13: requirement changed this round - the failed whisper messages must
+  never be visible at all; back-off is rejected because it would only delay
+  how often they are seen. The canaccessvalue gate in Blizzard's filter
+  registry is confirmed (ChatFrameFilters.lua:112-124), so a secret-argument
+  line cannot be suppressed addon-side. Item is parked per the user's
+  instruction; the beta.6 round lands the `secretNotFoundSuspected`
+  correlation diagnostic, and the user's `/muber debug` output decides the
+  remaining branches (investigation plan in the spec).
+- Item 14: decided - main frame strata `HIGH` (option A).
+- Item 15: decided - the LibDBIcon recipe (`SetFrameStrata("MEDIUM")` +
+  `SetFrameLevel(8)`) on the own-button path only; when LibDBIcon is present
+  the library's own recipe governs.
+- Item 16: decided - alpha dimming removed entirely; the icon is always 100%
+  visible.
 - Item 17: blocked on the identity of the user's minimap-button manager
   addon ("minimapbuttonbutton addon" as written); the diagnostics fix
   (minimap status in `/muber debug`, recorded registration errors) can land
-  regardless.
-- Item 18: layout approach not yet decided (own-faction-only compact grid
-  recommended; every faction has exactly three portals, so the compacted
-  grid is deterministic).
+  regardless but awaits the user's approval (spec open question 3).
+- Item 18: decided - own-faction-only compact grid (option A) and the price
+  section moves up 32px, with everything below the grid shifting up by the
+  same amount so the right column stays contiguous.
 
 ## Item 3
 

@@ -1,6 +1,6 @@
 # 14 - Main frame strata too low (covered by other addons)
 
-Status: open (decision point: strata level; see below).
+Status: decided (user chose option A: `HIGH`).
 
 ## Playtest report (beta.5)
 
@@ -42,16 +42,18 @@ Status: open (decision point: strata level; see below).
 - **(C) `MEDIUM` + raised `SetFrameLevel`** - keeps strata but wins level
   ties. Weaker: a `HIGH`-strata addon still covers it.
 
-Recommendation: **(A) `HIGH`** for the main frame, with a fixed level set so
-level ties cannot regress it.
+Decision: **(A) `HIGH`** (user, this round). The minimap button follows the
+LibDBIcon recipe instead (spec 15, also decided).
 
-## Open questions for the user
-
-1. Strata choice: `HIGH` (recommended), `DIALOG`, or `MEDIUM` + level?
-2. Should the fix apply the same strata to the minimap button (spec 15), or
-   follow the LibDBIcon recipe there instead (`MEDIUM` + level 8, spec 17)?
+Implementation note: only `SetFrameStrata("HIGH")` lands; the optional
+`SetFixedFrameLevel` hardening is dropped because the harness does not stub
+the `SetFixed*` variants and strata is the dominant factor for the reported
+symptom (other addons covering the frame). If a level tie ever becomes a
+report, add harness stubs first.
 
 ## Test plan
 
-- Failing test first: assert `MuberMainFrame.strata == "HIGH"` (or the chosen
-  level) after `Initialize`; fails before the fix because no strata is set.
+- Failing test first: assert `MuberMainFrame.strata == "HIGH"` after the
+  frame is created; fails before the fix because no strata is set. The
+  harness records `frame.strata` (`tests/harness.lua:80`), no harness change
+  needed.

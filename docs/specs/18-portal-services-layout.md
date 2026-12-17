@@ -1,7 +1,7 @@
 # 18 - "Your Portal Services" layout leaves holes for the other faction
 
-Status: open (decision points: layout approach and whether the price section
-moves up; see below).
+Status: decided (user chose option A - own-faction-only compact grid - and
+moving the price section up 32px).
 
 ## Playtest report (beta.5)
 
@@ -57,40 +57,34 @@ grid row above.)
   changes within a login and the layout is deterministic; unnecessary
   complexity and extra protected calls. Not recommended.
 
-Both A and B produce the identical visual result. The difference is only how
-many button frames exist.
+Decision: **(A)** (user, this round): at frame build, create only the
+player's own-faction portals, compacted into slots (445,-170), (647,-170),
+(445,-202). The `UI:Refresh` faction loop loses its other-faction `Hide()`
+branch; each created button carries its `portal` reference so the loop
+iterates the compact button list instead of the six-portal table.
 
 ### Second decision: the vacated grid row
 
-With three buttons the grid ends at y=-230 (row 2 bottom). Options:
-
-- **Move the price section up 32px** (label -240, edit -256, Set default
-  -258, Free/Paid -290), closing the gap; everything below (separator,
-  Requests title, rows) shifts up too, or stays and keeps the slack at the
-  frame bottom.
-- **Leave the offsets as-is**: a ~42px gap between the grid and "Default
-  price". Simpler diff, slightly airier right column.
-
-Recommendation: move the price section up (the user is already reporting the
-layout as "off"; a dangling gap invites the next report). The frame is 600px
-tall with slack at the bottom, so no resize is needed.
-
-## Open questions for the user
-
-1. Layout approach: A (recommended), B, or C?
-2. Price section: move up 32px (recommended) or leave the gap?
+Decision: **move the price section up 32px** (user, this round): label
+-272 -> -240, edit -288 -> -256, Set default -290 -> -258, Free/Paid -322
+-> -290. Everything below the grid (separator -351 -> -319, Requests title
+-358 -> -326, request rows -380 -> -348 base) shifts up by the same 32px so
+the right column stays contiguous - moving only the price section would open
+a new gap between it and the separator. The footer stays at -548; the frame
+gains slack at the bottom (request row 5 ends at -500, clear of the footer).
+No frame resize is needed.
 
 ## Test plan
 
 - Failing test first (Horde client via `world:addClient("H", { faction =
   "Horde" })`, harness-supported): the portal grid shows exactly three
-  buttons, all own-faction, in compacted slots with no hole - e.g. assert
-  `#ui.portalButtons == 3` and the visible buttons' recorded positions
-  (the harness records anchors; if it does not record SetPoint offsets, add
-  that recording to `tests/harness.lua` as part of this spec).
-- Update `tests/ui_test.lua:44-75` for the chosen approach: own-faction
-  buttons visible and functional, no other-faction buttons created (A) or
-  hidden (B).
+  buttons, all own-faction, in compacted slots with no hole - assert
+  `#ui.portalButtons == 3` and the recorded `SetPoint` offsets
+  (`tests/harness.lua:70-73` records anchors in `frame.points`, so no
+  harness change is needed). Also assert the price section moved up (the
+  "Default price (gold)" label's recorded y offset is -240).
+- Update `tests/ui_test.lua:44-75` for approach A: own-faction buttons
+  visible and functional, no other-faction buttons created.
 - Alliance client keeps the existing look (three Alliance portals compacted).
 
 ## Gates

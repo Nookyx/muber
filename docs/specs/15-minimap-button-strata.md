@@ -1,6 +1,7 @@
 # 15 - Minimap button strata too low (half hidden behind the minimap)
 
-Status: open (decision point: recipe; interacts with spec 17).
+Status: decided (user chose option A: the LibDBIcon recipe on the
+own-button path).
 
 ## Playtest report (beta.5)
 
@@ -48,17 +49,15 @@ Status: open (decision point: recipe; interacts with spec 17).
   departs from the minimap-button convention every other addon follows; a
   manager addon (spec 17) may reposition/reparent anyway.
 
-Recommendation: **(A)** for the own-button path. If LibDBIcon is present
-(spec 17), the library's own recipe governs and Muber should not fight it.
-
-## Open questions for the user
-
-1. Recipe choice: A (recommended), B, or C?
-2. Should the own-button path also adopt `SetFixedFrameStrata(true)` /
-   `SetFixedFrameLevel(true)` (hardening against manager addons re-setting
-   strata)? If yes, add harness stubs for them.
+Decision: **(A)** for the own-button path (user, this round). If LibDBIcon
+is present, the library's own recipe governs and Muber does not fight it:
+the recipe applies only where Muber draws its own button. The `SetFixed*`
+hardening variants are not adopted (the harness does not stub them, and a
+manager addon re-setting strata is spec 17's problem, not this one).
 
 ## Test plan
 
 - Failing test first: assert the own-button's `strata == "MEDIUM"` and
   `level == 8` after `Initialize`; fails before the fix (neither is set).
+  The harness records both (`tests/harness.lua:80-81`), no harness change
+  needed.
