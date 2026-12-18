@@ -21,9 +21,10 @@ handled. The full method is the `muber-issues` agent skill
 
 ## MUB-1
 
-MUB-1 (the "never visible" not-found goal) is parked, not resolved: it
-waits at an engine wall. Its durable facts and the rejected design live in
-`KNOWLEDGE.md`.
+MUB-1 (the "never visible" not-found goal) is in progress: beta.9 field
+data showed the lines are plain and matchable, and beta.10 shipped the
+correlation fix with split mismatch diagnostics. Its durable facts and
+the rejected designs live in `KNOWLEDGE.md`.
 
 `docs/` is dev-only (listed under `ignore:` in `.pkgmeta`), so none of this
 ships.
