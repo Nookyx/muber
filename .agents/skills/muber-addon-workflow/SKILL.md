@@ -82,7 +82,7 @@ agents (Qwen4/OpenCode or otherwise); do not create per-agent duplicates.
 - Use the `muber-release` skill (`.agents/skills/muber-release/SKILL.md`):
   version bump, CHANGELOG section, gates, tagging, push, and `gh`
   verification. Wire-format compatibility across releases is AGENTS.md hard
-  rule 14. Pre-release review prior art:
+  rule 13. Pre-release review prior art:
   `references/review-checklist.md`.
 
 ## 7. Porting patterns from other addons

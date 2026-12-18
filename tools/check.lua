@@ -151,7 +151,7 @@ local FORBIDDEN = {
     InCombatLockdown = true,
     DEFAULT_CHAT_FRAME = true, ChatFrame_RemoveChannel = true,
     JoinChannelByName = true, JoinTemporaryChannel = true,
-    C_ChatInfo = true, C_Timer = true, C_SpellBook = true, C_FriendList = true,
+    C_ChatInfo = true, C_Timer = true, C_SpellBook = true,
     NUM_CHAT_WINDOWS = true, UIParent = true, GameTooltip = true,
     issecretvalue = true, IsSpellKnown = true, IsPlayerSpell = true, Enum = true,
 }

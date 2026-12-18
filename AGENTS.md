@@ -42,7 +42,6 @@ not per-agent duplicates: read it fully before changing code.
 | `Core/Net/Beacons.lua` | Periodic beacon traffic. |
 | `Core/Net/Inbox.lua` | Incoming MUBER packet routing. |
 | `Core/Net/Diagnostics.lua` | Debug dumps and counters. |
-| `Core/WhoDiscovery.lua` | Disposable WHO-list experiment; no production coupling. |
 | `UI/MainFrame.lua` | The one UI frame; refresh functions are called directly from network events. |
 | `UI/MinimapButton.lua` | The minimap button: toggles the main window, drags with a per-character saved position, joins LibDBIcon-1.0 when installed. |
 | `Core/Commands.lua` | Slash commands. |
@@ -92,20 +91,16 @@ not per-agent duplicates: read it fully before changing code.
    `.agents/skills/muber-addon-workflow/references/secret-values.md`.
 8. Keep MUBER independent from Wuber. Do not import Wuber code or identifiers,
    and do not add runtime references to Wuber.
-9. `Core/WhoDiscovery.lua` is a disposable WHO-list experiment: keep it
-   separate from the production discovery pipeline, do not let it drive
-   production behavior, and do not edit it unless the task is explicitly about
-   the WHO experiment.
-10. Keep addon messages within 250 bytes; the codec in `Core/Protocol.lua`
-    enforces this.
-11. Respect the network pacing/cooldown constants in `Core/Constants.lua`
+9. Keep addon messages within 250 bytes; the codec in `Core/Protocol.lua`
+   enforces this.
+10. Respect the network pacing/cooldown constants in `Core/Constants.lua`
     (`NS.Network`). Do not add timers or traffic that ignore them.
-12. Never write em dashes (U+2014) in any Muber text: code, comments,
+11. Never write em dashes (U+2014) in any Muber text: code, comments,
     docs, specs, changelogs, skills, or agent instructions. Use a
     regular dash (hyphen) or rephrase. There is no automated scan for
     this; every agent enforces the rule by writing correct text.
-13. Trust only the sender of an event, never a name embedded in a payload.
-14. Wire-format changes must stay compatible with the previous version for
+12. Trust only the sender of an event, never a name embedded in a payload.
+13. Wire-format changes must stay compatible with the previous version for
     one release cycle when possible; say so explicitly when they are not.
 
 ## Module rules

@@ -21,7 +21,6 @@ Services/PortalServices.lua
 Core/Net/Beacons.lua
 Core/Net/Inbox.lua
 Core/Net/Diagnostics.lua
-Core/WhoDiscovery.lua
 UI/MainFrame.lua
 UI/MinimapButton.lua
 Core/Commands.lua

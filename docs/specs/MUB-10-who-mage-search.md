@@ -104,9 +104,20 @@ the MUB-1 tracker notes.
 - `lua5.1 tools/check.lua` and `lua5.1 tests/run.lua`. Lua 5.1 is not
   installed on the maintainer machine; run both in a disposable Docker
   container and remove it afterwards.
-- `grep -rn "WHO\|WhoDiscovery\|FriendList" --exclude-dir=.git .` returns
-  only `LICENSE`, `CHANGELOG.md` history, the MUB-1 tracker notes, the
-  `KNOWLEDGE.md` removal entry and this spec.
+- Residual gate: `git grep -n "WHO\|WhoDiscovery\|FriendList"` (tracked files;
+  the gitignored `dist/` zips are local build artifacts) shows no live WHO code
+  path and no user-facing doc. Allowed residuals, all history or removal
+  records: `LICENSE` ("whoever"), `CHANGELOG.md` history, this spec, the
+  `KNOWLEDGE.md` removal entry, the MUB-10 tracker row, the mandated regression
+  test in `tests/module_test.lua` (it names `Core.WhoDiscovery` to pin the
+  removal), and the MUB-6/7/8 planning notes plus the MUB-6 tracker row (written
+  aware of MUB-10). The MUB-6 probe command
+  (`C_FriendList.GetFriendInfoByIndex`) is the literal friend-list API the
+  maintainer types in-game, unrelated to WHO, and stays as-is. The literal
+  allow-list first drafted here (LICENSE, CHANGELOG history, MUB-1 tracker
+  notes, the KNOWLEDGE removal entry, this spec) could not pass because this
+  spec mandates the test above; the user approved this intent-based reading
+  2026-12-18.
 - `CHANGELOG.md`: the release that ships this gets the line "Scan no longer
   runs a Blizzard /who search; Muber finds Mages through MuberNet and known
   contacts only." (added at release time per the `muber-release` skill).

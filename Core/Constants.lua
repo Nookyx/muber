@@ -47,10 +47,10 @@ NS.Network = {
     OfflineBounceDecay = 24 * 60 * 60,
     -- MUB-3 B1: freshness gate on probe targets. A candidate is only
     -- probe-eligible while its most recent suggestion (seenAt) is within
-    -- this age. WHO/LEGACY are snapshots or persisted saves that go stale
-    -- fastest; HELPER/SEED are volunteer lists; GOSSIP is already
-    -- freshness-gated when it is added, so it gets the generous bound.
-    ProbeFreshWHO = 30 * 60,
+    -- this age. LEGACY entries are persisted saves that go stale fastest;
+    -- HELPER/SEED are volunteer lists; GOSSIP is already freshness-gated
+    -- when it is added, so it gets the generous bound.
+    ProbeFreshLegacy = 30 * 60,
     ProbeFreshHelper = 2 * 60 * 60,
     ProbeFreshGossip = 2 * 60 * 60,
     -- MUB-3 B3: runtime calibration of the not-found correlation. When a
@@ -163,10 +163,10 @@ NS.Defaults = {
         enabled = true,     -- Network presence is independent of portal-service availability.
         peers = {},       -- Direct Muber whisper contacts, saved between sessions.
         direct = {},      -- Muber clients heard directly on MuberNet or by whisper.
-        candidates = {},  -- WHO, gossip, helper and static seed suggestions; never trusted.
+        candidates = {},  -- Gossip, helper and static seed suggestions; never trusted.
         offline = {},     -- Temporary not-found back-off; not a trust state.
         bounces = {},     -- MUB-3 B2: consecutive not-found bounce counts per name key.
-        seenMages = {},   -- Directly heard portal providers, not WHO candidates.
+        seenMages = {},   -- Directly heard portal providers, not unverified candidates.
     },
 }
 

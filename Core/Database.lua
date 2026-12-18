@@ -63,8 +63,6 @@ function Database.Initialize()
     NS.State.initialized = true
     NS.State.lastListingSent = 0
     NS.State.lastChannelQuery = 0
-    NS.State.lastWhoScan = 0
-    NS.State.whoScan = nil
     NS.State.querySent = {}
     NS.State.gossipAt = {}
     NS.State.riders = {}
@@ -85,7 +83,7 @@ function Database.Initialize()
     NS.State.channelOthersAt = nil
     NS.State.channelJoinedAt = nil
     NS.State.beaconSignature = nil
-    NS.State.networkCounts = { who = 0, gossip = 0, helper = 0, seeds = 0 }
+    NS.State.networkCounts = { gossip = 0, helper = 0, seeds = 0 }
     NS.State.whisperAttempts = {}
     NS.State.offlineEvents = 0
     NS.State.secretSystemMessages = 0

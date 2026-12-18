@@ -6,15 +6,15 @@ T.test("all TOC modules register", function()
     local client = world:addClient("Alice")
     local NS = client.env.Muber
     T.ok(NS, "Muber namespace exists")
-    -- 18 TOC files minus Core/Module.lua and Muber.lua, which never declare.
+    -- 17 TOC files minus Core/Module.lua and Muber.lua, which never declare.
     local count = 0
     for _ in pairs(NS.Modules) do count = count + 1 end
-    T.eq(count, 16)
+    T.eq(count, 15)
     for _, name in ipairs({
         "Core.Constants", "Core.Util", "Core.Protocol", "Core.Database",
         "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery",
         "Core.Net.Bootstrap", "Core.Net.Beacons", "Core.Net.Inbox",
-        "Core.Net.Diagnostics", "Core.WhoDiscovery", "Services.PortalServices",
+        "Core.Net.Diagnostics", "Services.PortalServices",
         "UI.MainFrame", "UI.MinimapButton", "Core.Commands",
     }) do
         T.ok(NS.Modules[name], "module registered: " .. name)
@@ -78,5 +78,17 @@ T.test("slash commands are registered", function()
     T.eq(client.env.SLASH_MUBER1, "/muber")
     T.eq(client.env.SLASH_MUBER2, "/mu")
     T.ok(type(client.env.SlashCmdList.MUBER) == "function", "SlashCmdList.MUBER is a function")
+    T.clean(world)
+end)
+
+T.test("MUB-10: the WHO Mage search module is removed", function()
+    -- WHO discovery is gone: the module file is no longer in the TOC, so it
+    -- never registers. Muber finds Mages through MuberNet and known contacts
+    -- only. Saved WHO candidates are left to expire on their own (no migration).
+    local world = T.newWorld()
+    local client = world:addClient("Alice")
+    local NS = client.env.Muber
+    T.ok(NS.Modules["Core.WhoDiscovery"] == nil, "Core.WhoDiscovery module is not registered")
+    T.ok(NS.WhoDiscovery == nil, "NS.WhoDiscovery is not exposed")
     T.clean(world)
 end)

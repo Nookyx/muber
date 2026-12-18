@@ -29,7 +29,7 @@ local lastProbeAt = -math.huge
 local suspectStreak = 0
 Discovery.suppressedNotFound = {}
 local MAX_DISPLAY = 40
-local SOURCE_RANK = { GOSSIP = 1, HELPER = 2, SEED = 3, WHO = 4, LEGACY = 5, UNKNOWN = 6 }
+local SOURCE_RANK = { GOSSIP = 1, HELPER = 2, SEED = 3, LEGACY = 4, UNKNOWN = 5 }
 
 local function Now() return UtilMod.Now() end
 local function Key(name) return UtilMod.NameKey(name) or "" end
@@ -227,7 +227,7 @@ function Discovery.ForgetDirect(sender)
 end
 
 function Discovery.Discover(name, source, sourceName, address)
-    -- WHO, gossip, helper and static seed entries are candidates only.
+    -- Gossip, helper and static seed entries are candidates only.
     local display = CleanName(name)
     local addr = UtilMod.Str(address or name, 80)
     if not display or not addr or UtilMod.IsPlayerName(display) then return false end
@@ -446,14 +446,14 @@ end
 
 -- MUB-3 B1: freshness gate on probe targets. A non-contact, non-direct
 -- candidate is only probe-eligible while its latest suggestion is fresh:
--- WHO/LEGACY entries are snapshots or persisted saves that go stale fastest,
--- HELPER/SEED are volunteer lists, GOSSIP is added fresh already and gets the
--- generous bound. Trusted contacts and directly heard peers keep their
--- existing bounds and are never gated.
+-- LEGACY and UNKNOWN entries are persisted saves or unsourced remnants that
+-- go stale fastest, HELPER/SEED are volunteer lists, GOSSIP is added fresh
+-- already and gets the generous bound. Trusted contacts and directly heard
+-- peers keep their existing bounds and are never gated.
 local function ProbeFreshLimit(source)
     if source == "HELPER" or source == "SEED" then return ConstantsMod.Network.ProbeFreshHelper end
     if source == "GOSSIP" then return ConstantsMod.Network.ProbeFreshGossip end
-    return ConstantsMod.Network.ProbeFreshWHO
+    return ConstantsMod.Network.ProbeFreshLegacy
 end
 
 local function KnownForRound(scope)
@@ -471,12 +471,12 @@ local function KnownForRound(scope)
     end
     for _, entry in ipairs(Discovery.Contacts()) do add(entry, "CONTACT") end
     for _, entry in ipairs(Discovery.DirectClients()) do add(entry, "DIRECT") end
-    local sourceOrder = scope == "core" and { "GOSSIP", "HELPER", "SEED" } or { "GOSSIP", "HELPER", "SEED", "WHO", "LEGACY" }
+    local sourceOrder = scope == "core" and { "GOSSIP", "HELPER", "SEED" } or { "GOSSIP", "HELPER", "SEED", "LEGACY" }
     for _, source in ipairs(sourceOrder) do
         for _, entry in ipairs(Discovery.Candidates(source)) do add(entry, "CANDIDATE") end
     end
     table.sort(list, function(a, b)
-        local rank = { GOSSIP = 3, HELPER = 4, SEED = 5, WHO = 6, LEGACY = 7 }
+        local rank = { GOSSIP = 3, HELPER = 4, SEED = 5, LEGACY = 6 }
         local ar = a.contact and 1 or (a.direct and 2 or (rank[a.source] or 8))
         local br = b.contact and 1 or (b.direct and 2 or (rank[b.source] or 8))
         if ar ~= br then return ar < br end
@@ -508,7 +508,7 @@ function Discovery.WhisperRound(scope, force)
             local blockedNow = Discovery.IsOffline(entry.name)
             local maxed = not entry.contact and not entry.direct and (record.tries or 0) >= ConstantsMod.Network.CandidateTries
             -- MUB-3 B1: a suggestion that went stale is not a probe target
-            -- anymore. This is the beta.9 storm defense: 49 WHO candidates,
+            -- anymore. This is the beta.9 storm defense: 49 stale candidates,
             -- most logged out long before the round, must not be re-whispered
             -- every retry gap just because they survived in the table.
             local stale = not entry.contact and not entry.direct and
@@ -538,7 +538,7 @@ end
 
 local function GossipNames(exceptName)
     -- Gossip is built ONLY from names in direct, populated by the actual event
-    -- sender of a valid MUBER packet. WHO/helper/seed/gossip suggestions never leak.
+    -- sender of a valid MUBER packet. Helper/seed/gossip suggestions never leak.
     local _, direct, _, offline = NetworkTables()
     local now, except, seen, entries = Now(), Key(exceptName), {}, {}
     for key, entry in pairs(direct) do
@@ -929,10 +929,9 @@ end
 function Discovery.StatusText()
     local contacts = #Discovery.Contacts()
     local direct = #Discovery.DirectClients()
-    local who = #Discovery.Candidates("WHO")
     local gossip = #Discovery.Candidates("GOSSIP")
     local helper = #Discovery.Candidates("HELPER") + #Discovery.Candidates("SEED")
     local offline = #Discovery.Offline()
-    return string.format("%d whisper contacts, %d directly heard clients, %d providers, %d WHO, %d gossip, %d helper/seed and %d cooling down",
-        contacts, direct, #Discovery.Providers(), who, gossip, helper, offline)
+    return string.format("%d whisper contacts, %d directly heard clients, %d providers, %d gossip, %d helper/seed and %d cooling down",
+        contacts, direct, #Discovery.Providers(), gossip, helper, offline)
 end

@@ -118,7 +118,6 @@ function Diagnostics.ReportPeers()
     local discovery = DiscoveryMod
     local contacts = discovery.Contacts()
     local direct = discovery.DirectClients()
-    local who = discovery.Candidates("WHO")
     local gossip = discovery.Candidates("GOSSIP")
     local helpers = discovery.Candidates("HELPER")
     local seeds = discovery.Candidates("SEED")
@@ -138,8 +137,6 @@ function Diagnostics.ReportPeers()
     shown = shown + PrintEntries("Direct Muber client", directOnly, "seenAt", 8,
         function(entry) return " via " .. tostring(entry.via or "?") end)
     shown = shown + PrintEntries("Portal provider", providers, "seenAt", 8)
-    shown = shown + PrintEntries("WHO suggestion (unverified)", who, "suggestedAt", 5,
-        function(entry) return entry.tries > 0 and "; probes " .. entry.tries or "; not probed yet" end)
     shown = shown + PrintEntries("Gossip suggestion (unverified)", gossip, "suggestedAt", 5,
         function(entry) return entry.suggestedBy and "; suggested by " .. entry.suggestedBy or "" end)
     shown = shown + PrintEntries("Helper suggestion (unverified)", helpers, "suggestedAt", 5)

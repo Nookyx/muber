@@ -448,8 +448,6 @@ local function NewClient(world, name, opts)
         notFoundQuotes = opts.notFoundQuotes, -- "unicode" wraps the name in UTF-8 curly quotes
         notFoundDelay = opts.notFoundDelay,   -- seconds before the not-found response arrives
         loaded = false,
-        whoResults = opts.whoResults or {},
-        whoCount = 0,
     }, clientMeta)
 
     AddDefaultChannels(client)
@@ -635,21 +633,6 @@ local function NewClient(world, name, opts)
         client.knownSpells[#client.knownSpells + 1] = spellID
         spellSet[spellID] = true
     end
-
-    -- WHO list surface for WhoDiscovery (type-guarded; safe to fire manually).
-    function env.C_FriendList_SetWhoToUi(flag) client.whoToUi = flag end
-    function env.C_FriendList_SendWho(query)
-        client.whoQuery = query
-        client.whoCount = #client.whoResults
-    end
-    function env.C_FriendList_GetNumWhoResults() return client.whoCount, client.whoCount end
-    function env.C_FriendList_GetWhoInfo(index) return client.whoResults[index] end
-    env.C_FriendList = {
-        SetWhoToUi = env.C_FriendList_SetWhoToUi,
-        SendWho = env.C_FriendList_SendWho,
-        GetNumWhoResults = env.C_FriendList_GetNumWhoResults,
-        GetWhoInfo = env.C_FriendList_GetWhoInfo,
-    }
 
     -- Chat/channel API. All addon sends go through C_ChatInfo.SendAddonMessage.
     local registeredPrefixes = {}

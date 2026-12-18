@@ -355,7 +355,7 @@ function UI:Show()
         end, onlineTooltip)
         CreateRightButton(frame, "Help", -18, -106, 80, 26, function() NS.Mod("Core.Commands").Help() end)
         CreateRightButton(frame, "Network Test", -104, -106, 105, 26, function() DiagnosticsMod.Run() end)
-        CreateRightButton(frame, "Scan for Mages", -215, -106, 120, 26, function() ServicesMod.ScanForMages(true) end)
+        CreateRightButton(frame, "Scan for Mages", -215, -106, 120, 26, function() ServicesMod.ScanForMages() end)
 
         CreateLabel(frame, "Available Mages", 18, -148, 400, "GameFontNormal")
 
@@ -470,7 +470,7 @@ function UI:Show()
         end
 
         local footer = CreateLabel(frame,
-            "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. Scan for Mages also runs a Blizzard WHO search. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery. Portal casting, grouping, and payment remain manual.",
+            "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery. Portal casting, grouping, and payment remain manual.",
             18, -548, 824, "GameFontDisableSmall")
         footer:SetWordWrap(true)
         self.frame = frame

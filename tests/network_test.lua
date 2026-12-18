@@ -578,10 +578,10 @@ T.test("offline beacon removes the listing", function()
     T.clean(world)
 end)
 
-T.test("MUB-3 B1: stale WHO and helper candidates are not probed", function()
-    -- The beta.9 storm: 49 WHO candidates, most logged out long before the
+T.test("MUB-3 B1: stale legacy and helper candidates are not probed", function()
+    -- The beta.9 storm: 49 stale candidates, most logged out long before the
     -- probe, re-whispered every retry gap. A candidate is only probe-eligible
-    -- while its latest suggestion is fresh: 30 min for WHO/LEGACY, 2 h for
+    -- while its latest suggestion is fresh: 30 min for LEGACY, 2 h for
     -- HELPER/SEED. Trusted contacts and directly heard peers keep their
     -- existing bounds and stay probe-eligible regardless of age.
     local world = T.newWorld()
@@ -592,13 +592,13 @@ T.test("MUB-3 B1: stale WHO and helper candidates are not probed", function()
     local Util = client.env.Muber.Util
     local candidates = client.env.MuberDB.network.candidates
 
-    T.ok(Discovery.Discover("Old Timer", "WHO", "Someone"), "WHO candidate seeded")
+    T.ok(Discovery.Discover("Old Timer", "LEGACY", "Someone"), "legacy candidate seeded")
     T.ok(Discovery.Discover("Old Helper", "HELPER", "Someone"), "helper candidate seeded")
-    T.ok(Discovery.Discover("Fresh Face", "WHO", "Someone"), "fresh WHO candidate seeded")
+    T.ok(Discovery.Discover("Fresh Face", "LEGACY", "Someone"), "fresh legacy candidate seeded")
     T.ok(Discovery.RememberPeer("Trusted Pal", "Trusted Pal", "WHISPER"), "trusted contact seeded")
 
     local now = world.time
-    candidates[Util.NameKey("Old Timer")].suggestedAt = now - 4000 -- past ProbeFreshWHO (1800)
+    candidates[Util.NameKey("Old Timer")].suggestedAt = now - 4000 -- past ProbeFreshLegacy (1800)
     candidates[Util.NameKey("Old Helper")].suggestedAt = now - 8000 -- past ProbeFreshHelper (7200)
     client.env.MuberDB.network.peers[Util.NameKey("Trusted Pal")].seenAt = now - 5000
 
@@ -613,8 +613,8 @@ T.test("MUB-3 B1: stale WHO and helper candidates are not probed", function()
         end
         return count
     end
-    T.eq(probesTo("Fresh Face"), 1, "a fresh WHO candidate is probed")
-    T.eq(probesTo("Old Timer"), 0, "a stale WHO candidate is not probed")
+    T.eq(probesTo("Fresh Face"), 1, "a fresh legacy candidate is probed")
+    T.eq(probesTo("Old Timer"), 0, "a stale legacy candidate is not probed")
     T.eq(probesTo("Old Helper"), 0, "a stale helper candidate is not probed")
     T.eq(probesTo("Trusted Pal"), 1, "a trusted contact is probed regardless of age")
     T.clean(world)
@@ -644,7 +644,7 @@ T.test("MUB-3 B2: consecutive not-found bounces escalate the back-off and inboun
 
     -- Bounce 1: probe, the harness's not-found response correlates, and the
     -- peer goes offline for the flat cooldown.
-    T.ok(Discovery.Discover("Ghost Peer", "WHO", "Someone"), "candidate seeded")
+    T.ok(Discovery.Discover("Ghost Peer", "LEGACY", "Someone"), "candidate seeded")
     T.ok(Discovery.Probe("Ghost Peer", true), "probe sent")
     T.settle(world)
     T.ok(offlineEntry(), "first not-found marks the peer offline")
@@ -654,7 +654,7 @@ T.test("MUB-3 B2: consecutive not-found bounces escalate the back-off and inboun
 
     -- Bounce 2 after the cooldown: the escalation applies.
     world:advance(310)
-    T.ok(Discovery.Discover("Ghost Peer", "WHO", "Someone"), "rediscovered after the cooldown")
+    T.ok(Discovery.Discover("Ghost Peer", "LEGACY", "Someone"), "rediscovered after the cooldown")
     T.ok(Discovery.Probe("Ghost Peer", true), "re-probed")
     T.settle(world)
     T.eq(bounceCount(), 2, "second consecutive bounce counted")
@@ -663,7 +663,7 @@ T.test("MUB-3 B2: consecutive not-found bounces escalate the back-off and inboun
 
     -- Bounce 3: the longest cooldown.
     world:advance(1810)
-    T.ok(Discovery.Discover("Ghost Peer", "WHO", "Someone"), "rediscovered again")
+    T.ok(Discovery.Discover("Ghost Peer", "LEGACY", "Someone"), "rediscovered again")
     T.ok(Discovery.Probe("Ghost Peer", true), "probed again")
     T.settle(world)
     T.eq(bounceCount(), 3, "third bounce counted")
@@ -704,7 +704,7 @@ T.test("MUB-3 B3: unmatched not-found lines during active probing pause the roun
         return count
     end
 
-    T.ok(Discovery.Discover("Probe Bait", "WHO", "Someone"), "candidate seeded")
+    T.ok(Discovery.Discover("Probe Bait", "LEGACY", "Someone"), "candidate seeded")
     world:advance(10)
     T.ok(Discovery.Probe("Probe Bait", true), "probe sent, the flow window is open")
     T.settle(world)
@@ -738,7 +738,7 @@ T.test("MUB-3 B3: unmatched not-found lines during active probing pause the roun
     -- Automatic rounds are paused while suspect. Advance past the round gap
     -- so a zero selection can only come from the pause, and let the
     -- maintenance ticker run its own paused rounds in between.
-    T.ok(Discovery.Discover("Fresh Face", "WHO", "Someone"), "second candidate seeded")
+    T.ok(Discovery.Discover("Fresh Face", "LEGACY", "Someone"), "second candidate seeded")
     world:advance(60)
     T.eq(Discovery.WhisperRound("full", false), 0, "a paused round selects nothing")
     T.eq(whispersTo("Fresh Face"), 0, "paused maintenance rounds send no probe")
@@ -749,7 +749,7 @@ T.test("MUB-3 B3: unmatched not-found lines during active probing pause the roun
     T.eq(whispersTo("Fresh Face"), 1, "a forced scan probes during the pause")
 
     -- After the pause expires, automatic rounds resume on their own.
-    T.ok(Discovery.Discover("Late Bait", "WHO", "Someone"), "third candidate seeded")
+    T.ok(Discovery.Discover("Late Bait", "LEGACY", "Someone"), "third candidate seeded")
     world:advance(320)
     T.ok(whispersTo("Late Bait") >= 1, "automatic rounds resume after the pause")
     T.clean(world)

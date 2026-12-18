@@ -105,6 +105,14 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   playbook, and the rejected design:
   `git show 59fd533:docs/specs/13-not-found-reprobe-storm.md`.
 
+## Removed features
+
+- WHO Mage search removed in MUB-10 (2026-12-18): `/who` returned every
+  online Mage, almost all without Muber, and probing them burned the shared
+  whisper budget (the beta.9 storm); MuberNet `H`/`D` traffic and verified
+  contacts already find Muber Mages. Do not re-add without this history.
+  (MUB-10, docs/specs/MUB-10-who-mage-search.md)
+
 ## Whisper/not-found design prior art (MUB-3, closed)
 
 - Wuber hides not-found lines with a claim-based CHAT_MSG_SYSTEM chat

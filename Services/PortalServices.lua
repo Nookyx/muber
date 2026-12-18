@@ -107,7 +107,7 @@ function Services.BroadcastOffline(quiet)
     return ok
 end
 
-function Services.ScanForMages(useWho)
+function Services.ScanForMages()
     if not UtilMod.Faction() then
         UtilMod.Print("Faction is not available yet. Try again after entering the world.")
         return false
@@ -116,8 +116,6 @@ function Services.ScanForMages(useWho)
     -- of briefly emptying the directory while the network replies arrive.
     local channelOK = NS.Mod("Core.Net.Beacons").PingChannel(true)
     local knownPeers = DiscoveryMod.QueryKnown()
-    local whoOK = false
-    if useWho and NS.WhoDiscovery then whoOK = NS.WhoDiscovery.Start() end
 
     if channelOK and knownPeers > 0 then
         UtilMod.Print("Scanning MuberNet and refreshing " .. knownPeers .. " saved whisper contact(s).")
@@ -126,10 +124,10 @@ function Services.ScanForMages(useWho)
     elseif knownPeers > 0 then
         UtilMod.Print("MuberNet is not joined; refreshing " .. knownPeers .. " known whisper contact(s).")
     else
-        UtilMod.Print("Muber is searching its known peers. For a fresh server Mage candidate list, use Scan for Mages again when WHO is available.")
+        UtilMod.Print("MuberNet is not joined and no known whisper contacts are due for a refresh. Muber keeps retrying the channel automatically.")
     end
     NS.Mod("UI.MainFrame"):Refresh()
-    return channelOK or knownPeers > 0 or whoOK
+    return channelOK or knownPeers > 0
 end
 
 local function TrimRequests()
