@@ -185,6 +185,95 @@ T.test("a secret system line without a recent Muber whisper is not suspected", f
     T.clean(world)
 end)
 
+T.test("beta.9: a readable not-found line with no recent whisper is counted and recorded", function()
+    -- The beta.8 playtest read 0 on both secret counters while the visible
+    -- not-found lines kept arriving, so the parked "secret value" premise is
+    -- unconfirmed in the field. These diagnostics capture what CHAT_MSG_SYSTEM
+    -- actually delivers: every line counted, and the last few recorded with
+    -- their issecretvalue verdict and, when plain, a short excerpt. A
+    -- not-found-shaped line that matches no recent whisper is counted
+    -- separately, which pins the failure between wording and whisper window.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    client:systemText("No player named 'Random Person' is currently playing.")
+    T.settle(world)
+
+    local state = client.env.Muber.State
+    T.eq(state.systemMessagesSeen, 1, "delivered system line counted")
+    T.eq(state.notFoundPatternUnmatched, 1, "not-found-shaped line without a whisper counted")
+    local log = state.systemLineLog
+    T.eq(type(log), "table", "ring buffer created")
+    T.eq(#log, 1, "one line recorded")
+    T.eq(log[1].verdict, "plain", "readable line verdict recorded")
+    T.ok(log[1].text:find("No player named 'Random Person'", 1, true),
+        "readable excerpt recorded: " .. tostring(log[1].text))
+    T.clean(world)
+end)
+
+T.test("beta.9: a secret line is recorded as secret without storing its value", function()
+    -- Secret-values rule: never store a secret. The ring buffer keeps the
+    -- issecretvalue verdict and a literal marker, never the value itself.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    client:systemSecretText("No player named 'Ghost Peer' is currently playing.")
+    T.settle(world)
+
+    local state = client.env.Muber.State
+    T.eq(state.systemMessagesSeen, 1, "delivered system line counted")
+    T.eq(state.secretSystemMessages, 1, "secret line counted")
+    local log = state.systemLineLog
+    T.eq(#log, 1, "one line recorded")
+    T.eq(log[1].verdict, "secret", "secret verdict recorded")
+    T.eq(log[1].text, "<secret>", "secret value never stored, only the verdict")
+    T.clean(world)
+end)
+
+T.test("beta.9: the system-line ring buffer keeps only the last 12 lines", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    for index = 1, 15 do
+        client:systemText("System line number " .. index .. ".")
+    end
+    T.settle(world)
+
+    local state = client.env.Muber.State
+    local log = state.systemLineLog
+    T.eq(#log, 12, "ring buffer capped at 12")
+    T.eq(log[1].text, "System line number 4.", "oldest lines dropped first")
+    T.eq(log[12].text, "System line number 15.", "newest line kept")
+    T.eq(state.systemMessagesSeen, 15, "every line still counted")
+    T.clean(world)
+end)
+
+T.test("beta.9: the secret-lines report prints the totals and the ring buffer", function()
+    -- /muber debug and /muber nettest both call ReportSecretLines; the report
+    -- must show the new totals and the recorded lines, or the playtest cannot
+    -- use it to identify what the client delivers.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    client:systemSecretText("No player named 'Ghost Peer' is currently playing.")
+    T.settle(world)
+
+    client.env.Muber.Net.Diagnostics.ReportSecretLines()
+
+    local foundTotal, foundVerdict = false, false
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        if text:find("System chat lines delivered to Muber: 1", 1, true) then foundTotal = true end
+        if text:find("[secret] <secret>", 1, true) then foundVerdict = true end
+    end
+    T.ok(foundTotal, "total delivered count printed")
+    T.ok(foundVerdict, "ring buffer line printed")
+    T.clean(world)
+end)
+
 T.test("a silent trusted peer is taken offline instead of re-probed every round", function()
     -- MUB-1 option B (beta.7): on Forever the not-found line can arrive as an
     -- unreadable secret value, so the reactive MarkOffline path never runs and

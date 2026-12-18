@@ -35,15 +35,23 @@ House rules for this file:
 - MinimapButtonButton collects a frame only when `frame:GetName()` is
   non-nil; unnamed addon frames are invisible to it. (beta.7)
 
-## MUB-1: the parked "never visible" not-found goal
+## MUB-1: the "never visible" not-found goal (reopened in beta.9)
 
 The v0.11.0-beta.7 fix (`NS.Network.SilentProbeLimit`) bounded the
-not-found whisper storm but parked the "never visible" goal at the engine
-wall above: a secret not-found line cannot be hidden addon-side.
+not-found whisper storm and parked the "never visible" goal at the engine
+wall above: a secret not-found line cannot be hidden addon-side. That
+premise was never measured in the field: the beta.8 playtest read 0 on
+both secret counters while the visible lines kept arriving, so the lines
+may be plain and matchable after all. beta.9 adds system-line diagnostics
+(delivered-line counter, not-found-unmatched counter, 12-line ring buffer
+with per-line secret verdicts) to identify what `CHAT_MSG_SYSTEM`
+actually delivers.
 
-- The only true "never visible" fix is upstream: the not-found line
-  should be readable, or the whisper-to-unknown path should not fire for
-  addon whispers. That is a report to the Forever client team.
+- If the lines are secret, the only true "never visible" fix is upstream:
+  the not-found line should be readable, or the whisper-to-unknown path
+  should not fire for addon whispers. That is a report to the Forever
+  client team. If beta.9 shows them plain and matchable, addon-side
+  suppression is possible again.
 - Proactive back-off (N silent probes, then a 5/15/60 min schedule) was
   rejected by the user as insufficient: it delays but does not eliminate
   the visible lines.

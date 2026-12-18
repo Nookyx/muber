@@ -88,5 +88,9 @@ function Database.Initialize()
     NS.State.whisperAttempts = {}
     NS.State.offlineEvents = 0
     NS.State.secretSystemMessages = 0
+    NS.State.secretNotFoundSuspected = nil
+    NS.State.systemMessagesSeen = 0
+    NS.State.notFoundPatternUnmatched = 0
+    NS.State.systemLineLog = nil
     return MuberDB
 end

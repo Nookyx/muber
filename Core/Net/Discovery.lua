@@ -624,38 +624,81 @@ function Discovery.ShouldSuppressNotFoundMessage(message)
     return key ~= nil
 end
 
+-- MUB-1 diagnostics (beta.9): the beta.8 playtest read 0 on both secret
+-- counters while the visible not-found lines kept arriving, so the parked
+-- "secret value" premise is unconfirmed in the field and the reactive path is
+-- dead for a reason not yet identified. Record what CHAT_MSG_SYSTEM actually
+-- delivers: a count of every line plus a ring buffer with each line's
+-- issecretvalue verdict and, when plain, a short excerpt. Never store a secret
+-- value itself (secret-values rule): only the verdict is kept.
+local SYSTEM_LINE_LOG_MAX = 12
+
+local function RecordSystemLine(message, verdict)
+    local log = NS.State and NS.State.systemLineLog
+    if type(log) ~= "table" then
+        log = {}
+        if NS.State then NS.State.systemLineLog = log end
+    end
+    local line = { at = Now(), verdict = verdict }
+    if verdict == "secret" then
+        line.text = "<secret>"
+    elseif verdict == "plain" then
+        line.text = UtilMod.Str(message, 60) or "<non-string>"
+    else
+        line.text = "<secret-check-failed>"
+    end
+    log[#log + 1] = line
+    while #log > SYSTEM_LINE_LOG_MAX do table.remove(log, 1) end
+end
+
 function Discovery.OnSystemMessage(message)
     -- The client can deliver chat lines as secret values (combat/taint rules);
     -- string matching and tostring would error on those. Count them instead so
     -- a playtest can tell whether a leaked not-found line arrived unreadable.
+    local verdict = "unknown"
     if type(issecretvalue) == "function" then
         local ok, secret = pcall(issecretvalue, message)
-        if ok and secret == true then
-            if NS.State then NS.State.secretSystemMessages = (NS.State.secretSystemMessages or 0) + 1 end
-            -- MUB-1 diagnostics (beta.6): a secret system line right after a
-            -- Muber whisper is a suspected (unreadable) not-found response.
-            -- Blizzard's filter wrapper skips callbacks on secret arguments
-            -- (canaccessvalue gate, ChatFrameFilters.lua ApplyFilter), so such
-            -- a line can never be hidden addon-side and MarkOffline never runs
-            -- for the peer, which then keeps being re-probed. Correlate
-            -- against the whisper window so /muber debug can tell suspected
-            -- not-found responses apart from unrelated secret lines.
-            if NS.State and TransportMod and type(TransportMod.recentWhispers) == "table" then
-                local now = Now()
-                for _, attempt in pairs(TransportMod.recentWhispers) do
-                    if now - (attempt.at or 0) <= ConstantsMod.Network.WhisperNotFoundWindow then
-                        NS.State.secretNotFoundSuspected = (NS.State.secretNotFoundSuspected or 0) + 1
-                        break
-                    end
+        if ok then verdict = secret == true and "secret" or "plain" end
+    else
+        verdict = "plain"
+    end
+    if NS.State then
+        NS.State.systemMessagesSeen = (NS.State.systemMessagesSeen or 0) + 1
+        RecordSystemLine(message, verdict)
+    end
+    if verdict == "secret" then
+        if NS.State then NS.State.secretSystemMessages = (NS.State.secretSystemMessages or 0) + 1 end
+        -- MUB-1 diagnostics (beta.6): a secret system line right after a
+        -- Muber whisper is a suspected (unreadable) not-found response.
+        -- Blizzard's filter wrapper skips callbacks on secret arguments
+        -- (canaccessvalue gate, ChatFrameFilters.lua ApplyFilter), so such
+        -- a line can never be hidden addon-side and MarkOffline never runs
+        -- for the peer, which then keeps being re-probed. Correlate
+        -- against the whisper window so /muber debug can tell suspected
+        -- not-found responses apart from unrelated secret lines.
+        if NS.State and TransportMod and type(TransportMod.recentWhispers) == "table" then
+            local now = Now()
+            for _, attempt in pairs(TransportMod.recentWhispers) do
+                if now - (attempt.at or 0) <= ConstantsMod.Network.WhisperNotFoundWindow then
+                    NS.State.secretNotFoundSuspected = (NS.State.secretNotFoundSuspected or 0) + 1
+                    break
                 end
             end
-            return false
         end
+        return false
     end
     message = UtilMod.Str(message, 500)
     if not message then return false end
     local key, attempt = Discovery.MatchRecentNotFound(message)
-    if not key or not attempt then return false end
+    if not key or not attempt then
+        -- MUB-1 diagnostics (beta.9): a not-found-shaped line that matched no
+        -- recent whisper means the wording or the whisper window differs from
+        -- what MatchRecentNotFound expects, or the line had no probe behind it.
+        if NS.State and message:find("[Nn]o player named") then
+            NS.State.notFoundPatternUnmatched = (NS.State.notFoundPatternUnmatched or 0) + 1
+        end
+        return false
+    end
 
     local now = Now()
     Discovery.suppressedNotFound[message] = now + 10

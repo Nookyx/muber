@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.0-beta.9
+- MUB-1 investigation diagnostics: `/muber debug` and `/muber nettest` now report every `CHAT_MSG_SYSTEM` line the addon receives, not only the ones detected as secret values. New counters (system lines delivered; not-found-shaped lines with no matching recent whisper) and a 12-line ring buffer (per line: seconds ago, secret/plain verdict, short excerpt when readable) pin down why the reactive not-found back-off never fires in game: the beta.8 playtest read 0 on both secret counters while the visible lines kept arriving, which the old report could not explain. Secret values are never stored, only the verdict. The suspected-not-found counter is now also reset on login like the others, so a `/reload` cannot leave a stale value beside fresh ones. No gameplay, UI, or wire changes.
+
 ## 0.11.0-beta.8
 - Internal release: no runtime, gameplay, or UI changes. The packaged addon is functionally identical to beta.7; the only code differences are comments.
 - Development workflow only: added the MUB issue-ticket workflow (live issue tracker and per-issue analysis specs), retired the legacy "item N" numbering in favor of ticket ids, and tidied the steering docs and dev tooling.
