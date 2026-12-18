@@ -55,7 +55,7 @@ the rider's goodbye packet.
 - `Core/Net/Inbox.lua`, `kind == "G"` branch: after
   `PresenceMod.ReceiveGoodbye(sender, fields)`, call
   `BeaconsMod.ForgetRider(sender)`. Inbox already holds `BeaconsMod`. Only
-  the event sender is used (AGENTS.md rule 13).
+  the event sender is used (AGENTS.md rule 12).
 - Result: a logged-out rider costs at most one beacon whisper, the one whose
   not-found line takes the rider offline. A rider who sent a goodbye costs
   none.

@@ -60,7 +60,7 @@ error, and what step 3 does.
   beta.14 correlation already bound and hide the not-found lines.
 - Works with a name (unexpected): write a design for a pre-send check in
   `Discovery.Probe` with its own pacing under `NS.Network` budgets
-  (AGENTS.md rule 11) and a failing test first.
+  (AGENTS.md rule 10) and a failing test first.
 
 ## Gates
 

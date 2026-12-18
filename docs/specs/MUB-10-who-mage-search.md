@@ -1,6 +1,7 @@
 # MUB-10: remove the WHO Mage search
 
-Status: open. Decided 2026-12-18 (user): remove WHO completely, including
+Status: implemented in 0.12.0-beta.1 (commit dacd17f), awaiting in-game
+confirmation. Decided 2026-12-18 (user): remove WHO completely, including
 code, tests, steering, docs and knowledge. Saved WHO candidates are left to
 expire on their own (no migration). Independent of MUB-7 to MUB-9.
 
