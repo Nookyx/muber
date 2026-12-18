@@ -34,6 +34,34 @@ House rules for this file:
   never show a tooltip. (beta.7)
 - MinimapButtonButton collects a frame only when `frame:GetName()` is
   non-nil; unnamed addon frames are invisible to it. (beta.7)
+- Forever's name APIs return two values: `UnitName`, `UnitFullName` and
+  `UnitNameUnmodified` each return (firstname, surname); neither value
+  alone is the display name and the second value is NOT a realm. The full
+  display name is firstname .. " " .. surname. (MUB-2, field probe
+  2026-12-18)
+- Forever has no realm data: `GetRealmName` and `GetNormalizedRealmName`
+  return empty strings and `GetRealmID` returns 0. Reading
+  `UnitFullName[2]` as a realm yields the player's surname - that is
+  exactly the "Realm identity: Ashbourne" bug. (MUB-2)
+- Forever's geographic identity is `GetCurrentRegion` (3) /
+  `GetCurrentRegionName` ("EU"). No client API exposes the faction
+  ruleset (PVP/Normal/RP-PVP); `C_GameRules.GetActiveGameMode` /
+  `GetCurrentGameModeRecordID` are content game modes, not rulesets.
+  `Util.Ruleset()` therefore always returns nil on Forever and the
+  helper/seed registry accepts only GLOBAL data. (MUB-2)
+- `UnitFactionGroup("player")` on Forever returns (faction, faction),
+  e.g. "Horde", "Horde"; retail returns (group, race). Muber reads only
+  the first value. (MUB-2)
+- Player identity key: since the MUB-2 fix, `Util.PlayerKey()` reads both
+  `UnitName` return values and rejoins them, so on Forever it is the
+  FULL-NAME key ("tinksashbourne"). Before the fix it was first-name-only,
+  which was safe only because the Inbox self-echo guard ORs it with
+  `IsPlayerName`, whose aliases cover both forms. (MUB-2, beta.12)
+- Test-harness name shapes: the offline harness default client returns a
+  single full name from `UnitName` and (name, realm) from `UnitFullName`;
+  the `nameSplit` client option models the real Forever shape
+  ((firstname, surname), empty realm strings, region name) and the MUB-2
+  regression tests run against it. (MUB-2, beta.12)
 
 ## MUB-1: the "never visible" not-found goal (beta.10: correlation fix)
 

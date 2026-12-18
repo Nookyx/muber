@@ -116,7 +116,9 @@ local function HandleSlashCommand(input)
         end
     elseif command == "debug" then
         TransportMod.RefreshChannel()
-        UtilMod.Print("Realm identity: " .. tostring(UtilMod.RealmName() or "hidden by client") .. "; faction: " .. tostring(UtilMod.Faction()))
+        UtilMod.Print("Realm identity: " .. tostring(UtilMod.RealmName() or "hidden by client")
+            .. "; region: " .. tostring(UtilMod.RegionName() or "unknown")
+            .. "; faction: " .. tostring(UtilMod.Faction()))
         UtilMod.Print("Network channel: " .. tostring(NS.NetworkChannel) .. "; local channel ID: " .. tostring(TransportMod.channelID))
         UtilMod.Print("Automatic discovery: " .. DiscoveryMod.StatusText())
         local restricted = "unknown"

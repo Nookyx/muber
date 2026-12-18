@@ -116,8 +116,17 @@ end
 function Util.PlayerKey()
     local name
     if type(UnitName) == "function" then
-        local ok, value = pcall(UnitName, "player")
-        name = ok and Util.Str(value, 80) or nil
+        -- MUB-2: Forever returns (firstname, surname) from UnitName and
+        -- neither value alone is the display name; retail returns the full
+        -- name in one value. Take both and rejoin so the key matches the
+        -- "First Last" sender names used everywhere else.
+        local ok, first, last = pcall(UnitName, "player")
+        if ok then
+            first = Util.Str(first, 80)
+            last = Util.Str(last, 80)
+            if first and last then name = first .. " " .. last
+            elseif first then name = first end
+        end
     end
     return Util.NameKey(name or Util.PlayerName())
 end
@@ -193,12 +202,19 @@ function Util.RealmName()
         realm = ok and Util.Str(realm, 80) or nil
         if realm then return realm end
     end
-    if type(UnitFullName) == "function" then
-        local ok, _, realm = pcall(UnitFullName, "player")
-        realm = ok and Util.Str(realm, 80) or nil
-        if realm then return realm end
-    end
+    -- MUB-2: no UnitFullName fallback. Forever has no realms and its
+    -- UnitFullName second return value is the player's surname, so using it
+    -- here printed "Realm identity: <surname>" and put the surname on the
+    -- wire. A client without real realm data must report nil.
     return nil
+end
+
+-- Forever's substitute for a realm: the region name ("EU", "US", ...).
+-- Display only; it never rides the wire and never feeds Ruleset().
+function Util.RegionName()
+    if type(GetCurrentRegionName) ~= "function" then return nil end
+    local ok, region = pcall(GetCurrentRegionName)
+    return ok and Util.Str(region, 20) or nil
 end
 
 function Util.Ruleset()

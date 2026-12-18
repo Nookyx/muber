@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.0-beta.12
+- MUB-2: identity fix grounded by in-game probes. Forever's UnitName/UnitFullName/UnitNameUnmodified each return (firstname, surname) as two values, and its realm APIs return empty strings. Util.RealmName() no longer falls back to UnitFullName's second return value, which on Forever is the surname: /muber debug no longer prints "Realm identity: <surname>", and the H/G packet realm field is empty on Forever instead of carrying the surname (wire format unchanged; no receiver ever validated that field). /muber debug now also prints the real geographic identity from GetCurrentRegionName (e.g. "EU"), display-only. Util.PlayerKey() reads both UnitName return values and rejoins them, so the player key covers the full "First Last" name instead of the first name alone. No gameplay, UI, or protocol-structure changes.
+
 ## 0.11.0-beta.11
 - MUB-3: Wuber-style defense-in-depth around the probe-whisper network, in three layers. Freshness gate: discovery candidates whose suggestion went stale (over 30 minutes old for WHO and legacy entries, over 2 hours for helper, seed and gossip suggestions) are no longer re-whispered, which removes the beta.9 probe-storm class where logged-out names lingered in the candidate table. Trusted contacts and directly heard peers are unaffected.
 - Escalating not-found back-off: a name that keeps answering "player not found" now cools down for 5 minutes, then 30 minutes, then 60 minutes on consecutive bounces, instead of a flat 5 minutes. Any inbound traffic from the name resets the escalation, and a name quiet for a full day starts over at the short cooldown.

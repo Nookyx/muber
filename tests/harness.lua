@@ -416,6 +416,8 @@ local function NewClient(world, name, opts)
         name = name,
         playerName = opts.playerName or ("Test " .. name),
         realm = opts.realm or "Testrealm",
+        nameSplit = opts.nameSplit,  -- Forever shape: name APIs return (firstname, surname)
+        region = opts.region,        -- GetCurrentRegionName result, e.g. "EU"
         class = opts.class or "Mage",
         faction = opts.faction or "Alliance",
         level = opts.level or 60,
@@ -541,15 +543,29 @@ local function NewClient(world, name, opts)
     function env.GetTime() return client.time end
     function env.time() return client.time end
 
-    -- Unit info used by Util/Presence/MainFrame. Return shapes match the
-    -- Forever client: UnitClass -> className, classFilename, classID;
-    -- UnitFullName -> name, realm; UnitFactionGroup -> group, factionTag.
+    -- Unit info used by Util/Presence/MainFrame. Default shapes match the
+    -- harness's simple client: UnitClass -> className, classFilename,
+    -- classID; UnitFullName -> name, realm; UnitFactionGroup -> group,
+    -- factionTag. With nameSplit the client models the real Forever shape
+    -- (MUB-2 field probe 2026-12-18): UnitName and UnitFullName each return
+    -- (firstname, surname) as two values, and neither is the realm.
+    local function NameParts()
+        local first, last = client.playerName:match("^(%S+)%s+(%S+)$")
+        if not first then return client.playerName end
+        return first, last
+    end
     function env.UnitName(unit)
-        if unit == "player" then return client.playerName end
+        if unit == "player" then
+            if client.nameSplit then return NameParts() end
+            return client.playerName
+        end
         return nil
     end
     function env.UnitFullName(unit)
-        if unit == "player" then return client.playerName, client.realm end
+        if unit == "player" then
+            if client.nameSplit then return NameParts() end
+            return client.playerName, client.realm
+        end
         return nil
     end
     function env.UnitClass(unit)
@@ -580,8 +596,11 @@ local function NewClient(world, name, opts)
     end
     function env.UnitIsPlayerControlled() return true end
 
-    function env.GetRealmName() return client.realm end
-    function env.GetNormalizedRealmName() return client.realm end
+    -- Forever returns empty realm strings (MUB-2); the default client keeps
+    -- a realm so realm-carrying paths stay exercised.
+    function env.GetRealmName() return client.nameSplit and "" or client.realm end
+    function env.GetNormalizedRealmName() return client.nameSplit and "" or client.realm end
+    function env.GetCurrentRegionName() return client.region end
     function env.GetZoneText() return "Stormwind City" end
     function env.GetSubZoneText() return "Mage District" end
     function env.GetRealZoneText() return "Stormwind City" end

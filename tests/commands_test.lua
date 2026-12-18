@@ -97,3 +97,17 @@ T.test("unknown commands fall back to help", function()
     T.ok(#textsContaining(world, "/muber") > 0, "help shown for unknown command")
     T.clean(world)
 end)
+
+T.test("MUB-2: /muber debug shows the region next to the realm identity", function()
+    -- Forever has no realm: the identity line must say so and carry the
+    -- region (GetCurrentRegionName) instead of a surname-as-realm value.
+    local world = T.newWorld()
+    local client = world:addClient("SplitDbg", { playerName = "Tinks Ashbourne", nameSplit = true, region = "EU" })
+    T.settle(world)
+    client.env.SlashCmdList.MUBER("debug")
+    local lines = textsContaining(world, "Realm identity:")
+    T.ok(#lines == 1, "debug prints the realm identity line")
+    T.ok(lines[1]:find("region: EU", 1, true), "the line carries the region")
+    T.ok(lines[1]:find("hidden by client", 1, true), "Forever has no realm to show")
+    T.clean(world)
+end)
