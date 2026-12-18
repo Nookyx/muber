@@ -295,13 +295,21 @@ local function HardFailure(reason, code)
     end
 end
 
+-- MUB-1: whisper-attempt stamps and their sweep use UtilMod.Now() (Unix
+-- epoch, time()), NOT the module-local Now() (GetTime(), seconds since boot).
+-- Discovery reads these entries with UtilMod.Now() to correlate not-found
+-- lines, so the stamp and the reader must share one clock origin; mixing
+-- GetTime and time() differs by ~1.8e9 seconds and makes every comparison
+-- stale. The rest of Transport keeps GetTime() for internal pacing (holdUntil,
+-- token refill, probe timers), which never crosses a module boundary.
 local function RememberWhisperAttempt(target)
     local key = UtilMod.NameKey(target)
     if not key then return end
-    Transport.recentWhispers[key] = { address = target, at = Now() }
+    local now = UtilMod.Now()
+    Transport.recentWhispers[key] = { address = target, at = now }
     local count, oldestKey, oldestAt = 0, nil, nil
     for entryKey, entry in pairs(Transport.recentWhispers) do
-        if Now() - (entry.at or 0) > ConstantsMod.Network.WhisperNotFoundWindow then
+        if now - (entry.at or 0) > ConstantsMod.Network.WhisperNotFoundWindow then
             Transport.recentWhispers[entryKey] = nil
         else
             count = count + 1

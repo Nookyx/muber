@@ -123,6 +123,34 @@ T.test("the not-found line for a Muber whisper is hidden from chat", function()
     T.clean(world)
 end)
 
+T.test("MUB-1: a Muber not-found is suppressed and backs off on one clock", function()
+    -- Root cause of MUB-1 (repeated visible "No player named '<name>'" lines
+    -- since the initial commit): Transport stamped whisper attempts with
+    -- GetTime() (seconds since boot) while Discovery correlated with time()
+    -- (Unix epoch), ~1.8e9 apart, so every window comparison read stale and no
+    -- line was ever hidden or backed off. Widening WhisperNotFoundWindow (beta.10,
+    -- beta.13) could not fix a clock-origin mismatch. The harness now models the
+    -- two clock origins (time() = GetTime() + a fixed epoch offset), so this test
+    -- and the not-found suite fail if the stamp and the reader diverge again.
+    -- One whisper to an offline name must both hide the line and record the
+    -- NOT_FOUND back-off through the real correlation path.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:clock")
+    T.ok(ok, "whisper queued")
+    T.settle(world)
+
+    local entry = client.env.MuberDB.network.offline.ghostpeer
+    T.ok(entry, "not-found peer recorded in the offline table")
+    T.eq(entry.reason, "NOT_FOUND")
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        T.ok(not text:find("No player named", 1, true), "Muber not-found line suppressed: " .. text)
+    end
+    T.clean(world)
+end)
+
 T.test("a not-found line without a Muber whisper stays visible", function()
     -- Suppression is exact-match only: ordinary not-found messages (from the
     -- player's own whispers) must not be hidden.
@@ -341,15 +369,15 @@ T.test("beta.10: a response older than the window stays visible and counts as st
     -- The window bounds correlation on purpose: a response that arrives after
     -- it must not be hidden (it may belong to someone else's whisper), and the
     -- diagnostics must call the whisper entry stale rather than missing. The
-    -- boundary moved with the beta.13 widening (60s to 180s), so the pin sits
-    -- beyond the new window at 190s.
+    -- beta.14 clock fix reverted the window to 60s (the beta.13 180s rested on
+    -- a misread latency), so the pin sits just beyond the window at 70s.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { notFoundDelay = 190 })
+    local client = world:addClient("Solo", { notFoundDelay = 70 })
     T.settle(world)
 
     local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:stale")
     T.ok(ok, "whisper queued")
-    world:advance(195)
+    world:advance(75)
     T.settle(world)
 
     local state = client.env.Muber.State
@@ -360,28 +388,6 @@ T.test("beta.10: a response older than the window stays visible and counts as st
     end
     T.ok(found, "response older than the window stays visible")
     T.ok(not client.env.MuberDB.network.offline.ghostpeer, "peer NOT marked offline from a stale entry")
-    T.clean(world)
-end)
-
-T.test("beta.13: a not-found response arriving 90s after the whisper still correlates", function()
-    -- Beta.12 field data: the one visible not-found line had a whisper entry
-    -- that was already stale (>60s) when the line landed. The suspect-streak
-    -- bound (the line counted, so a probe ran within 120s of it) puts the
-    -- response latency at 60-120s. The window must cover the observed tail:
-    -- a 90s-old response still suppresses the line and records the back-off.
-    local world = T.newWorld()
-    local client = world:addClient("Solo", { notFoundDelay = 90 })
-    T.settle(world)
-
-    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:beta13")
-    T.ok(ok, "whisper queued")
-    world:advance(95)
-    T.settle(world)
-
-    T.ok(client.env.MuberDB.network.offline.ghostpeer, "90s-late not-found still marks the peer offline")
-    for _, text in ipairs(world:visibleTexts("Solo")) do
-        T.ok(not text:find("Ghost Peer", 1, true), "90s-late not-found line suppressed: " .. text)
-    end
     T.clean(world)
 end)
 
@@ -630,6 +636,11 @@ T.test("MUB-3 B2: consecutive not-found bounces escalate the back-off and inboun
     local db = client.env.MuberDB.network
     local function offlineEntry() return db.offline.ghostpeer end
     local function bounceCount() return db.bounces and db.bounces.ghostpeer and db.bounces.ghostpeer.n or 0 end
+    -- MarkOffline stamps untilAt on Discovery's epoch clock (UtilMod.Now(),
+    -- time()), the same clock its readers use. Assert against that clock, not
+    -- the harness boot clock (world.time / GetTime); the two differ by the
+    -- fixed epoch offset the harness now models (MUB-1).
+    local function epochNow() return client.env.time() end
 
     -- Bounce 1: probe, the harness's not-found response correlates, and the
     -- peer goes offline for the flat cooldown.
@@ -638,7 +649,7 @@ T.test("MUB-3 B2: consecutive not-found bounces escalate the back-off and inboun
     T.settle(world)
     T.ok(offlineEntry(), "first not-found marks the peer offline")
     T.eq(bounceCount(), 1, "first bounce counted")
-    T.ok(offlineEntry().untilAt > world.time + 250 and offlineEntry().untilAt < world.time + 350,
+    T.ok(offlineEntry().untilAt > epochNow() + 250 and offlineEntry().untilAt < epochNow() + 350,
         "first bounce cools down for 300 s")
 
     -- Bounce 2 after the cooldown: the escalation applies.
@@ -647,7 +658,7 @@ T.test("MUB-3 B2: consecutive not-found bounces escalate the back-off and inboun
     T.ok(Discovery.Probe("Ghost Peer", true), "re-probed")
     T.settle(world)
     T.eq(bounceCount(), 2, "second consecutive bounce counted")
-    T.ok(offlineEntry().untilAt > world.time + 1500 and offlineEntry().untilAt < world.time + 2100,
+    T.ok(offlineEntry().untilAt > epochNow() + 1500 and offlineEntry().untilAt < epochNow() + 2100,
         "second bounce cools down for 1800 s")
 
     -- Bounce 3: the longest cooldown.
@@ -656,7 +667,7 @@ T.test("MUB-3 B2: consecutive not-found bounces escalate the back-off and inboun
     T.ok(Discovery.Probe("Ghost Peer", true), "probed again")
     T.settle(world)
     T.eq(bounceCount(), 3, "third bounce counted")
-    T.ok(offlineEntry().untilAt > world.time + 3300 and offlineEntry().untilAt < world.time + 3900,
+    T.ok(offlineEntry().untilAt > epochNow() + 3300 and offlineEntry().untilAt < epochNow() + 3900,
         "third bounce cools down for 3600 s")
 
     -- Inbound traffic resets the count: the next not-found is a first bounce.
@@ -665,7 +676,7 @@ T.test("MUB-3 B2: consecutive not-found bounces escalate the back-off and inboun
     T.ok(Discovery.Probe("Ghost Peer", true), "probed after inbound")
     T.settle(world)
     T.eq(bounceCount(), 1, "post-reset not-found counted as a first bounce")
-    T.ok(offlineEntry().untilAt > world.time + 250 and offlineEntry().untilAt < world.time + 350,
+    T.ok(offlineEntry().untilAt > epochNow() + 250 and offlineEntry().untilAt < epochNow() + 350,
         "post-reset cooldown is flat again")
     T.clean(world)
 end)

@@ -63,7 +63,7 @@ House rules for this file:
   ((firstname, surname), empty realm strings, region name) and the MUB-2
   regression tests run against it. (MUB-2, beta.12)
 
-## MUB-1: the "never visible" not-found goal (beta.10: correlation fix)
+## MUB-1: the "never visible" not-found goal (beta.14: clock-origin fix)
 
 Beta.9 field data settled the secret/engine-wall question: the not-found
 lines arrive PLAIN (ring-buffer verdict `[plain]`), the wording matches
@@ -81,19 +81,32 @@ accepted only ASCII quotes; a modern client may emit UTF-8 curly quotes.
 Beta.10 fixes that (quote-tolerant extractor), widens the window 20s to
 60s, and splits the mismatch counter into extract-failed / whisper-
 missing / whisper-stale so one playtest pins the cause.
-Beta.12 field data pinned the cause: extractor clean (not-readable 0),
-one leaked line counted as whisper-stale. The sweep in
-Transport.RememberWhisperAttempt deletes entries older than the window
-on every whisper attempt, so the stale entry proved the response
-arrived >60s after the last send; the suspect-streak bound (the line
-counted, so a probe ran within ProbeFlowWindow=120s of it) puts the
-latency at 60-120s, server-side (the peer's session flapped; she was
-sending packets all session). User-caused ruled out: the client was
-AFK the whole window. Beta.13 widens WhisperNotFoundWindow to 180s
-with margin; the stale counter keeps reporting anything later.
-Trade-off accepted: a manual user whisper to a name Muber probed
-within 180s would be hidden (failure mode is a missing line, not
-wrong data).
+Beta.12 field data looked like it pinned the cause on server latency:
+extractor clean (not-readable 0), the one leaked line counted as
+whisper-stale, and the suspect-streak bound put the response at
+60-120s. Beta.13 widened WhisperNotFoundWindow to 180s on that
+theory. Both readings were wrong; the "60-120s latency" never
+existed. The real root cause (identified 2026-12-18; present since
+the initial commit c19c867) is a clock-origin mismatch:
+Transport.RememberWhisperAttempt stamped whisper attempts with
+GetTime() (seconds since boot), while Discovery.MatchRecentNotFound
+correlates with time() (Unix epoch), about 1.8e9 larger. The window
+comparison (now - attempt.at <= WhisperNotFoundWindow) was therefore
+always false: no line was ever hidden, the reactive
+MarkOffline(NOT_FOUND) never ran, and every Muber not-found line fell
+into the stale bucket. The "stale=1 / latency" signature was an
+artifact of that mismatch, not a measurement. The beta.12 drop in
+visible lines came from the B1 freshness gate and the SILENT/NO_REPLY
+budgets reducing whisper volume, not from the window. Beta.14 stamps
+whisper attempts with UtilMod.Now() (epoch, the clock every reader
+uses) while Transport keeps GetTime() for its internal pacing, and
+reverts the window to the reasoned 60s (the 180s widening rested on
+the misread latency). The test harness now models the two clock
+origins (time() = GetTime() + a fixed epoch offset), so a cross-clock
+regression fails loudly instead of passing in tests and leaking in
+game. Trade-off (unchanged, now at 60s): a manual user whisper to a
+name Muber probed within the window is hidden; the failure mode is a
+missing line, not wrong data.
 
 - User decision (beta.10): user-caused not-found lines stay visible;
   no candidate-table fallback suppression.

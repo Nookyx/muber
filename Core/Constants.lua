@@ -84,12 +84,17 @@ NS.Network = {
     -- Beta.9 field data showed responses arriving as plain, prefix-matching
     -- lines that still failed correlation; beta.10 widened the window 20s to
     -- 60s so a slow response or a busy chat pipeline cannot expire the entry
-    -- before the line lands. Beta.12 field data showed 60s still leaking: the
-    -- one visible line had a whisper entry already stale when it landed, and
-    -- the suspect-streak bound (the line counted, so a probe ran within 120s
-    -- of it) puts the response latency at 60-120s. 180s covers the observed
-    -- tail with margin; the stale diagnostic keeps counting anything later.
-    WhisperNotFoundWindow = 180,
+    -- before the line lands. Beta.13 widened it further to 180s on a "60-120s
+    -- response latency" theory; that theory was wrong. The real MUB-1 root
+    -- cause was a clock mismatch: Transport stamped whisper attempts with
+    -- GetTime() (seconds since boot) while Discovery correlated with time()
+    -- (Unix epoch), ~1.8e9 apart, so every comparison read stale no matter the
+    -- window. With the stamp now on the epoch clock (beta.14), correlation
+    -- works at any delay inside the window, and the beta.13 widening rested on
+    -- a misread, so the window is back to the reasoned 60s. The stale counter
+    -- keeps counting anything later; if in-game data shows a real tail past
+    -- 60s, widen it from measurement, not from a guess.
+    WhisperNotFoundWindow = 60,
     -- Cap on the correlatable whisper table. Query pacing keeps normal traffic
     -- far under this, but the cap must never evict an entry whose response has
     -- not arrived yet.

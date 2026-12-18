@@ -23,6 +23,10 @@ local harness = {}
 local tests = {}
 local worldStack = {}
 
+-- Fixed offset so env.time() models the Unix epoch while env.GetTime() stays
+-- a boot clock, like the real client (see the clock definitions below).
+local EPOCH_OFFSET = 1700000000
+
 local function Fail(message, level)
     error(message, (level or 2) + 1)
 end
@@ -519,7 +523,8 @@ local function NewClient(world, name, opts)
         return frame
     end
 
-    -- Timer pump. GetTime/time share world.time so pacing logic is consistent.
+    -- Timer pump. Timers run on client.time; see the GetTime/time clock
+    -- definitions below for how the two clock origins are modeled.
     function env.C_Timer_After(delay, fn)
         client.seq = client.seq + 1
         local timer = { at = client.time + (delay or 0), seq = client.seq, fn = fn, repeatDelay = nil, iterations = nil }
@@ -540,8 +545,13 @@ local function NewClient(world, name, opts)
         NewTimer = env.C_Timer_NewTimer,
         NewTicker = env.C_Timer_NewTicker,
     }
+    -- The real client's two clocks have different origins: GetTime() counts
+    -- seconds since boot (small), time() is Unix epoch (~1.8e9 larger). Any
+    -- comparison that mixes them fails by orders of magnitude. The harness
+    -- models this split with a fixed epoch offset so a cross-clock bug shows
+    -- up as a test failure instead of working in tests and breaking in game.
     function env.GetTime() return client.time end
-    function env.time() return client.time end
+    function env.time() return client.time + EPOCH_OFFSET end
 
     -- Unit info used by Util/Presence/MainFrame. Default shapes match the
     -- harness's simple client: UnitClass -> className, classFilename,
