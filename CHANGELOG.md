@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0-beta.1
+- MUB-4: beacon traffic no longer rides logged-out riders. A rider who logs out is forgotten on its goodbye and skipped while in offline cooldown, so a gone rider costs at most one beacon whisper instead of one per heartbeat for up to 330 s after its last heard query. Riders still heard on the channel keep their beacon.
+- MUB-5: goodbyes go only to contacts Muber has heard recently. Toggling presence off now whispers the G goodbye only to verified contacts heard within the last 30 minutes (new `GoodbyeFresh`), not every contact up to 14 days old, which provoked not-found lines from peers who had long since logged out. The channel G broadcast is unchanged.
+- MUB-10: Scan no longer runs a Blizzard /who search; Muber finds Mages through MuberNet and known contacts only. WHO returned every online Mage, almost all without Muber, and Muber could only tell them apart by whispering each one, burning the shared whisper budget (the beta.9 probe storm). The WHO discovery module, its event and its state are removed; saved WHO candidates expire on their own.
+- No wire, protocol or schema changes. All three changes alter only whom Muber whispers to and how it finds Mages.
+
 ## 0.11.0-beta.14
 - MUB-1: fix the root cause of leaking not-found lines. Whisper attempts were stamped with the boot clock (GetTime(), seconds since client start) while the not-found correlation compared them against the epoch clock (time(), Unix seconds, ~1.8e9 larger), so the correlation window never matched: no Muber-provoked not-found line was ever hidden and the reactive back-off never ran. This was present since the first release; the beta.12/beta.13 "server latency" reading was an artifact of the mismatch, not a measurement. Whisper attempts are now stamped with the epoch clock every reader uses, and the correlation window reverts to 60s (the beta.13 widening to 180s rested on the misread latency). The test harness now models both clock origins, so a cross-clock regression fails loudly instead of passing in tests and leaking in game. No wire, protocol or state changes.
 
