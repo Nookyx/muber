@@ -547,3 +547,195 @@ T.test("offline beacon removes the listing", function()
     T.eq(customer.env.Muber.State.listings.testa, nil)
     T.clean(world)
 end)
+
+T.test("MUB-3 B1: stale WHO and helper candidates are not probed", function()
+    -- The beta.9 storm: 49 WHO candidates, most logged out long before the
+    -- probe, re-whispered every retry gap. A candidate is only probe-eligible
+    -- while its latest suggestion is fresh: 30 min for WHO/LEGACY, 2 h for
+    -- HELPER/SEED. Trusted contacts and directly heard peers keep their
+    -- existing bounds and stay probe-eligible regardless of age.
+    local world = T.newWorld()
+    local client = world:addClient("Gate")
+    T.settle(world)
+
+    local Discovery = client.env.Muber.Net.Discovery
+    local Util = client.env.Muber.Util
+    local candidates = client.env.MuberDB.network.candidates
+
+    T.ok(Discovery.Discover("Old Timer", "WHO", "Someone"), "WHO candidate seeded")
+    T.ok(Discovery.Discover("Old Helper", "HELPER", "Someone"), "helper candidate seeded")
+    T.ok(Discovery.Discover("Fresh Face", "WHO", "Someone"), "fresh WHO candidate seeded")
+    T.ok(Discovery.RememberPeer("Trusted Pal", "Trusted Pal", "WHISPER"), "trusted contact seeded")
+
+    local now = world.time
+    candidates[Util.NameKey("Old Timer")].suggestedAt = now - 4000 -- past ProbeFreshWHO (1800)
+    candidates[Util.NameKey("Old Helper")].suggestedAt = now - 8000 -- past ProbeFreshHelper (7200)
+    client.env.MuberDB.network.peers[Util.NameKey("Trusted Pal")].seenAt = now - 5000
+
+    world:advance(10)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+
+    local function probesTo(name)
+        local count = 0
+        for _, sent in ipairs(client.sent) do
+            if sent[3] == "WHISPER" and sent[4] == name then count = count + 1 end
+        end
+        return count
+    end
+    T.eq(probesTo("Fresh Face"), 1, "a fresh WHO candidate is probed")
+    T.eq(probesTo("Old Timer"), 0, "a stale WHO candidate is not probed")
+    T.eq(probesTo("Old Helper"), 0, "a stale helper candidate is not probed")
+    T.eq(probesTo("Trusted Pal"), 1, "a trusted contact is probed regardless of age")
+    T.clean(world)
+end)
+
+T.test("MUB-3 B2: consecutive not-found bounces escalate the back-off and inbound resets it", function()
+    -- Wuber's OFFLINE_FOR / OFFLINE_FOUNDER / OFFLINE_AGAIN, mirrored: the
+    -- first not-found bounce cools down for OfflineCooldown (300 s), a second
+    -- consecutive bounce for 1800 s, a third or later for 3600 s. Any inbound
+    -- traffic from the name resets the count.
+    local world = T.newWorld()
+    local client = world:addClient("Backoff")
+    T.settle(world)
+    -- The forced probe gap (15 s) is measured from epoch zero for a new
+    -- record, so the clock must be past it before the first probe.
+    world:advance(10)
+
+    local Discovery = client.env.Muber.Net.Discovery
+    local db = client.env.MuberDB.network
+    local function offlineEntry() return db.offline.ghostpeer end
+    local function bounceCount() return db.bounces and db.bounces.ghostpeer and db.bounces.ghostpeer.n or 0 end
+
+    -- Bounce 1: probe, the harness's not-found response correlates, and the
+    -- peer goes offline for the flat cooldown.
+    T.ok(Discovery.Discover("Ghost Peer", "WHO", "Someone"), "candidate seeded")
+    T.ok(Discovery.Probe("Ghost Peer", true), "probe sent")
+    T.settle(world)
+    T.ok(offlineEntry(), "first not-found marks the peer offline")
+    T.eq(bounceCount(), 1, "first bounce counted")
+    T.ok(offlineEntry().untilAt > world.time + 250 and offlineEntry().untilAt < world.time + 350,
+        "first bounce cools down for 300 s")
+
+    -- Bounce 2 after the cooldown: the escalation applies.
+    world:advance(310)
+    T.ok(Discovery.Discover("Ghost Peer", "WHO", "Someone"), "rediscovered after the cooldown")
+    T.ok(Discovery.Probe("Ghost Peer", true), "re-probed")
+    T.settle(world)
+    T.eq(bounceCount(), 2, "second consecutive bounce counted")
+    T.ok(offlineEntry().untilAt > world.time + 1500 and offlineEntry().untilAt < world.time + 2100,
+        "second bounce cools down for 1800 s")
+
+    -- Bounce 3: the longest cooldown.
+    world:advance(1810)
+    T.ok(Discovery.Discover("Ghost Peer", "WHO", "Someone"), "rediscovered again")
+    T.ok(Discovery.Probe("Ghost Peer", true), "probed again")
+    T.settle(world)
+    T.eq(bounceCount(), 3, "third bounce counted")
+    T.ok(offlineEntry().untilAt > world.time + 3300 and offlineEntry().untilAt < world.time + 3900,
+        "third bounce cools down for 3600 s")
+
+    -- Inbound traffic resets the count: the next not-found is a first bounce.
+    T.ok(Discovery.RememberDirect("Ghost Peer", "Ghost Peer", "WHISPER", "H"), "inbound traffic")
+    T.eq(bounceCount(), 0, "bounce count reset by inbound traffic")
+    T.ok(Discovery.Probe("Ghost Peer", true), "probed after inbound")
+    T.settle(world)
+    T.eq(bounceCount(), 1, "post-reset not-found counted as a first bounce")
+    T.ok(offlineEntry().untilAt > world.time + 250 and offlineEntry().untilAt < world.time + 350,
+        "post-reset cooldown is flat again")
+    T.clean(world)
+end)
+
+T.test("MUB-3 B3: unmatched not-found lines during active probing pause the rounds and warn", function()
+    -- Beta.5 through beta.9 shipped with a broken correlation: every defense
+    -- died silently. The calibration layer makes a broken mechanism loud:
+    -- three not-found-shaped lines that match no recent whisper while probes
+    -- are flowing trip the suspect flag, automatic rounds pause for
+    -- NotFoundSuspectPause, a warning prints, and rounds resume afterwards.
+    -- A forced scan (the player's own /muber scan) still answers during the
+    -- pause.
+    local world = T.newWorld()
+    local client = world:addClient("Calib")
+    T.settle(world)
+
+    local Discovery = client.env.Muber.Net.Discovery
+    local State = client.env.Muber.State
+
+    local function whispersTo(name)
+        local count = 0
+        for _, sent in ipairs(client.sent) do
+            if sent[3] == "WHISPER" and sent[4] == name then count = count + 1 end
+        end
+        return count
+    end
+
+    T.ok(Discovery.Discover("Probe Bait", "WHO", "Someone"), "candidate seeded")
+    world:advance(10)
+    T.ok(Discovery.Probe("Probe Bait", true), "probe sent, the flow window is open")
+    T.settle(world)
+
+    -- Two unmatched lines: counted, but below the threshold.
+    client:systemText("No player named 'Stranger One' is currently playing.")
+    client:systemText("No player named 'Stranger Two' is currently playing.")
+    T.settle(world)
+    T.eq(State.notFoundSuspectStreak, 2, "unmatched flow lines counted")
+    T.ok((State.notFoundSuspectUntil or 0) == 0, "no pause below the threshold")
+
+    -- The third line trips the flag.
+    client:systemText("No player named 'Stranger Three' is currently playing.")
+    T.settle(world)
+    T.ok((State.notFoundSuspectUntil or 0) > world.time, "suspect pause armed")
+    T.eq(State.notFoundSuspectStreak, 0, "streak resets after tripping")
+    local warned = false
+    for _, text in ipairs(world:visibleTexts("Calib")) do
+        if text:find("suspect", 1, true) then warned = true end
+    end
+    T.ok(warned, "warning printed when the flag trips")
+
+    -- The debug report shows the calibration state while the pause is armed.
+    client.env.Muber.Net.Diagnostics.ReportSecretLines()
+    local paused = false
+    for _, text in ipairs(world:visibleTexts("Calib")) do
+        if text:find("automatic rounds paused", 1, true) then paused = true end
+    end
+    T.ok(paused, "debug report shows the suspect pause")
+
+    -- Automatic rounds are paused while suspect. Advance past the round gap
+    -- so a zero selection can only come from the pause, and let the
+    -- maintenance ticker run its own paused rounds in between.
+    T.ok(Discovery.Discover("Fresh Face", "WHO", "Someone"), "second candidate seeded")
+    world:advance(60)
+    T.eq(Discovery.WhisperRound("full", false), 0, "a paused round selects nothing")
+    T.eq(whispersTo("Fresh Face"), 0, "paused maintenance rounds send no probe")
+
+    -- A forced scan still answers during the pause.
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(whispersTo("Fresh Face"), 1, "a forced scan probes during the pause")
+
+    -- After the pause expires, automatic rounds resume on their own.
+    T.ok(Discovery.Discover("Late Bait", "WHO", "Someone"), "third candidate seeded")
+    world:advance(320)
+    T.ok(whispersTo("Late Bait") >= 1, "automatic rounds resume after the pause")
+    T.clean(world)
+end)
+
+T.test("MUB-3 B3: a not-found line with no probe behind it never trips the suspect flag", function()
+    -- The player's own whisper to a stranger produces the same line with no
+    -- Muber probe behind it. Those lines stay visible (the beta.10 decision)
+    -- and must not trip the calibration flag: without a recent probe the
+    -- streak does not build.
+    local world = T.newWorld()
+    local client = world:addClient("Own")
+    T.settle(world)
+
+    local State = client.env.Muber.State
+    for index = 1, 5 do
+        client:systemText("No player named 'Someone Else " .. index .. "' is currently playing.")
+    end
+    T.settle(world)
+    T.eq(State.notFoundPatternUnmatched, 5, "all five lines counted as unmatched")
+    T.eq(State.notFoundSuspectStreak, 0, "no streak without a probe behind the lines")
+    T.ok((State.notFoundSuspectUntil or 0) == 0, "no suspect pause from user-caused lines")
+    T.clean(world)
+end)

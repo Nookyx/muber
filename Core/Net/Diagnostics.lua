@@ -94,6 +94,15 @@ function Diagnostics.ReportSecretLines()
     UtilMod.Print("  - name not readable (wording or quotes): " .. tostring(NS.State and NS.State.notFoundExtractFailed or 0))
     UtilMod.Print("  - no whisper entry for the name: " .. tostring(NS.State and NS.State.notFoundWhisperMissing or 0))
     UtilMod.Print("  - whisper entry older than the window: " .. tostring(NS.State and NS.State.notFoundWhisperStale or 0))
+    -- MUB-3 B3: the calibration state. When the suspect flag trips, automatic
+    -- rounds pause and the warning prints; the report must show the pause and
+    -- the streak so a playtest can tell a tripped flag from a healthy run.
+    local suspectLeft = (NS.State and NS.State.notFoundSuspectUntil or 0) - UtilMod.Now()
+    if suspectLeft > 0 then
+        UtilMod.Print(string.format("Not-found correlation suspect: automatic rounds paused for about %ds.", math.ceil(suspectLeft)))
+    end
+    UtilMod.Print("Not-found suspect streak (trips at " .. tostring(ConstantsMod.Network.NotFoundSuspectStreak) ..
+        "): " .. tostring(NS.State and NS.State.notFoundSuspectStreak or 0))
     local log = NS.State and NS.State.systemLineLog
     if type(log) == "table" and #log > 0 then
         UtilMod.Print("Last system chat lines (newest last):")

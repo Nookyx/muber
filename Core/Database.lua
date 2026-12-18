@@ -29,6 +29,7 @@ function Database.Initialize()
     EnsureTable(network, "direct")
     EnsureTable(network, "candidates")
     EnsureTable(network, "offline")
+    EnsureTable(network, "bounces")
     EnsureTable(network, "seenMages")
 
     -- Minimap button position (schema 12): sanitize the saved angle so a
@@ -94,6 +95,8 @@ function Database.Initialize()
     NS.State.notFoundExtractFailed = 0
     NS.State.notFoundWhisperMissing = 0
     NS.State.notFoundWhisperStale = 0
+    NS.State.notFoundSuspectStreak = 0
+    NS.State.notFoundSuspectUntil = 0
     NS.State.systemLineLog = nil
     return MuberDB
 end

@@ -1,10 +1,41 @@
 # MUB-3: peer and whisper communication architecture evaluation
 
-Status: design only, nothing implemented. Filed 2026-12-18 after the
-beta.10 release, per the maintainer's request to evaluate whether the
-current peer/whisper architecture is the right fit, how Wuber and other
-addons solve the same problem, and whether a library should replace any
-of it.
+Status: Option B (B1, B2, B3) implemented and shipped in 0.11.0-beta.11,
+awaiting in-game confirmation. B4 stays deferred pending in-game API
+probes. Filed 2026-12-18 after the beta.10 release, per the maintainer's
+request to evaluate whether the current peer/whisper architecture is the
+right fit, how Wuber and other addons solve the same problem, and whether
+a library should replace any of it.
+
+## Implementation status (beta.11)
+
+- B1 (freshness gate): `Discovery.WhisperRound` skips non-contact,
+  non-direct candidates whose latest suggestion is older than
+  `ProbeFreshWHO` (30 min, WHO/LEGACY/UNKNOWN), `ProbeFreshHelper` (2 h,
+  HELPER/SEED) or `ProbeFreshGossip` (2 h, GOSSIP). Contacts and directly
+  heard peers keep their existing bounds. Regression test: "MUB-3 B1:
+  stale WHO and helper candidates are not probed".
+- B2 (escalating back-off): `Discovery.MarkOffline` counts consecutive
+  not-found bounces per name key in `MuberDB.network.bounces` and cools
+  down 300 s / 1800 s / 3600 s (first / second / third-or-later). Inbound
+  traffic (`TouchOffline`) resets the count; records older than
+  `OfflineBounceDecay` (24 h) start over. The offline prune TTL grew to
+  `OfflineCooldownThird + 60` so an escalated record survives its own
+  cooldown. Regression test: "MUB-3 B2: consecutive not-found bounces
+  escalate the back-off and inbound resets it".
+- B3 (runtime calibration): a not-found-shaped line that matches no
+  recent whisper while a probe flowed within `ProbeFlowWindow` (120 s)
+  builds a suspect streak; `NotFoundSuspectStreak` (3) in a row trips
+  `NS.State.notFoundSuspectUntil` (pause 300 s), prints a warning, and
+  pauses automatic `WhisperRound` calls (forced `/muber` scans still
+  answer). A line with no recent probe behind it resets the streak, so
+  user-caused lines never trip it. Observable in `NS.State`
+  (`notFoundSuspectStreak`, `notFoundSuspectUntil`). Regression tests:
+  "MUB-3 B3: unmatched not-found lines during active probing pause the
+  rounds and warn" and "MUB-3 B3: a not-found line with no probe behind
+  it never trips the suspect flag".
+- B4 (pre-send `RequestCanLocalWhisperTarget` presence check): deferred
+  until the open questions below are answered in game.
 
 ## Question
 

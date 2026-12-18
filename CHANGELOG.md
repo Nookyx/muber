@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0-beta.11
+- MUB-3: Wuber-style defense-in-depth around the probe-whisper network, in three layers. Freshness gate: discovery candidates whose suggestion went stale (over 30 minutes old for WHO and legacy entries, over 2 hours for helper, seed and gossip suggestions) are no longer re-whispered, which removes the beta.9 probe-storm class where logged-out names lingered in the candidate table. Trusted contacts and directly heard peers are unaffected.
+- Escalating not-found back-off: a name that keeps answering "player not found" now cools down for 5 minutes, then 30 minutes, then 60 minutes on consecutive bounces, instead of a flat 5 minutes. Any inbound traffic from the name resets the escalation, and a name quiet for a full day starts over at the short cooldown.
+- Runtime calibration of the not-found correlation: if not-found lines keep arriving that match no recent Muber whisper - meaning the hiding and back-off mechanism broke silently again - Muber now notices. Three such lines in a row while probes are flowing trip a suspect flag: automatic portal scans pause for 5 minutes, a warning prints, and `/muber debug` reports the pause and the streak. Manual `/muber scan` still answers during the pause, and lines caused by your own manual whispers (no Muber probe behind them) never trip it.
+- No gameplay, UI, or wire changes.
+
 ## 0.11.0-beta.10
 - MUB-1: the not-found correlation fix. Beta.9 field data proved the recurring "No player named 'X' is currently playing." lines arrive as plain, readable text with the exact expected wording, yet no line ever correlated with a recent Muber whisper, so the reactive back-off and chat suppression never ran. The name extractor now tolerates UTF-8 curly quotes (in addition to ASCII quotes and no quotes at all), the correlation window widens from 20s to 60s, and the recent-whisper table cap rises from 40 to 60 entries via a named constant. The mismatch diagnostics now split the "no matching recent whisper" counter into three causes: name unreadable (unknown wording or quote characters), no whisper entry for the name, or whisper entry older than the window, so one playtest pins the remaining cause. Not-found lines caused by your own manual whispers (no Muber probe behind them) stay visible by design. No gameplay, UI, or wire changes.
 

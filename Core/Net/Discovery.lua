@@ -19,6 +19,14 @@ local lastRoundAt = -1000
 local lastMaintainAt = 0
 local lastGossipAt = {}
 local lastGossipReplyAt = {}
+-- MUB-3 B3: when the last probe whisper was sent, and the streak of
+-- not-found-shaped lines that matched no recent whisper while probes were
+-- flowing. The streak trips the suspect flag (NS.State.notFoundSuspectUntil);
+-- both reset when a line correlates or the flow window closes.
+-- Sentinel: no probe sent yet, so no flow window is open (0 would be inside
+-- the window for a client whose clock has not advanced far).
+local lastProbeAt = -math.huge
+local suspectStreak = 0
 Discovery.suppressedNotFound = {}
 local MAX_DISPLAY = 40
 local SOURCE_RANK = { GOSSIP = 1, HELPER = 2, SEED = 3, WHO = 4, LEGACY = 5, UNKNOWN = 6 }
@@ -45,6 +53,16 @@ local function NetworkTables()
     network.offline = type(network.offline) == "table" and network.offline or {}
     network.seenMages = type(network.seenMages) == "table" and network.seenMages or {}
     return network.peers, network.direct, network.candidates, network.offline, network.seenMages
+end
+
+-- MUB-3 B2: the bounce-count table, kept separate from the offline table so
+-- the escalating cooldown survives the offline record expiring or being
+-- cleaned. Entry shape: { n = consecutive bounces, at = last bounce time }.
+local function BounceTable()
+    MuberDB.network = MuberDB.network or {}
+    local network = MuberDB.network
+    network.bounces = type(network.bounces) == "table" and network.bounces or {}
+    return network.bounces
 end
 
 local function RemoveSelfEntries(tbl)
@@ -74,6 +92,8 @@ end
 local function TouchOffline(key)
     local peers, direct, candidates, offline = NetworkTables()
     if offline[key] then offline[key] = nil end
+    -- MUB-3 B2: inbound traffic from the name ends the bounce streak.
+    BounceTable()[key] = nil
     local peer, directEntry, candidate = peers[key], direct[key], candidates[key]
     if peer then
         peer.offlineUntil, peer.rejectedUntil = nil, nil
@@ -405,9 +425,22 @@ function Discovery.Probe(name, force, address, source)
         record.lastQueryAt = now
         record.tries = (record.tries or 0) + 1
         qHistory[#qHistory + 1] = now
+        lastProbeAt = now -- MUB-3 B3: opens the flow window for the suspect streak.
         if NS.State then NS.State.querySent[key] = now end
     end
     return ok
+end
+
+-- MUB-3 B1: freshness gate on probe targets. A non-contact, non-direct
+-- candidate is only probe-eligible while its latest suggestion is fresh:
+-- WHO/LEGACY entries are snapshots or persisted saves that go stale fastest,
+-- HELPER/SEED are volunteer lists, GOSSIP is added fresh already and gets the
+-- generous bound. Trusted contacts and directly heard peers keep their
+-- existing bounds and are never gated.
+local function ProbeFreshLimit(source)
+    if source == "HELPER" or source == "SEED" then return ConstantsMod.Network.ProbeFreshHelper end
+    if source == "GOSSIP" then return ConstantsMod.Network.ProbeFreshGossip end
+    return ConstantsMod.Network.ProbeFreshWHO
 end
 
 local function KnownForRound(scope)
@@ -443,6 +476,11 @@ end
 function Discovery.WhisperRound(scope, force)
     if not MuberDB or TransportMod.cantSend then return 0 end
     local now = Now()
+    -- MUB-3 B3: while the suspect flag is armed, automatic rounds pause and
+    -- send nothing; a forced scan (the player's own /muber scan) still
+    -- answers. The check runs before lastRoundAt is set, so the first round
+    -- after the pause fires immediately.
+    if not force and NS.State and (NS.State.notFoundSuspectUntil or 0) > now then return 0 end
     if not force and now - lastRoundAt < ConstantsMod.Network.WhisperRoundGap then return 0 end
     local left = CapLeft(qHistory, ConstantsMod.Network.QueryCap, ConstantsMod.Network.QueryCapWindow)
     if left <= 0 then return 0 end
@@ -457,8 +495,15 @@ function Discovery.WhisperRound(scope, force)
             local blocked = offline[entry.key]
             local blockedNow = blocked and ((blocked.untilAt or 0) > now or (blocked.rejectedUntil or 0) > now)
             local maxed = not entry.contact and not entry.direct and (record.tries or 0) >= ConstantsMod.Network.CandidateTries
+            -- MUB-3 B1: a suggestion that went stale is not a probe target
+            -- anymore. This is the beta.9 storm defense: 49 WHO candidates,
+            -- most logged out long before the round, must not be re-whispered
+            -- every retry gap just because they survived in the table.
+            local stale = not entry.contact and not entry.direct and
+                now - (entry.seenAt or 0) > ProbeFreshLimit(entry.source)
             local gap = QueryGap(record, entry.contact, entry.direct)
-            if not blockedNow and not maxed and not (record.offlineUntil and record.offlineUntil > now) and
+            if not blockedNow and not maxed and not stale and
+                not (record.offlineUntil and record.offlineUntil > now) and
                 not (record.rejectedUntil and record.rejectedUntil > now) and
                 now - (record.lastQueryAt or 0) >= (force and 15 or gap) then
                 if (entry.contact or entry.direct) and (record.tries or 0) >= ConstantsMod.Network.SilentProbeLimit then
@@ -569,7 +614,30 @@ function Discovery.MarkOffline(name, reason)
     local record = candidates[key] or direct[key] or peers[key]
     local tries = record and (record.tries or 0) or 0
     local rejectedUntil = tries >= ConstantsMod.Network.CandidateTries and now + ConstantsMod.Network.RejectedCooldown or nil
-    local untilAt = now + ConstantsMod.Network.OfflineCooldown
+    -- MUB-3 B2: escalating back-off, mirrored from Wuber's OFFLINE_FOR /
+    -- OFFLINE_FOUNDER / OFFLINE_AGAIN. The first not-found bounce cools down
+    -- for OfflineCooldown, a second consecutive bounce for
+    -- OfflineCooldownSecond, a third or later for OfflineCooldownThird. The
+    -- count lives in network.bounces (not in the offline record, which is
+    -- deleted when the cooldown expires) and a record older than
+    -- OfflineBounceDecay no longer counts toward the streak, so a name quiet
+    -- for a full day starts over at the flat cooldown. Inbound traffic resets
+    -- the count in TouchOffline.
+    local bounces = BounceTable()
+    local bounce = bounces[key]
+    if not bounce or now - (bounce.at or 0) > ConstantsMod.Network.OfflineBounceDecay then
+        bounce = { n = 0 }
+        bounces[key] = bounce
+    end
+    bounce.n = (bounce.n or 0) + 1
+    bounce.at = now
+    local cooldown = ConstantsMod.Network.OfflineCooldown
+    if bounce.n >= 3 then
+        cooldown = ConstantsMod.Network.OfflineCooldownThird
+    elseif bounce.n == 2 then
+        cooldown = ConstantsMod.Network.OfflineCooldownSecond
+    end
+    local untilAt = now + cooldown
     offline[key] = {
         name = display, key = key, address = record and (record.address or record.whisperAddress) or display,
         untilAt = untilAt, rejectedUntil = rejectedUntil, reason = reason or "NOT_FOUND", seenAt = now,
@@ -747,11 +815,46 @@ function Discovery.OnSystemMessage(message)
                     NS.State.notFoundWhisperStale = (NS.State.notFoundWhisperStale or 0) + 1
                 end
             end
+            -- MUB-3 B3: runtime calibration of the correlation. A
+            -- not-found-shaped line that matches no recent whisper while
+            -- probes are flowing means the correlation is broken: this is
+            -- the beta.5-beta.9 failure mode, where every defense died
+            -- silently. Count the streak; tripping it pauses automatic
+            -- rounds, warns the player and leaves the state observable.
+            -- A line with no probe behind it (the player's own whisper)
+            -- resets the streak: it is user-caused and says nothing about
+            -- the mechanism.
+            local now = Now()
+            if now - lastProbeAt <= ConstantsMod.Network.ProbeFlowWindow then
+                suspectStreak = suspectStreak + 1
+                if NS.State then NS.State.notFoundSuspectStreak = suspectStreak end
+                if suspectStreak >= ConstantsMod.Network.NotFoundSuspectStreak then
+                    suspectStreak = 0
+                    if NS.State then
+                        NS.State.notFoundSuspectStreak = 0
+                        NS.State.notFoundSuspectUntil = now + ConstantsMod.Network.NotFoundSuspectPause
+                    end
+                    UtilMod.Print("Not-found correlation looks suspect: " ..
+                        ConstantsMod.Network.NotFoundSuspectStreak ..
+                        " unmatched not-found lines in a row while probing. " ..
+                        "Automatic portal scans pause for " ..
+                        ConstantsMod.Network.NotFoundSuspectPause ..
+                        " seconds; run /muber debug for details.")
+                end
+            elseif suspectStreak ~= 0 then
+                suspectStreak = 0
+                if NS.State then NS.State.notFoundSuspectStreak = 0 end
+            end
         end
         return false
     end
 
     local now = Now()
+    -- MUB-3 B3: a correlated line means the mechanism works; clear the streak.
+    if suspectStreak ~= 0 then
+        suspectStreak = 0
+        if NS.State then NS.State.notFoundSuspectStreak = 0 end
+    end
     Discovery.suppressedNotFound[message] = now + 10
     for line, expiry in pairs(Discovery.suppressedNotFound) do
         if expiry < now then Discovery.suppressedNotFound[line] = nil end
@@ -789,7 +892,13 @@ function Discovery.Maintain()
     PruneTable(direct, ConstantsMod.Network.MaxDirect, ConstantsMod.Network.PeerTTL, "seenAt")
     PruneTable(candidates, ConstantsMod.Network.MaxCandidates, ConstantsMod.Network.CandidateTTL, "suggestedAt")
     PruneTable(providers, ConstantsMod.Network.MaxPeers, ConstantsMod.Network.PeerTTL, "seenAt")
-    PruneTable(offline, ConstantsMod.Network.MaxCandidates, ConstantsMod.Network.RejectedCooldown + ConstantsMod.Network.OfflineCooldown + 60, "seenAt")
+    -- The TTL must outlive the longest block a record can carry: the
+    -- escalated OfflineCooldownThird (MUB-3 B2) and the RejectedCooldown set
+    -- when a candidate exhausted its tries.
+    PruneTable(offline, ConstantsMod.Network.MaxCandidates, ConstantsMod.Network.OfflineCooldownThird + 60, "seenAt")
+    -- Bounce counts older than the decay window no longer count toward a
+    -- streak (MarkOffline also resets them independently), so prune them.
+    PruneTable(BounceTable(), ConstantsMod.Network.MaxCandidates, ConstantsMod.Network.OfflineBounceDecay, "at")
 
     local now = Now()
     ExpireSilentCandidates(now)
