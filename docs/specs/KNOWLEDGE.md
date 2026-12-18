@@ -81,6 +81,19 @@ accepted only ASCII quotes; a modern client may emit UTF-8 curly quotes.
 Beta.10 fixes that (quote-tolerant extractor), widens the window 20s to
 60s, and splits the mismatch counter into extract-failed / whisper-
 missing / whisper-stale so one playtest pins the cause.
+Beta.12 field data pinned the cause: extractor clean (not-readable 0),
+one leaked line counted as whisper-stale. The sweep in
+Transport.RememberWhisperAttempt deletes entries older than the window
+on every whisper attempt, so the stale entry proved the response
+arrived >60s after the last send; the suspect-streak bound (the line
+counted, so a probe ran within ProbeFlowWindow=120s of it) puts the
+latency at 60-120s, server-side (the peer's session flapped; she was
+sending packets all session). User-caused ruled out: the client was
+AFK the whole window. Beta.13 widens WhisperNotFoundWindow to 180s
+with margin; the stale counter keeps reporting anything later.
+Trade-off accepted: a manual user whisper to a name Muber probed
+within 180s would be hidden (failure mode is a missing line, not
+wrong data).
 
 - User decision (beta.10): user-caused not-found lines stay visible;
   no candidate-table fallback suppression.

@@ -82,10 +82,14 @@ NS.Network = {
     MaxDirect = 60,
     -- How long a sent whisper stays correlatable with its not-found response.
     -- Beta.9 field data showed responses arriving as plain, prefix-matching
-    -- lines that still failed correlation; the window was widened from 20s so
-    -- a slow response or a busy chat pipeline cannot expire the entry before
-    -- the line lands.
-    WhisperNotFoundWindow = 60,
+    -- lines that still failed correlation; beta.10 widened the window 20s to
+    -- 60s so a slow response or a busy chat pipeline cannot expire the entry
+    -- before the line lands. Beta.12 field data showed 60s still leaking: the
+    -- one visible line had a whisper entry already stale when it landed, and
+    -- the suspect-streak bound (the line counted, so a probe ran within 120s
+    -- of it) puts the response latency at 60-120s. 180s covers the observed
+    -- tail with margin; the stale diagnostic keeps counting anything later.
+    WhisperNotFoundWindow = 180,
     -- Cap on the correlatable whisper table. Query pacing keeps normal traffic
     -- far under this, but the cap must never evict an entry whose response has
     -- not arrived yet.

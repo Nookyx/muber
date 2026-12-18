@@ -340,14 +340,16 @@ end)
 T.test("beta.10: a response older than the window stays visible and counts as stale", function()
     -- The window bounds correlation on purpose: a response that arrives after
     -- it must not be hidden (it may belong to someone else's whisper), and the
-    -- diagnostics must call the whisper entry stale rather than missing.
+    -- diagnostics must call the whisper entry stale rather than missing. The
+    -- boundary moved with the beta.13 widening (60s to 180s), so the pin sits
+    -- beyond the new window at 190s.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { notFoundDelay = 70 })
+    local client = world:addClient("Solo", { notFoundDelay = 190 })
     T.settle(world)
 
     local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:stale")
     T.ok(ok, "whisper queued")
-    world:advance(75)
+    world:advance(195)
     T.settle(world)
 
     local state = client.env.Muber.State
@@ -358,6 +360,28 @@ T.test("beta.10: a response older than the window stays visible and counts as st
     end
     T.ok(found, "response older than the window stays visible")
     T.ok(not client.env.MuberDB.network.offline.ghostpeer, "peer NOT marked offline from a stale entry")
+    T.clean(world)
+end)
+
+T.test("beta.13: a not-found response arriving 90s after the whisper still correlates", function()
+    -- Beta.12 field data: the one visible not-found line had a whisper entry
+    -- that was already stale (>60s) when the line landed. The suspect-streak
+    -- bound (the line counted, so a probe ran within 120s of it) puts the
+    -- response latency at 60-120s. The window must cover the observed tail:
+    -- a 90s-old response still suppresses the line and records the back-off.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { notFoundDelay = 90 })
+    T.settle(world)
+
+    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:beta13")
+    T.ok(ok, "whisper queued")
+    world:advance(95)
+    T.settle(world)
+
+    T.ok(client.env.MuberDB.network.offline.ghostpeer, "90s-late not-found still marks the peer offline")
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        T.ok(not text:find("Ghost Peer", 1, true), "90s-late not-found line suppressed: " .. text)
+    end
     T.clean(world)
 end)
 
