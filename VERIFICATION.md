@@ -94,6 +94,10 @@ Recommended setup:
 - [ ] If a channel send is ever rejected (`cantSend` set), the transport falls
       back to whispers for known contacts and recovers when the channel works
       again - observable as WHISPER route counters increasing in status.
+- [ ] (MUB-4) As a provider, have a second client query you by whisper, then
+      log that client out: after the first not-found line, `/muber debug` shows
+      at most one beacon whisper to the gone rider. A rider that sends a
+      goodbye instead is dropped immediately and never beaconed again.
 
 ## 7. Combat and lockdown behavior
 

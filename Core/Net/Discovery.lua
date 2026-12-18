@@ -320,6 +320,20 @@ function Discovery.Providers()
     return active
 end
 
+-- MUB-4: one shared test for "this name is in an active offline cooldown":
+-- the not-found back-off record (untilAt) or the rejection record
+-- (rejectedUntil) still lies in the future. Readers: Discovery.Probe,
+-- Discovery.WhisperRound and the beacon rider gate in Net.Beacons.
+function Discovery.IsOffline(name)
+    local display = CleanName(name)
+    if not display then return false end
+    local _, _, _, offline = NetworkTables()
+    local blocked = offline[Key(display)]
+    if not blocked then return false end
+    local now = Now()
+    return (blocked.untilAt or 0) > now or (blocked.rejectedUntil or 0) > now
+end
+
 function Discovery.Offline()
     local _, _, _, offline = NetworkTables()
     local now, active = Now(), {}
@@ -396,12 +410,11 @@ function Discovery.Probe(name, force, address, source)
     local display = CleanName(name)
     local addr = UtilMod.Str(address or name, 80)
     if not display or not addr or UtilMod.IsPlayerName(display) or not TransportMod then return false end
-    local peers, direct, candidates, offline = NetworkTables()
+    local peers, direct, candidates = NetworkTables()
     local key, now = Key(display), Now()
     -- Check cooldown before CandidateRecord: a forced scan must never recreate
     -- an active candidate for a name that the server just reported missing.
-    local blocked = offline[key]
-    if blocked and ((blocked.untilAt or 0) > now or (blocked.rejectedUntil or 0) > now) then return false end
+    if Discovery.IsOffline(display) then return false end
     local peer, directEntry, candidate = peers[key], direct[key], candidates[key]
     local record = peer or candidate or directEntry
     if not record then
@@ -490,10 +503,9 @@ function Discovery.WhisperRound(scope, force)
     for _, entry in ipairs(list) do
         if #selected >= cap then break end
         if not WasHeardOnChannelRecently(entry.key) then
-            local peers, direct, candidates, offline = NetworkTables()
+            local peers, direct, candidates = NetworkTables()
             local record = peers[entry.key] or candidates[entry.key] or direct[entry.key] or entry
-            local blocked = offline[entry.key]
-            local blockedNow = blocked and ((blocked.untilAt or 0) > now or (blocked.rejectedUntil or 0) > now)
+            local blockedNow = Discovery.IsOffline(entry.name)
             local maxed = not entry.contact and not entry.direct and (record.tries or 0) >= ConstantsMod.Network.CandidateTries
             -- MUB-3 B1: a suggestion that went stale is not a probe target
             -- anymore. This is the beta.9 storm defense: 49 WHO candidates,
