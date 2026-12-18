@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.0-beta.13
+- MUB-1: the not-found correlation window widens from 60s to 180s. Beta.12 playtest data pinned the one remaining leaked line: the not-found response arrived 60-120s after the whisper (server-side latency; the suspect-streak counter bounded it at 120s), so the 60s window had already expired the entry and the line stayed visible. 180s covers the observed tail with margin; the stale diagnostic keeps counting anything that arrives later. The beta.10 stale-boundary test moves to 190s and a new 90s regression test pins the widened window. No wire, protocol or state changes.
+
 ## 0.11.0-beta.12
 - MUB-2: identity fix grounded by in-game probes. Forever's UnitName/UnitFullName/UnitNameUnmodified each return (firstname, surname) as two values, and its realm APIs return empty strings. Util.RealmName() no longer falls back to UnitFullName's second return value, which on Forever is the surname: /muber debug no longer prints "Realm identity: <surname>", and the H/G packet realm field is empty on Forever instead of carrying the surname (wire format unchanged; no receiver ever validated that field). /muber debug now also prints the real geographic identity from GetCurrentRegionName (e.g. "EU"), display-only. Util.PlayerKey() reads both UnitName return values and rejoins them, so the player key covers the full "First Last" name instead of the first name alone. No gameplay, UI, or protocol-structure changes.
 
