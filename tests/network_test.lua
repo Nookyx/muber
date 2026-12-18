@@ -841,3 +841,45 @@ T.test("MUB-4: a rider's goodbye removes it from the rider table", function()
     T.ok(not provider.env.Muber.State.riders.testrider, "the goodbye forgot the rider")
     T.clean(world)
 end)
+
+T.test("MUB-5: goodbye whispers skip contacts not heard from recently", function()
+    -- /muber disconnect whispered a goodbye to up to 24 saved contacts,
+    -- filtered only by the 14-day PeerTTL. A contact saved in an earlier
+    -- session and not heard from since login got a (hidden since beta.14)
+    -- not-found line. A contact gets a goodbye whisper only when it
+    -- whispered us within GoodbyeFresh (1800 s).
+    local world = T.newWorld()
+    local client = world:addClient("Leaver")
+    T.settle(world)
+
+    local Discovery = client.env.Muber.Net.Discovery
+    local Presence = client.env.Muber.Net.Presence
+    local Util = client.env.Muber.Util
+    local peers = client.env.MuberDB.network.peers
+
+    T.ok(Discovery.RememberPeer("Fresh Pal", "Fresh Pal", "WHISPER"), "fresh contact seeded")
+    T.ok(Discovery.RememberPeer("Stale Pal", "Stale Pal", "WHISPER"), "stale contact seeded")
+
+    -- Age the stale contact 4000 s, past GoodbyeFresh (1800 s), on the epoch
+    -- clock the freshness reader uses (UtilMod.Now() = time()), not the boot
+    -- clock, so the age is exact and the assertion pins the real boundary.
+    peers[Util.NameKey("Stale Pal")].seenAt = client.env.time() - 4000
+
+    T.ok(Presence.SetEnabled(false))
+    T.settle(world)
+
+    -- Pack format is "K~V~..."; count G goodbye whispers only. The channel G
+    -- (when the client is on MuberNet) is CHANNEL distribution and stays out.
+    local function goodbyesTo(name)
+        local count = 0
+        for _, sent in ipairs(client.sent) do
+            if sent[3] == "WHISPER" and sent[4] == name and sent[2]:sub(1, 2) == "G~" then
+                count = count + 1
+            end
+        end
+        return count
+    end
+    T.eq(goodbyesTo("Fresh Pal"), 1, "the fresh contact gets the goodbye")
+    T.eq(goodbyesTo("Stale Pal"), 0, "the stale contact is not whispered")
+    T.clean(world)
+end)
