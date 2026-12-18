@@ -52,64 +52,45 @@ House rules for this file:
 - `UnitFactionGroup("player")` on Forever returns (faction, faction),
   e.g. "Horde", "Horde"; retail returns (group, race). Muber reads only
   the first value. (MUB-2)
-- Player identity key: since the MUB-2 fix, `Util.PlayerKey()` reads both
-  `UnitName` return values and rejoins them, so on Forever it is the
-  FULL-NAME key ("tinksashbourne"). Before the fix it was first-name-only,
-  which was safe only because the Inbox self-echo guard ORs it with
-  `IsPlayerName`, whose aliases cover both forms. (MUB-2, beta.12)
-- Test-harness name shapes: the offline harness default client returns a
-  single full name from `UnitName` and (name, realm) from `UnitFullName`;
-  the `nameSplit` client option models the real Forever shape
-  ((firstname, surname), empty realm strings, region name) and the MUB-2
-  regression tests run against it. (MUB-2, beta.12)
+- `Util.PlayerKey()` reads both `UnitName` return values and rejoins them,
+  so on Forever it is the FULL-NAME key ("tinksashbourne"), not
+  first-name-only. (MUB-2, beta.12)
+- The offline test harness default client returns a single full name from
+  `UnitName` and (name, realm) from `UnitFullName`; the `nameSplit` client
+  option models the real Forever shape ((firstname, surname), empty realm
+  strings, region name) and the MUB-2 regression tests run against it.
+  (MUB-2, beta.12)
+- `C_ChatInfo.RequestCanLocalWhisperTarget` and
+  `CAN_LOCAL_WHISPER_TARGET_RESPONSE` exist on Forever per the API tools
+  (2026-12-18), but in-game behavior is unmeasured by either Muber or
+  Wuber; they are the prerequisite for the deferred pre-send presence
+  check (MUB-6). (MUB-3 evaluation, MUB-6)
 
 ## MUB-1: the "never visible" not-found goal (beta.14: clock-origin fix)
 
-Beta.9 field data settled the secret/engine-wall question: the not-found
-lines arrive PLAIN (ring-buffer verdict `[plain]`), the wording matches
-`No player named 'X' is currently playing.` exactly, and both secret
-counters read 0. The secret-value gating above is real platform behavior
-but is NOT what blocks MUB-1: the lines are readable and suppressible
-addon-side.
+Beta.9 field data settled the platform question: the not-found lines arrive
+PLAIN, not as secret values, so addon-side suppression is viable; the
+secret-value chat-filter wall above is NOT what blocked MUB-1. Root cause
+(found 2026-12-18; present since the initial commit c19c867):
+a clock-origin mismatch. `Transport.RememberWhisperAttempt` stamped whisper
+attempts with `GetTime()` (seconds since boot) while
+`Discovery.MatchRecentNotFound` correlated with `time()` (Unix epoch,
+~1.8e9 larger), so the window test (`now - attempt.at <=
+WhisperNotFoundWindow`) was always false: no Muber not-found line was ever
+hidden and the reactive `NOT_FOUND` back-off never ran. Beta.14 stamps
+attempts (and the sweep) with `UtilMod.Now()`, the epoch clock every reader
+uses; Transport keeps `GetTime()` only for its internal pacing. The test
+harness models the two clock origins (`time() = GetTime() + a fixed
+offset`) so a cross-clock regression fails loudly. `WhisperNotFoundWindow`
+stays at the reasoned 60s.
 
-The single root cause is correlation failure: every line matched no
-recent whisper, so `MarkOffline`/suppression never ran and the probe
-storm continued. Ruled out by grounding: realm-suffix mismatch (Forever
-has no realms, MUB-2) and table eviction (query pacing caps at 16 per
-70s, far under the old 40-entry cap). Remaining suspect: the extractor
-accepted only ASCII quotes; a modern client may emit UTF-8 curly quotes.
-Beta.10 fixes that (quote-tolerant extractor), widens the window 20s to
-60s, and splits the mismatch counter into extract-failed / whisper-
-missing / whisper-stale so one playtest pins the cause.
-Beta.12 field data looked like it pinned the cause on server latency:
-extractor clean (not-readable 0), the one leaked line counted as
-whisper-stale, and the suspect-streak bound put the response at
-60-120s. Beta.13 widened WhisperNotFoundWindow to 180s on that
-theory. Both readings were wrong; the "60-120s latency" never
-existed. The real root cause (identified 2026-12-18; present since
-the initial commit c19c867) is a clock-origin mismatch:
-Transport.RememberWhisperAttempt stamped whisper attempts with
-GetTime() (seconds since boot), while Discovery.MatchRecentNotFound
-correlates with time() (Unix epoch), about 1.8e9 larger. The window
-comparison (now - attempt.at <= WhisperNotFoundWindow) was therefore
-always false: no line was ever hidden, the reactive
-MarkOffline(NOT_FOUND) never ran, and every Muber not-found line fell
-into the stale bucket. The "stale=1 / latency" signature was an
-artifact of that mismatch, not a measurement. The beta.12 drop in
-visible lines came from the B1 freshness gate and the SILENT/NO_REPLY
-budgets reducing whisper volume, not from the window. Beta.14 stamps
-whisper attempts with UtilMod.Now() (epoch, the clock every reader
-uses) while Transport keeps GetTime() for its internal pacing, and
-reverts the window to the reasoned 60s (the 180s widening rested on
-the misread latency). The test harness now models the two clock
-origins (time() = GetTime() + a fixed epoch offset), so a cross-clock
-regression fails loudly instead of passing in tests and leaking in
-game. Trade-off (unchanged, now at 60s): a manual user whisper to a
-name Muber probed within the window is hidden; the failure mode is a
-missing line, not wrong data.
+Caution: the beta.12/beta.13 "60-120s server latency" reading was an
+artifact of this mismatch, not a measurement - do not re-widen the window
+on that theory; the beta.12 drop in visible lines came from the B1
+freshness gate and SILENT/NO_REPLY budgets, not from the window.
 
-- User decision (beta.10): user-caused not-found lines stay visible;
-  no candidate-table fallback suppression.
+- User decision (beta.10): user-caused not-found lines stay visible; no
+  candidate-table fallback suppression.
 - Proactive back-off (N silent probes, then a 5/15/60 min schedule) was
   rejected by the user as insufficient: it delays but does not eliminate
   the visible lines.
@@ -117,6 +98,19 @@ missing line, not wrong data.
   per silent episode, then goes offline with reason `SILENT` and a
   five-minute cooldown; inbound traffic or rediscovery restores it with
   a fresh budget. The first line of an episode may still be visible.
+- Trade-off (60s window): a manual user whisper to a name Muber probed
+  within the window is hidden; the failure mode is a missing line, not
+  wrong data.
 - Full investigation, the branch-by-branch `/muber debug` revisit
   playbook, and the rejected design:
   `git show 59fd533:docs/specs/13-not-found-reprobe-storm.md`.
+
+## Whisper/not-found design prior art (MUB-3, closed)
+
+- Wuber hides not-found lines with a claim-based CHAT_MSG_SYSTEM chat
+  filter built from the client's own `ERR_CHAT_PLAYER_NOT_FOUND_S` format
+  string (10 s window), plus a pre-send `RequestCanLocalWhisperTarget`
+  check, freshness-gated targeting, and escalating back-off. Muber's
+  beta.11 (Option B) adopted the freshness gate, back-off, and
+  calibration; the pre-send check is deferred to MUB-6. (MUB-3 eval,
+  wuber@55fb4fc)
