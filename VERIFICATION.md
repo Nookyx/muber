@@ -125,6 +125,37 @@ Recommended setup:
       (currently none in Muber core) must be availability-checked before use if
       added later - re-verify this checklist item if aura logic is introduced.
 
+## 10. Icon checks
+
+Use these to confirm a texture file or atlas exists on Forever before Muber
+uses it. Type each line into chat exactly as shown (`/run` and `/dump` need
+the doubled backslashes). Replace the path or atlas name to test others.
+Record every result in `docs/specs/KNOWLEDGE.md`.
+
+- [ ] File exists: `/dump GetFileIDFromPath("Interface\\Icons\\INV_Misc_Map_01")`
+      prints a number when the file exists and nothing (`nil`) when it does
+      not. This is the reliable check; the two visual checks below are for
+      seeing what the icon looks like.
+- [ ] Atlas exists: `/dump C_Texture.GetAtlasInfo("portalblue")` prints a
+      table (width, height, file) when the atlas exists and `nil` when not.
+- [ ] See file icons inline in chat:
+      `/run print("|TInterface\\Icons\\INV_Misc_Map_01:32|t |TInterface\\Icons\\INV_Misc_Gear_01:32|t |TInterface\\Icons\\inv_12_mage_portal:32|t")`
+- [ ] See atlases inline in chat:
+      `/run print("|A:portalblue:32:32|a |A:mageportalalliance:32:32|a |A:mageportalhorde:32:32|a")`
+- [ ] See one icon large on screen (out of combat):
+      `/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(64,64) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\INV_Misc_Map_01") f:Show()`
+      For an atlas, replace `SetTexture("...")` with `SetAtlas("portalblue")`.
+      Hide it again with `/run MuberIconProbe:Hide()`; it is gone after
+      `/reload`.
+
+Icons to check for MUB-7 (tabbed window):
+
+- [ ] `Interface\Icons\INV_Misc_Map_01` (Find a Portal tab)
+- [ ] `Interface\Icons\INV_Misc_Gear_01` (Network tab)
+- [ ] `Interface\Icons\inv_12_mage_portal` (`Constants.MinimapButtonIcon`,
+      the icon LibDBIcon users see; `KNOWLEDGE.md` and the code comment
+      disagree on whether it exists)
+
 ---
 
 Record results below when run:
