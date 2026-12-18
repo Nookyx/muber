@@ -439,6 +439,8 @@ local function NewClient(world, name, opts)
         knownSpells = opts.spells or {},
         combat = opts.combat or false,
         secretNotFound = opts.secretNotFound,
+        notFoundQuotes = opts.notFoundQuotes, -- "unicode" wraps the name in UTF-8 curly quotes
+        notFoundDelay = opts.notFoundDelay,   -- seconds before the not-found response arrives
         loaded = false,
         whoResults = opts.whoResults or {},
         whoCount = 0,
@@ -709,18 +711,28 @@ local function NewClient(world, name, opts)
                     -- Match the client's whisper-to-unknown behavior so tests
                     -- can assert the not-found path (Discovery parses this).
                     -- With secretNotFound the line arrives as a secret value
-                    -- instead (the beta.5 MUB-1 hypothesis).
+                    -- instead (the beta.5 MUB-1 hypothesis). notFoundQuotes
+                    -- switches the wrapping to UTF-8 curly quotes (U+2018 and
+                    -- U+2019), the format a modern client may emit; notFoundDelay
+                    -- delivers the response late, modelling server latency that
+                    -- outlives the old 20s correlation window.
                     world.pendingDeliveries = world.pendingDeliveries or {}
-                    local notFound = "No player named '" .. tostring(target) .. "' is currently playing."
+                    local quoteOpen, quoteClose = "'", "'"
+                    if client.notFoundQuotes == "unicode" then
+                        quoteOpen, quoteClose = "\226\128\152", "\226\128\153"
+                    end
+                    local notFound = "No player named " .. quoteOpen .. tostring(target) .. quoteClose ..
+                        " is currently playing."
+                    local at = world.time + (client.notFoundDelay or 0)
                     if client.secretNotFound then
                         world.pendingDeliveries[#world.pendingDeliveries + 1] = {
-                            at = world.time,
+                            at = at,
                             receiver = client,
                             secretText = { secret = true, text = notFound },
                         }
                     else
                         world.pendingDeliveries[#world.pendingDeliveries + 1] = {
-                            at = world.time,
+                            at = at,
                             receiver = client,
                             systemText = notFound,
                         }

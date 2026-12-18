@@ -589,6 +589,41 @@ function Discovery.MarkOffline(name, reason)
     return true
 end
 
+-- The server may wrap the missing name in ASCII quotes, in UTF-8 curly quotes
+-- (U+2018/U+2019/U+201C/U+201D) or in none at all. Beta.9 field data showed
+-- plain, prefix-matching lines that still failed correlation, so the extractor
+-- must not depend on one quote style. Read the text between the known prefix
+-- and suffix, then trim quote characters from both ends. Trimming matches
+-- whole UTF-8 sequences, so apostrophes and dashes inside the name survive.
+local NOT_FOUND_QUOTES = {
+    "\226\128\152", -- U+2018 left single quote
+    "\226\128\153", -- U+2019 right single quote
+    "\226\128\156", -- U+201C left double quote
+    "\226\128\157", -- U+201D right double quote
+}
+
+local function ExtractNotFoundName(message)
+    local inner = message:match("[Nn]o player named (.-) is currently playing%.?")
+    if not inner then return nil end
+    local changed = true
+    while changed do
+        changed = false
+        for _, quote in ipairs(NOT_FOUND_QUOTES) do
+            if inner:sub(1, #quote) == quote then
+                inner = inner:sub(#quote + 1)
+                changed = true
+            end
+            if #inner >= #quote and inner:sub(-#quote) == quote then
+                inner = inner:sub(1, #inner - #quote)
+                changed = true
+            end
+        end
+    end
+    inner = inner:gsub("^['\"]+", ""):gsub("['\"]+$", "")
+    if inner == "" then return nil end
+    return inner
+end
+
 local function ExpectedNotFound(address)
     if type(ERR_CHAT_PLAYER_NOT_FOUND_S) ~= "string" then return nil end
     local ok, result = pcall(string.format, ERR_CHAT_PLAYER_NOT_FOUND_S, address)
@@ -599,7 +634,7 @@ function Discovery.MatchRecentNotFound(message)
     message = UtilMod.Str(message, 500)
     if not message or not TransportMod or type(TransportMod.recentWhispers) ~= "table" then return nil end
     local now = Now()
-    local extracted = message:match("[Nn]o player named ['\"](.+)['\"] is currently playing%.?")
+    local extracted = ExtractNotFoundName(message)
     local extractedKey = extracted and Key(extracted) or nil
     for key, attempt in pairs(TransportMod.recentWhispers) do
         if now - (attempt.at or 0) <= ConstantsMod.Network.WhisperNotFoundWindow then
@@ -694,8 +729,24 @@ function Discovery.OnSystemMessage(message)
         -- MUB-1 diagnostics (beta.9): a not-found-shaped line that matched no
         -- recent whisper means the wording or the whisper window differs from
         -- what MatchRecentNotFound expects, or the line had no probe behind it.
+        -- Beta.10 splits that failure so one playtest pins the cause: the
+        -- extractor could not read a name (wording or quote characters we do
+        -- not know), the whisper table held no entry for the name at all, or
+        -- the entry went stale (older than the window). A fresh entry for the
+        -- name cannot reach here: MatchRecentNotFound would have matched it.
         if NS.State and message:find("[Nn]o player named") then
             NS.State.notFoundPatternUnmatched = (NS.State.notFoundPatternUnmatched or 0) + 1
+            local extracted = ExtractNotFoundName(message)
+            if not extracted then
+                NS.State.notFoundExtractFailed = (NS.State.notFoundExtractFailed or 0) + 1
+            elseif TransportMod and type(TransportMod.recentWhispers) == "table" then
+                local entry = TransportMod.recentWhispers[Key(extracted)]
+                if not entry then
+                    NS.State.notFoundWhisperMissing = (NS.State.notFoundWhisperMissing or 0) + 1
+                elseif Now() - (entry.at or 0) > ConstantsMod.Network.WhisperNotFoundWindow then
+                    NS.State.notFoundWhisperStale = (NS.State.notFoundWhisperStale or 0) + 1
+                end
+            end
         end
         return false
     end

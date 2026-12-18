@@ -35,23 +35,27 @@ House rules for this file:
 - MinimapButtonButton collects a frame only when `frame:GetName()` is
   non-nil; unnamed addon frames are invisible to it. (beta.7)
 
-## MUB-1: the "never visible" not-found goal (reopened in beta.9)
+## MUB-1: the "never visible" not-found goal (beta.10: correlation fix)
 
-The v0.11.0-beta.7 fix (`NS.Network.SilentProbeLimit`) bounded the
-not-found whisper storm and parked the "never visible" goal at the engine
-wall above: a secret not-found line cannot be hidden addon-side. That
-premise was never measured in the field: the beta.8 playtest read 0 on
-both secret counters while the visible lines kept arriving, so the lines
-may be plain and matchable after all. beta.9 adds system-line diagnostics
-(delivered-line counter, not-found-unmatched counter, 12-line ring buffer
-with per-line secret verdicts) to identify what `CHAT_MSG_SYSTEM`
-actually delivers.
+Beta.9 field data settled the secret/engine-wall question: the not-found
+lines arrive PLAIN (ring-buffer verdict `[plain]`), the wording matches
+`No player named 'X' is currently playing.` exactly, and both secret
+counters read 0. The secret-value gating above is real platform behavior
+but is NOT what blocks MUB-1: the lines are readable and suppressible
+addon-side.
 
-- If the lines are secret, the only true "never visible" fix is upstream:
-  the not-found line should be readable, or the whisper-to-unknown path
-  should not fire for addon whispers. That is a report to the Forever
-  client team. If beta.9 shows them plain and matchable, addon-side
-  suppression is possible again.
+The single root cause is correlation failure: every line matched no
+recent whisper, so `MarkOffline`/suppression never ran and the probe
+storm continued. Ruled out by grounding: realm-suffix mismatch (Forever
+has no realms, MUB-2) and table eviction (query pacing caps at 16 per
+70s, far under the old 40-entry cap). Remaining suspect: the extractor
+accepted only ASCII quotes; a modern client may emit UTF-8 curly quotes.
+Beta.10 fixes that (quote-tolerant extractor), widens the window 20s to
+60s, and splits the mismatch counter into extract-failed / whisper-
+missing / whisper-stale so one playtest pins the cause.
+
+- User decision (beta.10): user-caused not-found lines stay visible;
+  no candidate-table fallback suppression.
 - Proactive back-off (N silent probes, then a 5/15/60 min schedule) was
   rejected by the user as insufficient: it delays but does not eliminate
   the visible lines.

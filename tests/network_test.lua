@@ -274,6 +274,93 @@ T.test("beta.9: the secret-lines report prints the totals and the ring buffer", 
     T.clean(world)
 end)
 
+T.test("beta.10: a not-found line with Unicode curly quotes is correlated and hidden", function()
+    -- Beta.9 field data: the lines arrive plain, carry the exact
+    -- "No player named ..." prefix, yet every single line failed correlation.
+    -- The remaining systematic suspect is the quote characters: the extractor
+    -- only accepted ASCII ' or ", while a modern client can wrap the name in
+    -- UTF-8 curly quotes. The tolerant extractor must correlate the line,
+    -- record the back-off and hide it from chat.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { notFoundQuotes = "unicode" })
+    T.settle(world)
+
+    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:unicode")
+    T.ok(ok, "whisper queued")
+    T.settle(world)
+
+    T.ok(client.env.MuberDB.network.offline.ghostpeer, "not-found back-off recorded")
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        T.ok(not text:find("No player named", 1, true), "curly-quote line suppressed: " .. text)
+    end
+    T.clean(world)
+end)
+
+T.test("beta.10: a not-found response arriving after the old 20s window still correlates", function()
+    -- The whisper correlation window was 20s; a slow response (or a busy chat
+    -- pipeline) could expire the entry before the line arrives, leaving the
+    -- line visible and the peer re-probed. The window is now wider: a response
+    -- 30s old must still correlate, mark the peer offline and be hidden.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { notFoundDelay = 30 })
+    T.settle(world)
+
+    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:late")
+    T.ok(ok, "whisper queued")
+    world:advance(35)
+    T.settle(world)
+
+    T.ok(client.env.MuberDB.network.offline.ghostpeer, "late not-found still marks the peer offline")
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        T.ok(not text:find("Ghost Peer", 1, true), "late not-found line suppressed: " .. text)
+    end
+    T.clean(world)
+end)
+
+T.test("beta.10: mismatch diagnostics separate a bad name read from a missing whisper", function()
+    -- When a not-found-shaped line still matches nothing, /muber debug must
+    -- say why: the extractor could not read a name (wording or quote
+    -- characters we do not know), or the whisper table held no entry for the
+    -- name at all (evicted, never sent, or the line had no probe behind it).
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    client:systemText("No player named 'Random Person' is currently playing.")
+    client:systemText("No player named 'Random Person' is not online right now.")
+    T.settle(world)
+
+    local state = client.env.Muber.State
+    T.eq(state.notFoundPatternUnmatched, 2, "both lines counted as unmatched")
+    T.eq(state.notFoundWhisperMissing, 1, "readable name with no whisper entry counted")
+    T.eq(state.notFoundExtractFailed, 1, "unreadable wording counted")
+    T.clean(world)
+end)
+
+T.test("beta.10: a response older than the window stays visible and counts as stale", function()
+    -- The window bounds correlation on purpose: a response that arrives after
+    -- it must not be hidden (it may belong to someone else's whisper), and the
+    -- diagnostics must call the whisper entry stale rather than missing.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { notFoundDelay = 70 })
+    T.settle(world)
+
+    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:stale")
+    T.ok(ok, "whisper queued")
+    world:advance(75)
+    T.settle(world)
+
+    local state = client.env.Muber.State
+    T.eq(state.notFoundWhisperStale, 1, "stale whisper entry counted")
+    local found = false
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        if text:find("Ghost Peer", 1, true) then found = true end
+    end
+    T.ok(found, "response older than the window stays visible")
+    T.ok(not client.env.MuberDB.network.offline.ghostpeer, "peer NOT marked offline from a stale entry")
+    T.clean(world)
+end)
+
 T.test("a silent trusted peer is taken offline instead of re-probed every round", function()
     -- MUB-1 option B (beta.7): on Forever the not-found line can arrive as an
     -- unreadable secret value, so the reactive MarkOffline path never runs and

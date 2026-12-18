@@ -51,7 +51,16 @@ NS.Network = {
     PeerTTL = 14 * 24 * 60 * 60,
     MaxCandidates = 60,
     MaxDirect = 60,
-    WhisperNotFoundWindow = 20,
+    -- How long a sent whisper stays correlatable with its not-found response.
+    -- Beta.9 field data showed responses arriving as plain, prefix-matching
+    -- lines that still failed correlation; the window was widened from 20s so
+    -- a slow response or a busy chat pipeline cannot expire the entry before
+    -- the line lands.
+    WhisperNotFoundWindow = 60,
+    -- Cap on the correlatable whisper table. Query pacing keeps normal traffic
+    -- far under this, but the cap must never evict an entry whose response has
+    -- not arrived yet.
+    WhisperRecentCap = 60,
     WhisperRoundGap = 60,
     HelperSeedLimit = 40,
 }

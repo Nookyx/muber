@@ -308,7 +308,9 @@ local function RememberWhisperAttempt(target)
             if not oldestAt or (entry.at or 0) < oldestAt then oldestKey, oldestAt = entryKey, entry.at end
         end
     end
-    if count > 40 and oldestKey then Transport.recentWhispers[oldestKey] = nil end
+    if count > ConstantsMod.Network.WhisperRecentCap and oldestKey then
+        Transport.recentWhispers[oldestKey] = nil
+    end
 end
 
 local function PackResults(...)

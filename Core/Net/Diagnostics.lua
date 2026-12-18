@@ -88,6 +88,12 @@ function Diagnostics.ReportSecretLines()
     UtilMod.Print("Unreadable (secret) system chat lines seen: " .. tostring(NS.State and NS.State.secretSystemMessages or 0))
     UtilMod.Print("Secret system lines right after a Muber whisper (suspected not-found): " .. tostring(NS.State and NS.State.secretNotFoundSuspected or 0))
     UtilMod.Print("Not-found-shaped lines with no matching recent whisper: " .. tostring(NS.State and NS.State.notFoundPatternUnmatched or 0))
+    -- Beta.10: why the line matched nothing. One playtest pins the cause:
+    -- extract failure means unknown wording/quotes, missing means no whisper
+    -- entry for the name, stale means the entry aged out of the window.
+    UtilMod.Print("  - name not readable (wording or quotes): " .. tostring(NS.State and NS.State.notFoundExtractFailed or 0))
+    UtilMod.Print("  - no whisper entry for the name: " .. tostring(NS.State and NS.State.notFoundWhisperMissing or 0))
+    UtilMod.Print("  - whisper entry older than the window: " .. tostring(NS.State and NS.State.notFoundWhisperStale or 0))
     local log = NS.State and NS.State.systemLineLog
     if type(log) == "table" and #log > 0 then
         UtilMod.Print("Last system chat lines (newest last):")
