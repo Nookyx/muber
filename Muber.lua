@@ -6,7 +6,7 @@ _G.Muber = NS
 local frame = CreateFrame("Frame")
 for _, event in ipairs({
     "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "CHAT_MSG_ADDON",
-    "CHAT_MSG_SYSTEM", "WHO_LIST_UPDATE", "CHANNEL_UI_UPDATE",
+    "CHAT_MSG_SYSTEM", "CHANNEL_UI_UPDATE",
     "CHAT_MSG_CHANNEL_NOTICE", "CHAT_MSG_CHANNEL_NOTICE_USER", "ZONE_CHANGED_NEW_AREA",
     "SPELLS_CHANGED",
 }) do
@@ -78,9 +78,6 @@ local function HandleEvent(event, ...)
     elseif event == "CHAT_MSG_SYSTEM" then
         local message = ...
         NS.Net.Discovery.OnSystemMessage(message)
-
-    elseif event == "WHO_LIST_UPDATE" then
-        NS.WhoDiscovery.HandleResults()
 
     elseif event == "CHANNEL_UI_UPDATE" or event == "CHAT_MSG_CHANNEL_NOTICE" or
         event == "CHAT_MSG_CHANNEL_NOTICE_USER" or event == "ZONE_CHANGED_NEW_AREA" then
