@@ -61,6 +61,12 @@ local function SendToRiders(fields, maxCount)
     for key, entry in pairs(riders) do
         if now - (entry.at or 0) > riderKeep then
             riders[key] = nil
+        elseif DiscoveryMod.IsOffline(entry.name) then
+            -- MUB-4: the rider is in an offline cooldown (its not-found line
+            -- took it there). Drop it: the record expires on its own, but the
+            -- rider has no reason to survive it, and the heartbeat must stop
+            -- whispering a name that cannot answer.
+            riders[key] = nil
         else
             names[#names + 1] = entry.name
         end
@@ -155,6 +161,13 @@ function Beacons.HeardQuery(sender, fields, distribution)
             if IsOnlineProvider() then Beacons.SendBeacon(true, true) end
         end, "channel query response")
     end
+end
+
+-- MUB-4: a sender that says goodbye is leaving; forget it as a rider so no
+-- further beacon whispers go to it. Keyed exactly like HeardQuery keys riders.
+function Beacons.ForgetRider(sender)
+    local key = UtilMod.NameKey(sender) or string.lower(sender)
+    riders[key] = nil
 end
 
 function Beacons.OnChannelJoined()

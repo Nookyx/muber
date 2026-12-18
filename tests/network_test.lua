@@ -774,3 +774,70 @@ T.test("MUB-3 B3: a not-found line with no probe behind it never trips the suspe
     T.ok((State.notFoundSuspectUntil or 0) == 0, "no suspect pause from user-caused lines")
     T.clean(world)
 end)
+
+T.test("MUB-4: beacon whispers to a gone rider stop after one not-found", function()
+    -- A rider that logged out must not keep receiving beacon whispers for the
+    -- whole RiderKeep window: its first not-found line takes the name offline,
+    -- and SendToRiders must then skip and drop the rider. Before the fix the
+    -- module-local riders table was invisible to MarkOffline, so the heartbeat
+    -- re-whispered the gone name every ~65 s (about 5 whispers in 300 s), each
+    -- one provoking another not-found line.
+    local world = T.newWorld()
+    local provider = world:addClient("Beacon", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    T.ok(provider.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+
+    -- "Gone Rider" is not a client in the world, so the harness answers every
+    -- whisper to it with a not-found line: the response the fix keys on.
+    local Beacons = provider.env.Muber.Net.Beacons
+    Beacons.HeardQuery("Gone Rider", { "Q", "1", "A", "" }, "WHISPER")
+    T.settle(world)
+
+    -- Pack format is "K~V~..."; count D beacon whispers only. The H presence
+    -- reply to the query is not a beacon and stays out of this count.
+    local function beaconsTo(name)
+        local count = 0
+        for _, sent in ipairs(provider.sent) do
+            if sent[3] == "WHISPER" and sent[4] == name and sent[2]:sub(1, 2) == "D~" then
+                count = count + 1
+            end
+        end
+        return count
+    end
+    T.eq(beaconsTo("Gone Rider"), 1, "the query reply beacon went out once")
+    T.ok(provider.env.MuberDB.network.offline.gonerider, "the not-found line took the rider offline")
+
+    -- The heartbeats fit several rounds in 300 s. Before the fix each one
+    -- re-whispered the gone rider; after the fix the offline record suppresses
+    -- all of them and the rider is dropped from the table.
+    world:advance(300)
+    T.eq(beaconsTo("Gone Rider"), 1, "no beacon whisper while the rider is offline")
+    T.ok(not provider.env.Muber.State.riders.gonerider, "the gone rider was dropped from the rider table")
+    T.clean(world)
+end)
+
+T.test("MUB-4: a rider's goodbye removes it from the rider table", function()
+    -- A rider that sends its goodbye is telling every provider it is leaving.
+    -- The provider must forget it as a rider, not only as a contact: before
+    -- the fix only Presence.ReceiveGoodbye ran and the module-local riders
+    -- table kept the name until RiderKeep expired, beaconing a client that
+    -- had already left.
+    local world = T.newWorld()
+    local provider = world:addClient("Beacon", { spells = ALLIANCE_MAGE_SPELLS })
+    local rider = world:addClient("Rider")
+    T.settle(world)
+    T.ok(provider.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+
+    -- The rider queries the provider by whisper; the provider records it.
+    T.ok(rider.env.Muber.Net.Beacons.SendWhisperQuery("Test Beacon"))
+    T.settle(world)
+    T.ok(provider.env.Muber.State.riders.testrider, "the querying client is recorded as a rider")
+
+    -- The rider turns presence off; its goodbye must also forget the rider.
+    T.ok(rider.env.Muber.Net.Presence.SetEnabled(false))
+    T.settle(world)
+    T.ok(not provider.env.Muber.State.riders.testrider, "the goodbye forgot the rider")
+    T.clean(world)
+end)

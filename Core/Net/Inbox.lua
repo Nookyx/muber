@@ -133,6 +133,8 @@ function Inbox.OnAddonMessage(prefix, message, distribution, sender, target, zon
         PresenceMod.Receive(sender, fields, distribution)
     elseif kind == "G" then
         PresenceMod.ReceiveGoodbye(sender, fields)
+        -- MUB-4: the sender is leaving; stop beaconing it as a rider too.
+        BeaconsMod.ForgetRider(sender)
     elseif kind == "D" then
         ServicesMod.ReceiveBeacon(sender, fields, distribution)
     elseif kind == "X" then
