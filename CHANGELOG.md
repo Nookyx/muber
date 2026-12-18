@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.0-beta.14
+- MUB-1: fix the root cause of leaking not-found lines. Whisper attempts were stamped with the boot clock (GetTime(), seconds since client start) while the not-found correlation compared them against the epoch clock (time(), Unix seconds, ~1.8e9 larger), so the correlation window never matched: no Muber-provoked not-found line was ever hidden and the reactive back-off never ran. This was present since the first release; the beta.12/beta.13 "server latency" reading was an artifact of the mismatch, not a measurement. Whisper attempts are now stamped with the epoch clock every reader uses, and the correlation window reverts to 60s (the beta.13 widening to 180s rested on the misread latency). The test harness now models both clock origins, so a cross-clock regression fails loudly instead of passing in tests and leaking in game. No wire, protocol or state changes.
+
 ## 0.11.0-beta.13
 - MUB-1: the not-found correlation window widens from 60s to 180s. Beta.12 playtest data pinned the one remaining leaked line: the not-found response arrived 60-120s after the whisper (server-side latency; the suspect-streak counter bounded it at 120s), so the 60s window had already expired the entry and the line stayed visible. 180s covers the observed tail with margin; the stale diagnostic keeps counting anything that arrives later. The beta.10 stale-boundary test moves to 190s and a new 90s regression test pins the widened window. No wire, protocol or state changes.
 
