@@ -73,9 +73,20 @@ function Presence.SendGoodbye()
     local sent = 0
     if TransportMod.OnNetwork() and TransportMod.SendChannel(fields, "channel:G") then sent = sent + 1 end
 
+    -- MUB-5: only whisper a goodbye to a contact we heard from recently.
+    -- ListPeers is sorted newest seenAt first, so filtering by GoodbyeFresh
+    -- keeps the freshest contacts and the cap below never drops a fresh one
+    -- in favour of a stale one.
+    local now = Now()
     local peers = NS.Mod("Core.Net.Discovery").ListPeers(false)
-    for index = 1, math.min(#peers, GOODBYE_MAX_PEERS) do
-        if TransportMod.SendWhisper(peers[index].name, fields, "goodbye:" .. string.lower(peers[index].name)) then
+    local targets = {}
+    for _, entry in ipairs(peers) do
+        if now - (entry.seenAt or 0) <= ConstantsMod.Network.GoodbyeFresh then
+            targets[#targets + 1] = entry
+        end
+    end
+    for index = 1, math.min(#targets, GOODBYE_MAX_PEERS) do
+        if TransportMod.SendWhisper(targets[index].name, fields, "goodbye:" .. string.lower(targets[index].name)) then
             sent = sent + 1
         end
     end

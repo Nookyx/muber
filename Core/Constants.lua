@@ -72,6 +72,10 @@ NS.Network = {
     CandidateRetryGap = 300,
     CandidateTTL = 14 * 24 * 60 * 60,
     GossipFresh = 1800,
+    -- MUB-5: a contact gets a goodbye whisper only when it whispered us within
+    -- this many seconds. 1800 s matches GossipFresh, the existing "heard
+    -- recently" bound; it covers three ContactGap (600 s) probe cycles.
+    GoodbyeFresh = 1800,
     GossipGap = 600,
     GossipNames = 8,
     GossipCap = 6,
