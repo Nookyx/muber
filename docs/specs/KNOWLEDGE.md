@@ -70,6 +70,12 @@ House rules for this file:
   (2026-12-18), but in-game behavior is unmeasured by either Muber or
   Wuber; they are the prerequisite for the deferred pre-send presence
   check (MUB-6). (MUB-3 evaluation, MUB-6)
+- `C_ChatInfo.AreOutgoingAddonChatMessagesRestricted()` is true on a
+  trial-account client: its sends are accepted into the outbox but never
+  reach a peer, while a non-trial client on the same realm sends fine. The
+  restriction tracks the account, not the realm (the API docs say
+  realm-controlled). Two-way presence needs a non-trial second account.
+  (2026-12-19 playtest, 0.12.0-beta.1)
 
 ## MUB-1: the "never visible" not-found goal (beta.14: clock-origin fix)
 
