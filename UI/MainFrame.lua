@@ -20,7 +20,10 @@ local DiscoveryMod = NS.Mod("Core.Net.Discovery")
 -- code below anchors everything to the content frames with these values.
 -- ---------------------------------------------------------------------------
 
-local FRAME_WIDTH, FRAME_HEIGHT = 560, 440
+-- The window keeps the pre-tabbed 860x600 size (user feedback 2026-12-19):
+-- the tabbed UI had shrunk it to 560x440, which crowded every column. The
+-- content frames below scale with these two numbers.
+local FRAME_WIDTH, FRAME_HEIGHT = 860, 600
 local TAB_WIDTH, TAB_HEIGHT, TAB_GAP = 150, 30, 6
 local TAB_TOP = -28
 local CONTENT_LEFT, CONTENT_TOP = 14, -64
@@ -28,8 +31,8 @@ local CONTENT_WIDTH = FRAME_WIDTH - 2 * CONTENT_LEFT
 local CONTENT_HEIGHT = FRAME_HEIGHT + CONTENT_TOP - 12
 
 -- Find tab list: row pitch/height, column offsets and the scroll viewport.
-local LIST_WIDTH = 508
-local LIST_VIEWPORT = 176
+local LIST_WIDTH = 700
+local LIST_VIEWPORT = 280
 local ROW_PITCH, ROW_HEIGHT = 30, 26
 local ROW_WIDTH = LIST_WIDTH
 local NAME_COL_X, NAME_COL_WIDTH = 6, 128
@@ -42,7 +45,7 @@ local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
 -- My Portals tab: portal rows and the requests section.
 local PORTAL_ROW_PITCH, PORTAL_ROW_HEIGHT = 34, 32
 local PORTAL_ICON = 32
-local REQUEST_ROW_PITCH = 24
+local REQUEST_ROW_PITCH = 28
 
 local function SafeClick(callback)
     return function(self, ...)
@@ -103,11 +106,11 @@ local function AddSelectionBorder(control, width, height)
         Hide = function() for _, tex in ipairs(parts) do tex:Hide() end end }
 end
 
--- Portal tooltip that matches the current learned state.
--- SetMotionScriptsWhileAllowed does not exist on Forever, so a disabled
--- button can never fire OnEnter/OnLeave; unlearned portals stay enabled and
--- explain themselves here (clicking is refused by Services.SetDestination,
--- which prints the guidance).
+-- Portal tooltip that matches the current learned state. SetMotionScriptsWhileAllowed
+-- does not exist on Forever and a mouse-disabled control can never fire
+-- OnEnter/OnLeave, so the unlearned explanation is carried by the name label
+-- (which keeps the mouse) as well as the check; clicking an unlearned check is
+-- refused by Services.SetDestination, which prints the guidance.
 local function PortalTooltip(portal, learned)
     if learned == false then
         return "You haven't learned Portal: " .. portal.name .. " yet, so it cannot be offered."
@@ -484,10 +487,13 @@ function UI:RefreshPortals()
         local portal = entry.portal
         local isLearned = ServicesMod.IsPortalLearned(portal)
         if isLearned == false then
-            -- Grey name with "(not learned)"; no price box. The check button
-            -- stays enabled (Forever cannot show tooltips on disabled
-            -- controls) and SetDestination refuses the click with guidance.
-            entry.nameLabel:SetText("|cff888888" .. portal.name .. " (not learned)|r")
+            -- Grey name plus the separate "(unlearned)" marker; no price box.
+            -- The check is dimmed and mouse-disabled below (Forever CheckButtons
+            -- have no SetEnabled) and SetDestination refuses the click as
+            -- defense. The name label carries the hover explanation because a
+            -- mouse-disabled check can never fire OnEnter.
+            entry.nameLabel:SetText("|cff888888" .. portal.name .. "|r")
+            entry.unlearnedLabel:Show()
             entry.priceEdit:Hide()
             entry.gLabel:Hide()
             entry.defaultLabel:Hide()
@@ -496,6 +502,7 @@ function UI:RefreshPortals()
         elseif MuberDB.free then
             -- Free mode: price boxes hidden, green FREE label instead.
             entry.nameLabel:SetText(portal.name)
+            entry.unlearnedLabel:Hide()
             entry.priceEdit:Hide()
             entry.gLabel:Hide()
             entry.defaultLabel:Hide()
@@ -503,6 +510,7 @@ function UI:RefreshPortals()
             entry.freeLabel:Show()
         else
             entry.nameLabel:SetText(portal.name)
+            entry.unlearnedLabel:Hide()
             entry.freeLabel:Hide()
             entry.priceEdit:Show()
             entry.gLabel:Show()
@@ -528,7 +536,19 @@ function UI:RefreshPortals()
             end
         end
         entry.check:SetChecked(not not MuberDB.destinations[portal.code])
+        -- Unlearned portals dim the check and disable its mouse. EnableMouse is
+        -- lockdown-sensitive (AGENTS.md rule 6), so the mouse state is only
+        -- applied outside combat and the next refresh applies it; SetAlpha is a
+        -- plain widget property and always applies. SetDestination refuses the
+        -- click as defense either way.
+        local unlearned = (isLearned == false)
+        entry.check:SetAlpha(unlearned and 0.4 or 1)
+        if UtilMod.CanMutateUI() then
+            entry.check:EnableMouse(not unlearned)
+        end
         SetControlTooltip(entry.check, PortalTooltip(portal, isLearned))
+        -- The name label carries the same explanation (it keeps the mouse).
+        SetControlTooltip(entry.nameLabel, PortalTooltip(portal, isLearned))
     end
 
     self.freeCheck:SetChecked(not not MuberDB.free)
@@ -622,7 +642,7 @@ function UI:Show()
         self.statusDot:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -10)
         self.statusDot:SetColorTexture(1, 0.25, 0.25, 1)
         self.statusText = CreateLabel(find, "Not connected to MuberNet", 28, -8, 400, "GameFontHighlightSmall")
-        CreateButton(find, "Scan", 444, -8, 76, 24, function() ServicesMod.ScanForMages() end,
+        CreateButton(find, "Scan", CONTENT_WIDTH - 88, -8, 76, 24, function() ServicesMod.ScanForMages() end,
             "Ask the network for Mages offering portals.")
 
         -- Destination filter: "All" plus one city icon button per own-faction
@@ -639,7 +659,10 @@ function UI:Show()
         }
         for _, portal in ipairs(ConstantsMod.Portals) do
             if portal.faction == UtilMod.Faction() then
-                local index = #self.filterButtons -- 1-based slot after "All"
+                -- Slot after "All": All is already in the table, so the first
+                -- city is slot 2 (x=58). Using the raw count put the first
+                -- city at x=28, under the 40px-wide "All" button.
+                local index = #self.filterButtons + 1
                 local button = CreateFrame("Button", nil, find)
                 button:SetSize(24, 24)
                 button:SetPoint("TOPLEFT", find, "TOPLEFT", 58 + (index - 2) * 30, -36)
@@ -691,18 +714,18 @@ function UI:Show()
 
         self.emptyState = CreateLabel(find,
             "No Mages are offering portals right now. Click Scan to ask the network.",
-            12, -166, LIST_WIDTH, "GameFontHighlightSmall")
+            12, -224, LIST_WIDTH, "GameFontHighlightSmall")
         self.emptyState:SetJustifyH("CENTER")
         self.emptyState:SetShown(false)
 
         -- Request panel below the list.
-        self.selectedInfo = CreateLabel(find, "Select a Mage above to request a portal.", 12, -266, 430, "GameFontHighlight")
+        self.selectedInfo = CreateLabel(find, "Select a Mage above to request a portal.", 12, -370, 430, "GameFontHighlight")
         self.destButtons = {}
         for index = 1, DEST_MAX do
             local x = 12 + (index - 1) * DEST_PITCH
             local button = CreateFrame("Button", nil, find)
             button:SetSize(DEST_SIZE, DEST_SIZE)
-            button:SetPoint("TOPLEFT", find, "TOPLEFT", x, -288)
+            button:SetPoint("TOPLEFT", find, "TOPLEFT", x, -392)
             button:RegisterForClicks("LeftButtonUp")
             local icon = button:CreateTexture(nil, "ARTWORK")
             icon:SetSize(DEST_SIZE - 8, DEST_SIZE - 8)
@@ -713,7 +736,7 @@ function UI:Show()
                 UI:Refresh()
             end))
             button:Hide()
-            local price = CreateLabel(find, "", x - 6, -324, DEST_SIZE + 12, "GameFontDisableSmall")
+            local price = CreateLabel(find, "", x - 6, -428, DEST_SIZE + 12, "GameFontDisableSmall")
             price:SetJustifyH("CENTER")
             price:Hide()
             self.destButtons[#self.destButtons + 1] = {
@@ -722,18 +745,18 @@ function UI:Show()
             }
         end
 
-        CreateLabel(find, "Your offer (gold)", 170, -284, 110, "GameFontNormalSmall")
+        CreateLabel(find, "Your offer (gold)", 170, -388, 110, "GameFontNormalSmall")
         self.tipEdit = CreateNumericEditBox(find, 56, 0, "Enter the optional amount of gold the customer offers.")
-        self.tipEdit:SetPoint("TOPLEFT", find, "TOPLEFT", 170, -302)
+        self.tipEdit:SetPoint("TOPLEFT", find, "TOPLEFT", 170, -406)
         -- The request button stays enabled (Forever cannot show tooltips on
         -- disabled buttons); with no selection the click does nothing.
-        self.requestButton = CreateButton(find, "Request Portal", 236, -302, 140, 26, function()
+        self.requestButton = CreateButton(find, "Request Portal", 236, -406, 140, 26, function()
             local tip = tonumber(UI.tipEdit:GetText()) or 0
             if UI.selectedMage and UI.selectedPortal then
                 ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal, tip)
             end
         end)
-        self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 12, -342, LIST_WIDTH, "GameFontHighlightSmall")
+        self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 12, -446, LIST_WIDTH, "GameFontHighlightSmall")
 
         -- ----- My Portals tab (MUB-9, Mages only) -----
         self.portalRows = {}
@@ -768,17 +791,30 @@ function UI:Show()
                     icon:SetPoint("TOPLEFT", holder, "TOPLEFT", 2, 0)
                     icon:SetTexture(portal.icon)
 
-                    local nameLabel = CreateLabel(holder, portal.name, 40, -6, 108, "GameFontHighlightSmall")
+                    -- Row layout (user feedback 2026-12-19): <icon> <city
+                    -- name> <(unlearned) marker, unlearned only> <offer
+                    -- check, active only when learned>. The name label takes
+                    -- the mouse so it can carry the hover explanation: a
+                    -- mouse-disabled check can never fire OnEnter on Forever.
+                    local nameLabel = CreateLabel(holder, portal.name, 40, -6, 104, "GameFontHighlightSmall")
+                    nameLabel:EnableMouse(true)
+
+                    local unlearnedLabel = CreateLabel(holder, "(unlearned)", 148, -6, 80, "GameFontDisableSmall")
+                    unlearnedLabel:SetTextColor(0.55, 0.55, 0.55)
+                    unlearnedLabel:Hide()
 
                     -- "Offer" check button bound to MuberDB.destinations.
                     -- Forever's UICheckButtonTemplate is pure art (no OnClick
-                    -- script, no auto-toggle), so the click computes the
-                    -- desired state from the DB and the refresh re-syncs the
-                    -- widget from the DB; this is correct whether or not the
-                    -- engine toggles CheckButtons natively.
+                    -- script, no auto-toggle) and CheckButtons have no
+                    -- SetEnabled, so the click computes the desired state from
+                    -- the DB and the refresh re-syncs the widget from the DB;
+                    -- this is correct whether or not the engine toggles
+                    -- CheckButtons natively. Unlearned rows dim the check and
+                    -- disable its mouse (RefreshPortals); SetDestination still
+                    -- refuses the click as defense.
                     local check = CreateFrame("CheckButton", nil, holder, "UICheckButtonTemplate")
                     check:SetSize(24, 24)
-                    check:SetPoint("TOPLEFT", holder, "TOPLEFT", 152, -2)
+                    check:SetPoint("TOPLEFT", holder, "TOPLEFT", 232, -2)
                     check:SetScript("OnClick", SafeClick(function()
                         ServicesMod.SetDestination(portal.code, not MuberDB.destinations[portal.code])
                     end))
@@ -794,19 +830,19 @@ function UI:Show()
                                 self.lastText = text
                             end
                         end)
-                    priceEdit:SetPoint("TOPLEFT", holder, "TOPLEFT", 186, -4)
+                    priceEdit:SetPoint("TOPLEFT", holder, "TOPLEFT", 266, -4)
 
-                    local gLabel = CreateLabel(holder, "g", 242, -6, 12, "GameFontHighlightSmall")
-                    local defaultLabel = CreateLabel(holder, "default", 256, -6, 50, "GameFontDisableSmall")
-                    local resetButton = CreateButton(holder, "Reset", 256, -6, 52, 20, function()
+                    local gLabel = CreateLabel(holder, "g", 322, -6, 12, "GameFontHighlightSmall")
+                    local defaultLabel = CreateLabel(holder, "default", 336, -6, 50, "GameFontDisableSmall")
+                    local resetButton = CreateButton(holder, "Reset", 336, -6, 52, 20, function()
                         ServicesMod.ResetPrice(portal.code)
                     end, "Use the default price again.")
-                    local freeLabel = CreateLabel(holder, "|cff00ff00FREE|r", 186, -6, 50, "GameFontHighlightSmall")
+                    local freeLabel = CreateLabel(holder, "|cff00ff00FREE|r", 266, -6, 50, "GameFontHighlightSmall")
                     freeLabel:Hide()
 
                     self.portalRows[#self.portalRows + 1] = {
-                        portal = portal, icon = icon, nameLabel = nameLabel, check = check,
-                        priceEdit = priceEdit, gLabel = gLabel, defaultLabel = defaultLabel,
+                        portal = portal, icon = icon, nameLabel = nameLabel, unlearnedLabel = unlearnedLabel,
+                        check = check, priceEdit = priceEdit, gLabel = gLabel, defaultLabel = defaultLabel,
                         resetButton = resetButton, freeLabel = freeLabel,
                     }
                 end
@@ -835,15 +871,17 @@ function UI:Show()
             CreateLabel(portals, "g", 161, -186, 12, "GameFontHighlightSmall")
 
             -- Inbound requests get their own titled section under the
-            -- services column, visually separated by a hairline.
+            -- services column, visually separated by a hairline. The taller
+            -- window (860x600) gives the section room to breathe: the hairline
+            -- sits lower and the rows use the wider REQUEST_ROW_PITCH.
             local separator = portals:CreateTexture(nil, "ARTWORK")
             separator:SetSize(LIST_WIDTH, 1)
-            separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -210)
+            separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -234)
             separator:SetColorTexture(1, 1, 1, 0.25)
             self.requestSeparator = separator
-            self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -216, 300, "GameFontNormal")
+            self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -240, 300, "GameFontNormal")
             for index = 1, ConstantsMod.MaxVisibleRequests do
-                local y = -238 - ((index - 1) * REQUEST_ROW_PITCH)
+                local y = -262 - ((index - 1) * REQUEST_ROW_PITCH)
                 local rowHolder = CreateFrame("Frame", nil, portals)
                 rowHolder:SetSize(LIST_WIDTH, 22)
                 rowHolder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)
@@ -858,21 +896,23 @@ function UI:Show()
         end
 
         -- ----- Network tab -----
+        -- The taller window lets the status lines breathe (24px pitch) and
+        -- pushes the buttons and footer paragraph down with them.
         local network = AddTab("network", "Network", tabIcons.Network)
         self.networkLines = {}
         for index = 1, 3 do
-            self.networkLines[index] = CreateLabel(network, "", 12, -8 - (index - 1) * 20, LIST_WIDTH, "GameFontHighlightSmall")
+            self.networkLines[index] = CreateLabel(network, "", 12, -12 - (index - 1) * 24, LIST_WIDTH, "GameFontHighlightSmall")
         end
-        CreateButton(network, "Network Test", 12, -76, 110, 26, function() DiagnosticsMod.Run() end,
+        CreateButton(network, "Network Test", 12, -92, 110, 26, function() DiagnosticsMod.Run() end,
             "Run the local network self-test.")
-        CreateButton(network, "Help", 130, -76, 80, 26, function() NS.Mod("Core.Commands").Help() end)
+        CreateButton(network, "Help", 130, -92, 80, 26, function() NS.Mod("Core.Commands").Help() end)
 
         -- The old footer paragraph, moved here as wrapped grey help text
         -- (MUB-7). It explains the network concepts once, on the tab about
         -- them, instead of at the bottom of every view.
         local footer = CreateLabel(network,
             "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery. Portal casting, grouping, and payment remain manual.",
-            12, -116, LIST_WIDTH, "GameFontDisableSmall")
+            12, -140, LIST_WIDTH, "GameFontDisableSmall")
         footer:SetWordWrap(true)
 
         self.frame = frame
