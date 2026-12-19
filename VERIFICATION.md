@@ -23,7 +23,15 @@ Recommended setup:
 - [ ] `/console scriptErrors 1`, then `/reload`. No Lua errors on load.
 - [ ] `/muber help` prints the command list (open window, on/off, disconnect,
       test, scan, status, peers, price, free/paid, dest, accept/decline).
-- [ ] `/muber` opens the main window.
+- [ ] `/muber` opens the main window on the **Find a Portal** tab.
+- [ ] (MUB-7) The tab strip shows Find a Portal, My Portals (Mage only) and
+      Network. Clicking each tab shows its content and the gold selected bar
+      follows. Every tab icon renders (no question marks): the map icon, the
+      gear icon, and the faction portal atlas on My Portals.
+- [ ] (MUB-7) In combat, clicking a tab does nothing (the switch is blocked
+      silently, like the close button); out of combat it works again.
+- [ ] (MUB-7) Reopening the window returns to the Find tab; the My Portals
+      tab shows a red count badge when portal requests are pending.
 - [ ] `/muber status` reports network state and does not report join failures.
 - [ ] `/muber scan` completes and reports MuberNet/whisper contact refresh.
 - [ ] `/muber test` (single-client self-test) completes without errors.
@@ -39,25 +47,41 @@ Recommended setup:
 - [ ] `/muber disconnect` removes the client from the network (others drop it
       from peers after the presence timeout); `/muber on` rejoins cleanly.
 
-## 3. Offer/price lifecycle (single client)
+## 3. Offer/price lifecycle (single client, My Portals tab)
 
-- [ ] `/muber price 5000` → window destination button shows a price; status
-      reflects "offering".
-- [ ] `/muber free` → price becomes FREE.
-- [ ] `/muber paid` → price returns to a paid value (asks or uses last price).
+- [ ] The My Portals tab shows one row per learned own-faction portal with an
+      offer check, a price box, and the service state label at the top.
+      Unlearned portals show a grey "Name (not learned)" row with no price
+      box, and clicking their check prints the guidance line.
+- [ ] `/muber price 5000` → the default price box shows 5000; portals without
+      their own price show the grey default number and a "default" label.
+- [ ] Type a price into a portal's box and press Enter → the number turns
+      white, a Reset button appears, and the listing advertises that price.
+      Clicking Reset (or emptying the box) returns it to the grey default.
+- [ ] Check "Free portals (all prices 0)" → the price boxes hide behind a
+      green FREE label and the listing advertises 0; unchecking restores the
+      boxes.
+- [ ] `/muber free` / `/muber paid` → the free checkbox and the listings
+      follow the same state.
 - [ ] `/muber dest Stormwind` (and each other supported destination) → the
-      destination button label updates to that destination.
-- [ ] `/muber off` → stops offering portals; network stays connected
-      (`/muber status` still shows connected); other clients stop receiving
-      this client's portal beacons.
-- [ ] `/muber on` → offering resumes.
+      row's offer check reflects the destination (and vice versa).
+- [ ] "Start offering" / "Stop offering" → the state label switches between
+      OFFERING and NOT OFFERING; `/muber off` keeps the network connected
+      (`/muber status` still shows connected) and other clients stop receiving
+      this client's portal beacons; "Start offering" resumes.
 
 ## 4. Two-client portal flow (A = requester, B = provider)
 
-- [ ] B offers portals (`/muber on`, a destination, a price).
-- [ ] A's window lists B as a provider for that destination (via provider-only
-      D beacons).
-- [ ] A clicks Request (or uses the request flow) → B receives the request.
+- [ ] B offers portals ("Start offering" on the My Portals tab, at least one
+      destination checked, a price set).
+- [ ] A's Find a Portal tab lists B as a provider (via provider-only D
+      beacons): the row shows B's name, zone, and one icon plus price per
+      offered portal. The city filter buttons ("All" plus the own-faction
+      portal icons) narrow the list to one destination.
+- [ ] A selects B's row, picks a destination icon below the list (gold border
+      marks the choice), optionally sets the offer, and clicks Request (or
+      uses the request flow) → B receives the request and the My Portals tab
+      badge counts it.
 - [ ] `/muber accept <number>` on B → A gets the portal; A's portal actually
       opens/teleports correctly on the Forever client (Classic destination
       behavior - verify each supported destination at least once: Stormwind,

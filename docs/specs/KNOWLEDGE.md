@@ -33,8 +33,10 @@ House rules for this file:
   nothing. Index presence does not imply in-game render. Verified surfaces:
   `## IconAtlas:` (TOC) and `SetNormalAtlas` (frames); file-path icons that
   render: `INV_Misc_Map_01`, `INV_Misc_Gear_01`, and the city portal icons
-  `spell_arcane_portal<city>` (on portal buttons since beta.4). (beta.7;
-  MUB-11; 2026-12-19 playtest)
+  `spell_arcane_portal<city>` (on portal buttons since beta.4). The
+  production `MinimapButtonIcon` was repointed to
+  `Interface\Icons\spell_arcane_portalstormwind` on the same evidence
+  (MUB-11, 0.13.0-beta.1). (beta.7; MUB-11; 2026-12-19 playtest)
 - Forever has no `SetMotionScriptsWhileAllowed`; a disabled button can
   never show a tooltip. (beta.7)
 - MinimapButtonButton collects a frame only when `frame:GetName()` is
@@ -67,9 +69,17 @@ House rules for this file:
   (MUB-2, beta.12)
 - `C_ChatInfo.RequestCanLocalWhisperTarget` and
   `CAN_LOCAL_WHISPER_TARGET_RESPONSE` exist on Forever per the API tools
-  (2026-12-18), but in-game behavior is unmeasured by either Muber or
-  Wuber; they are the prerequisite for the deferred pre-send presence
-  check (MUB-6). (MUB-3 evaluation, MUB-6)
+  (2026-12-18). The 2026-12-19 in-game probe was partial: the pcall
+  registration steps returned true, but the listener snippet failed with
+  `'=' expected near '<eof>'` (chat input truncated the command) and no
+  response event was ever observed, so the request/response path stays
+  unmeasured. MUB-6 closes as not feasible on API grounds instead: the
+  signature is GUID-only, the flag is `AllowedWhenUntainted`, and Forever
+  has no name-to-GUID API. (MUB-3 evaluation, MUB-6)
+- `UICheckButtonTemplate` exists on Forever (probe 2026-12-19 returned a
+  template table) and is pure art: no OnClick script and no auto-toggle,
+  so production must toggle explicitly via `SetChecked`. The arrow glyph
+  `->` (U+2192) renders in the game font. (MUB-9, 0.13.0-beta.1)
 - `C_ChatInfo.AreOutgoingAddonChatMessagesRestricted()` is true on a
   trial-account client: its sends are accepted into the outbox but never
   reach a peer, while a non-trial client on the same realm sends fine. The
