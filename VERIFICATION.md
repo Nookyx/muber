@@ -4,6 +4,10 @@ Manual verification steps for MUBER on **WoW Forever** (Interface 16001, Classic
 content on the modern Midnight-engine client). Run through this after any change
 to networking, protocol, or UI code.
 
+Confirmed steps are marked `[x]` and their outcome is recorded in the dated
+results table at the bottom; nothing is deleted, so a re-run after a UI change
+can still see what passed before.
+
 Recommended setup:
 
 - **Client A**: a Mage (or any character) with Muber loaded.
@@ -17,13 +21,16 @@ Recommended setup:
 
 ## 1. Load and basic wiring
 
-- [ ] Enable Muber in the addon list on the Forever client. The addon must load
+- [x] Enable Muber in the addon list on the Forever client. The addon must load
       with **no "out of date" warning** (Interface 16001 matches) and no
       dependency errors.
-- [ ] `/console scriptErrors 1`, then `/reload`. No Lua errors on load.
-- [ ] `/muber help` prints the command list (open window, on/off, disconnect,
+- [x] `/console scriptErrors 1`, then `/reload`. No Lua errors on load.
+- [x] `/muber help` prints the command list (open window, on/off, disconnect,
       test, scan, status, peers, price, free/paid, dest, accept/decline).
 - [ ] `/muber` opens the main window on the **Find a Portal** tab.
+      (The window opening was confirmed 2026-12-19 on 0.12.0-beta.1; the
+      "opens on Find" part is new in 0.13.0-beta.1 and awaits the tab
+      re-run.)
 - [ ] (MUB-7) The tab strip shows Find a Portal, My Portals (Mage only) and
       Network. Clicking each tab shows its content and the gold selected bar
       follows. Every tab icon renders (no question marks): the map icon, the
@@ -32,9 +39,17 @@ Recommended setup:
       silently, like the close button); out of combat it works again.
 - [ ] (MUB-7) Reopening the window returns to the Find tab; the My Portals
       tab shows a red count badge when portal requests are pending.
-- [ ] `/muber status` reports network state and does not report join failures.
-- [ ] `/muber scan` completes and reports MuberNet/whisper contact refresh.
-- [ ] `/muber test` (single-client self-test) completes without errors.
+- [x] `/muber status` reports network state and does not report join failures.
+- [x] `/muber scan` completes and reports MuberNet/whisper contact refresh.
+      (2026-12-19: confirms MUB-10 - no /who, no whisper burst; a fresh client
+      with 0 contacts prints the whisper-discovery branch, the correct one.)
+- [x] `/muber test` (single-client self-test) completes without errors.
+
+The load, help, status, scan and test steps were confirmed 2026-12-19 on
+0.12.0-beta.1 (results table below). The tab-related steps are new in
+0.13.0-beta.1: the 2026-12-19 feedback session exercised the tabbed UI
+(window size, Find filters, My Portals rows) but did not formally re-run this
+section, so they await the re-run after the 860x600 relayout fix round.
 
 ## 2. Join, presence, and identity
 
@@ -51,8 +66,11 @@ Recommended setup:
 
 - [ ] The My Portals tab shows one row per learned own-faction portal with an
       offer check, a price box, and the service state label at the top.
-      Unlearned portals show a grey "Name (not learned)" row with no price
-      box, and clicking their check prints the guidance line.
+      Unlearned portals show a grey name plus a separate "(unlearned)" marker
+      and no price box; their offer check is dimmed and mouse-disabled, and
+      hovering the name explains the missing spell (a mouse-disabled check can
+      never show a tooltip on Forever). The SetDestination click guard still
+      refuses any click on an unlearned check and prints the guidance line.
 - [ ] `/muber price 5000` → the default price box shows 5000; portals without
       their own price show the grey default number and a "default" label.
 - [ ] Type a price into a portal's box and press Enter → the number turns
@@ -78,6 +96,10 @@ Recommended setup:
       beacons): the row shows B's name, zone, and one icon plus price per
       offered portal. The city filter buttons ("All" plus the own-faction
       portal icons) narrow the list to one destination.
+- [ ] The filter row never overlaps: "All" sits alone at the left edge and
+      every city icon clears it (the first city used to land under "All";
+      fixed in the 2026-12-19 feedback round). The Scan button sits at the
+      right edge, clear of the status line.
 - [ ] A selects B's row, picks a destination icon below the list (gold border
       marks the choice), optionally sets the offer, and clicks Request (or
       uses the request flow) → B receives the request and the My Portals tab
@@ -160,17 +182,22 @@ uses it. Type each line into chat exactly as shown (`/run` and `/dump` need
 the doubled backslashes). Replace the path or atlas name to test others.
 Record every result in `docs/specs/KNOWLEDGE.md`.
 
-- [ ] File exists: `/dump GetFileIDFromPath("Interface\\Icons\\INV_Misc_Map_01")`
+- [x] File exists: `/dump GetFileIDFromPath("Interface\\Icons\\INV_Misc_Map_01")`
       prints a number when the file exists and nothing (`nil`) when it does
       not. This is the reliable check; the two visual checks below are for
       seeing what the icon looks like.
-- [ ] Atlas exists: `/dump C_Texture.GetAtlasInfo("portalblue")` prints a
+- [x] Atlas exists: `/dump C_Texture.GetAtlasInfo("portalblue")` prints a
       table (width, height, file) when the atlas exists and `nil` when not.
 - [ ] See file icons inline in chat:
       `/run print("|TInterface\\Icons\\INV_Misc_Map_01:32|t |TInterface\\Icons\\INV_Misc_Gear_01:32|t |TInterface\\Icons\\inv_12_mage_portal:32|t")`
 - [ ] See atlases inline in chat:
       `/run print("|A:portalblue:32:32|a |A:mageportalalliance:32:32|a |A:mageportalhorde:32:32|a")`
-- [ ] See one icon large on screen (out of combat):
+
+      2026-12-19: both inline-print probes are inconclusive, left unchecked:
+      the chat echoed the command text instead of rendering the escape
+      sequences (a chat-frame quirk, not evidence about the textures). Use
+      the large-frame probe below or the `/dump` checks instead.
+- [x] See one icon large on screen (out of combat):
       `/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(64,64) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\INV_Misc_Map_01") f:Show()`
       For an atlas, replace `SetTexture("...")` with `SetAtlas("portalblue")`.
       Hide it again with `/run MuberIconProbe:Hide()`; it is gone after
@@ -178,11 +205,16 @@ Record every result in `docs/specs/KNOWLEDGE.md`.
 
 Icons to check for MUB-7 (tabbed window):
 
-- [ ] `Interface\Icons\INV_Misc_Map_01` (Find a Portal tab)
-- [ ] `Interface\Icons\INV_Misc_Gear_01` (Network tab)
-- [ ] `Interface\Icons\inv_12_mage_portal` (`Constants.MinimapButtonIcon`,
-      the icon LibDBIcon users see; `KNOWLEDGE.md` and the code comment
-      disagree on whether it exists)
+- [x] `Interface\Icons\INV_Misc_Map_01` (Find a Portal tab) - renders
+      (2026-12-19).
+- [x] `Interface\Icons\INV_Misc_Gear_01` (Network tab) - renders
+      (2026-12-19).
+- [x] `Interface\Icons\inv_12_mage_portal` (the former
+      `Constants.MinimapButtonIcon`): settled 2026-12-19 - the file is in the
+      Forever index (FileDataID 7294992) but the client renders nothing for
+      it, which is the MUB-11 bug. The constant no longer points at it;
+      LibDBIcon users now get `spell_arcane_portalstormwind`. See
+      `KNOWLEDGE.md`.
 
 ---
 

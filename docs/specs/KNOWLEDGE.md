@@ -37,8 +37,19 @@ House rules for this file:
   production `MinimapButtonIcon` was repointed to
   `Interface\Icons\spell_arcane_portalstormwind` on the same evidence
   (MUB-11, 0.13.0-beta.1). (beta.7; MUB-11; 2026-12-19 playtest)
-- Forever has no `SetMotionScriptsWhileAllowed`; a disabled button can
-  never show a tooltip. (beta.7)
+- Forever has no `SetMotionScriptsWhileAllowed` and its CheckButtons have
+  no `SetEnabled`; a mouse-disabled control can never show a tooltip
+  (OnEnter never fires). Muber disables unlearned portal checks with
+  `EnableMouse(false)` plus `SetAlpha(0.4)` dimming (EnableMouse is
+  lockdown-sensitive, so it is gated on `Util.CanMutateUI`; SetAlpha is a
+  plain widget property), and the hover explanation rides on the
+  mouse-enabled name label instead. (beta.7; MUB-9 feedback 2026-12-19)
+- Inline chat icon probes (`/run print("|T...|t")`, `|A:...|a`) are not
+  reliable evidence on Forever: the 2026-12-19 probes echoed the command
+  text instead of rendering the escape sequences (a chat-frame or command
+  entry quirk, not a texture verdict). Use the large-frame probe (a frame
+  with `SetTexture`) or the `GetFileIDFromPath` / `GetAtlasInfo` dumps
+  instead. (2026-12-19 playtest, VERIFICATION.md section 10)
 - MinimapButtonButton collects a frame only when `frame:GetName()` is
   non-nil; unnamed addon frames are invisible to it. (beta.7)
 - Forever's name APIs return two values: `UnitName`, `UnitFullName` and
