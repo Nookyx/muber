@@ -140,9 +140,9 @@ Keep tests short (`tests/ui_test.lua`, harness helpers only):
 
 ## Open questions
 
-- `KNOWLEDGE.md` says the TOC `IconTexture` path `inv_12_mage_portal` did not
-  resolve, while the comment on `Constants.MinimapButtonIcon` says the same
-  file is present (it is the icon LibDBIcon users see). The maintainer
-  believes the file does not exist; the `VERIFICATION.md` icon checks
-  settle it. If it is missing, file a follow-up for the LibDBIcon icon. It
-  does not block this ticket because the tab icons avoid that file.
+- Settled 2026-12-19 by the `VERIFICATION.md` section 10 checks (0.12.0-beta.1
+  playtest): `inv_12_mage_portal` exists in the Forever file index (FileDataID
+  7294992) but does not render in game. Follow-up filed as MUB-11
+  (`MUB-11-libdbicon-portal-icon.md`). The tab icons `INV_Misc_Map_01` and
+  `INV_Misc_Gear_01` both render in game and are cleared; the atlas fallback
+  is not needed. It did not block this ticket, as predicted.

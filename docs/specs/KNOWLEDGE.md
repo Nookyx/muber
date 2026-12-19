@@ -27,9 +27,14 @@ House rules for this file:
   (MUB-1, beta.6/beta.7)
 - `CHAT_MSG_ADDON` carries no guid and the client exposes no name-to-guid
   API, so addons cannot build guid-based chat filters. (MUB-1, beta.7)
-- The addon-list `IconTexture` path `Interface\Icons\inv_12_mage_portal`
-  did not resolve on Forever (the playtest showed the default question
-  mark); `## IconAtlas:` is the verified surface. (beta.7)
+- `Interface\Icons\inv_12_mage_portal` exists in the Forever file index
+  (FileDataID 7294992) but does not render in game: the beta.7 addon list
+  showed the default question mark, and the 2026-12-19 icon probe showed
+  nothing. Index presence does not imply in-game render. Verified surfaces:
+  `## IconAtlas:` (TOC) and `SetNormalAtlas` (frames); file-path icons that
+  render: `INV_Misc_Map_01`, `INV_Misc_Gear_01`, and the city portal icons
+  `spell_arcane_portal<city>` (on portal buttons since beta.4). (beta.7;
+  MUB-11; 2026-12-19 playtest)
 - Forever has no `SetMotionScriptsWhileAllowed`; a disabled button can
   never show a tooltip. (beta.7)
 - MinimapButtonButton collects a frame only when `frame:GetName()` is
@@ -111,7 +116,7 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   online Mage, almost all without Muber, and probing them burned the shared
   whisper budget (the beta.9 storm); MuberNet `H`/`D` traffic and verified
   contacts already find Muber Mages. Do not re-add without this history.
-  (MUB-10, docs/specs/MUB-10-who-mage-search.md)
+  (MUB-10, CHANGELOG 0.12.0-beta.1)
 
 ## Whisper/not-found design prior art (MUB-3, closed)
 
@@ -122,3 +127,11 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   beta.11 (Option B) adopted the freshness gate, back-off, and
   calibration; the pre-send check is deferred to MUB-6. (MUB-3 eval,
   wuber@55fb4fc)
+
+## Goodbye freshness (MUB-5, closed)
+
+- Goodbye whispers go only to verified contacts heard within `GoodbyeFresh`
+  (1800 s, user decision 2026-12-18); the channel G broadcast is unchanged.
+  Stale goodbyes (contacts up to `PeerTTL` = 14 days old) provoked not-found
+  lines from peers who had long since logged out. (MUB-5,
+  CHANGELOG 0.12.0-beta.1)
