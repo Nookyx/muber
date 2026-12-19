@@ -139,6 +139,16 @@ NS.MinimapLayout = {
 -- render in-game (the portal buttons show it since 0.12.0-beta.1).
 NS.MinimapButtonIcon = "Interface\\Icons\\spell_arcane_portalstormwind"
 
+-- Main window tab icons (MUB-7). Find and Network are texture paths; My
+-- Portals uses the faction portal atlases, the only verified mage-portal
+-- art, resolved per faction in UI/MainFrame. Both texture icons were
+-- verified to render in-game on 2026-12-19.
+NS.TabIcons = {
+    Find = { Texture = "Interface\\Icons\\INV_Misc_Map_01" },
+    Network = { Texture = "Interface\\Icons\\INV_Misc_Gear_01" },
+    MyPortals = { Atlas = true }, -- per-faction atlas from MinimapIcons
+}
+
 NS.PortalByCode = {}
 NS.PortalByName = {}
 for _, portal in ipairs(NS.Portals) do
@@ -195,4 +205,5 @@ Constants.PortalByName = NS.PortalByName
 Constants.MinimapIcons = NS.MinimapIcons
 Constants.MinimapLayout = NS.MinimapLayout
 Constants.MinimapButtonIcon = NS.MinimapButtonIcon
+Constants.TabIcons = NS.TabIcons
 Constants.Defaults = NS.Defaults

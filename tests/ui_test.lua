@@ -1,5 +1,6 @@
--- Main window and minimap button tests: control behavior, combat gating,
--- icons, and the two-client request flow through the UI.
+-- Main window and minimap button tests: tab shell, the Find a Portal and
+-- My Portals tabs, control behavior, combat gating, icons, and the
+-- two-client request flow through the UI.
 local T = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
@@ -9,21 +10,164 @@ local function openWindow(client)
     return client.env.Muber.UI
 end
 
-T.test("online toggle button flips the service state and its label", function()
+-- Own-faction portals in Constants order (Alliance: SW, IF, DN).
+local function ownPortals(client)
+    local result = {}
+    for _, portal in ipairs(client.env.Muber.Portals) do
+        if portal.faction == client.env.Muber.Util.Faction() then result[#result + 1] = portal end
+    end
+    return result
+end
+
+-- Inject listings directly (the beacon path is covered by the network
+-- tests), replacing any previous injections so each scenario starts clean;
+-- each needs a fresh `seen` so TTL pruning keeps them.
+local function injectListings(client, listings)
+    local NS = client.env.Muber
+    local Util = NS.Util
+    NS.State.listings = {}
+    for _, listing in ipairs(listings) do
+        local entry = {}
+        for key, value in pairs(listing) do entry[key] = value end
+        entry.name = listing.name
+        entry.zone = listing.zone or "Stormwind City"
+        entry.seen = Util.Now()
+        NS.State.listings[Util.NameKey(listing.name)] = entry
+    end
+end
+
+local function injectRequest(db, customer, portalCode, tip)
+    db.incoming[#db.incoming + 1] = {
+        customer = customer, portalCode = portalCode, tip = tip or 0,
+        status = "New", created = 0,
+    }
+end
+
+-- ---------------------------------------------------------------------------
+-- Tab shell (MUB-7)
+-- ---------------------------------------------------------------------------
+
+T.test("mages get three tabs and non-mages get two, with no offering side", function()
+    -- The My Portals tab is built only for Mages: class cannot change during
+    -- a session, so this stays a build-time branch.
+    local world = T.newWorld()
+    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    local grunt = world:addClient("G", { class = "Warrior" })
+    T.settle(world)
+
+    local mageUI = openWindow(mage)
+    T.eq(#mageUI.tabOrder, 3, "mage tab strip has three tabs")
+    T.ok(mageUI.tabs.find and mageUI.tabs.portals and mageUI.tabs.network,
+        "find, portals and network tabs all exist")
+    T.ok(mageUI.onlineButton, "the offering toggle lives on the My Portals tab")
+
+    local gruntUI = openWindow(grunt)
+    T.eq(#gruntUI.tabOrder, 2, "non-mage tab strip has two tabs")
+    T.eq(gruntUI.tabs.portals, nil, "no My Portals tab for a non-mage")
+    T.eq(gruntUI.onlineButton, nil, "no offering toggle for a non-mage")
+    T.eq(#gruntUI.portalRows, 0, "no portal rows for a non-mage")
+    T.eq(#gruntUI.requestRows, 0, "no request rows for a non-mage")
+    T.eq(gruntUI.requestsTitle, nil, "no Requests title for a non-mage")
+    T.eq(gruntUI.requestSeparator, nil, "no request separator for a non-mage")
+    T.ok(gruntUI.mageScroll, "the mage list survives for everyone")
+    T.ok(gruntUI.requestButton, "the Request Portal button survives for everyone")
+    T.eq(#gruntUI.destButtons, 3, "destination buttons survive for everyone")
+
+    -- Selecting the missing tab is a silent no-op.
+    gruntUI:SelectTab("portals")
+    T.eq(gruntUI.activeTab, "find", "SelectTab on a missing tab changes nothing")
+
+    -- The non-mage SetOnline guard still prints its message.
+    grunt.env.Muber.Services.SetOnline(true)
+    T.eq(grunt.env.MuberDB.online, false, "a non-mage cannot turn advertising on")
+    local guardMessage = false
+    for _, text in ipairs(world:visibleTexts("G")) do
+        if text:find("Portal advertising is Mage-only", 1, true) then guardMessage = true end
+    end
+    T.ok(guardMessage, "the SetOnline non-mage message prints")
+    T.clean(world)
+end)
+
+T.test("clicking a tab shows its content and hides the others", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = openWindow(client)
 
-    T.eq(ui.onlineButton.text, "Go Online")
-    ui.onlineButton:RunScript("OnClick")
-    T.eq(client.env.MuberDB.online, true)
-    T.eq(ui.onlineButton.text, "Go Offline")
-    ui.onlineButton:RunScript("OnClick")
-    T.eq(client.env.MuberDB.online, false)
-    T.eq(ui.onlineButton.text, "Go Online")
+    -- The window always opens on Find (user decision 2026-12-18).
+    T.eq(ui.activeTab, "find", "the window opens on the Find tab")
+    T.ok(ui.tabs.find.content.shown, "Find content visible")
+    T.ok(not ui.tabs.portals.content.shown, "My Portals content hidden")
+    T.ok(not ui.tabs.network.content.shown, "Network content hidden")
+    T.ok(ui.tabs.find.selectedBar.shown, "Find tab shows its selected bar")
+
+    ui.tabs.network.button:RunScript("OnClick")
+    T.eq(ui.activeTab, "network", "click selects the Network tab")
+    T.ok(ui.tabs.network.content.shown, "Network content visible")
+    T.ok(not ui.tabs.find.content.shown, "Find content hidden")
+    T.ok(not ui.tabs.find.selectedBar.shown, "Find selected bar hidden")
+    T.ok(ui.tabs.network.selectedBar.shown, "Network selected bar shown")
+
+    ui.tabs.portals.button:RunScript("OnClick")
+    T.eq(ui.activeTab, "portals", "click selects the My Portals tab")
+    T.ok(ui.tabs.portals.content.shown, "My Portals content visible")
+
+    -- Reopening the window returns to Find.
+    ui.frame:Hide()
+    openWindow(client)
+    T.eq(ui.activeTab, "find", "reopen returns to the Find tab")
     T.clean(world)
 end)
+
+T.test("combat lockdown blocks tab switches silently", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+
+    client.env.SetInCombatLockdownForTests(true)
+    ui.tabs.network.button:RunScript("OnClick")
+    T.eq(ui.activeTab, "find", "tab switch blocked during lockdown")
+    T.ok(ui.tabs.find.content.shown, "Find content stays visible")
+    T.ok(not ui.tabs.network.content.shown, "Network content stays hidden")
+
+    client.env.SetInCombatLockdownForTests(false)
+    ui.tabs.network.button:RunScript("OnClick")
+    T.eq(ui.activeTab, "network", "tab switch resumes out of combat")
+    T.clean(world)
+end)
+
+T.test("the My Portals tab carries a red badge with the pending request count", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    local badge = ui.tabs.portals.badge
+    T.ok(badge, "the badge exists")
+    T.ok(not badge.shown, "no badge with zero pending requests")
+
+    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
+    ui:Refresh()
+    T.ok(badge.shown, "badge appears with a pending request")
+    T.eq(tostring(badge.text), "1", "badge counts one pending request")
+
+    injectRequest(client.env.MuberDB, "Test C", "IF", 0)
+    ui:Refresh()
+    T.eq(tostring(badge.text), "2", "badge counts two pending requests")
+
+    -- Answering one drops the count back. (The accept flow itself is
+    -- covered end-to-end by the two-client round-trip test; here we only
+    -- need the DB state to change.)
+    local pending = client.env.Muber.Services.PendingIncoming()
+    pending[1].status = "Accepted"
+    ui:Refresh()
+    T.eq(tostring(badge.text), "1", "badge drops after one request is answered")
+    T.clean(world)
+end)
+
+-- ---------------------------------------------------------------------------
+-- Main window basics
+-- ---------------------------------------------------------------------------
 
 T.test("close button hides the window but not during combat lockdown", function()
     local world = T.newWorld()
@@ -53,120 +197,642 @@ T.test("main frame sits above other addon frames (HIGH strata)", function()
     T.clean(world)
 end)
 
-T.test("portal buttons carry city icons and explain unlearned portals via label and tooltip", function()
-    -- Beta.7 playtest: the "[NOT LEARNED]" prefix overflowed the
-    -- 192px button. SetMotionScriptsWhileAllowed does not exist on Forever,
-    -- so a disabled button can never fire OnEnter/OnLeave and show a
-    -- tooltip; the button stays enabled, the label is a compact grey
-    -- "Name (unlearned)", and the tooltip explains the state. Fails before
-    -- the fix (old label form, disabled button, static build-time tooltip).
+-- ---------------------------------------------------------------------------
+-- Find a Portal tab (MUB-8)
+-- ---------------------------------------------------------------------------
+
+T.test("the Find tab shows an empty state until a Mage is offering", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    T.ok(ui.emptyState.shown, "empty state visible with no listings")
+    T.ok(ui.emptyState.text:find("No Mages are offering portals right now", 1, true),
+        "empty state explains the Scan fallback")
+
+    injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
+    ui:Refresh()
+    T.ok(not ui.emptyState.shown, "empty state hides once a Mage is listed")
+    T.ok(ui.mageRows[1].shown, "the listing gets a row")
+    T.clean(world)
+end)
+
+T.test("listing rows show name, zone, portal icons and prices", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    injectListings(client, {
+        { name = "Test A", zone = "Thunder Bluff", prices = { SW = 5, IF = 0 } },
+    })
+    ui:Refresh()
+    local row = ui.mageRows[1]
+    T.ok(row.nameText.text:find("Test A", 1, true), "row names the mage")
+    T.eq(row.zoneText.text, "Thunder Bluff", "row shows the mage's zone")
+
+    -- SW = 5g, IF = FREE, DN not offered.
+    T.ok(row.cells[1].icon.shown, "first portal cell visible")
+    T.eq(row.cells[1].icon.texture, client.env.Muber.PortalByCode.SW.icon, "SW icon shown")
+    T.ok(row.cells[1].price.text:find("5g", 1, true), "SW price shown")
+    T.ok(row.cells[2].price.text:find("FREE", 1, true), "a 0 price renders as FREE")
+    T.ok(not row.cells[3].icon.shown, "unoffered portals leave no cell")
+    T.clean(world)
+end)
+
+T.test("selecting a row shows the gold border and the destination buttons", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    injectListings(client, {
+        { name = "Test A", prices = { SW = 5, IF = 3 } },
+    })
+    ui:Refresh()
+    local row = ui.mageRows[1]
+    row:RunScript("OnClick")
+    T.eq(ui.selectedMage, "Test A", "click selects the mage")
+    T.ok(row.border.parts[1].shown, "selected row shows its gold border")
+    T.ok(ui.destButtons[1].button.shown, "first destination button visible")
+    T.eq(ui.destButtons[1].portalCode, "SW", "first destination is SW")
+    T.ok(ui.destButtons[1].border.parts[1].shown, "selected destination shows its gold border")
+    T.eq(ui.selectedPortal, "SW", "the filter-less selection lands on the first portal")
+    T.ok(ui.selectedInfo.text:find("Test A", 1, true), "selection label names the mage")
+
+    -- Clicking the second destination button switches the selection.
+    ui.destButtons[2].button:RunScript("OnClick")
+    T.eq(ui.selectedPortal, "IF", "destination button selects its portal")
+    T.ok(not ui.destButtons[1].border.parts[1].shown, "first border hides")
+    T.ok(ui.destButtons[2].border.parts[1].shown, "second border shows")
+
+    -- The request button sends with the destination and tip.
+    ui.tipEdit:SetText("5")
+    ui.requestButton:RunScript("OnClick")
+    T.eq(#client.env.MuberDB.outgoing, 1, "an outgoing request was recorded")
+    T.eq(client.env.MuberDB.outgoing[1].portalCode, "IF", "the request carries the chosen destination")
+    T.ok(ui.outgoingInfo.text:find("Latest request", 1, true), "the latest-request line updates")
+    T.ok(ui.outgoingInfo.text:find("Ironforge", 1, true), "the line names the destination")
+    T.ok(ui.outgoingInfo.text:find("Pending", 1, true), "the line shows the pending status")
+    T.clean(world)
+end)
+
+T.test("an expired or filtered-out selection clears itself", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+    local NS = client.env.Muber
+
+    injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 3 } } })
+    ui:Refresh()
+    ui.mageRows[1]:RunScript("OnClick")
+    T.eq(ui.selectedMage, "Test A", "selection made")
+
+    -- The listing expires: the selection must clear on the next refresh.
+    local key = NS.Util.NameKey("Test A")
+    NS.State.listings[key].seen = NS.Util.Now() - (NS.Constants.ListingTTL + 1)
+    ui:Refresh()
+    T.eq(ui.selectedMage, nil, "expired selection clears")
+    T.eq(ui.selectedPortal, nil, "expired destination clears")
+
+    -- Fresh listing, select again, then hide it behind the filter.
+    NS.State.listings[key].seen = NS.Util.Now()
+    ui:Refresh()
+    ui.mageRows[1]:RunScript("OnClick")
+    T.eq(ui.selectedMage, "Test A", "selection restored")
+    ui.filterButtons[2].button:RunScript("OnClick") -- SW filter; listing offers SW, stays
+    T.eq(ui.selectedPortal, "SW", "SW filter keeps the SW selection")
+    ui.filterButtons[3].button:RunScript("OnClick") -- IF filter... listing offers IF too
+    T.eq(ui.selectedPortal, "IF", "IF filter keeps the IF selection")
+
+    -- A listing that does not offer the filter city loses its selection.
+    NS.State.listings[key].prices = { SW = 5 }
+    ui.filterButtons[3].button:RunScript("OnClick") -- IF filter, no longer offered
+    T.eq(ui.selectedMage, nil, "selection clears when the filter hides the portal")
+    T.eq(ui.findFilter, "IF", "the filter itself stays selected")
+    T.clean(world)
+end)
+
+T.test("the destination filter narrows the list and preselects the city", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    injectListings(client, {
+        { name = "SW Mage", prices = { SW = 5 } },
+        { name = "IF Mage", prices = { IF = 3 } },
+    })
+    ui:Refresh()
+    T.ok(ui.mageRows[1].shown and ui.mageRows[2].shown, "both mages listed with no filter")
+    T.ok(ui.filterButtons[1].border.parts[1].shown, "\"All\" starts selected")
+
+    -- The SW city filter keeps only the SW mage and marks its button.
+    ui.filterButtons[2].button:RunScript("OnClick") -- SW
+    T.eq(ui.findFilter, "SW", "the SW filter is active")
+    T.ok(ui.mageRows[1].shown, "the SW mage is listed")
+    T.ok(not ui.mageRows[2].shown, "the IF mage is filtered out")
+    T.ok(ui.filterButtons[2].border.parts[1].shown, "the SW filter button shows its border")
+    T.ok(not ui.filterButtons[1].border.parts[1].shown, "\"All\" border hides")
+
+    -- Back to All: both rows return and the selection border moves back.
+    ui.filterButtons[1].button:RunScript("OnClick")
+    T.eq(ui.findFilter, nil, "the filter clears")
+    T.ok(ui.mageRows[2].shown, "both mages listed again")
+    T.ok(ui.filterButtons[1].border.parts[1].shown, "\"All\" is selected again")
+    T.clean(world)
+end)
+
+T.test("the status line reports the network state and listing count", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    local connected = client.env.Muber.Transport.OnNetwork()
+    if connected then
+        T.ok(ui.statusText.text:find("Connected to MuberNet", 1, true),
+            "connected status shown: " .. tostring(ui.statusText.text))
+        T.ok(ui.statusText.text:find("0 Mages offering", 1, true), "listing count starts at zero")
+        injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
+        ui:Refresh()
+        T.ok(ui.statusText.text:find("1 Mages offering", 1, true), "listing count follows the list")
+    else
+        T.ok(ui.statusText.text:find("Not connected", 1, true), "disconnected status shown")
+    end
+    T.ok(ui.statusDot.colorTexture, "the status dot is a colored texture")
+    T.clean(world)
+end)
+
+T.test("a failing minimap refresh cannot take down the panel refresh", function()
+    -- UI:Refresh() pcall-wraps the minimap refresh, so one
+    -- widget's failure can never abort the tab refreshes again (the beta.4
+    -- single-point-of-failure pattern).
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+    injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
+    ui:Refresh()
+
+    local minimap = client.env.Muber.MinimapButton
+    local original = minimap.Refresh
+    minimap.Refresh = function() error("simulated widget failure") end
+    local ok = pcall(function() ui:Refresh() end)
+    minimap.Refresh = original
+    T.ok(ok, "UI:Refresh survives a broken minimap widget")
+    -- RefreshFind ran to completion after the pcall: the listing row is
+    -- populated and the empty state resolved.
+    T.ok(ui.mageRows[1].shown, "the listing row still updates")
+    T.ok(not ui.emptyState.shown, "the empty state still resolves")
+    T.clean(world)
+end)
+
+T.test("mage rows list peers and a request round-trips through the window", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+    mage.env.Muber.Services.SetOnline(true)
+    T.settle(world)
+
+    -- The customer opens the window and sees the mage listed.
+    local ui = openWindow(customer)
+    local row = ui.mageRows[1]
+    T.ok(row.shown, "mage row visible")
+    T.ok(row.nameText.text:find("Test A", 1, true), "row names the mage")
+
+    -- Select the mage, set a 5g offer, and request Stormwind.
+    row:RunScript("OnClick")
+    T.eq(ui.selectedMage, "Test A")
+    T.eq(ui.selectedPortal, "SW")
+    ui.tipEdit:SetText("5")
+    ui.requestButton:RunScript("OnClick")
+    T.settle(world)
+    T.eq(#mage.env.MuberDB.incoming, 1, "mage received the request")
+
+    -- The mage opens the window: the request waits on the My Portals tab.
+    local mageUI = openWindow(mage)
+    T.ok(mageUI.tabs.portals.badge.shown, "the badge hints at the pending request")
+    mageUI:SelectTab("portals")
+    local requestRow = mageUI.requestRows[1]
+    T.ok(requestRow.shown, "request row visible")
+    T.ok(requestRow.label.text:find("Test B", 1, true), "request row names the customer")
+    T.ok(requestRow.label.text:find("Stormwind", 1, true), "request row names the destination")
+    T.ok(requestRow.label.text:find("5g", 1, true), "request row shows the offer")
+    requestRow.accept:RunScript("OnClick")
+    T.settle(world)
+    T.eq(customer.env.MuberDB.outgoing[1].status, "Accepted")
+    T.clean(world)
+end)
+
+T.test("mage list scales past the old seven-row cap through the scroll area", function()
+    -- Any listing count must be reachable. With
+    -- the old fixed pool of MaxVisibleMages rows the 8th listing had no row
+    -- at all, so this test fails before the scroll-area fix.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    local ROW_PITCH, VIEWPORT = 30, 176
+    local function manyNames(count)
+        local list = {}
+        for index = 1, count do list[#list + 1] = { name = "Mage" .. index, prices = { SW = 5 } } end
+        return list
+    end
+    local function rangeFor(count)
+        local range = count * ROW_PITCH - VIEWPORT
+        return range > 0 and range or 0
+    end
+
+    -- The fails-before case: the 8th listing.
+    injectListings(client, manyNames(8))
+    ui:Refresh()
+    local eighth = ui.mageRows[8]
+    T.ok(eighth, "the 8th listing gets a row (the old seven-row cap hid it)")
+    T.ok(eighth.shown, "the 8th row is visible")
+    T.ok(eighth.nameText.text:find("Mage8", 1, true), "the 8th row names its mage")
+    T.ok(ui.mageScroll, "the mage list lives in a scroll frame")
+    T.ok(ui.mageScroll.mouseWheelEnabled, "wheel dispatch is enabled once at creation")
+    T.eq(ui.mageScrollChild.height, 8 * ROW_PITCH, "scroll child spans every row")
+    T.eq(ui.mageScroll:GetVerticalScrollRange(), rangeFor(8), "range is child minus viewport")
+
+    -- One wheel notch scrolls by half the bar height, clamped to the range.
+    ui.mageScroll:RunScript("OnMouseWheel", -1)
+    T.eq(ui.mageScroll:GetVerticalScroll(), rangeFor(8), "one notch reaches the bottom of an 8-row list")
+
+    -- 50 listings: every row exists and is shown; the offset spans the range.
+    injectListings(client, manyNames(50))
+    ui:Refresh()
+    T.ok(ui.mageRows[50] and ui.mageRows[50].shown, "row 50 exists and is shown")
+    T.eq(ui.mageScrollChild.height, 50 * ROW_PITCH, "child spans 50 rows")
+    T.eq(ui.mageScroll:GetVerticalScrollRange(), rangeFor(50), "range covers 50 rows")
+    local guard = 0
+    while ui.mageScroll:GetVerticalScroll() < ui.mageScroll:GetVerticalScrollRange() and guard < 200 do
+        ui.mageScroll:RunScript("OnMouseWheel", -1)
+        guard = guard + 1
+    end
+    T.eq(ui.mageScroll:GetVerticalScroll(), ui.mageScroll:GetVerticalScrollRange(), "wheel reaches the last row")
+    ui.mageScroll:RunScript("OnMouseWheel", 1)
+    T.ok(ui.mageScroll:GetVerticalScroll() < ui.mageScroll:GetVerticalScrollRange(), "wheel up scrolls back")
+
+    -- Shrink: the offset clamps to the new range and spare rows hide.
+    injectListings(client, manyNames(3))
+    ui:Refresh()
+    T.eq(ui.mageScroll:GetVerticalScroll(), 0, "offset clamps to zero when the list shrinks")
+    T.eq(ui.mageScroll:GetVerticalScrollRange(), 0, "three rows fit without scrolling")
+    T.ok(ui.mageRows[4] and not ui.mageRows[4].shown, "spare row 4 stays pooled but hidden")
+
+    -- 1 and 120 listings (the spec's 1 and 100+ cases).
+    injectListings(client, manyNames(1))
+    ui:Refresh()
+    T.ok(ui.mageRows[1].shown and ui.mageRows[1].nameText.text:find("Mage1", 1, true), "single listing renders")
+    injectListings(client, manyNames(120))
+    ui:Refresh()
+    T.ok(ui.mageRows[120] and ui.mageRows[120].shown, "row 120 exists and is shown")
+    T.eq(ui.mageScroll:GetVerticalScrollRange(), rangeFor(120), "range covers 120 rows")
+    T.clean(world)
+end)
+
+-- ---------------------------------------------------------------------------
+-- My Portals tab (MUB-9)
+-- ---------------------------------------------------------------------------
+
+T.test("the offering toggle flips the service state and its label", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    T.eq(ui.onlineButton.text, "Start offering")
+    T.ok(ui.portalStateLabel.text:find("NOT OFFERING", 1, true), "state label starts NOT OFFERING")
+    ui.onlineButton:RunScript("OnClick")
+    T.eq(client.env.MuberDB.online, true)
+    T.eq(ui.onlineButton.text, "Stop offering")
+    T.ok(ui.portalStateLabel.text:find("OFFERING", 1, true) and not ui.portalStateLabel.text:find("NOT", 1, true),
+        "state label switches to OFFERING: " .. ui.portalStateLabel.text)
+    ui.onlineButton:RunScript("OnClick")
+    T.eq(client.env.MuberDB.online, false)
+    T.eq(ui.onlineButton.text, "Start offering")
+    T.clean(world)
+end)
+
+T.test("the state label hints at learned portals when none are known", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo") -- no portal spells at all
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    T.ok(ui.portalStateLabel.text:find("check a learned portal below", 1, true),
+        "the no-learned-portals hint shows: " .. ui.portalStateLabel.text)
+    T.clean(world)
+end)
+
+T.test("portal rows carry icons, offer checks and explain unlearned portals", function()
+    -- Forever's UICheckButtonTemplate is pure art: no OnClick script and no
+    -- auto-toggle. Production computes the next state from MuberDB and the
+    -- refresh re-syncs the widget, so the check reflects the DB in every
+    -- state. Unlearned rows keep a grey "Name (not learned)" label and an
+    -- enabled check (a disabled control can never show a tooltip on Forever);
+    -- clicking hits the SetDestination guard, which prints the guidance.
     local world = T.newWorld()
     local learner = world:addClient("Learner", { spells = { 10059 } }) -- only Stormwind
     T.settle(world)
     local ui = openWindow(learner)
+    ui:SelectTab("portals")
 
-    local portals = learner.env.Muber.Portals
-    -- Only own-faction portals get buttons now (compact grid, no
-    -- holes for the other faction).
-    local own = {}
-    for _, portal in ipairs(portals) do
-        if portal.faction == learner.env.Muber.Util.Faction() then own[#own + 1] = portal end
-    end
-    T.eq(#ui.portalButtons, #own, "one button per own-faction destination")
+    local own = ownPortals(learner)
+    T.eq(#ui.portalRows, #own, "one row per own-faction destination")
     for index, portal in ipairs(own) do
-        local button = ui.portalButtons[index]
-        T.ok(portal.icon, portal.code .. " has an icon path")
-        T.ok(portal.icon:find("spell_arcane_portal", 1, true), portal.code .. " icon is a city portal")
-        T.ok(button.icon, portal.code .. " button has an icon control")
-        T.eq(button.icon.texture, portal.icon, portal.code .. " button shows its icon")
-        T.ok(button.shown, portal.code .. " button visible")
+        local row = ui.portalRows[index]
+        T.eq(row.portal.code, portal.code, "row " .. index .. " is " .. portal.code)
+        T.eq(row.icon.texture, portal.icon, portal.code .. " row shows its icon")
+        T.ok(row.nameLabel.text:find(portal.name, 1, true), portal.code .. " row names the portal")
     end
 
-    -- Stormwind is learned and enabled; Ironforge is unlearned.
-    local sw, ironforge
-    for index, portal in ipairs(own) do
-        if portal.code == "SW" then sw = ui.portalButtons[index] end
-        if portal.code == "IF" then ironforge = ui.portalButtons[index] end
-    end
-    T.ok(sw:IsEnabled(), "learned portal button enabled")
-    T.ok(ironforge:GetText():find("Ironforge (unlearned)", 1, true), "unlearned label is the compact form")
-    T.ok(not ironforge:GetText():find("NOT LEARNED", 1, true), "old overflowing prefix is gone")
-    T.ok(ironforge:IsEnabled(), "unlearned portal button stays enabled so it can show a tooltip")
+    -- Stormwind is learned and enabled by default; Ironforge is not.
+    local sw, ironforge = ui.portalRows[1], ui.portalRows[2]
+    T.ok(sw.check:GetChecked(), "learned portal check starts checked")
+    T.ok(sw.priceEdit.shown, "learned portal shows its price box")
+    T.ok(ironforge.nameLabel.text:find("(not learned)", 1, true), "unlearned label is the compact form")
+    T.ok(not ironforge.priceEdit.shown, "unlearned portal hides its price box")
+    T.ok(ironforge.check:IsEnabled(), "unlearned check stays enabled so it can show a tooltip")
 
-    -- Dynamic tooltip: the unlearned state explains the missing spell.
-    ironforge:RunScript("OnEnter")
+    ironforge.check:RunScript("OnEnter")
     local tip = learner.env.GameTooltip.text or ""
     T.ok(tip:find("haven't learned", 1, true), "unlearned tooltip explains the missing spell")
 
-    -- Clicking an unlearned portal hits the SetDestination guard and prints
-    -- the guidance instead of silently doing nothing.
-    ironforge:RunScript("OnClick")
+    ironforge.check:RunScript("OnClick")
     local guidance = false
     for _, text in ipairs(world:visibleTexts("Learner")) do
         if text:find("You haven't learned Portal: Ironforge", 1, true) then guidance = true end
     end
     T.ok(guidance, "click prints the SetDestination guidance")
+    T.ok(not ironforge.check:GetChecked(), "the refused click leaves the check unchecked")
 
     -- Learn Ironforge mid-session and refresh: label and tooltip switch.
     learner.env.LearnSpellForTests(11416)
     ui:Refresh()
-    T.ok(ironforge:IsEnabled(), "learned portal button enabled")
-    T.ok(not ironforge:GetText():find("unlearned", 1, true), "learned label drops the unlearned marker")
-    ironforge:RunScript("OnEnter")
+    T.ok(not ironforge.nameLabel.text:find("not learned", 1, true), "learned label drops the marker")
+    ironforge.check:RunScript("OnEnter")
     tip = learner.env.GameTooltip.text or ""
     T.ok(tip:find("Toggle", 1, true), "learned tooltip explains the toggle")
     T.ok(not tip:find("haven't learned", 1, true), "learned tooltip no longer claims the spell is missing")
+
+    -- Toggling the offer check writes the DB and stays in sync on refresh.
+    sw.check:RunScript("OnClick")
+    T.eq(learner.env.MuberDB.destinations.SW, false, "unchecking clears the destination")
+    T.ok(not sw.check:GetChecked(), "the check reflects the DB")
+    sw.check:RunScript("OnClick")
+    T.eq(learner.env.MuberDB.destinations.SW, true, "rechecking enables the destination")
+    T.ok(sw.check:GetChecked(), "the check reflects the DB again")
     T.clean(world)
 end)
 
-T.test("horde portal grid is compact: three own-faction buttons, no empty row", function()
-    -- Beta.5 playtest: six buttons in fixed 2x3 slots left a fully
-    -- empty first row and a hole beside Orgrimmar for a Horde player. Only
-    -- the player's own faction portals are created now, compacted into three
-    -- slots, and the price section below moves up 32px to close the gap.
+T.test("horde portal rows are compact: three own-faction rows, no holes", function()
     local world = T.newWorld()
     local horde = world:addClient("H", { faction = "Horde" })
     T.settle(world)
     local ui = openWindow(horde)
+    ui:SelectTab("portals")
 
-    T.eq(#ui.portalButtons, 3, "only own-faction portals get buttons")
-    local expected = { { 445, -170 }, { 647, -170 }, { 445, -202 } }
-    local labels = {}
-    for index, button in ipairs(ui.portalButtons) do
-        local point = button.points and button.points[1]
-        T.ok(point, "button " .. index .. " is anchored")
-        T.eq(point[4], expected[index][1], "button " .. index .. " x offset")
-        T.eq(point[5], expected[index][2], "button " .. index .. " y offset")
-        T.ok(button.shown, "button " .. index .. " visible")
-        labels[#labels + 1] = button:GetText()
+    T.eq(#ui.portalRows, 3, "only own-faction portals get rows")
+    local names = {}
+    for index, row in ipairs(ui.portalRows) do
+        names[#names + 1] = row.portal.code
     end
-    local text = table.concat(labels, "|")
-    T.ok(text:find("Orgrimmar", 1, true), "Orgrimmar button present")
-    T.ok(text:find("Undercity", 1, true), "Undercity button present")
-    T.ok(text:find("Thunder Bluff", 1, true), "Thunder Bluff button present")
-    T.ok(not text:find("Stormwind", 1, true), "no Alliance portal button")
-
-    -- Price section moved up 32px; the requests column follows so the right
-    -- column stays contiguous.
-    T.eq(ui.defaultPriceEdit.points[1][5], -256, "price edit box moved up 32px")
-    T.eq(ui.requestRows[1].points[1][5], -348, "first request row moved up 32px")
+    local text = table.concat(names, "|")
+    T.ok(text:find("ORG", 1, true), "Orgrimmar row present")
+    T.ok(text:find("UC", 1, true), "Undercity row present")
+    T.ok(text:find("TB", 1, true), "Thunder Bluff row present")
+    T.ok(not text:find("SW", 1, true), "no Alliance portal row")
     T.clean(world)
 end)
 
-T.test("portal buttons keep a small highlight font so hover does not grow the label", function()
-    -- Without SetHighlightFontObject the buttons fell back to the
-    -- default (larger) highlight font on hover and the label visibly grew.
+T.test("price boxes show the default state, own prices and the reset path", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = openWindow(client)
+    ui:SelectTab("portals")
+    local sw = ui.portalRows[1]
 
-    for index, button in ipairs(ui.portalButtons) do
-        T.eq(button.normalFontObject, "GameFontHighlightSmall", "normal font set, row " .. index)
-        T.eq(button.highlightFontObject, "GameFontHighlightSmall", "highlight font set, row " .. index)
-    end
+    -- Default state: grey number, grey "default" label, no Reset button.
+    T.eq(client.env.MuberDB.prices.SW, nil, "no own price starts")
+    T.eq(sw.priceEdit:GetText(), "1", "the box prefills the effective price")
+    T.eq(sw.priceEdit.textColor[1], 0.55, "default price renders grey")
+    T.ok(sw.defaultLabel.shown, "the default label shows")
+    T.ok(not sw.resetButton.shown, "no Reset button in the default state")
+
+    -- Commit a new price on focus loss (Enter releases focus, which fires
+    -- OnEditFocusLost, so one commit path covers both).
+    sw.priceEdit:SetText("7")
+    sw.priceEdit:RunScript("OnEditFocusLost")
+    T.eq(client.env.MuberDB.prices.SW, 7, "the edit commits on focus loss")
+    T.eq(sw.priceEdit.textColor[1], 1, "own price renders white")
+    T.ok(sw.resetButton.shown, "the Reset button appears")
+    T.ok(not sw.defaultLabel.shown, "the default label hides")
+
+    -- Reset returns to the default state.
+    sw.resetButton:RunScript("OnClick")
+    T.eq(client.env.MuberDB.prices.SW, nil, "Reset clears the own price")
+    T.eq(sw.priceEdit:GetText(), "1", "the box resyncs to the default price")
+    T.ok(sw.defaultLabel.shown, "the default label returns")
+    T.ok(not sw.resetButton.shown, "the Reset button hides again")
+
+    -- An empty box also means "back to default".
+    sw.priceEdit:SetText("9")
+    sw.priceEdit:RunScript("OnEditFocusLost")
+    T.eq(client.env.MuberDB.prices.SW, 9, "second price commits")
+    sw.priceEdit:SetText("")
+    sw.priceEdit:RunScript("OnEditFocusLost")
+    T.eq(client.env.MuberDB.prices.SW, nil, "the empty box resets to the default")
     T.clean(world)
 end)
+
+T.test("the default price box commits the new default on focus loss", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    T.eq(client.env.MuberDB.defaultPrice, 1, "default price starts at 1")
+    ui.defaultPriceEdit:SetText("25")
+    ui.defaultPriceEdit:RunScript("OnEditFocusLost")
+    T.eq(client.env.MuberDB.defaultPrice, 25, "the default price box commits")
+
+    -- A portal with its own price ignores the new default.
+    client.env.Muber.Services.SetPrice("SW", 7)
+    ui.defaultPriceEdit:SetText("40")
+    ui.defaultPriceEdit:RunScript("OnEditFocusLost")
+    T.eq(client.env.Muber.Services.PortalPrice("SW"), 7, "the own price wins over the default")
+    T.eq(client.env.Muber.Services.PortalPrice("IF"), 40, "other portals follow the new default")
+    T.clean(world)
+end)
+
+T.test("the free checkbox hides the price boxes behind a green FREE label", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+    local sw = ui.portalRows[1]
+
+    T.ok(not ui.freeCheck:GetChecked(), "free mode starts off")
+    T.ok(sw.priceEdit.shown, "price box visible while paid")
+    T.ok(not sw.freeLabel.shown, "no FREE label while paid")
+
+    ui.freeCheck:RunScript("OnClick")
+    T.eq(client.env.MuberDB.free, true, "the click turns free mode on")
+    T.ok(ui.freeCheck:GetChecked(), "the check reflects the DB")
+    T.ok(not sw.priceEdit.shown, "price boxes hide in free mode")
+    T.ok(sw.freeLabel.shown, "the FREE label shows")
+    T.ok(sw.freeLabel.text:find("FREE", 1, true), "the FREE label reads FREE")
+    T.eq(client.env.Muber.Services.PortalPrice("SW"), 0, "every price reads 0 in free mode")
+
+    ui.freeCheck:RunScript("OnClick")
+    T.eq(client.env.MuberDB.free, false, "the click turns free mode off")
+    T.ok(not ui.freeCheck:GetChecked(), "the check unchecks")
+    T.ok(sw.priceEdit.shown, "price boxes return")
+    T.ok(not sw.freeLabel.shown, "the FREE label hides")
+    T.clean(world)
+end)
+
+T.test("incoming requests live in their own titled section", function()
+    -- The Accept/Decline pair answers inbound
+    -- requests under a "Requests (N)" title, N counting the pending ones,
+    -- separated from the services column by a hairline.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    T.ok(ui.requestsTitle, "the requests section has a stored title")
+    T.eq(ui.requestsTitle.text, "Requests (0)", "the title counts pending requests")
+    T.ok(ui.requestSeparator and ui.requestSeparator.colorTexture, "a drawn separator marks the section")
+
+    -- With no pending requests every pooled row is hidden.
+    for index, row in ipairs(ui.requestRows) do
+        T.ok(not row.shown, "request row " .. index .. " hidden with no pending request")
+    end
+
+    -- One pending request: the title counts it and the row appears with a
+    -- live Accept handler (wired per refresh, never by a stale index).
+    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
+    ui:Refresh()
+    T.eq(ui.requestsTitle.text, "Requests (1)", "the title counts one pending request")
+    T.ok(ui.requestRows[1].shown, "the request row appears")
+    T.ok(ui.requestRows[1].label.text:find("Test B", 1, true), "the row names the customer")
+    T.clean(world)
+end)
+
+-- ---------------------------------------------------------------------------
+-- Service level: finder sort and price reset (MUB-8/9 test plans)
+-- ---------------------------------------------------------------------------
+
+T.test("ListingsForFinder puts the customer's zone first", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo") -- zone defaults to Stormwind City
+    T.settle(world)
+    local Services = client.env.Muber.Services
+
+    injectListings(client, {
+        { name = "Far Mage", zone = "Thunder Bluff", prices = { SW = 1 } },
+        { name = "Near Mage", zone = "Stormwind City", prices = { SW = 9 } },
+        { name = "Other Mage", zone = "Orgrimmar", prices = { SW = 2 } },
+    })
+    local result = Services.ListingsForFinder()
+    T.eq(#result, 3, "all fresh listings are returned")
+    T.eq(result[1].name, "Near Mage", "the same-zone mage sorts first despite the higher price")
+    T.ok(result[2].zone ~= "Stormwind City" and result[3].zone ~= "Stormwind City",
+        "remote mages follow")
+    T.clean(world)
+end)
+
+T.test("ListingsForFinder sorts by price, then name, and honors the filter", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local Services = client.env.Muber.Services
+
+    injectListings(client, {
+        { name = "Zed", zone = "Thunder Bluff", prices = { SW = 5, IF = 2 } },
+        { name = "Ab", zone = "Orgrimmar", prices = { SW = 5 } },
+        { name = "Mid", zone = "Undercity", prices = { SW = 3 } },
+    })
+
+    -- No filter: cheapest offered price wins (Zed's IF = 2 beats the SW 5s).
+    local result = Services.ListingsForFinder()
+    T.eq(result[1].name, "Zed", "the lowest offered price sorts first")
+    T.eq(result[2].name, "Mid", "then the next cheapest")
+    T.eq(result[3].name, "Ab", "and the dearest last")
+
+    -- Filter SW: only the filtered city's price counts.
+    result = Services.ListingsForFinder("SW")
+    T.eq(#result, 3, "all three offer SW")
+    T.eq(result[1].name, "Mid", "the filtered price sorts (3g)")
+    T.eq(result[2].name, "Ab", "equal filtered prices fall back to the name key (Ab < Zed)")
+    T.eq(result[3].name, "Zed", "Zed's SW price is 5, not its 2g IF price")
+
+    -- A filter nobody offers returns an empty list.
+    T.eq(#Services.ListingsForFinder("DN"), 0, "an unoffered filter empties the list")
+    T.clean(world)
+end)
+
+T.test("ListingsForFinder keeps expired listings out and free listings cheap", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local Services = client.env.Muber.Services
+    local NS = client.env.Muber
+
+    injectListings(client, {
+        { name = "Stale", prices = { SW = 1 } },
+        { name = "Fresh", prices = { SW = 5 } },
+        { name = "Giver", prices = { SW = 0 } }, -- FREE is the cheapest price
+    })
+    NS.State.listings[NS.Util.NameKey("Stale")].seen = NS.Util.Now() - (NS.Constants.ListingTTL + 1)
+
+    local result = Services.ListingsForFinder()
+    T.eq(#result, 2, "the expired listing is pruned")
+    T.eq(result[1].name, "Giver", "a free listing sorts ahead of paid ones")
+    T.eq(result[2].name, "Fresh", "the fresh paid listing follows")
+    T.clean(world)
+end)
+
+T.test("ResetPrice clears one portal's own price and rejects unknown codes", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local Services = client.env.Muber.Services
+
+    Services.SetPrice("SW", 7)
+    T.eq(client.env.MuberDB.prices.SW, 7, "the own price is set")
+    T.ok(Services.ResetPrice("SW"), "reset reports success")
+    T.eq(client.env.MuberDB.prices.SW, nil, "the own price is gone")
+    T.eq(Services.PortalPrice("SW"), client.env.MuberDB.defaultPrice, "the price falls back to the default")
+
+    local printed = false
+    for _, text in ipairs(client.chatTexts) do
+        if text:find("Stormwind price reset to the default", 1, true) then printed = true end
+    end
+    T.ok(printed, "the reset prints the effective default")
+
+    T.eq(Services.ResetPrice("XX"), false, "an unknown code is refused")
+    T.eq(Services.ResetPrice(nil), false, "a missing code is refused")
+    T.clean(world)
+end)
+
+-- ---------------------------------------------------------------------------
+-- Minimap button
+-- ---------------------------------------------------------------------------
 
 -- Angle-based placement asserts: offsets are cos/sin of the saved
 -- angle times (minimap half-size + radius), y up, LibDBIcon convention.
@@ -469,229 +1135,5 @@ T.test("own minimap button escapes the LOW minimap cluster (LibDBIcon recipe)", 
     T.ok(button, "own button exists without LibStub")
     T.eq(button.strata, "MEDIUM", "own button escapes the LOW cluster strata")
     T.eq(button.level, 8, "own button uses the LibDBIcon level")
-    T.clean(world)
-end)
-
-T.test("location label shows the zone after a refresh (cascade guard)", function()
-    -- The v0.11.0-beta.4 playtest showed "Location: Unknown" in Thunder Bluff:
-    -- the SetVertexColor error in MinimapButton:Refresh() aborted UI:Refresh()
-    -- before the location label (and every widget below it) could update. The
-    -- initial label text is "Location: Unknown", so this test fails whenever
-    -- the refresh chain breaks again, whatever widget causes the break.
-    local world = T.newWorld()
-    local client = world:addClient("Solo")
-    T.settle(world)
-    local ui = openWindow(client)
-
-    local text = ui.location.text
-    T.ok(text:find("Stormwind City", 1, true), "location label shows the faked zone: " .. tostring(text))
-    T.ok(not text:find("Unknown", 1, true), "location label is not the initial placeholder")
-    T.clean(world)
-end)
-
-T.test("a failing minimap refresh cannot take down the panel refresh", function()
-    -- UI:Refresh() pcall-wraps the minimap refresh, so one
-    -- widget's failure can never abort the location, mage and request updates
-    -- again (the beta.4 single-point-of-failure pattern).
-    local world = T.newWorld()
-    local client = world:addClient("Solo")
-    T.settle(world)
-    local ui = openWindow(client)
-
-    local minimap = client.env.Muber.MinimapButton
-    local original = minimap.Refresh
-    minimap.Refresh = function() error("simulated widget failure") end
-    local ok = pcall(function() ui:Refresh() end)
-    minimap.Refresh = original
-    T.ok(ok, "UI:Refresh survives a broken minimap widget")
-    T.ok(ui.location.text:find("Stormwind City", 1, true), "location label still updates")
-    T.clean(world)
-end)
-
-T.test("mage rows list peers and a request round-trips through the window", function()
-    local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
-    local customer = world:addClient("B")
-    T.settle(world)
-    mage.env.Muber.Services.SetOnline(true)
-    T.settle(world)
-
-    -- The customer opens the window and sees the mage listed.
-    local ui = openWindow(customer)
-    local row = ui.mageRows[1]
-    T.ok(row.shown, "mage row visible")
-    T.ok(row.text:find("Test A", 1, true), "row names the mage")
-
-    -- Select the mage, set a 5g offer, and request Stormwind.
-    row:RunScript("OnClick")
-    T.eq(ui.selectedMage, "Test A")
-    T.eq(ui.selectedPortal, "SW")
-    ui.tipEdit:SetText("5")
-    ui.requestButton:RunScript("OnClick")
-    T.settle(world)
-    T.eq(#mage.env.MuberDB.incoming, 1, "mage received the request")
-
-    -- The mage opens the window: the request row appears; Accept replies.
-    local mageUI = openWindow(mage)
-    local requestRow = mageUI.requestRows[1]
-    T.ok(requestRow.shown, "request row visible")
-    T.ok(requestRow.label.text:find("Test B", 1, true), "request row names the customer")
-    T.ok(requestRow.label.text:find("Stormwind", 1, true), "request row names the destination")
-    requestRow.accept:RunScript("OnClick")
-    T.settle(world)
-    T.eq(customer.env.MuberDB.outgoing[1].status, "Accepted")
-    T.clean(world)
-end)
-
-T.test("mage list scales past the old seven-row cap through the scroll area", function()
-    -- Any listing count must be reachable. With
-    -- the old fixed pool of MaxVisibleMages rows the 8th listing had no row
-    -- at all, so this test fails before the scroll-area fix.
-    local world = T.newWorld()
-    local client = world:addClient("Solo")
-    T.settle(world)
-    local ui = openWindow(client)
-    local NS = client.env.Muber
-    local Util = NS.Util
-
-    -- Inject listings directly (the beacon path is covered by the network
-    -- tests); each needs a fresh `seen` so TTL pruning keeps them.
-    local function injectListings(count)
-        NS.State.listings = {}
-        for index = 1, count do
-            local name = "Mage" .. index
-            NS.State.listings[Util.NameKey(name)] = {
-                name = name,
-                zone = "Stormwind City",
-                prices = { SW = 5 },
-                seen = Util.Now(),
-            }
-        end
-        ui:Refresh()
-    end
-
-    -- The fails-before case: the 8th listing.
-    injectListings(8)
-    local eighth = ui.mageRows[8]
-    T.ok(eighth, "the 8th listing gets a row (the old seven-row cap hid it)")
-    T.ok(eighth.shown, "the 8th row is visible")
-    T.ok(eighth.text:find("Mage8", 1, true), "the 8th row names its mage")
-    T.ok(ui.mageScroll, "the mage list lives in a scroll frame")
-    T.ok(ui.mageScroll.mouseWheelEnabled, "wheel dispatch is enabled once at creation")
-    T.eq(ui.mageScrollChild.height, 8 * 30, "scroll child spans every row")
-    T.eq(ui.mageScroll:GetVerticalScrollRange(), 8 * 30 - 210, "range is child minus viewport")
-
-    -- One wheel notch scrolls by half the bar height, clamped to the range.
-    ui.mageScroll:RunScript("OnMouseWheel", -1)
-    T.eq(ui.mageScroll:GetVerticalScroll(), 30, "one notch reaches the bottom of an 8-row list")
-
-    -- 50 listings: every row exists and is shown; the offset spans the range.
-    injectListings(50)
-    T.ok(ui.mageRows[50] and ui.mageRows[50].shown, "row 50 exists and is shown")
-    T.eq(ui.mageScrollChild.height, 50 * 30, "child spans 50 rows")
-    T.eq(ui.mageScroll:GetVerticalScrollRange(), 50 * 30 - 210, "range covers 50 rows")
-    local guard = 0
-    while ui.mageScroll:GetVerticalScroll() < ui.mageScroll:GetVerticalScrollRange() and guard < 200 do
-        ui.mageScroll:RunScript("OnMouseWheel", -1)
-        guard = guard + 1
-    end
-    T.eq(ui.mageScroll:GetVerticalScroll(), ui.mageScroll:GetVerticalScrollRange(), "wheel reaches the last row")
-    ui.mageScroll:RunScript("OnMouseWheel", 1)
-    T.ok(ui.mageScroll:GetVerticalScroll() < ui.mageScroll:GetVerticalScrollRange(), "wheel up scrolls back")
-
-    -- Shrink: the offset clamps to the new range and spare rows hide.
-    injectListings(3)
-    T.eq(ui.mageScroll:GetVerticalScroll(), 0, "offset clamps to zero when the list shrinks")
-    T.eq(ui.mageScroll:GetVerticalScrollRange(), 0, "three rows fit without scrolling")
-    T.ok(ui.mageRows[4] and not ui.mageRows[4].shown, "spare row 4 stays pooled but hidden")
-
-    -- 1 and 120 listings (the spec's 1 and 100+ cases).
-    injectListings(1)
-    T.ok(ui.mageRows[1].shown and ui.mageRows[1].text:find("Mage1", 1, true), "single listing renders")
-    injectListings(120)
-    T.ok(ui.mageRows[120] and ui.mageRows[120].shown, "row 120 exists and is shown")
-    T.eq(ui.mageScroll:GetVerticalScrollRange(), 120 * 30 - 210, "range covers 120 rows")
-    T.clean(world)
-end)
-
-T.test("incoming requests live in their own titled section", function()
-    -- The Accept/Decline pair answers inbound
-    -- requests and now sits under a dedicated "Requests" title, separated
-    -- from the outbound services column.
-    local world = T.newWorld()
-    local client = world:addClient("Solo")
-    T.settle(world)
-    local ui = openWindow(client)
-
-    T.ok(ui.requestsTitle, "the requests section has a stored title")
-    T.eq(ui.requestsTitle.text, "Requests")
-    T.ok(ui.requestSeparator and ui.requestSeparator.colorTexture, "a drawn separator marks the section")
-
-    -- With no pending requests every pooled row is hidden.
-    for index, row in ipairs(ui.requestRows) do
-        T.ok(not row.shown, "request row " .. index .. " hidden with no pending request")
-    end
-    T.clean(world)
-end)
-
-T.test("destination button cycles through the selected mage's portals", function()
-    local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
-    local customer = world:addClient("B")
-    T.settle(world)
-    mage.env.Muber.Services.SetOnline(true)
-    T.settle(world)
-
-    local ui = openWindow(customer)
-    ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.selectedPortal, "SW")
-    ui.destinationButton:RunScript("OnClick")
-    T.eq(ui.selectedPortal, "IF")
-    T.ok(ui.destinationButton.text:find("Ironforge", 1, true), "label follows the cycle")
-    ui.destinationButton:RunScript("OnClick")
-    T.eq(ui.selectedPortal, "DN")
-    ui.destinationButton:RunScript("OnClick")
-    T.eq(ui.selectedPortal, "SW", "cycle wraps around")
-    T.clean(world)
-end)
-
-T.test("non-mages get no offering or requests column", function()
-    -- Beta.7 playtest: the requests section must only be shown and
-    -- active for Mages; offering the service is mage-only; other classes can
-    -- only ask available mages to use their portals. Fails before the fix
-    -- (the right column is built for every class and the Go Online tooltip
-    -- is the generic text).
-    local world = T.newWorld()
-    local grunt = world:addClient("Grunt", { class = "Warrior" })
-    T.settle(world)
-    local ui = openWindow(grunt)
-
-    -- The right column is never built for a non-mage.
-    T.eq(#ui.portalButtons, 0, "no portal buttons for a non-mage")
-    T.eq(#ui.requestRows, 0, "no request rows for a non-mage")
-    T.eq(ui.requestsTitle, nil, "no Requests title for a non-mage")
-    T.eq(ui.requestSeparator, nil, "no request separator for a non-mage")
-    T.ok(ui.serviceNote, "a note explains the Mage-only offering")
-    T.ok(ui.serviceNote.text:find("Mage-only", 1, true), "the note mentions the Mage-only rule")
-
-    -- The request side stays for everyone.
-    T.ok(ui.mageScroll, "the Available Mages list survives")
-    T.ok(ui.requestButton, "the Request Portal button survives")
-    T.ok(ui.destinationButton, "the destination button survives")
-
-    -- Go Online is still there but its tooltip is class-aware.
-    ui.onlineButton:RunScript("OnEnter")
-    local tip = grunt.env.GameTooltip.text or ""
-    T.ok(tip:find("Mage-only", 1, true), "Go Online tooltip explains the Mage-only offering")
-
-    -- Clicking Go Online keeps advertising off for a non-mage and prints
-    -- the existing SetOnline guard message.
-    ui.onlineButton:RunScript("OnClick")
-    T.eq(grunt.env.MuberDB.online, false, "a non-mage cannot turn advertising on")
-    local guardMessage = false
-    for _, text in ipairs(world:visibleTexts("Grunt")) do
-        if text:find("Portal advertising is Mage-only", 1, true) then guardMessage = true end
-    end
-    T.ok(guardMessage, "the SetOnline non-mage message prints")
     T.clean(world)
 end)

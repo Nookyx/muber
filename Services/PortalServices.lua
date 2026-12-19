@@ -340,6 +340,18 @@ function Services.SetPrice(portalCode, amount)
     return true
 end
 
+-- MUB-9: drop a portal's own price so it falls back to the default again.
+-- The UI never writes MuberDB.prices itself; this is the only reset path.
+function Services.ResetPrice(portalCode)
+    if not portalCode or not ConstantsMod.PortalByCode[portalCode] then return false end
+    MuberDB.prices[portalCode] = nil
+    UtilMod.Print(ConstantsMod.PortalByCode[portalCode].name .. " price reset to the default (" ..
+        tostring(MuberDB.defaultPrice) .. "g).")
+    if MuberDB.online then Services.BroadcastListing(true) end
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
 function Services.SetFree(enabled)
     MuberDB.free = not not enabled
     if MuberDB.online then Services.BroadcastListing(true) end
@@ -431,6 +443,44 @@ function Services.ListingsSorted()
         if now - (listing.seen or 0) <= ttl then result[#result + 1] = listing end
     end
     table.sort(result, function(a, b) return tostring(a.canonicalKey or UtilMod.NameKey(a.name) or "") < tostring(b.canonicalKey or UtilMod.NameKey(b.name) or "") end)
+    return result
+end
+
+-- MUB-8: the Find a Portal tab order. Nearby mages first (listing.zone
+-- equals the customer's zone; both are GetZoneText() results, so they match
+-- whenever both clients share a game language), then the cheapest price
+-- (the filtered city's price when filterCode is set, else the lowest price
+-- the listing offers; FREE = 0 is cheapest), then the name key so rows stay
+-- stable between beacon refreshes. filterCode narrows the list to mages
+-- offering that portal. The UI never sorts or compares zones itself.
+function Services.ListingsForFinder(filterCode)
+    local result, now = {}, UtilMod.Now()
+    local zone = UtilMod.ZoneName()
+    for _, listing in pairs(NS.State.listings or {}) do
+        local ttl = listing.via == "WHISPER" and ConstantsMod.WhisperListingTTL or ConstantsMod.ListingTTL
+        if now - (listing.seen or 0) <= ttl then
+            local prices = listing.prices or {}
+            if not filterCode or prices[filterCode] ~= nil then
+                result[#result + 1] = listing
+            end
+        end
+    end
+    local function lowestPrice(listing)
+        local prices = listing.prices or {}
+        if filterCode then return prices[filterCode] end
+        local lowest
+        for _, price in pairs(prices) do
+            if lowest == nil or price < lowest then lowest = price end
+        end
+        return lowest
+    end
+    table.sort(result, function(a, b)
+        local nearA, nearB = (a.zone == zone) and 0 or 1, (b.zone == zone) and 0 or 1
+        if nearA ~= nearB then return nearA < nearB end
+        local priceA, priceB = lowestPrice(a), lowestPrice(b)
+        if priceA ~= priceB then return (priceA or math.huge) < (priceB or math.huge) end
+        return tostring(a.canonicalKey or UtilMod.NameKey(a.name) or "") < tostring(b.canonicalKey or UtilMod.NameKey(b.name) or "")
+    end)
     return result
 end
 
