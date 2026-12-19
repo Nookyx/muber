@@ -137,6 +137,51 @@ T.test("combat lockdown blocks tab switches silently", function()
     T.clean(world)
 end)
 
+T.test("the window keeps the pre-tabbed 860x600 size and content fits inside", function()
+    -- The tabbed UI shrank the window to 560x440; feedback asked for the
+    -- pre-tabbed size back, so the content columns must fit the larger frame.
+    local world = T.newWorld()
+    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(mage)
+
+    T.eq(ui.frame.width, 860, "window width")
+    T.eq(ui.frame.height, 600, "window height")
+    T.eq(ui.tabs.find.content.width, 832, "content width")
+    T.eq(ui.tabs.find.content.height, 524, "content height")
+end)
+
+T.test("filter buttons never overlap: All sits at x=12 and the first city at x=58", function()
+    -- The city filters anchored off a stale slot index, so the first city
+    -- landed at x=28, under the 40px-wide "All" button (the reported
+    -- overlap). Each city must anchor to the content at 58 + (slot - 1) * 30,
+    -- clearing All's right edge at x=52.
+    local world = T.newWorld()
+    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(mage)
+    local NS = mage.env.Muber
+    local factionCount = 0
+    for _, portal in ipairs(NS.Portals) do
+        if portal.faction == NS.Util.Faction() then factionCount = factionCount + 1 end
+    end
+
+    local all = ui.filterButtons[1]
+    T.eq(all.button.points[1][1], "TOPLEFT", "All anchors to the content top-left")
+    T.eq(all.button.points[1][2], ui.tabs.find.content, "All anchors to the Find content")
+    T.eq(all.button.points[1][4], 12, "All x offset")
+    T.eq(all.button.width, 40, "All is 40px wide")
+    T.eq(#ui.filterButtons, 1 + factionCount, "All plus the faction portals")
+    for index = 2, #ui.filterButtons do
+        local f = ui.filterButtons[index]
+        T.eq(f.button.points[1][1], "TOPLEFT", "city filters anchor to the content")
+        T.eq(f.button.points[1][2], ui.tabs.find.content, "anchored to the Find content")
+        T.eq(f.button.points[1][4], 58 + (index - 2) * 30, "city " .. (index - 1) .. " x offset")
+    end
+    T.ok(ui.filterButtons[2].button.points[1][4] >= all.button.points[1][4] + all.button.width,
+        "the first city clears the All button")
+end)
+
 T.test("the My Portals tab carries a red badge with the pending request count", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
@@ -437,7 +482,9 @@ T.test("mage list scales past the old seven-row cap through the scroll area", fu
     T.settle(world)
     local ui = openWindow(client)
 
-    local ROW_PITCH, VIEWPORT = 30, 176
+    -- ROW_PITCH and VIEWPORT mirror the Find tab geometry in UI/MainFrame
+    -- (LIST_VIEWPORT grew 176 -> 280 with the 860x600 window).
+    local ROW_PITCH, VIEWPORT = 30, 280
     local function manyNames(count)
         local list = {}
         for index = 1, count do list[#list + 1] = { name = "Mage" .. index, prices = { SW = 5 } } end
@@ -535,11 +582,13 @@ end)
 
 T.test("portal rows carry icons, offer checks and explain unlearned portals", function()
     -- Forever's UICheckButtonTemplate is pure art: no OnClick script and no
-    -- auto-toggle. Production computes the next state from MuberDB and the
-    -- refresh re-syncs the widget, so the check reflects the DB in every
-    -- state. Unlearned rows keep a grey "Name (not learned)" label and an
-    -- enabled check (a disabled control can never show a tooltip on Forever);
-    -- clicking hits the SetDestination guard, which prints the guidance.
+    -- auto-toggle, and CheckButtons have no SetEnabled. Production computes
+    -- the next state from MuberDB and the refresh re-syncs the widget.
+    -- Unlearned rows show a grey name plus a separate "(unlearned)" marker,
+    -- hide the price box, and dim + mouse-disable the check (EnableMouse is
+    -- the only disable mechanism on Forever; SetDestination still refuses
+    -- the click as defense). The name label carries the hover explanation,
+    -- because a mouse-disabled check can never fire OnEnter.
     local world = T.newWorld()
     local learner = world:addClient("Learner", { spells = { 10059 } }) -- only Stormwind
     T.settle(world)
@@ -553,20 +602,28 @@ T.test("portal rows carry icons, offer checks and explain unlearned portals", fu
         T.eq(row.portal.code, portal.code, "row " .. index .. " is " .. portal.code)
         T.eq(row.icon.texture, portal.icon, portal.code .. " row shows its icon")
         T.ok(row.nameLabel.text:find(portal.name, 1, true), portal.code .. " row names the portal")
+        T.ok(row.unlearnedLabel, portal.code .. " row has an unlearned marker")
     end
 
     -- Stormwind is learned and enabled by default; Ironforge is not.
     local sw, ironforge = ui.portalRows[1], ui.portalRows[2]
     T.ok(sw.check:GetChecked(), "learned portal check starts checked")
     T.ok(sw.priceEdit.shown, "learned portal shows its price box")
-    T.ok(ironforge.nameLabel.text:find("(not learned)", 1, true), "unlearned label is the compact form")
+    T.eq(sw.check.mouseEnabled, true, "learned check accepts the mouse")
+    T.eq(sw.check.alpha, 1, "learned check is fully opaque")
+    T.ok(not sw.unlearnedLabel.shown, "learned row hides the unlearned marker")
+
+    T.ok(ironforge.unlearnedLabel.shown, "unlearned row shows the marker")
+    T.ok(ironforge.unlearnedLabel.text:find("(unlearned)", 1, true), "the marker reads (unlearned)")
     T.ok(not ironforge.priceEdit.shown, "unlearned portal hides its price box")
-    T.ok(ironforge.check:IsEnabled(), "unlearned check stays enabled so it can show a tooltip")
+    T.eq(ironforge.check.mouseEnabled, false, "unlearned check is mouse-disabled")
+    T.ok(ironforge.check.alpha < 1, "unlearned check is dimmed")
 
-    ironforge.check:RunScript("OnEnter")
+    ironforge.nameLabel:RunScript("OnEnter")
     local tip = learner.env.GameTooltip.text or ""
-    T.ok(tip:find("haven't learned", 1, true), "unlearned tooltip explains the missing spell")
+    T.ok(tip:find("haven't learned", 1, true), "unlearned name tooltip explains the missing spell")
 
+    -- The click guard stays as defense even though the check is disabled.
     ironforge.check:RunScript("OnClick")
     local guidance = false
     for _, text in ipairs(world:visibleTexts("Learner")) do
@@ -575,11 +632,13 @@ T.test("portal rows carry icons, offer checks and explain unlearned portals", fu
     T.ok(guidance, "click prints the SetDestination guidance")
     T.ok(not ironforge.check:GetChecked(), "the refused click leaves the check unchecked")
 
-    -- Learn Ironforge mid-session and refresh: label and tooltip switch.
+    -- Learn Ironforge mid-session and refresh: marker, alpha and tooltip switch.
     learner.env.LearnSpellForTests(11416)
     ui:Refresh()
-    T.ok(not ironforge.nameLabel.text:find("not learned", 1, true), "learned label drops the marker")
-    ironforge.check:RunScript("OnEnter")
+    T.ok(not ironforge.unlearnedLabel.shown, "learned row drops the marker")
+    T.eq(ironforge.check.mouseEnabled, true, "learned check accepts the mouse again")
+    T.eq(ironforge.check.alpha, 1, "learned check is opaque again")
+    ironforge.nameLabel:RunScript("OnEnter")
     tip = learner.env.GameTooltip.text or ""
     T.ok(tip:find("Toggle", 1, true), "learned tooltip explains the toggle")
     T.ok(not tip:find("haven't learned", 1, true), "learned tooltip no longer claims the spell is missing")
