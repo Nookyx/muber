@@ -196,6 +196,10 @@ function frameMeta:ClearFocus() end
 function frameMeta:SetMovable(movable) self.movable = movable and true or false end
 function frameMeta:SetNumeric(numeric) self.numeric = numeric and true or false end
 function frameMeta:SetWordWrap(wrap) self.wordWrap = wrap and true or false end
+-- CheckButton state (MUB-9). Forever's UICheckButtonTemplate does not
+-- auto-toggle, so state is only what production sets; default unchecked.
+function frameMeta:GetChecked() return self.checked and true or false end
+function frameMeta:SetChecked(checked) self.checked = checked and true or false end
 function frameMeta:SetNormalFontObject(font) self.normalFontObject = font end
 function frameMeta:SetHighlightFontObject(font) self.highlightFontObject = font end
 function frameMeta:StartMoving() self.moving = true end
@@ -444,6 +448,7 @@ local function NewClient(world, name, opts)
         hardFail = opts.hardFail,
         knownSpells = opts.spells or {},
         combat = opts.combat or false,
+        zone = opts.zone or "Stormwind City", -- GetZoneText result (MUB-8 zone sort)
         secretNotFound = opts.secretNotFound,
         notFoundQuotes = opts.notFoundQuotes, -- "unicode" wraps the name in UTF-8 curly quotes
         notFoundDelay = opts.notFoundDelay,   -- seconds before the not-found response arrives
@@ -482,6 +487,10 @@ local function NewClient(world, name, opts)
     env.UIPanelButtonTemplate = { Name = "UIPanelButtonTemplate" }
     env.InputBoxTemplate = { Name = "InputBoxTemplate" }
     env.BasicFrameTemplateWithInset = { Name = "BasicFrameTemplateWithInset" }
+    -- MUB-9: the offer and free-mode check buttons are built from this
+    -- template. It is pure art on Forever (no OnClick script, no auto-toggle);
+    -- production toggles explicitly and the harness mirrors that contract.
+    env.UICheckButtonTemplate = { Name = "UICheckButtonTemplate" }
 
     env.UIParent = NewControl(client, "Frame", "UIParent")
     env.Minimap = NewControl(client, "Frame", "Minimap")
@@ -609,7 +618,7 @@ local function NewClient(world, name, opts)
     function env.GetRealmName() return client.nameSplit and "" or client.realm end
     function env.GetNormalizedRealmName() return client.nameSplit and "" or client.realm end
     function env.GetCurrentRegionName() return client.region end
-    function env.GetZoneText() return "Stormwind City" end
+    function env.GetZoneText() return client.zone end
     function env.GetSubZoneText() return "Mage District" end
     function env.GetRealZoneText() return "Stormwind City" end
 

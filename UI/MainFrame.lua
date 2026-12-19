@@ -1,5 +1,6 @@
--- Main Muber window. UI callbacks delegate to Services/Transport; no business
--- logic should be embedded here.
+-- Main Muber window: a tabbed shell (MUB-7) with the Find a Portal tab
+-- (MUB-8), the Mage-only My Portals tab (MUB-9) and the Network tab.
+-- UI callbacks delegate to Services/Transport; no business logic lives here.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
@@ -13,6 +14,35 @@ local DiagnosticsMod = NS.Mod("Core.Net.Diagnostics")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local PresenceMod = NS.Mod("Core.Net.Presence")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
+
+-- ---------------------------------------------------------------------------
+-- Geometry (MUB-7/8/9). Fixed sizes live here as named constants; the build
+-- code below anchors everything to the content frames with these values.
+-- ---------------------------------------------------------------------------
+
+local FRAME_WIDTH, FRAME_HEIGHT = 560, 440
+local TAB_WIDTH, TAB_HEIGHT, TAB_GAP = 150, 30, 6
+local TAB_TOP = -28
+local CONTENT_LEFT, CONTENT_TOP = 14, -64
+local CONTENT_WIDTH = FRAME_WIDTH - 2 * CONTENT_LEFT
+local CONTENT_HEIGHT = FRAME_HEIGHT + CONTENT_TOP - 12
+
+-- Find tab list: row pitch/height, column offsets and the scroll viewport.
+local LIST_WIDTH = 508
+local LIST_VIEWPORT = 176
+local ROW_PITCH, ROW_HEIGHT = 30, 26
+local ROW_WIDTH = LIST_WIDTH
+local NAME_COL_X, NAME_COL_WIDTH = 6, 128
+local ZONE_COL_X, ZONE_COL_WIDTH = 140, 100
+local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 250, 20, 88
+
+-- Find tab request panel: destination buttons and the offer controls.
+local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
+
+-- My Portals tab: portal rows and the requests section.
+local PORTAL_ROW_PITCH, PORTAL_ROW_HEIGHT = 34, 32
+local PORTAL_ICON = 32
+local REQUEST_ROW_PITCH = 24
 
 local function SafeClick(callback)
     return function(self, ...)
@@ -43,7 +73,37 @@ local function CreateButton(parent, text, x, y, width, height, callback, tooltip
     return button
 end
 
--- Portal-button tooltip that matches the current learned state.
+local function CreateLabel(parent, text, x, y, width, fontObject)
+    local label = parent:CreateFontString(nil, "OVERLAY", fontObject or "GameFontHighlight")
+    label:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
+    if width then label:SetWidth(width) end
+    label:SetJustifyH("LEFT")
+    label:SetText(text or "")
+    return label
+end
+
+-- Gold selection border: four 1px strips around the control. Used for the
+-- selected tab underline alternative, the listing rows, the destination
+-- buttons and the destination filter buttons. Returns { Show, Hide }.
+local function AddSelectionBorder(control, width, height)
+    local parts = {}
+    local function strip(w, h, point, relPoint, x, y)
+        local tex = control:CreateTexture(nil, "BORDER")
+        tex:SetSize(w, h)
+        tex:SetPoint(point, control, relPoint or point, x or 0, y or 0)
+        tex:SetColorTexture(1, 0.82, 0, 1)
+        tex:Hide()
+        parts[#parts + 1] = tex
+    end
+    strip(width, 1, "TOPLEFT", "TOPLEFT")
+    strip(width, 1, "BOTTOMLEFT", "BOTTOMLEFT")
+    strip(1, height, "TOPLEFT", "TOPLEFT")
+    strip(1, height, "TOPRIGHT", "TOPRIGHT")
+    return { parts = parts, Show = function() for _, tex in ipairs(parts) do tex:Show() end end,
+        Hide = function() for _, tex in ipairs(parts) do tex:Hide() end end }
+end
+
+-- Portal tooltip that matches the current learned state.
 -- SetMotionScriptsWhileAllowed does not exist on Forever, so a disabled
 -- button can never fire OnEnter/OnLeave; unlearned portals stay enabled and
 -- explain themselves here (clicking is refused by Services.SetDestination,
@@ -55,51 +115,30 @@ local function PortalTooltip(portal, learned)
     return "Toggle whether " .. portal.name .. " is included in your portal advert."
 end
 
--- Right-aligned counterpart of CreateButton: anchors to the parent's right
--- edge so a row of buttons stays tidy regardless of their widths.
-local function CreateRightButton(parent, text, rightInset, y, width, height, callback, tooltip)
-    local button = CreateButton(parent, text, 0, y, width, height, callback, tooltip)
-    button:ClearAllPoints()
-    button:SetPoint("TOPRIGHT", parent, "TOPRIGHT", rightInset, y)
-    return button
-end
-
-local function CreateLabel(parent, text, x, y, width, fontObject)
-    local label = parent:CreateFontString(nil, "OVERLAY", fontObject or "GameFontHighlight")
-    label:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
-    if width then label:SetWidth(width) end
-    label:SetJustifyH("LEFT")
-    label:SetText(text or "")
-    return label
-end
-
--- Adds a small icon inside a panel button and left-aligns the button text so
--- it clears the icon. The Text child comes from UIPanelButtonTemplate; guard
--- it because not every client/button exposes it.
-local function AddButtonIcon(button, iconPath)
-    if not iconPath or iconPath == "" then return nil end
-    local icon = button:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(16, 16)
-    icon:SetPoint("LEFT", button, "LEFT", 7, 0)
-    icon:SetTexture(iconPath)
-    button.icon = icon
-    if button.Text then
-        button.Text:ClearAllPoints()
-        button.Text:SetPoint("LEFT", button, "LEFT", 28, 0)
-        button.Text:SetJustifyH("LEFT")
-    end
-    return icon
-end
-
-local function CreateNumericEditBox(parent, width, initialValue, tooltip)
+-- Numeric edit box with an optional commit-on-focus-loss. Enter releases
+-- focus, which fires OnEditFocusLost, so the commit runs from exactly one
+-- script; Escape restores the last synced text and cancels. The commit
+-- callback receives (editBox, text) and decides what an empty box means.
+local function CreateNumericEditBox(parent, width, initialValue, tooltip, onCommit)
     local edit = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
     edit:SetSize(width, 24)
     edit:SetAutoFocus(false)
     edit:SetNumeric(true)
     edit:SetMaxLetters(7)
     edit:SetText(tostring(initialValue or 0))
-    edit:SetScript("OnEscapePressed", SafeClick(function(self) self:ClearFocus() end))
+    edit.lastText = tostring(initialValue or 0)
+    edit:SetScript("OnEscapePressed", SafeClick(function(self)
+        self:SetText(self.lastText or "")
+        self:ClearFocus()
+    end))
     edit:SetScript("OnEnterPressed", SafeClick(function(self) self:ClearFocus() end))
+    if onCommit then
+        edit:SetScript("OnEditFocusLost", SafeClick(function(self)
+            local text = self:GetText()
+            if text == self.lastText then return end
+            onCommit(self, text)
+        end))
+    end
     SetControlTooltip(edit, tooltip or "Enter a whole-gold amount.")
     return edit
 end
@@ -115,21 +154,108 @@ local function DestinationsForListing(listing)
     return result
 end
 
--- Mage rows are children of the mage-list scroll child and are created on
--- demand by Refresh(), so the pool always covers the full listing
--- count. Rows keep the old 30px pitch and 26px height inside the 396px-wide
--- scroll area.
+-- The portal a fresh listing selection lands on: the destination filter city
+-- when the listing offers it (MUB-8: selecting a city preselects it in the
+-- request panel), else the first offered portal.
+local function FirstChoicePortal(listing)
+    if listing and UI.findFilter and listing.prices and listing.prices[UI.findFilter] ~= nil then
+        return UI.findFilter
+    end
+    local choices = DestinationsForListing(listing)
+    return choices[1] and choices[1].code or nil
+end
+
+-- Mage rows are children of the Find-tab scroll child and are created on
+-- demand by RefreshFind(), so the pool always covers the full listing
+-- count. Plain buttons (no Blizzard template) with name, zone and one icon
+-- plus price per offered portal; hover highlight and a gold selection
+-- border, no text prefix (MUB-8).
 local function CreateMageRow(scrollChild, index)
-    local row = CreateButton(scrollChild, "", 0, -((index - 1) * 30), 396, 26, function(button)
-        if not button.mageName then return end
-        UI.selectedMage = button.mageName
-        local choices = DestinationsForListing(NS.State.listings[UtilMod.NameKey(button.mageName)])
-        UI.selectedPortal = choices[1] and choices[1].code or nil
+    local row = CreateFrame("Button", nil, scrollChild)
+    row:SetSize(ROW_WIDTH, ROW_HEIGHT)
+    row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, -((index - 1) * ROW_PITCH))
+    row:RegisterForClicks("LeftButtonUp")
+
+    local highlight = row:CreateTexture(nil, "HIGHLIGHT")
+    highlight:SetSize(ROW_WIDTH, ROW_HEIGHT)
+    highlight:SetPoint("TOPLEFT", row, "TOPLEFT")
+    highlight:SetColorTexture(1, 1, 1, 0.12)
+    highlight:Hide()
+    row.highlightTex = highlight
+    row:SetScript("OnEnter", function(self) self.highlightTex:Show() end)
+    row:SetScript("OnLeave", function(self) self.highlightTex:Hide() end)
+
+    row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.nameText:SetPoint("TOPLEFT", row, "TOPLEFT", NAME_COL_X, -2)
+    row.nameText:SetWidth(NAME_COL_WIDTH)
+    row.nameText:SetJustifyH("LEFT")
+
+    row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.zoneText:SetPoint("TOPLEFT", row, "TOPLEFT", ZONE_COL_X, -2)
+    row.zoneText:SetWidth(ZONE_COL_WIDTH)
+    row.zoneText:SetJustifyH("LEFT")
+
+    row.cells = {}
+    for slot = 1, DEST_MAX do
+        local icon = row:CreateTexture(nil, "ARTWORK")
+        icon:SetSize(PORTAL_ICON_SIZE, PORTAL_ICON_SIZE)
+        icon:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -3)
+        icon:Hide()
+        local price = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        price:SetPoint("LEFT", icon, "RIGHT", 4, 0)
+        price:SetJustifyH("LEFT")
+        price:Hide()
+        row.cells[#row.cells + 1] = { icon = icon, price = price }
+    end
+
+    row.border = AddSelectionBorder(row, ROW_WIDTH, ROW_HEIGHT)
+    row:SetScript("OnClick", SafeClick(function(self)
+        if not self.mageName then return end
+        UI.selectedMage = self.mageName
+        UI.selectedPortal = FirstChoicePortal(NS.State.listings[UtilMod.NameKey(self.mageName)])
         UI:Refresh()
-    end)
-    row:SetNormalFontObject("GameFontHighlightSmall")
-    row:SetHighlightFontObject("GameFontHighlightSmall")
+    end))
     return row
+end
+
+-- One tab button: plain Button (no Blizzard tab template, so no template
+-- risk on Forever), 20x20 icon, label, hover highlight and a gold selected
+-- underline. The icon spec comes from Constants.TabIcons: a texture path or
+-- the per-faction portal atlas.
+local function CreateTabButton(parent, id, label, iconSpec, x)
+    local button = CreateFrame("Button", nil, parent)
+    button:SetSize(TAB_WIDTH, TAB_HEIGHT)
+    button:SetPoint("TOPLEFT", parent, "TOPLEFT", x, TAB_TOP)
+    button:RegisterForClicks("LeftButtonUp")
+
+    local highlight = button:CreateTexture(nil, "HIGHLIGHT")
+    highlight:SetSize(TAB_WIDTH, TAB_HEIGHT)
+    highlight:SetPoint("TOPLEFT", button, "TOPLEFT")
+    highlight:SetColorTexture(1, 1, 1, 0.15)
+
+    local icon = button:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(20, 20)
+    icon:SetPoint("LEFT", button, "LEFT", 10, 0)
+    if iconSpec.Texture then
+        icon:SetTexture(iconSpec.Texture)
+    elseif iconSpec.Atlas then
+        icon:SetAtlas(ConstantsMod.MinimapIcons[UtilMod.Faction()] or ConstantsMod.MinimapIcons.Alliance)
+    end
+
+    local text = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    text:SetPoint("LEFT", button, "LEFT", 36, 0)
+    text:SetJustifyH("LEFT")
+    text:SetText(label)
+
+    local selectedBar = button:CreateTexture(nil, "ARTWORK")
+    selectedBar:SetSize(TAB_WIDTH, 2)
+    selectedBar:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT")
+    selectedBar:SetColorTexture(1, 0.82, 0, 1)
+    selectedBar:Hide()
+
+    button:SetScript("OnClick", SafeClick(function() UI:SelectTab(id) end))
+    SetControlTooltip(button, "Show the " .. label .. " tab.")
+    return button, selectedBar
 end
 
 -- The minimap button mirrors the same online state as this frame. It is
@@ -137,6 +263,36 @@ end
 function UI:SetMinimapButton(button)
     self.minimapButton = button
     if button and type(button.Refresh) == "function" then button:Refresh() end
+end
+
+-- Show the given tab and hide the others. Combat lockdown blocks the switch
+-- silently, exactly like the close button (MUB-7).
+function UI:SelectTab(id)
+    local tab = self.tabs and self.tabs[id]
+    if not tab then return end
+    if not UtilMod.CanMutateUI() then return end
+    self.activeTab = id
+    for tabId, entry in pairs(self.tabs) do
+        local active = (tabId == id)
+        entry.content:SetShown(active)
+        if entry.selectedBar then entry.selectedBar:SetShown(active) end
+    end
+    self:Refresh()
+end
+
+-- Red count badge on the My Portals tab (MUB-9): the number of pending
+-- incoming requests. Updated on every refresh; the only hint that a Mage has
+-- work to do, since the window always opens on Find.
+function UI:RefreshBadge()
+    local tab = self.tabs and self.tabs.portals
+    if not tab or not tab.badge then return end
+    local count = #ServicesMod.PendingIncoming()
+    if count > 0 then
+        tab.badge:SetText(count)
+        tab.badge:Show()
+    else
+        tab.badge:Hide()
+    end
 end
 
 function UI:Refresh()
@@ -150,49 +306,83 @@ function UI:Refresh()
     end
     if not self.frame or not self.frame:IsShown() then return end
 
-    local learned = #ServicesMod.EnabledPortals()
-    if MuberDB.online then
-        self.status:SetText("Portal service: |cff00ff00OFFERING|r")
-    elseif UtilMod.IsMage() and learned == 0 then
-        self.status:SetText("Portal service: |cffffcc66NOT OFFERING|r (no learned portals yet)")
-    else
-        self.status:SetText("Portal service: |cffff5555NOT OFFERING|r")
+    self:RefreshBadge()
+    if self.activeTab == "find" then
+        self:RefreshFind()
+    elseif self.activeTab == "portals" then
+        self:RefreshPortals()
+    elseif self.activeTab == "network" then
+        self:RefreshNetwork()
     end
-    if self.onlineButton then
-        self.onlineButton:SetText(MuberDB.online and "Go Offline" or "Go Online")
-    end
-    self.network:SetText("Network: " .. PresenceMod.StatusText() .. "    |    " .. TransportMod.StatusText() .. "    |    Peers: " .. DiscoveryMod.StatusText())
-    self.location:SetText("Location: " .. UtilMod.ZoneName() .. "    Default price: " ..
-        (MuberDB.free and "FREE" or (MuberDB.defaultPrice .. "g")))
+end
 
-    local mages = ServicesMod.ListingsSorted()
+-- ---------------------------------------------------------------------------
+-- Find a Portal tab (MUB-8)
+-- ---------------------------------------------------------------------------
+
+function UI:RefreshFind()
+    -- Status line: a colored dot plus the connection text. N counts every
+    -- current listing and ignores the destination filter.
+    local allListings = ServicesMod.ListingsSorted()
+    if TransportMod.OnNetwork() then
+        self.statusDot:SetColorTexture(0.2, 1, 0.2, 1)
+        self.statusText:SetText("Connected to MuberNet - " .. #allListings .. " Mages offering")
+    else
+        self.statusDot:SetColorTexture(1, 0.25, 0.25, 1)
+        self.statusText:SetText("|cffff5555Not connected to MuberNet|r")
+    end
+
+    -- Filter buttons: exactly one selected (gold border). The window always
+    -- opens on "All" and the choice is not saved.
+    for _, entry in ipairs(self.filterButtons) do
+        local selected = (entry.code == self.findFilter)
+        if selected then entry.border:Show() else entry.border:Hide() end
+    end
+
+    -- The list itself comes from the service so the UI never sorts or
+    -- compares zones itself.
+    local mages = ServicesMod.ListingsForFinder(self.findFilter)
     local rows = self.mageRows
     for index, listing in ipairs(mages) do
         local row = rows[index]
         if not row then
-            -- Rows are created on demand so any listing count is reachable
-            -- This follows the panel's existing pattern: the whole
-            -- window is built and mutated outside combat gating; the only
-            -- lockdown deferrals in the codebase live in Core/Net/Transport.
+            -- Rows are created on demand so any listing count is reachable.
+            -- This follows the panel's existing pattern: the whole window is
+            -- built and mutated outside combat gating; the only lockdown
+            -- deferrals in the codebase live in Core/Net/Transport.
             row = CreateMageRow(self.mageScrollChild, index)
             rows[index] = row
         end
-        local portalBits = {}
-        for _, portal in ipairs(ConstantsMod.Portals) do
-            local price = listing.prices[portal.code]
-            if price ~= nil then
-                portalBits[#portalBits + 1] = portal.name .. " " .. (price == 0 and "FREE" or (price .. "g"))
-            end
-        end
         row.mageName = listing.name
         row:Show()
-        row:SetText((self.selectedMage == listing.name and "|cffffff00» |r" or "") ..
-            UtilMod.ShortName(listing.name) .. " - " .. (listing.zone or "Unknown") ..
-            " - " .. table.concat(portalBits, ", "))
-        if self.selectedMage == listing.name and
-            (not self.selectedPortal or listing.prices[self.selectedPortal] == nil) then
-            local choices = DestinationsForListing(listing)
-            self.selectedPortal = choices[1] and choices[1].code or nil
+        row.nameText:SetText(UtilMod.ShortName(listing.name))
+        row.zoneText:SetText(listing.zone or "Unknown")
+        local selected = (self.selectedMage == listing.name)
+        if selected then row.border:Show() else row.border:Hide() end
+
+        -- One icon plus price per offered portal, own faction only (beacons
+        -- are same-faction anyway; the check keeps injected listings honest).
+        local slot = 0
+        for _, portal in ipairs(ConstantsMod.Portals) do
+            local price = listing.prices[portal.code]
+            if price ~= nil and portal.faction == UtilMod.Faction() then
+                slot = slot + 1
+                local cell = row.cells[slot]
+                if cell then
+                    cell.icon:SetTexture(portal.icon)
+                    cell.icon:Show()
+                    if price == 0 then
+                        cell.price:SetText("|cff00ff00FREE|r")
+                    else
+                        cell.price:SetText(price .. "g")
+                    end
+                    cell.price:Show()
+                end
+            end
+        end
+        for slot = slot + 1, #row.cells do
+            row.cells[slot].icon:Hide()
+            row.cells[slot].price:Hide()
         end
     end
     for index = #mages + 1, #rows do
@@ -200,76 +390,160 @@ function UI:Refresh()
         rows[index]:Hide()
     end
 
+    self.emptyState:SetShown(#mages == 0)
+
     -- Size the scroll child to the used extent and clamp the offset so a
     -- shrunken list cannot leave the view scrolled past the last row.
-    self.mageScrollChild:SetSize(396, #mages * 30)
+    self.mageScrollChild:SetSize(LIST_WIDTH, #mages * ROW_PITCH)
     local scrollRange = self.mageScroll:GetVerticalScrollRange()
     if self.mageScroll:GetVerticalScroll() > scrollRange then
         self.mageScroll:SetVerticalScroll(scrollRange)
     end
 
+    -- Selection rules: a selection whose listing expired (ListingTTL) or is
+    -- hidden by the destination filter is cleared; a selected portal the
+    -- listing no longer offers falls back to the filter city if offered,
+    -- else the first offered portal.
     local selectedKey = self.selectedMage and UtilMod.NameKey(self.selectedMage)
     local selected = selectedKey and NS.State.listings[selectedKey]
-    if selected and UtilMod.Now() - selected.seen <= ConstantsMod.ListingTTL then
-        self.selectedInfo:SetText("Selected: " .. UtilMod.ShortName(self.selectedMage) .. " (" .. (selected.zone or "Unknown") .. ")")
-        local portal = ConstantsMod.PortalByCode[self.selectedPortal]
-        if portal and selected.prices[portal.code] ~= nil then
-            local price = selected.prices[portal.code]
-            self.destinationButton:SetText("Destination: " .. portal.name .. " - " .. (price == 0 and "FREE" or (price .. "g")) .. "  ▾")
-            self.destinationButton:Enable()
-            self.requestButton:Enable()
-        else
-            self.destinationButton:SetText("Destination: choose a Mage destination")
-            self.destinationButton:Disable()
-            self.requestButton:Disable()
+    if selected then
+        local expired = UtilMod.Now() - (selected.seen or 0) > ConstantsMod.ListingTTL
+        local hidden = self.findFilter and (selected.prices or {})[self.findFilter] == nil
+        if expired or hidden then
+            self.selectedMage, self.selectedPortal = nil, nil
+            selected = nil
+        end
+    end
+
+    if selected then
+        self.selectedInfo:SetText("Request a portal from " .. UtilMod.ShortName(self.selectedMage))
+        if not self.selectedPortal or selected.prices[self.selectedPortal] == nil then
+            self.selectedPortal = FirstChoicePortal(selected)
         end
     else
-        self.selectedMage = nil
-        self.selectedPortal = nil
         self.selectedInfo:SetText("Select a Mage above to request a portal.")
-        self.destinationButton:SetText("Destination: -")
-        self.destinationButton:Disable()
-        self.requestButton:Disable()
+        self.selectedPortal = nil
     end
 
-    -- The grid only contains own-faction portals (compacted at frame
-    -- build), so every button is refreshed directly; there is no other-faction
-    -- Hide() branch anymore. Show() stays because the harness (and a frame
-    -- shown during lockdown) can present a button as hidden.
-    for _, button in ipairs(self.portalButtons) do
-        local portal = button.portal
-        local learned = ServicesMod.IsPortalLearned(portal)
-        local enabled = MuberDB.destinations[portal.code]
-        local label
-        if learned == false then
-            -- Compact grey label; the old "[NOT LEARNED] Name"
-            -- prefix overflowed the 192px button.
-            label = "|cff888888" .. portal.name .. " (unlearned)|r"
+    -- Destination buttons: one per portal the selected listing offers
+    -- (max 3), price below, gold border on UI.selectedPortal.
+    local choices = selected and DestinationsForListing(selected) or {}
+    for index, entry in ipairs(self.destButtons) do
+        local portal = choices[index]
+        if portal then
+            local price = selected.prices[portal.code]
+            entry.icon:SetTexture(portal.icon)
+            entry.icon:Show()
+            entry.price:SetText(price == 0 and "|cff00ff00FREE|r" or (price .. "g"))
+            entry.price:Show()
+            entry.button:Show()
+            entry.portalCode = portal.code
+            entry.button.portalCode = portal.code -- the OnClick reads self.portalCode
+            if self.selectedPortal == portal.code then entry.border:Show() else entry.border:Hide() end
+            SetControlTooltip(entry.button, "Request a portal to " .. portal.name .. ".")
         else
-            label = (enabled and "|cff00ff00[ON]|r " or "|cffff6666[OFF]|r ") .. portal.name
-            if learned == true then
-                local price = ServicesMod.PortalPrice(portal.code)
-                label = label .. "  " .. (price == 0 and "FREE" or (price .. "g"))
+            entry.button:Hide()
+            entry.price:Hide()
+            entry.border:Hide()
+            entry.portalCode = nil
+            entry.button.portalCode = nil
+        end
+    end
+
+    -- Latest outgoing request, colored by status (MUB-8).
+    local latest = MuberDB.outgoing[1]
+    if latest then
+        local portal = ConstantsMod.PortalByCode[latest.portalCode]
+        local color = "|cffffffff"
+        if latest.status == "Pending" or latest.status == "Queued" then color = "|cffffff00"
+        elseif latest.status == "Accepted" then color = "|cff00ff00"
+        elseif latest.status == "Declined" then color = "|cffff5555" end
+        self.outgoingInfo:SetText("Latest request: " .. UtilMod.ShortName(latest.mage) .. " - " ..
+            (portal and portal.name or latest.portalCode) .. " - " .. color .. tostring(latest.status) .. "|r")
+    else
+        self.outgoingInfo:SetText("No portal requests sent.")
+    end
+end
+
+-- ---------------------------------------------------------------------------
+-- My Portals tab (MUB-9, Mages only)
+-- ---------------------------------------------------------------------------
+
+function UI:RefreshPortals()
+    local learned = #ServicesMod.EnabledPortals()
+    if MuberDB.online then
+        self.portalStateLabel:SetText("Portal service: |cff00ff00OFFERING|r")
+    elseif learned == 0 then
+        self.portalStateLabel:SetText("Portal service: |cffffcc66NOT OFFERING|r (check a learned portal below)")
+    else
+        self.portalStateLabel:SetText("Portal service: |cffff5555NOT OFFERING|r")
+    end
+    self.onlineButton:SetText(MuberDB.online and "Stop offering" or "Start offering")
+
+    for _, entry in ipairs(self.portalRows) do
+        local portal = entry.portal
+        local isLearned = ServicesMod.IsPortalLearned(portal)
+        if isLearned == false then
+            -- Grey name with "(not learned)"; no price box. The check button
+            -- stays enabled (Forever cannot show tooltips on disabled
+            -- controls) and SetDestination refuses the click with guidance.
+            entry.nameLabel:SetText("|cff888888" .. portal.name .. " (not learned)|r")
+            entry.priceEdit:Hide()
+            entry.gLabel:Hide()
+            entry.defaultLabel:Hide()
+            entry.resetButton:Hide()
+            entry.freeLabel:Hide()
+        elseif MuberDB.free then
+            -- Free mode: price boxes hidden, green FREE label instead.
+            entry.nameLabel:SetText(portal.name)
+            entry.priceEdit:Hide()
+            entry.gLabel:Hide()
+            entry.defaultLabel:Hide()
+            entry.resetButton:Hide()
+            entry.freeLabel:Show()
+        else
+            entry.nameLabel:SetText(portal.name)
+            entry.freeLabel:Hide()
+            entry.priceEdit:Show()
+            entry.gLabel:Show()
+            -- Prefill the effective price, but never clobber text the player
+            -- is typing (a network refresh must not eat an in-progress edit):
+            -- only resync when the box still holds the last synced text.
+            if entry.priceEdit.lastText == nil or entry.priceEdit:GetText() == entry.priceEdit.lastText then
+                local price = tostring(ServicesMod.PortalPrice(portal.code))
+                entry.priceEdit:SetText(price)
+                entry.priceEdit.lastText = price
+            end
+            if MuberDB.prices[portal.code] == nil then
+                -- Default state: grey number plus the grey "default" label.
+                entry.priceEdit:SetTextColor(0.55, 0.55, 0.55)
+                entry.defaultLabel:SetText("default")
+                entry.defaultLabel:Show()
+                entry.resetButton:Hide()
+            else
+                -- Own price: white number and a Reset button.
+                entry.priceEdit:SetTextColor(1, 1, 1)
+                entry.defaultLabel:Hide()
+                entry.resetButton:Show()
             end
         end
-        button:SetText(label)
-        button:Show()
-        -- Never Disable() here - a disabled button cannot show a
-        -- tooltip on Forever. The tooltip tracks the learned state; clicking
-        -- an unlearned portal is refused by Services.SetDestination with a
-        -- printed explanation.
-        button:Enable()
-        SetControlTooltip(button, PortalTooltip(portal, learned))
+        entry.check:SetChecked(not not MuberDB.destinations[portal.code])
+        SetControlTooltip(entry.check, PortalTooltip(portal, isLearned))
     end
 
+    self.freeCheck:SetChecked(not not MuberDB.free)
+
+    -- Requests section: title carries the pending count; rows keep the
+    -- per-refresh wiring of the click handlers (no stale row index).
     local pending = ServicesMod.PendingIncoming()
+    self.requestsTitle:SetText("Requests (" .. #pending .. ")")
     for index, row in ipairs(self.requestRows) do
         local request = pending[index]
         if request then
             local item = request
             local portal = ConstantsMod.PortalByCode[request.portalCode]
-            row.label:SetText(UtilMod.ShortName(request.customer) .. " → " ..
-                (portal and portal.name or request.portalCode) .. " (" .. (request.tip or 0) .. "g)")
+            row.label:SetText(UtilMod.ShortName(request.customer) .. "  to " ..
+                (portal and portal.name or request.portalCode) .. "  " .. (request.tip or 0) .. "g")
             row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
             row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
             SetControlTooltip(row.accept, "Accept this portal request. Inviting and casting remain manual.")
@@ -279,31 +553,16 @@ function UI:Refresh()
             row:Hide()
         end
     end
-
-    local latest = MuberDB.outgoing[1]
-    if latest then
-        local portal = ConstantsMod.PortalByCode[latest.portalCode]
-        self.outgoingInfo:SetText("Latest request: " .. UtilMod.ShortName(latest.mage) .. " - " ..
-            (portal and portal.name or latest.portalCode) .. " - " .. latest.status)
-    else
-        self.outgoingInfo:SetText("No portal requests sent.")
-    end
 end
 
-function UI:CycleDestination()
-    local selectedKey = self.selectedMage and UtilMod.NameKey(self.selectedMage)
-    local listing = selectedKey and NS.State.listings[selectedKey]
-    if not listing then return end
-    local choices = DestinationsForListing(listing)
-    if #choices == 0 then return end
+-- ---------------------------------------------------------------------------
+-- Network tab
+-- ---------------------------------------------------------------------------
 
-    local current = 0
-    for index, portal in ipairs(choices) do
-        if portal.code == self.selectedPortal then current = index break end
-    end
-    current = (current % #choices) + 1
-    self.selectedPortal = choices[current].code
-    self:Refresh()
+function UI:RefreshNetwork()
+    self.networkLines[1]:SetText(PresenceMod.StatusText())
+    self.networkLines[2]:SetText(TransportMod.StatusText())
+    self.networkLines[3]:SetText(DiscoveryMod.StatusText())
 end
 
 function UI:Show()
@@ -313,7 +572,7 @@ function UI:Show()
         -- strata, so other addons' frames covered the panel. HIGH sits above
         -- most addon frames and below Blizzard's DIALOG popups.
         frame:SetFrameStrata("HIGH")
-        frame:SetSize(860, 600)
+        frame:SetSize(FRAME_WIDTH, FRAME_HEIGHT)
         frame:SetPoint("CENTER")
         frame:SetMovable(true)
         frame:EnableMouse(true)
@@ -336,146 +595,297 @@ function UI:Show()
         SetControlTooltip(closeButton, "Close the Muber window.")
         self.closeButton = closeButton
 
-        self.status = CreateLabel(frame, "Portal service: NOT OFFERING", 18, -36, 520, "GameFontNormalLarge")
-        self.network = CreateLabel(frame, "Network: connecting to MuberNet automatically...", 18, -62, 824, "GameFontHighlightSmall")
-        self.location = CreateLabel(frame, "Location: Unknown", 18, -82, 824, "GameFontHighlight")
-
-        -- Beta.7 playtest: the Go Online tooltip is class-aware.
-        -- A non-mage can never turn advertising on (Services.SetOnline
-        -- forces MuberDB.online false), so the generic "Offer or stop
-        -- offering" text would mislead.
-        local onlineTooltip
-        if UtilMod.IsMage() then
-            onlineTooltip = "Offer or stop offering portal services. Network presence is unaffected."
-        else
-            onlineTooltip = "Connect to the Muber network to find Mages and request portals. Portal advertising is Mage-only."
+        -- Tab shell (MUB-7). One content frame per tab, built below the tab
+        -- strip; the My Portals tab exists for Mages only (class cannot
+        -- change during a session, so this stays a build-time branch).
+        self.tabs = {}
+        self.tabOrder = {}
+        self.activeTab = "find"
+        local tabIcons = ConstantsMod.TabIcons
+        local function AddTab(id, label, iconSpec)
+            local x = CONTENT_LEFT + #self.tabOrder * (TAB_WIDTH + TAB_GAP)
+            local button, selectedBar = CreateTabButton(frame, id, label, iconSpec, x)
+            local content = CreateFrame("Frame", nil, frame)
+            content:SetSize(CONTENT_WIDTH, CONTENT_HEIGHT)
+            content:SetPoint("TOPLEFT", frame, "TOPLEFT", CONTENT_LEFT, CONTENT_TOP)
+            content:Hide()
+            self.tabs[id] = { button = button, content = content, selectedBar = selectedBar }
+            self.tabOrder[#self.tabOrder + 1] = id
+            return content
         end
-        self.onlineButton = CreateButton(frame, "Go Online", 18, -106, 120, 26, function()
-            ServicesMod.SetOnline(not MuberDB.online)
-        end, onlineTooltip)
-        CreateRightButton(frame, "Help", -18, -106, 80, 26, function() NS.Mod("Core.Commands").Help() end)
-        CreateRightButton(frame, "Network Test", -104, -106, 105, 26, function() DiagnosticsMod.Run() end)
-        CreateRightButton(frame, "Scan for Mages", -215, -106, 120, 26, function() ServicesMod.ScanForMages() end)
 
-        CreateLabel(frame, "Available Mages", 18, -148, 400, "GameFontNormal")
+        -- ----- Find a Portal tab (MUB-8) -----
+        local find = AddTab("find", "Find a Portal", tabIcons.Find)
 
-        -- The mage list lives in a scroll frame so any listing count
-        -- is reachable. 210px shows seven 30px rows; the template's scrollbar
-        -- lands at x 420..436, clear of the right column at 445. The template
-        -- ships wheel handlers but the client only dispatches wheel events to
-        -- frames that opt in, so enable it once here, at creation time.
-        local mageScroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
-        mageScroll:SetSize(396, 210)
-        mageScroll:SetPoint("TOPLEFT", frame, "TOPLEFT", 18, -170)
+        self.statusDot = find:CreateTexture(nil, "ARTWORK")
+        self.statusDot:SetSize(10, 10)
+        self.statusDot:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -10)
+        self.statusDot:SetColorTexture(1, 0.25, 0.25, 1)
+        self.statusText = CreateLabel(find, "Not connected to MuberNet", 28, -8, 400, "GameFontHighlightSmall")
+        CreateButton(find, "Scan", 444, -8, 76, 24, function() ServicesMod.ScanForMages() end,
+            "Ask the network for Mages offering portals.")
+
+        -- Destination filter: "All" plus one city icon button per own-faction
+        -- portal. Exactly one is selected (gold border); the choice is not
+        -- saved and the window always opens on "All".
+        self.findFilter = nil
+        self.filterButtons = {}
+        local allButton = CreateButton(find, "All", 12, -36, 40, 24, function()
+            UI.findFilter = nil
+            UI:Refresh()
+        end, "Show every Mage, regardless of destination.")
+        self.filterButtons[#self.filterButtons + 1] = {
+            code = nil, button = allButton, border = AddSelectionBorder(allButton, 40, 24),
+        }
+        for _, portal in ipairs(ConstantsMod.Portals) do
+            if portal.faction == UtilMod.Faction() then
+                local index = #self.filterButtons -- 1-based slot after "All"
+                local button = CreateFrame("Button", nil, find)
+                button:SetSize(24, 24)
+                button:SetPoint("TOPLEFT", find, "TOPLEFT", 58 + (index - 2) * 30, -36)
+                button:RegisterForClicks("LeftButtonUp")
+                local icon = button:CreateTexture(nil, "ARTWORK")
+                icon:SetSize(16, 16)
+                icon:SetPoint("CENTER", button, "CENTER")
+                icon:SetTexture(portal.icon)
+                local code = portal.code
+                button:SetScript("OnClick", SafeClick(function()
+                    -- Selecting a city filters the list and preselects the
+                    -- city in the request panel for the current selection.
+                    UI.findFilter = code
+                    local key = UI.selectedMage and UtilMod.NameKey(UI.selectedMage)
+                    local listing = key and NS.State.listings[key]
+                    if listing and listing.prices and listing.prices[code] ~= nil then
+                        UI.selectedPortal = code
+                    end
+                    UI:Refresh()
+                end))
+                SetControlTooltip(button, "Show only Mages offering a portal to " .. portal.name .. ".")
+                self.filterButtons[#self.filterButtons + 1] = {
+                    code = code, button = button, border = AddSelectionBorder(button, 24, 24),
+                }
+            end
+        end
+
+        CreateLabel(find, "Mage", 12, -66, 120, "GameFontDisableSmall")
+        CreateLabel(find, "Zone", ZONE_COL_X, -66, ZONE_COL_WIDTH, "GameFontDisableSmall")
+        CreateLabel(find, "Portals", PORTAL_COL_X, -66, 200, "GameFontDisableSmall")
+
+        -- The mage list lives in a scroll frame so any listing count is
+        -- reachable. The template ships wheel handlers but the client only
+        -- dispatches wheel events to frames that opt in, so enable it once
+        -- here, at creation time.
+        local mageScroll = CreateFrame("ScrollFrame", nil, find, "UIPanelScrollFrameTemplate")
+        mageScroll:SetSize(LIST_WIDTH, LIST_VIEWPORT)
+        mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -84)
         mageScroll:EnableMouseWheel(true)
         local mageScrollChild = CreateFrame("Frame", nil, mageScroll)
         mageScroll:SetScrollChild(mageScrollChild)
-        mageScrollChild:SetSize(396, 30)
+        mageScrollChild:SetSize(LIST_WIDTH, ROW_PITCH)
         self.mageScroll = mageScroll
         self.mageScrollChild = mageScrollChild
 
         -- Rows are children of the scroll child and are created on demand by
-        -- Refresh() (CreateMageRow above), so the pool covers any count.
+        -- RefreshFind() (CreateMageRow above), so the pool covers any count.
         self.mageRows = {}
 
-        self.selectedInfo = CreateLabel(frame, "Select a Mage above to request a portal.", 18, -386, 405, "GameFontHighlight")
-        self.destinationButton = CreateButton(frame, "Destination: -", 18, -408, 245, 26, function() UI:CycleDestination() end)
-        CreateLabel(frame, "Offer (gold)", 275, -404, 90, "GameFontNormalSmall")
-        self.tipEdit = CreateNumericEditBox(frame, 60, 0, "Enter the optional amount of gold the customer offers.")
-        self.tipEdit:SetPoint("TOPLEFT", frame, "TOPLEFT", 275, -422)
-        self.requestButton = CreateButton(frame, "Request Portal", 18, -442, 140, 26, function()
+        self.emptyState = CreateLabel(find,
+            "No Mages are offering portals right now. Click Scan to ask the network.",
+            12, -166, LIST_WIDTH, "GameFontHighlightSmall")
+        self.emptyState:SetJustifyH("CENTER")
+        self.emptyState:SetShown(false)
+
+        -- Request panel below the list.
+        self.selectedInfo = CreateLabel(find, "Select a Mage above to request a portal.", 12, -266, 430, "GameFontHighlight")
+        self.destButtons = {}
+        for index = 1, DEST_MAX do
+            local x = 12 + (index - 1) * DEST_PITCH
+            local button = CreateFrame("Button", nil, find)
+            button:SetSize(DEST_SIZE, DEST_SIZE)
+            button:SetPoint("TOPLEFT", find, "TOPLEFT", x, -288)
+            button:RegisterForClicks("LeftButtonUp")
+            local icon = button:CreateTexture(nil, "ARTWORK")
+            icon:SetSize(DEST_SIZE - 8, DEST_SIZE - 8)
+            icon:SetPoint("CENTER", button, "CENTER")
+            button:SetScript("OnClick", SafeClick(function(self)
+                if not self.portalCode then return end
+                UI.selectedPortal = self.portalCode
+                UI:Refresh()
+            end))
+            button:Hide()
+            local price = CreateLabel(find, "", x - 6, -324, DEST_SIZE + 12, "GameFontDisableSmall")
+            price:SetJustifyH("CENTER")
+            price:Hide()
+            self.destButtons[#self.destButtons + 1] = {
+                button = button, icon = icon, price = price,
+                border = AddSelectionBorder(button, DEST_SIZE, DEST_SIZE),
+            }
+        end
+
+        CreateLabel(find, "Your offer (gold)", 170, -284, 110, "GameFontNormalSmall")
+        self.tipEdit = CreateNumericEditBox(find, 56, 0, "Enter the optional amount of gold the customer offers.")
+        self.tipEdit:SetPoint("TOPLEFT", find, "TOPLEFT", 170, -302)
+        -- The request button stays enabled (Forever cannot show tooltips on
+        -- disabled buttons); with no selection the click does nothing.
+        self.requestButton = CreateButton(find, "Request Portal", 236, -302, 140, 26, function()
             local tip = tonumber(UI.tipEdit:GetText()) or 0
             if UI.selectedMage and UI.selectedPortal then
                 ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal, tip)
             end
         end)
-        self.outgoingInfo = CreateLabel(frame, "No portal requests sent.", 18, -478, 405, "GameFontHighlightSmall")
+        self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 12, -342, LIST_WIDTH, "GameFontHighlightSmall")
 
-        -- Beta.7 playtest: offering portal services and answering
-        -- requests is Mage-only. Non-mages keep the request side above and
-        -- the footer below, and get a note in place of the offering column.
-        -- Class cannot change during a session, so this is a build-time
-        -- branch; Refresh's loops over portalButtons and requestRows stay
-        -- valid no-ops on empty tables.
-        self.portalButtons = {}
+        -- ----- My Portals tab (MUB-9, Mages only) -----
+        self.portalRows = {}
         self.requestRows = {}
         if UtilMod.IsMage() then
-            CreateLabel(frame, "Your Portal Services", 445, -148, 380, "GameFontNormal")
+            local portals = AddTab("portals", "My Portals", tabIcons.MyPortals)
 
-            -- Beta.5 playtest: every faction has exactly three
-            -- portals, so only the player's own-faction portals get buttons,
-            -- compacted into the slots - no holes for the other faction.
-            -- Each button carries its portal reference; UI:Refresh iterates
-            -- this compact list.
-            local slot = 0
+            -- Red count badge: pending incoming requests (MUB-7/9).
+            local badge = self.tabs.portals.button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            badge:SetPoint("TOPRIGHT", self.tabs.portals.button, "TOPRIGHT", -4, -2)
+            badge:SetTextColor(1, 0.2, 0.2)
+            badge:Hide()
+            self.tabs.portals.badge = badge
+
+            self.portalStateLabel = CreateLabel(portals, "Portal service: NOT OFFERING", 12, -6, 400, "GameFontNormal")
+            self.onlineButton = CreateButton(portals, "Start offering", 12, -26, 130, 24, function()
+                ServicesMod.SetOnline(not MuberDB.online)
+            end, "Offer or stop offering portal services. Network presence is unaffected.")
+
+            -- One row per own-faction portal (compacted like the old grid:
+            -- no holes for the other faction).
             for _, portal in ipairs(ConstantsMod.Portals) do
                 if portal.faction == UtilMod.Faction() then
-                    local col = slot % 2
-                    local row = (slot - col) / 2
-                    local button = CreateButton(frame, portal.name, 445 + col * 202, -170 - row * 32, 192, 28, function()
+                    local index = #self.portalRows + 1
+                    local y = -54 - (index - 1) * PORTAL_ROW_PITCH
+                    local holder = CreateFrame("Frame", nil, portals)
+                    holder:SetSize(LIST_WIDTH, PORTAL_ROW_HEIGHT)
+                    holder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)
+
+                    local icon = holder:CreateTexture(nil, "ARTWORK")
+                    icon:SetSize(PORTAL_ICON, PORTAL_ICON)
+                    icon:SetPoint("TOPLEFT", holder, "TOPLEFT", 2, 0)
+                    icon:SetTexture(portal.icon)
+
+                    local nameLabel = CreateLabel(holder, portal.name, 40, -6, 108, "GameFontHighlightSmall")
+
+                    -- "Offer" check button bound to MuberDB.destinations.
+                    -- Forever's UICheckButtonTemplate is pure art (no OnClick
+                    -- script, no auto-toggle), so the click computes the
+                    -- desired state from the DB and the refresh re-syncs the
+                    -- widget from the DB; this is correct whether or not the
+                    -- engine toggles CheckButtons natively.
+                    local check = CreateFrame("CheckButton", nil, holder, "UICheckButtonTemplate")
+                    check:SetSize(24, 24)
+                    check:SetPoint("TOPLEFT", holder, "TOPLEFT", 152, -2)
+                    check:SetScript("OnClick", SafeClick(function()
                         ServicesMod.SetDestination(portal.code, not MuberDB.destinations[portal.code])
-                    end, PortalTooltip(portal, ServicesMod.IsPortalLearned(portal)))
-                    button:SetNormalFontObject("GameFontHighlightSmall")
-                    -- Without the highlight font the button falls back to the
-                    -- default (larger) highlight font on hover and the label
-                    -- visibly grows.
-                    button:SetHighlightFontObject("GameFontHighlightSmall")
-                    AddButtonIcon(button, portal.icon)
-                    button.portal = portal
-                    self.portalButtons[#self.portalButtons + 1] = button
-                    slot = slot + 1
+                    end))
+
+                    local priceEdit = CreateNumericEditBox(holder, 52, ServicesMod.PortalPrice(portal.code),
+                        "Leave empty or click Reset to use the default price.",
+                        function(self, text)
+                            if text == nil or text == "" then
+                                -- Empty box: back to the default price.
+                                ServicesMod.ResetPrice(portal.code)
+                                self.lastText = ""
+                            elseif ServicesMod.SetPrice(portal.code, text) then
+                                self.lastText = text
+                            end
+                        end)
+                    priceEdit:SetPoint("TOPLEFT", holder, "TOPLEFT", 186, -4)
+
+                    local gLabel = CreateLabel(holder, "g", 242, -6, 12, "GameFontHighlightSmall")
+                    local defaultLabel = CreateLabel(holder, "default", 256, -6, 50, "GameFontDisableSmall")
+                    local resetButton = CreateButton(holder, "Reset", 256, -6, 52, 20, function()
+                        ServicesMod.ResetPrice(portal.code)
+                    end, "Use the default price again.")
+                    local freeLabel = CreateLabel(holder, "|cff00ff00FREE|r", 186, -6, 50, "GameFontHighlightSmall")
+                    freeLabel:Hide()
+
+                    self.portalRows[#self.portalRows + 1] = {
+                        portal = portal, icon = icon, nameLabel = nameLabel, check = check,
+                        priceEdit = priceEdit, gLabel = gLabel, defaultLabel = defaultLabel,
+                        resetButton = resetButton, freeLabel = freeLabel,
+                    }
                 end
             end
 
-            -- The price section and everything below it sit 32px higher than
-            -- the six-slot layout did, so the right column stays
-            -- contiguous.
-            CreateLabel(frame, "Default price (gold)", 445, -240, 130, "GameFontNormalSmall")
-            self.defaultPriceEdit = CreateNumericEditBox(frame, 60, MuberDB.defaultPrice, "Enter the default advertised price in whole gold.")
-            self.defaultPriceEdit:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, -256)
-            CreateButton(frame, "Set default", 515, -258, 105, 26, function()
-                ServicesMod.SetPrice(nil, UI.defaultPriceEdit:GetText())
-            end)
-            CreateButton(frame, "Free portals", 445, -290, 105, 26, function() ServicesMod.SetFree(true) end)
-            CreateButton(frame, "Paid portals", 560, -290, 105, 26, function() ServicesMod.SetFree(false) end)
+            -- "Free portals (all prices 0)" replaces the old Free/Paid pair.
+            self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
+            self.freeCheck:SetSize(24, 24)
+            self.freeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -160)
+            self.freeCheck:SetScript("OnClick", SafeClick(function()
+                ServicesMod.SetFree(not MuberDB.free)
+            end))
+            SetControlTooltip(self.freeCheck, "List every enabled portal at 0 gold.")
+            CreateLabel(portals, "Free portals (all prices 0)", 42, -158, 240, "GameFontHighlightSmall")
 
-            -- Inbound requests get their own titled section,
-            -- visually separated from the outbound services column above it.
-            local separator = frame:CreateTexture(nil, "ARTWORK")
-            separator:SetSize(397, 1)
-            separator:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, -319)
+            -- Default price: Enter or focus loss commits; there is no
+            -- "Set default" button anymore. A portal with its own price
+            -- ignores the default.
+            CreateLabel(portals, "Default price", 12, -186, 90, "GameFontNormalSmall")
+            self.defaultPriceEdit = CreateNumericEditBox(portals, 52, MuberDB.defaultPrice,
+                "Enter the default advertised price in whole gold. A portal with its own price ignores the default.",
+                function(self, text)
+                    if ServicesMod.SetPrice(nil, text) then self.lastText = text end
+                end)
+            self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 105, -188)
+            CreateLabel(portals, "g", 161, -186, 12, "GameFontHighlightSmall")
+
+            -- Inbound requests get their own titled section under the
+            -- services column, visually separated by a hairline.
+            local separator = portals:CreateTexture(nil, "ARTWORK")
+            separator:SetSize(LIST_WIDTH, 1)
+            separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -210)
             separator:SetColorTexture(1, 1, 1, 0.25)
             self.requestSeparator = separator
-            self.requestsTitle = CreateLabel(frame, "Requests", 445, -326, 380, "GameFontNormal")
+            self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -216, 300, "GameFontNormal")
             for index = 1, ConstantsMod.MaxVisibleRequests do
-                local y = -348 - ((index - 1) * 31)
-                local holder = CreateFrame("Frame", nil, frame)
-                holder:SetSize(397, 28)
-                holder:SetPoint("TOPLEFT", frame, "TOPLEFT", 445, y)
-                holder.label = CreateLabel(holder, "", 0, 0, 225, "GameFontHighlightSmall")
-                -- Refresh() wires per-item Accept/Decline handlers before
-                -- showing a row; the creation-time handlers are no-ops so a
-                -- stale row index can never fire ReplyToRequest.
-                holder.accept = CreateButton(holder, "Accept", 232, 2, 72, 24, function() end)
-                holder.decline = CreateButton(holder, "Decline", 309, 2, 84, 24, function() end)
-                self.requestRows[index] = holder
+                local y = -238 - ((index - 1) * REQUEST_ROW_PITCH)
+                local rowHolder = CreateFrame("Frame", nil, portals)
+                rowHolder:SetSize(LIST_WIDTH, 22)
+                rowHolder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)
+                rowHolder.label = CreateLabel(rowHolder, "", 0, 0, 300, "GameFontHighlightSmall")
+                -- RefreshPortals() wires per-item Accept/Decline handlers
+                -- before showing a row; the creation-time handlers are no-ops
+                -- so a stale row index can never fire ReplyToRequest.
+                rowHolder.accept = CreateButton(rowHolder, "Accept", 330, 0, 72, 22, function() end)
+                rowHolder.decline = CreateButton(rowHolder, "Decline", 408, 0, 84, 22, function() end)
+                self.requestRows[index] = rowHolder
             end
-        else
-            -- The offering column is replaced by a note for
-            -- non-mages. The request side above and below stays untouched.
-            self.serviceNote = CreateLabel(frame,
-                "Portal services are Mage-only. You can still join the Muber network, browse the Available Mages list, and request portals from a Mage.",
-                445, -170, 380, "GameFontHighlight")
-            self.serviceNote:SetWordWrap(true)
         end
 
-        local footer = CreateLabel(frame,
+        -- ----- Network tab -----
+        local network = AddTab("network", "Network", tabIcons.Network)
+        self.networkLines = {}
+        for index = 1, 3 do
+            self.networkLines[index] = CreateLabel(network, "", 12, -8 - (index - 1) * 20, LIST_WIDTH, "GameFontHighlightSmall")
+        end
+        CreateButton(network, "Network Test", 12, -76, 110, 26, function() DiagnosticsMod.Run() end,
+            "Run the local network self-test.")
+        CreateButton(network, "Help", 130, -76, 80, 26, function() NS.Mod("Core.Commands").Help() end)
+
+        -- The old footer paragraph, moved here as wrapped grey help text
+        -- (MUB-7). It explains the network concepts once, on the tab about
+        -- them, instead of at the bottom of every view.
+        local footer = CreateLabel(network,
             "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery. Portal casting, grouping, and payment remain manual.",
-            18, -548, 824, "GameFontDisableSmall")
+            12, -116, LIST_WIDTH, "GameFontDisableSmall")
         footer:SetWordWrap(true)
+
         self.frame = frame
     end
 
     self.frame:Show()
-    self:Refresh()
+    -- The window always opens on Find (user decision 2026-12-18): the last
+    -- tab is not remembered and pending requests do not switch a Mage to
+    -- My Portals; the badge is the only hint. Under lockdown the tab switch
+    -- is skipped silently and only the text refresh runs.
+    if UtilMod.CanMutateUI() then
+        self:SelectTab("find")
+    else
+        self:Refresh()
+    end
 end
