@@ -132,9 +132,12 @@ NS.MinimapLayout = {
     DefaultAngle = 45, -- matches the old TOPRIGHT corner look
 }
 -- LibDBIcon applies its icon with SetTexture, which takes a texture path and
--- not an atlas, so the library path uses this file-path icon. Verified
--- present on Forever (interface/icons/inv_12_mage_portal.blp).
-NS.MinimapButtonIcon = "Interface\\Icons\\inv_12_mage_portal"
+-- not an atlas, so the library path uses a file-path icon. In-game probe
+-- 2026-12-19 (MUB-11): the former inv_12_mage_portal file exists in the
+-- Forever data but the client renders nothing for it, so do not use it.
+-- spell_arcane_portalstormwind is the portal-service art already proven to
+-- render in-game (the portal buttons show it since 0.12.0-beta.1).
+NS.MinimapButtonIcon = "Interface\\Icons\\spell_arcane_portalstormwind"
 
 NS.PortalByCode = {}
 NS.PortalByName = {}
