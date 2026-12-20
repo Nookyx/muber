@@ -169,6 +169,19 @@ function MinimapButton:Ensure()
     local atlas = ConstantsMod.MinimapIcons[UtilMod.Faction()] or ConstantsMod.MinimapIcons.Alliance
     button:SetNormalAtlas(atlas)
 
+    -- MUB-13: the classic minimap tracking border ring, the 53x53
+    -- Interface\Minimap\MiniMap-TrackingBorder art (FileDataID 136430), the
+    -- ring Blizzard's own UI uses for the queue status frame, world map and
+    -- spec rings. LibDBIcon-1.0 wraps its buttons in the same ring, so the
+    -- own-button path now matches it instead of rendering bare art.
+    -- CENTER-anchored on the 30x30 button so the ring needs no fractional
+    -- offsets; it inherits the button's strata and is not itself clickable.
+    -- The library path above is deliberately untouched.
+    local border = button:CreateTexture("MuberMinimapBorder", "OVERLAY")
+    border:SetSize(53, 53)
+    border:SetPoint("CENTER", button, "CENTER")
+    border:SetTexture(136430)
+
     -- Position from the saved angle; the button is created outside combat
     -- (PLAYER_LOGIN), like every other frame here.
     self.button = button

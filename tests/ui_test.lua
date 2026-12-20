@@ -929,6 +929,28 @@ T.test("minimap button uses the faction portal atlas anchored to the Minimap at 
     T.clean(world)
 end)
 
+-- MUB-13 regression: the own minimap button (no LibDBIcon) must carry the
+-- classic 53x53 tracking border ring, CENTER-anchored on the button, so it
+-- reads as a finished minimap button. Named texture, so the harness control
+-- registry can see it; placement and look still need the in-game check.
+T.test("the own minimap button carries the classic tracking border ring", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    local button = client.env.Muber.MinimapButton.button
+    T.ok(button, "the own-button path created a button")
+    local border = client.controls["MuberMinimapBorder"]
+    T.ok(border, "a named border texture exists")
+    T.eq(border.texture, 136430, "the border is the MiniMap-TrackingBorder art (FileDataID 136430)")
+    T.eq(border.width, 53, "the border is 53px wide")
+    T.eq(border.height, 53, "the border is 53px tall")
+    T.eq(border.points[1][1], "CENTER", "the border anchors CENTER")
+    T.eq(border.points[1][2], button, "the border anchors to the button itself")
+    T.eq(border.points[1][3], "CENTER", "the border centers against the button center")
+    T.clean(world)
+end)
+
 T.test("a saved minimap angle survives Database.Initialize and re-anchors the button", function()
     -- Per-character round-trip: the saved angle is what a previous session
     -- wrote, and Initialize must preserve it (CopyDefaults deep-merge).
