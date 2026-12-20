@@ -1,8 +1,9 @@
 # MUB-13: Minimap icon missing its border ring
 
-Status: revised 2026-12-20 (see the revision section at the bottom); filed
-2026-12-20 from user feedback on the minimap button: the icon has no
-border/outer circle.
+Status: revised 2026-12-21 (ring placement copied from ForeverDungeonJournal;
+see the reference-recipes and revision-2 sections at the bottom); revised
+2026-12-20 (TOPLEFT anchor and glow); filed 2026-12-20 from user feedback on
+the minimap button: the icon has no border/outer circle.
 
 ## Requirement
 
@@ -92,7 +93,7 @@ are grounded in pixel analysis of the Forever client's own textures
 1. **Ring anchor: CENTER becomes TOPLEFT(0,0).** The original CENTER design
    misaligned the ring: `MiniMap-TrackingBorder` (136430) is a 64x64 canvas
    whose visible ring occupies x[3..38], y[2..38], centered at about
-   (20.5, 20.0) — up-left of the canvas centre, not on it. At 53x53 a CENTER
+   (20.5, 20.0), up-left of the canvas centre, not on it. At 53x53 a CENTER
    anchor on the 30x30 button pushed the ring roughly 9.5px off the icon.
    TOPLEFT(0,0), the LibDBIcon-1.0 r57 `ResetButtonBorder` recipe and the
    placement Blizzard's own UI uses for this ring, lands the visible ring
@@ -110,3 +111,60 @@ The test plan updates with the revision: the border test now pins the TOPLEFT
 anchor with zero offsets, and asserts `button.highlightTexture == 136477` for
 the glow. The in-game gate adds: the glow appears on hover and the ring stays
 centered at the default angle and after a drag.
+
+## Reference recipes (2026-12-21)
+
+Beta.4 showed the TOPLEFT(0,0) anchor (the LibDBIcon recipe Muber copied) is
+still visually off in game. Per user instruction, the geometry is copied from
+working addons instead of re-derived. Sources: the `_forever_` client install
+(`C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`) plus
+the wuber/AtlasLootClassic repos named by the user. Verbatim:
+
+1. **ForeverDungeonJournal** (`Core/Journal.lua`, Forever-native, installed in
+   the user's client; the strongest reference):
+   - Button: `SetSize(31, 31)`, `SetFrameStrata("MEDIUM")`,
+     `SetFrameLevel((Minimap:GetFrameLevel() or 0) + 8)`.
+   - Background: 20x20 `Interface\Minimap\UI-Minimap-Background`, CENTER.
+   - Icon: 20x20 ARTWORK, CENTER, `SetTexCoord(0.08, 0.92, 0.08, 0.92)`.
+   - **Ring: 54x54 `Interface\Minimap\MiniMap-TrackingBorder`,
+     `SetPoint("TOPLEFT", -1, 1)`** (Journal.lua:19562-19566).
+   - Placement (`PositionMinimap`, Journal.lua:19355-19371): default angle
+     **225** (confirms MUB-19), radius `max(w,h)/2 + 8`, CENTER-CENTER
+     `cos/sin` offsets.
+2. **LibDBIcon-1.0** (the copies shipped inside AtlasLootClassic and
+   ForeverRecipeBook; identical code, Classic `else` branch): 31x31 button,
+   MEDIUM/fixed strata+level, `SetHighlightTexture(136477)`, **53x53 ring
+   TOPLEFT(0,0)** (136430), 20x20 background TOPLEFT(7,-5) (136467), 17x17
+   icon TOPLEFT(7,-6). This is the recipe Muber already had, and beta.4 shows
+   it renders off-center in Forever.
+3. **Leatrix_Plus** (`Leatrix_Plus.lua:20184-20187`): 52x52 ring TOPLEFT(0,0)
+   on a 30x30 button (expansion-button context, same family).
+4. **OpenMap** (`Map/Launcher.lua:73-76, 88-90`): 53x53 ring TOPLEFT(),
+   20x20 background TOPLEFT(7,-5), 17x17 icon TOPLEFT(7,-6).
+
+Convergence: the ring is always 52-54px anchored at the button TOPLEFT with a
+small offset; the Forever-native addon (FDJ) uses 54x54 at TOPLEFT(-1, 1) on a
+31x31 button. Muber's 53x53 TOPLEFT(0,0) on a 30x30 button is the Classic
+LibDBIcon variant, which beta.4 proves misaligns in Forever.
+
+## Revision 2, 2026-12-21: ring placement copied from ForeverDungeonJournal
+
+Implementation: copy the FDJ button+ring geometry verbatim.
+
+- Button `SetSize(31, 31)` (was 30x30): the FDJ ring offsets are tuned for the
+  31x31 button; copying the button size keeps the copied geometry exact.
+- Border: `SetSize(54, 54)` and `SetPoint("TOPLEFT", button, "TOPLEFT", -1, 1)`
+  (was 53x53 at TOPLEFT(0,0)), texture stays 136430.
+- Kept unchanged: the faction portal atlas via `SetNormalAtlas` (Muber's icon
+  identity; FDJ's separate 20x20 background+icon texture layers stay out of
+  scope per the original scope note), the 136477 hover glow (confirmed good in
+  beta.4), MEDIUM strata level 8, `Radius = 5`, `DefaultAngle = 225`.
+- Deliberately NOT copied: FDJ's placement radius (`max/2 + 8` vs Muber's
+  `+5`). That moves every saved button position, which is placement (MUB-19
+  territory, angle confirmed by the user), not ring alignment. If the user
+  wants FDJ's exact placement later, it is a one-constant change.
+
+Test plan update: the border test pins 54x54, TOPLEFT offsets (-1, 1), and the
+31x31 button size; the glow assertion stays. In-game gate: the ring reads
+centered on the portal icon at the default angle and after a drag, with no
+black strip beside it (the beta.4 symptom).

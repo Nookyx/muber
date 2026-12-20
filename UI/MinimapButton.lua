@@ -120,7 +120,9 @@ function MinimapButton:Ensure()
     -- an unnamed frame is invisible to them. The name is a plain string
     -- argument, not a Lua global.
     local button = CreateFrame("Button", "MuberMinimapButton", Minimap)
-    button:SetSize(30, 30)
+    -- MUB-13: 31x31, the ForeverDungeonJournal button size; the copied ring
+    -- offsets below are tuned for it.
+    button:SetSize(31, 31)
     button:RegisterForClicks("LeftButtonUp")
     button:RegisterForDrag("LeftButton")
     button:EnableMouse(true)
@@ -138,19 +140,17 @@ function MinimapButton:Ensure()
     local atlas = ConstantsMod.MinimapIcons[UtilMod.Faction()] or ConstantsMod.MinimapIcons.Alliance
     button:SetNormalAtlas(atlas)
 
-    -- MUB-13: the classic minimap tracking border ring, the 53x53
+    -- MUB-13: the classic minimap tracking border ring, the
     -- Interface\Minimap\MiniMap-TrackingBorder art (FileDataID 136430), the
     -- ring Blizzard's own UI uses for the queue status frame, world map and
-    -- spec rings. LibDBIcon-1.0 wraps its buttons in the same ring, so the
-    -- own-button path now matches it instead of rendering bare art.
-    -- TOPLEFT(0,0)-anchored on the button, exactly like LibDBIcon-1.0 r57's
-    -- ResetButtonBorder and Blizzard's own ring placements: the 64x64 source
-    -- art carries its visible ring up-left of the canvas centre, so a CENTER
-    -- anchor pushed the ring ~9px off the icon (MUB-15 playtest). It inherits
-    -- the button's strata and is not itself clickable.
+    -- spec rings. Beta.4 showed the LibDBIcon-style 53x53 TOPLEFT(0,0) on a
+    -- 30x30 button renders off-center in Forever, so the geometry is copied
+    -- verbatim from ForeverDungeonJournal (the Forever-native addon): a
+    -- 54x54 ring at TOPLEFT(-1, 1) on its 31x31 button. It inherits the
+    -- button's strata and is not itself clickable.
     local border = button:CreateTexture("MuberMinimapBorder", "OVERLAY")
-    border:SetSize(53, 53)
-    border:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
+    border:SetSize(54, 54)
+    border:SetPoint("TOPLEFT", button, "TOPLEFT", -1, 1)
     border:SetTexture(136430)
 
     -- MUB-15: the hover glow every minimap-button addon shows, the exact

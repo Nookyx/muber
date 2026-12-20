@@ -1071,13 +1071,14 @@ T.test("minimap button uses the faction portal atlas anchored to the Minimap at 
     T.clean(world)
 end)
 
--- MUB-13 regression: the own minimap button (no LibDBIcon) must carry the
--- classic 53x53 tracking border ring, TOPLEFT(0,0)-anchored on the button
--- exactly like LibDBIcon-1.0 r57, so it reads as a finished minimap button.
--- The 64x64 source art carries its visible ring up-left of the canvas centre,
--- so a CENTER anchor pushed the ring ~9px off the icon (MUB-15 playtest).
--- Named texture, so the harness control registry can see it; placement and
--- look still need the in-game check.
+-- MUB-13 regression: the own minimap button (no LibDBIcon) carries the classic
+-- tracking border ring with the geometry copied verbatim from
+-- ForeverDungeonJournal (the Forever-native addon): a 31x31 button and a
+-- 54x54 ring anchored TOPLEFT(-1, 1). Beta.4 proved the LibDBIcon-style
+-- 53x53 TOPLEFT(0,0) on a 30x30 button renders off-center in Forever, so the
+-- copied geometry, not a re-derived one, is what gets pinned. Named texture,
+-- so the harness control registry can see it; placement and look still need
+-- the in-game check.
 T.test("the own minimap button carries the classic tracking border ring", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -1085,16 +1086,18 @@ T.test("the own minimap button carries the classic tracking border ring", functi
 
     local button = client.env.Muber.MinimapButton.button
     T.ok(button, "the own-button path created a button")
+    T.eq(button.width, 31, "the button is 31px wide, the FDJ recipe size")
+    T.eq(button.height, 31, "the button is 31px tall, the FDJ recipe size")
     local border = client.controls["MuberMinimapBorder"]
     T.ok(border, "a named border texture exists")
     T.eq(border.texture, 136430, "the border is the MiniMap-TrackingBorder art (FileDataID 136430)")
-    T.eq(border.width, 53, "the border is 53px wide")
-    T.eq(border.height, 53, "the border is 53px tall")
+    T.eq(border.width, 54, "the border is 54px wide, the FDJ recipe size")
+    T.eq(border.height, 54, "the border is 54px tall, the FDJ recipe size")
     T.eq(border.points[1][1], "TOPLEFT", "the border anchors TOPLEFT")
     T.eq(border.points[1][2], button, "the border anchors to the button itself")
     T.eq(border.points[1][3], "TOPLEFT", "the border aligns with the button corner")
-    T.eq(border.points[1][4], 0, "the border has no x offset")
-    T.eq(border.points[1][5], 0, "the border has no y offset")
+    T.eq(border.points[1][4], -1, "the border sits 1px left, the FDJ offset")
+    T.eq(border.points[1][5], 1, "the border sits 1px up, the FDJ offset")
 
     -- MUB-15: the hover glow, the exact LibDBIcon r57 SetHighlightTexture
     -- call with the 32x32 zoom-button highlight art (FileDataID 136477).
