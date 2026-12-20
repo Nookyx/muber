@@ -642,6 +642,12 @@ function UI:Show()
         SetControlTooltip(closeButton, "Close the Muber window.")
         self.closeButton = closeButton
 
+        -- MUB-17: the BasicFrameTemplateWithInset family ships its own
+        -- CloseButton, visible by default, which drew a second X next to the
+        -- addon's combat-gated one above. Hide the template's copy; the guard
+        -- keeps this safe on clients whose template never defines it.
+        if frame.CloseButton then frame.CloseButton:Hide() end
+
         -- Tab shell (MUB-7). One content frame per tab, built below the tab
         -- strip; the My Portals tab exists for Mages only (class cannot
         -- change during a session, so this stays a build-time branch).

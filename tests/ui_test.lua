@@ -230,6 +230,21 @@ T.test("close button hides the window but not during combat lockdown", function(
     T.clean(world)
 end)
 
+T.test("the window shows exactly one close button", function()
+    -- MUB-17: BasicFrameTemplateWithInset ships its own CloseButton, visible
+    -- by default, next to the addon's combat-gated closeButton. The template's
+    -- copy must be hidden so only one X renders.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    T.ok(ui.frame.CloseButton, "the template ships a CloseButton")
+    T.ok(not ui.frame.CloseButton:IsShown(), "the template's close button is hidden")
+    T.ok(ui.closeButton, "the addon's own close button still exists")
+    T.clean(world)
+end)
+
 T.test("main frame sits above other addon frames (HIGH strata)", function()
     -- Beta.5 playtest: other addons covered the Muber frame because
     -- it inherited the default MEDIUM strata. HIGH puts it above most addon

@@ -535,6 +535,17 @@ local function NewClient(world, name, opts)
         if frameType == "ScrollFrame" then
             InstallScrollFrame(frame, template)
         end
+        -- MUB-17: the BasicFrameTemplate family (BaseBasicFrameTemplate, the
+        -- ancestor of BasicFrameTemplateWithInset) ships its own CloseButton,
+        -- visible by default. Model it so the addon's de-duplication (hiding
+        -- the template's button and keeping its own) is testable.
+        local templateName = type(template) == "table" and template.Name or template
+        if templateName == "BasicFrameTemplateWithInset" then
+            local close = NewControl(client, "Button")
+            close.parent = frame
+            frame.CloseButton = close
+            close:Show()
+        end
         return frame
     end
 
