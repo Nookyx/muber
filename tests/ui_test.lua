@@ -571,6 +571,7 @@ T.test("the offering toggle flips the service state and its label", function()
     ui:SelectTab("portals")
 
     T.eq(ui.onlineButton.text, "Start offering")
+    T.ok(ui.onlineButton.enabled, "Start offering is live while portals are learned and selected")
     T.ok(ui.portalStateLabel.text:find("NOT OFFERING", 1, true), "state label starts NOT OFFERING")
     ui.onlineButton:RunScript("OnClick")
     T.eq(client.env.MuberDB.online, true)
@@ -592,6 +593,14 @@ T.test("the state label hints at learned portals when none are known", function(
 
     T.ok(ui.portalStateLabel.text:find("check a learned portal below", 1, true),
         "the no-learned-portals hint shows: " .. ui.portalStateLabel.text)
+    -- MUB-20: with nothing learned and nothing selected there is nothing to
+    -- offer, so the button dims and disables; the OnClick guard stays as
+    -- defense on top of the disabled state.
+    T.eq(ui.onlineButton.enabled, false, "Start offering is disabled with nothing to offer")
+    T.ok(ui.onlineButton.alpha < 1, "Start offering dims while disabled")
+    ui.onlineButton:RunScript("OnClick")
+    T.eq(client.env.MuberDB.online, false, "the disabled button refuses the click as defense")
+    T.eq(ui.onlineButton.text, "Start offering", "the refused click leaves the label alone")
     T.clean(world)
 end)
 
@@ -600,10 +609,9 @@ T.test("portal rows carry icons, offer checks and explain unlearned portals", fu
     -- auto-toggle, and CheckButtons have no SetEnabled. Production computes
     -- the next state from MuberDB and the refresh re-syncs the widget.
     -- Unlearned rows show a grey name plus a separate "(unlearned)" marker,
-    -- hide the price box, and dim + mouse-disable the check (EnableMouse is
-    -- the only disable mechanism on Forever; SetDestination still refuses
-    -- the click as defense). The name label carries the hover explanation,
-    -- because a mouse-disabled check can never fire OnEnter.
+    -- hide the price box, and hide the check entirely (MUB-20: a dimmed
+    -- box-only check read as broken); SetDestination still refuses a stray
+    -- click as defense. The name label carries the hover explanation.
     local world = T.newWorld()
     local learner = world:addClient("Learner", { spells = { 10059 } }) -- only Stormwind
     T.settle(world)
@@ -624,21 +632,19 @@ T.test("portal rows carry icons, offer checks and explain unlearned portals", fu
     local sw, ironforge = ui.portalRows[1], ui.portalRows[2]
     T.ok(sw.check:GetChecked(), "learned portal check starts checked")
     T.ok(sw.priceEdit.shown, "learned portal shows its price box")
-    T.eq(sw.check.mouseEnabled, true, "learned check accepts the mouse")
-    T.eq(sw.check.alpha, 1, "learned check is fully opaque")
+    T.ok(sw.check.shown, "learned check is visible")
     T.ok(not sw.unlearnedLabel.shown, "learned row hides the unlearned marker")
 
     T.ok(ironforge.unlearnedLabel.shown, "unlearned row shows the marker")
     T.ok(ironforge.unlearnedLabel.text:find("(unlearned)", 1, true), "the marker reads (unlearned)")
     T.ok(not ironforge.priceEdit.shown, "unlearned portal hides its price box")
-    T.eq(ironforge.check.mouseEnabled, false, "unlearned check is mouse-disabled")
-    T.ok(ironforge.check.alpha < 1, "unlearned check is dimmed")
+    T.ok(not ironforge.check.shown, "unlearned check is hidden")
 
     ironforge.nameLabel:RunScript("OnEnter")
     local tip = learner.env.GameTooltip.text or ""
     T.ok(tip:find("haven't learned", 1, true), "unlearned name tooltip explains the missing spell")
 
-    -- The click guard stays as defense even though the check is disabled.
+    -- The click guard stays as defense even though the check is hidden.
     ironforge.check:RunScript("OnClick")
     local guidance = false
     for _, text in ipairs(world:visibleTexts("Learner")) do
@@ -647,12 +653,12 @@ T.test("portal rows carry icons, offer checks and explain unlearned portals", fu
     T.ok(guidance, "click prints the SetDestination guidance")
     T.ok(not ironforge.check:GetChecked(), "the refused click leaves the check unchecked")
 
-    -- Learn Ironforge mid-session and refresh: marker, alpha and tooltip switch.
+    -- Learn Ironforge mid-session and refresh: marker, check visibility and
+    -- tooltip switch.
     learner.env.LearnSpellForTests(11416)
     ui:Refresh()
     T.ok(not ironforge.unlearnedLabel.shown, "learned row drops the marker")
-    T.eq(ironforge.check.mouseEnabled, true, "learned check accepts the mouse again")
-    T.eq(ironforge.check.alpha, 1, "learned check is opaque again")
+    T.ok(ironforge.check.shown, "learned check is visible again")
     ironforge.nameLabel:RunScript("OnEnter")
     tip = learner.env.GameTooltip.text or ""
     T.ok(tip:find("Toggle", 1, true), "learned tooltip explains the toggle")
@@ -775,6 +781,27 @@ T.test("the free checkbox hides the price boxes behind a green FREE label", func
     T.ok(not ui.freeCheck:GetChecked(), "the check unchecks")
     T.ok(sw.priceEdit.shown, "price boxes return")
     T.ok(not sw.freeLabel.shown, "the FREE label hides")
+    T.clean(world)
+end)
+
+T.test("the free portals label centers vertically on its checkbox", function()
+    -- MUB-20: the label anchors LEFT to the checkbox's RIGHT edge with no
+    -- vertical offset, so its center lines up with the 24px checkbox instead
+    -- of drifting above it (beta.4 feedback).
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    T.ok(ui.freePortalsLabel, "the label is stored for anchoring")
+    local pt = ui.freePortalsLabel.points and ui.freePortalsLabel.points[1]
+    T.ok(pt, "the label is anchored")
+    T.eq(pt[1], "LEFT", "the label anchors on its left edge")
+    T.eq(pt[2], ui.freeCheck, "relative to the free checkbox")
+    T.eq(pt[3], "RIGHT", "to the checkbox's right edge")
+    T.eq(pt[4], 4, "with a 4px gap")
+    T.eq(pt[5], 0, "and no vertical offset")
     T.clean(world)
 end)
 

@@ -482,16 +482,23 @@ function UI:RefreshPortals()
         self.portalStateLabel:SetText("Portal service: |cffff5555NOT OFFERING|r")
     end
     self.onlineButton:SetText(MuberDB.online and "Stop offering" or "Start offering")
+    -- MUB-20: dim and disable the button when there is nothing to offer.
+    -- SetAlpha is a plain widget property and always applies; SetEnabled is
+    -- lockdown-sensitive (AGENTS.md rule 6), so it applies only outside combat
+    -- and the next refresh re-applies it. The OnClick guard is the defense
+    -- either way.
+    local canOffer = MuberDB.online or learned > 0
+    self.onlineButton:SetAlpha(canOffer and 1 or 0.5)
+    if UtilMod.CanMutateUI() then self.onlineButton:SetEnabled(canOffer) end
 
     for _, entry in ipairs(self.portalRows) do
         local portal = entry.portal
         local isLearned = ServicesMod.IsPortalLearned(portal)
         if isLearned == false then
             -- Grey name plus the separate "(unlearned)" marker; no price box.
-            -- The check is dimmed and mouse-disabled below (Forever CheckButtons
-            -- have no SetEnabled) and SetDestination refuses the click as
-            -- defense. The name label carries the hover explanation because a
-            -- mouse-disabled check can never fire OnEnter.
+            -- The check is hidden below (MUB-20) and SetDestination refuses a
+            -- stray click as defense. The name label carries the hover
+            -- explanation.
             entry.nameLabel:SetText("|cff888888" .. portal.name .. "|r")
             entry.unlearnedLabel:Show()
             entry.priceEdit:Hide()
@@ -563,15 +570,15 @@ function UI:RefreshPortals()
             end
         end
         entry.check:SetChecked(not not MuberDB.destinations[portal.code])
-        -- Unlearned portals dim the check and disable its mouse. EnableMouse is
-        -- lockdown-sensitive (AGENTS.md rule 6), so the mouse state is only
-        -- applied outside combat and the next refresh applies it; SetAlpha is a
-        -- plain widget property and always applies. SetDestination refuses the
-        -- click as defense either way.
+        -- MUB-20: unlearned rows hide the check entirely; a dimmed box-only
+        -- check read as broken in beta.4. Show/Hide are plain widget state and
+        -- always apply, matching the sibling Show/Hide calls above;
+        -- SetDestination refuses a stray click as defense either way.
         local unlearned = (isLearned == false)
-        entry.check:SetAlpha(unlearned and 0.4 or 1)
-        if UtilMod.CanMutateUI() then
-            entry.check:EnableMouse(not unlearned)
+        if unlearned then
+            entry.check:Hide()
+        else
+            entry.check:Show()
         end
         SetControlTooltip(entry.check, PortalTooltip(portal, isLearned))
         -- The name label carries the same explanation (it keeps the mouse).
@@ -806,6 +813,12 @@ function UI:Show()
 
             self.portalStateLabel = CreateLabel(portals, "Portal service: NOT OFFERING", 12, -6, 400, "GameFontNormal")
             self.onlineButton = CreateButton(portals, "Start offering", 12, -26, 130, 24, function()
+                -- MUB-20 defense: with nothing learned and nothing selected
+                -- there is nothing to offer, so starting is refused. Stopping
+                -- stays available in every state. RefreshPortals disables and
+                -- dims the button in that state; this guard covers a stray
+                -- click or a stale enabled state during lockdown.
+                if not MuberDB.online and #ServicesMod.EnabledPortals() == 0 then return end
                 ServicesMod.SetOnline(not MuberDB.online)
             end, "Offer or stop offering portal services. Network presence is unaffected.")
 
@@ -842,9 +855,9 @@ function UI:Show()
                     -- SetEnabled, so the click computes the desired state from
                     -- the DB and the refresh re-syncs the widget from the DB;
                     -- this is correct whether or not the engine toggles
-                    -- CheckButtons natively. Unlearned rows dim the check and
-                    -- disable its mouse (RefreshPortals); SetDestination still
-                    -- refuses the click as defense.
+                    -- CheckButtons natively. Unlearned rows hide the check
+                    -- entirely (RefreshPortals, MUB-20); SetDestination still
+                    -- refuses a stray click as defense.
                     local check = CreateFrame("CheckButton", nil, holder, "UICheckButtonTemplate")
                     check:SetSize(24, 24)
                     check:SetPoint("TOPLEFT", holder, "TOPLEFT", 232, -2)
@@ -913,7 +926,12 @@ function UI:Show()
                 ServicesMod.SetFree(not MuberDB.free)
             end))
             SetControlTooltip(self.freeCheck, "List every enabled portal at 0 gold.")
-            CreateLabel(portals, "Free portals (all prices 0)", 42, -158, 240, "GameFontHighlightSmall")
+            -- MUB-20: anchor the label LEFT to the checkbox's RIGHT edge so
+            -- its vertical center matches the 24px checkbox; the old TOPLEFT y
+            -- put the text above the box's center.
+            self.freePortalsLabel = CreateLabel(portals, "Free portals (all prices 0)", 42, -158, 240, "GameFontHighlightSmall")
+            self.freePortalsLabel:ClearAllPoints()
+            self.freePortalsLabel:SetPoint("LEFT", self.freeCheck, "RIGHT", 4, 0)
 
             -- Default price: Enter or focus loss commits; there is no
             -- "Set default" button anymore. A portal with its own price
