@@ -1,7 +1,8 @@
 # MUB-13: Minimap icon missing its border ring
 
-Status: open. Filed 2026-12-20 from user feedback on the minimap button: the
-icon has no border/outer circle.
+Status: revised 2026-12-20 (see the revision section at the bottom); filed
+2026-12-20 from user feedback on the minimap button: the icon has no
+border/outer circle.
 
 ## Requirement
 
@@ -81,3 +82,31 @@ minimap button and matches the look LibDBIcon-1.0 gives its own buttons.
   VERIFICATION.md section covers the border; the closest is section 10 (icon
   checks), so record the result there.
 - `CHANGELOG.md` entry when the fix ships (no version bump).
+
+## Revision 2026-12-20: ring anchor and hover glow (MUB-15 playtest)
+
+Two changes from the 2026-12-20 playtest supersede the original design. Both
+are grounded in pixel analysis of the Forever client's own textures
+(`WOW_INSTALL_PATH` export of FileDataID 136430 and 136477).
+
+1. **Ring anchor: CENTER becomes TOPLEFT(0,0).** The original CENTER design
+   misaligned the ring: `MiniMap-TrackingBorder` (136430) is a 64x64 canvas
+   whose visible ring occupies x[3..38], y[2..38], centered at about
+   (20.5, 20.0) — up-left of the canvas centre, not on it. At 53x53 a CENTER
+   anchor on the 30x30 button pushed the ring roughly 9.5px off the icon.
+   TOPLEFT(0,0), the LibDBIcon-1.0 r57 `ResetButtonBorder` recipe and the
+   placement Blizzard's own UI uses for this ring, lands the visible ring
+   about 1.5px off centre, which reads as centered. Implementation:
+   `border:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)`.
+
+2. **Hover glow added.** The original scope note excluded LibDBIcon's chrome,
+   but the playtest asked for the glow other addons show. LibDBIcon-1.0 r57
+   `ResetButtonHighlightTexture` applies `SetHighlightTexture(136477)`: the
+   32x32 `Interface\Minimap\UI-Minimap-ZoomButton-Highlight` art, confirmed
+   centered in the Forever pixels. Implementation: the exact r57 call,
+   `button:SetHighlightTexture(136477)`, on the own-button path only.
+
+The test plan updates with the revision: the border test now pins the TOPLEFT
+anchor with zero offsets, and asserts `button.highlightTexture == 136477` for
+the glow. The in-game gate adds: the glow appears on hover and the ring stays
+centered at the default angle and after a drag.

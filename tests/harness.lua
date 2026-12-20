@@ -92,6 +92,14 @@ function frameMeta:AddLine(...) self.lines = self.lines or {}; self.lines[#self.
 function frameMeta:SetWrapText(text) self.wrappedText = text end
 
 function frameMeta:SetScript(name, fn)
+    -- The real client rejects click handlers on FontStrings ("script type not
+    -- supported by this object"); hover handlers are fine, so Blizzard's own
+    -- AddonList sets OnEnter/OnLeave on FontStrings (AddonList.lua:745). Mirror
+    -- the rejection here so a FontString click bug fails the suite instead of
+    -- surfacing only on the live client (MUB-15).
+    if self.kind == "FontString" and name == "OnClick" then
+        error("FontString:SetScript(): Cannot assign script handler for 'onclick' (script type not supported by this object)", 2)
+    end
     if name == "OnEvent" then
         self.scripts.OnEvent = fn
         return

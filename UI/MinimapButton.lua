@@ -174,13 +174,22 @@ function MinimapButton:Ensure()
     -- ring Blizzard's own UI uses for the queue status frame, world map and
     -- spec rings. LibDBIcon-1.0 wraps its buttons in the same ring, so the
     -- own-button path now matches it instead of rendering bare art.
-    -- CENTER-anchored on the 30x30 button so the ring needs no fractional
-    -- offsets; it inherits the button's strata and is not itself clickable.
-    -- The library path above is deliberately untouched.
+    -- TOPLEFT(0,0)-anchored on the button, exactly like LibDBIcon-1.0 r57's
+    -- ResetButtonBorder and Blizzard's own ring placements: the 64x64 source
+    -- art carries its visible ring up-left of the canvas centre, so a CENTER
+    -- anchor pushed the ring ~9px off the icon (MUB-15 playtest). It inherits
+    -- the button's strata and is not itself clickable. The library path above
+    -- is deliberately untouched.
     local border = button:CreateTexture("MuberMinimapBorder", "OVERLAY")
     border:SetSize(53, 53)
-    border:SetPoint("CENTER", button, "CENTER")
+    border:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
     border:SetTexture(136430)
+
+    -- MUB-15: the hover glow every minimap-button addon shows, the exact
+    -- LibDBIcon-1.0 r57 ResetButtonHighlightTexture call: the 32x32
+    -- Interface\Minimap\UI-Minimap-ZoomButton-Highlight art (FileDataID
+    -- 136477), centered on the button, shown on mouseover.
+    button:SetHighlightTexture(136477)
 
     -- Position from the saved angle; the button is created outside combat
     -- (PLAYER_LOGIN), like every other frame here.

@@ -947,7 +947,7 @@ T.test("MUB-12: the grey price state offers the last remembered price", function
     T.ok(row.lastLabel.shown, "after reset the grey state offers the memory")
     T.ok(row.lastLabel.text:find("last: 7g", 1, true), "the label reads the remembered price")
 
-    row.lastLabel:RunScript("OnClick")
+    row.lastLabelButton:RunScript("OnClick")
     T.eq(client.env.MuberDB.prices.SW, 7, "the click re-applies the remembered price")
     T.ok(not row.lastLabel.shown, "the row flips back to the own-price state")
     T.ok(row.resetButton.shown, "Reset is shown again")
@@ -958,6 +958,32 @@ T.test("MUB-12: the grey price state offers the last remembered price", function
     Services.SetFree(false)
 
     T.ok(not ui.portalRows[2].lastLabel.shown, "an unlearned row hides the label")
+    T.clean(world)
+end)
+
+-- MUB-15 regression: opening the window must complete the whole build. The
+-- last-price label used to be a FontString carrying an OnClick, which the real
+-- client rejects ("script type not supported by this object"); the error aborted
+-- UI:Show midway, so the window never appeared and the Network tab (built after
+-- the portal rows) was never created. The rows must use a real click target so
+-- the build runs to completion.
+T.test("MUB-15: opening the window builds every tab including Network", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = { 10059 } })
+    T.settle(world)
+    local ui = openWindow(client)
+    T.ok(ui.frame and ui.frame.shown, "the window is shown")
+    T.ok(ui.tabs and ui.tabs.find, "the Find tab is built")
+    T.ok(ui.tabs and ui.tabs.portals, "the My Portals tab is built")
+    T.ok(ui.tabs and ui.tabs.network, "the Network tab is built (build not aborted midway)")
+    T.ok(#ui.portalRows > 0, "the portal rows are built")
+    T.ok(ui.portalRows[1].lastLabel, "the rows carry the last-price label")
+    -- The click target must be a real Button carrying the handler, not the
+    -- FontString (which the client rejects OnClick on); that is what lets the
+    -- build run to completion.
+    T.ok(ui.portalRows[1].lastLabelButton, "the rows carry a Button click target")
+    T.ok(ui.portalRows[1].lastLabelButton:GetScript("OnClick"),
+        "the click target Button carries the OnClick handler")
     T.clean(world)
 end)
 
@@ -1002,9 +1028,12 @@ T.test("minimap button uses the faction portal atlas anchored to the Minimap at 
 end)
 
 -- MUB-13 regression: the own minimap button (no LibDBIcon) must carry the
--- classic 53x53 tracking border ring, CENTER-anchored on the button, so it
--- reads as a finished minimap button. Named texture, so the harness control
--- registry can see it; placement and look still need the in-game check.
+-- classic 53x53 tracking border ring, TOPLEFT(0,0)-anchored on the button
+-- exactly like LibDBIcon-1.0 r57, so it reads as a finished minimap button.
+-- The 64x64 source art carries its visible ring up-left of the canvas centre,
+-- so a CENTER anchor pushed the ring ~9px off the icon (MUB-15 playtest).
+-- Named texture, so the harness control registry can see it; placement and
+-- look still need the in-game check.
 T.test("the own minimap button carries the classic tracking border ring", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -1017,9 +1046,15 @@ T.test("the own minimap button carries the classic tracking border ring", functi
     T.eq(border.texture, 136430, "the border is the MiniMap-TrackingBorder art (FileDataID 136430)")
     T.eq(border.width, 53, "the border is 53px wide")
     T.eq(border.height, 53, "the border is 53px tall")
-    T.eq(border.points[1][1], "CENTER", "the border anchors CENTER")
+    T.eq(border.points[1][1], "TOPLEFT", "the border anchors TOPLEFT")
     T.eq(border.points[1][2], button, "the border anchors to the button itself")
-    T.eq(border.points[1][3], "CENTER", "the border centers against the button center")
+    T.eq(border.points[1][3], "TOPLEFT", "the border aligns with the button corner")
+    T.eq(border.points[1][4], 0, "the border has no x offset")
+    T.eq(border.points[1][5], 0, "the border has no y offset")
+
+    -- MUB-15: the hover glow, the exact LibDBIcon r57 SetHighlightTexture
+    -- call with the 32x32 zoom-button highlight art (FileDataID 136477).
+    T.eq(button.highlightTexture, 136477, "the button carries the zoom-button highlight glow")
     T.clean(world)
 end)
 
