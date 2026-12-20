@@ -889,6 +889,78 @@ T.test("ResetPrice clears one portal's own price and rejects unknown codes", fun
     T.clean(world)
 end)
 
+-- MUB-12: the last set price per portal is remembered. SetPrice records it
+-- on the portal path only (the default price is global and already
+-- persisted), ResetPrice preserves the memory, and LastPrice is the read
+-- accessor the UI and tests go through.
+T.test("MUB-12: SetPrice remembers the price, ResetPrice preserves the memory", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local Services = client.env.Muber.Services
+
+    T.eq(Services.LastPrice("SW"), nil, "a never-set portal has no memory")
+    T.eq(Services.LastPrice("XX"), nil, "an unknown code has no memory")
+    T.eq(Services.LastPrice(nil), nil, "a missing code has no memory")
+
+    Services.SetPrice("SW", 7)
+    T.eq(client.env.MuberDB.lastPrices.SW, 7, "the portal path records the memory")
+    T.eq(Services.LastPrice("SW"), 7, "LastPrice exposes the memory")
+
+    Services.SetPrice(nil, 5)
+    T.eq(client.env.MuberDB.defaultPrice, 5, "the default path sets the default price")
+    T.eq(client.env.MuberDB.lastPrices.SW, 7, "the default path records no per-portal memory")
+    T.eq(client.env.MuberDB.lastPrices.IF, nil, "the default path writes no entry")
+
+    T.ok(Services.ResetPrice("SW"), "reset succeeds")
+    T.eq(client.env.MuberDB.prices.SW, nil, "reset clears the own price")
+    T.eq(client.env.MuberDB.lastPrices.SW, 7, "reset preserves the memory")
+    T.eq(Services.LastPrice("SW"), 7, "LastPrice still exposes the memory after reset")
+
+    Services.SetPrice("SW", -3)
+    T.eq(client.env.MuberDB.lastPrices.SW, 7, "a refused price changes nothing")
+    T.clean(world)
+end)
+
+-- MUB-12 UI: the grey (default) price state offers the last remembered price
+-- as a clickable "last: Xg" label; the own-price, free and unlearned states
+-- hide it. Clicking it re-applies the memory through the normal SetPrice
+-- path, so validation, print and broadcast all stay in one place.
+T.test("MUB-12: the grey price state offers the last remembered price", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = { 10059 } }) -- only Stormwind
+    T.settle(world)
+    local Services = client.env.Muber.Services
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    local row = ui.portalRows[1]
+    T.eq(row.portal.code, "SW")
+    T.ok(row.lastLabel, "the row carries a last-price label")
+    T.ok(not row.lastLabel.shown, "no memory: the label is hidden in the grey state")
+
+    Services.SetPrice("SW", 7)
+    T.ok(not row.lastLabel.shown, "the own-price state hides the label")
+    T.ok(row.resetButton.shown, "the own-price state shows Reset")
+
+    Services.ResetPrice("SW")
+    T.ok(row.lastLabel.shown, "after reset the grey state offers the memory")
+    T.ok(row.lastLabel.text:find("last: 7g", 1, true), "the label reads the remembered price")
+
+    row.lastLabel:RunScript("OnClick")
+    T.eq(client.env.MuberDB.prices.SW, 7, "the click re-applies the remembered price")
+    T.ok(not row.lastLabel.shown, "the row flips back to the own-price state")
+    T.ok(row.resetButton.shown, "Reset is shown again")
+
+    Services.ResetPrice("SW")
+    Services.SetFree(true)
+    T.ok(not row.lastLabel.shown, "free mode hides the label")
+    Services.SetFree(false)
+
+    T.ok(not ui.portalRows[2].lastLabel.shown, "an unlearned row hides the label")
+    T.clean(world)
+end)
+
 -- ---------------------------------------------------------------------------
 -- Minimap button
 -- ---------------------------------------------------------------------------

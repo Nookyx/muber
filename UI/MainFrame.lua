@@ -499,6 +499,7 @@ function UI:RefreshPortals()
             entry.defaultLabel:Hide()
             entry.resetButton:Hide()
             entry.freeLabel:Hide()
+            entry.lastLabel:Hide()
         elseif MuberDB.free then
             -- Free mode: price boxes hidden, green FREE label instead.
             entry.nameLabel:SetText(portal.name)
@@ -508,6 +509,7 @@ function UI:RefreshPortals()
             entry.defaultLabel:Hide()
             entry.resetButton:Hide()
             entry.freeLabel:Show()
+            entry.lastLabel:Hide()
         else
             entry.nameLabel:SetText(portal.name)
             entry.unlearnedLabel:Hide()
@@ -528,11 +530,31 @@ function UI:RefreshPortals()
                 entry.defaultLabel:SetText("default")
                 entry.defaultLabel:Show()
                 entry.resetButton:Hide()
+                -- MUB-12: offer the last remembered price with one click.
+                -- The grey box keeps showing the default price and the
+                -- resync guard above stays untouched: the memory is an extra
+                -- affordance, not a change to what the grey box means.
+                local last = ServicesMod.LastPrice(portal.code)
+                if last then
+                    entry.lastLabel:SetText("|cff00ccfflast: " .. last .. "g|r")
+                    entry.lastLabel:Show()
+                    -- A FontString needs the mouse to receive clicks, and
+                    -- EnableMouse is lockdown-sensitive (AGENTS.md rule 6),
+                    -- so apply it only outside combat; the next refresh
+                    -- re-applies it. The OnClick handler itself needs no
+                    -- gate, matching the reset/check handlers.
+                    if UtilMod.CanMutateUI() then entry.lastLabel:EnableMouse(true) end
+                    SetControlTooltip(entry.lastLabel, "Set " .. portal.name ..
+                        " back to your last price (" .. last .. "g).")
+                else
+                    entry.lastLabel:Hide()
+                end
             else
                 -- Own price: white number and a Reset button.
                 entry.priceEdit:SetTextColor(1, 1, 1)
                 entry.defaultLabel:Hide()
                 entry.resetButton:Show()
+                entry.lastLabel:Hide()
             end
         end
         entry.check:SetChecked(not not MuberDB.destinations[portal.code])
@@ -837,13 +859,26 @@ function UI:Show()
                     local resetButton = CreateButton(holder, "Reset", 336, -6, 52, 20, function()
                         ServicesMod.ResetPrice(portal.code)
                     end, "Use the default price again.")
+                    -- MUB-12: the clickable "last: Xg" affordance, shown only
+                    -- in the grey default state when a memory exists (right
+                    -- of the "default" label; the Reset button's slot is
+                    -- hidden in that state, so nothing collides). Clicking
+                    -- it re-applies the memory through the normal SetPrice
+                    -- path, so validation, print and broadcast stay in one
+                    -- place. EnableMouse is applied in RefreshPortals,
+                    -- gated on CanMutateUI like the check button above.
+                    local lastLabel = CreateLabel(holder, "", 392, -6, 110, "GameFontHighlightSmall")
+                    lastLabel:Hide()
+                    lastLabel:SetScript("OnClick", SafeClick(function()
+                        ServicesMod.SetPrice(portal.code, ServicesMod.LastPrice(portal.code))
+                    end))
                     local freeLabel = CreateLabel(holder, "|cff00ff00FREE|r", 266, -6, 50, "GameFontHighlightSmall")
                     freeLabel:Hide()
 
                     self.portalRows[#self.portalRows + 1] = {
                         portal = portal, icon = icon, nameLabel = nameLabel, unlearnedLabel = unlearnedLabel,
                         check = check, priceEdit = priceEdit, gLabel = gLabel, defaultLabel = defaultLabel,
-                        resetButton = resetButton, freeLabel = freeLabel,
+                        resetButton = resetButton, lastLabel = lastLabel, freeLabel = freeLabel,
                     }
                 end
             end
