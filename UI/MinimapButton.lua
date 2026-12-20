@@ -1,10 +1,9 @@
 -- Minimap button: a toggle for the main window. Created on PLAYER_LOGIN and
 -- draggable; the position is a per-character angle in degrees around the
--- minimap edge (LibDBIcon-1.0 convention: 0 = east, 90 = up), saved in
--- MuberDB.minimap. When LibDBIcon-1.0 is installed the button data is handed
--- to it for grouping with other addons' buttons; otherwise Muber draws and
--- drags its own button. The library is optional: every use is type-guarded
--- (hard rule 3: no dependencies).
+-- minimap edge (0 = east, 90 = up), saved in MuberDB.minimap. Muber always
+-- draws and drags its own button and never depends on LibStub/LibDBIcon or any
+-- other addon (hard rule 3: dependency-free); the ring, glow and placement
+-- recipes below mirror LibDBIcon-1.0 by reference only, nothing is loaded.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
@@ -99,17 +98,12 @@ local function SaveCursorAngle()
     return angle
 end
 
--- Restore the default angle (the /muber minimap reset command). Works on both
--- paths: the DB is written first, then the own button is re-anchored, or -
--- when the library owns the button - LibDBIcon repositions it through its
--- public SetButtonToPosition (verified against LibDBIcon-1.0 r56; the method
--- is type-guarded because older copies may not have it).
+-- Restore the default angle (the /muber minimap reset command): the DB is
+-- written first, then the own button is re-anchored (gated on CanMutateUI
+-- because SetPoint is lockdown-sensitive, rule 6).
 function MinimapButton:ResetPosition()
     if MuberDB and MuberDB.minimap then
         MuberDB.minimap.minimapPos = layout.DefaultAngle
-    end
-    if self.library and type(self.library.SetButtonToPosition) == "function" then
-        pcall(self.library.SetButtonToPosition, self.library, NS.Name, layout.DefaultAngle)
     end
     if self.button and UtilMod.CanMutateUI() then
         self:ApplyPosition(layout.DefaultAngle)
@@ -117,33 +111,9 @@ function MinimapButton:ResetPosition()
 end
 
 function MinimapButton:Ensure()
-    if self.button or self.library then return self.button end
+    if self.button then return self.button end
     -- The Minimap global only exists in-game; never assume it.
     if type(Minimap) ~= "table" then return nil end
-
-    -- Optional LibDBIcon-1.0 grouping. Every step is guarded: no LibStub, no
-    -- library, or a library that errors all fall through to the own-button
-    -- path. The db table handed to the library is MuberDB.minimap itself, so
-    -- library drags write straight into SavedVariables. The library applies
-    -- its icon with SetTexture, which takes a texture path and not an atlas.
-    if type(LibStub) == "function" then
-        local ok, lib = pcall(LibStub, "LibDBIcon-1.0", true)
-        if ok and type(lib) == "table" and type(lib.Register) == "function" then
-            local registered = pcall(lib.Register, lib, NS.Name, {
-                icon = ConstantsMod.MinimapButtonIcon,
-                OnClick = function() ToggleWindow() end,
-                OnEnter = function(button) ShowTooltip(button) end,
-                OnLeave = function()
-                    if GameTooltip then GameTooltip:Hide() end
-                end,
-            }, MuberDB and MuberDB.minimap)
-            if registered then
-                self.library = lib
-                UIMod:SetMinimapButton(self)
-                return nil
-            end
-        end
-    end
 
     -- Beta.7 playtest: button-manager addons (e.g.
     -- MinimapButtonButton) only list minimap buttons whose frame has a name;
@@ -159,8 +129,7 @@ function MinimapButton:Ensure()
     -- strata and MinimapBackdrop draws above the Minimap frame, so a default
     -- button parented to Minimap renders half-covered by the compass ring.
     -- MEDIUM strata escapes the cluster entirely; level 8 matches what
-    -- LibDBIcon-1.0 applies to its own buttons. The library path above is
-    -- deliberately untouched: when LibDBIcon is installed, its recipe governs.
+    -- LibDBIcon-1.0 applies to its own buttons.
     button:SetFrameStrata("MEDIUM")
     button:SetFrameLevel(8)
 
@@ -178,8 +147,7 @@ function MinimapButton:Ensure()
     -- ResetButtonBorder and Blizzard's own ring placements: the 64x64 source
     -- art carries its visible ring up-left of the canvas centre, so a CENTER
     -- anchor pushed the ring ~9px off the icon (MUB-15 playtest). It inherits
-    -- the button's strata and is not itself clickable. The library path above
-    -- is deliberately untouched.
+    -- the button's strata and is not itself clickable.
     local border = button:CreateTexture("MuberMinimapBorder", "OVERLAY")
     border:SetSize(53, 53)
     border:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)

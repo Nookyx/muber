@@ -1177,63 +1177,33 @@ T.test("minimap drag saves the angle but never re-anchors during lockdown", func
     T.clean(world)
 end)
 
-T.test("LibDBIcon grouping takes over the button when the library is installed", function()
+-- MUB-16 regression: Muber must not rely on LibStub/LibDBIcon-1.0 being loaded
+-- by another addon. The old code probed LibStub inside Ensure() and, when it
+-- found LibDBIcon-1.0, handed the button to that library instead of drawing its
+-- own. That cross-addon dependency is gone: Muber always draws its own button
+-- and never calls LibStub at all. A recording fake LibStub that would hand back
+-- a usable library pins the removal.
+T.test("MUB-16: Muber never probes for LibStub/LibDBIcon", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
-    -- Install the fake between addClient (file load) and settle (PLAYER_LOGIN
-    -- runs Ensure), mirroring a user who has LibDBIcon-1.0 loaded.
-    local calls = {}
+    -- Installed between addClient (file load) and settle (PLAYER_LOGIN runs
+    -- Ensure), mirroring a user who has LibDBIcon-1.0 loaded from elsewhere.
+    local calls = 0
     local fakeLib = {
-        Register = function(_, name, object, db)
-            calls.name, calls.object, calls.db = name, object, db
-        end,
-        SetButtonToPosition = function(_, name, position)
-            calls.positionName, calls.position = name, position
-        end,
+        Register = function() calls = calls + 1000 end,
+        SetButtonToPosition = function() calls = calls + 1000 end,
     }
-    client.env.LibStub = function(major, silent)
-        if major == "LibDBIcon-1.0" then return fakeLib end
-        return nil
+    client.env.LibStub = function()
+        calls = calls + 1
+        return fakeLib
     end
     T.settle(world)
     local NS = client.env.Muber
 
-    T.eq(calls.name, NS.Name, "registered under the addon name")
-    T.ok(calls.object and calls.object.icon, "icon path handed to the library")
-    T.eq(calls.object.icon, NS.Constants.MinimapButtonIcon, "icon is the file-path portal icon")
-    T.eq(calls.db, client.env.MuberDB.minimap, "library drags write into MuberDB.minimap")
-    T.ok(type(calls.object.OnClick) == "function", "click callback provided")
-    T.eq(NS.MinimapButton.button, nil, "no own button when the library owns it")
-
-    -- The library callback toggles the window like the own button does.
-    calls.object.OnClick(nil, "LeftButton")
-    T.ok(NS.UI.frame:IsShown(), "library OnClick opens the window")
-
-    -- Reset goes through the library's public reposition method.
-    client.env.MuberDB.minimap.minimapPos = 270
-    client.env.SlashCmdList.MUBER("minimap reset")
-    T.eq(client.env.MuberDB.minimap.minimapPos, NS.MinimapLayout.DefaultAngle, "DB reset")
-    T.eq(calls.position, NS.MinimapLayout.DefaultAngle, "library repositioned")
-    T.eq(calls.positionName, NS.Name, "reposition targeted the registered name")
+    T.ok(NS.MinimapButton.button, "the own button is always drawn")
+    T.eq(calls, 0, "LibStub is never called")
+    T.eq(NS.MinimapButton.library, nil, "no library state is kept")
     T.clean(world)
-end)
-
-T.test("a missing or broken LibStub falls back to the own minimap button", function()
-    -- LibStub present but the library not registered (silent nil).
-    local world = T.newWorld()
-    local client = world:addClient("Solo")
-    client.env.LibStub = function() return nil end
-    T.settle(world)
-    T.ok(client.env.Muber.MinimapButton.button, "own button when LibDBIcon is absent")
-    T.clean(world)
-
-    -- LibStub itself errors: the guard must swallow it and still draw the button.
-    local world2 = T.newWorld()
-    local client2 = world2:addClient("Solo")
-    client2.env.LibStub = function() error("simulated broken LibStub") end
-    T.settle(world2)
-    T.ok(client2.env.Muber.MinimapButton.button, "own button when LibStub errors")
-    T.clean(world2)
 end)
 
 T.test("own minimap button is named so button managers can list it", function()
