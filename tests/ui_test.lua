@@ -1014,6 +1014,8 @@ T.test("minimap button uses the faction portal atlas anchored to the Minimap at 
     local aButton = alliance.env.Muber.MinimapButton.button
     T.ok(aButton, "alliance client has a minimap button")
     T.eq(aButton.normalAtlas, "mageportalalliance")
+    T.eq(alliance.env.Muber.MinimapLayout.DefaultAngle, 225,
+        "MUB-19: the default angle is bottom-left, not the old top-right 45")
     T.eq(aButton.points[1][1], "CENTER")
     T.eq(aButton.points[1][2], alliance.env.Minimap, "anchored to the Minimap frame")
     T.eq(aButton.points[1][3], "CENTER")

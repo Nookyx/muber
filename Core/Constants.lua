@@ -129,7 +129,7 @@ NS.MinimapIcons = {
 -- the minimap frame edge the button center sits at.
 NS.MinimapLayout = {
     Radius = 5,
-    DefaultAngle = 45, -- matches the old TOPRIGHT corner look
+    DefaultAngle = 225, -- bottom-left (MUB-19: beta.4 feedback, off the cluster)
 }
 -- LibDBIcon applies its icon with SetTexture, which takes a texture path and
 -- not an atlas, so the library path uses a file-path icon. In-game probe
