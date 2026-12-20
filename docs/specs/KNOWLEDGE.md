@@ -36,7 +36,9 @@ House rules for this file:
   `spell_arcane_portal<city>` (on portal buttons since beta.4). The
   production `MinimapButtonIcon` was repointed to
   `Interface\Icons\spell_arcane_portalstormwind` on the same evidence
-  (MUB-11, 0.13.0-beta.1). (beta.7; MUB-11; 2026-12-19 playtest)
+  (MUB-11, 0.13.0-beta.1); that constant has had no consumer since MUB-16
+  (0.13.0-beta.4) removed the LibDBIcon path. (beta.7; MUB-11; MUB-16;
+  2026-12-19 playtest)
 - Forever has no `SetMotionScriptsWhileAllowed` and its CheckButtons have
   no `SetEnabled`; a mouse-disabled control can never show a tooltip
   (OnEnter never fires). Muber disables unlearned portal checks with
@@ -52,6 +54,11 @@ House rules for this file:
   instead. (2026-12-19 playtest, VERIFICATION.md section 10)
 - MinimapButtonButton collects a frame only when `frame:GetName()` is
   non-nil; unnamed addon frames are invisible to it. (beta.7)
+- No LibStub/LibDBIcon-1.0 dependency by design: MUB-16 (0.13.0-beta.4)
+  removed the optional grouping path (a fragile cross-addon dependency that
+  never engaged; hard rule 3 requires a dependency-free addon). Muber draws
+  its own minimap button and names the frame so button-manager addons can
+  still list it. (MUB-16, 0.13.0-beta.4)
 - Forever's name APIs return two values: `UnitName`, `UnitFullName` and
   `UnitNameUnmodified` each return (firstname, surname); neither value
   alone is the display name and the second value is NOT a realm. The full
