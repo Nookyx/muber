@@ -46,6 +46,8 @@ House rules for this file:
   lockdown-sensitive, so it is gated on `Util.CanMutateUI`; SetAlpha is a
   plain widget property), and the hover explanation rides on the
   mouse-enabled name label instead. (beta.7; MUB-9 feedback 2026-12-19)
+- Forever FontStrings accept `OnEnter`/`OnLeave` scripts but reject `OnClick` (the client raises "script type not supported by this object"); a clickable text label needs a transparent Button layered over the FontString. (MUB-15, 0.13.0-beta.3)
+- The `BasicFrameTemplate` family (`BaseBasicFrameTemplate`, the ancestor of `BasicFrameTemplateWithInset`) already ships a `CloseButton`; an addon that creates its own close button on top ends up with two overlapping X's. (MUB-17, 0.13.0-beta.4 playtest)
 - Inline chat icon probes (`/run print("|T...|t")`, `|A:...|a`) are not
   reliable evidence on Forever: the 2026-12-19 probes echoed the command
   text instead of rendering the escape sequences (a chat-frame or command
