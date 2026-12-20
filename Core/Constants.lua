@@ -162,6 +162,12 @@ NS.Defaults = {
     free = false,
     defaultPrice = 1,
     prices = {},
+    -- MUB-12: the last price the player set per portal, so a reset (or a
+    -- new session) can offer it back with one click. Recorded by
+    -- Services.SetPrice on the portal path only; preserved by ResetPrice.
+    -- Added without a schemaVersion bump: the version is informational and
+    -- Database.Initialize's EnsureTable is idempotent for old saves.
+    lastPrices = {},
     destinations = {},
     incoming = {},
     outgoing = {},

@@ -39,6 +39,21 @@ function Database.Initialize()
     local angle = UtilMod.Num(minimap.minimapPos, 0, 360)
     minimap.minimapPos = angle and (angle % 360) or ConstantsMod.MinimapLayout.DefaultAngle
 
+    -- MUB-12: the per-portal price memory. Sanitize like the minimap angle:
+    -- only known portal codes with whole-gold values survive (fractional
+    -- values floor); everything else is dropped so a corrupt save can never
+    -- feed the UI. No schemaVersion bump: the version is informational and
+    -- this runs on every Initialize, old saves included.
+    local lastPrices = EnsureTable(MuberDB, "lastPrices")
+    for code, value in pairs(lastPrices) do
+        local number = UtilMod.Num(value, 0, 1000000)
+        if not number or not ConstantsMod.PortalByCode[code] then
+            lastPrices[code] = nil
+        else
+            lastPrices[code] = math.floor(number)
+        end
+    end
+
     for _, portal in ipairs(ConstantsMod.Portals) do
         if MuberDB.destinations[portal.code] == nil and MuberDB.destinations[portal.name] ~= nil then
             MuberDB.destinations[portal.code] = MuberDB.destinations[portal.name]
