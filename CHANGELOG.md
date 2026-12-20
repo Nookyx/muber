@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-beta.4
+- MUB-16: Muber no longer relies on LibStub or LibDBIcon-1.0. The optional grouping path that handed the minimap button to another addon's LibDBIcon library is removed; Muber now always draws and drags its own button, with the centered tracking ring, the hover glow, the per-character saved angle, and a named frame that button-manager addons can list. This drops a fragile cross-addon dependency (it never engaged on the maintainer's client despite WhatsTraining bundling the library) and keeps the addon dependency-free. The minimap button looks and behaves exactly like the own-button path did before; the saved angle in `MuberDB.minimap` is unchanged.
+- No wire, protocol or schema changes. This is a UI and dependency change only.
+
 ## 0.13.0-beta.3
 - MUB-15: fixed a crash that stopped the main window from opening. In beta.2 the clickable "last: Xg" label on the My Portals tab was a font string carrying a click handler, and the Forever client rejects click handlers on font strings ("script type not supported by this object"). That error aborted the window build midway, so clicking the minimap button or typing /muber threw an error and the window never appeared (the Network tab was never built either). The label's visible text stays a font string and a transparent button layered over it now carries the click and the hover, so the window opens and every tab, Network included, is built.
 - MUB-13: the minimap tracking border ring is now aligned. The ring art is a 64x64 canvas whose visible ring sits up-left of the centre, so beta.2's CENTER anchor pushed the ring about 9px off the icon. It is now anchored to the button's top-left corner, the placement LibDBIcon-1.0 uses, and the ring lands centred on the button.
