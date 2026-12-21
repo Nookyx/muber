@@ -337,3 +337,39 @@ entry carries:
   `Core/Constants.lua` (`NS.MinimapLayout`); if the enlarged glyph's stroke
   clipping reads badly in game, IconSize can drop back to 20 or the ring to
   56x56 without touching anything else.
+
+## 2026-12-21: MUB-29 scope and placement - one network toggle on the Network tab (user-directed, button design agent's choice)
+
+- **Decision:** MUB-29 ships a single network leave/rejoin toggle button on
+  the Network tab; the offering toggle stays where it is (My Portals tab).
+  The user settled the scope and placement 2026-12-21: network leave/rejoin
+  only (the on/off offering surface already has its button), placed on the
+  Network tab, with the label flipping "Leave MuberNet" / "Rejoin MuberNet"
+  and a tooltip that explains what the button does and why network presence
+  and portal offering are separate controls - "short and precise" per the
+  user. The button is the first control in the Network tab's button row
+  (12, -92, 150x26); Network Test and Help shift right to (170, -92) and
+  (288, -92). `Core/Commands.lua` gains shared `Commands.Connect()` and
+  `Commands.Disconnect()` paths so the button and `/muber connect` /
+  `/muber disconnect` run one code path; the label and tooltip flip in
+  `RefreshNetwork()` from `Transport.OnNetwork()`.
+- **Alternatives:**
+  - A second "network on/off" button next to the offering toggle: 4/10. The
+    user explicitly scoped the ticket to leave/rejoin and noted the offering
+    toggle already exists; two network buttons would re-open the question the
+    ticket settled.
+  - A toggle on the Find tab beside the status dot: 5/10. The Find tab shows
+    state, it does not control it; the Network tab owns network concepts and
+    the user placed it there.
+  - Two separate buttons (Leave and Rejoin) instead of one flip: 3/10. The
+    state is binary and the status lines already show which state is active;
+    two buttons would invite clicks on the inactive one.
+- **Why:** the user's decision closed the beta.9 gate on MUB-29; the flip
+  label plus state-flipping tooltip is the smallest control that makes both
+  the action and the network/offering split legible without new frames or
+  combat-sensitive calls (the click paths are the existing slash-command
+  paths, pcall-wrapped by `SafeClick`).
+- **Revisit:** the button block sits in `UI/MainFrame.lua`'s Network tab
+  section; position, width, label and tooltip text are one `CreateButton`
+  call plus the `RefreshNetwork` flip, so a rename or move is a small edit
+  after playtest feedback.

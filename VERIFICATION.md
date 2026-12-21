@@ -324,6 +324,47 @@ the reply never arrives.
       errors); the addon booking message still goes through the transport's
       normal lockdown handling.
 
+## 13. Beta.9 proof (MUB-13 revision 4, MUB-22 wording, MUB-27, MUB-28, MUB-29)
+
+The beta.9 round ships five fixes from the beta.8 playtest: the MUB-13 ring
+re-centering and enlarged glyph (revision 4), the MUB-22 warning wording, the
+MUB-27 Request Portal gating, the MUB-28 "Set default" button, and the MUB-29
+Network tab toggle. Client constraints are unchanged (sections 3 to 6
+provider/offer legs stay blocked), but none of the five items below needs a
+provider or a second account except the MUB-22 wording leg, which reuses the
+section 12 pure-version simulation.
+
+- [ ] MUB-13 revision 4: the tracking ring reads centered on the portal icon
+      (the ring hole centers to within 0.2px of the button center by
+      measurement; the beta.8 "bottom-left" perception traced to the glyph
+      centroid bias, recorded in the MUB-13 spec revision 4), the glyph reads
+      bigger than beta.8 (22px, 20px while pressed), and the ring stroke
+      grazing the enlarged glyph's edge does not read broken. Check at the
+      default angle and after a drag.
+- [ ] MUB-22 new wording: with the section 12 pure-version simulation (both
+      installs' `NS.Version` edited to `0.13.0`/`0.13.1` and a full client
+      restart), the older client's warning reads verbatim "Muber Version
+      0.13.1 is available (you have 0.13.0). Update on CurseForge." The
+      ticket closes when the user confirms the new line in game.
+- [ ] MUB-27: with no mage selected (or after the selection expires), the
+      Request Portal button is dimmed (alpha 0.5) and not actionable;
+      selecting an offering mage and a portal enables it. The dimmed button
+      shows no tooltip (Forever cannot show tooltips on disabled buttons);
+      the user's request accepts that trade.
+- [ ] MUB-28: the "Set default" button right of the default-price "g" label
+      commits the typed text only when it differs from the last committed
+      text; a no-op click changes nothing; Enter and focus loss still commit
+      as before.
+- [ ] MUB-29: the Network tab's first button toggles the network. While
+      connected it reads "Leave MuberNet"; clicking it leaves MuberNet (the
+      status lines go offline, offering stops, and the ticker does not
+      silently re-join) and the label flips to "Rejoin MuberNet". Clicking
+      again re-joins and the label flips back, while offering stays off
+      (restarting it is My Portals' job). The tooltip explains what the
+      button does and why network presence and portal offering are separate
+      controls. `/muber disconnect` and `/muber connect` still drive the same
+      paths and the label follows.
+
 ---
 
 Record results below when run:
