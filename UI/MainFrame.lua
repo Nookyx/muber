@@ -338,6 +338,15 @@ end
 -- Find a Portal tab (MUB-8)
 -- ---------------------------------------------------------------------------
 
+-- MUB-34: the offered refreshment price as rider-facing text. "" , "0" or an
+-- unparseable value reads as free; anything else renders through the one
+-- price renderer (whole gold whole, fractions two decimals).
+local function RefreshmentPriceText(price)
+    local amount = tonumber(price)
+    if not amount or amount <= 0 then return "free" end
+    return UtilMod.FormatGold(amount) .. "g"
+end
+
 function UI:RefreshFind()
     -- Status line: the Blizzard presence circle plus the connection text.
     -- MUB-21: untinted atlases (colors baked into the art) instead of the
@@ -469,6 +478,39 @@ function UI:RefreshFind()
             entry.portalCode = nil
             entry.button.portalCode = nil
         end
+    end
+
+    -- MUB-34: the refreshment request row. Each check shows only when the
+    -- selected Driver offers that refreshment; a hidden check clears its flag
+    -- so a stale tick can never ride a later request. The label carries the
+    -- offered price ("free" or "<n>g").
+    if selected and selected.food ~= nil then
+        self.foodCheck:Show()
+        self.foodIcon:Show()
+        self.foodLabel:SetText("Food (" .. RefreshmentPriceText(selected.food) .. ")")
+        self.foodLabel:Show()
+        -- The check mirrors the rider-side flag (the same resync pattern as
+        -- the free and destination checks): the harness does not toggle on
+        -- click, and a real click toggles the widget itself, so both paths
+        -- converge on UI.findFood here.
+        self.foodCheck:SetChecked(not not self.findFood)
+    else
+        self.foodCheck:Hide()
+        self.foodIcon:Hide()
+        self.foodLabel:Hide()
+        self.findFood = nil
+    end
+    if selected and selected.drink ~= nil then
+        self.drinkCheck:Show()
+        self.drinkIcon:Show()
+        self.drinkLabel:SetText("Drink (" .. RefreshmentPriceText(selected.drink) .. ")")
+        self.drinkLabel:Show()
+        self.drinkCheck:SetChecked(not not self.findDrink)
+    else
+        self.drinkCheck:Hide()
+        self.drinkIcon:Hide()
+        self.drinkLabel:Hide()
+        self.findDrink = nil
     end
 
     -- Latest outgoing request, colored by status (MUB-8).
@@ -613,6 +655,22 @@ function UI:RefreshPortals()
 
     self.freeCheck:SetChecked(not not MuberDB.free)
 
+    -- MUB-34: the refreshment offer checks mirror the DB (the same resync
+    -- pattern as freeCheck and the portal checks). The price boxes keep the
+    -- typing guard of the portal price boxes: a network refresh must never
+    -- eat an in-progress edit, so resync only when the box still holds the
+    -- last synced text.
+    self.offerFoodCheck:SetChecked(not not MuberDB.offerFood)
+    self.offerDrinkCheck:SetChecked(not not MuberDB.offerDrink)
+    if self.foodEdit.lastText == nil or self.foodEdit:GetText() == self.foodEdit.lastText then
+        self.foodEdit:SetText(MuberDB.foodPrice or "")
+        self.foodEdit.lastText = MuberDB.foodPrice or ""
+    end
+    if self.drinkEdit.lastText == nil or self.drinkEdit:GetText() == self.drinkEdit.lastText then
+        self.drinkEdit:SetText(MuberDB.drinkPrice or "")
+        self.drinkEdit.lastText = MuberDB.drinkPrice or ""
+    end
+
     -- Requests section: title carries the pending count; rows keep the
     -- per-refresh wiring of the click handlers (no stale row index).
     local pending = ServicesMod.PendingIncoming()
@@ -622,8 +680,16 @@ function UI:RefreshPortals()
         if request then
             local item = request
             local portal = ConstantsMod.PortalByCode[request.portalCode]
+            -- MUB-34: a request that carried a refreshment flag names them on
+            -- the row, so the driver knows what to bring before accepting.
+            local refreshNote = ""
+            if request.refreshments then
+                if request.refreshments:find("F", 1, true) then refreshNote = refreshNote .. " + food" end
+                if request.refreshments:find("D", 1, true) then refreshNote = refreshNote .. " + drink" end
+            end
             row.label:SetText(UtilMod.ShortName(request.customer) .. "  to " ..
-                (portal and portal.name or request.portalCode) .. "  " .. UtilMod.FormatGold(request.price or 0) .. "g")
+                (portal and portal.name or request.portalCode) .. "  " .. UtilMod.FormatGold(request.price or 0) .. "g" ..
+                refreshNote)
             row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
             row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
             SetControlTooltip(row.accept, "Accept this portal request. Inviting and casting remain manual.")
@@ -937,10 +1003,56 @@ function UI:Show()
         -- OnClick guard below stays as defense.
         self.requestButton = CreateButton(find, "Request Portal", 170, -395, 140, 26, function()
             if UI.selectedMage and UI.selectedPortal then
-                ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal)
+                -- MUB-34: the ticked refreshments ride as the request flag.
+                -- Only shown checks contribute (RefreshFind clears a hidden
+                -- check's flag), so a stale tick can never ride.
+                local refreshments
+                if UI.findFood and UI.findDrink then refreshments = "FD"
+                elseif UI.findFood then refreshments = "F"
+                elseif UI.findDrink then refreshments = "D" end
+                ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal, refreshments)
             end
         end)
-        self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 12, -446, LIST_WIDTH, "GameFontHighlightSmall")
+
+        -- MUB-34: the refreshment request row. Each check shows only when the
+        -- selected Driver offers that refreshment (RefreshFind gates on the
+        -- listing) and the label carries the offered price. Built hidden so a
+        -- client with no selection never shows a stale row; the click toggles
+        -- the rider-side flag and re-syncs through RefreshFind.
+        self.foodCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+        self.foodCheck:SetSize(24, 24)
+        self.foodCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -450)
+        self.foodCheck:SetScript("OnClick", SafeClick(function()
+            UI.findFood = not UI.findFood
+            UI:Refresh()
+        end))
+        SetControlTooltip(self.foodCheck, "Request conjured food with the portal.")
+        self.foodIcon = find:CreateTexture(nil, "ARTWORK")
+        self.foodIcon:SetSize(18, 18)
+        self.foodIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 42, -453)
+        self.foodIcon:SetTexture(ConstantsMod.RefreshmentIcons.Food)
+        self.foodLabel = CreateLabel(find, "", 64, -456, 84, "GameFontHighlightSmall")
+        self.drinkCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+        self.drinkCheck:SetSize(24, 24)
+        self.drinkCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 156, -450)
+        self.drinkCheck:SetScript("OnClick", SafeClick(function()
+            UI.findDrink = not UI.findDrink
+            UI:Refresh()
+        end))
+        SetControlTooltip(self.drinkCheck, "Request conjured drink with the portal.")
+        self.drinkIcon = find:CreateTexture(nil, "ARTWORK")
+        self.drinkIcon:SetSize(18, 18)
+        self.drinkIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 186, -453)
+        self.drinkIcon:SetTexture(ConstantsMod.RefreshmentIcons.Drink)
+        self.drinkLabel = CreateLabel(find, "", 208, -456, 84, "GameFontHighlightSmall")
+        self.foodCheck:Hide()
+        self.foodIcon:Hide()
+        self.foodLabel:Hide()
+        self.drinkCheck:Hide()
+        self.drinkIcon:Hide()
+        self.drinkLabel:Hide()
+
+        self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 12, -482, LIST_WIDTH, "GameFontHighlightSmall")
 
         -- ----- My Portals tab (MUB-9, Mages only) -----
         self.portalRows = {}
@@ -1102,6 +1214,55 @@ function UI:Show()
                 if text == defaultPriceEdit.lastText then return end
                 if ServicesMod.SetPrice(nil, text) then defaultPriceEdit.lastText = text end
             end, "Set the default advertised price from the box.")
+
+            -- MUB-34: refreshments. The mage optionally offers conjured food
+            -- and drink with the portal service; each row is an offer check
+            -- plus a price box (empty or 0 = free). The rows always show: the
+            -- check is the only way to offer, and unchecking withdraws the
+            -- offer but keeps the price string for the next check. The beacon
+            -- tail carries the offers (Beacons.BuildBeacon); riders request
+            -- them per booking on the Find tab.
+            self.refreshmentsLabel = CreateLabel(portals, "Refreshments", 12, -238, 120, "GameFontNormalSmall")
+
+            self.offerFoodCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
+            self.offerFoodCheck:SetSize(24, 24)
+            self.offerFoodCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -260)
+            self.offerFoodCheck:SetScript("OnClick", SafeClick(function()
+                ServicesMod.SetRefreshment("food", not MuberDB.offerFood)
+            end))
+            SetControlTooltip(self.offerFoodCheck, "Offer conjured food with your portals. An empty price means free.")
+            self.foodIcon = portals:CreateTexture(nil, "ARTWORK")
+            self.foodIcon:SetSize(18, 18)
+            self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 46, -263)
+            self.foodIcon:SetTexture(ConstantsMod.RefreshmentIcons.Food)
+            self.foodLabel = CreateLabel(portals, "Food", 68, -266, 50, "GameFontHighlightSmall")
+            self.foodEdit = CreateNumericEditBox(portals, 52, MuberDB.foodPrice,
+                "Enter the food price in gold, up to two decimals. Empty means free.",
+                function(self, text)
+                    if ServicesMod.SetRefreshmentPrice("food", text) then self.lastText = text end
+                end)
+            self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 122, -262)
+            self.foodGLabel = CreateLabel(portals, "g", 178, -264, 12, "GameFontHighlightSmall")
+
+            self.offerDrinkCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
+            self.offerDrinkCheck:SetSize(24, 24)
+            self.offerDrinkCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -290)
+            self.offerDrinkCheck:SetScript("OnClick", SafeClick(function()
+                ServicesMod.SetRefreshment("drink", not MuberDB.offerDrink)
+            end))
+            SetControlTooltip(self.offerDrinkCheck, "Offer conjured drink with your portals. An empty price means free.")
+            self.drinkIcon = portals:CreateTexture(nil, "ARTWORK")
+            self.drinkIcon:SetSize(18, 18)
+            self.drinkIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 46, -293)
+            self.drinkIcon:SetTexture(ConstantsMod.RefreshmentIcons.Drink)
+            self.drinkLabel = CreateLabel(portals, "Drink", 68, -296, 50, "GameFontHighlightSmall")
+            self.drinkEdit = CreateNumericEditBox(portals, 52, MuberDB.drinkPrice,
+                "Enter the drink price in gold, up to two decimals. Empty means free.",
+                function(self, text)
+                    if ServicesMod.SetRefreshmentPrice("drink", text) then self.lastText = text end
+                end)
+            self.drinkEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 122, -292)
+            self.drinkGLabel = CreateLabel(portals, "g", 178, -294, 12, "GameFontHighlightSmall")
 
             -- Inbound requests get their own titled section under the
             -- services column, visually separated by a hairline. The taller

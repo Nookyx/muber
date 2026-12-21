@@ -1,6 +1,6 @@
 # MUB-34: food and drink refreshments
 
-Filed 2026-12-21. Status: **in implementation**.
+Filed 2026-12-21. Status: **implemented, awaiting in-game confirmation**.
 
 ## Requirement
 
@@ -30,3 +30,43 @@ Use the highest-level conjured food and drink icons.
   Static texture paths, verified present on Forever by direct export.
 - The rider's request flag is informational for the provider; no wire change
   to A/N.
+
+## Implementation (2026-12-21)
+
+- `Core/Constants.lua`: `NS.Defaults` gains `offerFood`/`offerDrink` (false)
+  and `foodPrice`/`drinkPrice` (""); `schemaVersion` 14 -> 15. `NS.RefreshmentIcons`
+  (food cinnamon roll, drink teacup) exported on the module table.
+- `Core/Database.lua`: a sanitize pass on every Initialize coerces the two
+  booleans and runs both price strings through `Util.SanitizeGoldText`
+  (empty stays empty: it means "free when offered").
+- `Core/Net/Beacons.lua`: `BuildBeacon` exposed as `Beacons.BuildBeacon`;
+  the additive refreshment tail (fields 9 food, 10 drink) rides only once
+  either offer stands, both fields together (the unused one as ""); with
+  neither offered the beacon keeps exactly eight fields. `RefreshmentWirePrice`
+  renders "" as "0" (free) and passes any other price verbatim.
+- `Services/PortalServices.lua`: `SetRefreshment(kind, offered)` (checking
+  normalizes an empty price to "0"; broadcasts and refreshes when online)
+  and `SetRefreshmentPrice(kind, text)` (stores the raw sanitized text, not
+  a FormatGold rendering, so "2.5" never becomes "2.50"); `RequestPortal`
+  takes the refreshment flag, validates it to "F"/"D"/"FD" (anything else
+  dropped so a malformed flag cannot sink the booking), appends wire field 7
+  only when set, and bumps `rider.refreshmentsRequested` on send; the accept
+  branch bumps `provider.refreshments` alongside `provider.portals`.
+  `ReceiveBeacon` reads fields 9/10 into `listing.food`/`listing.drink`
+  ("" -> nil); `HandleIncomingRequest` reads and validates field 7.
+- `UI/MainFrame.lua`: My Portals gets a "Refreshments" block (offer check +
+  icon + label + price box per refreshment, `offerFoodCheck`/`offerDrinkCheck`
+  so the Find tab's bare `foodCheck`/`drinkCheck` names stay free for the
+  request row; the price boxes reuse the numeric-edit-box typing guard).
+  Find gets a request row below the Request Portal button, each check shown
+  only when the selected listing offers that refreshment, the label carrying
+  the offered price ("free" or "<n>g"); a hidden check clears its flag so a
+  stale tick can never ride. Both check rows resync their checked state from
+  the DB/flag on refresh (the harness does not toggle on click). The driver's
+  request row names the refreshments ("+ food"/"+ drink"). `outgoingInfo`
+  shifted down to clear the new row.
+- Tests: beacon tail shape and price rendering, request flag round-trip and
+  the both-sides stats bumps (network_test); the offer rows, the Find request
+  gating with stale-tick clearing, and the end-to-end ticked-refreshment
+  booking (ui_test); schema assertions bumped to 15 (database_test/
+  module_test/ui_test migration).

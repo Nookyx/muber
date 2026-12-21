@@ -528,3 +528,35 @@ entry carries:
 - **Revisit:** if playtest shows the note line crowds the list, the list
   viewport shrinks a few px (it scrolls, so no rows are lost) rather than
   moving the note elsewhere.
+
+## 2026-12-21: MUB-34 schema bump and refreshment semantics
+
+- **Decision:** `MuberDB` gains four root keys (`offerFood`, `offerDrink`,
+  `foodPrice`, `drinkPrice`) and `NS.Defaults.schemaVersion` bumps 14 -> 15.
+  The bump follows the `versionNotified` precedent ("a new root key" gets a
+  bump) over the `lastPrices` precedent ("the version is informational");
+  the stats fields for refreshments were pre-reserved by MUB-33, so no stats
+  schema change is needed. The offer boolean is the switch; the price string
+  is the price when offered (`""` = never priced, normalized to `"0"` on
+  check so an empty box rides as free). Unchecking keeps the price string.
+  The wire carries the raw sanitized price text (not `FormatGold` output)
+  and riders parse it with `tonumber`.
+- **Alternatives:**
+  - No bump (lastPrices precedent): 5/10. The version exists to flag shape
+    changes, and this is one; staying informational would make the next
+    schema change's baseline ambiguous.
+  - Price-as-number storage: 4/10. `tonumber` round-trips would turn "2.5"
+    into 2.5 and re-render as "2.50" via FormatGold, losing the raw text the
+    provider typed; the DB keeps exactly what the box held.
+- **Why:** the four keys are new persistent state, and the beta directive
+  means compatibility is not a constraint anyway; a bump makes the change
+  self-describing for any future migration.
+- **Propagation:** offer changes ride the existing `Services` broadcast
+  pattern (`SetRefreshment`/`SetRefreshmentPrice` call `BroadcastListing`
+  like `SetPrice`/`SetFree` do), not a maintenance-tick sweep. A mid-session
+  idea to make `Beacons.Tick` re-send the beacon unconditionally was dropped:
+  every DB mutation already goes through a broadcasting setter (zone changes
+  force one too), so a tick sweep would be redundant and would drop the
+  heartbeat jitter that spreads provider whispers.
+- **Revisit:** if playtest shows providers want a persistent free-only mode
+  without the string, the empty-string-as-free convention already covers it.

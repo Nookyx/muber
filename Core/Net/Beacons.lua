@@ -39,13 +39,34 @@ local function ChannelFlag()
     return (at and Now() - at < 180 and TransportMod.OnNetwork()) and "1" or "0"
 end
 
-local function BuildBeacon()
+-- MUB-34: the wire price for one offered refreshment. "" (never priced)
+-- rides as "0" (free); anything else rides verbatim so the raw text the
+-- provider typed reaches the rider unchanged.
+local function RefreshmentWirePrice(priceKey)
+    local price = MuberDB and MuberDB[priceKey]
+    if type(price) == "string" and price ~= "" then return price end
+    return "0"
+end
+
+function Beacons.BuildBeacon()
     local summary = ServicesMod.PortalSummary()
     if summary == "" then return nil end
-    return {
+    local fields = {
         "D", ProtocolModVersion, UtilMod.FactionCode(), NS.Version,
         ChannelFlag(), UtilMod.RealmName() or "", UtilMod.ZoneName(), summary,
     }
+    -- MUB-34: the additive refreshment tail. Field 9 is food, field 10
+    -- drink: "" when the driver offers nothing, "0" when offered free,
+    -- else the provider's price string. Both fields ride together once
+    -- either offer stands, so the tail shape stays stable; with neither
+    -- offered the beacon keeps exactly eight fields.
+    local offerFood = MuberDB and MuberDB.offerFood
+    local offerDrink = MuberDB and MuberDB.offerDrink
+    if offerFood or offerDrink then
+        fields[9] = offerFood and RefreshmentWirePrice("foodPrice") or ""
+        fields[10] = offerDrink and RefreshmentWirePrice("drinkPrice") or ""
+    end
+    return fields
 end
 
 local function SendToRiders(fields, maxCount)
@@ -76,7 +97,7 @@ end
 
 function Beacons.SendBeacon(force, channelOnly)
     if not IsOnlineProvider() then return false, "driver is offline" end
-    local fields = BuildBeacon()
+    local fields = Beacons.BuildBeacon()
     if not fields then return false, "no enabled portals" end
     local signature = table.concat(fields, "|")
     local changed = signature ~= lastBeaconSignature
@@ -135,7 +156,7 @@ function Beacons.HeardQuery(sender, fields, distribution)
             -- providers additionally send a D service listing.
             if PresenceMod then PresenceMod.Announce(true, sender) end
             if IsOnlineProvider() then
-                local beacon = BuildBeacon()
+                local beacon = Beacons.BuildBeacon()
                 if beacon then TransportMod.SendWhisper(sender, beacon, "replyD:" .. key) end
             end
         end, "whisper query response")

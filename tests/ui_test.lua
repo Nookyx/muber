@@ -1111,6 +1111,153 @@ T.test("incoming requests live in their own titled section", function()
 end)
 
 -- ---------------------------------------------------------------------------
+-- Refreshments (MUB-34): the mage offers conjured food/drink with the
+-- service, the rider requests them alongside the portal.
+-- ---------------------------------------------------------------------------
+
+T.test("MUB-34: My Portals refreshment rows offer food and drink with a price", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(mage)
+    ui:SelectTab("portals")
+
+    -- Both rows exist, unchecked, with empty price boxes (empty = free). The
+    -- offer checks carry the offer* prefix: the Find tab owns the bare
+    -- foodCheck/drinkCheck names for the request row, and the mage client
+    -- builds both tabs, so the two rows cannot share widget names.
+    T.ok(ui.offerFoodCheck and ui.foodEdit, "the food row widgets exist")
+    T.ok(ui.offerDrinkCheck and ui.drinkEdit, "the drink row widgets exist")
+    T.eq(ui.offerFoodCheck:GetChecked(), false, "food starts unchecked")
+    T.eq(ui.offerDrinkCheck:GetChecked(), false, "drink starts unchecked")
+    T.eq(ui.foodEdit:GetText(), "", "the food price box starts empty")
+    T.eq(ui.drinkEdit:GetText(), "", "the drink price box starts empty")
+
+    -- Checking food offers it; the empty box means free.
+    ui.offerFoodCheck:RunScript("OnClick")
+    T.eq(mage.env.MuberDB.offerFood, true, "checking offers food")
+    T.eq(mage.env.MuberDB.foodPrice, "0", "an empty box rides as free")
+    T.eq(ui.offerFoodCheck:GetChecked(), true, "the refresh re-syncs the check")
+
+    -- Typing a price commits on focus loss; the raw sanitized text stores
+    -- (not the FormatGold rendering), so "2.5" never becomes "2.50".
+    ui.foodEdit:SetText("5")
+    ui.foodEdit:RunScript("OnEditFocusLost")
+    T.eq(mage.env.MuberDB.foodPrice, "5", "the typed price commits")
+    T.eq(ui.foodEdit.lastText, "5", "lastText stays in sync")
+
+    -- Unchecking withdraws the offer but keeps the price string; rechecking
+    -- restores it unchanged.
+    ui.offerFoodCheck:RunScript("OnClick")
+    T.eq(mage.env.MuberDB.offerFood, false, "unchecking withdraws the offer")
+    T.eq(mage.env.MuberDB.foodPrice, "5", "the price string survives")
+    ui.offerFoodCheck:RunScript("OnClick")
+    T.eq(mage.env.MuberDB.offerFood, true, "rechecking restores the offer")
+    T.eq(mage.env.MuberDB.foodPrice, "5", "the restored offer keeps its price")
+
+    -- The drink mirrors with its own switch and box.
+    ui.offerDrinkCheck:RunScript("OnClick")
+    T.eq(mage.env.MuberDB.offerDrink, true, "checking offers drink")
+    T.eq(mage.env.MuberDB.drinkPrice, "0", "an empty drink box rides as free")
+    ui.drinkEdit:SetText("2.5")
+    ui.drinkEdit:RunScript("OnEditFocusLost")
+    T.eq(mage.env.MuberDB.drinkPrice, "2.5", "the raw price text stores")
+    T.clean(world)
+end)
+
+T.test("MUB-34: the Find request row gates refreshments on the selected listing", function()
+    local world = T.newWorld()
+    local customer = world:addClient("B")
+    T.settle(world)
+    injectListings(customer, {
+        { name = "Mage One", prices = { SW = 5 } },
+    })
+    local ui = openWindow(customer)
+
+    -- Nothing selected: both request checkboxes stay hidden.
+    T.eq(ui.foodCheck.shown, false, "food request hidden with no selection")
+    T.eq(ui.drinkCheck.shown, false, "drink request hidden with no selection")
+
+    -- A selected listing that offers nothing: still hidden.
+    ui.mageRows[1]:RunScript("OnClick")
+    T.eq(ui.selectedMage, "Mage One", "the mage is selected")
+    T.eq(ui.foodCheck.shown, false, "food hidden when the listing offers none")
+    T.eq(ui.drinkCheck.shown, false, "drink hidden when the listing offers none")
+
+    -- The same listing offers both: shown, unchecked, prices on the labels.
+    injectListings(customer, {
+        { name = "Mage One", prices = { SW = 5 }, food = "0", drink = "2" },
+    })
+    ui:Refresh()
+    T.eq(ui.foodCheck.shown, true, "food shown when offered")
+    T.eq(ui.drinkCheck.shown, true, "drink shown when offered")
+    T.eq(ui.foodCheck:GetChecked(), false, "food starts unchecked")
+    T.ok(ui.foodLabel.text:find("free", 1, true), "the free food price reads on the label")
+    T.ok(ui.drinkLabel.text:find("2g", 1, true), "the drink price reads on the label")
+
+    -- Ticking food records the rider-side request state and survives the
+    -- refresh while the offer stands.
+    ui.foodCheck:RunScript("OnClick")
+    T.eq(ui.findFood, true, "the food tick is recorded")
+    T.eq(ui.foodCheck:GetChecked(), true, "the check stays ticked")
+    ui:Refresh()
+    T.eq(ui.findFood, true, "the tick survives a refresh while offered")
+
+    -- The listing withdraws food: the check hides and the tick clears, so a
+    -- stale tick can never ride a later request. Drink is unaffected.
+    injectListings(customer, {
+        { name = "Mage One", prices = { SW = 5 }, drink = "2" },
+    })
+    ui:Refresh()
+    T.eq(ui.foodCheck.shown, false, "food hides when the offer withdraws")
+    T.eq(ui.findFood, nil, "the stale food tick clears")
+    T.eq(ui.drinkCheck.shown, true, "the drink request is unaffected")
+    T.clean(world)
+end)
+
+T.test("MUB-34: a ticked refreshment rides the request and counts on both sides", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+    T.ok(mage.env.Muber.Services.SetOnline(true))
+    -- Offer food free and a priced drink before the beacon goes out. The
+    -- setters broadcast (the same pattern as SetPrice/SetFree): checking
+    -- normalizes the empty price to free, then the price edit replaces it.
+    -- Settle delivers the beacons to the rider.
+    mage.env.Muber.Services.SetRefreshment("food", true)
+    mage.env.Muber.Services.SetRefreshment("drink", true)
+    mage.env.Muber.Services.SetRefreshmentPrice("drink", "2")
+    T.settle(world)
+
+    local ui = openWindow(customer)
+    ui.mageRows[1]:RunScript("OnClick")
+    T.ok(ui.foodCheck.shown, "the food request appears")
+    T.ok(ui.drinkCheck.shown, "the drink request appears")
+    ui.foodCheck:RunScript("OnClick")
+    ui.drinkCheck:RunScript("OnClick")
+    ui.requestButton:RunScript("OnClick")
+    T.settle(world)
+
+    T.eq(customer.env.MuberDB.outgoing[1].refreshments, "FD", "the request carries both refreshments")
+    T.eq(customer.env.MuberDB.stats.rider.refreshmentsRequested, 1, "the rider counter bumps on send")
+    T.eq(mage.env.MuberDB.stats.provider.refreshments, 0, "the driver counter waits for acceptance")
+
+    -- The driver sees the refreshments on the request row and accepting
+    -- counts them alongside the portal.
+    local mageUI = openWindow(mage)
+    mageUI:SelectTab("portals")
+    T.ok(mageUI.requestRows[1].shown, "the request lands on My Portals")
+    T.ok(mageUI.requestRows[1].label.text:find("food", 1, true), "the row names the food request")
+    T.ok(mageUI.requestRows[1].label.text:find("drink", 1, true), "the row names the drink request")
+    mageUI.requestRows[1].accept:RunScript("OnClick")
+    T.settle(world)
+    T.eq(mage.env.MuberDB.stats.provider.refreshments, 1, "accepting counts the refreshment")
+    T.eq(mage.env.MuberDB.stats.provider.portals, 1, "the portal counter still counts it")
+    T.clean(world)
+end)
+
+-- ---------------------------------------------------------------------------
 -- Service level: finder sort and price reset (MUB-8/9 test plans)
 -- ---------------------------------------------------------------------------
 
@@ -1502,10 +1649,15 @@ T.test("a schema 11 database without a minimap table migrates cleanly", function
     local client = world:addClient("Solo", { db = { schemaVersion = 11, online = true } })
     T.settle(world)
 
-    T.eq(client.env.MuberDB.schemaVersion, 14, "schema stamped to 14")
+    T.eq(client.env.MuberDB.schemaVersion, 15, "schema stamped to 15")
     T.eq(client.env.MuberDB.minimap.minimapPos,
         client.env.Muber.MinimapLayout.DefaultAngle, "default angle filled in")
     T.ok(client.env.Muber.MinimapButton.button, "button still created after migration")
+    -- MUB-34: v11 saves predate the refreshment keys too; the sanitize pass
+    -- must fill in the defaults instead of leaving nils.
+    T.eq(client.env.MuberDB.offerFood, false, "food offer defaults to off")
+    T.eq(client.env.MuberDB.foodPrice, "", "food price defaults to empty (free)")
+    T.eq(client.env.MuberDB.drinkPrice, "", "drink price defaults to empty (free)")
     T.clean(world)
 end)
 

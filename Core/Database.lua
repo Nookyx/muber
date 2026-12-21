@@ -84,6 +84,15 @@ function Database.Initialize()
         end
     end
 
+    -- MUB-34: the refreshment offer switches and prices (schema 15). The
+    -- booleans coerce; the price strings survive only as sanitized gold text
+    -- (empty stays empty: it means "free when offered"). Runs on every
+    -- Initialize, old saves included.
+    MuberDB.offerFood = not not MuberDB.offerFood
+    MuberDB.offerDrink = not not MuberDB.offerDrink
+    MuberDB.foodPrice = UtilMod.SanitizeGoldText(MuberDB.foodPrice)
+    MuberDB.drinkPrice = UtilMod.SanitizeGoldText(MuberDB.drinkPrice)
+
     -- MUB-22: the outdated-addon warning's per-peer memory (schema 13).
     -- Records are { version = string, at = epoch number }; anything else is
     -- dropped so a corrupt save can never feed VersionCheck. Like the passes

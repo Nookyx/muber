@@ -344,6 +344,77 @@ T.test("booking a portal the mage does not list is refused", function()
     T.clean(world)
 end)
 
+T.test("MUB-34: the beacon carries refreshment offers and they land on the listing", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+    local Beacons = mage.env.Muber.Net.Beacons
+    local beacon = Beacons.BuildBeacon()
+    T.eq(#beacon, 8, "nothing rides before the refreshments are configured")
+
+    -- The My Portals checkboxes are the only writers of the offer state; the
+    -- service setter broadcasts the new beacon, so the customer hears it the
+    -- same way the in-game toggle does.
+    local mageServices = mage.env.Muber.Services
+    T.ok(mageServices.SetRefreshment("food", true))
+    T.ok(mageServices.SetRefreshment("drink", true))
+    T.ok(mageServices.SetRefreshmentPrice("drink", "2"))
+    T.settle(world)
+    beacon = Beacons.BuildBeacon()
+    T.eq(beacon[9], "0", "checked food with an empty price rides as free")
+    T.eq(beacon[10], "2", "the drink price rides as a string")
+
+    local listing = customer.env.Muber.State.listings.testa
+    T.ok(listing, "the customer has the listing")
+    T.eq(listing.food, "0", "the free food offer lands on the listing")
+    T.eq(listing.drink, "2", "the priced drink offer lands on the listing")
+
+    -- Unchecking an offer hides it from the wire.
+    T.ok(mageServices.SetRefreshment("food", false))
+    T.settle(world)
+    listing = customer.env.Muber.State.listings.testa
+    T.eq(listing.food, nil, "an unchecked food offer disappears from the listing")
+    T.eq(listing.drink, "2", "the drink offer is unaffected")
+    T.clean(world)
+end)
+
+T.test("MUB-34: a refreshment request lands on the booking and counts on both sides", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    local mageServices = mage.env.Muber.Services
+    local customerServices = customer.env.Muber.Services
+    T.ok(mageServices.SetOnline(true))
+    T.settle(world)
+
+    T.ok(customerServices.RequestPortal("Test A", "SW", "FD"), "a refreshment request is accepted")
+    T.settle(world)
+    T.eq(customer.env.MuberDB.outgoing[1].refreshments, "FD", "the outgoing record carries the request")
+    T.eq(customer.env.MuberDB.stats.rider.refreshmentsRequested, 1, "the rider's counter bumps on send")
+    T.eq(mage.env.MuberDB.stats.provider.refreshments, 0, "the driver's counter waits for acceptance")
+
+    T.ok(mageServices.ReplyToRequest(1, true))
+    T.settle(world)
+    T.eq(mage.env.MuberDB.stats.provider.refreshments, 1, "accepting a refreshment booking counts it")
+
+    -- A plain request still counts as a portal.
+    T.ok(customerServices.RequestPortal("Test A", "SW"))
+    T.settle(world)
+    T.eq(customer.env.MuberDB.outgoing[1].refreshments, nil, "a plain request has no refreshment flag")
+    T.eq(customer.env.MuberDB.stats.rider.refreshmentsRequested, 1, "a plain request does not bump refreshments")
+    T.ok(mageServices.ReplyToRequest(1, true))
+    T.settle(world)
+    T.eq(mage.env.MuberDB.stats.provider.portals, 2, "a plain accepted booking still counts as a portal")
+    T.eq(mage.env.MuberDB.stats.provider.refreshments, 1, "a plain booking does not count as a refreshment")
+    T.clean(world)
+end)
+
 T.test("whisper to an unknown player records a not-found back-off", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")

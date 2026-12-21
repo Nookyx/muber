@@ -153,6 +153,16 @@ NS.TabIcons = {
     Stats = { Texture = "Interface\\Icons\\INV_Misc_Book_02" }, -- ledger, MUB-33
 }
 
+-- Refreshment icons (MUB-34): the highest-level conjured food and drink a
+-- mage can offer. Food is the cinnamon roll (conjured treat, item 22895,
+-- requires 55); drink is the teacup. Both texture paths were verified
+-- present in the Forever interface files; UI-only art, the wire never reads
+-- them.
+NS.RefreshmentIcons = {
+    Food = "Interface\\Icons\\INV_Misc_Food_73CinnamonRoll",
+    Drink = "Interface\\Icons\\INV_Drink_15",
+}
+
 NS.PortalByCode = {}
 NS.PortalByName = {}
 for _, portal in ipairs(NS.Portals) do
@@ -161,11 +171,21 @@ for _, portal in ipairs(NS.Portals) do
 end
 
 NS.Defaults = {
-    schemaVersion = 14,
+    schemaVersion = 15,
     online = false,
     free = false,
     defaultPrice = 1,
     prices = {},
+    -- MUB-34: the refreshment offer switches and prices (schema 15). The
+    -- boolean is the offer switch; the string is the price when offered
+    -- ("0" = free, "" = never priced; the check handler normalizes "" to
+    -- "0" so the wire always carries a price when the offer stands).
+    -- Unchecking keeps the price string; rechecking restores it. Added with
+    -- a schemaVersion bump because they are new root keys.
+    offerFood = false,
+    offerDrink = false,
+    foodPrice = "",
+    drinkPrice = "",
     -- MUB-12: the last price the player set per portal, so a reset (or a
     -- new session) can offer it back with one click. Recorded by
     -- Services.SetPrice on the portal path only; preserved by ResetPrice.
@@ -244,3 +264,4 @@ Constants.MinimapIcons = NS.MinimapIcons
 Constants.MinimapLayout = NS.MinimapLayout
 Constants.TabIcons = NS.TabIcons
 Constants.Defaults = NS.Defaults
+Constants.RefreshmentIcons = NS.RefreshmentIcons
