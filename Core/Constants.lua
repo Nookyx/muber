@@ -156,13 +156,19 @@ NS.TabIcons = {
 
 -- Refreshment icons (MUB-34): the highest-level conjured food and drink a
 -- mage can offer. Food is the cinnamon roll (conjured treat, item 22895,
--- requires 55); drink is the teacup. Both texture paths were verified
--- present in the Forever interface files; UI-only art, the wire never reads
--- them.
+-- requires 55); drink is inv_drink_18 (FileDataID 132805, revised 2026-12-21
+-- on the beta.3 playtest from the INV_Drink_15 teacup 132802). Both texture
+-- paths were verified present in the Forever interface files; UI-only art, the
+-- wire never reads them.
 NS.RefreshmentIcons = {
     Food = "Interface\\Icons\\INV_Misc_Food_73CinnamonRoll",
-    Drink = "Interface\\Icons\\INV_Drink_15",
+    Drink = "Interface\\Icons\\inv_drink_18",
 }
+
+-- MUB-37: the coin icon in front of the My Portals Default price row
+-- (user pick 2026-12-21, FileDataID 133785). Verified present in the Forever
+-- interface files; UI-only art, the wire never reads it.
+NS.CoinIcon = "Interface\\Icons\\Inv_misc_coin_02"
 
 -- MUB-35: the star used by the Find-tab rate-driver row. The pick is
 -- Spell_priest_divinestar_holy (FileDataID 608954), revised 2026-12-21 on the
@@ -280,3 +286,4 @@ Constants.TabIcons = NS.TabIcons
 Constants.Defaults = NS.Defaults
 Constants.RefreshmentIcons = NS.RefreshmentIcons
 Constants.StarIcon = NS.StarIcon
+Constants.CoinIcon = NS.CoinIcon

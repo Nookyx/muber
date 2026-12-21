@@ -533,11 +533,14 @@ function UI:RefreshFind()
     -- selected Driver offers that refreshment; a hidden check clears its flag
     -- so a stale tick can never ride a later request. The label carries the
     -- offered price ("free" or "<n>g").
+    -- MUB-37: the find* handles are the Find request row's own widgets; the
+    -- My Portals offer row's foodIcon/drinkIcon are never touched here, so a
+    -- Find refresh can no longer hide them.
     if selected and selected.food ~= nil then
         self.foodCheck:Show()
-        self.foodIcon:Show()
-        self.foodLabel:SetText("Food (" .. RefreshmentPriceText(selected.food) .. ")")
-        self.foodLabel:Show()
+        self.findFoodIcon:Show()
+        self.findFoodLabel:SetText("Food (" .. RefreshmentPriceText(selected.food) .. ")")
+        self.findFoodLabel:Show()
         -- The check mirrors the rider-side flag (the same resync pattern as
         -- the free and destination checks): the harness does not toggle on
         -- click, and a real click toggles the widget itself, so both paths
@@ -545,20 +548,20 @@ function UI:RefreshFind()
         self.foodCheck:SetChecked(not not self.findFood)
     else
         self.foodCheck:Hide()
-        self.foodIcon:Hide()
-        self.foodLabel:Hide()
+        self.findFoodIcon:Hide()
+        self.findFoodLabel:Hide()
         self.findFood = nil
     end
     if selected and selected.drink ~= nil then
         self.drinkCheck:Show()
-        self.drinkIcon:Show()
-        self.drinkLabel:SetText("Drink (" .. RefreshmentPriceText(selected.drink) .. ")")
-        self.drinkLabel:Show()
+        self.findDrinkIcon:Show()
+        self.findDrinkLabel:SetText("Drink (" .. RefreshmentPriceText(selected.drink) .. ")")
+        self.findDrinkLabel:Show()
         self.drinkCheck:SetChecked(not not self.findDrink)
     else
         self.drinkCheck:Hide()
-        self.drinkIcon:Hide()
-        self.drinkLabel:Hide()
+        self.findDrinkIcon:Hide()
+        self.findDrinkLabel:Hide()
         self.findDrink = nil
     end
 
@@ -1115,11 +1118,17 @@ function UI:Show()
             UI:Refresh()
         end))
         SetControlTooltip(self.foodCheck, "Request conjured food with the portal.")
-        self.foodIcon = find:CreateTexture(nil, "ARTWORK")
-        self.foodIcon:SetSize(18, 18)
-        self.foodIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 42, -453)
-        self.foodIcon:SetTexture(ConstantsMod.RefreshmentIcons.Food)
-        self.foodLabel = CreateLabel(find, "", 64, -456, 84, "GameFontHighlightSmall")
+        -- MUB-37: the find* prefix keeps these handles distinct from the My
+        -- Portals offer row's foodIcon/foodLabel/drinkIcon/drinkLabel. Both
+        -- tabs once wrote the same four names, so the My Portals build (last)
+        -- left the handles pointing at its own widgets and RefreshFind's hide
+        -- branch hid the My Portals offer icons whenever no listing was
+        -- selected - the missing-icons bug the beta.3 playtest reported.
+        self.findFoodIcon = find:CreateTexture(nil, "ARTWORK")
+        self.findFoodIcon:SetSize(18, 18)
+        self.findFoodIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 42, -453)
+        self.findFoodIcon:SetTexture(ConstantsMod.RefreshmentIcons.Food)
+        self.findFoodLabel = CreateLabel(find, "", 64, -456, 84, "GameFontHighlightSmall")
         self.drinkCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
         self.drinkCheck:SetSize(24, 24)
         self.drinkCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 156, -450)
@@ -1128,17 +1137,17 @@ function UI:Show()
             UI:Refresh()
         end))
         SetControlTooltip(self.drinkCheck, "Request conjured drink with the portal.")
-        self.drinkIcon = find:CreateTexture(nil, "ARTWORK")
-        self.drinkIcon:SetSize(18, 18)
-        self.drinkIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 186, -453)
-        self.drinkIcon:SetTexture(ConstantsMod.RefreshmentIcons.Drink)
-        self.drinkLabel = CreateLabel(find, "", 208, -456, 84, "GameFontHighlightSmall")
+        self.findDrinkIcon = find:CreateTexture(nil, "ARTWORK")
+        self.findDrinkIcon:SetSize(18, 18)
+        self.findDrinkIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 186, -453)
+        self.findDrinkIcon:SetTexture(ConstantsMod.RefreshmentIcons.Drink)
+        self.findDrinkLabel = CreateLabel(find, "", 208, -456, 84, "GameFontHighlightSmall")
         self.foodCheck:Hide()
-        self.foodIcon:Hide()
-        self.foodLabel:Hide()
+        self.findFoodIcon:Hide()
+        self.findFoodLabel:Hide()
         self.drinkCheck:Hide()
-        self.drinkIcon:Hide()
-        self.drinkLabel:Hide()
+        self.findDrinkIcon:Hide()
+        self.findDrinkLabel:Hide()
 
         self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 12, -482, LIST_WIDTH, "GameFontHighlightSmall")
 
@@ -1310,7 +1319,14 @@ function UI:Show()
             -- border did not line up with the 10px text; the "g" keeps the
             -- per-portal row convention (two pixels below the box top, right
             -- of the 52px box).
-            self.defaultPriceLabel = CreateLabel(portals, "Default price", 12, -186, 90, "GameFontNormalSmall")
+            -- MUB-37: the coin icon (user pick 2026-12-21, FileDataID
+            -- 133785) fronts the label on the content's left margin; the
+            -- label shifts right to make room.
+            self.defaultPriceCoin = portals:CreateTexture(nil, "ARTWORK")
+            self.defaultPriceCoin:SetSize(14, 14)
+            self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -185)
+            self.defaultPriceCoin:SetTexture(ConstantsMod.CoinIcon)
+            self.defaultPriceLabel = CreateLabel(portals, "Default price", 32, -186, 90, "GameFontNormalSmall")
             self.defaultPriceEdit = CreateNumericEditBox(portals, 52, MuberDB.defaultPrice,
                 "Enter the default advertised price in gold, up to two decimals. A portal with its own price ignores the default.",
                 function(self, text)
@@ -1337,47 +1353,54 @@ function UI:Show()
             -- offer but keeps the price string for the next check. The beacon
             -- tail carries the offers (Beacons.BuildBeacon); riders request
             -- them per booking on the Find tab.
+            -- MUB-37: the rows mirror the portal row layout (user request
+            -- 2026-12-21): <icon> <name> <check> <price box> <g>. The icon
+            -- and name take the portal rows' left columns (x=14 keeps the
+            -- portal icon column at the 18px size; the name follows at
+            -- x=38), and the check, box and g take the portal rows' right
+            -- columns: the portal holder sits 12px in from the content edge,
+            -- so its 232/266/322 offsets land here as 244/278/334.
             self.refreshmentsLabel = CreateLabel(portals, "Refreshments", 12, -238, 120, "GameFontNormalSmall")
 
+            self.foodIcon = portals:CreateTexture(nil, "ARTWORK")
+            self.foodIcon:SetSize(18, 18)
+            self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -263)
+            self.foodIcon:SetTexture(ConstantsMod.RefreshmentIcons.Food)
+            self.foodLabel = CreateLabel(portals, "Food", 38, -266, 50, "GameFontHighlightSmall")
             self.offerFoodCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
             self.offerFoodCheck:SetSize(24, 24)
-            self.offerFoodCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -260)
+            self.offerFoodCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 244, -260)
             self.offerFoodCheck:SetScript("OnClick", SafeClick(function()
                 ServicesMod.SetRefreshment("food", not MuberDB.offerFood)
             end))
             SetControlTooltip(self.offerFoodCheck, "Offer conjured food with your portals. An empty price means free.")
-            self.foodIcon = portals:CreateTexture(nil, "ARTWORK")
-            self.foodIcon:SetSize(18, 18)
-            self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 46, -263)
-            self.foodIcon:SetTexture(ConstantsMod.RefreshmentIcons.Food)
-            self.foodLabel = CreateLabel(portals, "Food", 68, -266, 50, "GameFontHighlightSmall")
             self.foodEdit = CreateNumericEditBox(portals, 52, MuberDB.foodPrice,
                 "Enter the food price in gold, up to two decimals. Empty means free.",
                 function(self, text)
                     if ServicesMod.SetRefreshmentPrice("food", text) then self.lastText = text end
                 end)
-            self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 122, -262)
-            self.foodGLabel = CreateLabel(portals, "g", 178, -264, 12, "GameFontHighlightSmall")
+            self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 278, -262)
+            self.foodGLabel = CreateLabel(portals, "g", 334, -264, 12, "GameFontHighlightSmall")
 
+            self.drinkIcon = portals:CreateTexture(nil, "ARTWORK")
+            self.drinkIcon:SetSize(18, 18)
+            self.drinkIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -293)
+            self.drinkIcon:SetTexture(ConstantsMod.RefreshmentIcons.Drink)
+            self.drinkLabel = CreateLabel(portals, "Drink", 38, -296, 50, "GameFontHighlightSmall")
             self.offerDrinkCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
             self.offerDrinkCheck:SetSize(24, 24)
-            self.offerDrinkCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -290)
+            self.offerDrinkCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 244, -290)
             self.offerDrinkCheck:SetScript("OnClick", SafeClick(function()
                 ServicesMod.SetRefreshment("drink", not MuberDB.offerDrink)
             end))
             SetControlTooltip(self.offerDrinkCheck, "Offer conjured drink with your portals. An empty price means free.")
-            self.drinkIcon = portals:CreateTexture(nil, "ARTWORK")
-            self.drinkIcon:SetSize(18, 18)
-            self.drinkIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 46, -293)
-            self.drinkIcon:SetTexture(ConstantsMod.RefreshmentIcons.Drink)
-            self.drinkLabel = CreateLabel(portals, "Drink", 68, -296, 50, "GameFontHighlightSmall")
             self.drinkEdit = CreateNumericEditBox(portals, 52, MuberDB.drinkPrice,
                 "Enter the drink price in gold, up to two decimals. Empty means free.",
                 function(self, text)
                     if ServicesMod.SetRefreshmentPrice("drink", text) then self.lastText = text end
                 end)
-            self.drinkEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 122, -292)
-            self.drinkGLabel = CreateLabel(portals, "g", 178, -294, 12, "GameFontHighlightSmall")
+            self.drinkEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 278, -292)
+            self.drinkGLabel = CreateLabel(portals, "g", 334, -294, 12, "GameFontHighlightSmall")
 
             -- MUB-36: the single global driver note. One plain-text box next
             -- to its label; the 64-char cap rides with SetMaxLetters and

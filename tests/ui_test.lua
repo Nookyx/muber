@@ -1030,7 +1030,9 @@ T.test("MUB-20: the default price row stacks the label above the box", function(
     -- box border did not line up with the 10px text, so the row read
     -- misaligned. The beta.7 layout puts the label above and the box +
     -- "g" below; the "g" keeps the per-portal row convention (two pixels
-    -- below the box top, right of the 52px box).
+    -- below the box top, right of the 52px box). MUB-37 (2026-12-21) added
+    -- the coin icon at the left margin and shifted the label right of it;
+    -- the stacking this test pins is unchanged.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -1048,7 +1050,7 @@ T.test("MUB-20: the default price row stacks the label above the box", function(
     local gPoint = g.points[1]
     T.eq(labelPoint[1], "TOPLEFT")
     T.eq(labelPoint[2], ui.tabs.portals.content, "the label anchors to the portals content")
-    T.eq(labelPoint[4], 12, "the label sits at the left margin")
+    T.eq(labelPoint[4], 32, "the label sits right of the coin (MUB-37)")
     T.eq(boxPoint[4], 12, "the box sits at the left margin, under the label")
     T.ok(boxPoint[5] < labelPoint[5], "the box is below the label, not beside it")
     T.eq(gPoint[4], 12 + 52 + 4, "the g sits right of the 52px box")
@@ -1189,6 +1191,88 @@ T.test("MUB-34: My Portals refreshment rows offer food and drink with a price", 
     T.clean(world)
 end)
 
+T.test("MUB-37: the Find request row and the My Portals offer row own separate widgets", function()
+    local world = T.newWorld()
+    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(mage)
+
+    -- Structural: the Find request row owns find-prefixed icon/label handles.
+    -- Before the fix both tabs wrote the same four handles (foodIcon,
+    -- foodLabel, drinkIcon, drinkLabel); the My Portals build, running last,
+    -- left those pointing at its own widgets and orphaned the Find ones.
+    T.ok(ui.findFoodIcon and ui.findFoodLabel and ui.findDrinkIcon and ui.findDrinkLabel,
+        "the Find request row owns findFoodIcon/findFoodLabel/findDrinkIcon/findDrinkLabel")
+    T.ok(ui.findFoodIcon ~= ui.foodIcon and ui.findDrinkIcon ~= ui.drinkIcon,
+        "the Find icons are distinct from the My Portals offer icons")
+
+    -- Behavioral: the harness starts controls hidden, so Show the offer icons
+    -- first to model their in-game default (visible). A Find refresh with no
+    -- listing selected must not hide them: pre-fix, RefreshFind's hide branch
+    -- hid the My Portals widgets through the collided handles, which is the
+    -- missing-icons bug the user reported.
+    ui.foodIcon:Show()
+    ui.drinkIcon:Show()
+    ui:Refresh()
+    T.ok(ui.foodIcon.shown, "the My Portals food offer icon survives a Find refresh with no selection")
+    T.ok(ui.drinkIcon.shown, "the My Portals drink offer icon survives a Find refresh with no selection")
+    T.eq(ui.findFoodIcon.shown, false, "the Find food icon stays hidden with no selection")
+    T.eq(ui.findDrinkIcon.shown, false, "the Find drink icon stays hidden with no selection")
+
+    -- The show branch drives the Find widgets: a selected listing that offers
+    -- both refreshments shows the Find icons and price labels and leaves the
+    -- offer row visible.
+    injectListings(mage, { { name = "Mage One", prices = { SW = 5 }, food = "0", drink = "2" } })
+    ui:Refresh()
+    ui.mageRows[1]:RunScript("OnClick")
+    T.ok(ui.findFoodIcon.shown, "the Find food icon shows when the listing offers food")
+    T.ok(ui.findDrinkIcon.shown, "the Find drink icon shows when the listing offers drink")
+    T.ok(ui.findFoodLabel and ui.findFoodLabel.text:find("free", 1, true), "the Find food price reads on the Find label")
+    T.ok(ui.findDrinkLabel and ui.findDrinkLabel.text:find("2g", 1, true), "the Find drink price reads on the Find label")
+    T.ok(ui.foodIcon.shown, "the offer food icon stays visible while the Find row shows")
+    T.ok(ui.drinkIcon.shown, "the offer drink icon stays visible while the Find row shows")
+    T.clean(world)
+end)
+
+T.test("MUB-37: the offer rows mirror the portal row layout and the Default price row carries a coin", function()
+    local world = T.newWorld()
+    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(mage)
+    ui:SelectTab("portals")
+
+    -- Offer rows read <icon> <name> <check> <price box> like the portal rows
+    -- (user request 2026-12-21). The portal rows anchor to a holder 12px in
+    -- from the content edge, so the shared columns sit at x=244 (check),
+    -- x=278 (price box) and x=334 (g) on the offer rows; the 18px icon keeps
+    -- the portal rows' icon column (x=14) and the name follows it at x=38.
+    T.eq(ui.foodIcon.points[1][4], 14, "the food offer icon sits in the portal icon column")
+    T.eq(ui.foodIcon.width, 18, "the food offer icon keeps its 18px size")
+    T.eq(ui.foodLabel.points[1][4], 38, "the food name follows its icon")
+    T.eq(ui.offerFoodCheck.points[1][4], 244, "the food check aligns with the portal check column")
+    T.eq(ui.foodEdit.points[1][4], 278, "the food price box aligns with the portal price column")
+    T.eq(ui.foodGLabel.points[1][4], 334, "the food g label aligns with the portal g column")
+    T.eq(ui.drinkIcon.points[1][4], 14, "the drink offer icon sits in the portal icon column")
+    T.eq(ui.drinkIcon.width, 18, "the drink offer icon keeps its 18px size")
+    T.eq(ui.drinkLabel.points[1][4], 38, "the drink name follows its icon")
+    T.eq(ui.offerDrinkCheck.points[1][4], 244, "the drink check aligns with the portal check column")
+    T.eq(ui.drinkEdit.points[1][4], 278, "the drink price box aligns with the portal price column")
+    T.eq(ui.drinkGLabel.points[1][4], 334, "the drink g label aligns with the portal g column")
+
+    -- The offer icons carry the refreshment textures (symbolic: the picks
+    -- live in Constants so the UI cannot drift from them).
+    T.eq(ui.foodIcon.texture, mage.env.Muber.Constants.RefreshmentIcons.Food, "the food icon uses the food texture")
+    T.eq(ui.drinkIcon.texture, mage.env.Muber.Constants.RefreshmentIcons.Drink, "the drink icon uses the drink texture")
+
+    -- The coin (user pick 2026-12-21) sits in front of the Default price
+    -- label; the label shifts right to make room.
+    T.ok(ui.defaultPriceCoin, "the Default price row carries a coin icon")
+    T.ok(ui.defaultPriceCoin.texture == mage.env.Muber.Constants.CoinIcon, "the coin uses the CoinIcon texture")
+    T.eq(ui.defaultPriceCoin.points[1][4], 12, "the coin sits on the content's left margin")
+    T.eq(ui.defaultPriceLabel.points[1][4], 32, "the Default price label sits right of the coin")
+    T.clean(world)
+end)
+
 T.test("MUB-34: the Find request row gates refreshments on the selected listing", function()
     local world = T.newWorld()
     local customer = world:addClient("B")
@@ -1216,8 +1300,8 @@ T.test("MUB-34: the Find request row gates refreshments on the selected listing"
     T.eq(ui.foodCheck.shown, true, "food shown when offered")
     T.eq(ui.drinkCheck.shown, true, "drink shown when offered")
     T.eq(ui.foodCheck:GetChecked(), false, "food starts unchecked")
-    T.ok(ui.foodLabel.text:find("free", 1, true), "the free food price reads on the label")
-    T.ok(ui.drinkLabel.text:find("2g", 1, true), "the drink price reads on the label")
+    T.ok(ui.findFoodLabel.text:find("free", 1, true), "the free food price reads on the label")
+    T.ok(ui.findDrinkLabel.text:find("2g", 1, true), "the drink price reads on the label")
 
     -- Ticking food records the rider-side request state and survives the
     -- refresh while the offer stands.
