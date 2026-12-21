@@ -138,8 +138,9 @@ the local-file tools default to the first install found - retail - so pass
     you go, so later work never has to re-read and re-reason over the whole
     code base. Write that file from scratch at the start of each task: one
     file per task, always fresh, never appended across tasks, and never
-    committed (scratch only; safe to delete once the round lands). Naming
-    convention: `docs/specs/WORKING-<date>-<slug>.md`.
+    committed (scratch only). Delete it once the task is done, and delete
+    any stale WORKING scratch files you find. Naming convention:
+    `docs/specs/WORKING-<date>-<slug>.md`.
 
 ## Module rules
 
