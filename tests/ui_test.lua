@@ -916,6 +916,46 @@ T.test("the default price box commits the new default on focus loss", function()
     T.clean(world)
 end)
 
+-- MUB-28: a "Set default" button next to the default price box, so the price
+-- can be committed without hunting for focus. The button mirrors the
+-- focus-loss commit exactly: it only acts when the text changed, and
+-- lastText only moves when the price actually committed. Enter and focus
+-- loss keep working as before.
+T.test("MUB-28: the Set default button commits the box like focus loss does", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    T.ok(ui.defaultPriceButton, "the Set default button exists")
+    T.eq(client.env.MuberDB.defaultPrice, 1, "default price starts at 1")
+
+    -- Typing without focus loss: the button commits.
+    ui.defaultPriceEdit:SetText("30")
+    ui.defaultPriceButton:RunScript("OnClick")
+    T.eq(client.env.MuberDB.defaultPrice, 30, "the button commits the typed price")
+    T.eq(ui.defaultPriceEdit.lastText, "30", "lastText follows the committed text")
+
+    -- Clicking again with unchanged text is a no-op, exactly like the
+    -- focus-loss guard.
+    ui.defaultPriceEdit:SetText("30")
+    ui.defaultPriceButton:RunScript("OnClick")
+    T.eq(client.env.MuberDB.defaultPrice, 30, "an unchanged click changes nothing")
+
+    -- Focus loss still commits too (the button does not replace it).
+    ui.defaultPriceEdit:SetText("45")
+    ui.defaultPriceEdit:RunScript("OnEditFocusLost")
+    T.eq(client.env.MuberDB.defaultPrice, 45, "focus loss still commits")
+
+    -- An invalid amount is refused and lastText stays put.
+    ui.defaultPriceEdit:SetText("9999999")
+    ui.defaultPriceButton:RunScript("OnClick")
+    T.eq(client.env.MuberDB.defaultPrice, 45, "an invalid amount is refused")
+    T.eq(ui.defaultPriceEdit.lastText, "45", "lastText survives a refused commit")
+    T.clean(world)
+end)
+
 T.test("MUB-20: the default price row stacks the label above the box", function()
     -- Beta.5/beta.6 finding: the Default price row shared one horizontal
     -- band (label at y=-186, box at y=-188, "g" at y=-186), and the 24px

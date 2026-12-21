@@ -977,9 +977,9 @@ function UI:Show()
             self.freePortalsLabel:ClearAllPoints()
             self.freePortalsLabel:SetPoint("LEFT", self.freeCheck, "RIGHT", 4, 0)
 
-            -- Default price: Enter or focus loss commits; there is no
-            -- "Set default" button anymore. A portal with its own price
-            -- ignores the default.
+            -- Default price: Enter, focus loss, or the "Set default" button
+            -- (MUB-28, beta.8 playtest request) commits; a portal with its own
+            -- price ignores the default.
             -- MUB-20 (beta.6 finding): the row stacks the label above the box.
             -- The old single horizontal band (label, box and "g" on one line)
             -- read misaligned because the 24px box border did not line up with
@@ -993,6 +993,17 @@ function UI:Show()
                 end)
             self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -206)
             self.defaultPriceGLabel = CreateLabel(portals, "g", 68, -208, 12, "GameFontHighlightSmall")
+            -- MUB-28: the button right of the "g" label, vertically centered
+            -- on the 24px box like the per-portal Reset button. It mirrors the
+            -- focus-loss commit exactly: it only acts when the text changed,
+            -- and lastText only moves when the price actually committed, so
+            -- Escape and the focus-loss path stay consistent.
+            local defaultPriceEdit = self.defaultPriceEdit
+            self.defaultPriceButton = CreateButton(portals, "Set default", 92, -207, 130, 22, function()
+                local text = defaultPriceEdit:GetText()
+                if text == defaultPriceEdit.lastText then return end
+                if ServicesMod.SetPrice(nil, text) then defaultPriceEdit.lastText = text end
+            end, "Set the default advertised price from the box.")
 
             -- Inbound requests get their own titled section under the
             -- services column, visually separated by a hairline. The taller
