@@ -25,15 +25,8 @@ local VALID_KINDS = {
     K = true, R = true, A = true, N = true, V = true,
 }
 
-local function FactionCode()
-    local faction = UtilMod.Faction()
-    if faction == "Alliance" then return "A" end
-    if faction == "Horde" then return "H" end
-    return ""
-end
-
 local function IsSameFactionPacket(kind, fields, sender)
-    local faction = FactionCode()
+    local faction = UtilMod.FactionCode()
     if faction == "" then return false end
     if kind == "R" then return fields[5] == faction end
     if kind == "A" or kind == "N" then
@@ -53,9 +46,6 @@ local function RecordSelfEcho(distribution)
     stats.byRoute = stats.byRoute or { CHANNEL = 0, WHISPER = 0 }
     stats.byRoute[distribution] = (stats.byRoute[distribution] or 0) + 1
     stats.lastAt = UtilMod.Now()
-    -- Wuber tracks its own channel echo separately; an echo is useful for checking
-    -- channel membership, but is never a remote sender or a peer.
-    if distribution == "CHANNEL" then NS.State.channelEchoAt = stats.lastAt end
 end
 
 local function RecordIncoming(sender, distribution, kind)

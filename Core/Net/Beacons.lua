@@ -26,13 +26,6 @@ local lastBeaconAt = 0
 local lastBeaconSignature
 local lastOfflineAt = 0
 
-local function FactionCode()
-    local faction = UtilMod.Faction()
-    if faction == "Alliance" then return "A" end
-    if faction == "Horde" then return "H" end
-    return ""
-end
-
 local function Now()
     return UtilMod.Now()
 end
@@ -50,7 +43,7 @@ local function BuildBeacon()
     local summary = ServicesMod.PortalSummary()
     if summary == "" then return nil end
     return {
-        "D", ProtocolModVersion, FactionCode(), NS.Version,
+        "D", ProtocolModVersion, UtilMod.FactionCode(), NS.Version,
         ChannelFlag(), UtilMod.RealmName() or "", UtilMod.ZoneName(), summary,
     }
 end
@@ -98,14 +91,13 @@ function Beacons.SendBeacon(force, channelOnly)
     end
     lastBeaconSignature = signature
     lastBeaconAt = now
-    NS.State.lastListingSent = now
     NS.Mod("UI.MainFrame"):Refresh()
     return channelOK or whisperCount > 0, nil
 end
 
 function Beacons.SendOffline()
     if TransportMod and TransportMod.CancelQueuedPrefix then TransportMod.CancelQueuedPrefix("channel:D") end
-    local fields = { "X", ProtocolModVersion, FactionCode(), UtilMod.RealmName() or "" }
+    local fields = { "X", ProtocolModVersion, UtilMod.FactionCode(), UtilMod.RealmName() or "" }
     local channelOK = TransportMod.SendChannel(fields, "channel:X")
     local whisperCount = SendToRiders(fields, 24)
     lastBeaconSignature = nil
@@ -118,17 +110,17 @@ function Beacons.PingChannel(force)
     local now = Now()
     if not force and now - lastChannelQueryAt < ConstantsMod.Network.QueryQuiet then return false end
     lastChannelQueryAt = now
-    local fields = { "Q", ProtocolModVersion, FactionCode(), UtilMod.RealmName() or "" }
+    local fields = { "Q", ProtocolModVersion, UtilMod.FactionCode(), UtilMod.RealmName() or "" }
     return TransportMod.SendChannel(fields, "channel:Q")
 end
 
 function Beacons.SendWhisperQuery(target)
-    local fields = { "Q", ProtocolModVersion, FactionCode(), UtilMod.RealmName() or "" }
+    local fields = { "Q", ProtocolModVersion, UtilMod.FactionCode(), UtilMod.RealmName() or "" }
     return TransportMod.SendWhisper(target, fields, "query:" .. string.lower(target))
 end
 
 function Beacons.HeardQuery(sender, fields, distribution)
-    if fields[3] ~= FactionCode() then return end
+    if fields[3] ~= UtilMod.FactionCode() then return end
     local now = Now()
     if distribution == "WHISPER" then
         local key = UtilMod.NameKey(sender) or string.lower(sender)

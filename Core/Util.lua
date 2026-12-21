@@ -67,11 +67,6 @@ function Util.After(delay, callback, label)
     return ok
 end
 
-function Util.SafeCall(fn, ...)
-    if type(fn) ~= "function" then return false, "API unavailable" end
-    return pcall(fn, ...)
-end
-
 function Util.PlayerName()
     if type(UnitFullName) == "function" then
         local ok, name, realm = pcall(UnitFullName, "player")
@@ -191,6 +186,13 @@ function Util.Faction()
     return nil
 end
 
+function Util.FactionCode()
+    local faction = Util.Faction()
+    if faction == "Alliance" then return "A" end
+    if faction == "Horde" then return "H" end
+    return ""
+end
+
 function Util.RealmName()
     if type(GetRealmName) == "function" then
         local ok, realm = pcall(GetRealmName)
@@ -236,16 +238,6 @@ function Util.ZoneName()
     if type(GetZoneText) ~= "function" then return "Unknown" end
     local ok, zone = pcall(GetZoneText)
     return (ok and Util.Str(zone, 60)) or "Unknown"
-end
-
-function Util.IsSameRealm(realm)
-    local current = Util.RealmName()
-    if current then return type(realm) == "string" and string.lower(realm) == string.lower(current) end
-    return realm == nil or realm == ""
-end
-
-function Util.IsSameFaction(faction)
-    return Util.Faction() ~= nil and faction == Util.Faction()
 end
 
 -- Combat-lockdown gate for UI mutations (frames, buttons, minimap toggles).

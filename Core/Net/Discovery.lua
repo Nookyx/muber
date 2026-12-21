@@ -366,10 +366,6 @@ function Discovery.ListPeers(includeCandidates)
     return out
 end
 
-function Discovery.Count()
-    return #Discovery.Contacts(), #Discovery.Candidates()
-end
-
 local function CapLeft(history, maxCount, window)
     local now = Now()
     for index = #history, 1, -1 do
@@ -560,10 +556,6 @@ local function GossipNames(exceptName)
         names[#names + 1] = entries[index].name
     end
     return names
-end
-
-function Discovery.GossipNamesForTest(exceptName)
-    return GossipNames(exceptName)
 end
 
 function Discovery.SendGossip(target, force)

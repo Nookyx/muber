@@ -13,10 +13,6 @@ local TransportMod = NS.Mod("Core.Net.Transport")
 local PresenceMod = NS.Mod("Core.Net.Presence")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
 
-local function FactionCode()
-    return UtilMod.Faction() == "Alliance" and "A" or (UtilMod.Faction() == "Horde" and "H" or "")
-end
-
 local function IsSpellLearned(spellID)
     local spellBook = C_SpellBook
     local apis = {}
@@ -184,7 +180,7 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
     local portalCode, price = fields[3], UtilMod.ClampGold(fields[4], 0)
     local requesterFaction = fields[5]
     local portal = ConstantsMod.PortalByCode[portalCode]
-    if requesterFaction ~= FactionCode() then
+    if requesterFaction ~= UtilMod.FactionCode() then
         SendUnavailable(sender, portalCode, "Different faction")
         return false
     end
@@ -240,7 +236,7 @@ end
 function Services.ReceiveBeacon(sender, fields, distribution)
     local faction, version, channelFlag = fields[3], fields[4], fields[5]
     local realm, zone, summary = fields[6], fields[7], fields[8]
-    if faction ~= FactionCode() then return end
+    if faction ~= UtilMod.FactionCode() then return end
     local prices = ParsePortalSummary(summary)
     if next(prices) == nil then return end
 
@@ -258,7 +254,7 @@ function Services.ReceiveBeacon(sender, fields, distribution)
 end
 
 function Services.ReceiveOffline(sender, fields, distribution)
-    if fields[3] ~= FactionCode() then return end
+    if fields[3] ~= UtilMod.FactionCode() then return end
     local identity = UtilMod.PlayerIdentity(sender)
     if identity then NS.State.listings[identity.canonicalKey] = nil end
     DiscoveryMod.ForgetProvider(sender)
@@ -437,7 +433,7 @@ function Services.RequestPortal(mage, portalCode)
         return false
     end
     local price = UtilMod.ClampGold(listing.prices[portalCode])
-    local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(price), FactionCode(), UtilMod.RealmName() or "" }
+    local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(price), UtilMod.FactionCode(), UtilMod.RealmName() or "" }
     local target = listing.whisperAddress or listing.name
     local sent, transport = SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R"), "ADDON"
     if not sent then

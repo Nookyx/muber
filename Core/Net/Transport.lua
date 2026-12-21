@@ -177,16 +177,11 @@ local function OnJoined()
     Transport.joined = true
     Transport.joinFails = 0
     Transport.warned = false
-    NS.State.channelJoinedAt = Now()
     NS.State.channelOthersAt = nil
     NS.Mod("Core.Net.Beacons").OnChannelJoined()
     NS.Mod("Core.Net.Presence").OnChannelJoined()
     NS.Mod("Core.Net.Discovery").OnChannelJoined()
     NS.Mod("UI.MainFrame"):Refresh()
-end
-
-function Transport.ChannelIndex()
-    return ResolveChannel()
 end
 
 function Transport.CheckChannel(tryJoin)
@@ -207,7 +202,6 @@ function Transport.CheckChannel(tryJoin)
     Transport.joined = false
     if wasOn then
         wasOn = false
-        if NS.State then NS.State.channelJoinedAt = nil end
         NS.Mod("UI.MainFrame"):Refresh()
     end
     -- MUB-21: an explicit disconnect keeps the client off MuberNet until the
@@ -276,7 +270,6 @@ function Transport.Disconnect()
     Transport.channelID = nil
     wasOn = false
     if NS.State then
-        NS.State.channelJoinedAt = nil
         NS.State.channelOthersAt = nil
     end
     NS.Mod("UI.MainFrame"):Refresh()
@@ -568,10 +561,6 @@ function Transport.SendWhisper(target, fields, key)
     return Enqueue("WHISPER", target, payload, key, fields[1])
 end
 
-function Transport.QueueWhisper(target, fields, key)
-    return Transport.SendWhisper(target, fields, key)
-end
-
 function Transport.CancelQueuedPrefix(prefix)
     if type(prefix) ~= "string" then return 0 end
     local removed = 0
@@ -582,15 +571,6 @@ function Transport.CancelQueuedPrefix(prefix)
         end
     end
     return removed
-end
-
-function Transport.ClearQueue()
-    for index = #queue, 1, -1 do Remove(index) end
-    flushPending = false
-end
-
-function Transport.CanSendAddonMessages()
-    return not Transport.cantSend
 end
 
 function Transport.QueueLength()

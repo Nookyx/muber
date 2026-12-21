@@ -30,13 +30,6 @@ local pendingReply = {}
 local lastGroupSize = nil
 local lastBroadcastAt = nil
 
-local function FactionCode()
-    local faction = UtilMod.Faction()
-    if faction == "Alliance" then return "A" end
-    if faction == "Horde" then return "H" end
-    return ""
-end
-
 -- FDJ-style parse: only a bare "X.Y" or "X.Y.Z" is a version. Anything else
 -- (a prerelease suffix, extra segments, junk) is nil, so a client on a beta
 -- build simply does not participate in the exchange until it runs a release
@@ -71,7 +64,7 @@ local function SendVersion()
     if not ParseVersion(NS.Version) then return false end
     if not PresenceMod.IsEnabled() then return false end
     if TransportMod.disconnected then return false end
-    local faction = FactionCode()
+    local faction = UtilMod.FactionCode()
     if faction == "" then return false end
     return TransportMod.SendChannel({ "V", ConstantsMod.ProtocolVersion, faction, tostring(NS.Version) })
 end
