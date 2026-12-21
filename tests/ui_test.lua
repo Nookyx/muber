@@ -850,6 +850,38 @@ T.test("the default price box commits the new default on focus loss", function()
     T.clean(world)
 end)
 
+T.test("MUB-20: the default price row stacks the label above the box", function()
+    -- Beta.5/beta.6 finding: the Default price row shared one horizontal
+    -- band (label at y=-186, box at y=-188, "g" at y=-186), and the 24px
+    -- box border did not line up with the 10px text, so the row read
+    -- misaligned. The beta.7 layout puts the label above and the box +
+    -- "g" below; the "g" keeps the per-portal row convention (two pixels
+    -- below the box top, right of the 52px box).
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    local label = ui.defaultPriceLabel
+    local box = ui.defaultPriceEdit
+    local g = ui.defaultPriceGLabel
+    T.ok(label, "the label is stored for pinning")
+    T.ok(g, "the g label is stored for pinning")
+
+    local labelPoint = label.points[1]
+    local boxPoint = box.points[1]
+    local gPoint = g.points[1]
+    T.eq(labelPoint[1], "TOPLEFT")
+    T.eq(labelPoint[2], ui.tabs.portals.content, "the label anchors to the portals content")
+    T.eq(labelPoint[4], 12, "the label sits at the left margin")
+    T.eq(boxPoint[4], 12, "the box sits at the left margin, under the label")
+    T.ok(boxPoint[5] < labelPoint[5], "the box is below the label, not beside it")
+    T.eq(gPoint[4], 12 + 52 + 4, "the g sits right of the 52px box")
+    T.eq(gPoint[5], boxPoint[5] - 2, "the g keeps the per-portal row convention")
+    T.clean(world)
+end)
+
 T.test("the free checkbox hides the price boxes behind a green FREE label", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
