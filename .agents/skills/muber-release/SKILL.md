@@ -41,7 +41,8 @@ is broken and the maintainer explicitly approves the fallback.
    must cover everything since the last release players got; read the diff
    for anything that talks to other players (wire format, payloads).
 3. Re-run both gates after the bump, then commit as `Release X.Y.Z` (the
-   convention in the history).
+   one sanctioned exception to Conventional Commits, per `AGENTS.md`
+   §Git rules).
 
 ## 2. Package smoke test
 
