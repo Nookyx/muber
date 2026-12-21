@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0-beta.2
+- MUB-31: one driver/rider vocabulary in every player-facing string. Drivers are the mages offering portals, riders are the users who request and use them. The Find tab's column header, empty state, selection hint and status line, the Scan and city-filter tooltips, the service prints, the beacon failure reason and the diagnostics reports all say "driver" where they used to say "mage" or "provider"; the booking decline reason rides along as free text, so older peers just display it. Branding and class facts keep "Mage" on purpose: the window title, the minimap tooltip, "This character is not a Mage" and "Portal advertising is Mage-only" (which now points at drivers instead of providers).
+- No wire, protocol or schema changes: the wire reason strings are free text with unchanged packet shape.
+
 ## 0.14.0-beta.1
 - MUB-13: the minimap button's portal icon is lifted 1px inside the tracking ring. Beta.10's playtest confirmed the ring reads centered and the enlarged glyph reads good, but the icon mass still sat 1px low; the icon now anchors at CENTER(0, 1) instead of pure center.
 - MUB-30: disabled buttons keep only the native disabled grey-out. The Request Portal button (Find tab) and the offering toggle (My Portals) no longer dim to half alpha while disabled; SetEnabled gating and the click guards are unchanged. This supersedes the SetAlpha wash added with MUB-20 and MUB-27.
