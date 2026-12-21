@@ -412,6 +412,33 @@ T.test("selecting a row shows the gold border and the destination buttons", func
     T.clean(world)
 end)
 
+-- MUB-27: the request button must not be actionable without an offering mage
+-- selected. Beta.8 playtest feedback. Same pattern as the offering toggle
+-- (MUB-20): alpha always applies, SetEnabled is lockdown-sensitive so it
+-- applies only outside combat, and the OnClick guard stays as defense.
+T.test("MUB-27: the Request Portal button dims and disables without a selection", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    -- No listing and no selection: the button is not actionable.
+    T.eq(ui.requestButton.enabled, false, "Request Portal starts disabled with no selection")
+    T.ok(ui.requestButton.alpha < 1, "Request Portal dims while disabled")
+    ui.requestButton:RunScript("OnClick")
+    T.eq(#client.env.MuberDB.outgoing, 0, "the disabled button refuses the click as defense")
+
+    -- A selection brings it back to life.
+    injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
+    ui:Refresh()
+    ui.mageRows[1]:RunScript("OnClick")
+    T.eq(ui.requestButton.enabled, true, "Request Portal enables once a mage and portal are selected")
+    T.eq(ui.requestButton.alpha, 1, "Request Portal undims with a selection")
+    ui.requestButton:RunScript("OnClick")
+    T.eq(#client.env.MuberDB.outgoing, 1, "the enabled button sends the request")
+    T.clean(world)
+end)
+
 T.test("an expired or filtered-out selection clears itself", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -430,6 +457,8 @@ T.test("an expired or filtered-out selection clears itself", function()
     ui:Refresh()
     T.eq(ui.selectedMage, nil, "expired selection clears")
     T.eq(ui.selectedPortal, nil, "expired destination clears")
+    -- MUB-27: the button follows the selection back down.
+    T.eq(ui.requestButton.enabled, false, "the request button disables again with the selection")
 
     -- Fresh listing, select again, then hide it behind the filter.
     NS.State.listings[key].seen = NS.Util.Now()

@@ -482,6 +482,16 @@ function UI:RefreshFind()
     else
         self.outgoingInfo:SetText("No portal requests sent.")
     end
+
+    -- MUB-27 (beta.8 playtest): the request button must not be actionable
+    -- without an offering mage selected. Same pattern as the offering toggle
+    -- (MUB-20): SetAlpha is a plain widget property and always applies;
+    -- SetEnabled is lockdown-sensitive (rule 6), so it applies only outside
+    -- combat and the next refresh re-applies it. The OnClick guard stays as
+    -- defense either way.
+    local canRequest = self.selectedMage ~= nil and self.selectedPortal ~= nil
+    self.requestButton:SetAlpha(canRequest and 1 or 0.5)
+    if UtilMod.CanMutateUI() then self.requestButton:SetEnabled(canRequest) end
 end
 
 -- ---------------------------------------------------------------------------
@@ -819,9 +829,12 @@ function UI:Show()
         -- MUB-23: the "Your offer" box is gone. The requester pays the
         -- listing's advertised price, so the request button carries the
         -- destination alone and sits where the offer box used to be,
-        -- centered against the destination-button row. The button stays
-        -- enabled (Forever cannot show tooltips on disabled buttons); with
-        -- no selection the click does nothing.
+        -- centered against the destination-button row. MUB-27 (beta.8
+        -- playtest) supersedes the MUB-23 note that the button "stays
+        -- enabled" because disabled buttons cannot show tooltips on Forever:
+        -- RefreshFind now dims and disables it while no mage and portal are
+        -- selected, and the tooltip simply does not show in that state. The
+        -- OnClick guard below stays as defense.
         self.requestButton = CreateButton(find, "Request Portal", 170, -395, 140, 26, function()
             if UI.selectedMage and UI.selectedPortal then
                 ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal)
