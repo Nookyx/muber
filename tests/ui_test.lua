@@ -449,10 +449,11 @@ T.test("selecting a row shows the gold border and the destination buttons", func
 end)
 
 -- MUB-27: the request button must not be actionable without an offering mage
--- selected. Beta.8 playtest feedback. Same pattern as the offering toggle
--- (MUB-20): alpha always applies, SetEnabled is lockdown-sensitive so it
--- applies only outside combat, and the OnClick guard stays as defense.
-T.test("MUB-27: the Request Portal button dims and disables without a selection", function()
+-- selected. Beta.8 playtest feedback. MUB-30 (beta.10 playtest): the disabled
+-- state relies on the native disabled grey-out, the extra SetAlpha dimming is
+-- gone. SetEnabled is lockdown-sensitive so it applies only outside combat,
+-- and the OnClick guard stays as defense.
+T.test("MUB-27: the Request Portal button disables without a selection", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -460,7 +461,8 @@ T.test("MUB-27: the Request Portal button dims and disables without a selection"
 
     -- No listing and no selection: the button is not actionable.
     T.eq(ui.requestButton.enabled, false, "Request Portal starts disabled with no selection")
-    T.ok(ui.requestButton.alpha < 1, "Request Portal dims while disabled")
+    T.ok(ui.requestButton.alpha == nil or ui.requestButton.alpha == 1,
+        "the disabled button keeps the native grey-out, no alpha dimming (MUB-30)")
     ui.requestButton:RunScript("OnClick")
     T.eq(#client.env.MuberDB.outgoing, 0, "the disabled button refuses the click as defense")
 
@@ -469,7 +471,6 @@ T.test("MUB-27: the Request Portal button dims and disables without a selection"
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
     T.eq(ui.requestButton.enabled, true, "Request Portal enables once a mage and portal are selected")
-    T.eq(ui.requestButton.alpha, 1, "Request Portal undims with a selection")
     ui.requestButton:RunScript("OnClick")
     T.eq(#client.env.MuberDB.outgoing, 1, "the enabled button sends the request")
     T.clean(world)
@@ -754,10 +755,11 @@ T.test("the state label hints at learned portals when none are known", function(
     T.ok(ui.portalStateLabel.text:find("check a learned portal below", 1, true),
         "the no-learned-portals hint shows: " .. ui.portalStateLabel.text)
     -- MUB-20: with nothing learned and nothing selected there is nothing to
-    -- offer, so the button dims and disables; the OnClick guard stays as
-    -- defense on top of the disabled state.
+    -- offer, so the button disables; MUB-30: the native disabled grey-out is
+    -- the only disabled cue. The OnClick guard stays as defense on top.
     T.eq(ui.onlineButton.enabled, false, "Start offering is disabled with nothing to offer")
-    T.ok(ui.onlineButton.alpha < 1, "Start offering dims while disabled")
+    T.ok(ui.onlineButton.alpha == nil or ui.onlineButton.alpha == 1,
+        "the disabled button keeps the native grey-out, no alpha dimming (MUB-30)")
     ui.onlineButton:RunScript("OnClick")
     T.eq(client.env.MuberDB.online, false, "the disabled button refuses the click as defense")
     T.eq(ui.onlineButton.text, "Start offering", "the refused click leaves the label alone")

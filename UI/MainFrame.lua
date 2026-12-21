@@ -483,13 +483,12 @@ function UI:RefreshFind()
     end
 
     -- MUB-27 (beta.8 playtest): the request button must not be actionable
-    -- without an offering mage selected. Same pattern as the offering toggle
-    -- (MUB-20): SetAlpha is a plain widget property and always applies;
-    -- SetEnabled is lockdown-sensitive (rule 6), so it applies only outside
-    -- combat and the next refresh re-applies it. The OnClick guard stays as
-    -- defense either way.
+    -- without an offering mage selected. MUB-30 (beta.10 playtest): the
+    -- disabled state relies on the native disabled grey-out; the extra
+    -- SetAlpha dimming is gone. SetEnabled is lockdown-sensitive (rule 6), so
+    -- it applies only outside combat and the next refresh re-applies it. The
+    -- OnClick guard stays as defense either way.
     local canRequest = self.selectedMage ~= nil and self.selectedPortal ~= nil
-    self.requestButton:SetAlpha(canRequest and 1 or 0.5)
     if UtilMod.CanMutateUI() then self.requestButton:SetEnabled(canRequest) end
 end
 
@@ -507,13 +506,12 @@ function UI:RefreshPortals()
         self.portalStateLabel:SetText("Portal service: |cffcc7777NOT OFFERING|r")
     end
     self.onlineButton:SetText(MuberDB.online and "Stop offering" or "Start offering")
-    -- MUB-20: dim and disable the button when there is nothing to offer.
-    -- SetAlpha is a plain widget property and always applies; SetEnabled is
-    -- lockdown-sensitive (AGENTS.md rule 6), so it applies only outside combat
-    -- and the next refresh re-applies it. The OnClick guard is the defense
-    -- either way.
+    -- MUB-20: disable the button when there is nothing to offer. MUB-30
+    -- (beta.10 playtest): the native disabled grey-out is the only disabled
+    -- cue; the extra SetAlpha dimming is gone. SetEnabled is lockdown-
+    -- sensitive (AGENTS.md rule 6), so it applies only outside combat and the
+    -- next refresh re-applies it. The OnClick guard is the defense either way.
     local canOffer = MuberDB.online or learned > 0
-    self.onlineButton:SetAlpha(canOffer and 1 or 0.5)
     if UtilMod.CanMutateUI() then self.onlineButton:SetEnabled(canOffer) end
 
     for _, entry in ipairs(self.portalRows) do
