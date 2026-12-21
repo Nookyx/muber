@@ -251,10 +251,8 @@ T.test("the window content spans the full width", function()
 end)
 
 T.test("filter buttons never overlap: All sits at x=12 and the first city at x=58", function()
-    -- The city filters anchored off a stale slot index, so the first city
-    -- landed at x=28, under the 40px-wide "All" button (the reported
-    -- overlap). Each city must anchor to the content at 58 + (slot - 1) * 30,
-    -- clearing All's right edge at x=52.
+    -- Each city anchors to the content at 58 + (slot - 1) * 30, clearing
+    -- All's right edge at x=52.
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -330,14 +328,10 @@ T.test("close button hides the window but not during combat lockdown", function(
 end)
 
 T.test("the window shows the template's close button, not a duplicate", function()
-    -- MUB-17 (beta.7): beta.5/beta.6 drew the addon's own
-    -- UIPanelCloseButtonNoScripts copy at TOPRIGHT(-5, -5) and hid the
-    -- template's CloseButton, but the copy landed in the wrong place for
-    -- the inset frame (user feedback on beta.5: "you hid the wrong one").
-    -- The addon no longer creates a close button at all: it wires the
-    -- template's own CloseButton (UIPanelCloseButtonDefaultAnchors, sized
-    -- and anchored by its own OnLoad mixin) with a combat-gated OnClick,
-    -- and leaves the template-provided anchors and art alone.
+    -- MUB-17 (beta.7): the addon wires the template's own CloseButton
+    -- (UIPanelCloseButtonDefaultAnchors, sized and anchored by its own
+    -- OnLoad mixin) with a combat-gated OnClick, and leaves the
+    -- template-provided anchors and art alone.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -1277,12 +1271,12 @@ T.test("MUB-12: the grey price state offers the last remembered price", function
     T.clean(world)
 end)
 
--- MUB-15 regression: opening the window must complete the whole build. The
--- last-price label used to be a FontString carrying an OnClick, which the real
--- client rejects ("script type not supported by this object"); the error aborted
--- UI:Show midway, so the window never appeared and the Network tab (built after
--- the portal rows) was never created. The rows must use a real click target so
--- the build runs to completion.
+-- MUB-15 regression: opening the window must complete the whole build. A
+-- FontString carrying an OnClick is rejected by the real client ("script type
+-- not supported by this object"), and the error aborts UI:Show midway, so the
+-- window never appeared and the Network tab (built after the portal rows) was
+-- never created. The rows must use a real click target so the build runs to
+-- completion.
 T.test("MUB-15: opening the window builds every tab including Network", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = { 10059 } })
@@ -1350,17 +1344,10 @@ T.test("minimap button uses the faction portal atlas anchored to the Minimap at 
     T.clean(world)
 end)
 
--- MUB-13 beta.7 rework: the ForeverDungeonJournal composition. Beta.6 drew
--- the faction atlas full-button (31x31), which overflowed the ring's visible
--- extent and read as off-center; the FDJ recipe (CreateFallbackMinimap in
--- ForeverDungeonJournal/Core/Journal.lua) keeps a background disc and an icon
--- centered inside the 54x54 ring. The ring art is genuinely off-center in its
--- 64x64 canvas (measured: visible ring center (21,20) vs canvas center
--- (31.5,31.5)); the FDJ TOPLEFT(-1,1) offset still lands the hole 1.2px right
--- of the button center, so the MUB-13 revision re-anchors the ring at
--- TOPLEFT(-2,1) (measured residual 0.2px) and enlarges the icon from the FDJ
--- 20px recipe to 22px so the glyph reads bigger inside the ring (the ring is
--- an OVERLAY, so its stroke clips the enlarged glyph's edge; accepted).
+-- MUB-13 beta.7 rework: the ForeverDungeonJournal composition (a background
+-- disc and an icon centered inside the 54x54 ring), with the ring re-anchored
+-- at TOPLEFT(-2,1) to center its off-center art and the icon enlarged to 22px.
+-- The measured geometry and the FDJ recipe live in UI/MinimapButton.lua.
 T.test("MUB-13: the minimap button uses the FDJ background/icon/ring composition", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -1451,14 +1438,10 @@ T.test("MUB-13: the icon falls back to button atlas art when SetAtlas is missing
 end)
 
 -- MUB-13 regression: the own minimap button (no LibDBIcon) carries the classic
--- tracking border ring: a 31x31 button and a 54x54 ring anchored TOPLEFT(-2, 1).
--- Beta.4 proved the LibDBIcon-style 53x53 TOPLEFT(0,0) on a 30x30 button
--- renders off-center in Forever, so the FDJ recipe was the baseline; the MUB-13
--- revision then measured FDJ's own TOPLEFT(-1, 1) landing the ring hole 1.2px
--- right of the button center (the glyph's mass centroid reads further
--- bottom-left inside the hole) and shifted the x offset to -2, which centers
--- the hole to within 0.2px. Named texture, so the harness control registry
--- can see it; placement and look still need the in-game check.
+-- tracking border ring: a 31x31 button and a 54x54 ring anchored TOPLEFT(-2, 1),
+-- the FDJ geometry with the x offset shifted to center the ring's off-center
+-- art (measured in UI/MinimapButton.lua). Named texture, so the harness
+-- control registry can see it; placement and look still need the in-game check.
 T.test("the own minimap button carries the classic tracking border ring", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")

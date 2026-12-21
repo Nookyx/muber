@@ -180,10 +180,9 @@ T.test("whisper to an unknown player records a not-found back-off", function()
 end)
 
 T.test("the not-found line for a Muber whisper is hidden from chat", function()
-    -- The beta.4 playtest leaked "No player named ..." lines for stale
-    -- persisted peers. The suppression filter must be registered on the client
-    -- and the client-generated line must never reach chat text, while the
-    -- back-off bookkeeping still runs through the addon's own handler.
+    -- The suppression filter must be registered on the client and the
+    -- client-generated line must never reach chat text, while the back-off
+    -- bookkeeping still runs through the addon's own handler.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -210,8 +209,8 @@ T.test("MUB-1: a Muber not-found is suppressed and backs off on one clock", func
     -- since the initial commit): Transport stamped whisper attempts with
     -- GetTime() (seconds since boot) while Discovery correlated with time()
     -- (Unix epoch), ~1.8e9 apart, so every window comparison read stale and no
-    -- line was ever hidden or backed off. Widening WhisperNotFoundWindow (beta.10,
-    -- beta.13) could not fix a clock-origin mismatch. The harness now models the
+    -- line was ever hidden or backed off. Widening WhisperNotFoundWindow
+    -- could not fix a clock-origin mismatch. The harness now models the
     -- two clock origins (time() = GetTime() + a fixed epoch offset), so this test
     -- and the not-found suite fail if the stamp and the reader diverge again.
     -- One whisper to an offline name must both hide the line and record the
@@ -252,14 +251,12 @@ T.test("a not-found line without a Muber whisper stays visible", function()
 end)
 
 T.test("a secret not-found line after a Muber whisper is counted as suspected", function()
-    -- Beta.5 playtest: the player keeps seeing "No player named ..." lines.
     -- The engine-level investigation (canaccessvalue gate in Blizzard's
     -- ChatFrameFilters ApplyFilter wrapper) says a secret-argument line can
     -- never be suppressed addon-side, so MarkOffline never runs and the peer
-    -- keeps being re-probed. This test pins the diagnostics that confirm the
-    -- hypothesis in the field: the suspected counter increments, the line
-    -- stays visible (no filter can see it), and the peer is NOT marked
-    -- offline.
+    -- keeps being re-probed. This test pins the diagnostics for that
+    -- behavior: the suspected counter increments, the line stays visible (no
+    -- filter can see it), and the peer is NOT marked offline.
     local world = T.newWorld()
     local client = world:addClient("Solo", { secretNotFound = true })
     T.settle(world)
@@ -296,13 +293,11 @@ T.test("a secret system line without a recent Muber whisper is not suspected", f
 end)
 
 T.test("beta.9: a readable not-found line with no recent whisper is counted and recorded", function()
-    -- The beta.8 playtest read 0 on both secret counters while the visible
-    -- not-found lines kept arriving, so the parked "secret value" premise is
-    -- unconfirmed in the field. These diagnostics capture what CHAT_MSG_SYSTEM
-    -- actually delivers: every line counted, and the last few recorded with
-    -- their issecretvalue verdict and, when plain, a short excerpt. A
-    -- not-found-shaped line that matches no recent whisper is counted
-    -- separately, which pins the failure between wording and whisper window.
+    -- These diagnostics capture what CHAT_MSG_SYSTEM actually delivers: every
+    -- line counted, and the last few recorded with their issecretvalue verdict
+    -- and, when plain, a short excerpt. A not-found-shaped line that matches
+    -- no recent whisper is counted separately, which pins the failure between
+    -- wording and whisper window.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -451,8 +446,7 @@ T.test("beta.10: a response older than the window stays visible and counts as st
     -- The window bounds correlation on purpose: a response that arrives after
     -- it must not be hidden (it may belong to someone else's whisper), and the
     -- diagnostics must call the whisper entry stale rather than missing. The
-    -- beta.14 clock fix reverted the window to 60s (the beta.13 180s rested on
-    -- a misread latency), so the pin sits just beyond the window at 70s.
+    -- window is 60s, so the pin sits just beyond it at 70s.
     local world = T.newWorld()
     local client = world:addClient("Solo", { notFoundDelay = 70 })
     T.settle(world)
@@ -581,9 +575,8 @@ T.test("inbound traffic re-establishes a silent peer with a fresh probe budget",
 end)
 
 T.test("/muber debug prints the secret not-found counters", function()
-    -- The beta.6 CHANGELOG claimed /muber debug counts secret lines, but the
-    -- two counters only printed inside the Network self-test report. The
-    -- /muber debug branch must print both labels too.
+    -- The two secret counters must print inside the /muber debug branch, not
+    -- only in the Network self-test report.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -764,9 +757,9 @@ T.test("MUB-3 B2: consecutive not-found bounces escalate the back-off and inboun
 end)
 
 T.test("MUB-3 B3: unmatched not-found lines during active probing pause the rounds and warn", function()
-    -- Beta.5 through beta.9 shipped with a broken correlation: every defense
-    -- died silently. The calibration layer makes a broken mechanism loud:
-    -- three not-found-shaped lines that match no recent whisper while probes
+    -- Every defense in the correlation path can fail silently; the
+    -- calibration layer makes a broken mechanism loud: three
+    -- not-found-shaped lines that match no recent whisper while probes
     -- are flowing trip the suspect flag, automatic rounds pause for
     -- NotFoundSuspectPause, a warning prints, and rounds resume afterwards.
     -- A forced scan (the player's own /muber scan) still answers during the
@@ -925,11 +918,11 @@ T.test("MUB-4: a rider's goodbye removes it from the rider table", function()
 end)
 
 T.test("MUB-5: goodbye whispers skip contacts not heard from recently", function()
-    -- /muber disconnect whispered a goodbye to up to 24 saved contacts,
-    -- filtered only by the 14-day PeerTTL. A contact saved in an earlier
-    -- session and not heard from since login got a (hidden since beta.14)
-    -- not-found line. A contact gets a goodbye whisper only when it
-    -- whispered us within GoodbyeFresh (1800 s).
+    -- /muber disconnect once whispered a goodbye to every saved contact
+    -- filtered only by the 14-day PeerTTL, so a contact saved in an earlier
+    -- session and not heard from since login earned a not-found line. A
+    -- contact gets a goodbye whisper only when it whispered us within
+    -- GoodbyeFresh (1800 s).
     local world = T.newWorld()
     local client = world:addClient("Leaver")
     T.settle(world)

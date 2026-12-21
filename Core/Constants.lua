@@ -84,20 +84,15 @@ NS.Network = {
     PeerTTL = 14 * 24 * 60 * 60,
     MaxCandidates = 60,
     MaxDirect = 60,
-    -- How long a sent whisper stays correlatable with its not-found response.
-    -- Beta.9 field data showed responses arriving as plain, prefix-matching
-    -- lines that still failed correlation; beta.10 widened the window 20s to
+    -- How long a sent whisper stays correlatable with its not-found response:
     -- 60s so a slow response or a busy chat pipeline cannot expire the entry
-    -- before the line lands. Beta.13 widened it further to 180s on a "60-120s
-    -- response latency" theory; that theory was wrong. The real MUB-1 root
-    -- cause was a clock mismatch: Transport stamped whisper attempts with
-    -- GetTime() (seconds since boot) while Discovery correlated with time()
-    -- (Unix epoch), ~1.8e9 apart, so every comparison read stale no matter the
-    -- window. With the stamp now on the epoch clock (beta.14), correlation
-    -- works at any delay inside the window, and the beta.13 widening rested on
-    -- a misread, so the window is back to the reasoned 60s. The stale counter
-    -- keeps counting anything later; if in-game data shows a real tail past
-    -- 60s, widen it from measurement, not from a guess.
+    -- before the line lands. MUB-1's root cause was a clock mismatch:
+    -- Transport stamped whisper attempts with GetTime() (seconds since boot)
+    -- while Discovery correlated with time() (Unix epoch), ~1.8e9 apart, so
+    -- every comparison read stale no matter the window; the stamp is now on
+    -- the epoch clock, so correlation works at any delay inside the window.
+    -- The stale counter keeps counting anything later; if in-game data shows
+    -- a real tail past 60s, widen it from measurement, not from a guess.
     WhisperNotFoundWindow = 60,
     -- Cap on the correlatable whisper table. Query pacing keeps normal traffic
     -- far under this, but the cap must never evict an entry whose response has

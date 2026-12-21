@@ -112,8 +112,8 @@ local function Notify()
 end
 
 local function Warn(peerVersion)
-    -- MUB-22 (beta.8 playtest wording): name the update channel instead of
-    -- asking the peer for the version.
+    -- MUB-22: name the update channel instead of asking the peer for the
+    -- version.
     UtilMod.Print("Muber Version " .. tostring(peerVersion) .. " is available (you have "
         .. tostring(NS.Version) .. "). Update on CurseForge.")
 end

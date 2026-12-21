@@ -739,13 +739,10 @@ function Discovery.ShouldSuppressNotFoundMessage(message)
     return key ~= nil
 end
 
--- MUB-1 diagnostics (beta.9): the beta.8 playtest read 0 on both secret
--- counters while the visible not-found lines kept arriving, so the parked
--- "secret value" premise is unconfirmed in the field and the reactive path is
--- dead for a reason not yet identified. Record what CHAT_MSG_SYSTEM actually
--- delivers: a count of every line plus a ring buffer with each line's
--- issecretvalue verdict and, when plain, a short excerpt. Never store a secret
--- value itself (secret-values rule): only the verdict is kept.
+-- MUB-1 diagnostics: record what CHAT_MSG_SYSTEM actually delivers: a count
+-- of every line plus a ring buffer with each line's issecretvalue verdict
+-- and, when plain, a short excerpt. Never store a secret value itself
+-- (secret-values rule): only the verdict is kept.
 local SYSTEM_LINE_LOG_MAX = 12
 
 local function RecordSystemLine(message, verdict)

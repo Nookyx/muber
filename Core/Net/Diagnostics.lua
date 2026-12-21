@@ -77,13 +77,10 @@ end
 -- MUB-1 diagnostics: the secret-line counters live here so both the
 -- network self-test report and /muber debug print them.
 function Diagnostics.ReportSecretLines()
-    -- MUB-1: the beta.5 hypothesis was that visible not-found lines arrive as
-    -- secret values (canaccessvalue gate, ChatFrameFilters.lua). The beta.8
-    -- playtest read 0 on both secret counters while the lines stayed visible,
-    -- so the hypothesis is unconfirmed in the field. The totals and the ring
-    -- buffer below show what CHAT_MSG_SYSTEM actually delivered: delivered
-    -- lines (secret or not), the secret verdicts, and the last recorded lines
-    -- with their verdict and, when plain, a short excerpt.
+    -- MUB-1: the totals and the ring buffer below show what CHAT_MSG_SYSTEM
+    -- actually delivered: delivered lines (secret or not), the secret
+    -- verdicts, and the last recorded lines with their verdict and, when
+    -- plain, a short excerpt.
     UtilMod.Print("System chat lines delivered to Muber: " .. tostring(NS.State and NS.State.systemMessagesSeen or 0))
     UtilMod.Print("Unreadable (secret) system chat lines seen: " .. tostring(NS.State and NS.State.secretSystemMessages or 0))
     UtilMod.Print("Secret system lines right after a Muber whisper (suspected not-found): " .. tostring(NS.State and NS.State.secretNotFoundSuspected or 0))

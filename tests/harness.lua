@@ -762,11 +762,11 @@ local function NewClient(world, name, opts)
                     -- Match the client's whisper-to-unknown behavior so tests
                     -- can assert the not-found path (Discovery parses this).
                     -- With secretNotFound the line arrives as a secret value
-                    -- instead (the beta.5 MUB-1 hypothesis). notFoundQuotes
-                    -- switches the wrapping to UTF-8 curly quotes (U+2018 and
-                    -- U+2019), the format a modern client may emit; notFoundDelay
-                    -- delivers the response late, modelling server latency that
-                    -- outlives the old 20s correlation window.
+                    -- instead. notFoundQuotes switches the wrapping to UTF-8
+                    -- curly quotes (U+2018 and U+2019), the format a modern
+                    -- client may emit; notFoundDelay delivers the response
+                    -- late, modelling server latency that outlives the
+                    -- correlation window.
                     world.pendingDeliveries = world.pendingDeliveries or {}
                     local quoteOpen, quoteClose = "'", "'"
                     if client.notFoundQuotes == "unicode" then

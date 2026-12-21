@@ -33,8 +33,7 @@ local CONTENT_HEIGHT = FRAME_HEIGHT + CONTENT_TOP - 12
 -- Find tab list: row pitch/height, column offsets and the scroll viewport.
 -- MUB-18 (beta.4 playtest): the content spans the full width. Lists and rows
 -- run x=12..820, the same 12px margins as the rest of the content frame, and
--- the columns spread with them; the old 700px width stopped at x=712 and left
--- the right third of the window empty.
+-- the columns spread with them.
 local LIST_WIDTH = 808
 local LIST_VIEWPORT = 280
 local ROW_PITCH, ROW_HEIGHT = 30, 26
@@ -679,13 +678,10 @@ function UI:Show()
         -- MUB-17 (beta.7): the BasicFrameTemplateWithInset family ships its
         -- own CloseButton (UIPanelCloseButtonDefaultAnchors: RedButton-Exit
         -- art, sized and TOPRIGHT-anchored by its own OnLoad mixin, see
-        -- Blizzard_SharedXML/SharedUIPanelTemplates.lua). Beta.5/beta.6 drew
-        -- the addon's own UIPanelCloseButtonNoScripts copy at TOPRIGHT(-5,
-        -- -5) and hid the template's, but the copy landed in the wrong place
-        -- for the inset frame. Per user feedback the addon no longer creates
-        -- a close button at all: it wires the template's. OnClick is replaced
-        -- with the combat-gated hide - the template default calls
-        -- HideUIPanel, which Muber's plain frame is not registered with and
+        -- Blizzard_SharedXML/SharedUIPanelTemplates.lua). The addon wires the
+        -- template's button: OnClick is replaced with the combat-gated hide -
+        -- the template default calls HideUIPanel, which Muber's plain frame
+        -- is not registered with and which carries no lockdown gate - and the
         -- which carries no lockdown gate - and the template's own anchors
         -- and art stay as the template placed them. The guard keeps this safe
         -- on clients whose template never defines a CloseButton.
@@ -721,12 +717,11 @@ function UI:Show()
         -- ----- Find a Portal tab (MUB-8) -----
         local find = AddTab("find", "Find a Portal", tabIcons.Find)
 
-        -- MUB-21 (beta.4 playtest): the indicator was a neon SetColorTexture
-        -- square. It is now Blizzard's own presence circle from the friends
-        -- frame (friends-status-online / friends-status-offline atlases),
-        -- set untinted in RefreshFind like Blizzard_SocialUIShared does; the
-        -- soft colors are baked into the art. Size and anchors stay so the
-        -- MUB-18 layout pins hold.
+        -- MUB-21 (beta.4 playtest): Blizzard's own presence circle from the
+        -- friends frame (friends-status-online / friends-status-offline
+        -- atlases), set untinted in RefreshFind like Blizzard_SocialUIShared
+        -- does; the soft colors are baked into the art. Size and anchors stay
+        -- so the MUB-18 layout pins hold.
         self.statusDot = find:CreateTexture(nil, "ARTWORK")
         self.statusDot:SetSize(10, 10)
         self.statusDot:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -10)
@@ -838,14 +833,11 @@ function UI:Show()
             }
         end
 
-        -- MUB-23: the "Your offer" box is gone. The requester pays the
-        -- listing's advertised price, so the request button carries the
-        -- destination alone and sits where the offer box used to be,
-        -- centered against the destination-button row. MUB-27 (beta.8
-        -- playtest) supersedes the MUB-23 note that the button "stays
-        -- enabled" because disabled buttons cannot show tooltips on Forever:
-        -- RefreshFind now dims and disables it while no mage and portal are
-        -- selected, and the tooltip simply does not show in that state. The
+        -- MUB-23: the requester pays the listing's advertised price, so the
+        -- request button carries the destination alone, centered against the
+        -- destination-button row. MUB-27: RefreshFind dims and disables it
+        -- while no mage and portal are selected; a disabled button cannot
+        -- show a tooltip on Forever, so none shows in that state. The
         -- OnClick guard below stays as defense.
         self.requestButton = CreateButton(find, "Request Portal", 170, -395, 140, 26, function()
             if UI.selectedMage and UI.selectedPortal then
@@ -974,7 +966,6 @@ function UI:Show()
                 end
             end
 
-            -- "Free portals (all prices 0)" replaces the old Free/Paid pair.
             self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
             self.freeCheck:SetSize(24, 24)
             self.freeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -160)
@@ -983,8 +974,7 @@ function UI:Show()
             end))
             SetControlTooltip(self.freeCheck, "List every enabled portal at 0 gold.")
             -- MUB-20: anchor the label LEFT to the checkbox's RIGHT edge so
-            -- its vertical center matches the 24px checkbox; the old TOPLEFT y
-            -- put the text above the box's center.
+            -- its vertical center matches the 24px checkbox.
             self.freePortalsLabel = CreateLabel(portals, "Free portals (all prices 0)", 42, -158, 240, "GameFontHighlightSmall")
             self.freePortalsLabel:ClearAllPoints()
             self.freePortalsLabel:SetPoint("LEFT", self.freeCheck, "RIGHT", 4, 0)
@@ -993,10 +983,10 @@ function UI:Show()
             -- (MUB-28, beta.8 playtest request) commits; a portal with its own
             -- price ignores the default.
             -- MUB-20 (beta.6 finding): the row stacks the label above the box.
-            -- The old single horizontal band (label, box and "g" on one line)
-            -- read misaligned because the 24px box border did not line up with
-            -- the 10px text; the "g" keeps the per-portal row convention (two
-            -- pixels below the box top, right of the 52px box).
+            -- A single horizontal band read misaligned because the 24px box
+            -- border did not line up with the 10px text; the "g" keeps the
+            -- per-portal row convention (two pixels below the box top, right
+            -- of the 52px box).
             self.defaultPriceLabel = CreateLabel(portals, "Default price", 12, -186, 90, "GameFontNormalSmall")
             self.defaultPriceEdit = CreateNumericEditBox(portals, 52, MuberDB.defaultPrice,
                 "Enter the default advertised price in gold, up to two decimals. A portal with its own price ignores the default.",
