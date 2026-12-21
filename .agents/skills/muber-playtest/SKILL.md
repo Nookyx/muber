@@ -64,11 +64,9 @@ asks for one.
 
 When the user reports what they saw:
 
-- **Confirmed** steps: run the `muber-issues` resolution gate per ticket
-  (delete the row, delete the spec, move durable facts to
-  `docs/specs/KNOWLEDGE.md`, confirm the CHANGELOG covers it). Partial
-  confirmations stay `awaiting confirmation` with the outstanding part
-  named in the row.
+- **Confirmed** steps: run the `muber-issues` §3 resolution gate per ticket.
+  Partial confirmations stay `awaiting confirmation` with the outstanding
+  part named in the row.
 - **New problems**: file them per `muber-issues` §0 (next MUB id, tracker
   row, spec when the root cause is not grounded).
 - Record the session in the docs/VERIFICATION.md results table: date, client

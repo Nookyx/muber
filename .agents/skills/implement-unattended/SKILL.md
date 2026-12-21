@@ -90,7 +90,8 @@ never grow over time.
 
 ## 3. Doing the work
 
-- One logical change per commit; standard commit message style.
+- One logical change per commit, Conventional Commits subjects per
+  `AGENTS.md` §Git rules.
 - Bug fixes follow `muber-addon-workflow`: failing test first, then the
   fix, then green gates. New behavior gets a test.
 - Scope discipline: complete exactly the requested task. Out-of-scope

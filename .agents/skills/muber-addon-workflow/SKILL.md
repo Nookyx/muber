@@ -6,31 +6,24 @@ description: "Read before building, fixing, testing or reviewing the Muber addon
 # Muber addon workflow
 
 This file is the method. The rules for code live in `AGENTS.md` at the
-repository root; read it fully first. There is one steering file for all
-agents (Qwen4/OpenCode or otherwise); do not create per-agent duplicates.
+repository root.
 
 ## 0. Before touching the addon
 
-- Read `AGENTS.md` fully. It is the single source of truth for product
-  behavior, repository map, hard rules, module rules, testing rules, and
-  commands; this skill adds method only.
+- Read `AGENTS.md` fully; it is the single source of truth. This skill adds
+  method only.
 - Work on one issue or task at a time on its own branch.
 - **Lua 5.1 only**, standard library only. LuaJIT is not a substitute
   (different table order and random numbers).
 
 ## 1. Build, test, check
 
-- There is no CI here; the local run is the gate. After every change both
-  commands in AGENTS.md §Commands must pass (`tools/check.lua`, then
-  `tests/run.lua`); while working, the filtered form
-  (`tests/run.lua "<filter>"`) runs one test file.
+- There is no CI here; the local run is the gate (`AGENTS.md` §Commands).
 
 ## 2. Hard rules
 
-- The code rules live in `AGENTS.md` §Hard rules: load-time API access,
-  type-check guards, combat lockdown, the trust boundary, aura APIs, the
-  250-byte limit, network pacing, and the em-dash rule. Read them there;
-  this skill does not restate them.
+- The code rules live in `AGENTS.md` §Hard rules; read them there, this
+  skill does not restate them.
 - Measured client behavior behind the lockdown and secret-value rules:
   `references/taint-and-combat.md` and `references/secret-values.md`. The
   `references/` copies are external reading material, not additional rules.

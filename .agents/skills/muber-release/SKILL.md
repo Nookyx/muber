@@ -21,9 +21,9 @@ is broken and the maintainer explicitly approves the fallback.
 - `git status` clean, on `main`, and `main` contains everything to ship.
 - `gh auth status` succeeds and `gh api repos/Nookyx/muber --jq .full_name`
   returns the repository (gh covers the API and release verification).
-- Git transport is SSH (see §3): the ssh-agent runs with the maintainer's
-  key loaded (`ssh-add -l` lists it). If it does not, ask the user to load
-  the key via their `sshkey` alias before pushing.
+- Git transport is SSH (§3 carries the full procedure): confirm now that
+  `ssh-add -l` lists the maintainer's key; if it does not, get the key
+  loaded before starting the release.
 - Both gates pass locally: `lua5.1 tools/check.lua` and `lua5.1 tests/run.lua`.
 
 ## 1. Version and changelog
