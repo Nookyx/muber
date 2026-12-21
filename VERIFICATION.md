@@ -58,11 +58,11 @@ and MUB-7 closed 2026-12-21 on 0.13.0-beta.4.
 
 - [ ] The My Portals tab shows one row per learned own-faction portal with an
       offer check, a price box, and the service state label at the top.
-      Unlearned portals show a grey name plus a separate "(unlearned)" marker
-      and no price box; their offer check is dimmed and mouse-disabled, and
-      hovering the name explains the missing spell (a mouse-disabled check can
-      never show a tooltip on Forever). The SetDestination click guard still
-      refuses any click on an unlearned check and prints the guidance line.
+      Unlearned portals show a grey name plus a separate "(unlearned)" marker,
+      no price box, and no offer check at all (MUB-20: the beta.2 dimmed and
+      mouse-disabled check was superseded); hovering the name explains the
+      missing spell. The SetDestination click guard still refuses any stray
+      click on an unlearned row and prints the guidance line.
 - [ ] `/muber price 5000` → the default price box shows 5000; portals without
       their own price show the grey default number and a "default" label.
 - [ ] Type a price into a portal's box and press Enter → the number turns
@@ -203,6 +203,13 @@ Icons to check for MUB-7 (tabbed window):
       LibDBIcon users now get `spell_arcane_portalstormwind`. (The LibDBIcon
       path and the orphaned constant itself were removed later, in
       0.13.0-beta.4, MUB-16.) See `KNOWLEDGE.md`.
+- [ ] MUB-14 (beta.7): the addon-list icon is now the `dungeon` minimap atlas
+      (objecticonsatlas.blp sheet 1121272, verified on the Forever atlas
+      index). Check `/dump C_Texture.GetAtlasInfo("dungeon")` prints a table,
+      then reinstall the AddOns copy and restart the client fully (a TOC icon
+      change needs a full restart, not `/reload`) and confirm the addon list
+      shows the dungeon marker for Muber. If the user rejects it, the grounded
+      candidates and probe set are in the MUB-14 spec.
 
 ## 11. Window and minimap UI (beta.5 proof)
 
@@ -210,26 +217,51 @@ The 2026-12-21 fix round (MUB-13/17/18/19/20/21) changed only geometry,
 gating and the status indicator art; every item below needs the maintainer's
 eyes on the next beta. All checks are out of combat unless stated otherwise.
 
-- [ ] MUB-19: on a character with no saved minimap angle, the button appears
+- [x] MUB-19: on a character with no saved minimap angle, the button appears
       at the bottom-left of the minimap circle (default angle 225).
+      (2026-12-21 beta.6 playtest: confirmed.)
 - [ ] MUB-13: the tracking ring sits centered on the portal icon at the
       default position; after dragging the button to a new angle the ring
-      stays centered; no black strip or offset edge beside the icon.
-- [ ] MUB-17: the window shows exactly one close X at the top-right (the
-      template's duplicate is hidden) and that X still closes the window.
-- [ ] MUB-18: no window element reaches past the content's right margin
+      stays centered; no black strip or offset edge beside the icon; the
+      icon shrinks slightly (20x20 to 18x18) while the mouse button is held
+      and springs back on release, like the other minimap icons.
+      (2026-12-21 beta.6 playtest: the ring still read off-center. Reworked
+      for beta.7 on the ForeverDungeonJournal construction - a 20x20
+      background disc plus a 20x20 icon child inside the ring, whose
+      geometry compensates for the ring art's off-center canvas - plus the
+      press shrink the user asked for. Re-check on beta.7.)
+- [ ] MUB-17: the window shows exactly one close X at the top-right and it
+      closes the window out of combat; in combat the click is refused and the
+      window stays open (the expected lockdown gate). The addon draws no
+      close button of its own; the template's default CloseButton is the one
+      shown.
+      (2026-12-21 beta.5/beta.6 feedback: beta.5's choice hid the wrong
+      button - the addon's own copy sat at TOPRIGHT(-5, -5), the wrong place
+      for the inset frame. Per user instruction beta.7 wires the template's
+      CloseButton and creates no duplicate. Re-check on beta.7.)
+- [x] MUB-18: no window element reaches past the content's right margin
       (nothing runs off the 860px window); the Scan button sits on the city
       filter row, right-aligned; the mage list, the My Portals separator,
       the request rows and the Network text all span to near the right edge;
       nothing overlaps anywhere in the three tabs.
+      (2026-12-21 beta.6 playtest: confirmed.)
 - [ ] MUB-20: unlearned portal rows show no checkbox; "Start offering" is
       greyed out while every portal is unlearned or none is selected, and
       becomes clickable once one portal is checked (it then starts offering);
       the "Free portals (all prices 0)" label is vertically centered on its
-      checkbox.
+      checkbox; the Default Price row reads aligned - the "Default price"
+      label sits above the price box, not beside it.
+      (2026-12-21 beta.6 playtest: no complaint on the first three items;
+      the Default Price row's side-by-side label and box read misaligned and
+      is restacked for beta.7. Re-check all four on beta.7.)
 - [ ] MUB-21: the Find tab's connection indicator is a circle (Blizzard's
       friends-frame presence art), green when connected and muted grey when
-      disconnected; no neon square, no raw color tint.
+      disconnected; no neon square, no raw color tint; `/muber disconnect`
+      turns it grey and stays grey (the client really leaves MuberNet), and
+      `/muber on` turns it green again.
+      (2026-12-21 beta.6 playtest: `/muber disconnect` did not leave the
+      channel - the status dot kept showing Connected. Fixed for beta.7;
+      re-check with the disconnect/rejoin legs on beta.7.)
 
 ---
 
@@ -238,3 +270,4 @@ Record results below when run:
 | Date | Client | Result | Notes |
 | ---- | ------ | ------ | ----- |
 | 2026-12-19 | WoW Forever (Interface 16001), Muber 0.12.0-beta.1. Client A: level 38 Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 1: all pass; the scan check confirms MUB-10 (no /who, no whisper burst; a fresh client with 0 contacts prints the whisper-discovery branch, which is the correct one). Section 2: status, peers, and disconnect/rejoin pass (MUB-5 regression confirmed); mutual visibility inconclusive: B saw A but A saw nobody; B received 23 packets from A, A received 0 from B. The B-side `/muber debug` confirmed the suspicion: `restrictionFlag=true` (the game reports B's outgoing addon messages restricted) with `sent=3(channel=2 whisper=1) failed=2 hardFails=0` (the two failures are transport route-error codes, not account blocks), and no B send reached A. That is the pre-agreed `sent>0 failed>0` game-level-block branch: a trial-account send restriction at the game level, not an Muber defect. Two-way presence stays blocked until a non-trial second account is available. Sections 3 to 6 blocked: no learned portal spell (client is not a provider, no D beacons) and B cannot whisper (no riders); this includes the MUB-4 rider check and the in-combat portal request. Section 7: no Lua errors, status/peers work, still on MuberNet after combat. Section 8: persistence and rejoin pass. Section 9: passes on Forever. Section 10: `INV_Misc_Map_01` and `INV_Misc_Gear_01` render, the `portalblue` atlas resolves, `inv_12_mage_portal` renders nothing (filed as MUB-11); the two inline-print steps output literal escape sequences, a chat-frame quirk, not evidence. MUB-1 remains unconfirmed: this session sent zero whispers, so no not-found line could correlate. |
+| 2026-12-21 | WoW Forever (Interface 16001), Muber 0.13.0-beta.6 (the beta.5 close-button behaviour was referenced for MUB-17). Client A: level 38 Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 11: MUB-18 (content spans the full width, Scan on the city filter row, nothing overlapping) and MUB-19 (minimap button defaults to bottom-left) confirmed good; both rows closed. MUB-13: the tracking ring still read off-center; the user asked to copy how other addons do it (ForeverDungeonJournal) and to add the press shrink every other minimap icon shows while held; beta.7 rebuilds the button on the FDJ construction with that press behavior. MUB-17: beta.5's hide choice hid the wrong button (the addon's own copy sat at TOPRIGHT(-5, -5), wrong for the inset frame); per user instruction beta.7 shows the template's default CloseButton and the addon draws none. New findings folded into existing tickets: MUB-20 (d) the Default Price row's side-by-side label and box read misaligned (beta.7 stacks them); MUB-21 `/muber disconnect` did not leave MuberNet for real (the status dot kept showing Connected; beta.7 leaves the channel and re-joins on `/muber on`). Five new feature requests captured for filing: an outdated-addon warning synced over the network (modeled on ForeverDungeonJournal's version check), removal of the rider "your offer" flow (the requester pays the offered price; only the offering mage remembers last prices), sub-gold decimal prices (`0,50g` / `0.50g`, no `(50s / 1g)` style), an auto-whisper to the offering mage when requesting their portal (friendly, short, with destination and price), and an auto-whisper reply to the requester when a request is accepted (friendly, short, confirming destination and price). Client constraints unchanged; sections 3 to 6 provider/offer legs stay blocked (no learned portal, B cannot whisper). |

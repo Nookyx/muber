@@ -48,7 +48,7 @@ entry carries:
 - **Revisit:** the user can reject the construction in the beta.7 playtest;
   reverting to full-button art is a one-block change in `Ensure()`. The press
   sizes are `MinimapLayout.IconSize`/`PressedIconSize` constants.
-## MUB-14: addon-list icon is the `dungeon` minimap atlas
+## 2026-12-21: MUB-14 addon-list icon is the `dungeon` minimap atlas (unattended run)
 
 - **Decision:** replace `## IconAtlas: portalblue` with `## IconAtlas:
   dungeon` in `Muber.toc` (the Blizzard minimap dungeon marker, 50x50 cell in
@@ -77,3 +77,39 @@ entry carries:
   list, the remaining grounded candidates are in the MUB-14 spec's preview
   section (swirl files, `dungeonskull`, portal files); swapping the one TOC
   line is trivial.
+
+## 2026-12-21: MUB-21 disconnect leaves MuberNet for real (unattended run)
+
+- **Decision:** `/muber disconnect` becomes a real channel leave.
+  `Transport.Disconnect` calls the bare legacy global `LeaveChannelByName`
+  (pcall-guarded, bare name first, then the `GetChannelName` display name)
+  and sets a persistent `Transport.disconnected` flag that `CheckChannel`
+  honors, so neither the 5s maintenance ticker nor `SendChannel`'s join
+  retry can re-join behind the user's back. `/muber on`, `/muber connect`,
+  `/muber join`/`retry` and the Start offering button re-join through
+  `Transport.Reconnect`, which clears the flag AND the automatic join-fail
+  throttle (an explicit reconnect is due now, so it must not wait out the
+  10s gap from a recent automatic attempt). The user-facing print and the
+  `/muber` help line say so: disconnect leaves, `/muber on` rejoins.
+- **Alternatives:**
+  - Leave the channel without a persistent flag and rely on presence being
+    off: 4/10. The maintenance ticker calls `CheckChannel(true)` every 5s
+    and would re-join immediately; the user asked for a real leave.
+  - Keep the client joined and only mute traffic: 3/10. Peers would keep
+    seeing the listing and the status dot would keep showing Connected -
+    exactly the beta.6 defect.
+  - Route the leave through a C_ChatInfo namespace call: 2/10. No
+    `C_ChatInfo.LeaveChannelByName` exists on Forever; Blizzard's own
+    `/leave` and ChannelList call the bare global with a plain name.
+- **Why:** the beta.6 playtest found `/muber disconnect` left the client
+  joined to MuberNet (the ticker re-joined), so the status indicator kept
+  showing Connected. `LeaveChannelByName` is a bare global on Forever
+  (verified via the API diff and Blizzard's own SlashCommands/ChannelList
+  usage). `Discovery.Maintain` already checks `PresenceMod.IsEnabled()`, so
+  disconnect also pauses discovery without extra wiring. The harness grows a
+  `LeaveChannelByName` model with display-position renumbering so the whole
+  leave/rejoin cycle is testable offline.
+- **Revisit:** if the in-game re-check on beta.7 shows the channel persisting
+  (e.g. `LeaveChannelByName` failing on the real client), the fallback is to
+  keep the flag and additionally refuse outbound sends while disconnected;
+  the flag already blocks automatic re-joins either way.
