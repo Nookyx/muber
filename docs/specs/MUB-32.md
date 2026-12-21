@@ -1,6 +1,6 @@
 # MUB-32: payment confirmation whisper
 
-Filed 2026-12-21. Status: **in implementation**.
+Filed 2026-12-21. Status: **implemented, awaiting in-game confirmation**.
 
 ## Requirement
 
