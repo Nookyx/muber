@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-beta.6
+- Internal release: no runtime, gameplay, or UI changes. The packaged addon behaves exactly like 0.13.0-beta.5; the only code difference is the removal of the orphaned `MinimapButtonIcon` constant and its re-export (its last consumer went with the LibDBIcon path in 0.13.0-beta.4, MUB-16); the render facts it carried stay in the development knowledge.
+- Development workflow only: added the muber-playtest agent skill (the in-game verification loop) and pruned the obsolete checklist rows the beta.4/beta.5 fix rounds superseded.
+
 ## 0.13.0-beta.5
 - MUB-13: the minimap button's tracking ring now copies ForeverDungeonJournal's geometry verbatim (a 54x54 ring at TOPLEFT(-1, 1) on a 31x31 button), fixing the ring that sat off-centre over the portal icon in beta.4 with a black strip beside it. The hover glow and the saved per-character angle are unchanged.
 - MUB-17: the main window shows exactly one close button again. The window template's duplicate X at the top right is hidden; the addon's own combat-gated close button stays.
