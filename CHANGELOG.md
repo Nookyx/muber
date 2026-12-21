@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0-beta.1
+- MUB-13: the minimap button's portal icon is lifted 1px inside the tracking ring. Beta.10's playtest confirmed the ring reads centered and the enlarged glyph reads good, but the icon mass still sat 1px low; the icon now anchors at CENTER(0, 1) instead of pure center.
+- MUB-30: disabled buttons keep only the native disabled grey-out. The Request Portal button (Find tab) and the offering toggle (My Portals) no longer dim to half alpha while disabled; SetEnabled gating and the click guards are unchanged. This supersedes the SetAlpha wash added with MUB-20 and MUB-27.
+- No wire, protocol or schema changes.
+
 ## 0.13.0-beta.10
 - Internal release: no runtime, gameplay, or UI changes. The packaged addon behaves exactly like 0.13.0-beta.9. The dead-code audit removed nine never-called functions (four in Transport, two in Discovery, three in Util), six write-only state fields, and folded five identical faction-code helpers into one Util.FactionCode pinned by a new test. No wire, protocol or schema changes.
 - Development workflow only: AGENTS.md documents the local WoW Forever install as reference material, and superseded comment narration was pruned from code and tests.
