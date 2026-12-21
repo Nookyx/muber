@@ -224,11 +224,9 @@ end
 -- ---------------------------------------------------------------------------
 
 local WARN_LINES = 900
--- MainFrame.lua is the single UI frame and grows with every tab; MUB-33
--- (Stats) and MUB-34 (refreshments) pushed it past the old 1400 cap, and
--- MUB-36 (driver notes) adds a note editor and a Find-tab note line. 1600
--- gives that headroom; if it climbs past 1600 the response is to split a tab
--- into its own file, not to raise the cap again (DECISIONS.md).
+-- MainFrame.lua is the single UI frame and grows with every tab; 1600
+-- gives that growth headroom. If it climbs past 1600 the response is to
+-- split a tab into its own file, not to raise the cap again.
 local FAIL_LINES = 1600
 
 for _, path in ipairs(tocFiles) do
