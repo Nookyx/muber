@@ -958,14 +958,19 @@ function UI:Show()
             -- Default price: Enter or focus loss commits; there is no
             -- "Set default" button anymore. A portal with its own price
             -- ignores the default.
-            CreateLabel(portals, "Default price", 12, -186, 90, "GameFontNormalSmall")
+            -- MUB-20 (beta.6 finding): the row stacks the label above the box.
+            -- The old single horizontal band (label, box and "g" on one line)
+            -- read misaligned because the 24px box border did not line up with
+            -- the 10px text; the "g" keeps the per-portal row convention (two
+            -- pixels below the box top, right of the 52px box).
+            self.defaultPriceLabel = CreateLabel(portals, "Default price", 12, -186, 90, "GameFontNormalSmall")
             self.defaultPriceEdit = CreateNumericEditBox(portals, 52, MuberDB.defaultPrice,
                 "Enter the default advertised price in whole gold. A portal with its own price ignores the default.",
                 function(self, text)
                     if ServicesMod.SetPrice(nil, text) then self.lastText = text end
                 end)
-            self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 105, -188)
-            CreateLabel(portals, "g", 161, -186, 12, "GameFontHighlightSmall")
+            self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -206)
+            self.defaultPriceGLabel = CreateLabel(portals, "g", 68, -208, 12, "GameFontHighlightSmall")
 
             -- Inbound requests get their own titled section under the
             -- services column, visually separated by a hairline. The taller
