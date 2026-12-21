@@ -16,38 +16,6 @@ entry carries:
 - **Why:** the grounding that decided it.
 - **Revisit:** how the user can change or undo it later.
 
-## 2026-12-21: MUB-13 beta.7 minimap construction (unattended run)
-
-- **Decision:** rebuild the minimap button on the full ForeverDungeonJournal
-  construction (20x20 background disc 136467 + 20x20 icon child drawing the
-  faction portal atlas via pcall-guarded `SetAtlas(atlas, false)`, inside the
-  existing 54x54 TOPLEFT(-1,1) ring), and implement the press shrink as a
-  texture-size change (20x20 idle, 18x18 held) wired to OnMouseDown/OnMouseUp
-  plus an OnDragStop reset. Fallback when SetAtlas is missing: the button's
-  own full-button `SetNormalAtlas` (the beta.6 path).
-- **Alternatives:**
-  - LibDBIcon's exact coord-inset press recipe (idle draws an inset region,
-    held draws the raw region): 6/10. It needs the atlas cell's sheet-normalized
-    coords at runtime, and Forever's `GetTexCoord()` returns 8 values with
-    semantics I cannot verify offline; a wrong guess would render the wrong
-    sheet region in-game, invisible to the offline gates.
-  - Keep the 31x31 full-button atlas and only shrink it on press: 4/10. It
-    keeps the beta.6 overflow composition the user already rejected.
-  - FDJ's static 0.08/0.92 texcoord inset on the icon: 3/10. That inset trims
-    standalone INV_ icon borders; the atlas cells have natural padding (the
-    28x27 glyph in the 32x32 cell was measured on the Forever export), so the
-    inset would crop the portal glyph.
-- **Why:** the user said to copy how other addons do it; FDJ is the
-  Forever-native addon. Pixel measurement of the exported ring (136430) proved
-  the ring art is off-center in its canvas and FDJ's geometry compensates, so
-  the beta.6 complaint was the 31x31 icon overflowing the ring, not the ring
-  placement. The size-based press shrink produces the same visible effect as
-  LibDBIcon's coords (held icon ~10% smaller) with no unverifiable API
-  dependency; `Texture:SetSize` is a region operation, not protected, so it
-  runs ungated like LibDBIcon's handlers.
-- **Revisit:** the user can reject the construction in the beta.7 playtest;
-  reverting to full-button art is a one-block change in `Ensure()`. The press
-  sizes are `MinimapLayout.IconSize`/`PressedIconSize` constants.
 ## 2026-12-21: MUB-14 addon-list icon is the `dungeon` minimap atlas (unattended run)
 
 - **Decision:** replace `## IconAtlas: portalblue` with `## IconAtlas:
@@ -309,34 +277,6 @@ entry carries:
   follows the per-portal Reset button's precedent on the same tab.
 - **Revisit:** placement and size are one `CreateButton`-style block in
   `UI/MainFrame.lua`; the user can ask for a move or a rename in playtest.
-
-## 2026-12-21: MUB-13 revision 4 - ring re-centered by measurement, not re-derivation (agent's choice)
-
-- **Decision:** re-anchor the ring at `TOPLEFT(-2, 1)` (was FDJ's -1, 1) and
-  enlarge the icon 20 -> 22 (pressed 18 -> 20) via `NS.MinimapLayout`. The
-  FDJ composition stays: 31x31 button, MEDIUM strata +8, 20x20 bg disc
-  136467 CENTER, ring 54x54 texture 136430 OVERLAY, glow 136477. The -2
-  x-offset centers the ring hole to within 0.2px of the button center; the
-  enlarged glyph's outer edge is grazed by the ring stroke (accepted: the
-  ring is an overlay, and the 22px glyph still sits inside the ~31.2px
-  visible hole).
-- **Alternatives:**
-  - Keep FDJ's (-1, 1) and enlarge only: 4/10. The measured hole offset
-    (1.2px right) plus the glyph centroid bias (0.675px left / 1.3px below)
-    is exactly the "bottom-left" perception the user reported; leaving it
-    would ship a known residual.
-  - Shrink the ring instead (e.g. 52x54): 3/10. The ring texture's hole is
-    fixed; changing the draw size changes the stroke weight and the visible
-    hole diameter, moving away from the FDJ reference the user approved.
-- **Why:** revisions 1-2 re-derived geometry from the reference's intent;
-  this revision measured the actual pixels (hole bbox center, glyph mass
-  centroid, `SetPoint` y-up convention) and anchored on the measurement. The
-  residual user perception is explained by the glyph centroid, not the ring
-  frame; the docs carry that explanation so it is not re-litigated.
-- **Revisit:** the offsets live in `UI/MinimapButton.lua` and the sizes in
-  `Core/Constants.lua` (`NS.MinimapLayout`); if the enlarged glyph's stroke
-  clipping reads badly in game, IconSize can drop back to 20 or the ring to
-  56x56 without touching anything else.
 
 ## 2026-12-21: MUB-29 scope and placement - one network toggle on the Network tab (user-directed, button design agent's choice)
 
@@ -705,3 +645,25 @@ entry carries:
 - **Revisit:** if playtest shows the 262px viewport too tight, the note
   line can move into the row band (rows are 26px + 4px gap) at the cost of
   one visible row; the list scrolls either way.
+
+## 2026-12-21: beta.3 playtest icon overrides (user instruction)
+
+- **Decision:** the user picked the icons for the next beta, overriding the
+  agent's picks logged above: the stats tab icon becomes `INV_Misc_Note_01`
+  (134327, replacing `INV_Misc_Book_02` from the MUB-33 icon entry), the
+  rating stars become `Spell_priest_divinestar_holy` (608954, replacing
+  `Spell_Nature_StarFall` from the MUB-35 refinements entry), and the drink
+  icon becomes `inv_drink_18` (132805, replacing the `INV_Drink_15` teacup
+  from the MUB-34 icon entry). The food icon stays the cinnamon roll
+  (`INV_Misc_Food_73CinnamonRoll`, 134029). All three ids verified present
+  on Forever.
+- **Alternatives:** keep the agent's picks: 2/10. The user's picks are the
+  instruction; the agent's picks stay logged above as the record of what was
+  considered.
+- **Why:** the user's beta.3 playtest turn asked for these swaps directly.
+  The stats-icon swap and the tab-strip changes file as MUB-38, the star
+  swap folds into open MUB-35, and the drink swap folds into MUB-37 (the
+  offer-row cluster).
+- **Revisit:** each icon is one constant in `Core/Constants.lua`
+  (`NS.TabIcons.Stats`, `NS.StarIcon`, `NS.RefreshmentIcons.Drink`); a swap
+  is a one-line change if playtest rejects any of them.

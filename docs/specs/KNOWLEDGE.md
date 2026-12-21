@@ -180,3 +180,11 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   Stale goodbyes (contacts up to `PeerTTL` = 14 days old) provoked not-found
   lines from peers who had long since logged out. (MUB-5,
   CHANGELOG 0.12.0-beta.1)
+
+## Driver/rider vocabulary (MUB-31, closed)
+
+- Player-facing wording uses driver for the mages offering portals and rider
+  for the users who request and use them; "Mage" stays for the class fact
+  (the non-mage line, class gating) and branding (window title, minimap
+  tooltip). Internal identifiers keep their historical names. New
+  player-facing text must follow the convention. (MUB-31, 0.14.0-beta.2)

@@ -25,9 +25,10 @@ Use the highest-level conjured food and drink icons.
   provider's stats count refreshments (MUB-33).
 - Icons: food `INV_Misc_Food_73CinnamonRoll` (FileDataID 134029, Conjured
   Cinnamon Roll, item 22895, req 55 - the highest conjured food on Forever),
-  drink `INV_Drink_15` (FileDataID 132802, teacup; the highest conjured water
-  is Crystal Water 8079 req 55, but the teacup icon is the drink-family pick).
-  Static texture paths, verified present on Forever by direct export.
+  drink `inv_drink_18` (FileDataID 132805; revised 2026-12-21 on the beta.3
+  playtest, replacing the `INV_Drink_15` teacup 132802 the filing turn
+  picked). Static texture paths, verified present on Forever by direct
+  export.
 - The rider's request flag is informational for the provider; no wire change
   to A/N.
 
