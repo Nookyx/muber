@@ -328,14 +328,17 @@ end
 -- ---------------------------------------------------------------------------
 
 function UI:RefreshFind()
-    -- Status line: a colored dot plus the connection text. N counts every
-    -- current listing and ignores the destination filter.
+    -- Status line: the Blizzard presence circle plus the connection text.
+    -- MUB-21: untinted atlases (colors baked into the art) instead of the
+    -- old neon SetColorTexture square; same mapping as Blizzard's
+    -- SocialUIUtil presence icons. N counts every current listing and
+    -- ignores the destination filter.
     local allListings = ServicesMod.ListingsSorted()
     if TransportMod.OnNetwork() then
-        self.statusDot:SetColorTexture(0.2, 1, 0.2, 1)
+        self.statusDot:SetAtlas("friends-status-online")
         self.statusText:SetText("Connected to MuberNet - " .. #allListings .. " Mages offering")
     else
-        self.statusDot:SetColorTexture(1, 0.25, 0.25, 1)
+        self.statusDot:SetAtlas("friends-status-offline")
         self.statusText:SetText("|cffff5555Not connected to MuberNet|r")
     end
 
@@ -681,10 +684,15 @@ function UI:Show()
         -- ----- Find a Portal tab (MUB-8) -----
         local find = AddTab("find", "Find a Portal", tabIcons.Find)
 
+        -- MUB-21 (beta.4 playtest): the indicator was a neon SetColorTexture
+        -- square. It is now Blizzard's own presence circle from the friends
+        -- frame (friends-status-online / friends-status-offline atlases),
+        -- set untinted in RefreshFind like Blizzard_SocialUIShared does; the
+        -- soft colors are baked into the art. Size and anchors stay so the
+        -- MUB-18 layout pins hold.
         self.statusDot = find:CreateTexture(nil, "ARTWORK")
         self.statusDot:SetSize(10, 10)
         self.statusDot:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -10)
-        self.statusDot:SetColorTexture(1, 0.25, 0.25, 1)
         self.statusText = CreateLabel(find, "Not connected to MuberNet", 28, -8, 792, "GameFontHighlightSmall")
         -- MUB-18: Scan moved off the status row onto the city filter row
         -- (user suggestion 2026-12-21), right-aligned to the same x=820 right

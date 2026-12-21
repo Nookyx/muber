@@ -218,9 +218,9 @@ Icons to check for MUB-7 (tabbed window):
 
 ## 11. Window and minimap UI (beta.5 proof)
 
-The 2026-12-21 fix round (MUB-13/17/18/19/20) changed only geometry and
-gating; every item below needs the maintainer's eyes on the next beta. All
-checks are out of combat unless stated otherwise.
+The 2026-12-21 fix round (MUB-13/17/18/19/20/21) changed only geometry,
+gating and the status indicator art; every item below needs the maintainer's
+eyes on the next beta. All checks are out of combat unless stated otherwise.
 
 - [ ] MUB-19: on a character with no saved minimap angle, the button appears
       at the bottom-left of the minimap circle (default angle 225).
@@ -239,6 +239,9 @@ checks are out of combat unless stated otherwise.
       becomes clickable once one portal is checked (it then starts offering);
       the "Free portals (all prices 0)" label is vertically centered on its
       checkbox.
+- [ ] MUB-21: the Find tab's connection indicator is a circle (Blizzard's
+      friends-frame presence art), green when connected and muted grey when
+      disconnected; no neon square, no raw color tint.
 
 ---
 

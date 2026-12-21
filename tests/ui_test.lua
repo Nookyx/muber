@@ -479,7 +479,13 @@ T.test("the status line reports the network state and listing count", function()
     else
         T.ok(ui.statusText.text:find("Not connected", 1, true), "disconnected status shown")
     end
-    T.ok(ui.statusDot.colorTexture, "the status dot is a colored texture")
+    -- MUB-21, beta.4 playtest: the indicator was a neon SetColorTexture
+    -- square; it is now Blizzard's own presence circle from the friends
+    -- frame, used untinted (the soft colors are baked into the art), same
+    -- as Blizzard_SocialUIShared/SocialUIUtil.lua's presence map.
+    local expectedAtlas = connected and "friends-status-online" or "friends-status-offline"
+    T.eq(ui.statusDot.atlas, expectedAtlas, "the indicator is the Blizzard presence circle")
+    T.ok(not ui.statusDot.colorTexture, "the indicator is not tinted with a raw color")
     T.clean(world)
 end)
 
