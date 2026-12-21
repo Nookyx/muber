@@ -154,6 +154,11 @@ the local-file tools default to the first install found - retail - so pass
   `tools/check.lua` fails the build on new global writes.
 - Keep saved variables under `MuberDB` (SavedVariablesPerCharacter). Use
   `Core/Database.lua` defaults and migration for new fields.
+- Comments carry the "why" (functional constraints, design rationale,
+  measured client behavior), not the "when/which-ticket/which-version."
+  Ticket IDs, beta numbers, dates, and "changed from X" history live in
+  git, `docs/specs/ISSUES.md`, `docs/DECISIONS.md` and `CHANGELOG.md`;
+  keep them out of code comments so file reads stay lean.
 
 ## Testing rules
 
