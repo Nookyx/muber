@@ -287,18 +287,24 @@ T.test("close button hides the window but not during combat lockdown", function(
     T.clean(world)
 end)
 
-T.test("the window shows exactly one close button", function()
-    -- MUB-17: BasicFrameTemplateWithInset ships its own CloseButton, visible
-    -- by default, next to the addon's combat-gated closeButton. The template's
-    -- copy must be hidden so only one X renders.
+T.test("the window shows the template's close button, not a duplicate", function()
+    -- MUB-17 (beta.7): beta.5/beta.6 drew the addon's own
+    -- UIPanelCloseButtonNoScripts copy at TOPRIGHT(-5, -5) and hid the
+    -- template's CloseButton, but the copy landed in the wrong place for
+    -- the inset frame (user feedback on beta.5: "you hid the wrong one").
+    -- The addon no longer creates a close button at all: it wires the
+    -- template's own CloseButton (UIPanelCloseButtonDefaultAnchors, sized
+    -- and anchored by its own OnLoad mixin) with a combat-gated OnClick,
+    -- and leaves the template-provided anchors and art alone.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
 
     T.ok(ui.frame.CloseButton, "the template ships a CloseButton")
-    T.ok(not ui.frame.CloseButton:IsShown(), "the template's close button is hidden")
-    T.ok(ui.closeButton, "the addon's own close button still exists")
+    T.ok(ui.frame.CloseButton:IsShown(), "the template's close button is shown, not hidden")
+    T.eq(ui.closeButton, ui.frame.CloseButton,
+        "the addon wires the template's button instead of drawing its own")
     T.clean(world)
 end)
 

@@ -546,8 +546,8 @@ local function NewClient(world, name, opts)
         end
         -- MUB-17: the BasicFrameTemplate family (BaseBasicFrameTemplate, the
         -- ancestor of BasicFrameTemplateWithInset) ships its own CloseButton,
-        -- visible by default. Model it so the addon's de-duplication (hiding
-        -- the template's button and keeping its own) is testable.
+        -- visible by default. Model it so the addon wiring the template's
+        -- button (beta.7: no own duplicate, template's shown) is testable.
         local templateName = type(template) == "table" and template.Name or template
         if templateName == "BasicFrameTemplateWithInset" then
             local close = NewControl(client, "Button")

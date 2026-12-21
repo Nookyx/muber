@@ -645,22 +645,28 @@ function UI:Show()
         title:SetPoint("TOP", frame, "TOP", 0, -5)
         title:SetText("Muber - Mage Uber")
 
-        -- UIPanelCloseButtonNoScripts is pure art with no scripts of its own;
-        -- hiding frames is blocked during combat lockdown, so skip silently.
-        local closeButton = CreateFrame("Button", nil, frame, "UIPanelCloseButtonNoScripts")
-        closeButton:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -5, -5)
-        closeButton:SetScript("OnClick", function()
-            if not UtilMod.CanMutateUI() then return end
-            frame:Hide()
-        end)
-        SetControlTooltip(closeButton, "Close the Muber window.")
+        -- MUB-17 (beta.7): the BasicFrameTemplateWithInset family ships its
+        -- own CloseButton (UIPanelCloseButtonDefaultAnchors: RedButton-Exit
+        -- art, sized and TOPRIGHT-anchored by its own OnLoad mixin, see
+        -- Blizzard_SharedXML/SharedUIPanelTemplates.lua). Beta.5/beta.6 drew
+        -- the addon's own UIPanelCloseButtonNoScripts copy at TOPRIGHT(-5,
+        -- -5) and hid the template's, but the copy landed in the wrong place
+        -- for the inset frame. Per user feedback the addon no longer creates
+        -- a close button at all: it wires the template's. OnClick is replaced
+        -- with the combat-gated hide - the template default calls
+        -- HideUIPanel, which Muber's plain frame is not registered with and
+        -- which carries no lockdown gate - and the template's own anchors
+        -- and art stay as the template placed them. The guard keeps this safe
+        -- on clients whose template never defines a CloseButton.
+        local closeButton = frame.CloseButton
+        if closeButton then
+            closeButton:SetScript("OnClick", SafeClick(function()
+                if not UtilMod.CanMutateUI() then return end
+                frame:Hide()
+            end))
+            SetControlTooltip(closeButton, "Close the Muber window.")
+        end
         self.closeButton = closeButton
-
-        -- MUB-17: the BasicFrameTemplateWithInset family ships its own
-        -- CloseButton, visible by default, which drew a second X next to the
-        -- addon's combat-gated one above. Hide the template's copy; the guard
-        -- keeps this safe on clients whose template never defines it.
-        if frame.CloseButton then frame.CloseButton:Hide() end
 
         -- Tab shell (MUB-7). One content frame per tab, built below the tab
         -- strip; the My Portals tab exists for Mages only (class cannot
