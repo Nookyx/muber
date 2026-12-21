@@ -1,6 +1,7 @@
 -- Main Muber window: a tabbed shell (MUB-7) with the Find a Portal tab
--- (MUB-8), the Mage-only My Portals tab (MUB-9) and the Network tab.
--- UI callbacks delegate to Services/Transport; no business logic lives here.
+-- (MUB-8), the Mage-only My Portals tab (MUB-9), the Network tab and the
+-- Stats tab (MUB-33). UI callbacks delegate to Services/Transport; no
+-- business logic lives here.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
@@ -328,6 +329,8 @@ function UI:Refresh()
         self:RefreshPortals()
     elseif self.activeTab == "network" then
         self:RefreshNetwork()
+    elseif self.activeTab == "stats" then
+        self:RefreshStats()
     end
 end
 
@@ -651,6 +654,101 @@ function UI:RefreshNetwork()
         self.networkButton:SetText("Rejoin MuberNet")
         SetControlTooltip(self.networkButton,
             "Rejoin MuberNet: resume presence and discovery traffic. Offering stays off until you restart it on My Portals.")
+    end
+end
+
+-- MUB-33: the Stats tab. Plain text rows in two columns (no charts: the
+-- harness frames have no texture surface and text is the proven surface).
+-- Left: the driver side (accepted portals, confirmed earnings, reviews,
+-- refreshments). Right: the rider side (requests, acceptances, spend,
+-- refreshments). Per-city rows follow the Constants portal order and only
+-- appear once the city has a row; unused pool labels hide.
+local STATS_LABELS_PER_COLUMN = 12
+local STATS_COLUMN_X = { provider = 12, rider = 420 }
+local STATS_LINE_PITCH = 22
+
+local function StatsCount(value)
+    local number = tonumber(value)
+    if not number then return "0" end
+    return tostring(math.floor(number))
+end
+
+local function Plural(count, word)
+    return count == 1 and word or (word .. "s")
+end
+
+function UI:RefreshStats()
+    local stats = (type(MuberDB) == "table" and MuberDB.stats) or {}
+    local provider = stats.provider or {}
+    local rider = stats.rider or {}
+
+    -- Driver column rows.
+    local providerLines = {
+        "As a Driver",
+        "Accepted portals: " .. StatsCount(provider.portals),
+        "Gold earned: " .. UtilMod.FormatGold(provider.gold) .. "g",
+    }
+    local reviews = tonumber(provider.reviewsReceived) or 0
+    if reviews > 0 then
+        local average = (tonumber(provider.reviewPoints) or 0) / reviews
+        providerLines[#providerLines + 1] = "Reviews received: " .. reviews ..
+            " (avg " .. string.format("%.1f", average) .. "/5)"
+    else
+        providerLines[#providerLines + 1] = "Reviews received: 0"
+    end
+    providerLines[#providerLines + 1] = "Refreshments provided: " .. StatsCount(provider.refreshments)
+    local providerCities = 0
+    for _, portal in ipairs(ConstantsMod.Portals) do
+        local row = provider.perCity and provider.perCity[portal.code]
+        if row then
+            local portals = tonumber(row.portals) or 0
+            providerLines[#providerLines + 1] = "  " .. portal.name .. ": " ..
+                StatsCount(portals) .. " " .. Plural(portals, "portal") ..
+                ", " .. UtilMod.FormatGold(row.gold) .. "g"
+            providerCities = providerCities + 1
+        end
+    end
+    if providerCities > 0 then
+        table.insert(providerLines, 6, "Per city:") -- under the totals, above the rows
+    end
+
+    -- Rider column rows.
+    local riderLines = {
+        "As a Rider",
+        "Requests sent: " .. StatsCount(rider.requests),
+        "Accepted: " .. StatsCount(rider.accepted),
+        "Gold spent: " .. UtilMod.FormatGold(rider.gold) .. "g",
+        "Refreshments requested: " .. StatsCount(rider.refreshmentsRequested),
+    }
+    local riderCities = 0
+    for _, portal in ipairs(ConstantsMod.Portals) do
+        local row = rider.perCity and rider.perCity[portal.code]
+        if row then
+            riderLines[#riderLines + 1] = "  " .. portal.name .. ": " ..
+                StatsCount(row.requests) .. " " .. Plural(tonumber(row.requests) or 0, "request") ..
+                ", " .. StatsCount(row.accepted) .. " accepted, " ..
+                UtilMod.FormatGold(row.gold) .. "g"
+            riderCities = riderCities + 1
+        end
+    end
+    if riderCities > 0 then
+        table.insert(riderLines, 6, "Per city:")
+    end
+
+    -- Paint both columns from the pool.
+    for _, column in ipairs({ { key = "provider", lines = providerLines }, { key = "rider", lines = riderLines } }) do
+        local pool = self.statsLines and self.statsLines[column.key]
+        if pool then
+            for index = 1, #pool do
+                local text = column.lines[index]
+                if text then
+                    pool[index]:SetText(text)
+                    pool[index]:Show()
+                else
+                    pool[index]:Hide()
+                end
+            end
+        end
     end
 end
 
@@ -1062,6 +1160,21 @@ function UI:Show()
             "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery. Portal casting, grouping, and payment remain manual.",
             12, -140, LIST_WIDTH, "GameFontDisableSmall")
         footer:SetWordWrap(true)
+
+        -- ----- Stats tab (MUB-33) -----
+        -- Two columns of plain text rows (driver side left, rider side
+        -- right); the pool is fixed and RefreshStats shows or hides each
+        -- label as the row list changes.
+        local stats = AddTab("stats", "Stats", tabIcons.Stats)
+        self.statsLines = { provider = {}, rider = {} }
+        for _, key in ipairs({ "provider", "rider" }) do
+            for index = 1, STATS_LABELS_PER_COLUMN do
+                local label = CreateLabel(stats, "", STATS_COLUMN_X[key], -12 - (index - 1) * STATS_LINE_PITCH,
+                    390, "GameFontHighlightSmall")
+                label:Hide()
+                self.statsLines[key][index] = label
+            end
+        end
 
         self.frame = frame
     end

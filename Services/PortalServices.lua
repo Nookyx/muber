@@ -92,6 +92,26 @@ local function SendBookingReply(target, fields)
     return SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":" .. fields[1])
 end
 
+-- MUB-33: the single writer for the lifetime stats counters. The section and
+-- the per-city row are created on first use, so the Stats tab never has to
+-- defend against a missing table; unknown portal codes are ignored.
+local function BumpStats(sectionName, field, portalCode, amount)
+    if type(MuberDB) ~= "table" then return end
+    local stats = MuberDB.stats
+    if type(stats) ~= "table" then return end
+    amount = tonumber(amount) or 1
+    local section = stats[sectionName]
+    if type(section) ~= "table" then section = {}; stats[sectionName] = section end
+    section[field] = (tonumber(section[field]) or 0) + amount
+    local portal = portalCode and ConstantsMod.PortalByCode[portalCode]
+    if not portal then return end
+    local perCity = type(section.perCity) == "table" and section.perCity or {}
+    section.perCity = perCity
+    local row = type(perCity[portalCode]) == "table" and perCity[portalCode] or {}
+    perCity[portalCode] = row
+    row[field] = (tonumber(row[field]) or 0) + amount
+end
+
 -- MUB-25/MUB-26: the only plain-chat sends Muber makes, the two courtesy
 -- touches around a booking (a note to the mage when a request goes out, a
 -- reply to the requester when the mage accepts). The booking protocol itself
@@ -222,6 +242,7 @@ local function UpdateOutgoing(sender, status, portalCode, reason)
             (request.status == "Pending" or request.status == "Queued") then
             request.status, request.response, request.updated = status, reason, UtilMod.Now()
             if status == "Accepted" then
+                BumpStats("rider", "accepted", request.portalCode)
                 UtilMod.Print(UtilMod.ShortName(sender) .. " accepted. Join their party or invite them so they can open the portal.")
             elseif status == "Declined" then
                 UtilMod.Print(UtilMod.ShortName(sender) .. " cannot provide that portal: " .. tostring(reason or "unavailable") .. ".")
@@ -255,6 +276,7 @@ local function RecordPaymentReceived(copper)
         if request.status == "Accepted" and not request.paidAt then
             request.paidAt = UtilMod.Now()
             local gold = copper / 10000
+            BumpStats("provider", "gold", request.portalCode, gold)
             ChatWhisper(request.customer, "Payment of " .. UtilMod.FormatGold(gold) ..
                 "g received. Thank you! Have a good ride with Muber and safe travels!")
             return
@@ -269,6 +291,7 @@ local function RecordPaymentSent(copper)
     for _, request in ipairs(MuberDB.outgoing) do
         if request.status == "Accepted" and not request.paidAt then
             request.paidAt = UtilMod.Now()
+            BumpStats("rider", "gold", request.portalCode, copper / 10000)
             return
         end
     end
@@ -509,6 +532,7 @@ function Services.RequestPortal(mage, portalCode)
         status = "Pending", created = UtilMod.Now(),
     })
     TrimRequests()
+    BumpStats("rider", "requests", portalCode)
     UtilMod.Print("Portal request sent to " .. UtilMod.ShortName(mage) .. ".")
     -- MUB-25: a short friendly note so the mage knows the destination and
     -- the price the requester pays. Plain chat, never the booking path.
@@ -546,6 +570,7 @@ function Services.ReplyToRequest(requestOrIndex, accept)
     request.status = accept and "Accepted" or "Declined"
     request.responseTransport, request.updated = "ADDON", UtilMod.Now()
     if accept then
+        BumpStats("provider", "portals", request.portalCode)
         UtilMod.Print("Accepted " .. UtilMod.ShortName(request.customer) .. ". Invite them or join their party manually before casting.")
         -- MUB-26: a short friendly reply with the destination and the price
         -- the requester pays. Plain chat, never the booking path.

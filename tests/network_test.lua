@@ -229,6 +229,78 @@ T.test("MUB-32: paying a booking marks the rider's outgoing request, silently", 
     T.clean(world)
 end)
 
+T.test("MUB-33: provider counters track accepted bookings and confirmed gold", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B", { money = 50000 })
+    T.settle(world)
+
+    local provider = mage.env.MuberDB.stats.provider
+    T.eq(provider.portals, 0, "counters start at zero")
+    T.eq(provider.gold, 0)
+
+    local mageServices = mage.env.Muber.Services
+    T.ok(mageServices.SetOnline(true))
+    T.settle(world)
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.settle(world)
+    -- A pending request is not yet an accepted portal.
+    T.eq(provider.portals, 0, "a pending request does not count")
+
+    T.ok(mageServices.ReplyToRequest(1, true))
+    T.settle(world)
+    T.eq(provider.portals, 1, "an accepted booking counts as a portal")
+    T.eq(provider.perCity.SW.portals, 1, "the accepted portal counts for its city")
+    T.eq(provider.gold, 0, "no gold before the payment lands")
+
+    -- The rider pays the advertised 1g; the confirmed-payment path feeds the
+    -- provider gold counter (total and per city).
+    mage:addMoney(10000)
+    T.settle(world)
+    T.eq(provider.gold, 1, "the confirmed payment adds to earnings")
+    T.eq(provider.perCity.SW.gold, 1, "the earnings count for the booking's city")
+
+    -- The rider's spend feeds the rider counter on the rider's own client.
+    customer:addMoney(-10000)
+    T.settle(world)
+    local rider = customer.env.MuberDB.stats.rider
+    T.eq(rider.gold, 1, "the rider's spend is confirmed and counted")
+    T.clean(world)
+end)
+
+T.test("MUB-33: rider counters track requests sent and accepted", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    local rider = customer.env.MuberDB.stats.rider
+    T.eq(rider.requests, 0, "counters start at zero")
+    T.eq(rider.accepted, 0)
+
+    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.settle(world)
+    T.eq(rider.requests, 1, "a sent request counts")
+    T.eq(rider.perCity.SW.requests, 1, "the request counts for its city")
+    T.eq(rider.accepted, 0, "a pending request is not accepted yet")
+
+    T.ok(mage.env.Muber.Services.ReplyToRequest(1, true))
+    T.settle(world)
+    T.eq(rider.accepted, 1, "the accepted reply counts")
+    T.eq(rider.perCity.SW.accepted, 1, "the acceptance counts for its city")
+
+    -- A declined request counts as sent but never as accepted.
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "IF"))
+    T.settle(world)
+    T.ok(mage.env.Muber.Services.ReplyToRequest(1, false))
+    T.settle(world)
+    T.eq(rider.requests, 2, "the second request counts as sent")
+    T.eq(rider.accepted, 1, "the declined request does not count as accepted")
+    T.clean(world)
+end)
+
 T.test("MUB-24: a sub-gold decimal price round-trips through the beacon", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })

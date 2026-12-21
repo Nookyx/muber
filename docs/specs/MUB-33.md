@@ -1,6 +1,6 @@
 # MUB-33: stats tab
 
-Filed 2026-12-21. Status: **in implementation**.
+Filed 2026-12-21. Status: **implemented, awaiting in-game confirmation**.
 
 ## Requirement
 
@@ -47,3 +47,28 @@ stats = {
   ReplyToRequest acceptance, incoming Accepted transition).
 - No reset button in this iteration (revisit candidate).
 - Old clients: the DB shape only; wire untouched.
+
+## Implementation (2026-12-21)
+
+- `Core/Constants.lua`: `NS.Defaults.stats` with the shape above; per-city
+  rows start empty and are created on first bump (the spec's literal
+  `["SW"] = {...}` rows are the post-use shape, not the default).
+  `schemaVersion` 13 -> 14; `NS.TabIcons.Stats` = ledger icon.
+- `Core/Database.lua`: `SanitizeStats` runs on every Initialize: counters
+  coerced to non-negative numbers via `Util.Num`, per-city rows dropped for
+  unknown portal codes or non-table rows.
+- `Services/PortalServices.lua`: `BumpStats(section, field, code, amount)`
+  is the single counter writer (section and per-city row created on first
+  use). Hooks: rider `requests` in `RequestPortal` after the send; rider
+  `accepted` in `UpdateOutgoing` on the Accepted transition; provider
+  `portals` in `ReplyToRequest`'s accept branch; provider `gold` += copper
+  in `RecordPaymentReceived`; rider `gold` += copper in `RecordPaymentSent`.
+- `UI/MainFrame.lua`: fourth "Stats" tab, two plain-text columns
+  (`UI:RefreshStats`, fixed 12-label pool per column, unused labels hidden).
+  Driver column: accepted portals, gold earned, reviews with average,
+  refreshments provided, then per-city rows ("Stormwind: 2 portals, 2g") in
+  Constants portal order. Rider column: requests sent, accepted, gold
+  spent, refreshments requested, then per-city rows.
+- Tests: counter hooks (network_test), tab count 4/3, schema-13 migration,
+  corrupt-stats cleanup, and the tab render (ui_test/database_test/
+  module_test schema assertions bumped to 14).

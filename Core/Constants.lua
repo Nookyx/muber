@@ -150,6 +150,7 @@ NS.TabIcons = {
     Find = { Texture = "Interface\\Icons\\INV_Misc_Map_01" },
     Network = { Texture = "Interface\\Icons\\INV_Misc_Gear_01" },
     MyPortals = { Atlas = true }, -- per-faction atlas from MinimapIcons
+    Stats = { Texture = "Interface\\Icons\\INV_Misc_Book_02" }, -- ledger, MUB-33
 }
 
 NS.PortalByCode = {}
@@ -160,7 +161,7 @@ for _, portal in ipairs(NS.Portals) do
 end
 
 NS.Defaults = {
-    schemaVersion = 13,
+    schemaVersion = 14,
     online = false,
     free = false,
     defaultPrice = 1,
@@ -175,6 +176,29 @@ NS.Defaults = {
     incoming = {},
     outgoing = {},
     earnings = 0,
+    -- MUB-33: lifetime stats counters (schema 14). The provider side tracks
+    -- accepted bookings and confirmed earnings; the rider side tracks
+    -- requests, acceptances and spend. Per-city rows are created on first
+    -- use by Services.BumpStats and sanitized by Database.Initialize; the
+    -- Stats tab reads them. reviews/refreshments counters are fed by
+    -- MUB-34/MUB-35.
+    stats = {
+        provider = {
+            portals = 0,          -- accepted incoming bookings
+            gold = 0,             -- confirmed earnings (MUB-32 payment watch)
+            reviewsReceived = 0,  -- count of star reviews received
+            reviewPoints = 0,     -- sum of the star ratings behind the count
+            refreshments = 0,     -- bookings that carried food/drink (MUB-34)
+            perCity = {},         -- { [code] = { portals, gold } }
+        },
+        rider = {
+            requests = 0,         -- outgoing portal requests sent
+            accepted = 0,         -- requests that reached Accepted
+            gold = 0,             -- confirmed spend (MUB-32 payment watch)
+            refreshmentsRequested = 0,
+            perCity = {},         -- { [code] = { requests, accepted, gold } }
+        },
+    },
     -- Minimap button position: a per-character angle in degrees around the
     -- minimap edge (LibDBIcon-1.0 convention).
     minimap = {

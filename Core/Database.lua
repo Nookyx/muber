@@ -13,6 +13,35 @@ local function EnsureTable(parent, key)
     return parent[key]
 end
 
+-- MUB-33: the stats tab counters (schema 14). Every counter is coerced to a
+-- non-negative number and per-city rows survive only for known portal codes,
+-- so a corrupt save can never feed the Stats tab. Runs on every Initialize,
+-- old saves included; the field lists mirror NS.Defaults.stats.
+local StatsShape = {
+    provider = { counters = { "portals", "gold", "reviewsReceived", "reviewPoints", "refreshments" }, cityFields = { "portals", "gold" } },
+    rider = { counters = { "requests", "accepted", "gold", "refreshmentsRequested" }, cityFields = { "requests", "accepted", "gold" } },
+}
+
+local function SanitizeStats()
+    local stats = EnsureTable(MuberDB, "stats")
+    for name, shape in pairs(StatsShape) do
+        local section = EnsureTable(stats, name)
+        for _, field in ipairs(shape.counters) do
+            section[field] = UtilMod.Num(section[field], 0, 100000000) or 0
+        end
+        local perCity = EnsureTable(section, "perCity")
+        for code, row in pairs(perCity) do
+            if type(row) ~= "table" or not ConstantsMod.PortalByCode[code] then
+                perCity[code] = nil
+            else
+                for _, field in ipairs(shape.cityFields) do
+                    row[field] = UtilMod.Num(row[field], 0, 100000000) or 0
+                end
+            end
+        end
+    end
+end
+
 function Database.Initialize()
     local old = type(MuberDB) == "table" and MuberDB or {}
     local previousPrice = old.price
@@ -65,6 +94,8 @@ function Database.Initialize()
             versionNotified[peerKey] = nil
         end
     end
+
+    SanitizeStats()
 
     for _, portal in ipairs(ConstantsMod.Portals) do
         if MuberDB.destinations[portal.code] == nil and MuberDB.destinations[portal.name] ~= nil then

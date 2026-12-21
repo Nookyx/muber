@@ -6,9 +6,11 @@ T.test("fresh database gets defaults", function()
     local client = world:addClient("Alice")
     T.settle(world)
     local db = client.env.MuberDB
-    T.eq(db.schemaVersion, 13)
+    T.eq(db.schemaVersion, 14)
     T.eq(db.defaultPrice, 1)
     T.eq(db.earnings, 0)
+    T.eq(db.stats.provider.portals, 0) -- MUB-33 stats root
+    T.eq(db.stats.rider.gold, 0)
     T.eq(db.online, false)
     T.eq(db.free, false)
     T.clean(world)
@@ -68,7 +70,7 @@ T.test("schemaVersion is stamped and network tables exist", function()
     local client = world:addClient("Alice", { db = { schemaVersion = 3 } })
     T.settle(world)
     local db = client.env.MuberDB
-    T.eq(db.schemaVersion, 13)
+    T.eq(db.schemaVersion, 14)
     for _, key in ipairs({ "peers", "direct", "candidates", "offline", "seenMages" }) do
         T.ok(type(db.network[key]) == "table", "network." .. key .. " is a table")
     end
