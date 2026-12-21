@@ -158,6 +158,12 @@ T.test("booking a portal the mage does not list is refused", function()
     local ok = customer.env.Muber.Services.RequestPortal("Test A", "UC")
     T.ok(not ok, "request for an unlisted destination fails")
     T.eq(#customer.env.MuberDB.outgoing, 0)
+    -- MUB-31: the refusal speaks the driver vocabulary.
+    local found = false
+    for _, text in ipairs(world:visibleTexts("B")) do
+        if text:find("That Driver does not advertise this destination.", 1, true) then found = true end
+    end
+    T.ok(found, "the refusal names a driver, not a mage")
     T.clean(world)
 end)
 

@@ -920,6 +920,6 @@ function Discovery.StatusText()
     local gossip = #Discovery.Candidates("GOSSIP")
     local helper = #Discovery.Candidates("HELPER") + #Discovery.Candidates("SEED")
     local offline = #Discovery.Offline()
-    return string.format("%d whisper contacts, %d directly heard clients, %d providers, %d gossip, %d helper/seed and %d cooling down",
+    return string.format("%d whisper contacts, %d directly heard clients, %d drivers, %d gossip, %d helper/seed and %d cooling down",
         contacts, direct, #Discovery.Providers(), gossip, helper, offline)
 end

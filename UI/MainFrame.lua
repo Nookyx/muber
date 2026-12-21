@@ -344,7 +344,7 @@ function UI:RefreshFind()
     local allListings = ServicesMod.ListingsSorted()
     if TransportMod.OnNetwork() then
         self.statusDot:SetAtlas("friends-status-online")
-        self.statusText:SetText("Connected to MuberNet - " .. #allListings .. " Mages offering")
+        self.statusText:SetText("Connected to MuberNet - " .. #allListings .. " Drivers offering")
     else
         self.statusDot:SetAtlas("friends-status-offline")
         self.statusText:SetText("|cffcc7777Not connected to MuberNet|r")
@@ -439,7 +439,7 @@ function UI:RefreshFind()
             self.selectedPortal = FirstChoicePortal(selected)
         end
     else
-        self.selectedInfo:SetText("Select a Mage above to request a portal.")
+        self.selectedInfo:SetText("Select a Driver above to request a portal.")
         self.selectedPortal = nil
     end
 
@@ -729,7 +729,7 @@ function UI:Show()
         -- margin the lists now reach, so the status row is text only and the
         -- list below is not squeezed beside a Scan column.
         self.scanButton = CreateButton(find, "Scan", CONTENT_WIDTH - 88, -36, 76, 24, function() ServicesMod.ScanForMages() end,
-            "Ask the network for Mages offering portals.")
+            "Ask the network for Drivers offering portals.")
 
         -- Destination filter: "All" plus one city icon button per own-faction
         -- portal. Exactly one is selected (gold border); the choice is not
@@ -739,7 +739,7 @@ function UI:Show()
         local allButton = CreateButton(find, "All", 12, -36, 40, 24, function()
             UI.findFilter = nil
             UI:Refresh()
-        end, "Show every Mage, regardless of destination.")
+        end, "Show every Driver, regardless of destination.")
         self.filterButtons[#self.filterButtons + 1] = {
             code = nil, button = allButton, border = AddSelectionBorder(allButton, 40, 24),
         }
@@ -769,14 +769,14 @@ function UI:Show()
                     end
                     UI:Refresh()
                 end))
-                SetControlTooltip(button, "Show only Mages offering a portal to " .. portal.name .. ".")
+                SetControlTooltip(button, "Show only Drivers offering a portal to " .. portal.name .. ".")
                 self.filterButtons[#self.filterButtons + 1] = {
                     code = code, button = button, border = AddSelectionBorder(button, 24, 24),
                 }
             end
         end
 
-        CreateLabel(find, "Mage", 12, -66, 120, "GameFontDisableSmall")
+        CreateLabel(find, "Driver", 12, -66, 120, "GameFontDisableSmall")
         CreateLabel(find, "Zone", ZONE_COL_X, -66, ZONE_COL_WIDTH, "GameFontDisableSmall")
         CreateLabel(find, "Portals", PORTAL_COL_X, -66, 200, "GameFontDisableSmall")
 
@@ -799,13 +799,13 @@ function UI:Show()
         self.mageRows = {}
 
         self.emptyState = CreateLabel(find,
-            "No Mages are offering portals right now. Click Scan to ask the network.",
+            "No Drivers are offering portals right now. Click Scan to ask the network.",
             12, -224, LIST_WIDTH, "GameFontHighlightSmall")
         self.emptyState:SetJustifyH("CENTER")
         self.emptyState:SetShown(false)
 
         -- Request panel below the list.
-        self.selectedInfo = CreateLabel(find, "Select a Mage above to request a portal.", 12, -370, 430, "GameFontHighlight")
+        self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 12, -370, 430, "GameFontHighlight")
         self.destButtons = {}
         for index = 1, DEST_MAX do
             local x = 12 + (index - 1) * DEST_PITCH

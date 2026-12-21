@@ -144,7 +144,7 @@ function Services.ScanForMages()
     if channelOK and knownPeers > 0 then
         UtilMod.Print("Scanning MuberNet and refreshing " .. knownPeers .. " saved whisper contact(s).")
     elseif channelOK then
-        UtilMod.Print("Scanning MuberNet. Whisper discovery and peer gossip will refresh the Mage directory.")
+        UtilMod.Print("Scanning MuberNet. Whisper discovery and peer gossip will refresh the Driver directory.")
     elseif knownPeers > 0 then
         UtilMod.Print("MuberNet is not joined; refreshing " .. knownPeers .. " known whisper contact(s).")
     else
@@ -189,7 +189,7 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
         return false
     end
     if not UtilMod.IsMage() or not MuberDB.online then
-        SendUnavailable(sender, portalCode, "Mage is offline")
+        SendUnavailable(sender, portalCode, "Driver is offline")
         return false
     end
     if not MuberDB.destinations[portalCode] or Services.IsPortalLearned(portal) == false then
@@ -296,13 +296,13 @@ function Services.SetOnline(enabled)
         local networkMessage = presenceAnnounced and "Muber presence announced." or "Muber presence enabled; it will announce when a network route is available."
         if not UtilMod.IsMage() then
             MuberDB.online = false
-            UtilMod.Print(networkMessage .. " Portal advertising is Mage-only; you can still find providers and participate in peer discovery.")
+            UtilMod.Print(networkMessage .. " Portal advertising is Mage-only; you can still find drivers and participate in peer discovery.")
             NS.Mod("UI.MainFrame"):Refresh()
             return true
         end
         if #Services.EnabledPortals() == 0 then
             MuberDB.online = false
-            UtilMod.Print(networkMessage .. " No learned portal spells are enabled, so you're a network peer but not listed as a portal provider.")
+            UtilMod.Print(networkMessage .. " No learned portal spells are enabled, so you're a network peer but not listed as a portal driver.")
             NS.Mod("UI.MainFrame"):Refresh()
             return true
         end
@@ -425,11 +425,11 @@ function Services.RequestPortal(mage, portalCode)
     local mageKey = UtilMod.NameKey(mage)
     local listing = mageKey and NS.State.listings[mageKey]
     if not mage or mage == "" or not portal or not listing or UtilMod.Now() - listing.seen > ConstantsMod.ListingTTL then
-        UtilMod.Print("Select a current Mage listing and destination first.")
+        UtilMod.Print("Select a current Driver listing and destination first.")
         return false
     end
     if listing.prices[portalCode] == nil then
-        UtilMod.Print("That Mage does not advertise this destination.")
+        UtilMod.Print("That Driver does not advertise this destination.")
         return false
     end
     local price = UtilMod.ClampGold(listing.prices[portalCode])
@@ -472,7 +472,7 @@ function Services.ReplyToRequest(requestOrIndex, accept)
     if accept then
         fields = { "A", ConstantsMod.ProtocolVersion, request.portalCode }
     else
-        fields = { "N", ConstantsMod.ProtocolVersion, request.portalCode, "Mage declined" }
+        fields = { "N", ConstantsMod.ProtocolVersion, request.portalCode, "Driver declined" }
     end
     local sent = SendBookingReply(request.customer, fields)
     if not sent then

@@ -360,19 +360,23 @@ end)
 -- Find a Portal tab (MUB-8)
 -- ---------------------------------------------------------------------------
 
-T.test("the Find tab shows an empty state until a Mage is offering", function()
+-- MUB-31: the addon speaks one role vocabulary: drivers offer portals,
+-- riders request and use them. "Mage" stays for class facts and branding.
+T.test("the Find tab shows an empty state until a driver is offering", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
 
     T.ok(ui.emptyState.shown, "empty state visible with no listings")
-    T.ok(ui.emptyState.text:find("No Mages are offering portals right now", 1, true),
+    T.ok(ui.emptyState.text:find("No Drivers are offering portals right now", 1, true),
         "empty state explains the Scan fallback")
+    T.ok(ui.selectedInfo.text:find("Select a Driver above to request a portal.", 1, true),
+        "the no-selection hint uses the driver wording (MUB-31): " .. ui.selectedInfo.text)
 
     injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
-    T.ok(not ui.emptyState.shown, "empty state hides once a Mage is listed")
+    T.ok(not ui.emptyState.shown, "empty state hides once a driver is listed")
     T.ok(ui.mageRows[1].shown, "the listing gets a row")
     T.clean(world)
 end)
@@ -555,10 +559,10 @@ T.test("the status line reports the network state and listing count", function()
     if connected then
         T.ok(ui.statusText.text:find("Connected to MuberNet", 1, true),
             "connected status shown: " .. tostring(ui.statusText.text))
-        T.ok(ui.statusText.text:find("0 Mages offering", 1, true), "listing count starts at zero")
+        T.ok(ui.statusText.text:find("0 Drivers offering", 1, true), "listing count starts at zero")
         injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
         ui:Refresh()
-        T.ok(ui.statusText.text:find("1 Mages offering", 1, true), "listing count follows the list")
+        T.ok(ui.statusText.text:find("1 Drivers offering", 1, true), "listing count follows the list")
     else
         T.ok(ui.statusText.text:find("Not connected", 1, true), "disconnected status shown")
     end

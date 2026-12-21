@@ -75,7 +75,7 @@ local function SendToRiders(fields, maxCount)
 end
 
 function Beacons.SendBeacon(force, channelOnly)
-    if not IsOnlineProvider() then return false, "provider is offline" end
+    if not IsOnlineProvider() then return false, "driver is offline" end
     local fields = BuildBeacon()
     if not fields then return false, "no enabled portals" end
     local signature = table.concat(fields, "|")

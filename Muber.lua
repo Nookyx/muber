@@ -55,7 +55,7 @@ local function HandleEvent(event, ...)
         NS.Transport.InstallFilters()
         NS.Util.Print("Loaded v" .. NS.Version .. ". Type /muber to open the window.")
         if not NS.Util.IsMage() then
-            NS.Util.Print("This character is not a Mage. You can find portal providers, but cannot advertise services.")
+            NS.Util.Print("This character is not a Mage. You can find portal drivers, but cannot advertise services.")
         end
         NS.Util.Print("Muber automatically joins MuberNet and announces network presence. Portal advertising is separate and requires learned Portal spells.")
 
