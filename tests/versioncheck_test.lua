@@ -19,7 +19,7 @@ end
 local function Warnings(client)
     local out = {}
     for _, text in ipairs(client.chatTexts) do
-        if text:find("newer than your v", 1, true) then out[#out + 1] = text end
+        if text:find(" is available (you have ", 1, true) then out[#out + 1] = text end
     end
     return out
 end
@@ -76,6 +76,10 @@ T.test("MUB-22: only the newer peer answers, the older side never replies", func
     T.eq(#warns, 1, "the outdated client is warned exactly once")
     T.ok(warns[1]:find("2.0.0", 1, true), "the warning names the newer version")
     T.ok(warns[1]:find("1.0.0", 1, true), "the warning names the local version")
+    -- MUB-22 beta.8 playtest wording: the line points at CurseForge instead
+    -- of asking the peer for the version.
+    T.ok(warns[1]:find("Muber Version 2.0.0 is available (you have 1.0.0). Update on CurseForge.", 1, true),
+        "the warning carries the CurseForge wording verbatim: " .. warns[1])
     T.ok(old.env.MuberDB.versionNotified["testnew"], "the newer peer is recorded")
 
     -- The outdated client never answers the newer peer: it sent only its

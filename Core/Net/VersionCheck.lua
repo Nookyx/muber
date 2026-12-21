@@ -112,8 +112,10 @@ local function Notify()
 end
 
 local function Warn(peerVersion)
-    UtilMod.Print("MUBER " .. tostring(peerVersion) .. " is newer than your v" .. tostring(NS.Version)
-        .. ". Ask them for the latest version.")
+    -- MUB-22 (beta.8 playtest wording): name the update channel instead of
+    -- asking the peer for the version.
+    UtilMod.Print("Muber Version " .. tostring(peerVersion) .. " is available (you have "
+        .. tostring(NS.Version) .. "). Update on CurseForge.")
 end
 
 function VersionCheck.Receive(sender, fields)
