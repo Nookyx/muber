@@ -480,7 +480,7 @@ function Services.ReplyToRequest(requestOrIndex, accept)
     end
     local sent = SendBookingReply(request.customer, fields)
     if not sent then
-        UtilMod.Print("Could not send booking response: " .. tostring(transport) .. ". Request remains pending.")
+        UtilMod.Print("Could not send booking response. Request remains pending.")
         return false
     end
     request.status = accept and "Accepted" or "Declined"
