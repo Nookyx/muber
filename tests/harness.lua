@@ -452,6 +452,7 @@ local function NewClient(world, name, opts)
         controls = {},
         chatTexts = {},
         sent = {},            -- every addon message this client sent
+        plainChats = {},      -- every plain-chat send (MUB-25/26 friendly whispers)
         received = {},        -- every addon message delivered to this client
         registrations = {},
         channelList = {},
@@ -461,6 +462,7 @@ local function NewClient(world, name, opts)
         sendResult = opts.sendResult,
         throttleUntil = opts.throttleUntil,
         chatLocked = opts.chatLocked,
+        chatMessagingLocked = opts.chatMessagingLocked, -- InChatMessagingLockdown() result
         hardFail = opts.hardFail,
         knownSpells = opts.spells or {},
         combat = opts.combat or false,
@@ -793,6 +795,20 @@ local function NewClient(world, name, opts)
         return result
     end
 
+    -- Plain chat (MUB-25/26 friendly whispers). Production guards these with
+    -- C_ChatInfo.InChatMessagingLockdown and skips while locked, so the fake
+    -- records every call unconditionally: a missing guard shows up as an
+    -- unexpected plainChat.
+    function env.SendChatMessage(text, chatType, language, target)
+        client.plainChats[#client.plainChats + 1] = {
+            text = tostring(text or ""), chatType = chatType, target = target,
+        }
+    end
+
+    function env.C_ChatInfo_InChatMessagingLockdown()
+        return client.chatMessagingLocked == true
+    end
+
     function env.C_ChatInfo_RegisterAddonMessagePrefix(prefix)
         if registeredPrefixes[prefix] then return 1 end -- DuplicatePrefix
         registeredPrefixes[prefix] = true
@@ -809,6 +825,7 @@ local function NewClient(world, name, opts)
 
     env.C_ChatInfo = {
         SendAddonMessage = env.C_ChatInfo_SendAddonMessage,
+        InChatMessagingLockdown = env.C_ChatInfo_InChatMessagingLockdown,
         RegisterAddonMessagePrefix = env.C_ChatInfo_RegisterAddonMessagePrefix,
         IsAddonMessagePrefixRegistered = env.C_ChatInfo_IsAddonMessagePrefixRegistered,
         GetChannelShortcut = env.C_ChatInfo_GetChannelShortcut,

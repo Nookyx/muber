@@ -63,6 +63,64 @@ T.test("online mage is listed for a peer, and a booking round-trips", function()
     T.eq(#outgoing, 1)
     T.eq(outgoing[1].mage, "Test A")
     T.eq(outgoing[1].status, "Accepted")
+
+    -- MUB-25: the request carried a short friendly plain-chat note to the
+    -- mage with the destination and the price the requester pays.
+    T.eq(#customer.plainChats, 1, "the requester sent one friendly note")
+    T.eq(customer.plainChats[1].chatType, "WHISPER")
+    T.eq(customer.plainChats[1].target, "Test A")
+    T.ok(customer.plainChats[1].text:find("Stormwind", 1, true), "the note names the destination")
+    T.ok(customer.plainChats[1].text:find("1g", 1, true), "the note states the price to pay")
+
+    -- MUB-26: the accept carried a short friendly plain-chat reply to the
+    -- requester with the destination and the price.
+    T.eq(#mage.plainChats, 1, "the mage sent one friendly reply")
+    T.eq(mage.plainChats[1].chatType, "WHISPER")
+    T.eq(mage.plainChats[1].target, "Test B")
+    T.ok(mage.plainChats[1].text:find("Stormwind", 1, true), "the reply names the destination")
+    T.ok(mage.plainChats[1].text:find("1g", 1, true), "the reply states the price")
+    T.clean(world)
+end)
+
+T.test("MUB-25/26: friendly notes skip while chat messaging is locked", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B", { chatMessagingLocked = true })
+    T.settle(world)
+
+    local mageServices = mage.env.Muber.Services
+    T.ok(mageServices.SetOnline(true))
+    T.settle(world)
+
+    -- Chat messaging is locked: the booking R goes to the outbox (Transport
+    -- defers it and retries), while the plain-chat note is skipped outright
+    -- instead of being queued.
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.settle(world)
+    T.eq(#customer.plainChats, 0, "no plain-chat note while chat is locked")
+    T.eq(#customer.env.MuberDB.outgoing, 1, "the booking itself is still recorded")
+    T.eq(#mage.env.MuberDB.incoming, 0, "the deferred R has not landed yet")
+    T.clean(world)
+end)
+
+T.test("MUB-25/26: a missing SendChatMessage global never breaks a request", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    customer.env.SendChatMessage = nil -- pretend the client lacks plain chat
+    T.settle(world)
+
+    local mageServices = mage.env.Muber.Services
+    T.ok(mageServices.SetOnline(true))
+    T.settle(world)
+
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.settle(world)
+    T.eq(#customer.env.MuberDB.outgoing, 1, "the request still goes out")
+    T.eq(#mage.env.MuberDB.incoming, 1, "the mage still receives it")
+    T.ok(mageServices.ReplyToRequest(1, true))
+    T.settle(world)
+    T.eq(customer.env.MuberDB.outgoing[1].status, "Accepted", "the reply still lands")
     T.clean(world)
 end)
 

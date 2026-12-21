@@ -89,10 +89,34 @@ local function SendWhisper(target, fields, key)
     return TransportMod.SendWhisper(target, fields, key)
 end
 
--- All addon protocol traffic uses the shared throttled addon-message outbox.
--- Muber never emits a normal chat line or a text-encoded booking protocol.
+-- All addon protocol traffic uses the shared throttled addon-message outbox;
+-- Muber never carries protocol data in a normal chat line or a text-encoded
+-- booking. The only plain-chat sends are the MUB-25/26 courtesy whispers.
 local function SendBookingReply(target, fields)
     return SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":" .. fields[1])
+end
+
+-- MUB-25/MUB-26: the only plain-chat sends Muber makes, the two courtesy
+-- touches around a booking (a note to the mage when a request goes out, a
+-- reply to the requester when the mage accepts). The booking protocol itself
+-- stays on the addon outbox. While chat messaging is locked the note is
+-- skipped, not queued: the outbox defers and retries the booking on its own,
+-- and a late plain chat would arrive out of order.
+local function ChatMessagingLocked()
+    local api = C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    if type(api) == "function" then
+        local ok, result = pcall(api)
+        if ok then return result == true end
+    end
+    return false
+end
+
+local function ChatWhisper(target, text)
+    if type(target) ~= "string" or target == "" then return end
+    if type(text) ~= "string" or text == "" then return end
+    if ChatMessagingLocked() then return end
+    if type(SendChatMessage) ~= "function" then return end
+    pcall(SendChatMessage, text, "WHISPER", nil, target)
 end
 
 function Services.BroadcastListing(quiet, channelOnly)
@@ -426,6 +450,9 @@ function Services.RequestPortal(mage, portalCode)
     })
     TrimRequests()
     UtilMod.Print("Portal request sent to " .. UtilMod.ShortName(mage) .. ".")
+    -- MUB-25: a short friendly note so the mage knows the destination and
+    -- the price the requester pays. Plain chat, never the booking path.
+    ChatWhisper(target, "Hi! I'd like a portal to " .. portal.name .. ". Happy to pay " .. UtilMod.FormatGold(price) .. "g.")
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
@@ -460,6 +487,11 @@ function Services.ReplyToRequest(requestOrIndex, accept)
     request.responseTransport, request.updated = "ADDON", UtilMod.Now()
     if accept then
         UtilMod.Print("Accepted " .. UtilMod.ShortName(request.customer) .. ". Invite them or join their party manually before casting.")
+        -- MUB-26: a short friendly reply with the destination and the price
+        -- the requester pays. Plain chat, never the booking path.
+        local portal = ConstantsMod.PortalByCode[request.portalCode]
+        ChatWhisper(request.customer, "Sure! Portal to " .. (portal and portal.name or request.portalCode) ..
+            " for " .. UtilMod.FormatGold(request.price or 0) .. "g.")
     else
         UtilMod.Print("Declined " .. UtilMod.ShortName(request.customer) .. "'s request.")
     end
