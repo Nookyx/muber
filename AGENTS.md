@@ -57,6 +57,7 @@ not per-agent duplicates: read it fully before changing code.
 | `.agents/skills/muber-addon-workflow/` | Agent workflow skill and copied external references (see its `references/README.md` for attribution). |
 | `.agents/skills/muber-release/` | Release cockpit skill: version bump, gates, tagging, push, and `gh` verification around the release workflow. |
 | `.agents/skills/muber-issues/` | Issue intake and tracking: MUB ticket ids, the `ISSUES.md` tracker, analysis specs, and the user-confirmed resolution gate. |
+| `.agents/skills/muber-playtest/` | Playtest cockpit: the "what can I verify now" writeup from the tracker and VERIFICATION.md, the standing client constraints, taking results back, and obsolete-row pruning. |
 
 ## Hard rules
 

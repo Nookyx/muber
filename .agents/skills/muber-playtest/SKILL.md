@@ -1,0 +1,103 @@
+---
+name: "muber-playtest"
+description: "Use when the user asks what to verify or test in game (a 'what can I test now' writeup), reports playtest results, or confirms/closes issues after an in-game session: generating the writeup from the tracker and VERIFICATION.md, honoring the standing client constraints, the confirm-and-close loop, and obsolete-row pruning."
+---
+
+# Muber playtest loop
+
+The loop around in-game verification: turn the tracker into a short test
+writeup, take the user's results back, close what they confirm, and keep the
+checklist free of obsolete rows. Issue statuses and the closing gate itself
+live in the `muber-issues` skill; this skill is the session cockpit around
+them. Code rules live in `AGENTS.md`.
+
+## 0. Inputs
+
+- `docs/specs/ISSUES.md`: the live tracker. The writeup is built from the
+  rows whose status is `awaiting confirmation` or `blocked`.
+- `VERIFICATION.md`: the manual checklist (sections 1-11) and the dated
+  results table at the bottom. Every writeup step must trace to a checklist
+  section or a spec's own procedure.
+- The released version: the writeup describes what the user can test on the
+  latest published beta, not unreleased work.
+
+## 1. Standing client constraints
+
+The user's test setup (recorded in the VERIFICATION.md results table; re-check
+with the user if a session suggests it changed):
+
+- Client A: level 38 Mage, **no portal spells learned**. Everything that
+  needs a learned portal (price boxes, offer flow, D beacons, provider rows,
+  MUB-12's last-price flow) is blocked on A.
+- Client B: **trial account** (`restrictionFlag=true`): cannot whisper and
+  its sends do not reach A. Two-way presence, riders (MUB-4), not-found
+  correlation (MUB-1) and the provider/request flow (MUB-8/9 outstanding
+  parts) stay blocked.
+- Everything else - window UI, tabs, minimap button, status indicator,
+  filters, empty states, icon probes - is testable on A alone, out of combat.
+
+Never propose a step the constraints block without saying why it is blocked.
+
+## 2. Generating the writeup
+
+When the user asks "what can I verify now":
+
+1. List the `awaiting confirmation` and `blocked` tracker rows and the
+   checklist sections they point at.
+2. Group the steps: **closable now** (single client, no blockers) vs
+   **blocked** (one line each: what unblocks it). Do not pad the blocked
+   list; it is context, not homework.
+3. For each closable step give: the exact chat command(s), what to look at,
+   and the ticket id it closes. Short bullets, no prose. Reuse the wording
+   already in VERIFICATION.md section 11-style checklists rather than
+   re-deriving it.
+4. Include any decision the user can make in the same session (for example
+   the MUB-14 icon pick: point at the probe command set persisted in the
+   spec, do not re-paste all 17 commands unless asked).
+5. State the version under test (the latest published beta) at the top.
+
+Deliver the writeup in the reply. Only write it into a file if the user
+asks for one.
+
+## 3. Taking results back
+
+When the user reports what they saw:
+
+- **Confirmed** steps: run the `muber-issues` resolution gate per ticket
+  (delete the row, delete the spec, move durable facts to
+  `docs/specs/KNOWLEDGE.md`, confirm the CHANGELOG covers it). Partial
+  confirmations stay `awaiting confirmation` with the outstanding part
+  named in the row.
+- **New problems**: file them per `muber-issues` §0 (next MUB id, tracker
+  row, spec when the root cause is not grounded).
+- Record the session in the VERIFICATION.md results table: date, client
+  setup, version under test, per-section outcome, and any constraint
+  changes (for example "portal learned", "non-trial second account
+  available"). The table is append-only; never rewrite past rows.
+- Check the checklist rows the session exercised: tick what passed, and if
+  a row is now obsolete because its ticket closed, prune it per §4.
+
+## 4. Obsolete-row pruning
+
+After every round, remove what recent fixes superseded:
+
+- Unchecked checklist rows for tickets that are closed or confirmed gone.
+  Fold the confirmation into one checked row or a dated note; do not leave
+  dead checkboxes.
+- Notes that promise a re-run that already happened ("awaits the re-run
+  after ..."), or point at a procedure that moved (the icon probe set now
+  lives in the MUB-14 spec).
+- Tracker sentences that flag a decision the user already made.
+
+Keep: checked rows (the results table history), blocked rows with their
+unblock conditions, and anything still awaiting a session. The VERIFICATION.md
+header rule ("nothing is deleted" applies to *confirmed* steps) does not
+protect obsolete unchecked rows.
+
+## 5. After the round
+
+- Tracker and checklist changes commit on their own (docs commit, no code).
+- Fixes found in the session follow `muber-addon-workflow` (failing test
+  first, gates green) before any release.
+- A new beta goes out only through the `muber-release` skill and only when
+  the user asks for it.
