@@ -487,3 +487,44 @@ entry carries:
 - **Revisit:** if playtest shows the driver wants visibility into
   unmatched money, a diagnostics counter (NS.State) is the right home,
   not a chat line.
+
+## 2026-12-21: beta wire compatibility is not a constraint (user instruction)
+
+- **Decision:** Muber is not released yet. The current beta builds may break
+  older beta builds, so hard rule 13's one-release-cycle wire compatibility
+  does not bind MUB-32..36. Every wire change in this cycle is judged only
+  on its own merits, not on old-client tolerance.
+- **Why:** the user stated it directly on the filing follow-up turn. The
+  previous specs carried compatibility caveats ("old clients read fields 3-8
+  and ignore the tail") that were forcing conservative designs.
+- **Effect:** the caveats stay as descriptions of what older betas do, but
+  they no longer constrain the design. The one design that compatibility was
+  actively shaping is MUB-36 (notes kept out of the summary field); with the
+  constraint gone the note display moved to the Find tab's available-mages
+  section and the beacon tail was laid out additively (see next entry).
+
+## 2026-12-21: MUB-36 note placement and beacon tail layout (redesign)
+
+- **Decision:** the driver note shows in the Find tab's "available mages"
+  section: a dedicated note line directly under the driver list, driven by
+  the selected driver (per-city note for the selected portal's city, else
+  the default note, hidden when there is none). The D beacon tail is laid
+  out additively and shared with MUB-34: field 9 food, field 10 drink
+  (MUB-34), field 11 default note, field 12 city notes as
+  `CODE=text,CODE=text,...` (MUB-36). Notes never ride in the summary field.
+- **Alternatives:**
+  - Note under the listing in the request panel (the filed design): 5/10.
+    The user moved it; the available-mages section is where riders browse
+    drivers, so the note belongs with the list, not the request buttons.
+  - Pack the note and city notes into one beacon field: 4/10. It collides
+    with MUB-34's food field and saves nothing; separate additive fields are
+    clearer and each stays inside the CleanField cap on its own.
+  - A note line inside each driver row: 2/10. Rows are 26px tall and a note
+    is up to 64 chars; it would not fit and would crowd the list.
+- **Why:** the user asked for the note to be visible in the available-mages
+  section; a dedicated line under the list tied to the selection is the
+  faithful reading and needs no row surgery. The additive tail keeps MUB-34
+  and MUB-36 from colliding on the same field numbers.
+- **Revisit:** if playtest shows the note line crowds the list, the list
+  viewport shrinks a few px (it scrolls, so no rows are lost) rather than
+  moving the note elsewhere.
