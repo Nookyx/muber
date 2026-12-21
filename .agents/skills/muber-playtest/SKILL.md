@@ -27,9 +27,10 @@ them. Code rules live in `AGENTS.md`.
 The user's test setup (recorded in the VERIFICATION.md results table; re-check
 with the user if a session suggests it changed):
 
-- Client A: level 20 Mage, **no portal spells learned**. Everything that
-  needs a learned portal (price boxes, offer flow, D beacons, provider rows,
-  MUB-12's last-price flow) is blocked on A.
+- Client A: level 38 Mage, **no portal spells learned** (portals become
+  learnable at 40). Everything that needs a learned portal (price boxes,
+  offer flow, D beacons, provider rows, MUB-12's last-price flow) is
+  blocked on A.
 - Client B: **trial account** (`restrictionFlag=true`): cannot whisper and
   its sends do not reach A. Two-way presence, riders (MUB-4), not-found
   correlation (MUB-1) and the provider/request flow (MUB-8/9 outstanding
