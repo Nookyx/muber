@@ -40,17 +40,18 @@ function Database.Initialize()
     minimap.minimapPos = angle and (angle % 360) or ConstantsMod.MinimapLayout.DefaultAngle
 
     -- MUB-12: the per-portal price memory. Sanitize like the minimap angle:
-    -- only known portal codes with whole-gold values survive (fractional
-    -- values floor); everything else is dropped so a corrupt save can never
-    -- feed the UI. No schemaVersion bump: the version is informational and
-    -- this runs on every Initialize, old saves included.
+    -- only known portal codes with in-range values survive (MUB-24: values
+    -- keep up to two decimals instead of flooring); everything else is
+    -- dropped so a corrupt save can never feed the UI. No schemaVersion
+    -- bump: the version is informational and this runs on every Initialize,
+    -- old saves included.
     local lastPrices = EnsureTable(MuberDB, "lastPrices")
     for code, value in pairs(lastPrices) do
         local number = UtilMod.Num(value, 0, 1000000)
         if not number or not ConstantsMod.PortalByCode[code] then
             lastPrices[code] = nil
         else
-            lastPrices[code] = math.floor(number)
+            lastPrices[code] = UtilMod.ClampGold(number)
         end
     end
 
@@ -61,7 +62,7 @@ function Database.Initialize()
         MuberDB.destinations[portal.name] = nil
     end
     if previousDefaultPrice == nil and previousPrice ~= nil then MuberDB.defaultPrice = previousPrice end
-    MuberDB.defaultPrice = UtilMod.ClampWholeGold(MuberDB.defaultPrice, 1)
+    MuberDB.defaultPrice = UtilMod.ClampGold(MuberDB.defaultPrice, 1)
     MuberDB.free = not not MuberDB.free
     MuberDB.online = false -- Advertising always requires an explicit action after login.
     MuberDB.schemaVersion = ConstantsMod.Defaults.schemaVersion

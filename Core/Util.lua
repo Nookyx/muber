@@ -260,11 +260,44 @@ function Util.CanMutateUI()
     return true
 end
 
-function Util.ClampWholeGold(value, fallback)
+-- MUB-24: decimal-aware gold clamp. Prices may carry sub-gold fractions
+-- (0.50g), so the value rounds to two decimals instead of flooring, then
+-- clamps into [0, 1000000]. Non-numbers fall back (defaulting to 0).
+function Util.ClampGold(value, fallback)
     local number = tonumber(value)
     if not number then number = fallback or 0 end
-    number = math.floor(number)
+    number = math.floor(number * 100 + 0.5) / 100
     if number < 0 then number = 0 end
     if number > 1000000 then number = 1000000 end
     return number
+end
+
+-- MUB-24: the one price renderer for every display site. Whole gold stays
+-- whole ("5g"); fractions always show two decimals ("0.50g"), matching the
+-- 0,50g / 0.50g shape the playtest asked for.
+function Util.FormatGold(amount)
+    local number = tonumber(amount)
+    if not number then return "?" end
+    if number == math.floor(number) then return tostring(math.floor(number)) end
+    return string.format("%.2f", number)
+end
+
+-- MUB-24: the price edit-box input filter. SetNumeric(true) blocks "." and
+-- "," on Forever, so the boxes are plain edit boxes and this keeps the text
+-- a gold amount while typing: digits plus at most one "." (a "," normalizes
+-- to "."), at most two decimals, at most seven characters. A trailing dot
+-- survives ("0." is a valid intermediate state); SetPrice rejects anything
+-- that is not a number at commit time.
+function Util.SanitizeGoldText(text)
+    text = tostring(text or "")
+    text = text:gsub(",", ".")
+    text = text:gsub("[^0-9.]", "")
+    local firstDot = text:find(".", 1, true)
+    if firstDot then
+        local intPart = text:sub(1, firstDot - 1)
+        local fracPart = text:sub(firstDot + 1):gsub("%.", "")
+        text = intPart .. "." .. fracPart:sub(1, 2)
+    end
+    if #text > 7 then text = text:sub(1, 7) end
+    return text
 end

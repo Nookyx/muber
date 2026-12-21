@@ -122,18 +122,27 @@ local function PortalTooltip(portal, learned)
     return "Toggle whether " .. portal.name .. " is included in your portal advert."
 end
 
--- Numeric edit box with an optional commit-on-focus-loss. Enter releases
+-- Gold amount edit box with an optional commit-on-focus-loss. Enter releases
 -- focus, which fires OnEditFocusLost, so the commit runs from exactly one
 -- script; Escape restores the last synced text and cancels. The commit
 -- callback receives (editBox, text) and decides what an empty box means.
+-- MUB-24: SetNumeric(true) is gone because it blocks "." and "," on Forever;
+-- an OnTextChanged filter (Util.SanitizeGoldText) keeps the text a gold
+-- amount while typing instead. Only user input is filtered, so the programmatic
+-- SetText resyncs never re-enter the filter.
 local function CreateNumericEditBox(parent, width, initialValue, tooltip, onCommit)
     local edit = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
     edit:SetSize(width, 24)
     edit:SetAutoFocus(false)
-    edit:SetNumeric(true)
     edit:SetMaxLetters(7)
     edit:SetText(tostring(initialValue or 0))
     edit.lastText = tostring(initialValue or 0)
+    edit:SetScript("OnTextChanged", function(self, userInput)
+        if not userInput then return end
+        local text = self:GetText()
+        local sanitized = UtilMod.SanitizeGoldText(text)
+        if sanitized ~= text then self:SetText(sanitized) end
+    end)
     edit:SetScript("OnEscapePressed", SafeClick(function(self)
         self:SetText(self.lastText or "")
         self:ClearFocus()
@@ -146,7 +155,7 @@ local function CreateNumericEditBox(parent, width, initialValue, tooltip, onComm
             onCommit(self, text)
         end))
     end
-    SetControlTooltip(edit, tooltip or "Enter a whole-gold amount.")
+    SetControlTooltip(edit, tooltip or "Enter a gold amount, up to two decimals.")
     return edit
 end
 
@@ -384,7 +393,7 @@ function UI:RefreshFind()
                     if price == 0 then
                         cell.price:SetText("|cff78c778FREE|r")
                     else
-                        cell.price:SetText(price .. "g")
+                        cell.price:SetText(UtilMod.FormatGold(price) .. "g")
                     end
                     cell.price:Show()
                 end
@@ -444,7 +453,7 @@ function UI:RefreshFind()
             local price = selected.prices[portal.code]
             entry.icon:SetTexture(portal.icon)
             entry.icon:Show()
-            entry.price:SetText(price == 0 and "|cff78c778FREE|r" or (price .. "g"))
+            entry.price:SetText(price == 0 and "|cff78c778FREE|r" or (UtilMod.FormatGold(price) .. "g"))
             entry.price:Show()
             entry.button:Show()
             entry.portalCode = portal.code
@@ -536,7 +545,7 @@ function UI:RefreshPortals()
             -- is typing (a network refresh must not eat an in-progress edit):
             -- only resync when the box still holds the last synced text.
             if entry.priceEdit.lastText == nil or entry.priceEdit:GetText() == entry.priceEdit.lastText then
-                local price = tostring(ServicesMod.PortalPrice(portal.code))
+                local price = UtilMod.FormatGold(ServicesMod.PortalPrice(portal.code))
                 entry.priceEdit:SetText(price)
                 entry.priceEdit.lastText = price
             end
@@ -552,7 +561,7 @@ function UI:RefreshPortals()
                 -- affordance, not a change to what the grey box means.
                 local last = ServicesMod.LastPrice(portal.code)
                 if last then
-                    entry.lastLabel:SetText("|cff00ccfflast: " .. last .. "g|r")
+                    entry.lastLabel:SetText("|cff00ccfflast: " .. UtilMod.FormatGold(last) .. "g|r")
                     entry.lastLabel:Show()
                     entry.lastLabelButton:Show()
                     -- The click/hover target is the Button layered over the
@@ -562,7 +571,7 @@ function UI:RefreshPortals()
                     -- needs no gate, matching the reset/check handlers.
                     if UtilMod.CanMutateUI() then entry.lastLabelButton:EnableMouse(true) end
                     SetControlTooltip(entry.lastLabelButton, "Set " .. portal.name ..
-                        " back to your last price (" .. last .. "g).")
+                        " back to your last price (" .. UtilMod.FormatGold(last) .. "g).")
                 else
                     entry.lastLabel:Hide()
                     entry.lastLabelButton:Hide()
@@ -604,7 +613,7 @@ function UI:RefreshPortals()
             local item = request
             local portal = ConstantsMod.PortalByCode[request.portalCode]
             row.label:SetText(UtilMod.ShortName(request.customer) .. "  to " ..
-                (portal and portal.name or request.portalCode) .. "  " .. (request.tip or 0) .. "g")
+                (portal and portal.name or request.portalCode) .. "  " .. UtilMod.FormatGold(request.tip or 0) .. "g")
             row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
             row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
             SetControlTooltip(row.accept, "Accept this portal request. Inviting and casting remain manual.")
@@ -965,7 +974,7 @@ function UI:Show()
             -- pixels below the box top, right of the 52px box).
             self.defaultPriceLabel = CreateLabel(portals, "Default price", 12, -186, 90, "GameFontNormalSmall")
             self.defaultPriceEdit = CreateNumericEditBox(portals, 52, MuberDB.defaultPrice,
-                "Enter the default advertised price in whole gold. A portal with its own price ignores the default.",
+                "Enter the default advertised price in gold, up to two decimals. A portal with its own price ignores the default.",
                 function(self, text)
                     if ServicesMod.SetPrice(nil, text) then self.lastText = text end
                 end)

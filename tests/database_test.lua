@@ -100,6 +100,16 @@ T.test("MUB-12: corrupt lastPrices entries are dropped by Initialize", function(
     T.eq(db.lastPrices.IF, nil, "a non-number memory is dropped")
     T.eq(db.lastPrices.DN, nil, "an out-of-range memory is dropped")
     T.eq(db.lastPrices.XX, nil, "an unknown portal code is dropped")
-    T.eq(db.lastPrices.ORG, 3, "a fractional memory floors to whole gold")
+    -- MUB-24 changed this expectation: fractional memories keep their
+    -- decimals (rounded to two) instead of flooring to whole gold.
+    T.eq(db.lastPrices.ORG, 3.5, "a fractional memory keeps its decimals (MUB-24)")
+    T.clean(world)
+end)
+
+T.test("MUB-24: a decimal defaultPrice survives Initialize", function()
+    local world = T.newWorld()
+    local client = world:addClient("Alice", { db = { defaultPrice = 0.5 } })
+    T.settle(world)
+    T.eq(client.env.MuberDB.defaultPrice, 0.5, "the sub-gold default is kept")
     T.clean(world)
 end)

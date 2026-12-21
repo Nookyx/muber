@@ -60,7 +60,7 @@ function Services.PortalPrice(portalCode)
     if MuberDB.free then return 0 end
     local price = MuberDB.prices[portalCode]
     if price == nil then price = MuberDB.defaultPrice end
-    return UtilMod.ClampWholeGold(price, MuberDB.defaultPrice)
+    return UtilMod.ClampGold(price, MuberDB.defaultPrice)
 end
 
 function Services.PortalSummary()
@@ -71,12 +71,16 @@ function Services.PortalSummary()
     return table.concat(parts, ",")
 end
 
+-- MUB-24: the value side accepts digits plus dots so sub-gold prices
+-- ("SW:0.5") survive the wire. Old clients still use "^([%u]+):(%d+)$" and
+-- simply drop decimal entries: graceful degradation, not a break.
 local function ParsePortalSummary(summary)
     local prices, faction = {}, UtilMod.Faction()
     for entry in (tostring(summary or "") .. ","):gmatch("(.-),") do
-        local code, price = entry:match("^([%u]+):(%d+)$")
+        local code, price = entry:match("^([%u]+):([%d.]+)$")
         local portal = code and ConstantsMod.PortalByCode[code]
-        if portal and portal.faction == faction then prices[code] = UtilMod.ClampWholeGold(price, 0) end
+        local amount = price and tonumber(price)
+        if portal and amount and portal.faction == faction then prices[code] = UtilMod.ClampGold(amount, 0) end
     end
     return prices
 end
@@ -149,7 +153,7 @@ local function SendUnavailable(sender, portalCode, reason)
 end
 
 local function HandleIncomingRequest(sender, fields, requestTransport)
-    local portalCode, tip = fields[3], UtilMod.ClampWholeGold(fields[4], 0)
+    local portalCode, tip = fields[3], UtilMod.ClampGold(fields[4], 0)
     local requesterFaction = fields[5]
     local portal = ConstantsMod.PortalByCode[portalCode]
     if requesterFaction ~= FactionCode() then
@@ -177,7 +181,7 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
         status = "New", transport = requestTransport or "ADDON", created = UtilMod.Now(),
     })
     TrimRequests()
-    UtilMod.Print("Portal request: " .. UtilMod.ShortName(sender) .. " → " .. portal.name .. " (offer " .. tip .. "g).")
+    UtilMod.Print("Portal request: " .. UtilMod.ShortName(sender) .. " → " .. portal.name .. " (offer " .. UtilMod.FormatGold(tip) .. "g).")
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
@@ -332,10 +336,12 @@ end
 function Services.SetPrice(portalCode, amount)
     local price = tonumber(amount)
     if not price or price < 0 or price > 1000000 then
-        UtilMod.Print("Enter a whole-gold price from 0 to 1,000,000.")
+        UtilMod.Print("Enter a gold price from 0 to 1,000,000 (up to two decimals, e.g. 0.50).")
         return false
     end
-    price = math.floor(price)
+    -- MUB-24: prices may carry sub-gold fractions; round to two decimals
+    -- instead of flooring to whole gold.
+    price = UtilMod.ClampGold(price)
     if portalCode and ConstantsMod.PortalByCode[portalCode] then
         MuberDB.prices[portalCode] = price
         -- MUB-12: remember the last set price per portal so a reset (or a
@@ -344,10 +350,10 @@ function Services.SetPrice(portalCode, amount)
         -- persisted, and storing it per portal would duplicate it and
         -- mislabel it as "your last price".
         MuberDB.lastPrices[portalCode] = price
-        UtilMod.Print(ConstantsMod.PortalByCode[portalCode].name .. " price set to " .. price .. "g.")
+        UtilMod.Print(ConstantsMod.PortalByCode[portalCode].name .. " price set to " .. UtilMod.FormatGold(price) .. "g.")
     else
         MuberDB.defaultPrice = price
-        UtilMod.Print("Default portal price set to " .. price .. "g.")
+        UtilMod.Print("Default portal price set to " .. UtilMod.FormatGold(price) .. "g.")
     end
     if MuberDB.online then Services.BroadcastListing(true) end
     NS.Mod("UI.MainFrame"):Refresh()
@@ -362,7 +368,7 @@ function Services.ResetPrice(portalCode)
     if not portalCode or not ConstantsMod.PortalByCode[portalCode] then return false end
     MuberDB.prices[portalCode] = nil
     UtilMod.Print(ConstantsMod.PortalByCode[portalCode].name .. " price reset to the default (" ..
-        tostring(MuberDB.defaultPrice) .. "g).")
+        UtilMod.FormatGold(MuberDB.defaultPrice) .. "g).")
     if MuberDB.online then Services.BroadcastListing(true) end
     NS.Mod("UI.MainFrame"):Refresh()
     return true
@@ -376,7 +382,7 @@ function Services.LastPrice(portalCode)
     if not portalCode or not ConstantsMod.PortalByCode[portalCode] then return nil end
     local value = MuberDB.lastPrices[portalCode]
     if type(value) ~= "number" then return nil end
-    return UtilMod.ClampWholeGold(value)
+    return UtilMod.ClampGold(value)
 end
 
 function Services.SetFree(enabled)
@@ -398,7 +404,7 @@ function Services.RequestPortal(mage, portalCode, tip)
         UtilMod.Print("That Mage does not advertise this destination.")
         return false
     end
-    local offer = UtilMod.ClampWholeGold(tip, listing.prices[portalCode])
+    local offer = UtilMod.ClampGold(tip, listing.prices[portalCode])
     local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(offer), FactionCode(), UtilMod.RealmName() or "" }
     local target = listing.whisperAddress or listing.name
     local sent, transport = SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R"), "ADDON"

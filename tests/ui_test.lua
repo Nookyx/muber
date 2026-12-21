@@ -829,6 +829,42 @@ T.test("price boxes show the default state, own prices and the reset path", func
     T.clean(world)
 end)
 
+T.test("MUB-24: the price box filters input to a decimal gold amount", function()
+    -- SetNumeric(true) blocks "." and "," on Forever, so the box is a plain
+    -- edit box with an OnTextChanged filter (Util.SanitizeGoldText) instead.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+    local sw = ui.portalRows[1]
+
+    sw.priceEdit:SetText("0..5,,x")
+    sw.priceEdit:RunScript("OnTextChanged", true)
+    T.eq(sw.priceEdit:GetText(), "0.5", "the filter keeps digits and one dot")
+
+    sw.priceEdit:SetText("0.50")
+    sw.priceEdit:RunScript("OnEditFocusLost")
+    T.eq(client.env.MuberDB.prices.SW, 0.5, "the decimal price commits")
+
+    -- The default price box carries the same filter.
+    ui.defaultPriceEdit:SetText("2,25")
+    ui.defaultPriceEdit:RunScript("OnTextChanged", true)
+    T.eq(ui.defaultPriceEdit:GetText(), "2.25", "a comma decimal normalizes")
+    ui.defaultPriceEdit:RunScript("OnEditFocusLost")
+    T.eq(client.env.MuberDB.defaultPrice, 2.25, "the decimal default commits")
+
+    -- Display sites render the decimal: a listing at 0.5g shows "0.50g" on
+    -- its mage cell and destination button (FormatGold).
+    ui:SelectTab("find")
+    injectListings(client, { { name = "Test A", prices = { SW = 0.5 } } })
+    ui:Refresh()
+    ui.mageRows[1]:RunScript("OnClick")
+    T.eq(ui.mageRows[1].cells[1].price.text, "0.50g", "the mage cell renders two decimals")
+    T.eq(ui.destButtons[1].price.text, "0.50g", "the destination price renders with two decimals")
+    T.clean(world)
+end)
+
 T.test("the default price box commits the new default on focus loss", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })

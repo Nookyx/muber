@@ -63,6 +63,27 @@ T.test("online mage is listed for a peer, and a booking round-trips", function()
     T.clean(world)
 end)
 
+T.test("MUB-24: a sub-gold decimal price round-trips through the beacon", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    local mageServices = mage.env.Muber.Services
+    T.ok(mageServices.SetPrice("SW", 0.5), "a sub-gold price is accepted")
+    T.eq(mage.env.MuberDB.prices.SW, 0.5)
+    T.ok(mageServices.SetOnline(true))
+    T.settle(world)
+
+    -- The customer parses "SW:0.5" from the beacon summary; the old
+    -- integer-only pattern dropped the entry entirely.
+    local listing = customer.env.Muber.State.listings.testa
+    T.ok(listing, "the customer sees the listing")
+    T.eq(listing.prices.SW, 0.5, "the decimal price survives the wire")
+    T.ok(listing.prices.IF ~= nil, "the integer prices are untouched")
+    T.clean(world)
+end)
+
 T.test("booking a portal the mage does not list is refused", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
