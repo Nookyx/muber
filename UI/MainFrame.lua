@@ -643,6 +643,18 @@ function UI:RefreshNetwork()
     self.networkLines[1]:SetText(PresenceMod.StatusText())
     self.networkLines[2]:SetText(TransportMod.StatusText())
     self.networkLines[3]:SetText(DiscoveryMod.StatusText())
+    -- MUB-29: the toggle mirrors the channel state. The tooltip explains the
+    -- action and why network presence and portal offering are separate
+    -- controls (beta.8 playtest feedback: short and precise).
+    if TransportMod.OnNetwork() then
+        self.networkButton:SetText("Leave MuberNet")
+        SetControlTooltip(self.networkButton,
+            "Leave MuberNet: stop all Muber traffic and stop offering portals. Rejoin with this button; offering restarts only from My Portals.")
+    else
+        self.networkButton:SetText("Rejoin MuberNet")
+        SetControlTooltip(self.networkButton,
+            "Rejoin MuberNet: resume presence and discovery traffic. Offering stays off until you restart it on My Portals.")
+    end
 end
 
 function UI:Show()
@@ -1041,9 +1053,19 @@ function UI:Show()
         for index = 1, 3 do
             self.networkLines[index] = CreateLabel(network, "", 12, -12 - (index - 1) * 24, LIST_WIDTH, "GameFontHighlightSmall")
         end
-        CreateButton(network, "Network Test", 12, -92, 110, 26, function() DiagnosticsMod.Run() end,
+        -- MUB-29: the network toggle is the primary control on this tab, so
+        -- it sits first; Network Test and Help follow. The label and tooltip
+        -- flip with the channel state in RefreshNetwork().
+        self.networkButton = CreateButton(network, "Leave MuberNet", 12, -92, 150, 26, function()
+            if TransportMod.OnNetwork() then
+                NS.Mod("Core.Commands").Disconnect()
+            else
+                NS.Mod("Core.Commands").Connect()
+            end
+        end, "Leave MuberNet: stop all Muber traffic and stop offering portals. Rejoin with this button; offering restarts only from My Portals.")
+        CreateButton(network, "Network Test", 170, -92, 110, 26, function() DiagnosticsMod.Run() end,
             "Run the local network self-test.")
-        CreateButton(network, "Help", 130, -92, 80, 26, function() NS.Mod("Core.Commands").Help() end)
+        CreateButton(network, "Help", 288, -92, 80, 26, function() NS.Mod("Core.Commands").Help() end)
 
         -- The old footer paragraph, moved here as wrapped grey help text
         -- (MUB-7). It explains the network concepts once, on the tab about

@@ -137,6 +137,48 @@ T.test("combat lockdown blocks tab switches silently", function()
     T.clean(world)
 end)
 
+T.test("MUB-29: Network tab toggle leaves and rejoins MuberNet", function()
+    -- Beta.8 playtest: leaving and re-joining the network was slash-command
+    -- only. The Network tab gets one toggle button mirroring /muber disconnect
+    -- and /muber connect: leave goes silent and stops offering, rejoin
+    -- restores presence but not offering (the My Portals toggle owns that).
+    -- Before the fix ui.networkButton does not exist.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local NS = client.env.Muber
+    NS.Services.SetOnline(true)
+    T.eq(client.env.MuberDB.online, true, "the mage starts offering")
+
+    local ui = openWindow(client)
+    ui.tabs.network.button:RunScript("OnClick")
+    local button = ui.networkButton
+    T.ok(button, "the Network tab has a network toggle button")
+    T.eq(button.text, "Leave MuberNet", "on the network the button offers to leave")
+    button:RunScript("OnEnter")
+    local tip = client.env.GameTooltip.text or ""
+    T.ok(tip:find("Leave MuberNet", 1, true), "the connected tooltip explains leaving")
+    T.ok(tip:find("offering", 1, true), "the tooltip explains the offering split")
+
+    button:RunScript("OnClick")
+    T.ok(not NS.Transport.OnNetwork(), "the button leaves MuberNet")
+    T.eq(client.env.MuberDB.online, false, "leaving stops portal offering")
+    T.eq(button.text, "Rejoin MuberNet", "off the network the button offers to rejoin")
+    button:RunScript("OnEnter")
+    tip = client.env.GameTooltip.text or ""
+    T.ok(tip:find("Rejoin MuberNet", 1, true), "the disconnected tooltip explains rejoining")
+
+    -- The 5s maintenance ticker must not silently re-join while disconnected.
+    T.settle(world)
+    T.ok(not NS.Transport.OnNetwork(), "the ticker does not re-join after the button leave")
+
+    button:RunScript("OnClick")
+    T.ok(NS.Transport.OnNetwork(), "the button rejoins MuberNet")
+    T.eq(button.text, "Leave MuberNet", "the label flips back after rejoining")
+    T.eq(client.env.MuberDB.online, false, "rejoining does not restart offering; that stays on My Portals")
+    T.clean(world)
+end)
+
 T.test("the window keeps the pre-tabbed 860x600 size and content fits inside", function()
     -- The tabbed UI shrank the window to 560x440; feedback asked for the
     -- pre-tabbed size back, so the content columns must fit the larger frame.

@@ -35,6 +35,23 @@ function Commands.Help()
     UtilMod.Print("Destinations: Stormwind, Ironforge, Darnassus, Orgrimmar, Undercity, Thunder Bluff")
 end
 
+-- MUB-29: single rejoin path shared by the /muber connect command and the
+-- Network tab toggle button. MUB-21: Reconnect also clears an explicit
+-- disconnect so presence can announce again.
+function Commands.Connect()
+    TransportMod.Reconnect()
+    NS.Mod("Core.Net.Presence").SetEnabled(true)
+    UtilMod.Print("Muber network presence enabled.")
+    if UIMod then UIMod:Refresh() end
+end
+
+-- MUB-29: single leave path shared by /muber disconnect and the Network tab
+-- toggle button. Services.Disconnect broadcasts offline, stops offering,
+-- disables presence and leaves MuberNet.
+function Commands.Disconnect()
+    ServicesMod.Disconnect()
+end
+
 local function HandleSlashCommand(input)
     local command, rest = tostring(input or ""):match("^(%S*)%s*(.-)$")
     command = string.lower(command or "")
@@ -46,13 +63,9 @@ local function HandleSlashCommand(input)
     elseif command == "test" or command == "nettest" then
         DiagnosticsMod.Run()
     elseif command == "connect" then
-        -- MUB-21: also clears an explicit disconnect so presence can announce.
-        TransportMod.Reconnect()
-        NS.Mod("Core.Net.Presence").SetEnabled(true)
-        UtilMod.Print("Muber network presence enabled.")
-        if UIMod then UIMod:Refresh() end
+        Commands.Connect()
     elseif command == "disconnect" then
-        ServicesMod.Disconnect()
+        Commands.Disconnect()
     elseif command == "join" or command == "retry" then
         -- MUB-21: Reconnect clears an explicit disconnect; otherwise this is
         -- the same as the old CheckChannel(true) retry.
