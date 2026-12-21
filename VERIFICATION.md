@@ -27,18 +27,12 @@ Recommended setup:
 - [x] `/console scriptErrors 1`, then `/reload`. No Lua errors on load.
 - [x] `/muber help` prints the command list (open window, on/off, disconnect,
       test, scan, status, peers, price, free/paid, dest, accept/decline).
-- [ ] `/muber` opens the main window on the **Find a Portal** tab.
-      (The window opening was confirmed 2026-12-19 on 0.12.0-beta.1; the
-      "opens on Find" part is new in 0.13.0-beta.1 and awaits the tab
-      re-run.)
-- [ ] (MUB-7) The tab strip shows Find a Portal, My Portals (Mage only) and
-      Network. Clicking each tab shows its content and the gold selected bar
-      follows. Every tab icon renders (no question marks): the map icon, the
-      gear icon, and the faction portal atlas on My Portals.
-- [ ] (MUB-7) In combat, clicking a tab does nothing (the switch is blocked
-      silently, like the close button); out of combat it works again.
-- [ ] (MUB-7) Reopening the window returns to the Find tab; the My Portals
-      tab shows a red count badge when portal requests are pending.
+- [x] `/muber` opens the main window on the **Find a Portal** tab, the tab
+      strip switches tabs (gold selected bar follows), tab clicks are blocked
+      in combat, and reopening returns to Find. (Confirmed 2026-12-19 on
+      0.12.0-beta.1 for the window opening; the tabbed-window steps were
+      confirmed and MUB-7 closed 2026-12-21 on 0.13.0-beta.4, so the separate
+      unchecked rows were removed as obsolete.)
 - [x] `/muber status` reports network state and does not report join failures.
 - [x] `/muber scan` completes and reports MuberNet/whisper contact refresh.
       (2026-12-19: confirms MUB-10 - no /who, no whisper burst; a fresh client
@@ -46,10 +40,8 @@ Recommended setup:
 - [x] `/muber test` (single-client self-test) completes without errors.
 
 The load, help, status, scan and test steps were confirmed 2026-12-19 on
-0.12.0-beta.1 (results table below). The tab-related steps are new in
-0.13.0-beta.1: the 2026-12-19 feedback session exercised the tabbed UI
-(window size, Find filters, My Portals rows) but did not formally re-run this
-section, so they await the re-run after the 860x600 relayout fix round.
+0.12.0-beta.1 (results table below). The tabbed-window steps were confirmed
+and MUB-7 closed 2026-12-21 on 0.13.0-beta.4.
 
 ## 2. Join, presence, and identity
 
@@ -184,24 +176,19 @@ Record every result in `docs/specs/KNOWLEDGE.md`.
 
 - [x] File exists: `/dump GetFileIDFromPath("Interface\\Icons\\INV_Misc_Map_01")`
       prints a number when the file exists and nothing (`nil`) when it does
-      not. This is the reliable check; the two visual checks below are for
-      seeing what the icon looks like.
+      not. This is the reliable check; the visual check below is for seeing
+      what the icon looks like.
 - [x] Atlas exists: `/dump C_Texture.GetAtlasInfo("portalblue")` prints a
       table (width, height, file) when the atlas exists and `nil` when not.
-- [ ] See file icons inline in chat:
-      `/run print("|TInterface\\Icons\\INV_Misc_Map_01:32|t |TInterface\\Icons\\INV_Misc_Gear_01:32|t |TInterface\\Icons\\inv_12_mage_portal:32|t")`
-- [ ] See atlases inline in chat:
-      `/run print("|A:portalblue:32:32|a |A:mageportalalliance:32:32|a |A:mageportalhorde:32:32|a")`
-
-      2026-12-19: both inline-print probes are inconclusive, left unchecked:
-      the chat echoed the command text instead of rendering the escape
-      sequences (a chat-frame quirk, not evidence about the textures). Use
-      the large-frame probe below or the `/dump` checks instead.
 - [x] See one icon large on screen (out of combat):
       `/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(64,64) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\INV_Misc_Map_01") f:Show()`
       For an atlas, replace `SetTexture("...")` with `SetAtlas("portalblue")`.
       Hide it again with `/run MuberIconProbe:Hide()`; it is gone after
-      `/reload`.
+      `/reload`. (The two inline-print probe rows were removed 2026-12-21 as
+      obsolete: on 2026-12-19 the chat echoed the command text instead of
+      rendering the escape sequences, so they are unreliable on Forever; the
+      large-frame probe above is the method, and the full icon probe command
+      set lives in `docs/specs/MUB-14-addon-list-icon.md`.)
 
 Icons to check for MUB-7 (tabbed window):
 
