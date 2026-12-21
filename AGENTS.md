@@ -196,6 +196,13 @@ takes the next suffix number).
 
 ## Git rules
 
+- Write commit messages in the Conventional Commits format,
+  `<type>: <description>`, using a standard type (`feat`, `fix`, `docs`,
+  `refactor`, `test`, `chore`, `perf`, `build`, `ci`, `style`, `revert`);
+  mark a breaking change with `!` after the type or a `BREAKING CHANGE:`
+  footer. Keep the MUB ticket in the subject or a `Refs:` footer, e.g.
+  `feat: rework the My Portals offer rows (MUB-37)`. Apply to new commits;
+  do not rewrite existing history to retrofit it.
 - One logical change per commit; do not commit unrelated churn.
 - Update `CHANGELOG.md` under a version heading when behavior changes.
 - Do not commit generated artifacts or anything under a local scratch
