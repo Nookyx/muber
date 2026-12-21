@@ -8,7 +8,7 @@ for _, event in ipairs({
     "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "CHAT_MSG_ADDON",
     "CHAT_MSG_SYSTEM", "CHANNEL_UI_UPDATE",
     "CHAT_MSG_CHANNEL_NOTICE", "CHAT_MSG_CHANNEL_NOTICE_USER", "ZONE_CHANGED_NEW_AREA",
-    "SPELLS_CHANGED", "GROUP_ROSTER_UPDATE",
+    "SPELLS_CHANGED", "GROUP_ROSTER_UPDATE", "PLAYER_MONEY",
 }) do
     frame:RegisterEvent(event)
 end
@@ -38,6 +38,7 @@ end
 
 local function RefreshAfterLogin()
     NS.Services.InitializeLearnedPortals()
+    NS.Services.WatchMoneyReset()
     NS.Transport.RegisterPrefix()
     NS.Transport.CheckChannel(true)
     NS.Net.Discovery.RemoveSelfEntries()
@@ -96,6 +97,11 @@ local function HandleEvent(event, ...)
     elseif event == "GROUP_ROSTER_UPDATE" then
         -- MUB-22: a growing group may hold outdated players; re-announce.
         NS.Net.VersionCheck.OnRosterUpdate()
+
+    elseif event == "PLAYER_MONEY" then
+        -- MUB-32: no documented payload; the handler reads GetMoney() and
+        -- diffs against the cached previous value.
+        NS.Services.OnPlayerMoney()
     end
 end
 

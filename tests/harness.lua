@@ -467,6 +467,7 @@ local function NewClient(world, name, opts)
         knownSpells = opts.spells or {},
         combat = opts.combat or false,
         zone = opts.zone or "Stormwind City", -- GetZoneText result (MUB-8 zone sort)
+        money = opts.money or 0,       -- GetMoney result, copper (MUB-32 payment watch)
         secretNotFound = opts.secretNotFound,
         notFoundQuotes = opts.notFoundQuotes, -- "unicode" wraps the name in UTF-8 curly quotes
         notFoundDelay = opts.notFoundDelay,   -- seconds before the not-found response arrives
@@ -645,6 +646,7 @@ local function NewClient(world, name, opts)
 
     -- Forever returns empty realm strings (MUB-2); the default client keeps
     -- a realm so realm-carrying paths stay exercised.
+    function env.GetMoney() return client.money end
     function env.GetRealmName() return client.nameSplit and "" or client.realm end
     function env.GetNormalizedRealmName() return client.nameSplit and "" or client.realm end
     function env.GetCurrentRegionName() return client.region end
@@ -949,6 +951,16 @@ local function NewClient(world, name, opts)
     function env.UIErrorsFrame_AddMessageEventFilter(...) end
 
     return client
+end
+
+-- Simulate the player's purse changing (MUB-32): move client.money, then fire
+-- PLAYER_MONEY synchronously. The real client fires the event after the money
+-- changed and documents no payload, so addMoney fires without arguments and
+-- handlers must read GetMoney() themselves.
+function clientMeta:addMoney(delta)
+    delta = tonumber(delta) or 0
+    self.money = math.max(0, self.money + delta)
+    self:fire("PLAYER_MONEY")
 end
 
 function clientMeta:fire(event, ...)

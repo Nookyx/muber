@@ -124,6 +124,111 @@ T.test("MUB-25/26: a missing SendChatMessage global never breaks a request", fun
     T.clean(world)
 end)
 
+T.test("MUB-32: a received payment whispers the rider a confirmation", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    local mageServices = mage.env.Muber.Services
+    mageServices.SetOnline(true)
+    T.settle(world)
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.settle(world)
+    T.ok(mageServices.ReplyToRequest(1, true))
+    T.settle(world)
+    T.eq(mage.env.MuberDB.incoming[1].status, "Accepted")
+
+    -- The MUB-26 accept reply is already in the log; start from a clean slate.
+    mage.plainChats = {}
+
+    -- The rider pays the advertised 1g (10000 copper); PLAYER_MONEY fires and
+    -- the driver's confirmation whisper goes back to the rider.
+    mage:addMoney(10000)
+    T.settle(world)
+    T.eq(#mage.plainChats, 1, "one confirmation whisper")
+    T.eq(mage.plainChats[1].chatType, "WHISPER")
+    T.eq(mage.plainChats[1].target, "Test B")
+    T.ok(mage.plainChats[1].text:find("1g", 1, true), "the amount is stated: " .. mage.plainChats[1].text)
+    T.ok(mage.plainChats[1].text:find("Thank you", 1, true), "the rider is thanked")
+    T.ok(mage.plainChats[1].text:find("good ride with Muber", 1, true), "the good-ride wish is there")
+    T.ok(mage.plainChats[1].text:find("safe travels", 1, true), "the safe-travels wish is there")
+    T.ok(mage.env.MuberDB.incoming[1].paidAt, "the booking is marked paid")
+
+    -- A second identical payment matches nothing (paidAt is set): silent, no
+    -- duplicate whisper, no duplicate mark.
+    mage.plainChats = {}
+    mage:addMoney(10000)
+    T.settle(world)
+    T.eq(#mage.plainChats, 0, "no duplicate confirmation")
+
+    -- Unmatched gold (loot-shaped delta) stays silent: PLAYER_MONEY fires on
+    -- every money change, so an unmatched delta must not whisper or print.
+    mage:addMoney(500)
+    T.settle(world)
+    T.eq(#mage.plainChats, 0, "loot gold never whispers")
+    T.clean(world)
+end)
+
+T.test("MUB-32: a sub-gold payment confirms with two decimals", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    local mageServices = mage.env.Muber.Services
+    T.ok(mageServices.SetPrice("SW", 0.5))
+    T.ok(mageServices.SetOnline(true))
+    T.settle(world)
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.settle(world)
+    T.eq(mage.env.MuberDB.incoming[1].price, 0.5, "the decimal price arrives")
+    T.ok(mageServices.ReplyToRequest(1, true))
+    T.settle(world)
+
+    mage.plainChats = {}
+    mage:addMoney(5000) -- 50 silver
+    T.settle(world)
+    T.eq(#mage.plainChats, 1)
+    T.ok(mage.plainChats[1].text:find("0.50g", 1, true), "the amount keeps two decimals: " .. mage.plainChats[1].text)
+    T.clean(world)
+end)
+
+T.test("MUB-32: paying a booking marks the rider's outgoing request, silently", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    -- Starting purse so both spends below produce a real negative delta.
+    local customer = world:addClient("B", { money = 50000 })
+    T.settle(world)
+
+    local mageServices = mage.env.Muber.Services
+    mageServices.SetOnline(true)
+    T.settle(world)
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.settle(world)
+    T.ok(mageServices.ReplyToRequest(1, true))
+    T.settle(world)
+    T.eq(customer.env.MuberDB.outgoing[1].status, "Accepted")
+
+    -- The MUB-25 request note is the only chat the rider sent so far.
+    T.eq(#customer.plainChats, 1)
+
+    -- The rider hands over 1g; the outgoing record is marked, no wire traffic,
+    -- no whisper of any kind.
+    customer:addMoney(-10000)
+    T.settle(world)
+    T.ok(customer.env.MuberDB.outgoing[1].paidAt, "the rider's booking is marked paid")
+    T.eq(#customer.plainChats, 1, "the rider sends no new whisper")
+    T.eq(#mage.env.MuberDB.incoming, 1, "the driver's record is untouched by the rider's spend")
+
+    -- An unpaid booking is matched once; a second spend marks nothing.
+    customer.env.MuberDB.outgoing[1].paidAt = nil
+    customer:addMoney(-10000)
+    T.settle(world)
+    T.ok(customer.env.MuberDB.outgoing[1].paidAt, "a fresh unpaid booking is marked again")
+    T.clean(world)
+end)
+
 T.test("MUB-24: a sub-gold decimal price round-trips through the beacon", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })

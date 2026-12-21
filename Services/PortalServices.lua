@@ -233,6 +233,70 @@ local function UpdateOutgoing(sender, status, portalCode, reason)
     return false -- Ignore stale or spoofed replies that do not match a live booking.
 end
 
+-- MUB-32: payment watch. PLAYER_MONEY is a synchronous event with no
+-- documented payload, so the handler reads GetMoney() through the secret-value
+-- guard and diffs against the cached previous value. The cache is
+-- runtime-only (NS.State.moneyWatch) and baselined at login.
+local function ReadMoney()
+    if type(GetMoney) ~= "function" then return nil end
+    local ok, raw = pcall(GetMoney)
+    if not ok then return nil end
+    return UtilMod.Plain(raw)
+end
+
+-- Match received gold (copper) against the most recent accepted booking that
+-- has not been paid yet, mark it, and whisper the rider a confirmation. An
+-- unmatched delta is ignored on purpose: PLAYER_MONEY fires on every money
+-- change (loot, vendors, mail), so acting without a booking would be noise
+-- (docs/DECISIONS.md, MUB-32 refinement).
+local function RecordPaymentReceived(copper)
+    if type(MuberDB) ~= "table" then return end
+    for _, request in ipairs(MuberDB.incoming) do
+        if request.status == "Accepted" and not request.paidAt then
+            request.paidAt = UtilMod.Now()
+            local gold = copper / 10000
+            ChatWhisper(request.customer, "Payment of " .. UtilMod.FormatGold(gold) ..
+                "g received. Thank you! Have a good ride with Muber and safe travels!")
+            return
+        end
+    end
+end
+
+-- Mark the rider's own spend against the most recent accepted booking they
+-- have not paid for yet. Bookkeeping only; no wire traffic (MUB-32 spec).
+local function RecordPaymentSent(copper)
+    if type(MuberDB) ~= "table" then return end
+    for _, request in ipairs(MuberDB.outgoing) do
+        if request.status == "Accepted" and not request.paidAt then
+            request.paidAt = UtilMod.Now()
+            return
+        end
+    end
+end
+
+-- Baseline the money cache once per session (login). Never diffs, so a
+-- re-call cannot turn a login-time money change into a false confirmation.
+function Services.WatchMoneyReset()
+    if not NS.State then NS.State = {} end
+    if NS.State.moneyWatch then return end
+    NS.State.moneyWatch = ReadMoney()
+end
+
+function Services.OnPlayerMoney()
+    if not NS.State then NS.State = {} end
+    local money = ReadMoney()
+    if type(money) ~= "number" then return end
+    local previous = NS.State.moneyWatch
+    NS.State.moneyWatch = money
+    if type(previous) ~= "number" then return end -- first observation baselines
+    local delta = money - previous
+    if delta > 0 then
+        RecordPaymentReceived(delta)
+    elseif delta < 0 then
+        RecordPaymentSent(-delta)
+    end
+end
+
 function Services.ReceiveBeacon(sender, fields, distribution)
     local faction, version, channelFlag = fields[3], fields[4], fields[5]
     local realm, zone, summary = fields[6], fields[7], fields[8]

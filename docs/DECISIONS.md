@@ -467,3 +467,23 @@ entry carries:
   250-byte budget with room to spare.
 - **Revisit:** the field layout is one `BuildBeacon`/`ReceiveBeacon` edit;
   if 64 chars proves too short in playtest, the cap is a constant.
+
+## 2026-12-21: MUB-32 unmatched money deltas stay silent (implementation refinement)
+
+- **Decision:** the MUB-32 spec said an unmatched positive delta gets a
+  local print; the implementation ignores unmatched deltas entirely (no
+  print, no whisper). Matched deltas behave exactly as specced.
+- **Alternatives:**
+  - Print on every unmatched positive delta (spec as written): 3/10.
+    PLAYER_MONEY fires on every money change in the game - loot, vendor
+    sales, mail, quest rewards - so the driver would see "no matching
+    booking" lines constantly while grinding, drowning the real signal.
+  - Print only when a booking was accepted in the last N minutes: 6/10.
+    Less noisy but adds a time window to reason about, and the booking
+    match already covers the case that matters.
+- **Why:** the feature's purpose is confirming ride payments; a money
+  change with no accepted-unpaid booking is noise, and silence costs
+  nothing while a print costs chat spam on every grind session.
+- **Revisit:** if playtest shows the driver wants visibility into
+  unmatched money, a diagnostics counter (NS.State) is the right home,
+  not a chat line.
