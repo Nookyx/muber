@@ -52,8 +52,8 @@ When the user asks "what can I verify now":
    already in VERIFICATION.md section 11-style checklists rather than
    re-deriving it.
 4. Include any decision the user can make in the same session (for example
-   the MUB-14 icon pick: point at the probe command set persisted in the
-   spec, do not re-paste all 17 commands unless asked).
+   a past icon pick: point at the probe command set persisted in the
+   ticket spec, do not re-paste the whole command list unless asked).
 5. State the version under test (the latest published beta) at the top.
 
 Deliver the writeup in the reply. Only write it into a file if the user
@@ -85,8 +85,8 @@ After every round, remove what recent fixes superseded:
   Fold the confirmation into one checked row or a dated note; do not leave
   dead checkboxes.
 - Notes that promise a re-run that already happened ("awaits the re-run
-  after ..."), or point at a procedure that moved (the icon probe set now
-  lives in the MUB-14 spec).
+  after ..."), or point at a procedure that moved or a spec deleted with
+  its closed ticket.
 - Tracker sentences that flag a decision the user already made.
 
 Keep: checked rows (the results table history), blocked rows with their

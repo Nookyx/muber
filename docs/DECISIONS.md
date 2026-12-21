@@ -258,3 +258,82 @@ entry carries:
   In-game proof needs two installs on pure `X.Y.Z` versions (suffixed betas
   are dormant by design); VERIFICATION.md section 12 carries the updated
   instructions.
+
+## 2026-12-21: MUB-27 Request Portal gating supersedes the MUB-23-era comment (agent's choice)
+
+- **Decision:** gate the Request Portal button on a live selection
+  (`selectedMage ~= nil and selectedPortal ~= nil`) following the MUB-20
+  onlineButton pattern: `SetAlpha(0.5)` always applies (plain widget
+  property), `SetEnabled` applies only outside combat with the next refresh
+  re-applying it (lockdown-sensitive, rule 6), and the OnClick guard stays
+  as defense. This supersedes the MUB-23-era comment that the button "stays
+  enabled" because Forever cannot show tooltips on disabled buttons: in the
+  dimmed state the tooltip simply does not show, a trade the user's request
+  ("must not be active without an offering mage selected") accepts.
+- **Alternatives:**
+  - Keep the button enabled and silently no-op on click: 3/10. The user
+    asked for the button to not be *active*, which reads as visible+click
+    state, not a silent handler.
+  - Hide the button entirely without a selection: 4/10. Hiding loses the
+    anchor layout and reads as a missing control; dimming matches the
+    addon's existing disabled-control language (MUB-20's onlineButton and
+    the unlearned-check dimming).
+- **Why:** the beta.8 playtest filed it as a bug against the current
+  behavior; the fix is local to `UI/MainFrame.lua` (RefreshFind tail) with
+  a failing test first. The MUB-23 comment was written before this request
+  existed and its premise (tooltips on disabled buttons) is now a knowingly
+  accepted trade.
+- **Revisit:** if the user dislikes the missing tooltip in the dimmed state,
+  the OnEnter explanation can move to a sibling label or the button can stay
+  dim-but-enabled with the OnClick guard only; one function in
+  `UI/MainFrame.lua`.
+
+## 2026-12-21: MUB-28 Set default price button placement and commit mirror (agent's choice)
+
+- **Decision:** a "Set default" button right of the default-price box's "g"
+  label at (92, -207), 130x22, vertically centered on the 24px box like the
+  per-portal Reset button, with a tooltip. It mirrors the `OnEditFocusLost`
+  commit exactly: it only acts when the text changed, and `lastText` only
+  moves when `Services.SetPrice(nil, text)` succeeds, so Escape and the
+  focus-loss path stay consistent. Enter and focus loss are unchanged.
+- **Alternatives:**
+  - A button inside the edit box (right-aligned): 4/10. The edit box is 92px
+    wide and the "g" suffix already occupies its right edge; an in-box button
+    would cover the suffix or crowd the text.
+  - Commit on every click even without a change: 5/10. It would fire
+    `SetPrice` (and its saved-variable write) on a no-op click and diverge
+    from the focus-loss guard's `text ~= lastText` rule.
+- **Why:** the user asked for the button while explicitly keeping the
+  Enter/focus-loss commit behavior; mirroring the existing guard is the
+  smallest change that satisfies both. Placement next to the "g" label
+  follows the per-portal Reset button's precedent on the same tab.
+- **Revisit:** placement and size are one `CreateButton`-style block in
+  `UI/MainFrame.lua`; the user can ask for a move or a rename in playtest.
+
+## 2026-12-21: MUB-13 revision 4 - ring re-centered by measurement, not re-derivation (agent's choice)
+
+- **Decision:** re-anchor the ring at `TOPLEFT(-2, 1)` (was FDJ's -1, 1) and
+  enlarge the icon 20 -> 22 (pressed 18 -> 20) via `NS.MinimapLayout`. The
+  FDJ composition stays: 31x31 button, MEDIUM strata +8, 20x20 bg disc
+  136467 CENTER, ring 54x54 texture 136430 OVERLAY, glow 136477. The -2
+  x-offset centers the ring hole to within 0.2px of the button center; the
+  enlarged glyph's outer edge is grazed by the ring stroke (accepted: the
+  ring is an overlay, and the 22px glyph still sits inside the ~31.2px
+  visible hole).
+- **Alternatives:**
+  - Keep FDJ's (-1, 1) and enlarge only: 4/10. The measured hole offset
+    (1.2px right) plus the glyph centroid bias (0.675px left / 1.3px below)
+    is exactly the "bottom-left" perception the user reported; leaving it
+    would ship a known residual.
+  - Shrink the ring instead (e.g. 52x54): 3/10. The ring texture's hole is
+    fixed; changing the draw size changes the stroke weight and the visible
+    hole diameter, moving away from the FDJ reference the user approved.
+- **Why:** revisions 1-2 re-derived geometry from the reference's intent;
+  this revision measured the actual pixels (hole bbox center, glyph mass
+  centroid, `SetPoint` y-up convention) and anchored on the measurement. The
+  residual user perception is explained by the glyph centroid, not the ring
+  frame; the docs carry that explanation so it is not re-litigated.
+- **Revisit:** the offsets live in `UI/MinimapButton.lua` and the sizes in
+  `Core/Constants.lua` (`NS.MinimapLayout`); if the enlarged glyph's stroke
+  clipping reads badly in game, IconSize can drop back to 20 or the ring to
+  56x56 without touching anything else.

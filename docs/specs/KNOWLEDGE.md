@@ -37,15 +37,17 @@ House rules for this file:
   production `MinimapButtonIcon` was repointed to
   `Interface\Icons\spell_arcane_portalstormwind` on the same evidence
   (MUB-11, 0.13.0-beta.1); that constant has had no consumer since MUB-16
-  (0.13.0-beta.4) removed the LibDBIcon path. (beta.7; MUB-11; MUB-16;
-  2026-12-19 playtest)
+  (0.13.0-beta.4) removed the LibDBIcon path. The `dungeon` minimap atlas
+  (MUB-14, beta.8) renders as the addon-list icon after a full client
+  restart. (beta.7; MUB-11; MUB-16; MUB-14; 2026-12-19 playtest)
 - Forever has no `SetMotionScriptsWhileAllowed` and its CheckButtons have
-  no `SetEnabled`; a mouse-disabled control can never show a tooltip
-  (OnEnter never fires). Muber disables unlearned portal checks with
-  `EnableMouse(false)` plus `SetAlpha(0.4)` dimming (EnableMouse is
-  lockdown-sensitive, so it is gated on `Util.CanMutateUI`; SetAlpha is a
-  plain widget property), and the hover explanation rides on the
-  mouse-enabled name label instead. (beta.7; MUB-9 feedback 2026-12-19)
+  no `SetEnabled` (regular Buttons do); a mouse-disabled control can never
+  show a tooltip (OnEnter never fires). Muber hides unlearned portal checks
+  entirely (MUB-20, beta.7) and dims+disables the Request Portal button
+  while nothing is selected, accepting that its tooltip does not show in
+  that state (MUB-27, beta.9); `SetEnabled`/`EnableMouse` are
+  lockdown-sensitive and gated on `Util.CanMutateUI`, `SetAlpha` is a plain
+  widget property. (MUB-9, MUB-20, MUB-27)
 - Forever FontStrings accept `OnEnter`/`OnLeave` scripts but reject `OnClick` (the client raises "script type not supported by this object"); a clickable text label needs a transparent Button layered over the FontString. (MUB-15, 0.13.0-beta.3)
 - The `BasicFrameTemplate` family (`BaseBasicFrameTemplate`, the ancestor of `BasicFrameTemplateWithInset`) already ships a `CloseButton`; an addon that creates its own close button on top ends up with two overlapping X's. (MUB-17, 0.13.0-beta.4 playtest)
 - Inline chat icon probes (`/run print("|T...|t")`, `|A:...|a`) are not
@@ -61,6 +63,12 @@ House rules for this file:
   never engaged; hard rule 3 requires a dependency-free addon). Muber draws
   its own minimap button and names the frame so button-manager addons can
   still list it. (MUB-16, 0.13.0-beta.4)
+- Minimap ring geometry (measured 2026-12-21): the FDJ ring atlas 136430
+  (64x64, drawn 54x54) has its hole bbox center off the cell center, and
+  the `mageportalalliance` glyph mass centroid sits 0.675px left / 1.3px
+  below it; WoW `SetPoint` offsetY is y-up. FDJ's own TOPLEFT(-1, 1) lands
+  the hole 1.2px right of a 31x31 button's center; Muber's TOPLEFT(-2, 1)
+  centers the hole to within 0.2px. (MUB-13 revision 4)
 - Forever's name APIs return two values: `UnitName`, `UnitFullName` and
   `UnitNameUnmodified` each return (firstname, surname); neither value
   alone is the display name and the second value is NOT a realm. The full

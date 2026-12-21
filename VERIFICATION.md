@@ -187,8 +187,8 @@ Record every result in `docs/specs/KNOWLEDGE.md`.
       `/reload`. (The two inline-print probe rows were removed 2026-12-21 as
       obsolete: on 2026-12-19 the chat echoed the command text instead of
       rendering the escape sequences, so they are unreliable on Forever; the
-      large-frame probe above is the method, and the full icon probe command
-      set lives in `docs/specs/MUB-14-addon-list-icon.md`.)
+      large-frame probe above is the method. The MUB-14 spec that carried the
+      full candidate probe set was deleted when MUB-14 closed.)
 
 Icons to check for MUB-7 (tabbed window):
 
@@ -203,19 +203,18 @@ Icons to check for MUB-7 (tabbed window):
       LibDBIcon users now get `spell_arcane_portalstormwind`. (The LibDBIcon
       path and the orphaned constant itself were removed later, in
       0.13.0-beta.4, MUB-16.) See `KNOWLEDGE.md`.
-- [ ] MUB-14 (beta.7): the addon-list icon is now the `dungeon` minimap atlas
-      (objecticonsatlas.blp sheet 1121272, verified on the Forever atlas
-      index). Check `/dump C_Texture.GetAtlasInfo("dungeon")` prints a table,
-      then reinstall the AddOns copy and restart the client fully (a TOC icon
-      change needs a full restart, not `/reload`) and confirm the addon list
-      shows the dungeon marker for Muber. If the user rejects it, the grounded
-      candidates and probe set are in the MUB-14 spec.
+- [x] MUB-14 (beta.7): the addon-list icon is the `dungeon` minimap atlas
+      (objecticonsatlas.blp sheet 1121272). (2026-12-21 beta.8 playtest:
+      confirmed rendering after a full client restart; ticket closed, its
+      spec deleted.)
 
 ## 11. Window and minimap UI (beta.5 proof)
 
 The 2026-12-21 fix round (MUB-13/17/18/19/20/21) changed only geometry,
-gating and the status indicator art; every item below needs the maintainer's
-eyes on the next beta. All checks are out of combat unless stated otherwise.
+gating and the status indicator art. The beta.8 session (2026-12-21)
+confirmed MUB-17, MUB-20 and MUB-21; MUB-13 got a revision-4 re-centering
+and re-verifies on beta.9. All checks are out of combat unless stated
+otherwise.
 
 - [x] MUB-19: on a character with no saved minimap angle, the button appears
       at the bottom-left of the minimap circle (default angle 225).
@@ -223,14 +222,15 @@ eyes on the next beta. All checks are out of combat unless stated otherwise.
 - [ ] MUB-13: the tracking ring sits centered on the portal icon at the
       default position; after dragging the button to a new angle the ring
       stays centered; no black strip or offset edge beside the icon; the
-      icon shrinks slightly (20x20 to 18x18) while the mouse button is held
-      and springs back on release, like the other minimap icons.
-      (2026-12-21 beta.6 playtest: the ring still read off-center. Reworked
-      for beta.7 on the ForeverDungeonJournal construction - a 20x20
-      background disc plus a 20x20 icon child inside the ring, whose
-      geometry compensates for the ring art's off-center canvas - plus the
-      press shrink the user asked for. Re-check on beta.7.)
-- [ ] MUB-17: the window shows exactly one close X at the top-right and it
+      glyph reads bigger inside the ring, shrinks slightly (22x22 to 20x20)
+      while the mouse button is held and springs back on release, like the
+      other minimap icons.
+      (2026-12-21 beta.8 playtest: the FDJ composition and the press shrink
+      confirmed good, but the ring still read slightly off-center and the
+      icon read small. Revision 4 (21d994f) re-centered the ring at
+      TOPLEFT(-2, 1) - the measured hole offset, not a re-derivation - and
+      enlarged the icon 20 -> 22 (pressed 18 -> 20). Re-check on beta.9.)
+- [x] MUB-17: the window shows exactly one close X at the top-right and it
       closes the window out of combat; in combat the click is refused and the
       window stays open (the expected lockdown gate). The addon draws no
       close button of its own; the template's default CloseButton is the one
@@ -238,14 +238,15 @@ eyes on the next beta. All checks are out of combat unless stated otherwise.
       (2026-12-21 beta.5/beta.6 feedback: beta.5's choice hid the wrong
       button - the addon's own copy sat at TOPRIGHT(-5, -5), the wrong place
       for the inset frame. Per user instruction beta.7 wires the template's
-      CloseButton and creates no duplicate. Re-check on beta.7.)
+      CloseButton and creates no duplicate. 2026-12-21 beta.8 playtest:
+      confirmed; ticket closed.)
 - [x] MUB-18: no window element reaches past the content's right margin
       (nothing runs off the 860px window); the Scan button sits on the city
       filter row, right-aligned; the mage list, the My Portals separator,
       the request rows and the Network text all span to near the right edge;
       nothing overlaps anywhere in the three tabs.
       (2026-12-21 beta.6 playtest: confirmed.)
-- [ ] MUB-20: unlearned portal rows show no checkbox; "Start offering" is
+- [x] MUB-20: unlearned portal rows show no checkbox; "Start offering" is
       greyed out while every portal is unlearned or none is selected, and
       becomes clickable once one portal is checked (it then starts offering);
       the "Free portals (all prices 0)" label is vertically centered on its
@@ -253,15 +254,17 @@ eyes on the next beta. All checks are out of combat unless stated otherwise.
       label sits above the price box, not beside it.
       (2026-12-21 beta.6 playtest: no complaint on the first three items;
       the Default Price row's side-by-side label and box read misaligned and
-      is restacked for beta.7. Re-check all four on beta.7.)
-- [ ] MUB-21: the Find tab's connection indicator is a circle (Blizzard's
+      is restacked for beta.7. 2026-12-21 beta.8 playtest: all four items
+      confirmed; ticket closed.)
+- [x] MUB-21: the Find tab's connection indicator is a circle (Blizzard's
       friends-frame presence art), green when connected and muted grey when
       disconnected; no neon square, no raw color tint; `/muber disconnect`
       turns it grey and stays grey (the client really leaves MuberNet), and
       `/muber on` turns it green again.
       (2026-12-21 beta.6 playtest: `/muber disconnect` did not leave the
-      channel - the status dot kept showing Connected. Fixed for beta.7;
-      re-check with the disconnect/rejoin legs on beta.7.)
+      channel - the status dot kept showing Connected. Fixed for beta.7.
+      2026-12-21 beta.8 playtest: the disconnect/rejoin legs confirmed;
+      ticket closed.)
 
 ## 12. Network features and prices (beta.7 proof)
 
@@ -279,17 +282,21 @@ the reply never arrives.
       `NS.Version` in `Core/Constants.lua` of both AddOns copies to
       `0.13.0` and `0.13.1`, then restart both clients near each other on
       MuberNet. Within ~15 seconds of login the older client prints once a
-      line naming both versions, e.g. "MUBER 0.13.1 is newer than your
-      v0.13.0. Ask them for the latest version." The newer client answers
+      line naming both versions, e.g. "Muber Version 0.13.1 is available
+      (you have 0.13.0). Update on CurseForge." The newer client answers
       with one jittered re-broadcast (1-5s) and otherwise stays silent; the
       older client never answers. The warning does not repeat while the
       newer client's version is unchanged (keep-alive refresh), and a
       version change re-warns once. After `/reload` the login scan re-warns
-      the still-newer peer once (expected: the three-day memory survives the
-      reload and the scan re-announces it). `/muber debug` shows no
-      V-packet traffic while disconnected. Note: the shipped beta.7
-      artifact carries the old two-way-reply behavior; the redesign ships
-      from the next release.
+      the still-newer peer once, but only for peers it already remembers: a
+      peer that was dormant (suffixed build) at announcement time leaves
+      nothing to re-warn (measured in the beta.8 session). `/muber debug`
+      shows no V-packet traffic while disconnected.
+      (2026-12-21 beta.8 playtest: the FDJ messaging model confirmed in game
+      with the pure-version simulation and a full restart. The warning
+      wording changed on the user's request and ships from beta.9
+      (3a31a94); the ticket stays open until the user confirms the new
+      CurseForge line in game.)
 - [ ] MUB-22 group leg: invite a third client into a group (with the pure
       versions above, since a suffixed build broadcasts nothing); the roster
       growth fires a throttled version broadcast (minimum: no errors in
@@ -298,12 +305,12 @@ the reply never arrives.
       longer shows a "Your offer" step; the request carries the listing's
       price. On the provider side the per-city last-price memory (MUB-12)
       still updates from the mage's own price edits only.
-- [ ] MUB-24 decimal prices: type `0,50g` and `0.50g` into a price box; both
+- [x] MUB-24 decimal prices: type `0,50g` and `0.50g` into a price box; both
       commit as 0.50g and the listing advertises the decimal price (the mage
       cell, the destination button and the provider row all render "0.50g").
       Whole numbers still render plainly. Expected degradation: a beta.6-or-older
       client drops a decimal-priced entry from a newer client's summary instead
-      of breaking.
+      of breaking. (2026-12-21 beta.8 playtest: confirmed; ticket closed.)
 - [ ] MUB-25 auto-whisper on request: when A requests a portal, A's client
       whispers B a short friendly line naming the destination and the price A
       will pay: "Hi! I'd like a portal to Stormwind. Happy to pay 1g." It
@@ -325,3 +332,4 @@ Record results below when run:
 | ---- | ------ | ------ | ----- |
 | 2026-12-19 | WoW Forever (Interface 16001), Muber 0.12.0-beta.1. Client A: level 38 Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 1: all pass; the scan check confirms MUB-10 (no /who, no whisper burst; a fresh client with 0 contacts prints the whisper-discovery branch, which is the correct one). Section 2: status, peers, and disconnect/rejoin pass (MUB-5 regression confirmed); mutual visibility inconclusive: B saw A but A saw nobody; B received 23 packets from A, A received 0 from B. The B-side `/muber debug` confirmed the suspicion: `restrictionFlag=true` (the game reports B's outgoing addon messages restricted) with `sent=3(channel=2 whisper=1) failed=2 hardFails=0` (the two failures are transport route-error codes, not account blocks), and no B send reached A. That is the pre-agreed `sent>0 failed>0` game-level-block branch: a trial-account send restriction at the game level, not an Muber defect. Two-way presence stays blocked until a non-trial second account is available. Sections 3 to 6 blocked: no learned portal spell (client is not a provider, no D beacons) and B cannot whisper (no riders); this includes the MUB-4 rider check and the in-combat portal request. Section 7: no Lua errors, status/peers work, still on MuberNet after combat. Section 8: persistence and rejoin pass. Section 9: passes on Forever. Section 10: `INV_Misc_Map_01` and `INV_Misc_Gear_01` render, the `portalblue` atlas resolves, `inv_12_mage_portal` renders nothing (filed as MUB-11); the two inline-print steps output literal escape sequences, a chat-frame quirk, not evidence. MUB-1 remains unconfirmed: this session sent zero whispers, so no not-found line could correlate. |
 | 2026-12-21 | WoW Forever (Interface 16001), Muber 0.13.0-beta.6 (the beta.5 close-button behaviour was referenced for MUB-17). Client A: level 38 Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 11: MUB-18 (content spans the full width, Scan on the city filter row, nothing overlapping) and MUB-19 (minimap button defaults to bottom-left) confirmed good; both rows closed. MUB-13: the tracking ring still read off-center; the user asked to copy how other addons do it (ForeverDungeonJournal) and to add the press shrink every other minimap icon shows while held; beta.7 rebuilds the button on the FDJ construction with that press behavior. MUB-17: beta.5's hide choice hid the wrong button (the addon's own copy sat at TOPRIGHT(-5, -5), wrong for the inset frame); per user instruction beta.7 shows the template's default CloseButton and the addon draws none. New findings folded into existing tickets: MUB-20 (d) the Default Price row's side-by-side label and box read misaligned (beta.7 stacks them); MUB-21 `/muber disconnect` did not leave MuberNet for real (the status dot kept showing Connected; beta.7 leaves the channel and re-joins on `/muber on`). Five new feature requests captured for filing: an outdated-addon warning synced over the network (modeled on ForeverDungeonJournal's version check), removal of the rider "your offer" flow (the requester pays the offered price; only the offering mage remembers last prices), sub-gold decimal prices (`0,50g` / `0.50g`, no `(50s / 1g)` style), an auto-whisper to the offering mage when requesting their portal (friendly, short, with destination and price), and an auto-whisper reply to the requester when a request is accepted (friendly, short, confirming destination and price). Client constraints unchanged; sections 3 to 6 provider/offer legs stay blocked (no learned portal, B cannot whisper). |
+| 2026-12-21 | WoW Forever (Interface 16001), Muber 0.13.0-beta.8. Client A: level 38 Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 10: MUB-14 confirmed - the `dungeon` minimap atlas renders as the addon-list icon after a full client restart; ticket closed. Section 11: MUB-17 (one template close X), MUB-20 (no checkboxes on unlearned rows, Start offering gating, label centering, restacked Default Price row) and MUB-21 (the disconnect/rejoin legs really leave and rejoin MuberNet) confirmed; all three tickets closed. MUB-13 partially confirmed: the FDJ composition and the press shrink read good, but the ring still read slightly off-center (the user perceived bottom-left) and the icon read small; revision 4 re-centered the ring at TOPLEFT(-2, 1) on the measured hole offset and enlarged the icon 20 -> 22 (pressed 18 -> 20); re-checks on beta.9. Section 12: the MUB-22 FDJ messaging model confirmed in game with the pure-version simulation (both `NS.Version` edits to 0.13.0/0.13.1 plus a full restart); the user asked whether the full-restart run confirms the behavior - it does, and the /reload leg's missing re-warn is explained by the peer being dormant (suffixed build) at announcement time, leaving the login scan nothing to re-warn. Wording change requested and implemented: the warning now reads "Muber Version <new> is available (you have <old>). Update on CurseForge."; ships from beta.9, ticket stays open until the new line is confirmed in game. MUB-24 decimal prices confirmed; ticket closed. Three new tickets filed from the session: MUB-27 (the Request Portal button must not be active without an offering mage selected), MUB-28 (a Set default price button keeping the Enter/focus-loss commit), MUB-29 (state control buttons for the on/off/disconnect states; placement options presented to the user, implementation gated on the answer). Client constraints unchanged: sections 3 to 6 provider/offer legs stay blocked (no learned portal, B cannot whisper). |

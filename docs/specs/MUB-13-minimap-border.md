@@ -1,9 +1,12 @@
 # MUB-13: Minimap icon missing its border ring
 
-Status: revised 2026-12-21 (ring placement copied from ForeverDungeonJournal;
-see the reference-recipes and revision-2 sections at the bottom); revised
-2026-12-20 (TOPLEFT anchor and glow); filed 2026-12-20 from user feedback on
-the minimap button: the icon has no border/outer circle.
+Status: revised 2026-12-21 (revision 4: the ring is re-centered at
+TOPLEFT(-2, 1) and the icon enlarged to 22px after the beta.8 playtest; see
+the revision-4 section at the bottom); revised 2026-12-21 (ring placement
+copied from ForeverDungeonJournal; see the reference-recipes and revision-2
+sections at the bottom); revised 2026-12-20 (TOPLEFT anchor and glow); filed
+2026-12-20 from user feedback on the minimap button: the icon has no
+border/outer circle.
 
 Note 2026-12-21: MUB-16 (0.13.0-beta.4) removed the LibDBIcon path entirely;
 the own button is the only path and the orphaned `MinimapButtonIcon` constant
@@ -227,3 +230,38 @@ fallback path via a new harness option `noTextureSetAtlas` (shadows
 In-game gate: the portal glyph sits centered inside the ring at the default
 angle and after a drag; the icon visibly shrinks while the mouse button is
 held and restores on release, including after a drag that ends off-button.
+
+## Revision 4, 2026-12-21: ring re-centered and icon enlarged (beta.9)
+
+Beta.8 playtest: the FDJ composition and the press shrink are confirmed good,
+but the ring still read slightly off-center - the user perceived it bottom-left
+- and the icon read small inside the ring.
+
+Measured, not re-derived (the lesson of revisions 1-2): FDJ's own 54x54
+TOPLEFT(-1, 1) anchor on the 31x31 button lands the ring's visible hole 1.2px
+right of the button center (WoW `SetPoint` offsetY is y-up, so the -1 x-offset
+does not cancel the hole's canvas bias the way it appears to), and the
+`mageportalalliance`/`mageportalhorde` atlas cell's glyph mass centroid sits
+0.675px left and 1.3px below the cell center - which reads as a bottom-left
+bias even when the frame geometry is centered. The background disc (136467)
+is perfectly centered and was never the problem.
+
+Implementation (in `UI/MinimapButton.lua` and `Core/Constants.lua`):
+
+- Ring: `SetPoint("TOPLEFT", button, "TOPLEFT", -2, 1)` (was -1, 1); still
+  54x54, texture 136430, OVERLAY. The -2 x-offset centers the hole to within
+  0.2px of the button center.
+- Icon: `NS.MinimapLayout.IconSize` 20 -> 22 and `PressedIconSize` 18 -> 20
+  (the user asked for a bigger glyph). The ring is an OVERLAY drawn on top of
+  the ARTWORK icon, so its stroke clips the enlarged glyph's outer edge; the
+  22px glyph still sits inside the ~31.2px visible hole (54px draw, scale
+  0.84375) with the stroke grazing it - accepted.
+- Background disc stays 20x20 CENTER; the button stays 31x31; the glow stays
+  136477; the placement radius and default angle stay MUB-19's.
+
+Tests (`tests/ui_test.lua`): the border pin moves to the (-2, 1) offsets; the
+composition and press-shrink pins move to 22/20. Gates green.
+
+In-game gate (beta.9): the ring reads centered on the portal icon at the
+default angle and after a drag; the glyph reads bigger inside the ring; the
+press shrink still works.
