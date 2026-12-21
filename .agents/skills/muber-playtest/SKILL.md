@@ -82,18 +82,19 @@ When the user reports what they saw:
 
 After every round, remove what recent fixes superseded:
 
-- Unchecked checklist rows for tickets that are closed or confirmed gone.
-  Fold the confirmation into one checked row or a dated note; do not leave
-  dead checkboxes.
+- Checklist rows for tickets confirmed this round leave the live file per
+  `muber-issues` §3 step 5 (archived at close, not left as dead
+  checkboxes). Unchecked rows for tickets that are confirmed gone prune
+  the same way; the confirmation belongs in the dated results-table row.
 - Notes that promise a re-run that already happened ("awaits the re-run
   after ..."), or point at a procedure that moved or a spec deleted with
   its closed ticket.
 - Tracker sentences that flag a decision the user already made.
 
-Keep: checked rows (the results table history), blocked rows with their
-unblock conditions, and anything still awaiting a session. The VERIFICATION.md
-header rule ("nothing is deleted" applies to *confirmed* steps) does not
-protect obsolete unchecked rows.
+Keep: blocked rows with their unblock conditions, checked rows for tickets
+still awaiting confirmation, and anything still awaiting a session. The
+archive preserves closed proof; the live file holds only open items, and
+the results table is the history of what passed.
 
 ## 5. After the round
 

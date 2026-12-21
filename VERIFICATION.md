@@ -5,8 +5,10 @@ content on the modern Midnight-engine client). Run through this after any change
 to networking, protocol, or UI code.
 
 Confirmed steps are marked `[x]` and their outcome is recorded in the dated
-results table at the bottom; nothing is deleted, so a re-run after a UI change
-can still see what passed before.
+results table at the bottom. When a ticket closes, its proof rows move to
+`docs/archive/VERIFICATION-history.md` (per the `muber-issues` skill §3),
+so the live checklist holds only items still awaiting a session. Nothing
+is deleted: the archive and the results table keep what passed before.
 
 The closed per-beta proof sections (original sections 11-16) were archived
 on 2026-12-21 to `docs/archive/VERIFICATION-history.md`; the open items they
