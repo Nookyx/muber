@@ -60,6 +60,31 @@ not per-agent duplicates: read it fully before changing code.
 | `.agents/skills/muber-playtest/` | Playtest cockpit: the "what can I verify now" writeup from the tracker and VERIFICATION.md, the standing client constraints, taking results back, and obsolete-row pruning. |
 | `.agents/skills/implement-unattended/` | Unattended sessions: the user's standing authorization to decide instead of ask, the decision log at `docs/DECISIONS.md`, and the close-with-release contract. |
 
+## Local WoW Forever install (reference)
+
+A WoW Forever client is installed on this machine at
+`/mnt/c/Program Files (x86)/World of Warcraft/_forever_` (the WSL mount of a
+Windows install; the game root is `/mnt/c/Program Files (x86)/World of
+Warcraft`). Its `Interface/AddOns` folder holds the maintainer's installed
+addons - ForeverDungeonJournal, MinimapButtonButton, Posty_Forever, Questie,
+Auctionator, Baganator, Prat-3.0, GatherLite, and others. They are valid
+reference material for feature implementations: read how a shipped addon
+builds a minimap button, a tooltip, or a settings row instead of guessing
+(ForeverDungeonJournal's composition is the precedent behind MUB-13 and
+MUB-22). They are read-only references: never modify them, never depend on
+them at runtime (the Muber independence rule applies as it does to Wuber),
+and never copy their code into Muber.
+
+The `wow` MCP server does not auto-detect this install: its default probes
+are plain Windows roots. Its local-file tools (model/creature/texture/map
+export, item/creature/map search) need
+`WOW_INSTALL_PATH=/mnt/c/Program Files (x86)/World of Warcraft` - the root
+that contains `_forever_`, not the `_forever_` folder itself. The API and
+Blizzard UI-source tools work without it. That root also exposes the
+maintainer's other clients (`_retail_`, `_classic_era_`, `_classic_`), and
+the local-file tools default to the first install found - retail - so pass
+`flavor="forever"` explicitly when exporting or searching Forever content.
+
 ## Hard rules
 
 1. Ask, do not guess. If an instruction is ambiguous, contradicts an
