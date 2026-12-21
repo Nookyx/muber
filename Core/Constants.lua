@@ -164,11 +164,12 @@ NS.RefreshmentIcons = {
     Drink = "Interface\\Icons\\INV_Drink_15",
 }
 
--- MUB-35: the star used by the Find-tab rate-driver row. Spell_Nature_StarFall
--- (FileDataID 136096) was verified present in the Forever interface files; the
--- same glyph is drawn for all five rating buttons. UI-only art, the wire never
--- reads it.
-NS.StarIcon = "Interface\\Icons\\Spell_Nature_StarFall"
+-- MUB-35: the star used by the Find-tab rate-driver row. The pick is
+-- Spell_priest_divinestar_holy (FileDataID 608954), revised 2026-12-21 on the
+-- beta.3 playtest from Spell_Nature_StarFall 136096; verified present in the
+-- Forever interface files. The same glyph is drawn for all five rating
+-- buttons. UI-only art, the wire never reads it.
+NS.StarIcon = "Interface\\Icons\\Spell_priest_divinestar_holy"
 
 NS.PortalByCode = {}
 NS.PortalByName = {}
