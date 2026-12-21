@@ -115,6 +115,12 @@ House rules for this file:
   restriction tracks the account, not the realm (the API docs say
   realm-controlled). Two-way presence needs a non-trial second account.
   (2026-12-19 playtest, 0.12.0-beta.1)
+- `LeaveChannelByName` is a bare legacy global on Forever: there is no
+  `C_ChatInfo.LeaveChannelByName` variant, and Blizzard's own `/leave` and
+  the ChannelList UI call the bare global with a plain name. A channel
+  leave must also set a persistent flag the maintenance ticker honors, or
+  the 5s join retry re-joins behind the user's back. (MUB-21,
+  0.13.0-beta.7)
 
 ## MUB-1: the "never visible" not-found goal (beta.14: clock-origin fix)
 
@@ -188,3 +194,11 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   (the non-mage line, class gating) and branding (window title, minimap
   tooltip). Internal identifiers keep their historical names. New
   player-facing text must follow the convention. (MUB-31, 0.14.0-beta.2)
+
+## Beta wire compatibility (user instruction)
+
+- Muber is not released: beta builds may break older beta builds, so hard
+  rule 13's one-release-cycle wire compatibility does not bind beta wire
+  changes. Design each wire change on its own merits. Revisit at the first
+  stable release. (2026-12-21 user instruction; the entry carrying it is
+  archived in `docs/archive/DECISIONS-history.md`)

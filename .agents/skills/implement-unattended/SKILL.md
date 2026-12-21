@@ -79,10 +79,11 @@ never grow over time.
 - When the user returns and reviews, each entry gets confirmed or
   declined, and the log is cleaned up as resolutions land: a confirmed
   entry's durable facts move to `docs/specs/KNOWLEDGE.md` (or the
-  relevant spec or CHANGELOG) and the entry is removed; a declined entry
-  is removed once the user's verdict is recorded, and the follow-up work
-  it triggers is tracked where work is tracked (a MUB ticket or the
-  task itself), not in the log.
+  relevant spec or CHANGELOG) and the entry moves to the archive
+  (`docs/archive/DECISIONS-history.md`); a declined entry moves to the
+  archive once the user's verdict is recorded, and the follow-up work it
+  triggers is tracked where work is tracked (a MUB ticket or the task
+  itself), not in the log.
 - An iteration that is itself unattended starts a fresh cycle: it logs
   its own new decisions the same way.
 - A review round ends with the log back at its empty header state.
