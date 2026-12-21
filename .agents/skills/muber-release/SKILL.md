@@ -40,9 +40,9 @@ is broken and the maintainer explicitly approves the fallback.
    `tools/package.lua` falls back to the base version's section. The section
    must cover everything since the last release players got; read the diff
    for anything that talks to other players (wire format, payloads).
-3. Re-run both gates after the bump, then commit as `Release X.Y.Z` (the
-   one sanctioned exception to Conventional Commits, per `AGENTS.md`
-   §Git rules).
+3. Re-run both gates after the bump, then commit as `chore(release):
+   <version>` per the Conventional Commits rule in `AGENTS.md` §Git rules;
+   releases get no special format.
 
 ## 2. Package smoke test
 

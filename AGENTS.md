@@ -199,9 +199,7 @@ for the same base version takes the next suffix number).
   mark a breaking change with `!` after the type or a `BREAKING CHANGE:`
   footer. Keep the MUB ticket in the subject or a `Refs:` footer, e.g.
   `feat: rework the My Portals offer rows (MUB-37)`. Apply to new commits;
-  do not rewrite existing history to retrofit it. The one sanctioned
-  exception: release commits use `Release X.Y.Z`, the convention carried
-  consistently through the history (the `muber-release` skill).
+  do not rewrite existing history to retrofit it.
 - One logical change per commit; do not commit unrelated churn.
 - Update `CHANGELOG.md` under a version heading when behavior changes.
 - Do not commit generated artifacts or anything under a local scratch
