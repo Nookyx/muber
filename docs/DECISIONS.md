@@ -373,3 +373,97 @@ entry carries:
   section; position, width, label and tooltip text are one `CreateButton`
   call plus the `RefreshNetwork` flip, so a rename or move is a small edit
   after playtest feedback.
+
+## 2026-12-21: beta.3 cycle - MUB-32..36 filed and designed (unattended run)
+
+- **Decision:** the five features filed on this turn are MUB-32 (payment
+  confirmation whisper), MUB-33 (stats tab), MUB-34 (food and drink
+  refreshments), MUB-35 (rider review) and MUB-36 (driver note); the next
+  tracker id becomes MUB-37. The new beta is 0.14.0-beta.3 (published tags
+  are never re-cut). Each feature gets its own spec under `docs/specs/` and
+  its own commit, test-first.
+- **Alternatives:** bundling the five into one "beta.3 mega commit": 2/10.
+  The repo rule is one logical change per commit, and five features sharing
+  one commit would make a revert all-or-nothing.
+- **Why:** the user filed the five features in one message and asked for an
+  unattended implementation plus a beta.3 release and playtest writeup; the
+  ticket ids continue the existing sequence and the release follows the
+  standing tag-triggered process.
+- **Revisit:** any ticket can be reopened or re-scoped on a later turn; the
+  specs and commits stay independent.
+
+## 2026-12-21: MUB-33 icon and stat surface (agent's choice)
+
+- **Decision:** the Stats tab icon is `Interface\Icons\INV_Misc_Book_02`
+  (FileDataID 133734, the ledger book); the tab is a fourth tab in the
+  existing tabbed shell with plain text rows, no charts.
+- **Alternatives:**
+  - `INV_Misc_Note_01` (page with pen): 6/10. Reads as "writing", not
+    "tallying"; the ledger book is the classic statistics glyph.
+  - `Spell_Nature_StarFire`: 4/10. Reads as a spell, not statistics; the
+    star family is reserved for MUB-35 reviews.
+  - Chart/graph rendering: 3/10. The harness frames are text-only and the
+    repo has no drawing precedent; text rows are the proven surface.
+- **Why:** the user asked for "a suitable icon or propose options"; all
+  candidates were verified present on Forever by direct texture export, and
+  the ledger book is the most legible statistics glyph at tab size. The
+  options stay listed here so the user can swap the icon in playtest.
+- **Revisit:** the icon is one entry in `NS.TabIcons` (`Core/Constants.lua`)
+  plus the tab-creation call in `UI/MainFrame.lua`; swapping is a two-line
+  change.
+
+## 2026-12-21: MUB-34 icon and price semantics (agent's choice)
+
+- **Decision:** food icon `INV_Misc_Food_73CinnamonRoll` (134029, Conjured
+  Cinnamon Roll, item 22895 req 55, the highest conjured food on Forever),
+  drink icon `INV_Drink_15` (132802, teacup). Refreshment prices are gold
+  strings in the beacon ("0" = free, "" = not offered); the rider's request
+  flag is "F"/"D"/"FD".
+- **Alternatives:**
+  - Drink icon `INV_Misc_Food_73CinnamonRoll`-style water glyph or the
+    Crystal Water item icon: 5/10. Crystal Water (8079) is the highest
+    conjured drink but has no distinct icon family; the teacup is the
+    recognizable drink icon.
+  - Per-item choice in the UI (pick which food/drink): 3/10. The ride is
+    about the service, not the exact bun; free-or-price is the ask.
+- **Why:** the user asked for "the highest-level conjured food/drink
+  icons"; the tier table was verified against the Forever item data
+  (Cinnamon Roll 22895 and Crystal Water 8079 both req 55) and all four
+  candidate textures were exported and verified present.
+- **Revisit:** the icon paths live in `NS.TabIcons`/`NS.RefreshmentIcons`
+  (`Core/Constants.lua`); swapping an icon is a one-line change.
+
+## 2026-12-21: MUB-35 review scope (agent's choice)
+
+- **Decision:** reviews are global per driver (count and average), not
+  per-city; the rider sends kind `S` once per accepted ride, matched on the
+  sender name (rule 12), and the request record is marked `reviewed`.
+- **Alternatives:**
+  - Per-city rating breakdown: 5/10. The data would be sparse (a driver's
+    riders rarely repeat a city) and the stats tab would grow a matrix;
+    revisit if the user asks after real traffic.
+  - Channel-broadcast reviews: 3/10. Reviews are between two players; the
+    channel carries discovery, not gossip.
+- **Why:** the user asked for "a review (1-5 star rating) to their
+  drivers"; the whisper-only kind keeps the channel clean and the sender
+  match is the trust rule the codebase already uses.
+- **Revisit:** the S kind, the `reviewed` flag and the stats fields are
+  additive; per-city ratings can be added later without a wire break.
+
+## 2026-12-21: MUB-36 note wire shape (agent's choice)
+
+- **Decision:** the note rides in D beacon fields 11 (default) and 12
+  (city notes as `CODE=text,...`), never inside the summary field; both are
+  best-effort within the 64-char `CleanField` cap, truncation accepted.
+- **Alternatives:**
+  - Notes inside the summary field: 2/10. The old clients parse field 8
+    with `^([%u]+):([%d.]+)$`; any note text breaks the price parse and
+    degrades the whole listing for old peers.
+  - A separate whisper packet per note: 4/10. Notes are listing metadata,
+    not traffic; the beacon already carries the listing.
+- **Why:** the user asked for a size-limited note riders can see; trailing
+  beacon fields are the established compatible extension point (MUB-34 uses
+  the same pattern), and the 64-char cap keeps the packet inside the
+  250-byte budget with room to spare.
+- **Revisit:** the field layout is one `BuildBeacon`/`ReceiveBeacon` edit;
+  if 64 chars proves too short in playtest, the cap is a constant.
