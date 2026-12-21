@@ -48,3 +48,32 @@ entry carries:
 - **Revisit:** the user can reject the construction in the beta.7 playtest;
   reverting to full-button art is a one-block change in `Ensure()`. The press
   sizes are `MinimapLayout.IconSize`/`PressedIconSize` constants.
+## MUB-14: addon-list icon is the `dungeon` minimap atlas
+
+- **Decision:** replace `## IconAtlas: portalblue` with `## IconAtlas:
+  dungeon` in `Muber.toc` (the Blizzard minimap dungeon marker, 50x50 cell in
+  `interface/minimap/objecticonsatlas.blp`, sheet 1121272, verified present on
+  the Forever atlas index).
+- **Alternatives:**
+  - Wait for the user's in-game preview pick (the spec's original gate):
+    3/10 under unattended authorization. The user likes "the swirl icon that
+    is used on map addons to show where dungeons"; `dungeon` is the closest
+    pinnable Blizzard asset to that description (marker-style, neutral,
+    non-faction, non-city-bound), and the spec itself could not identify a
+    single standard swirl asset. Shipping it gives the user something
+    concrete to confirm or reject in the addon list after a full client
+    restart.
+  - A file icon (`inv_netherportal`, a swirl color, cyclone): 5/10. The
+    `portalblue` family was the rejected status quo's neighbor, and the file
+    icons need `## IconTexture:` plus path fragility; the atlas directive is
+    already in use and resolution is index-backed.
+- **Why:** the user's stated taste (map-addon dungeon markers) maps most
+  directly onto Blizzard's own `dungeon` minimap marker; it is neutral and
+  verified on the target client. A TOC icon change needs a full client
+  restart (not `/reload`) to appear in the addon list, and Muber is installed
+  as a copy in the Forever AddOns folder, so the reinstall/restart is part of
+  the user's next playtest.
+- **Revisit:** if the user rejects `dungeon` after seeing it in the addon
+  list, the remaining grounded candidates are in the MUB-14 spec's preview
+  section (swirl files, `dungeonskull`, portal files); swapping the one TOC
+  line is trivial.

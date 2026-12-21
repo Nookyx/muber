@@ -1,6 +1,7 @@
 # MUB-14: Choose a different addon-list icon
 
-Status: blocked (waiting on the user's pick). Filed 2026-12-20 from user
+Status: fixed 2026-12-21, awaiting confirmation (unattended pick: the
+`dungeon` minimap atlas; see docs/DECISIONS.md). Filed 2026-12-20 from user
 feedback: the addon-list icon should be reconsidered; the user likes "the
 swirl icon that is used on map addons to show where dungeons are"; proposals
 must be neutral (not faction-specific, not city-bound) and the user must be
