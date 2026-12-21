@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-beta.8
+- MUB-22: the outdated-version warning now follows ForeverDungeonJournal's messaging model. Only a bare "X.Y" or "X.Y.Z" version participates in the version exchange, so a beta (suffixed) build such as 0.13.0-beta.8 is dormant by design: it neither announces nor warns nor answers, and peers ignore its announcements. The check activates on bare release versions; while Muber ships suffixed betas it stays quiet, which is the intended behavior.
+- MUB-22: the exchange no longer ping-pongs. Only the newer peer answers an older peer's announcement, with a jittered re-broadcast of its own version (1-5s); the older peer warns once per peer and version and never replies; same-version peers stay fully silent. Beta.7's session-scoped reply dampener is gone because the newer-only rule removes the ping-pong at the source.
+- Unchanged: the 3-day per-peer warning memory with keep-alive refresh, the login scan that prunes and re-warns (it now also prunes unparseable records), the 8s-after-login broadcast, the roster-growth broadcast, the 10s throttle, and the disconnect / network-disabled gates. No wire or schema changes: the "V" packet is byte-identical to beta.7's, so the versions interoperate on the channel; a beta.7 peer still applies its older rules to a bare version it hears.
+
 ## 0.13.0-beta.7
 - MUB-13: the minimap button is rebuilt on the ForeverDungeonJournal construction: a 20x20 background disc plus a 20x20 icon child drawing the faction portal atlas, inside the existing 54x54 tracking ring, with geometry that compensates for the ring art's off-centre canvas - beta.6's ring still read off-centre over the icon. The icon also shrinks slightly (20x20 to 18x18) while the mouse button is held and springs back on release, like the other minimap icons. The hover glow and the saved per-character angle are unchanged.
 - MUB-14: the addon-list icon is now the `dungeon` minimap atlas (Blizzard's dungeon marker) instead of `portalblue`, the closest pinnable Blizzard asset to the map-addon dungeon swirl. A TOC icon change needs the AddOns copy reinstalled and a full client restart (not `/reload`) to show.
