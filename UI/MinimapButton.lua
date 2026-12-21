@@ -162,8 +162,9 @@ function MinimapButton:Ensure()
     -- extent and read as off-center; the FDJ composition keeps the art
     -- inside the ring like every other minimap addon on the client. The ring
     -- art is genuinely off-center in its 64x64 canvas (measured: visible
-    -- ring center (21,20) vs canvas center (31.5,31.5)), and the FDJ
-    -- TOPLEFT(-1, 1) offset compensates, so the composition lands centered.
+    -- ring center (21,20) vs canvas center (31.5,31.5)); FDJ's TOPLEFT(-1, 1)
+    -- still lands the hole 1.2px right of the button center, so the MUB-13
+    -- revision re-anchors the ring at TOPLEFT(-2, 1) (see below).
     local bg = button:CreateTexture(nil, "BACKGROUND")
     bg:SetTexture(136467) -- Interface\Minimap\UI-Minimap-Background
     bg:SetSize(20, 20)
@@ -172,10 +173,12 @@ function MinimapButton:Ensure()
     -- Faction-specific portal atlas (32x32 minimap art); fall back to the
     -- Alliance icon for neutral or unknown factions. FDJ's guarded SetAtlas
     -- pattern (SetStepRowDungeonIcon in the same file): pcall the atlas draw
-    -- with useAtlasSize=false so the explicit 20x20 size survives, and when
-    -- the API is missing or errors, fall back to the button's own full-button
-    -- atlas art (the beta.6 path, degraded but visible) instead of shipping
-    -- an empty ring.
+    -- with useAtlasSize=false so the explicit layout size survives (MUB-13
+    -- revision: 22px, enlarged from FDJ's 20px recipe so the glyph reads
+    -- bigger inside the ring; the ring is an OVERLAY, so its stroke clips the
+    -- enlarged glyph's edge, accepted), and when the API is missing or errors,
+    -- fall back to the button's own full-button atlas art (the beta.6 path,
+    -- degraded but visible) instead of shipping an empty ring.
     local atlas = ConstantsMod.MinimapIcons[UtilMod.Faction()] or ConstantsMod.MinimapIcons.Alliance
     local icon = button:CreateTexture(nil, "ARTWORK")
     icon:SetSize(layout.IconSize, layout.IconSize)
@@ -191,13 +194,16 @@ function MinimapButton:Ensure()
     -- Interface\Minimap\MiniMap-TrackingBorder art (FileDataID 136430), the
     -- ring Blizzard's own UI uses for the queue status frame, world map and
     -- spec rings. Beta.4 showed the LibDBIcon-style 53x53 TOPLEFT(0,0) on a
-    -- 30x30 button renders off-center in Forever, so the geometry is copied
-    -- verbatim from ForeverDungeonJournal (the Forever-native addon): a
-    -- 54x54 ring at TOPLEFT(-1, 1) on its 31x31 button. It inherits the
+    -- 30x30 button renders off-center in Forever, so the ForeverDungeonJournal
+    -- geometry was the baseline. The MUB-13 revision (beta.8 playtest: the
+    -- ring still read slightly off-center) measured FDJ's own TOPLEFT(-1, 1):
+    -- the hole center lands 1.2px right of the button center, and the glyph's
+    -- mass centroid sits further bottom-left inside the hole. Shifting the x
+    -- offset to -2 centers the hole to within 0.2px. The ring inherits the
     -- button's strata and is not itself clickable.
     local border = button:CreateTexture("MuberMinimapBorder", "OVERLAY")
     border:SetSize(54, 54)
-    border:SetPoint("TOPLEFT", button, "TOPLEFT", -1, 1)
+    border:SetPoint("TOPLEFT", button, "TOPLEFT", -2, 1)
     border:SetTexture(136430)
 
     -- MUB-15: the hover glow every minimap-button addon shows, the exact

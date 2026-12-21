@@ -1242,11 +1242,14 @@ end)
 -- MUB-13 beta.7 rework: the ForeverDungeonJournal composition. Beta.6 drew
 -- the faction atlas full-button (31x31), which overflowed the ring's visible
 -- extent and read as off-center; the FDJ recipe (CreateFallbackMinimap in
--- ForeverDungeonJournal/Core/Journal.lua) keeps a 20x20 background disc and a
--- 20x20 icon centered inside the 54x54 ring. The ring art is genuinely
--- off-center in its 64x64 canvas (measured: visible ring center (21,20) vs
--- canvas center (31.5,31.5)), and the FDJ TOPLEFT(-1,1) ring offset
--- compensates, so the composition lands centered.
+-- ForeverDungeonJournal/Core/Journal.lua) keeps a background disc and an icon
+-- centered inside the 54x54 ring. The ring art is genuinely off-center in its
+-- 64x64 canvas (measured: visible ring center (21,20) vs canvas center
+-- (31.5,31.5)); the FDJ TOPLEFT(-1,1) offset still lands the hole 1.2px right
+-- of the button center, so the MUB-13 revision re-anchors the ring at
+-- TOPLEFT(-2,1) (measured residual 0.2px) and enlarges the icon from the FDJ
+-- 20px recipe to 22px so the glyph reads bigger inside the ring (the ring is
+-- an OVERLAY, so its stroke clips the enlarged glyph's edge; accepted).
 T.test("MUB-13: the minimap button uses the FDJ background/icon/ring composition", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -1268,8 +1271,8 @@ T.test("MUB-13: the minimap button uses the FDJ background/icon/ring composition
 
     local icon = NS.MinimapButton.icon
     T.ok(icon, "an icon texture exists")
-    T.eq(icon.width, 20, "the icon is 20px wide, the FDJ recipe size")
-    T.eq(icon.height, 20, "the icon is 20px tall, the FDJ recipe size")
+    T.eq(icon.width, 22, "the icon is 22px wide, enlarged from the FDJ 20px recipe (MUB-13)")
+    T.eq(icon.height, 22, "the icon is 22px tall, enlarged from the FDJ 20px recipe (MUB-13)")
     T.eq(icon.points[1][1], "CENTER", "the icon centers on the button")
     T.eq(icon.points[1][2], button, "the icon anchors to the button")
     T.eq(icon.points[1][3], "CENTER", "the icon aligns center-to-center")
@@ -1330,20 +1333,21 @@ T.test("MUB-13: the icon falls back to button atlas art when SetAtlas is missing
     local icon = NS.MinimapButton.icon
     T.ok(icon, "the icon child still exists")
     T.eq(icon.atlas, nil, "no atlas draw happened")
-    T.eq(icon.width, 20, "the icon keeps its FDJ geometry")
+    T.eq(icon.width, 22, "the icon keeps its layout size")
     T.ok(NS.MinimapButton.background, "the background disc still exists")
     T.ok(client.controls["MuberMinimapBorder"], "the ring still exists")
     T.clean(world)
 end)
 
 -- MUB-13 regression: the own minimap button (no LibDBIcon) carries the classic
--- tracking border ring with the geometry copied verbatim from
--- ForeverDungeonJournal (the Forever-native addon): a 31x31 button and a
--- 54x54 ring anchored TOPLEFT(-1, 1). Beta.4 proved the LibDBIcon-style
--- 53x53 TOPLEFT(0,0) on a 30x30 button renders off-center in Forever, so the
--- copied geometry, not a re-derived one, is what gets pinned. Named texture,
--- so the harness control registry can see it; placement and look still need
--- the in-game check.
+-- tracking border ring: a 31x31 button and a 54x54 ring anchored TOPLEFT(-2, 1).
+-- Beta.4 proved the LibDBIcon-style 53x53 TOPLEFT(0,0) on a 30x30 button
+-- renders off-center in Forever, so the FDJ recipe was the baseline; the MUB-13
+-- revision then measured FDJ's own TOPLEFT(-1, 1) landing the ring hole 1.2px
+-- right of the button center (the glyph's mass centroid reads further
+-- bottom-left inside the hole) and shifted the x offset to -2, which centers
+-- the hole to within 0.2px. Named texture, so the harness control registry
+-- can see it; placement and look still need the in-game check.
 T.test("the own minimap button carries the classic tracking border ring", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -1361,7 +1365,7 @@ T.test("the own minimap button carries the classic tracking border ring", functi
     T.eq(border.points[1][1], "TOPLEFT", "the border anchors TOPLEFT")
     T.eq(border.points[1][2], button, "the border anchors to the button itself")
     T.eq(border.points[1][3], "TOPLEFT", "the border aligns with the button corner")
-    T.eq(border.points[1][4], -1, "the border sits 1px left, the FDJ offset")
+    T.eq(border.points[1][4], -2, "the border sits 2px left: FDJ's -1 lands the hole 1.2px right of center; -2 centers it (MUB-13)")
     T.eq(border.points[1][5], 1, "the border sits 1px up, the FDJ offset")
 
     -- MUB-15: the hover glow, the exact LibDBIcon r57 SetHighlightTexture
