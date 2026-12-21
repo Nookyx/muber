@@ -66,7 +66,7 @@ function Presence.SendGoodbye()
     local sent = 0
     if TransportMod.OnNetwork() and TransportMod.SendChannel(fields, "channel:G") then sent = sent + 1 end
 
-    -- MUB-5: only whisper a goodbye to a contact we heard from recently.
+    -- Only whisper a goodbye to a contact we heard from recently.
     -- ListPeers is sorted newest seenAt first, so filtering by GoodbyeFresh
     -- keeps the freshest contacts and the cap below never drops a fresh one
     -- in favour of a stale one.

@@ -19,7 +19,7 @@ local lastRoundAt = -1000
 local lastMaintainAt = 0
 local lastGossipAt = {}
 local lastGossipReplyAt = {}
--- MUB-3 B3: when the last probe whisper was sent, and the streak of
+-- When the last probe whisper was sent, and the streak of
 -- not-found-shaped lines that matched no recent whisper while probes were
 -- flowing. The streak trips the suspect flag (NS.State.notFoundSuspectUntil);
 -- both reset when a line correlates or the flow window closes.
@@ -55,7 +55,7 @@ local function NetworkTables()
     return network.peers, network.direct, network.candidates, network.offline, network.seenMages
 end
 
--- MUB-3 B2: the bounce-count table, kept separate from the offline table so
+-- The bounce-count table, kept separate from the offline table so
 -- the escalating cooldown survives the offline record expiring or being
 -- cleaned. Entry shape: { n = consecutive bounces, at = last bounce time }.
 local function BounceTable()
@@ -92,7 +92,7 @@ end
 local function TouchOffline(key)
     local peers, direct, candidates, offline = NetworkTables()
     if offline[key] then offline[key] = nil end
-    -- MUB-3 B2: inbound traffic from the name ends the bounce streak.
+    -- Inbound traffic from the name ends the bounce streak.
     BounceTable()[key] = nil
     local peer, directEntry, candidate = peers[key], direct[key], candidates[key]
     if peer then
@@ -320,7 +320,7 @@ function Discovery.Providers()
     return active
 end
 
--- MUB-4: one shared test for "this name is in an active offline cooldown":
+-- One shared test for "this name is in an active offline cooldown":
 -- the not-found back-off record (untilAt) or the rejection record
 -- (rejectedUntil) still lies in the future. Readers: Discovery.Probe,
 -- Discovery.WhisperRound and the beacon rider gate in Net.Beacons.
@@ -434,12 +434,12 @@ function Discovery.Probe(name, force, address, source)
         record.lastQueryAt = now
         record.tries = (record.tries or 0) + 1
         qHistory[#qHistory + 1] = now
-        lastProbeAt = now -- MUB-3 B3: opens the flow window for the suspect streak.
+        lastProbeAt = now -- opens the flow window for the suspect streak.
     end
     return ok
 end
 
--- MUB-3 B1: freshness gate on probe targets. A non-contact, non-direct
+-- Freshness gate on probe targets. A non-contact, non-direct
 -- candidate is only probe-eligible while its latest suggestion is fresh:
 -- LEGACY and UNKNOWN entries are persisted saves or unsourced remnants that
 -- go stale fastest, HELPER/SEED are volunteer lists, GOSSIP is added fresh
@@ -484,7 +484,7 @@ end
 function Discovery.WhisperRound(scope, force)
     if not MuberDB or TransportMod.cantSend then return 0 end
     local now = Now()
-    -- MUB-3 B3: while the suspect flag is armed, automatic rounds pause and
+    -- While the suspect flag is armed, automatic rounds pause and
     -- send nothing; a forced scan (the player's own /muber scan) still
     -- answers. The check runs before lastRoundAt is set, so the first round
     -- after the pause fires immediately.
@@ -502,8 +502,8 @@ function Discovery.WhisperRound(scope, force)
             local record = peers[entry.key] or candidates[entry.key] or direct[entry.key] or entry
             local blockedNow = Discovery.IsOffline(entry.name)
             local maxed = not entry.contact and not entry.direct and (record.tries or 0) >= ConstantsMod.Network.CandidateTries
-            -- MUB-3 B1: a suggestion that went stale is not a probe target
-            -- anymore. This is the beta.9 storm defense: 49 stale candidates,
+            -- A suggestion that went stale is not a probe target
+            -- anymore. This is the storm defense: 49 stale candidates,
             -- most logged out long before the round, must not be re-whispered
             -- every retry gap just because they survived in the table.
             local stale = not entry.contact and not entry.direct and
@@ -514,7 +514,7 @@ function Discovery.WhisperRound(scope, force)
                 not (record.rejectedUntil and record.rejectedUntil > now) and
                 now - (record.lastQueryAt or 0) >= (force and 15 or gap) then
                 if (entry.contact or entry.direct) and (record.tries or 0) >= ConstantsMod.Network.SilentProbeLimit then
-                    -- MUB-1: a trusted peer that would be probed now but has
+                    -- A trusted peer that would be probed now but has
                     -- already used its probe budget is taken offline with reason
                     -- SILENT instead of being re-probed. On Forever the not-found
                     -- line can arrive as an unreadable secret value, so the
@@ -617,7 +617,7 @@ function Discovery.MarkOffline(name, reason)
     local record = candidates[key] or direct[key] or peers[key]
     local tries = record and (record.tries or 0) or 0
     local rejectedUntil = tries >= ConstantsMod.Network.CandidateTries and now + ConstantsMod.Network.RejectedCooldown or nil
-    -- MUB-3 B2: escalating back-off, mirrored from Wuber's OFFLINE_FOR /
+    -- Escalating back-off, mirrored from Wuber's OFFLINE_FOR /
     -- OFFLINE_FOUNDER / OFFLINE_AGAIN. The first not-found bounce cools down
     -- for OfflineCooldown, a second consecutive bounce for
     -- OfflineCooldownSecond, a third or later for OfflineCooldownThird. The
@@ -661,7 +661,7 @@ function Discovery.MarkOffline(name, reason)
 end
 
 -- The server may wrap the missing name in ASCII quotes, in UTF-8 curly quotes
--- (U+2018/U+2019/U+201C/U+201D) or in none at all. Beta.9 field data showed
+-- (U+2018/U+2019/U+201C/U+201D) or in none at all. Field data showed
 -- plain, prefix-matching lines that still failed correlation, so the extractor
 -- must not depend on one quote style. Read the text between the known prefix
 -- and suffix, then trim quote characters from both ends. Trimming matches
@@ -730,7 +730,7 @@ function Discovery.ShouldSuppressNotFoundMessage(message)
     return key ~= nil
 end
 
--- MUB-1 diagnostics: record what CHAT_MSG_SYSTEM actually delivers: a count
+-- Record what CHAT_MSG_SYSTEM actually delivers: a count
 -- of every line plus a ring buffer with each line's issecretvalue verdict
 -- and, when plain, a short excerpt. Never store a secret value itself
 -- (secret-values rule): only the verdict is kept.
@@ -771,7 +771,7 @@ function Discovery.OnSystemMessage(message)
     end
     if verdict == "secret" then
         if NS.State then NS.State.secretSystemMessages = (NS.State.secretSystemMessages or 0) + 1 end
-        -- MUB-1 diagnostics (beta.6): a secret system line right after a
+        -- A secret system line right after a
         -- Muber whisper is a suspected (unreadable) not-found response.
         -- Blizzard's filter wrapper skips callbacks on secret arguments
         -- (canaccessvalue gate, ChatFrameFilters.lua ApplyFilter), so such
@@ -794,10 +794,10 @@ function Discovery.OnSystemMessage(message)
     if not message then return false end
     local key, attempt = Discovery.MatchRecentNotFound(message)
     if not key or not attempt then
-        -- MUB-1 diagnostics (beta.9): a not-found-shaped line that matched no
+        -- A not-found-shaped line that matched no
         -- recent whisper means the wording or the whisper window differs from
         -- what MatchRecentNotFound expects, or the line had no probe behind it.
-        -- Beta.10 splits that failure so one playtest pins the cause: the
+        -- The failure splits so one playtest pins the cause: the
         -- extractor could not read a name (wording or quote characters we do
         -- not know), the whisper table held no entry for the name at all, or
         -- the entry went stale (older than the window). A fresh entry for the
@@ -815,10 +815,10 @@ function Discovery.OnSystemMessage(message)
                     NS.State.notFoundWhisperStale = (NS.State.notFoundWhisperStale or 0) + 1
                 end
             end
-            -- MUB-3 B3: runtime calibration of the correlation. A
+            -- Runtime calibration of the correlation. A
             -- not-found-shaped line that matches no recent whisper while
             -- probes are flowing means the correlation is broken: this is
-            -- the beta.5-beta.9 failure mode, where every defense died
+            -- the original failure mode, where every defense died
             -- silently. Count the streak; tripping it pauses automatic
             -- rounds, warns the player and leaves the state observable.
             -- A line with no probe behind it (the player's own whisper)
@@ -850,7 +850,7 @@ function Discovery.OnSystemMessage(message)
     end
 
     local now = Now()
-    -- MUB-3 B3: a correlated line means the mechanism works; clear the streak.
+    -- A correlated line means the mechanism works; clear the streak.
     if suspectStreak ~= 0 then
         suspectStreak = 0
         if NS.State then NS.State.notFoundSuspectStreak = 0 end
@@ -893,7 +893,7 @@ function Discovery.Maintain()
     PruneTable(candidates, ConstantsMod.Network.MaxCandidates, ConstantsMod.Network.CandidateTTL, "suggestedAt")
     PruneTable(providers, ConstantsMod.Network.MaxPeers, ConstantsMod.Network.PeerTTL, "seenAt")
     -- The TTL must outlive the longest block a record can carry: the
-    -- escalated OfflineCooldownThird (MUB-3 B2) and the RejectedCooldown set
+    -- escalated OfflineCooldownThird and the RejectedCooldown set
     -- when a candidate exhausted its tries.
     PruneTable(offline, ConstantsMod.Network.MaxCandidates, ConstantsMod.Network.OfflineCooldownThird + 60, "seenAt")
     -- Bounce counts older than the decay window no longer count toward a

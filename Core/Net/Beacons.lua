@@ -39,7 +39,7 @@ local function ChannelFlag()
     return (at and Now() - at < 180 and TransportMod.OnNetwork()) and "1" or "0"
 end
 
--- MUB-34: the wire price for one offered refreshment. "" (never priced)
+-- The wire price for one offered refreshment. "" (never priced)
 -- rides as "0" (free); anything else rides verbatim so the raw text the
 -- provider typed reaches the rider unchanged.
 local function RefreshmentWirePrice(priceKey)
@@ -55,13 +55,13 @@ function Beacons.BuildBeacon()
         "D", ProtocolModVersion, UtilMod.FactionCode(), NS.Version,
         ChannelFlag(), UtilMod.RealmName() or "", UtilMod.ZoneName(), summary,
     }
-    -- MUB-34: the additive refreshment tail. Field 9 is food, field 10
+    -- The additive refreshment tail. Field 9 is food, field 10
     -- drink: "" when the driver offers nothing, "0" when offered free,
     -- else the provider's price string. Both fields ride together once
     -- either offer stands, so the tail shape stays stable; with neither
     -- offered the beacon keeps exactly eight fields.
     --
-    -- MUB-36: field 11 is the single global driver note ("" never rides:
+    -- Field 11 is the single global driver note ("" never rides:
     -- empty means no note). When the note rides without refreshment offers,
     -- fields 9/10 ride as "" placeholders so the tail slots stay contiguous
     -- (no nil holes before field 11); with nothing configured at all the
@@ -88,7 +88,7 @@ local function SendToRiders(fields, maxCount)
         if now - (entry.at or 0) > riderKeep then
             riders[key] = nil
         elseif DiscoveryMod.IsOffline(entry.name) then
-            -- MUB-4: the rider is in an offline cooldown (its not-found line
+            -- The rider is in an offline cooldown (its not-found line
             -- took it there). Drop it: the record expires on its own, but the
             -- rider has no reason to survive it, and the heartbeat must stop
             -- whispering a name that cannot answer.
@@ -188,7 +188,7 @@ function Beacons.HeardQuery(sender, fields, distribution)
     end
 end
 
--- MUB-4: a sender that says goodbye is leaving; forget it as a rider so no
+-- A sender that says goodbye is leaving; forget it as a rider so no
 -- further beacon whispers go to it. Keyed exactly like HeardQuery keys riders.
 function Beacons.ForgetRider(sender)
     local key = UtilMod.NameKey(sender) or string.lower(sender)

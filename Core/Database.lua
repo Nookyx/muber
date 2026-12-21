@@ -13,7 +13,7 @@ local function EnsureTable(parent, key)
     return parent[key]
 end
 
--- MUB-33: the stats tab counters (schema 14). Every counter is coerced to a
+-- The stats tab counters (schema 14). Every counter is coerced to a
 -- non-negative number and per-city rows survive only for known portal codes,
 -- so a corrupt save can never feed the Stats tab. Runs on every Initialize,
 -- old saves included; the field lists mirror NS.Defaults.stats.
@@ -68,9 +68,9 @@ function Database.Initialize()
     local angle = UtilMod.Num(minimap.minimapPos, 0, 360)
     minimap.minimapPos = angle and (angle % 360) or ConstantsMod.MinimapLayout.DefaultAngle
 
-    -- MUB-12: the per-portal price memory. Sanitize like the minimap angle:
-    -- only known portal codes with in-range values survive (MUB-24: values
-    -- keep up to two decimals instead of flooring); everything else is
+    -- The per-portal price memory. Sanitize like the minimap angle:
+    -- only known portal codes with in-range values survive (values keep up
+    -- to two decimals instead of flooring); everything else is
     -- dropped so a corrupt save can never feed the UI. No schemaVersion
     -- bump: the version is informational and this runs on every Initialize,
     -- old saves included.
@@ -84,7 +84,7 @@ function Database.Initialize()
         end
     end
 
-    -- MUB-34: the refreshment offer switches and prices (schema 15). The
+    -- The refreshment offer switches and prices (schema 15). The
     -- booleans coerce; the price strings survive only as sanitized gold text
     -- (empty stays empty: it means "free when offered"). Runs on every
     -- Initialize, old saves included.
@@ -93,13 +93,13 @@ function Database.Initialize()
     MuberDB.foodPrice = UtilMod.SanitizeGoldText(MuberDB.foodPrice)
     MuberDB.drinkPrice = UtilMod.SanitizeGoldText(MuberDB.drinkPrice)
 
-    -- MUB-36: the driver note (schema 16). SanitizeNote is the single cap
+    -- The driver note (schema 16). SanitizeNote is the single cap
     -- writer (whitespace collapse, 64-char limit); a corrupt or over-long
     -- saved note normalizes to the shape a typed one would have. Runs on
     -- every Initialize, old saves included.
     MuberDB.note = UtilMod.SanitizeNote(MuberDB.note)
 
-    -- MUB-22: the outdated-addon warning's per-peer memory (schema 13).
+    -- The outdated-addon warning's per-peer memory (schema 13).
     -- Records are { version = string, at = epoch number }; anything else is
     -- dropped so a corrupt save can never feed VersionCheck. Like the passes
     -- above, this runs on every Initialize.
@@ -124,7 +124,7 @@ function Database.Initialize()
     MuberDB.online = false -- Advertising always requires an explicit action after login.
     MuberDB.schemaVersion = ConstantsMod.Defaults.schemaVersion
 
-    -- MUB-23: the request rider changed meaning (voluntary tip -> the
+    -- The request rider changed meaning (voluntary tip -> the
     -- listing's advertised price the requester pays). Saved records keep
     -- the value but the key is renamed, so legacy tip data reads as the
     -- price and the stale key never lingers. No schemaVersion bump: like

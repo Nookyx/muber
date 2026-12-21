@@ -20,7 +20,7 @@ NS.ScanReplyCooldown = 15
 NS.RequestLimit = 25
 NS.MaxVisibleRequests = 5
 NS.MaxAddonMessageLength = 250
-NS.NoteMaxChars = 64 -- MUB-36: the driver note's text cap (also the wire field cap).
+NS.NoteMaxChars = 64 -- the driver note's text cap (also the wire field cap).
 NS.Network = {
     DriverTTL = 150,
     WhisperDriverTTL = 660,
@@ -35,7 +35,7 @@ NS.Network = {
     ChannelFresh = 90,
     OfflineCooldown = 300,
     RejectedCooldown = 1800,
-    -- MUB-3 B2: escalating not-found back-off. The first bounce cools down
+    -- Escalating not-found back-off. The first bounce cools down
     -- for OfflineCooldown, a second consecutive bounce for
     -- OfflineCooldownSecond and a third or later for OfflineCooldownThird.
     -- Any inbound traffic from the name resets the bounce count. Mirrors
@@ -46,7 +46,7 @@ NS.Network = {
     -- (it is pruned), so a name silent for a full day starts over at the
     -- flat cooldown.
     OfflineBounceDecay = 24 * 60 * 60,
-    -- MUB-3 B1: freshness gate on probe targets. A candidate is only
+    -- Freshness gate on probe targets. A candidate is only
     -- probe-eligible while its most recent suggestion (seenAt) is within
     -- this age. LEGACY entries are persisted saves that go stale fastest;
     -- HELPER/SEED are volunteer lists; GOSSIP is already freshness-gated
@@ -54,7 +54,7 @@ NS.Network = {
     ProbeFreshLegacy = 30 * 60,
     ProbeFreshHelper = 2 * 60 * 60,
     ProbeFreshGossip = 2 * 60 * 60,
-    -- MUB-3 B3: runtime calibration of the not-found correlation. When a
+    -- Runtime calibration of the not-found correlation. When a
     -- not-found-shaped line keeps arriving that matches no recent whisper
     -- while Muber is actively probing, the correlation is flagged suspect:
     -- probe rounds pause for NotFoundSuspectPause and a warning prints.
@@ -73,7 +73,7 @@ NS.Network = {
     CandidateRetryGap = 300,
     CandidateTTL = 14 * 24 * 60 * 60,
     GossipFresh = 1800,
-    -- MUB-5: a contact gets a goodbye whisper only when it whispered us within
+    -- A contact gets a goodbye whisper only when it whispered us within
     -- this many seconds. 1800 s matches GossipFresh, the existing "heard
     -- recently" bound; it covers three ContactGap (600 s) probe cycles.
     GoodbyeFresh = 1800,
@@ -87,7 +87,7 @@ NS.Network = {
     MaxDirect = 60,
     -- How long a sent whisper stays correlatable with its not-found response:
     -- 60s so a slow response or a busy chat pipeline cannot expire the entry
-    -- before the line lands. MUB-1's root cause was a clock mismatch:
+    -- before the line lands. The original root cause was a clock mismatch:
     -- Transport stamped whisper attempts with GetTime() (seconds since boot)
     -- while Discovery correlated with time() (Unix epoch), ~1.8e9 apart, so
     -- every comparison read stale no matter the window; the stamp is now on
@@ -101,7 +101,7 @@ NS.Network = {
     WhisperRecentCap = 60,
     WhisperRoundGap = 60,
     HelperSeedLimit = 40,
-    -- MUB-22: outdated-addon version exchange. A version broadcast is
+    -- Outdated-addon version exchange. A version broadcast is
     -- throttled to one per VersionSendThrottle seconds; a heard newer peer
     -- is remembered for VersionRememberFor; jittered replies land between
     -- VersionReplyMin and VersionReplyMax seconds after the hearing; the
@@ -135,44 +135,41 @@ NS.MinimapIcons = {
 -- the minimap frame edge the button center sits at.
 NS.MinimapLayout = {
     Radius = 5,
-    DefaultAngle = 225, -- bottom-left (MUB-19: beta.4 feedback, off the cluster)
-    IconSize = 22,        -- MUB-13: enlarged from the FDJ 20px recipe so the
-                          -- glyph reads bigger inside the ring (beta.8
-                          -- playtest); the background disc stays 20px
-    PressedIconSize = 20, -- MUB-13: LibDBIcon-style press shrink while held,
-                          -- same 2px step as the FDJ recipe
+    DefaultAngle = 225, -- bottom-left, off the minimap cluster
+    IconSize = 22,        -- enlarged from the FDJ 20px recipe so the glyph
+                          -- reads bigger inside the ring; the background disc
+                          -- stays 20px
+    PressedIconSize = 20, -- LibDBIcon-style press shrink while held, same 2px
+                          -- step as the FDJ recipe
 }
 
--- Main window tab icons (MUB-7). Find and Network are texture paths; My
--- Portals uses the faction portal atlases, the only verified mage-portal
--- art, resolved per faction in UI/MainFrame. Both texture icons were
--- verified to render in-game on 2026-12-19.
+-- Main window tab icons. Find and Network are texture paths; My Portals uses
+-- the faction portal atlases, the only verified mage-portal art, resolved per
+-- faction in UI/MainFrame.
 NS.TabIcons = {
     Find = { Texture = "Interface\\Icons\\INV_Misc_Map_01" },
     Network = { Texture = "Interface\\Icons\\INV_Misc_Gear_01" },
     MyPortals = { Atlas = true }, -- per-faction atlas from MinimapIcons
-    Stats = { Texture = "Interface\\Icons\\INV_Misc_Note_01" }, -- note, MUB-38
+    Stats = { Texture = "Interface\\Icons\\INV_Misc_Note_01" }, -- note
 }
 
--- Refreshment icons (MUB-34): the highest-level conjured food and drink a
--- mage can offer. Food is the cinnamon roll (conjured treat, item 22895,
--- requires 55); drink is inv_drink_18 (FileDataID 132805, revised 2026-12-21
--- on the beta.3 playtest from the INV_Drink_15 teacup 132802). Both texture
--- paths were verified present in the Forever interface files; UI-only art, the
--- wire never reads them.
+-- Refreshment icons: the highest-level conjured food and drink a mage can
+-- offer. Food is the cinnamon roll (conjured treat, item 22895, requires 55);
+-- drink is inv_drink_18 (FileDataID 132805). Both texture paths were verified
+-- present in the Forever interface files; UI-only art, the wire never reads
+-- them.
 NS.RefreshmentIcons = {
     Food = "Interface\\Icons\\INV_Misc_Food_73CinnamonRoll",
     Drink = "Interface\\Icons\\inv_drink_18",
 }
 
--- MUB-37: the coin icon in front of the My Portals Default price row
--- (user pick 2026-12-21, FileDataID 133785). Verified present in the Forever
--- interface files; UI-only art, the wire never reads it.
+-- The coin icon in front of the My Portals Default price row (FileDataID
+-- 133785). Verified present in the Forever interface files; UI-only art, the
+-- wire never reads it.
 NS.CoinIcon = "Interface\\Icons\\Inv_misc_coin_02"
 
--- MUB-35: the star used by the Find-tab rate-driver row. The pick is
--- Spell_priest_divinestar_holy (FileDataID 608954), revised 2026-12-21 on the
--- beta.3 playtest from Spell_Nature_StarFall 136096; verified present in the
+-- The star used by the Find-tab rate-driver row:
+-- Spell_priest_divinestar_holy (FileDataID 608954), verified present in the
 -- Forever interface files. The same glyph is drawn for all five rating
 -- buttons. UI-only art, the wire never reads it.
 NS.StarIcon = "Interface\\Icons\\Spell_priest_divinestar_holy"
@@ -190,50 +187,48 @@ NS.Defaults = {
     free = false,
     defaultPrice = 1,
     prices = {},
-    -- MUB-36: the single global driver note (schema 16). One free-form line
-    -- (max NS.NoteMaxChars) that rides the D beacon's field 11 and shows in
-    -- the Find tab for the selected listing. Empty means "no note". Added
-    -- with a schemaVersion bump because it is a new root key.
+    -- The single global driver note (schema 16). One free-form line (max
+    -- NS.NoteMaxChars) that rides the D beacon's field 11 and shows in the
+    -- Find tab for the selected listing. Empty means "no note".
     note = "",
-    -- MUB-34: the refreshment offer switches and prices (schema 15). The
-    -- boolean is the offer switch; the string is the price when offered
-    -- ("0" = free, "" = never priced; the check handler normalizes "" to
-    -- "0" so the wire always carries a price when the offer stands).
-    -- Unchecking keeps the price string; rechecking restores it. Added with
-    -- a schemaVersion bump because they are new root keys.
+    -- The refreshment offer switches and prices (schema 15). The boolean is
+    -- the offer switch; the string is the price when offered ("0" = free,
+    -- "" = never priced; the check handler normalizes "" to "0" so the wire
+    -- always carries a price when the offer stands). Unchecking keeps the
+    -- price string; rechecking restores it.
     offerFood = false,
     offerDrink = false,
     foodPrice = "",
     drinkPrice = "",
-    -- MUB-12: the last price the player set per portal, so a reset (or a
-    -- new session) can offer it back with one click. Recorded by
-    -- Services.SetPrice on the portal path only; preserved by ResetPrice.
-    -- Added without a schemaVersion bump: the version is informational and
-    -- Database.Initialize's EnsureTable is idempotent for old saves.
+    -- The last price the player set per portal, so a reset (or a new session)
+    -- can offer it back with one click. Recorded by Services.SetPrice on the
+    -- portal path only; preserved by ResetPrice. No schemaVersion bump: the
+    -- version is informational and Database.Initialize's EnsureTable is
+    -- idempotent for old saves.
     lastPrices = {},
     destinations = {},
     incoming = {},
     outgoing = {},
     earnings = 0,
-    -- MUB-33: lifetime stats counters (schema 14). The provider side tracks
-    -- accepted bookings and confirmed earnings; the rider side tracks
-    -- requests, acceptances and spend. Per-city rows are created on first
-    -- use by Services.BumpStats and sanitized by Database.Initialize; the
-    -- Stats tab reads them. reviews/refreshments counters are fed by
-    -- MUB-34/MUB-35.
+    -- Lifetime stats counters (schema 14). The provider side tracks accepted
+    -- bookings and confirmed earnings; the rider side tracks requests,
+    -- acceptances and spend. Per-city rows are created on first use by
+    -- Services.BumpStats and sanitized by Database.Initialize; the Stats tab
+    -- reads them. The reviews and refreshments counters are fed by the
+    -- refreshment and review flows.
     stats = {
         provider = {
             portals = 0,          -- accepted incoming bookings
-            gold = 0,             -- confirmed earnings (MUB-32 payment watch)
+            gold = 0,             -- confirmed earnings
             reviewsReceived = 0,  -- count of star reviews received
             reviewPoints = 0,     -- sum of the star ratings behind the count
-            refreshments = 0,     -- bookings that carried food/drink (MUB-34)
+            refreshments = 0,     -- bookings that carried food/drink
             perCity = {},         -- { [code] = { portals, gold } }
         },
         rider = {
             requests = 0,         -- outgoing portal requests sent
             accepted = 0,         -- requests that reached Accepted
-            gold = 0,             -- confirmed spend (MUB-32 payment watch)
+            gold = 0,             -- confirmed spend
             refreshmentsRequested = 0,
             perCity = {},         -- { [code] = { requests, accepted, gold } }
         },
@@ -243,7 +238,7 @@ NS.Defaults = {
     minimap = {
         minimapPos = NS.MinimapLayout.DefaultAngle,
     },
-    -- MUB-22: per-peer memory for the outdated-addon warning: peers heard
+    -- Per-peer memory for the outdated-addon warning: peers heard
     -- running a newer version, as { [peerKey] = { version, at } } with `at`
     -- on the epoch clock. Core.Net.VersionCheck prunes and refreshes it on
     -- every Initialize and login scan; Database.Initialize drops corrupt
@@ -255,7 +250,7 @@ NS.Defaults = {
         direct = {},      -- Muber clients heard directly on MuberNet or by whisper.
         candidates = {},  -- Gossip, helper and static seed suggestions; never trusted.
         offline = {},     -- Temporary not-found back-off; not a trust state.
-        bounces = {},     -- MUB-3 B2: consecutive not-found bounce counts per name key.
+        bounces = {},     -- consecutive not-found bounce counts per name key.
         seenMages = {},   -- Directly heard portal providers, not unverified candidates.
     },
 }

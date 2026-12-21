@@ -35,9 +35,9 @@ function Commands.Help()
     UtilMod.Print("Destinations: Stormwind, Ironforge, Darnassus, Orgrimmar, Undercity, Thunder Bluff")
 end
 
--- MUB-29: single rejoin path shared by the /muber connect command and the
--- Network tab toggle button. MUB-21: Reconnect also clears an explicit
--- disconnect so presence can announce again.
+-- Single rejoin path shared by the /muber connect command and the
+-- Network tab toggle button. Reconnect also clears an explicit disconnect
+-- so presence can announce again.
 function Commands.Connect()
     TransportMod.Reconnect()
     NS.Mod("Core.Net.Presence").SetEnabled(true)
@@ -45,7 +45,7 @@ function Commands.Connect()
     if UIMod then UIMod:Refresh() end
 end
 
--- MUB-29: single leave path shared by /muber disconnect and the Network tab
+-- Single leave path shared by /muber disconnect and the Network tab
 -- toggle button. Services.Disconnect broadcasts offline, stops offering,
 -- disables presence and leaves MuberNet.
 function Commands.Disconnect()
@@ -67,7 +67,7 @@ local function HandleSlashCommand(input)
     elseif command == "disconnect" then
         Commands.Disconnect()
     elseif command == "join" or command == "retry" then
-        -- MUB-21: Reconnect clears an explicit disconnect; otherwise this is
+        -- Reconnect clears an explicit disconnect; otherwise this is
         -- the same as the old CheckChannel(true) retry.
         TransportMod.Reconnect()
         UtilMod.Print("Muber is checking its automatic MuberNet connection.")
@@ -145,7 +145,7 @@ local function HandleSlashCommand(input)
         UtilMod.Print("Outgoing addon messaging restriction flag (diagnostic only): " .. restricted)
         UtilMod.Print("Transport diagnostics: " .. TransportMod.DebugText())
         DiagnosticsMod.ReportInbound()
-        -- MUB-1: the secret not-found counters belong here too, not only in
+        -- The secret not-found counters belong here too, not only in
         -- the network self-test report, so /muber debug shows them on its own.
         DiagnosticsMod.ReportSecretLines()
     else

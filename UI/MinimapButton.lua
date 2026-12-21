@@ -37,7 +37,7 @@ local function ShowTooltip(button)
     GameTooltip:Show()
 end
 
--- Beta.5 playtest: the icon is always 100% visible; the "not
+-- The icon is always 100% visible; the "not
 -- offering" alpha dimming is removed. The online state stays communicated by
 -- the tooltip (ShowTooltip above) and the frame's status line. Refresh()
 -- remains as a documented no-op hook: UI:SetMinimapButton and UI:Refresh call
@@ -54,7 +54,7 @@ function MinimapButton:SavedAngle()
     return angle and (angle % 360) or layout.DefaultAngle
 end
 
--- MUB-13: the press shrink, LibDBIcon-1.0's held-button behavior (its
+-- The press shrink, LibDBIcon-1.0's held-button behavior (its
 -- UpdateCoord draws an inset coord region at idle and the raw region while
 -- held, so the held icon renders slightly smaller). Muber's icon is drawn
 -- with SetAtlas, which fills the texture with the whole atlas cell and
@@ -134,19 +134,19 @@ function MinimapButton:Ensure()
     -- The Minimap global only exists in-game; never assume it.
     if type(Minimap) ~= "table" then return nil end
 
-    -- Beta.7 playtest: button-manager addons (e.g.
+    -- Button-manager addons (e.g.
     -- MinimapButtonButton) only list minimap buttons whose frame has a name;
     -- an unnamed frame is invisible to them. The name is a plain string
     -- argument, not a Lua global.
     local button = CreateFrame("Button", "MuberMinimapButton", Minimap)
-    -- MUB-13: 31x31, the ForeverDungeonJournal button size; the copied ring
+    -- 31x31, the ForeverDungeonJournal button size; the copied ring
     -- offsets below are tuned for it.
     button:SetSize(31, 31)
     button:RegisterForClicks("LeftButtonUp")
     button:RegisterForDrag("LeftButton")
     button:EnableMouse(true)
 
-    -- Beta.5 playtest (LibDBIcon recipe): the MinimapCluster is LOW
+    -- LibDBIcon recipe: the MinimapCluster is LOW
     -- strata and MinimapBackdrop draws above the Minimap frame, so a default
     -- button parented to Minimap renders half-covered by the compass ring.
     -- MEDIUM strata escapes the cluster entirely; level 8 matches what
@@ -154,8 +154,8 @@ function MinimapButton:Ensure()
     button:SetFrameStrata("MEDIUM")
     button:SetFrameLevel(8)
 
-    -- MUB-13 (beta.7 rework): the ForeverDungeonJournal composition, copied
-    -- from CreateFallbackMinimap in ForeverDungeonJournal/Core/Journal.lua
+    -- The ForeverDungeonJournal composition, copied from
+    -- CreateFallbackMinimap in ForeverDungeonJournal/Core/Journal.lua
     -- (the Forever-native addon): a 20x20 background disc and a 20x20 icon
     -- centered on the button, inside the 54x54 ring below, so the art stays
     -- inside the ring like every other minimap addon on the client.
@@ -175,7 +175,7 @@ function MinimapButton:Ensure()
     local atlas = ConstantsMod.MinimapIcons[UtilMod.Faction()] or ConstantsMod.MinimapIcons.Alliance
     local icon = button:CreateTexture(nil, "ARTWORK")
     icon:SetSize(layout.IconSize, layout.IconSize)
-    -- MUB-13 beta.10 playtest: the ring reads centered and the enlarged glyph
+    -- The ring reads centered and the enlarged glyph
     -- reads good, but the icon mass still sits 1px low inside the hole, so the
     -- icon anchors 1px up (the user retests; 2px is the fallback step).
     icon:SetPoint("CENTER", button, "CENTER", 0, 1)
@@ -186,7 +186,7 @@ function MinimapButton:Ensure()
     self.icon = icon
     self.background = bg
 
-    -- MUB-13: the classic minimap tracking border ring, the
+    -- The classic minimap tracking border ring, the
     -- Interface\Minimap\MiniMap-TrackingBorder art (FileDataID 136430), the
     -- ring Blizzard's own UI uses for the queue status frame, world map and
     -- spec rings. The ring art is genuinely off-center in its 64x64 canvas
@@ -201,7 +201,7 @@ function MinimapButton:Ensure()
     border:SetPoint("TOPLEFT", button, "TOPLEFT", -2, 1)
     border:SetTexture(136430)
 
-    -- MUB-15: the hover glow every minimap-button addon shows, the exact
+    -- The hover glow every minimap-button addon shows, the exact
     -- LibDBIcon-1.0 r57 ResetButtonHighlightTexture call: the 32x32
     -- Interface\Minimap\UI-Minimap-ZoomButton-Highlight art (FileDataID
     -- 136477), centered on the button, shown on mouseover.
@@ -247,7 +247,7 @@ function MinimapButton:Ensure()
         ToggleWindow()
     end)
 
-    -- MUB-13: the LibDBIcon press behavior, its exact handler shape
+    -- The LibDBIcon press behavior, its exact handler shape
     -- (OnMouseDown/OnMouseUp flip the state and re-apply the icon). No
     -- RegisterForClicks needed: raw mouse handlers fire on any button.
     button:SetScript("OnMouseDown", function()

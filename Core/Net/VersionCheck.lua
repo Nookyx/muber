@@ -1,5 +1,5 @@
 -- Net.VersionCheck
--- MUB-22: outdated-addon warning, FDJ messaging model. Peers on MuberNet
+-- Outdated-addon warning, FDJ messaging model. Peers on MuberNet
 -- exchange a "V" packet carrying their addon version. Only a bare "X.Y" or
 -- "X.Y.Z" version participates: a suffixed (beta) version parses as invalid,
 -- so such a client neither announces nor warns nor answers, and peers ignore
@@ -70,7 +70,7 @@ local function SendVersion()
 end
 
 -- Announce our own version, throttled. The clock is the epoch one (Util.Now)
--- like every other persisted timestamp; the MUB-1 lesson is that the boot
+-- like every other persisted timestamp; the lesson from the field is that the boot
 -- clock and the epoch clock must never be mixed.
 function VersionCheck.Broadcast()
     local now = UtilMod.Now()
@@ -105,7 +105,7 @@ local function Notify()
 end
 
 local function Warn(peerVersion)
-    -- MUB-22: name the update channel instead of asking the peer for the
+    -- Name the update channel instead of asking the peer for the
     -- version.
     UtilMod.Print("Muber Version " .. tostring(peerVersion) .. " is available (you have "
         .. tostring(NS.Version) .. "). Update on CurseForge.")

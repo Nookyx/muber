@@ -113,7 +113,7 @@ end
 function Util.PlayerKey()
     local name
     if type(UnitName) == "function" then
-        -- MUB-2: Forever returns (firstname, surname) from UnitName and
+        -- Forever returns (firstname, surname) from UnitName and
         -- neither value alone is the display name; retail returns the full
         -- name in one value. Take both and rejoin so the key matches the
         -- "First Last" sender names used everywhere else.
@@ -206,7 +206,7 @@ function Util.RealmName()
         realm = ok and Util.Str(realm, 80) or nil
         if realm then return realm end
     end
-    -- MUB-2: no UnitFullName fallback. Forever has no realms and its
+    -- No UnitFullName fallback. Forever has no realms and its
     -- UnitFullName second return value is the player's surname, so using it
     -- here printed "Realm identity: <surname>" and put the surname on the
     -- wire. A client without real realm data must report nil.
@@ -254,7 +254,7 @@ function Util.CanMutateUI()
     return true
 end
 
--- MUB-24: decimal-aware gold clamp. Prices may carry sub-gold fractions
+-- Decimal-aware gold clamp. Prices may carry sub-gold fractions
 -- (0.50g), so the value rounds to two decimals instead of flooring, then
 -- clamps into [0, 1000000]. Non-numbers fall back (defaulting to 0).
 function Util.ClampGold(value, fallback)
@@ -266,9 +266,9 @@ function Util.ClampGold(value, fallback)
     return number
 end
 
--- MUB-24: the one price renderer for every display site. Whole gold stays
--- whole ("5g"); fractions always show two decimals ("0.50g"), matching the
--- 0,50g / 0.50g shape the playtest asked for.
+-- The one price renderer for every display site. Whole gold stays
+-- whole ("5g"); fractions always show two decimals ("0.50g"), so the
+-- display never mixes decimal separators.
 function Util.FormatGold(amount)
     local number = tonumber(amount)
     if not number then return "?" end
@@ -276,7 +276,7 @@ function Util.FormatGold(amount)
     return string.format("%.2f", number)
 end
 
--- MUB-24: the price edit-box input filter. SetNumeric(true) blocks "." and
+-- The price edit-box input filter. SetNumeric(true) blocks "." and
 -- "," on Forever, so the boxes are plain edit boxes and this keeps the text
 -- a gold amount while typing: digits plus at most one "." (a "," normalizes
 -- to "."), at most two decimals, at most seven characters. A trailing dot
@@ -296,7 +296,7 @@ function Util.SanitizeGoldText(text)
     return text
 end
 
--- MUB-36: the driver note normalizer. One plain-text line: control characters
+-- The driver note normalizer. One plain-text line: control characters
 -- become spaces, whitespace runs collapse, both ends trim, and the result caps
 -- at NoteMaxChars (a truncated tail space trims too). Empty means "no note".
 -- Both Services.SetNote (at commit) and Database.Initialize (at load) call it,

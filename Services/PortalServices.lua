@@ -67,7 +67,7 @@ function Services.PortalSummary()
     return table.concat(parts, ",")
 end
 
--- MUB-24: the value side accepts digits plus dots so sub-gold prices
+-- The value side accepts digits plus dots so sub-gold prices
 -- ("SW:0.5") survive the wire. Old clients still use "^([%u]+):(%d+)$" and
 -- simply drop decimal entries: graceful degradation, not a break.
 local function ParsePortalSummary(summary)
@@ -87,12 +87,12 @@ end
 
 -- All addon protocol traffic uses the shared throttled addon-message outbox;
 -- Muber never carries protocol data in a normal chat line or a text-encoded
--- booking. The only plain-chat sends are the MUB-25/26 courtesy whispers.
+-- booking. The only plain-chat sends are the courtesy whispers.
 local function SendBookingReply(target, fields)
     return SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":" .. fields[1])
 end
 
--- MUB-33: the single writer for the lifetime stats counters. The section and
+-- The single writer for the lifetime stats counters. The section and
 -- the per-city row are created on first use, so the Stats tab never has to
 -- defend against a missing table; unknown portal codes are ignored.
 local function BumpStats(sectionName, field, portalCode, amount)
@@ -112,7 +112,7 @@ local function BumpStats(sectionName, field, portalCode, amount)
     row[field] = (tonumber(row[field]) or 0) + amount
 end
 
--- MUB-25/MUB-26: the only plain-chat sends Muber makes, the two courtesy
+-- The only plain-chat sends Muber makes, the two courtesy
 -- touches around a booking (a note to the mage when a request goes out, a
 -- reply to the requester when the mage accepts). The booking protocol itself
 -- stays on the addon outbox. While chat messaging is locked the note is
@@ -193,13 +193,13 @@ local function SendUnavailable(sender, portalCode, reason)
 end
 
 local function HandleIncomingRequest(sender, fields, requestTransport)
-    -- MUB-23: field 3 keeps its wire position but its meaning changed from
+    -- Field 3 keeps its wire position but its meaning changed from
     -- the customer's voluntary tip to the listing's advertised price (the
     -- requester pays it). Old clients still send a tip there; reading it as
     -- the price stays wire-compatible for one release cycle.
     local portalCode, price = fields[3], UtilMod.ClampGold(fields[4], 0)
     local requesterFaction = fields[5]
-    -- MUB-34: field 7 carries the rider's refreshment request ("F", "D" or
+    -- Field 7 carries the rider's refreshment request ("F", "D" or
     -- "FD"); anything else (absent, empty, malformed) means nothing requested,
     -- so a bad flag can never sink the request itself.
     local refreshments = fields[7]
@@ -259,7 +259,7 @@ local function UpdateOutgoing(sender, status, portalCode, reason)
     return false -- Ignore stale or spoofed replies that do not match a live booking.
 end
 
--- MUB-32: payment watch. PLAYER_MONEY is a synchronous event with no
+-- Payment watch. PLAYER_MONEY is a synchronous event with no
 -- documented payload, so the handler reads GetMoney() through the secret-value
 -- guard and diffs against the cached previous value. The cache is
 -- runtime-only (NS.State.moneyWatch) and baselined at login.
@@ -274,7 +274,7 @@ end
 -- has not been paid yet, mark it, and whisper the rider a confirmation. An
 -- unmatched delta is ignored on purpose: PLAYER_MONEY fires on every money
 -- change (loot, vendors, mail), so acting without a booking would be noise
--- (docs/DECISIONS.md, MUB-32 refinement).
+-- (docs/DECISIONS.md).
 local function RecordPaymentReceived(copper)
     if type(MuberDB) ~= "table" then return end
     for _, request in ipairs(MuberDB.incoming) do
@@ -290,7 +290,7 @@ local function RecordPaymentReceived(copper)
 end
 
 -- Mark the rider's own spend against the most recent accepted booking they
--- have not paid for yet. Bookkeeping only; no wire traffic (MUB-32 spec).
+-- have not paid for yet. Bookkeeping only; no wire traffic.
 local function RecordPaymentSent(copper)
     if type(MuberDB) ~= "table" then return end
     for _, request in ipairs(MuberDB.outgoing) do
@@ -334,9 +334,9 @@ function Services.ReceiveBeacon(sender, fields, distribution)
 
     local identity = UtilMod.PlayerIdentity(sender)
     if not identity then return end
-    -- MUB-34: the additive refreshment tail. Field 9 is food, field 10
+    -- The additive refreshment tail. Field 9 is food, field 10
     -- drink: "" (or absent) means the driver offers nothing, "0" means free.
-    -- MUB-36 adds field 11, the driver's single global note: "" (or absent)
+    -- Field 11 is the driver's single global note: "" (or absent)
     -- means no note. The listing table is replaced wholesale, so a withdrawn
     -- offer or note simply disappears from the listing on the next beacon.
     local food, drink, note = fields[9], fields[10], fields[11]
@@ -387,7 +387,7 @@ end
 
 function Services.SetOnline(enabled)
     if enabled then
-        -- MUB-21: /muber on (or the Start offering button) also re-joins
+        -- /muber on (or the Start offering button) also re-joins
         -- MuberNet after an explicit /muber disconnect. Reconnect is a
         -- no-op when the client is already on the channel.
         TransportMod.Reconnect()
@@ -428,7 +428,7 @@ function Services.Disconnect()
     if MuberDB.online then Services.BroadcastOffline(true) end
     MuberDB.online = false
     PresenceMod.SetEnabled(false)
-    -- MUB-21: leave the channel too, so the status indicator drops to
+    -- Leave the channel too, so the status indicator drops to
     -- offline and the client stops seeing MuberNet traffic. /muber on
     -- re-joins (Services.SetOnline calls Transport.Reconnect).
     TransportMod.Disconnect()
@@ -464,12 +464,12 @@ function Services.SetPrice(portalCode, amount)
         UtilMod.Print("Enter a gold price from 0 to 1,000,000 (up to two decimals, e.g. 0.50).")
         return false
     end
-    -- MUB-24: prices may carry sub-gold fractions; round to two decimals
+    -- Prices may carry sub-gold fractions; round to two decimals
     -- instead of flooring to whole gold.
     price = UtilMod.ClampGold(price)
     if portalCode and ConstantsMod.PortalByCode[portalCode] then
         MuberDB.prices[portalCode] = price
-        -- MUB-12: remember the last set price per portal so a reset (or a
+        -- Remember the last set price per portal so a reset (or a
         -- new session) can offer it back with one click. The default path
         -- below does not record: the default price is global and already
         -- persisted, and storing it per portal would duplicate it and
@@ -485,9 +485,9 @@ function Services.SetPrice(portalCode, amount)
     return true
 end
 
--- MUB-9: drop a portal's own price so it falls back to the default again.
+-- Drop a portal's own price so it falls back to the default again.
 -- The UI never writes MuberDB.prices itself; this is the only reset path.
--- MUB-12: the remembered price in lastPrices deliberately survives the
+-- The remembered price in lastPrices deliberately survives the
 -- reset; the grey price state offers it back with one click.
 function Services.ResetPrice(portalCode)
     if not portalCode or not ConstantsMod.PortalByCode[portalCode] then return false end
@@ -499,7 +499,7 @@ function Services.ResetPrice(portalCode)
     return true
 end
 
--- MUB-12: the last price the player set for this portal, or nil when never
+-- The last price the player set for this portal, or nil when never
 -- set (or when the code is unknown). The read accessor the UI and tests go
 -- through; Initialize already sanitized the table, the clamp is the second
 -- line of defense.
@@ -517,7 +517,7 @@ function Services.SetFree(enabled)
     NS.Mod("UI.MainFrame"):Refresh()
 end
 
--- MUB-34: the refreshment offer switches (kind "food" or "drink"). Checking
+-- The refreshment offer switches (kind "food" or "drink"). Checking
 -- normalizes an empty price to "0" (free) so the wire always carries a price
 -- string when the offer stands; unchecking keeps the price string for the
 -- next check. The beacon tail carries the offers; riders request them per
@@ -540,7 +540,7 @@ function Services.SetRefreshment(kind, offered)
     return true
 end
 
--- MUB-34: the refreshment offer price. The raw sanitized text stores (not a
+-- The refreshment offer price. The raw sanitized text stores (not a
 -- FormatGold rendering), so "2.5" never becomes "2.50"; an empty box means
 -- free and the wire renders it as "0" when the offer stands.
 function Services.SetRefreshmentPrice(kind, text)
@@ -558,7 +558,7 @@ function Services.SetRefreshmentPrice(kind, text)
     return true
 end
 
--- MUB-36: the single global driver note. SanitizeNote is the one writer
+-- The single global driver note. SanitizeNote is the one writer
 -- (whitespace collapse, 64-char cap), so what the rider hears always matches
 -- what the driver typed minus control noise. The note rides the beacon's
 -- field 11; an empty note rides nothing. Returns false only if the DB is
@@ -572,7 +572,7 @@ function Services.SetNote(text)
     return true
 end
 
--- MUB-23: no tip rider anymore. The request carries the listing's advertised
+-- No tip rider anymore. The request carries the listing's advertised
 -- price for the destination (field 3 keeps its wire position), and the
 -- requester pays that price; the mage's per-city last-price memory stays a
 -- mage-side affordance only.
@@ -588,7 +588,7 @@ function Services.RequestPortal(mage, portalCode, refreshments)
         UtilMod.Print("That Driver does not advertise this destination.")
         return false
     end
-    -- MUB-34: the rider may request the driver's conjured food and drink.
+    -- The rider may request the driver's conjured food and drink.
     -- The flag rides as wire field 7, only when something is requested
     -- ("F", "D" or "FD"); anything else is ignored so a malformed flag can
     -- never sink the portal request itself.
@@ -610,7 +610,7 @@ function Services.RequestPortal(mage, portalCode, refreshments)
     BumpStats("rider", "requests", portalCode)
     if refreshments then BumpStats("rider", "refreshmentsRequested", portalCode) end
     UtilMod.Print("Portal request sent to " .. UtilMod.ShortName(mage) .. ".")
-    -- MUB-25: a short friendly note so the mage knows the destination and
+    -- A short friendly note so the mage knows the destination and
     -- the price the requester pays. Plain chat, never the booking path.
     ChatWhisper(target, "Hi! I'd like a portal to " .. portal.name .. ". Happy to pay " .. UtilMod.FormatGold(price) .. "g.")
     NS.Mod("UI.MainFrame"):Refresh()
@@ -647,11 +647,11 @@ function Services.ReplyToRequest(requestOrIndex, accept)
     request.responseTransport, request.updated = "ADDON", UtilMod.Now()
     if accept then
         BumpStats("provider", "portals", request.portalCode)
-        -- MUB-34: a booking that carried a refreshment request also counts
+        -- A booking that carried a refreshment request also counts
         -- as a refreshment served; a plain booking counts as the portal only.
         if request.refreshments then BumpStats("provider", "refreshments", request.portalCode) end
         UtilMod.Print("Accepted " .. UtilMod.ShortName(request.customer) .. ". Invite them or join their party manually before casting.")
-        -- MUB-26: a short friendly reply with the destination and the price
+        -- A short friendly reply with the destination and the price
         -- the requester pays. Plain chat, never the booking path.
         local portal = ConstantsMod.PortalByCode[request.portalCode]
         ChatWhisper(request.customer, "Sure! Portal to " .. (portal and portal.name or request.portalCode) ..
@@ -663,9 +663,9 @@ function Services.ReplyToRequest(requestOrIndex, accept)
     return true
 end
 
--- MUB-35: the rider rates the driver once per accepted ride. The rating rides
+-- The rider rates the driver once per accepted ride. The rating rides
 -- as a whisper-only S packet {S, ver, rating, faction, realm}; the driver
--- folds it into the MUB-33 stats (a global count and average, no per-city row,
+-- folds it into the stats (a global count and average, no per-city row,
 -- DECISIONS.md). The sender is matched by NameKey, never by a name carried in
 -- the payload (hard rule 12), and the record is only marked reviewed once the
 -- send succeeds, so a refused rating never burns the ride.
@@ -691,7 +691,7 @@ function Services.SendReview(rating)
     return true
 end
 
--- MUB-35: the driver side. Match the sender against a recorded accepted ride
+-- The driver side. Match the sender against a recorded accepted ride
 -- (NameKey, newest first) and fold the rating into the provider stats. A rider
 -- with no matching accepted incoming record is counted by the inbox diagnostics
 -- but not attributed here (DECISIONS.md); the driver side also marks the matched
@@ -732,7 +732,7 @@ function Services.ListingsSorted()
     return result
 end
 
--- MUB-8: the Find a Portal tab order. Nearby mages first (listing.zone
+-- The Find a Portal tab order. Nearby mages first (listing.zone
 -- equals the customer's zone; both are GetZoneText() results, so they match
 -- whenever both clients share a game language), then the cheapest price
 -- (the filtered city's price when filterCode is set, else the lowest price

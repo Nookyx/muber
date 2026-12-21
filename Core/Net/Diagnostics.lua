@@ -74,10 +74,10 @@ function Diagnostics.ReportInbound()
     UtilMod.Print("Verified whisper contacts: " .. #DiscoveryMod.Contacts() .. ".")
 end
 
--- MUB-1 diagnostics: the secret-line counters live here so both the
--- network self-test report and /muber debug print them.
+-- The secret-line counters live here so both the network self-test report
+-- and /muber debug print them.
 function Diagnostics.ReportSecretLines()
-    -- MUB-1: the totals and the ring buffer below show what CHAT_MSG_SYSTEM
+    -- The totals and the ring buffer below show what CHAT_MSG_SYSTEM
     -- actually delivered: delivered lines (secret or not), the secret
     -- verdicts, and the last recorded lines with their verdict and, when
     -- plain, a short excerpt.
@@ -85,13 +85,13 @@ function Diagnostics.ReportSecretLines()
     UtilMod.Print("Unreadable (secret) system chat lines seen: " .. tostring(NS.State and NS.State.secretSystemMessages or 0))
     UtilMod.Print("Secret system lines right after a Muber whisper (suspected not-found): " .. tostring(NS.State and NS.State.secretNotFoundSuspected or 0))
     UtilMod.Print("Not-found-shaped lines with no matching recent whisper: " .. tostring(NS.State and NS.State.notFoundPatternUnmatched or 0))
-    -- Beta.10: why the line matched nothing. One playtest pins the cause:
+    -- Why the line matched nothing. One playtest pins the cause:
     -- extract failure means unknown wording/quotes, missing means no whisper
     -- entry for the name, stale means the entry aged out of the window.
     UtilMod.Print("  - name not readable (wording or quotes): " .. tostring(NS.State and NS.State.notFoundExtractFailed or 0))
     UtilMod.Print("  - no whisper entry for the name: " .. tostring(NS.State and NS.State.notFoundWhisperMissing or 0))
     UtilMod.Print("  - whisper entry older than the window: " .. tostring(NS.State and NS.State.notFoundWhisperStale or 0))
-    -- MUB-3 B3: the calibration state. When the suspect flag trips, automatic
+    -- The calibration state. When the suspect flag trips, automatic
     -- rounds pause and the warning prints; the report must show the pause and
     -- the streak so a playtest can tell a tripped flag from a healthy run.
     local suspectLeft = (NS.State and NS.State.notFoundSuspectUntil or 0) - UtilMod.Now()

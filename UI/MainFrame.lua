@@ -1,7 +1,6 @@
--- Main Muber window: a tabbed shell (MUB-7) with the Find a Portal tab
--- (MUB-8), the Mage-only My Portals tab (MUB-9), the Network tab and the
--- Stats tab (MUB-33). UI callbacks delegate to Services/Transport; no
--- business logic lives here.
+-- Main Muber window: a tabbed shell with the Find a Portal tab, the Mage-only
+-- My Portals tab, the Network tab and the Stats tab. UI callbacks delegate to
+-- Services/Transport; no business logic lives here.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
@@ -17,12 +16,11 @@ local PresenceMod = NS.Mod("Core.Net.Presence")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
 
 -- ---------------------------------------------------------------------------
--- Geometry (MUB-7/8/9). Fixed sizes live here as named constants; the build
--- code below anchors everything to the content frames with these values.
+-- Geometry. Fixed sizes live here as named constants; the build code below
+-- anchors everything to the content frames with these values.
 -- ---------------------------------------------------------------------------
 
--- The window keeps the pre-tabbed 860x600 size (user feedback 2026-12-19):
--- the tabbed UI had shrunk it to 560x440, which crowded every column. The
+-- The window is 860x600: a smaller tabbed size crowded every column. The
 -- content frames below scale with these two numbers.
 local FRAME_WIDTH, FRAME_HEIGHT = 860, 600
 local TAB_WIDTH, TAB_HEIGHT, TAB_GAP = 150, 30, 6
@@ -32,13 +30,12 @@ local CONTENT_WIDTH = FRAME_WIDTH - 2 * CONTENT_LEFT
 local CONTENT_HEIGHT = FRAME_HEIGHT + CONTENT_TOP - 12
 
 -- Find tab list: row pitch/height, column offsets and the scroll viewport.
--- MUB-18 (beta.4 playtest): the content spans the full width. Lists and rows
--- run x=12..820, the same 12px margins as the rest of the content frame, and
--- the columns spread with them.
+-- The content spans the full width: lists and rows run x=12..820, the same
+-- 12px margins as the rest of the content frame, and the columns spread with
+-- them.
 local LIST_WIDTH = 808
--- MUB-36: the viewport shrank 280 -> 262 to free the note line under the
--- list (the list still scrolls; a 262px viewport shows 8 rows of the 30px
--- pitch).
+-- The viewport height leaves room for the note line under the list (the list
+-- still scrolls; a 262px viewport shows 8 rows of the 30px pitch).
 local LIST_VIEWPORT = 262
 local ROW_PITCH, ROW_HEIGHT = 30, 26
 local ROW_WIDTH = LIST_WIDTH
@@ -129,7 +126,7 @@ end
 -- focus, which fires OnEditFocusLost, so the commit runs from exactly one
 -- script; Escape restores the last synced text and cancels. The commit
 -- callback receives (editBox, text) and decides what an empty box means.
--- MUB-24: SetNumeric(true) is gone because it blocks "." and "," on Forever;
+-- SetNumeric(true) is gone because it blocks "." and "," on Forever;
 -- an OnTextChanged filter (Util.SanitizeGoldText) keeps the text a gold
 -- amount while typing instead. Only user input is filtered, so the programmatic
 -- SetText resyncs never re-enter the filter.
@@ -162,7 +159,7 @@ local function CreateNumericEditBox(parent, width, initialValue, tooltip, onComm
     return edit
 end
 
--- MUB-36: plain-text edit box for the driver note. Deliberately NOT a
+-- Plain-text edit box for the driver note. Deliberately NOT a
 -- generalization of CreateNumericEditBox: the gold filter and the 7-letter
 -- cap are load-bearing for prices, and a shared helper with a mode flag
 -- would complicate both callers. Same commit discipline: Enter releases
@@ -206,7 +203,7 @@ local function DestinationsForListing(listing)
 end
 
 -- The portal a fresh listing selection lands on: the destination filter city
--- when the listing offers it (MUB-8: selecting a city preselects it in the
+-- when the listing offers it (selecting a city preselects it in the
 -- request panel), else the first offered portal.
 local function FirstChoicePortal(listing)
     if listing and UI.findFilter and listing.prices and listing.prices[UI.findFilter] ~= nil then
@@ -220,7 +217,7 @@ end
 -- demand by RefreshFind(), so the pool always covers the full listing
 -- count. Plain buttons (no Blizzard template) with name, zone and one icon
 -- plus price per offered portal; hover highlight and a gold selection
--- border, no text prefix (MUB-8).
+-- border, no text prefix.
 local function CreateMageRow(scrollChild, index)
     local row = CreateFrame("Button", nil, scrollChild)
     row:SetSize(ROW_WIDTH, ROW_HEIGHT)
@@ -297,7 +294,7 @@ local function CreateTabButton(parent, id, label, iconSpec, x)
     text:SetPoint("LEFT", button, "LEFT", 36, 0)
     text:SetJustifyH("LEFT")
     text:SetText(label)
-    -- MUB-38: the label rides on the button so tests (and any future reader)
+    -- The label rides on the button so tests (and any future reader)
     -- can pin the visible tab text without touching the FontString.
     button.label = label
 
@@ -320,7 +317,7 @@ function UI:SetMinimapButton(button)
 end
 
 -- Show the given tab and hide the others. Combat lockdown blocks the switch
--- silently, exactly like the close button (MUB-7).
+-- silently, exactly like the close button.
 function UI:SelectTab(id)
     local tab = self.tabs and self.tabs[id]
     if not tab then return end
@@ -334,7 +331,7 @@ function UI:SelectTab(id)
     self:Refresh()
 end
 
--- Red count badge on the My Portals tab (MUB-9): the number of pending
+-- Red count badge on the My Portals tab: the number of pending
 -- incoming requests. Updated on every refresh; the only hint that a Mage has
 -- work to do, since the window always opens on Find.
 function UI:RefreshBadge()
@@ -353,8 +350,8 @@ function UI:Refresh()
     -- Refresh the minimap button before the frame-shown early return: every
     -- Services mutator calls Refresh() directly, so this is the single update
     -- chokepoint, and the icon must stay accurate while the frame is hidden.
-    -- pcall so one widget's failure can never abort the whole panel again: the
-    -- beta.4 SetVertexColor error took the location label down with it.
+    -- pcall so one widget's failure can never abort the whole panel again: a
+    -- SetVertexColor error once took the location label down with it.
     if self.minimapButton and type(self.minimapButton.Refresh) == "function" then
         pcall(self.minimapButton.Refresh, self.minimapButton)
     end
@@ -373,10 +370,10 @@ function UI:Refresh()
 end
 
 -- ---------------------------------------------------------------------------
--- Find a Portal tab (MUB-8)
+-- Find a Portal tab
 -- ---------------------------------------------------------------------------
 
--- MUB-34: the offered refreshment price as rider-facing text. "" , "0" or an
+-- The offered refreshment price as rider-facing text. "", "0" or an
 -- unparseable value reads as free; anything else renders through the one
 -- price renderer (whole gold whole, fractions two decimals).
 local function RefreshmentPriceText(price)
@@ -387,7 +384,7 @@ end
 
 function UI:RefreshFind()
     -- Status line: the Blizzard presence circle plus the connection text.
-    -- MUB-21: untinted atlases (colors baked into the art) instead of the
+    -- Untinted atlases (colors baked into the art) instead of the
     -- old neon SetColorTexture square; same mapping as Blizzard's
     -- SocialUIUtil presence icons. N counts every current listing and
     -- ignores the destination filter.
@@ -493,7 +490,7 @@ function UI:RefreshFind()
         self.selectedPortal = nil
     end
 
-    -- MUB-36: the selected driver's note line, between the list and the
+    -- The selected driver's note line, between the list and the
     -- request panel. Shown only while a listed driver with a note stands
     -- selected; the note arrives on the listing (beacon field 11) and the
     -- line follows the selection like every other Find control.
@@ -529,11 +526,11 @@ function UI:RefreshFind()
         end
     end
 
-    -- MUB-34: the refreshment request row. Each check shows only when the
+    -- The refreshment request row. Each check shows only when the
     -- selected Driver offers that refreshment; a hidden check clears its flag
     -- so a stale tick can never ride a later request. The label carries the
     -- offered price ("free" or "<n>g").
-    -- MUB-37: the find* handles are the Find request row's own widgets; the
+    -- The find* handles are the Find request row's own widgets; the
     -- My Portals offer row's foodIcon/drinkIcon are never touched here, so a
     -- Find refresh can no longer hide them.
     if selected and selected.food ~= nil then
@@ -565,7 +562,7 @@ function UI:RefreshFind()
         self.findDrink = nil
     end
 
-    -- Latest outgoing request, colored by status (MUB-8).
+    -- Latest outgoing request, colored by status.
     local latest = MuberDB.outgoing[1]
     if latest then
         local portal = ConstantsMod.PortalByCode[latest.portalCode]
@@ -579,7 +576,7 @@ function UI:RefreshFind()
         self.outgoingInfo:SetText("No portal requests sent.")
     end
 
-    -- MUB-35: the rate-driver row (MUB-35). Stars while any outgoing ride is
+    -- The rate-driver row. Stars while any outgoing ride is
     -- Accepted and unreviewed - the same newest-first predicate
     -- Services.SendReview scans with - otherwise "Rated N/5" for the newest
     -- rated ride, and hidden when nothing is rateable. The rating is read
@@ -605,8 +602,8 @@ function UI:RefreshFind()
         self.rateRatedLabel:Hide()
     end
 
-    -- MUB-27 (beta.8 playtest): the request button must not be actionable
-    -- without an offering mage selected. MUB-30 (beta.10 playtest): the
+    -- The request button must not be actionable
+    -- without an offering mage selected. The
     -- disabled state relies on the native disabled grey-out; the extra
     -- SetAlpha dimming is gone. SetEnabled is lockdown-sensitive (rule 6), so
     -- it applies only outside combat and the next refresh re-applies it. The
@@ -616,7 +613,7 @@ function UI:RefreshFind()
 end
 
 -- ---------------------------------------------------------------------------
--- My Portals tab (MUB-9, Mages only)
+-- My Portals tab (Mages only)
 -- ---------------------------------------------------------------------------
 
 function UI:RefreshPortals()
@@ -629,8 +626,8 @@ function UI:RefreshPortals()
         self.portalStateLabel:SetText("Portal service: |cffcc7777NOT OFFERING|r")
     end
     self.onlineButton:SetText(MuberDB.online and "Stop offering" or "Start offering")
-    -- MUB-20: disable the button when there is nothing to offer. MUB-30
-    -- (beta.10 playtest): the native disabled grey-out is the only disabled
+    -- Disable the button when there is nothing to offer:
+    -- the native disabled grey-out is the only disabled
     -- cue; the extra SetAlpha dimming is gone. SetEnabled is lockdown-
     -- sensitive (AGENTS.md rule 6), so it applies only outside combat and the
     -- next refresh re-applies it. The OnClick guard is the defense either way.
@@ -642,7 +639,7 @@ function UI:RefreshPortals()
         local isLearned = ServicesMod.IsPortalLearned(portal)
         if isLearned == false then
             -- Grey name plus the separate "(unlearned)" marker; no price box.
-            -- The check is hidden below (MUB-20) and SetDestination refuses a
+            -- The check is hidden below and SetDestination refuses a
             -- stray click as defense. The name label carries the hover
             -- explanation.
             entry.nameLabel:SetText("|cff888888" .. portal.name .. "|r")
@@ -685,7 +682,7 @@ function UI:RefreshPortals()
                 entry.defaultLabel:SetText("default")
                 entry.defaultLabel:Show()
                 entry.resetButton:Hide()
-                -- MUB-12: offer the last remembered price with one click.
+                -- Offer the last remembered price with one click.
                 -- The grey box keeps showing the default price and the
                 -- resync guard above stays untouched: the memory is an extra
                 -- affordance, not a change to what the grey box means.
@@ -695,7 +692,7 @@ function UI:RefreshPortals()
                     entry.lastLabel:Show()
                     entry.lastLabelButton:Show()
                     -- The click/hover target is the Button layered over the
-                    -- label (MUB-15), and EnableMouse is lockdown-sensitive
+                    -- label, and EnableMouse is lockdown-sensitive
                     -- (AGENTS.md rule 6), so apply it only outside combat; the
                     -- next refresh re-applies it. The OnClick handler itself
                     -- needs no gate, matching the reset/check handlers.
@@ -716,8 +713,8 @@ function UI:RefreshPortals()
             end
         end
         entry.check:SetChecked(not not MuberDB.destinations[portal.code])
-        -- MUB-20: unlearned rows hide the check entirely; a dimmed box-only
-        -- check read as broken in beta.4. Show/Hide are plain widget state and
+        -- Unlearned rows hide the check entirely; a dimmed box-only
+        -- check once read as broken. Show/Hide are plain widget state and
         -- always apply, matching the sibling Show/Hide calls above;
         -- SetDestination refuses a stray click as defense either way.
         local unlearned = (isLearned == false)
@@ -733,7 +730,7 @@ function UI:RefreshPortals()
 
     self.freeCheck:SetChecked(not not MuberDB.free)
 
-    -- MUB-34: the refreshment offer checks mirror the DB (the same resync
+    -- The refreshment offer checks mirror the DB (the same resync
     -- pattern as freeCheck and the portal checks). The price boxes keep the
     -- typing guard of the portal price boxes: a network refresh must never
     -- eat an in-progress edit, so resync only when the box still holds the
@@ -748,7 +745,7 @@ function UI:RefreshPortals()
         self.drinkEdit:SetText(MuberDB.drinkPrice or "")
         self.drinkEdit.lastText = MuberDB.drinkPrice or ""
     end
-    -- MUB-36: the note box carries the same typing guard: a beacon-driven
+    -- The note box carries the same typing guard: a beacon-driven
     -- refresh resyncs an untouched box, never an in-progress edit.
     if self.noteEdit.lastText == nil or self.noteEdit:GetText() == self.noteEdit.lastText then
         self.noteEdit:SetText(MuberDB.note or "")
@@ -764,7 +761,7 @@ function UI:RefreshPortals()
         if request then
             local item = request
             local portal = ConstantsMod.PortalByCode[request.portalCode]
-            -- MUB-34: a request that carried a refreshment flag names them on
+            -- A request that carried a refreshment flag names them on
             -- the row, so the driver knows what to bring before accepting.
             local refreshNote = ""
             if request.refreshments then
@@ -793,9 +790,9 @@ function UI:RefreshNetwork()
     self.networkLines[1]:SetText(PresenceMod.StatusText())
     self.networkLines[2]:SetText(TransportMod.StatusText())
     self.networkLines[3]:SetText(DiscoveryMod.StatusText())
-    -- MUB-29: the toggle mirrors the channel state. The tooltip explains the
+    -- The toggle mirrors the channel state. The tooltip explains the
     -- action and why network presence and portal offering are separate
-    -- controls (beta.8 playtest feedback: short and precise).
+    -- controls (short and precise).
     if TransportMod.OnNetwork() then
         self.networkButton:SetText("Leave MuberNet")
         SetControlTooltip(self.networkButton,
@@ -807,7 +804,7 @@ function UI:RefreshNetwork()
     end
 end
 
--- MUB-33: the Stats tab. Plain text rows in two columns (no charts: the
+-- The Stats tab. Plain text rows in two columns (no charts: the
 -- harness frames have no texture surface and text is the proven surface).
 -- Left: the driver side (accepted portals, confirmed earnings, reviews,
 -- refreshments). Right: the rider side (requests, acceptances, spend,
@@ -905,7 +902,7 @@ end
 function UI:Show()
     if not self.frame then
         local frame = CreateFrame("Frame", "MuberMainFrame", UIParent, "BasicFrameTemplateWithInset")
-        -- Beta.5 playtest: the template inherits the default MEDIUM
+        -- The template inherits the default MEDIUM
         -- strata, so other addons' frames covered the panel. HIGH sits above
         -- most addon frames and below Blizzard's DIALOG popups.
         frame:SetFrameStrata("HIGH")
@@ -921,7 +918,7 @@ function UI:Show()
         title:SetPoint("TOP", frame, "TOP", 0, -5)
         title:SetText("Muber - Mage Uber")
 
-        -- MUB-17 (beta.7): the BasicFrameTemplateWithInset family ships its
+        -- The BasicFrameTemplateWithInset family ships its
         -- own CloseButton (UIPanelCloseButtonDefaultAnchors: RedButton-Exit
         -- art, sized and TOPRIGHT-anchored by its own OnLoad mixin, see
         -- Blizzard_SharedXML/SharedUIPanelTemplates.lua). The addon wires the
@@ -941,7 +938,7 @@ function UI:Show()
         end
         self.closeButton = closeButton
 
-        -- Tab shell (MUB-7). One content frame per tab, built below the tab
+        -- Tab shell. One content frame per tab, built below the tab
         -- strip; the My Portals tab exists for Mages only (class cannot
         -- change during a session, so this stays a build-time branch).
         self.tabs = {}
@@ -960,20 +957,20 @@ function UI:Show()
             return content
         end
 
-        -- ----- Find a Portal tab (MUB-8) -----
+        -- ----- Find a Portal tab -----
         local find = AddTab("find", "Find a Portal", tabIcons.Find)
 
-        -- MUB-21 (beta.4 playtest): Blizzard's own presence circle from the
+        -- Blizzard's own presence circle from the
         -- friends frame (friends-status-online / friends-status-offline
         -- atlases), set untinted in RefreshFind like Blizzard_SocialUIShared
         -- does; the soft colors are baked into the art. Size and anchors stay
-        -- so the MUB-18 layout pins hold.
+        -- so the layout pins hold.
         self.statusDot = find:CreateTexture(nil, "ARTWORK")
         self.statusDot:SetSize(10, 10)
         self.statusDot:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -10)
         self.statusText = CreateLabel(find, "Not connected to MuberNet", 28, -8, 792, "GameFontHighlightSmall")
-        -- MUB-18: Scan moved off the status row onto the city filter row
-        -- (user suggestion 2026-12-21), right-aligned to the same x=820 right
+        -- Scan moved off the status row onto the city filter row,
+        -- right-aligned to the same x=820 right
         -- margin the lists now reach, so the status row is text only and the
         -- list below is not squeezed beside a Scan column.
         self.scanButton = CreateButton(find, "Scan", CONTENT_WIDTH - 88, -36, 76, 24, function() ServicesMod.ScanForMages() end,
@@ -1046,14 +1043,14 @@ function UI:Show()
         -- RefreshFind() (CreateMageRow above), so the pool covers any count.
         self.mageRows = {}
 
-        -- MUB-36: re-centered on the 262px viewport ((84 + 346) / 2 = 215).
+        -- Re-centered on the 262px viewport ((84 + 346) / 2 = 215).
         self.emptyState = CreateLabel(find,
             "No Drivers are offering portals right now. Click Scan to ask the network.",
             12, -215, LIST_WIDTH, "GameFontHighlightSmall")
         self.emptyState:SetJustifyH("CENTER")
         self.emptyState:SetShown(false)
 
-        -- MUB-36: the selected driver's note line, in the band the shrunken
+        -- The selected driver's note line, in the band the shrunken
         -- viewport freed (list ends -346, request panel starts -370). Hidden
         -- unless the selected listing carries a note (RefreshFind).
         self.noteText = CreateLabel(find, "", 12, -352, LIST_WIDTH, "GameFontHighlightSmall")
@@ -1086,15 +1083,15 @@ function UI:Show()
             }
         end
 
-        -- MUB-23: the requester pays the listing's advertised price, so the
+        -- The requester pays the listing's advertised price, so the
         -- request button carries the destination alone, centered against the
-        -- destination-button row. MUB-27: RefreshFind dims and disables it
+        -- destination-button row. RefreshFind dims and disables it
         -- while no mage and portal are selected; a disabled button cannot
         -- show a tooltip on Forever, so none shows in that state. The
         -- OnClick guard below stays as defense.
         self.requestButton = CreateButton(find, "Request Portal", 170, -395, 140, 26, function()
             if UI.selectedMage and UI.selectedPortal then
-                -- MUB-34: the ticked refreshments ride as the request flag.
+                -- The ticked refreshments ride as the request flag.
                 -- Only shown checks contribute (RefreshFind clears a hidden
                 -- check's flag), so a stale tick can never ride.
                 local refreshments
@@ -1105,7 +1102,7 @@ function UI:Show()
             end
         end)
 
-        -- MUB-34: the refreshment request row. Each check shows only when the
+        -- The refreshment request row. Each check shows only when the
         -- selected Driver offers that refreshment (RefreshFind gates on the
         -- listing) and the label carries the offered price. Built hidden so a
         -- client with no selection never shows a stale row; the click toggles
@@ -1118,12 +1115,12 @@ function UI:Show()
             UI:Refresh()
         end))
         SetControlTooltip(self.foodCheck, "Request conjured food with the portal.")
-        -- MUB-37: the find* prefix keeps these handles distinct from the My
+        -- The find* prefix keeps these handles distinct from the My
         -- Portals offer row's foodIcon/foodLabel/drinkIcon/drinkLabel. Both
         -- tabs once wrote the same four names, so the My Portals build (last)
         -- left the handles pointing at its own widgets and RefreshFind's hide
         -- branch hid the My Portals offer icons whenever no listing was
-        -- selected - the missing-icons bug the beta.3 playtest reported.
+        -- selected - the missing-icons bug this naming prevents.
         self.findFoodIcon = find:CreateTexture(nil, "ARTWORK")
         self.findFoodIcon:SetSize(18, 18)
         self.findFoodIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 42, -453)
@@ -1151,7 +1148,7 @@ function UI:Show()
 
         self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 12, -482, LIST_WIDTH, "GameFontHighlightSmall")
 
-        -- MUB-35: the rate-driver row. Five star buttons appear while any
+        -- The rate-driver row. Five star buttons appear while any
         -- outgoing ride is Accepted and unreviewed (the same predicate
         -- Services.SendReview scans with); "Rated N/5" replaces them once the
         -- newest ride is rated. Built hidden so a fresh client never shows a
@@ -1178,13 +1175,13 @@ function UI:Show()
         self.rateLabel:Hide()
         self.rateRatedLabel:Hide()
 
-        -- ----- My Portals tab (MUB-9, Mages only) -----
+        -- ----- My Portals tab (Mages only) -----
         self.portalRows = {}
         self.requestRows = {}
         if UtilMod.IsMage() then
             local portals = AddTab("portals", "My Portals", tabIcons.MyPortals)
 
-            -- Red count badge: pending incoming requests (MUB-7/9).
+            -- Red count badge: pending incoming requests.
             local badge = self.tabs.portals.button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
             badge:SetPoint("TOPRIGHT", self.tabs.portals.button, "TOPRIGHT", -4, -2)
             badge:SetTextColor(1, 0.2, 0.2)
@@ -1193,7 +1190,7 @@ function UI:Show()
 
             self.portalStateLabel = CreateLabel(portals, "Portal service: NOT OFFERING", 12, -6, 400, "GameFontNormal")
             self.onlineButton = CreateButton(portals, "Start offering", 12, -26, 130, 24, function()
-                -- MUB-20 defense: with nothing learned and nothing selected
+                -- With nothing learned and nothing selected
                 -- there is nothing to offer, so starting is refused. Stopping
                 -- stays available in every state. RefreshPortals disables and
                 -- dims the button in that state; this guard covers a stray
@@ -1217,7 +1214,7 @@ function UI:Show()
                     icon:SetPoint("TOPLEFT", holder, "TOPLEFT", 2, 0)
                     icon:SetTexture(portal.icon)
 
-                    -- Row layout (user feedback 2026-12-19): <icon> <city
+                    -- Row layout: <icon> <city
                     -- name> <(unlearned) marker, unlearned only> <offer
                     -- check, active only when learned>. The name label takes
                     -- the mouse so it can carry the hover explanation: a
@@ -1236,7 +1233,7 @@ function UI:Show()
                     -- the DB and the refresh re-syncs the widget from the DB;
                     -- this is correct whether or not the engine toggles
                     -- CheckButtons natively. Unlearned rows hide the check
-                    -- entirely (RefreshPortals, MUB-20); SetDestination still
+                    -- entirely (RefreshPortals); SetDestination still
                     -- refuses a stray click as defense.
                     local check = CreateFrame("CheckButton", nil, holder, "UICheckButtonTemplate")
                     check:SetSize(24, 24)
@@ -1263,13 +1260,13 @@ function UI:Show()
                     local resetButton = CreateButton(holder, "Reset", 336, -6, 52, 20, function()
                         ServicesMod.ResetPrice(portal.code)
                     end, "Use the default price again.")
-                    -- MUB-12: the clickable "last: Xg" affordance, shown only
+                    -- The clickable "last: Xg" affordance, shown only
                     -- in the grey default state when a memory exists (right
                     -- of the "default" label; the Reset button's slot is
                     -- hidden in that state, so nothing collides). The real
                     -- client rejects an OnClick handler on a FontString
                     -- ("script type not supported by this object"), which
-                    -- aborted the whole window build (MUB-15), so the visible
+                    -- aborted the whole window build, so the visible
                     -- text stays a FontString and a transparent Button layered
                     -- over it carries the click and hover. Clicking re-applies
                     -- the memory through the normal SetPrice path, so
@@ -1305,21 +1302,21 @@ function UI:Show()
                 ServicesMod.SetFree(not MuberDB.free)
             end))
             SetControlTooltip(self.freeCheck, "List every enabled portal at 0 gold.")
-            -- MUB-20: anchor the label LEFT to the checkbox's RIGHT edge so
+            -- Anchor the label LEFT to the checkbox's RIGHT edge so
             -- its vertical center matches the 24px checkbox.
             self.freePortalsLabel = CreateLabel(portals, "Free portals (all prices 0)", 42, -158, 240, "GameFontHighlightSmall")
             self.freePortalsLabel:ClearAllPoints()
             self.freePortalsLabel:SetPoint("LEFT", self.freeCheck, "RIGHT", 4, 0)
 
             -- Default price: Enter, focus loss, or the "Set default" button
-            -- (MUB-28, beta.8 playtest request) commits; a portal with its own
+            -- commits; a portal with its own
             -- price ignores the default.
-            -- MUB-20 (beta.6 finding): the row stacks the label above the box.
+            -- The row stacks the label above the box.
             -- A single horizontal band read misaligned because the 24px box
             -- border did not line up with the 10px text; the "g" keeps the
             -- per-portal row convention (two pixels below the box top, right
             -- of the 52px box).
-            -- MUB-37: the coin icon (user pick 2026-12-21, FileDataID
+            -- The coin icon (FileDataID
             -- 133785) fronts the label on the content's left margin; the
             -- label shifts right to make room.
             self.defaultPriceCoin = portals:CreateTexture(nil, "ARTWORK")
@@ -1334,7 +1331,7 @@ function UI:Show()
                 end)
             self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -206)
             self.defaultPriceGLabel = CreateLabel(portals, "g", 68, -208, 12, "GameFontHighlightSmall")
-            -- MUB-28: the button right of the "g" label, vertically centered
+            -- The button right of the "g" label, vertically centered
             -- on the 24px box like the per-portal Reset button. It mirrors the
             -- focus-loss commit exactly: it only acts when the text changed,
             -- and lastText only moves when the price actually committed, so
@@ -1346,15 +1343,15 @@ function UI:Show()
                 if ServicesMod.SetPrice(nil, text) then defaultPriceEdit.lastText = text end
             end, "Set the default advertised price from the box.")
 
-            -- MUB-34: refreshments. The mage optionally offers conjured food
+            -- Refreshments. The mage optionally offers conjured food
             -- and drink with the portal service; each row is an offer check
             -- plus a price box (empty or 0 = free). The rows always show: the
             -- check is the only way to offer, and unchecking withdraws the
             -- offer but keeps the price string for the next check. The beacon
             -- tail carries the offers (Beacons.BuildBeacon); riders request
             -- them per booking on the Find tab.
-            -- MUB-37: the rows mirror the portal row layout (user request
-            -- 2026-12-21): <icon> <name> <check> <price box> <g>. The icon
+            -- The rows mirror the portal row layout:
+            -- <icon> <name> <check> <price box> <g>. The icon
             -- and name take the portal rows' left columns (x=14 keeps the
             -- portal icon column at the 18px size; the name follows at
             -- x=38), and the check, box and g take the portal rows' right
@@ -1402,7 +1399,7 @@ function UI:Show()
             self.drinkEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 278, -292)
             self.drinkGLabel = CreateLabel(portals, "g", 334, -294, 12, "GameFontHighlightSmall")
 
-            -- MUB-36: the single global driver note. One plain-text box next
+            -- The single global driver note. One plain-text box next
             -- to its label; the 64-char cap rides with SetMaxLetters and
             -- Services.SetNote is the writer of record. The note rides the
             -- beacon's field 11 and shows in the Find tab for the selected
@@ -1421,9 +1418,8 @@ function UI:Show()
             -- services column, visually separated by a hairline. The taller
             -- window (860x600) gives the section room to breathe: the hairline
             -- sits lower and the rows use the wider REQUEST_ROW_PITCH.
-            -- MUB-36 moved the whole section below the note row (it used to
-            -- start at -234, on top of the MUB-34 refreshment rows); the five
-            -- request rows now end at -516, inside the -524 content bottom.
+            -- The whole section sits below the note row; the five
+            -- request rows end at -516, inside the -524 content bottom.
             local separator = portals:CreateTexture(nil, "ARTWORK")
             separator:SetSize(LIST_WIDTH, 1)
             separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -354)
@@ -1439,7 +1435,7 @@ function UI:Show()
                 -- RefreshPortals() wires per-item Accept/Decline handlers
                 -- before showing a row; the creation-time handlers are no-ops
                 -- so a stale row index can never fire ReplyToRequest.
-                -- MUB-18: the label widens with the row and the answer
+                -- The label widens with the row and the answer
                 -- buttons shift right to keep the row spanning the content;
                 -- Decline ends at x=802, inside the 808px row.
                 rowHolder.accept = CreateButton(rowHolder, "Accept", 640, 0, 72, 22, function() end)
@@ -1448,11 +1444,11 @@ function UI:Show()
             end
         end
 
-        -- ----- Statistics tab (MUB-33, slot swapped by MUB-38) -----
+        -- ----- Statistics tab -----
         -- Two columns of plain text rows (driver side left, rider side
         -- right); the pool is fixed and RefreshStats shows or hides each
-        -- label as the row list changes. MUB-38 (user request 2026-12-21)
-        -- builds this tab ahead of Network and renames it Statistics; the
+        -- label as the row list changes. This tab sits
+        -- ahead of Network; the
         -- tab id stays "stats", so selection and refresh dispatch are
         -- unchanged.
         local stats = AddTab("stats", "Statistics", tabIcons.Stats)
@@ -1474,7 +1470,7 @@ function UI:Show()
         for index = 1, 3 do
             self.networkLines[index] = CreateLabel(network, "", 12, -12 - (index - 1) * 24, LIST_WIDTH, "GameFontHighlightSmall")
         end
-        -- MUB-29: the network toggle is the primary control on this tab, so
+        -- The network toggle is the primary control on this tab, so
         -- it sits first; Network Test and Help follow. The label and tooltip
         -- flip with the channel state in RefreshNetwork().
         self.networkButton = CreateButton(network, "Leave MuberNet", 12, -92, 150, 26, function()
@@ -1488,9 +1484,9 @@ function UI:Show()
             "Run the local network self-test.")
         CreateButton(network, "Help", 288, -92, 80, 26, function() NS.Mod("Core.Commands").Help() end)
 
-        -- The old footer paragraph, moved here as wrapped grey help text
-        -- (MUB-7). It explains the network concepts once, on the tab about
-        -- them, instead of at the bottom of every view.
+        -- The old footer paragraph, moved here as wrapped grey help text.
+        -- It explains the network concepts once, on the tab about them,
+        -- instead of at the bottom of every view.
         local footer = CreateLabel(network,
             "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery. Portal casting, grouping, and payment remain manual.",
             12, -140, LIST_WIDTH, "GameFontDisableSmall")
@@ -1500,7 +1496,7 @@ function UI:Show()
     end
 
     self.frame:Show()
-    -- The window always opens on Find (user decision 2026-12-18): the last
+    -- The window always opens on Find: the last
     -- tab is not remembered and pending requests do not switch a Mage to
     -- My Portals; the badge is the only hint. Under lockdown the tab switch
     -- is skipped silently and only the text refresh runs.

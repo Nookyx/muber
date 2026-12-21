@@ -204,7 +204,7 @@ function Transport.CheckChannel(tryJoin)
         wasOn = false
         NS.Mod("UI.MainFrame"):Refresh()
     end
-    -- MUB-21: an explicit disconnect keeps the client off MuberNet until the
+    -- An explicit disconnect keeps the client off MuberNet until the
     -- user asks to re-join (Transport.Reconnect). Without this guard the
     -- 5s maintenance ticker's CheckChannel(true), and SendChannel's join
     -- retry, would silently re-join behind the user's back.
@@ -247,9 +247,9 @@ function Transport.RefreshChannel()
     return Transport.CheckChannel(false) and Transport.channelID or nil
 end
 
--- MUB-21: leave MuberNet for real. Before this fix /muber disconnect only
--- stopped advertising and presence, so the client stayed joined to the
--- channel and the status indicator kept showing "Connected". The try-leave
+-- Leave MuberNet for real. Stopping only advertising and presence is not
+-- enough: the client stays joined to the channel and the status indicator
+-- keeps showing "Connected". The try-leave
 -- covers both name shapes the client accepts (bare name and the "N. "
 -- prefixed display name); the disconnected flag keeps CheckChannel from
 -- re-joining until Transport.Reconnect() clears it.
@@ -334,7 +334,7 @@ local function HardFailure(reason, code)
     end
 end
 
--- MUB-1: whisper-attempt stamps and their sweep use UtilMod.Now() (Unix
+-- Whisper-attempt stamps and their sweep use UtilMod.Now() (Unix
 -- epoch, time()), NOT the module-local Now() (GetTime(), seconds since boot).
 -- Discovery reads these entries with UtilMod.Now() to correlate not-found
 -- lines, so the stamp and the reader must share one clock origin; mixing

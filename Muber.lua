@@ -69,7 +69,7 @@ local function HandleEvent(event, ...)
         RefreshAfterLogin()
         if NS.MinimapButton then NS.MinimapButton:Ensure() end
         NS.Util.After(8, function() NS.Net.Discovery.WhisperRound("full", false) end, "initial discovery round")
-        -- MUB-22: baseline the group roster now, then run the version scan
+        -- Baseline the group roster now, then run the version scan
         -- (prune + re-warn + broadcast) a few seconds after login.
         NS.Net.VersionCheck.OnPlayerLogin()
         NS.Util.After(NS.Constants.Network.VersionLoginDelay, NS.Net.VersionCheck.OnLogin, "version login scan")
@@ -95,11 +95,11 @@ local function HandleEvent(event, ...)
         if NS.UI then NS.UI:Refresh() end
 
     elseif event == "GROUP_ROSTER_UPDATE" then
-        -- MUB-22: a growing group may hold outdated players; re-announce.
+        -- A growing group may hold outdated players; re-announce.
         NS.Net.VersionCheck.OnRosterUpdate()
 
     elseif event == "PLAYER_MONEY" then
-        -- MUB-32: no documented payload; the handler reads GetMoney() and
+        -- No documented payload; the handler reads GetMoney() and
         -- diffs against the cached previous value.
         NS.Services.OnPlayerMoney()
     end
