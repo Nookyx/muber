@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-beta.10
+- Internal release: no runtime, gameplay, or UI changes. The packaged addon behaves exactly like 0.13.0-beta.9. The dead-code audit removed nine never-called functions (four in Transport, two in Discovery, three in Util), six write-only state fields, and folded five identical faction-code helpers into one Util.FactionCode pinned by a new test. No wire, protocol or schema changes.
+- Development workflow only: AGENTS.md documents the local WoW Forever install as reference material, and superseded comment narration was pruned from code and tests.
+
 ## 0.13.0-beta.9
 - MUB-13: the minimap tracking ring is re-centered on the button by measurement. Beta.8's FDJ-style TOPLEFT(-1, 1) placement leaves the ring hole 1.2px right of the button center, and the icon glyph's mass centroid sits further bottom-left inside the hole, so the ring read off-center and the icon read small. The ring now anchors at TOPLEFT(-2, 1), centering the hole to within 0.2px of the button center, and the icon grows 20x20 to 22x22 (18x18 to 20x20 while pressed). The ring draws as an overlay, so its stroke grazes the enlarged glyph's edge.
 - MUB-22: the outdated-version warning now points at CurseForge and reads "Muber Version <new> is available (you have <old>). Update on CurseForge." instead of "Ask them for the latest version." The messaging model is unchanged: only bare X.Y or X.Y.Z versions participate, so suffixed beta builds stay dormant.
