@@ -297,6 +297,9 @@ local function CreateTabButton(parent, id, label, iconSpec, x)
     text:SetPoint("LEFT", button, "LEFT", 36, 0)
     text:SetJustifyH("LEFT")
     text:SetText(label)
+    -- MUB-38: the label rides on the button so tests (and any future reader)
+    -- can pin the visible tab text without touching the FontString.
+    button.label = label
 
     local selectedBar = button:CreateTexture(nil, "ARTWORK")
     selectedBar:SetSize(TAB_WIDTH, 2)
@@ -1422,6 +1425,24 @@ function UI:Show()
             end
         end
 
+        -- ----- Statistics tab (MUB-33, slot swapped by MUB-38) -----
+        -- Two columns of plain text rows (driver side left, rider side
+        -- right); the pool is fixed and RefreshStats shows or hides each
+        -- label as the row list changes. MUB-38 (user request 2026-12-21)
+        -- builds this tab ahead of Network and renames it Statistics; the
+        -- tab id stays "stats", so selection and refresh dispatch are
+        -- unchanged.
+        local stats = AddTab("stats", "Statistics", tabIcons.Stats)
+        self.statsLines = { provider = {}, rider = {} }
+        for _, key in ipairs({ "provider", "rider" }) do
+            for index = 1, STATS_LABELS_PER_COLUMN do
+                local label = CreateLabel(stats, "", STATS_COLUMN_X[key], -12 - (index - 1) * STATS_LINE_PITCH,
+                    390, "GameFontHighlightSmall")
+                label:Hide()
+                self.statsLines[key][index] = label
+            end
+        end
+
         -- ----- Network tab -----
         -- The taller window lets the status lines breathe (24px pitch) and
         -- pushes the buttons and footer paragraph down with them.
@@ -1451,21 +1472,6 @@ function UI:Show()
             "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery. Portal casting, grouping, and payment remain manual.",
             12, -140, LIST_WIDTH, "GameFontDisableSmall")
         footer:SetWordWrap(true)
-
-        -- ----- Stats tab (MUB-33) -----
-        -- Two columns of plain text rows (driver side left, rider side
-        -- right); the pool is fixed and RefreshStats shows or hides each
-        -- label as the row list changes.
-        local stats = AddTab("stats", "Stats", tabIcons.Stats)
-        self.statsLines = { provider = {}, rider = {} }
-        for _, key in ipairs({ "provider", "rider" }) do
-            for index = 1, STATS_LABELS_PER_COLUMN do
-                local label = CreateLabel(stats, "", STATS_COLUMN_X[key], -12 - (index - 1) * STATS_LINE_PITCH,
-                    390, "GameFontHighlightSmall")
-                label:Hide()
-                self.statsLines[key][index] = label
-            end
-        end
 
         self.frame = frame
     end

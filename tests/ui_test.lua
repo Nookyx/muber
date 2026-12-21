@@ -90,6 +90,29 @@ T.test("mages get four tabs and non-mages get three, with no offering side", fun
     T.clean(world)
 end)
 
+T.test("MUB-38: the strip orders Statistics before Network and the tab is renamed", function()
+    local world = T.newWorld()
+    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(mage)
+
+    -- The swap (user request 2026-12-21): Find and My Portals keep their
+    -- slots; Statistics takes the third slot Network used to hold and
+    -- Network moves to the end.
+    T.eq(ui.tabOrder[1], "find", "Find stays first")
+    T.eq(ui.tabOrder[2], "portals", "My Portals stays second")
+    T.eq(ui.tabOrder[3], "stats", "Statistics sits third")
+    T.eq(ui.tabOrder[4], "network", "Network sits last")
+    T.eq(ui.tabs.stats.button.label, "Statistics", "the tab reads Statistics, not Stats")
+
+    -- The tab id stays "stats": selection and refresh dispatch are id-based,
+    -- so the swap needs no dispatch change.
+    ui:SelectTab("stats")
+    T.eq(ui.activeTab, "stats", "the Statistics tab still selects by its id")
+    T.ok(ui.tabs.stats.content.shown, "the Statistics content shows")
+    T.clean(world)
+end)
+
 T.test("clicking a tab shows its content and hides the others", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })

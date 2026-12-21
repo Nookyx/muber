@@ -151,7 +151,7 @@ NS.TabIcons = {
     Find = { Texture = "Interface\\Icons\\INV_Misc_Map_01" },
     Network = { Texture = "Interface\\Icons\\INV_Misc_Gear_01" },
     MyPortals = { Atlas = true }, -- per-faction atlas from MinimapIcons
-    Stats = { Texture = "Interface\\Icons\\INV_Misc_Book_02" }, -- ledger, MUB-33
+    Stats = { Texture = "Interface\\Icons\\INV_Misc_Note_01" }, -- note, MUB-38
 }
 
 -- Refreshment icons (MUB-34): the highest-level conjured food and drink a
