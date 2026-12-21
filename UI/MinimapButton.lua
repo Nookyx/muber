@@ -2,8 +2,9 @@
 -- draggable; the position is a per-character angle in degrees around the
 -- minimap edge (0 = east, 90 = up), saved in MuberDB.minimap. Muber always
 -- draws and drags its own button and never depends on LibStub/LibDBIcon or any
--- other addon (hard rule 3: dependency-free); the ring, glow and placement
--- recipes below mirror LibDBIcon-1.0 by reference only, nothing is loaded.
+-- other addon (hard rule 3: dependency-free); the FDJ background/icon/ring
+-- composition, the LibDBIcon-style press shrink, glow and placement recipes
+-- below mirror the shipped addons by reference only, nothing is loaded.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
@@ -51,6 +52,24 @@ function MinimapButton:SavedAngle()
     local db = MuberDB and MuberDB.minimap
     local angle = db and UtilMod.Num(db.minimapPos, 0, 360)
     return angle and (angle % 360) or layout.DefaultAngle
+end
+
+-- MUB-13: the press shrink, LibDBIcon-1.0's held-button behavior (its
+-- UpdateCoord draws an inset coord region at idle and the raw region while
+-- held, so the held icon renders slightly smaller). Muber's icon is drawn
+-- with SetAtlas, which fills the texture with the whole atlas cell and
+-- leaves no room to zoom back out, so the same visible effect comes from the
+-- texture size: layout.IconSize at idle, layout.PressedIconSize while held.
+-- Texture:SetSize is a region operation, not a protected frame operation
+-- (the protected list is SetPoint/SetOwner/SetParent/EnableMouse/
+-- RegisterForDrag and secure-frame Show/Hide), so this runs ungated, like
+-- LibDBIcon's own OnMouseDown/OnMouseUp handlers.
+function MinimapButton:SetPressed(pressed)
+    self.pressed = pressed and true or false
+    local icon = self.icon
+    if not icon or type(icon.SetSize) ~= "function" then return end
+    local size = self.pressed and layout.PressedIconSize or layout.IconSize
+    icon:SetSize(size, size)
 end
 
 -- Place the button at an angle around the minimap edge. Mirrors
@@ -135,10 +154,38 @@ function MinimapButton:Ensure()
     button:SetFrameStrata("MEDIUM")
     button:SetFrameLevel(8)
 
+    -- MUB-13 (beta.7 rework): the ForeverDungeonJournal composition, copied
+    -- from CreateFallbackMinimap in ForeverDungeonJournal/Core/Journal.lua
+    -- (the Forever-native addon): a 20x20 background disc and a 20x20 icon
+    -- centered on the button, inside the 54x54 ring below. Beta.6 drew the
+    -- faction atlas full-button (31x31), which overflowed the ring's visible
+    -- extent and read as off-center; the FDJ composition keeps the art
+    -- inside the ring like every other minimap addon on the client. The ring
+    -- art is genuinely off-center in its 64x64 canvas (measured: visible
+    -- ring center (21,20) vs canvas center (31.5,31.5)), and the FDJ
+    -- TOPLEFT(-1, 1) offset compensates, so the composition lands centered.
+    local bg = button:CreateTexture(nil, "BACKGROUND")
+    bg:SetTexture(136467) -- Interface\Minimap\UI-Minimap-Background
+    bg:SetSize(20, 20)
+    bg:SetPoint("CENTER", button, "CENTER")
+
     -- Faction-specific portal atlas (32x32 minimap art); fall back to the
-    -- Alliance icon for neutral or unknown factions.
+    -- Alliance icon for neutral or unknown factions. FDJ's guarded SetAtlas
+    -- pattern (SetStepRowDungeonIcon in the same file): pcall the atlas draw
+    -- with useAtlasSize=false so the explicit 20x20 size survives, and when
+    -- the API is missing or errors, fall back to the button's own full-button
+    -- atlas art (the beta.6 path, degraded but visible) instead of shipping
+    -- an empty ring.
     local atlas = ConstantsMod.MinimapIcons[UtilMod.Faction()] or ConstantsMod.MinimapIcons.Alliance
-    button:SetNormalAtlas(atlas)
+    local icon = button:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(layout.IconSize, layout.IconSize)
+    icon:SetPoint("CENTER", button, "CENTER")
+    local ok = icon.SetAtlas and pcall(icon.SetAtlas, icon, atlas, false)
+    if not ok then
+        button:SetNormalAtlas(atlas)
+    end
+    self.icon = icon
+    self.background = bg
 
     -- MUB-13: the classic minimap tracking border ring, the
     -- Interface\Minimap\MiniMap-TrackingBorder art (FileDataID 136430), the
@@ -179,6 +226,9 @@ function MinimapButton:Ensure()
     end)
     button:SetScript("OnDragStop", function(self)
         self:SetScript("OnUpdate", nil)
+        -- A drag can end off-button, where OnMouseUp never fires: reset the
+        -- press shrink here too (LibDBIcon does the same in onDragStop).
+        MinimapButton:SetPressed(false)
         local angle = SaveCursorAngle()
         if angle and UtilMod.CanMutateUI() then
             MinimapButton:ApplyPosition(angle, self)
@@ -194,6 +244,16 @@ function MinimapButton:Ensure()
 
     button:SetScript("OnClick", function()
         ToggleWindow()
+    end)
+
+    -- MUB-13: the LibDBIcon press behavior, its exact handler shape
+    -- (OnMouseDown/OnMouseUp flip the state and re-apply the icon). No
+    -- RegisterForClicks needed: raw mouse handlers fire on any button.
+    button:SetScript("OnMouseDown", function()
+        MinimapButton:SetPressed(true)
+    end)
+    button:SetScript("OnMouseUp", function()
+        MinimapButton:SetPressed(false)
     end)
 
     UIMod:SetMinimapButton(self)

@@ -174,3 +174,56 @@ Test plan update: the border test pins 54x54, TOPLEFT offsets (-1, 1), and the
 31x31 button size; the glow assertion stays. In-game gate: the ring reads
 centered on the portal icon at the default angle and after a drag, with no
 black strip beside it (the beta.4 symptom).
+
+## Revision 3, 2026-12-21: full FDJ construction + press shrink (beta.7)
+
+Beta.5/beta.6 feedback: the ring still reads off-center, and the user asked to
+"look again how other addons do it" plus add the press-shrink every other
+minimap icon shows while the mouse button is held. Root cause found by
+measuring the exported ring pixels: the ring art is genuinely off-center in its
+64x64 canvas (visible ring bbox [3..39, 2..38], center (21, 20) vs canvas
+center (31.5, 31.5)); the FDJ 54x54 TOPLEFT(-1, 1) geometry compensates and
+lands the visible ring within ~1.2px of the button center. Beta.6's actual
+visual bug was the 31x31 full-button `SetNormalAtlas` icon overflowing the
+ring's ~29.5px visible extent, breaking the composition - not the ring
+placement.
+
+Implementation (all in `UI/MinimapButton.lua`):
+
+- Full FDJ construction copied from `CreateFallbackMinimap`
+  (ForeverDungeonJournal/Core/Journal.lua:19527-19625):
+  - 20x20 background disc, FileDataID 136467
+    (`Interface\Minimap\UI-Minimap-Background`), CENTER on the button.
+  - 20x20 ARTWORK icon, CENTER on the button, drawing the faction portal
+    atlas via FDJ's guarded pattern (Journal.lua:2237-2244):
+    `local ok = icon.SetAtlas and pcall(icon.SetAtlas, icon, atlas, false)`;
+    `useAtlasSize = false` keeps the explicit 20x20 size (the 32x32 cell
+    scales into it). Fallback when SetAtlas is missing or errors:
+    `button:SetNormalAtlas(atlas)` (the beta.6 path, degraded but visible).
+  - Ring stays 54x54 TOPLEFT(-1, 1) 136430; glow stays 136477; button stays
+    31x31 MEDIUM/8.
+- Press shrink (LibDBIcon-1.0's held-button behavior, AtlasLootClassic's
+  bundled r57): `SetPressed(pressed)` resizes the icon texture between
+  `MinimapLayout.IconSize` (20) and `MinimapLayout.PressedIconSize` (18),
+  wired to `OnMouseDown`/`OnMouseUp` (LibDBIcon's exact handler shape) plus a
+  reset in `OnDragStop` (a drag can end off-button, where OnMouseUp never
+  fires). Texture:SetSize is a region operation, not a protected frame
+  operation, so it runs ungated like LibDBIcon's own handlers.
+- The atlas cell art was verified on the Forever export: both
+  `mageportalalliance`/`mageportalhorde` cells (sheet 1121272,
+  `interface/minimap/objecticonsatlas.blp`, 1024x1024 px) contain a 28x27 px
+  glyph centered in the 32x32 cell, so the 20x20 draw keeps the glyph inside
+  the ring with natural padding - FDJ's 0.08/0.92 texcoord inset is not needed
+  (that inset trims the thick transparent border of standalone INV_ icons,
+  which atlas cells do not have).
+
+Tests (`tests/ui_test.lua`): the atlas pin moves from `button.normalAtlas` to
+`MinimapButton.icon.atlas` (and pins `normalAtlas == nil` on the main path);
+new pins for the FDJ composition (bg 20x20 CENTER 136467, icon 20x20 CENTER),
+the press shrink (hold -> 18x18, release -> 20x20, drag-stop reset), and the
+fallback path via a new harness option `noTextureSetAtlas` (shadows
+`SetAtlas` with a non-function value so an unguarded call would error).
+
+In-game gate: the portal glyph sits centered inside the ring at the default
+angle and after a drag; the icon visibly shrinks while the mouse button is
+held and restores on release, including after a drag that ends off-button.

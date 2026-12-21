@@ -130,6 +130,8 @@ NS.MinimapIcons = {
 NS.MinimapLayout = {
     Radius = 5,
     DefaultAngle = 225, -- bottom-left (MUB-19: beta.4 feedback, off the cluster)
+    IconSize = 20,        -- MUB-13: FDJ recipe icon/background texture size
+    PressedIconSize = 18, -- MUB-13: LibDBIcon-style press shrink while held
 }
 
 -- Main window tab icons (MUB-7). Find and Network are texture paths; My

@@ -1143,7 +1143,12 @@ T.test("minimap button uses the faction portal atlas anchored to the Minimap at 
 
     local aButton = alliance.env.Muber.MinimapButton.button
     T.ok(aButton, "alliance client has a minimap button")
-    T.eq(aButton.normalAtlas, "mageportalalliance")
+    -- MUB-13 beta.7 rework: the atlas art moved from the full-button
+    -- SetNormalAtlas to the FDJ-style 20x20 icon child drawn with SetAtlas.
+    local aIcon = alliance.env.Muber.MinimapButton.icon
+    T.ok(aIcon, "the icon child exists")
+    T.eq(aIcon.atlas, "mageportalalliance")
+    T.eq(aButton.normalAtlas, nil, "the button itself no longer draws the atlas")
     T.eq(alliance.env.Muber.MinimapLayout.DefaultAngle, 225,
         "MUB-19: the default angle is bottom-left, not the old top-right 45")
     T.eq(aButton.points[1][1], "CENTER")
@@ -1154,8 +1159,105 @@ T.test("minimap button uses the faction portal atlas anchored to the Minimap at 
     T.ok(near(aButton.points[1][4], ex) and near(aButton.points[1][5], ey),
         "first-run button sits at the default angle (" .. defaultAngle .. ")")
 
-    local hButton = horde.env.Muber.MinimapButton.button
-    T.eq(hButton.normalAtlas, "mageportalhorde")
+    local hIcon = horde.env.Muber.MinimapButton.icon
+    T.eq(hIcon.atlas, "mageportalhorde")
+    T.clean(world)
+end)
+
+-- MUB-13 beta.7 rework: the ForeverDungeonJournal composition. Beta.6 drew
+-- the faction atlas full-button (31x31), which overflowed the ring's visible
+-- extent and read as off-center; the FDJ recipe (CreateFallbackMinimap in
+-- ForeverDungeonJournal/Core/Journal.lua) keeps a 20x20 background disc and a
+-- 20x20 icon centered inside the 54x54 ring. The ring art is genuinely
+-- off-center in its 64x64 canvas (measured: visible ring center (21,20) vs
+-- canvas center (31.5,31.5)), and the FDJ TOPLEFT(-1,1) ring offset
+-- compensates, so the composition lands centered.
+T.test("MUB-13: the minimap button uses the FDJ background/icon/ring composition", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+    T.eq(button.width, 31, "the button stays 31px, the FDJ recipe size")
+    T.eq(button.height, 31, "the button stays 31px, the FDJ recipe size")
+
+    local bg = NS.MinimapButton.background
+    T.ok(bg, "a background disc exists")
+    T.eq(bg.texture, 136467, "the background is the UI-Minimap-Background art (FileDataID 136467)")
+    T.eq(bg.width, 20, "the background is 20px wide, the FDJ recipe size")
+    T.eq(bg.height, 20, "the background is 20px tall, the FDJ recipe size")
+    T.eq(bg.points[1][1], "CENTER", "the background centers on the button")
+    T.eq(bg.points[1][2], button, "the background anchors to the button")
+    T.eq(bg.points[1][3], "CENTER", "the background aligns center-to-center")
+
+    local icon = NS.MinimapButton.icon
+    T.ok(icon, "an icon texture exists")
+    T.eq(icon.width, 20, "the icon is 20px wide, the FDJ recipe size")
+    T.eq(icon.height, 20, "the icon is 20px tall, the FDJ recipe size")
+    T.eq(icon.points[1][1], "CENTER", "the icon centers on the button")
+    T.eq(icon.points[1][2], button, "the icon anchors to the button")
+    T.eq(icon.points[1][3], "CENTER", "the icon aligns center-to-center")
+    T.eq(icon.atlas, "mageportalalliance", "the icon draws the faction portal atlas")
+    T.clean(world)
+end)
+
+-- MUB-13: the press shrink, LibDBIcon-1.0's held-button behavior. Muber's
+-- icon is drawn with SetAtlas (whole atlas cell), which leaves no room for
+-- LibDBIcon's zoom-out coord recipe, so the shrink comes from the texture
+-- size: IconSize idle, PressedIconSize held. Texture:SetSize is a region
+-- operation, not a protected frame operation, so it runs ungated like
+-- LibDBIcon's own handlers.
+T.test("MUB-13: the minimap icon shrinks while the mouse button is held", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+    local icon = NS.MinimapButton.icon
+    local idle = NS.MinimapLayout.IconSize
+    local pressed = NS.MinimapLayout.PressedIconSize
+    T.ok(pressed < idle, "the pressed size is smaller than the idle size")
+    T.eq(icon.width, idle, "the icon starts at the idle size")
+
+    button:RunScript("OnMouseDown")
+    T.eq(icon.width, pressed, "the icon shrinks while held")
+    T.eq(icon.height, pressed, "the icon shrinks while held")
+
+    button:RunScript("OnMouseUp")
+    T.eq(icon.width, idle, "the icon restores on release")
+    T.eq(icon.height, idle, "the icon restores on release")
+
+    -- A drag that ends off-button must not leave the icon stuck small:
+    -- OnDragStop resets the pressed state (LibDBIcon does the same via
+    -- onDragStop).
+    button:RunScript("OnMouseDown")
+    button:RunScript("OnDragStart")
+    button:RunScript("OnDragStop")
+    T.eq(icon.width, idle, "a drag end restores the icon even without OnMouseUp")
+    T.clean(world)
+end)
+
+-- MUB-13: FDJ's guarded-SetAtlas pattern (Journal.lua
+-- SetStepRowDungeonIcon): pcall the atlas draw, and when the API is missing
+-- or errors, fall back to the button's own full-button atlas art - the
+-- beta.6 path, degraded but visible - instead of shipping an empty ring.
+T.test("MUB-13: the icon falls back to button atlas art when SetAtlas is missing", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { noTextureSetAtlas = true })
+    T.settle(world)
+
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+    T.ok(button, "the button is still created")
+    T.eq(button.normalAtlas, "mageportalalliance", "the button draws the fallback atlas art")
+    local icon = NS.MinimapButton.icon
+    T.ok(icon, "the icon child still exists")
+    T.eq(icon.atlas, nil, "no atlas draw happened")
+    T.eq(icon.width, 20, "the icon keeps its FDJ geometry")
+    T.ok(NS.MinimapButton.background, "the background disc still exists")
+    T.ok(client.controls["MuberMinimapBorder"], "the ring still exists")
     T.clean(world)
 end)
 
