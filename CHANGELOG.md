@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.0-beta.5
+- MUB-13: the minimap button's tracking ring now copies ForeverDungeonJournal's geometry verbatim (a 54x54 ring at TOPLEFT(-1, 1) on a 31x31 button), fixing the ring that sat off-centre over the portal icon in beta.4 with a black strip beside it. The hover glow and the saved per-character angle are unchanged.
+- MUB-17: the main window shows exactly one close button again. The window template's duplicate X at the top right is hidden; the addon's own combat-gated close button stays.
+- MUB-18: the window content now spans the full width. The Scan button moved onto the city filter row (right-aligned), the mage list, My Portals rows and separator, the request rows and the Network text all run to the right edge, and nothing overlaps in any of the three tabs.
+- MUB-19: the minimap button's default position is bottom-left (default angle 225), matching the other addons' default. Characters with a saved angle keep it until `/muber minimap reset`, which then applies the new default.
+- MUB-20: My Portals polish. Unlearned portal rows no longer render an offer check at all, "Start offering" is greyed out and refuses to start while no learned portal is selected, and the "Free portals (all prices 0)" label is vertically centered on its checkbox.
+- MUB-21: the Find tab's connection indicator is now Blizzard's own presence circle (the friends-frame `friends-status-online` / `friends-status-offline` art, untinted) instead of a bright colored square.
+- The status text colors are calmer: the "Not connected" red becomes a dusty rose and the FREE / OFFERING / Accepted greens become a soft green, everywhere they appear. The amber no-portals hint is unchanged.
+- No wire, protocol or schema changes. This is a UI and layout change only.
+
 ## 0.13.0-beta.4
 - MUB-16: Muber no longer relies on LibStub or LibDBIcon-1.0. The optional grouping path that handed the minimap button to another addon's LibDBIcon library is removed; Muber now always draws and drags its own button, with the centered tracking ring, the hover glow, the per-character saved angle, and a named frame that button-manager addons can list. This drops a fragile cross-addon dependency (it never engaged on the maintainer's client despite WhatsTraining bundling the library) and keeps the addon dependency-free. The minimap button looks and behaves exactly like the own-button path did before; the saved angle in `MuberDB.minimap` is unchanged.
 - No wire, protocol or schema changes. This is a UI and dependency change only.
