@@ -362,6 +362,27 @@ on client A (the main character) and check:
    refresh re-applies it), and confirm no `ADDON_ACTION_BLOCKED` from the
    reload cycle.
 
+## 15. Beta.2 proof (MUB-31 driver/rider wording)
+
+Install `Muber-0.14.0-beta.2.zip` on client A, restart the client once, then
+check the wording. One vocabulary everywhere: drivers offer portals, riders
+request and use them.
+
+1. Find tab: the list column header reads "Driver"; the empty state reads
+   "No Drivers are offering portals right now..."; the hint above the button
+   reads "Select a Driver above to request a portal."; the status line reads
+   "Connected to MuberNet - N Drivers offering".
+2. Tooltips: Scan says "Ask the network for Drivers offering portals."; the
+   city filters say "Show every Driver..." / "Show only Drivers offering a
+   portal to <city>."
+3. `/muber help`: the peers line says "...direct clients, drivers and
+   unverified suggestions by source". `/muber peers` and `/muber status`
+   print "portal driver(s)" / "drivers" instead of providers.
+4. Branding is unchanged on purpose: the window title stays "Muber - Mage
+   Uber", the minimap tooltip stays "Muber - Mage portal services", and the
+   class lines keep "Mage" ("This character is not a Mage...", "Portal
+   advertising is Mage-only...").
+
 ---
 
 Record results below when run:
