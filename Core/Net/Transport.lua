@@ -14,6 +14,7 @@ Transport.channelName = ConstantsMod.NetworkChannel
 Transport.channelID = nil
 Transport.prefixRegistered = false
 Transport.joined = false
+Transport.disconnected = false
 Transport.joinFails = 0
 Transport.warned = false
 Transport.sent = 0
@@ -209,6 +210,11 @@ function Transport.CheckChannel(tryJoin)
         if NS.State then NS.State.channelJoinedAt = nil end
         NS.Mod("UI.MainFrame"):Refresh()
     end
+    -- MUB-21: an explicit disconnect keeps the client off MuberNet until the
+    -- user asks to re-join (Transport.Reconnect). Without this guard the
+    -- 5s maintenance ticker's CheckChannel(true), and SendChannel's join
+    -- retry, would silently re-join behind the user's back.
+    if Transport.disconnected then return false end
     if not tryJoin or not JoinReady() then return false end
     local gap = joinFails >= 2 and 60 or 10
     if Now() - lastJoinTry < gap then return false end
@@ -245,6 +251,46 @@ end
 
 function Transport.RefreshChannel()
     return Transport.CheckChannel(false) and Transport.channelID or nil
+end
+
+-- MUB-21: leave MuberNet for real. Before this fix /muber disconnect only
+-- stopped advertising and presence, so the client stayed joined to the
+-- channel and the status indicator kept showing "Connected". The try-leave
+-- covers both name shapes the client accepts (bare name and the "N. "
+-- prefixed display name); the disconnected flag keeps CheckChannel from
+-- re-joining until Transport.Reconnect() clears it.
+function Transport.Disconnect()
+    if type(LeaveChannelByName) == "function" then
+        local names = { Transport.channelName }
+        local ok, _, displayName = pcall(GetChannelName, Transport.channelName)
+        if ok and type(displayName) == "string" and displayName ~= Transport.channelName then
+            names[#names + 1] = displayName
+        end
+        for _, name in ipairs(names) do
+            pcall(LeaveChannelByName, name)
+            if not ResolveChannel() then break end
+        end
+    end
+    Transport.disconnected = true
+    Transport.joined = false
+    Transport.channelID = nil
+    wasOn = false
+    if NS.State then
+        NS.State.channelJoinedAt = nil
+        NS.State.channelOthersAt = nil
+    end
+    NS.Mod("UI.MainFrame"):Refresh()
+end
+
+function Transport.Reconnect()
+    Transport.disconnected = false
+    -- An explicit reconnect is not subject to the automatic retry throttle:
+    -- the user asked for it now, so clear the join-fail gap and counter.
+    lastJoinTry = -100
+    joinFails = 0
+    waitSince = nil
+    Transport.joinFails = 0
+    return Transport.CheckChannel(true)
 end
 
 function Transport.OnNetwork()

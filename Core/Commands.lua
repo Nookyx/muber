@@ -23,7 +23,7 @@ function Commands.Help()
     UtilMod.Print("/muber - open the Muber window")
     UtilMod.Print("Muber automatically joins MuberNet and announces client presence; portal advertising is separate and requires learned Portal spells.")
     UtilMod.Print("/muber on | off - connect and offer portals, or stop offering (network stays connected)")
-    UtilMod.Print("/muber disconnect - leave the Muber network")
+    UtilMod.Print("/muber disconnect - leave the Muber network (/muber on or /muber connect rejoins)")
     UtilMod.Print("/muber test - run a single-client network self-test")
     UtilMod.Print("/muber scan - refresh MuberNet and known whisper contacts")
     UtilMod.Print("/muber status - show network status")
@@ -46,13 +46,17 @@ local function HandleSlashCommand(input)
     elseif command == "test" or command == "nettest" then
         DiagnosticsMod.Run()
     elseif command == "connect" then
+        -- MUB-21: also clears an explicit disconnect so presence can announce.
+        TransportMod.Reconnect()
         NS.Mod("Core.Net.Presence").SetEnabled(true)
         UtilMod.Print("Muber network presence enabled.")
         if UIMod then UIMod:Refresh() end
     elseif command == "disconnect" then
         ServicesMod.Disconnect()
     elseif command == "join" or command == "retry" then
-        TransportMod.CheckChannel(true)
+        -- MUB-21: Reconnect clears an explicit disconnect; otherwise this is
+        -- the same as the old CheckChannel(true) retry.
+        TransportMod.Reconnect()
         UtilMod.Print("Muber is checking its automatic MuberNet connection.")
     elseif command == "on" then
         ServicesMod.SetOnline(true)

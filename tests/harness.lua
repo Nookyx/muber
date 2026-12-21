@@ -856,6 +856,20 @@ local function NewClient(world, name, opts)
     function env.JoinChannelByName(name)
         return env.JoinTemporaryChannel(name)
     end
+    function env.LeaveChannelByName(name)
+        -- MUB-21: the real client removes the channel and the remaining
+        -- channels keep their display positions (entry[1] == index). The
+        -- argument may carry the "N. " prefix the channel list shows.
+        if type(name) ~= "string" then return end
+        local base = name:lower():gsub("^%d+%.%s*", "")
+        for index, entry in ipairs(client.channelList) do
+            if type(entry[2]) == "string" and entry[2]:lower() == base then
+                table.remove(client.channelList, index)
+                for slot, rest in ipairs(client.channelList) do rest[1] = slot end
+                return
+            end
+        end
+    end
     function env.ChatFrame_RemoveChannel(frame, name)
         -- Record-only no-op: the harness does not model channel removal.
         client.removedChannels = client.removedChannels or {}

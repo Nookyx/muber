@@ -883,3 +883,23 @@ T.test("MUB-5: goodbye whispers skip contacts not heard from recently", function
     T.eq(goodbyesTo("Stale Pal"), 0, "the stale contact is not whispered")
     T.clean(world)
 end)
+T.test("MUB-21: disconnect leaves MuberNet and /muber on rejoins", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    T.ok(client.env.Muber.Transport.OnNetwork(), "the client starts on MuberNet")
+
+    client.env.Muber.Services.Disconnect()
+    T.ok(not client.env.Muber.Transport.OnNetwork(), "disconnect leaves MuberNet")
+    T.eq(#client.channelList, 2, "the MuberNet channel entry is removed")
+
+    -- The 5s maintenance ticker must not silently re-join while disconnected.
+    T.settle(world)
+    T.ok(not client.env.Muber.Transport.OnNetwork(), "the ticker does not re-join while disconnected")
+
+    -- /muber on re-joins through the normal join path.
+    client.env.SlashCmdList.MUBER("on")
+    T.settle(world)
+    T.ok(client.env.Muber.Transport.OnNetwork(), "/muber on re-joins MuberNet")
+    T.clean(world)
+end)
