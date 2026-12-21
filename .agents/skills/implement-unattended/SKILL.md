@@ -67,6 +67,26 @@ header on first use), appended at the bottom, one entry per decision:
 
 The final handoff reply (section 5) also lists the decisions compactly.
 
+### Decision log lifecycle
+
+The log is a working surface, not an archive: it only ever holds
+unresolved decisions, and its normal state is the empty header. It must
+never grow over time.
+
+- A session appends its decisions. Unresolved entries from an earlier
+  cycle (still awaiting the user's verdict) stay in place; new entries
+  append below them.
+- When the user returns and reviews, each entry gets confirmed or
+  declined, and the log is cleaned up as resolutions land: a confirmed
+  entry's durable facts move to `docs/specs/KNOWLEDGE.md` (or the
+  relevant spec or CHANGELOG) and the entry is removed; a declined entry
+  is removed once the user's verdict is recorded, and the follow-up work
+  it triggers is tracked where work is tracked (a MUB ticket or the
+  task itself), not in the log.
+- An iteration that is itself unattended starts a fresh cycle: it logs
+  its own new decisions the same way.
+- A review round ends with the log back at its empty header state.
+
 ## 3. Doing the work
 
 - One logical change per commit; standard commit message style.

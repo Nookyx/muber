@@ -1,9 +1,15 @@
 # Decision log
 
 Decisions made without the user present, per the `implement-unattended`
-skill (`.agents/skills/implement-unattended/SKILL.md`). Entries are
-appended at the bottom, oldest first, one per decision, so the user can
-review and revisit them after the session. Each entry carries:
+skill (`.agents/skills/implement-unattended/SKILL.md`). A working
+surface, not an archive: it only holds unresolved decisions from the
+current open cycle, and its normal state is the "No entries yet." footer
+below. When the user confirms or declines an entry, the entry is removed
+(its durable facts move to `docs/specs/KNOWLEDGE.md` or the relevant
+spec first); an unattended iteration starts a fresh cycle.
+
+Entries are appended at the bottom, oldest first, one per decision. Each
+entry carries:
 
 - **Decision:** what was chosen.
 - **Alternatives:** the options considered, each with its 1-10 rating.
