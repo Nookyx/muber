@@ -48,7 +48,7 @@ Swirl-like (for the "map-addon dungeon swirl" the user likes):
 
 | Candidate | Kind | FileDataID / atlas |
 | --- | --- | --- |
-| `inv_magic_swirl_color1`..`color5` | file | 5929584-5929589 |
+| `inv_magic_swirl_color1`..`color5` | file | 5929584, 5929585, 5929586, 5929588, 5929589 (there is no 5929587) |
 | `ability_ironmaidens_swirlingvortex` | file | 1035054 |
 | `spell_nature_cyclone` | file | 136018 |
 | `dungeon` / `dungeonskull` | minimap atlases | objecticonsatlas.blp |
@@ -68,17 +68,71 @@ the swirl was seen in, or pick from the preview below.
 
 ## Preview method (the user must see the icons before picking)
 
-Large-frame probe, out of combat (the VERIFICATION.md section 10 procedure;
-replace the path or atlas name to test each candidate):
+Large-frame probe, out of combat (the VERIFICATION.md section 10 procedure).
+Run one command at a time and look at the screen centre; each command reuses
+the same `MuberIconProbe` frame and just swaps its texture. The frame is not
+saved: `/reload` removes it, `/run MuberIconProbe:Hide()` hides it early.
+
+### File-icon candidates (`SetTexture`, 12 commands)
+
+Neutral portal-like:
 
 ```
 /run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\inv_netherportal") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\spell_warlock_demonicportal_green") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\spell_warlock_demonicportal_purple") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\inv_misc_ticket_tarot_portal_01") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\inv_12_mage_teleport") f:Show()
 ```
 
-For an atlas, replace `SetTexture("...")` with `SetAtlas("dungeon")`. Hide
-with `/run MuberIconProbe:Hide()`. To check the addon-list art itself, edit
-the `## IconAtlas:` line in `Muber.toc` and restart the client fully (not
-`/reload`).
+Swirl-like:
+
+```
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\inv_magic_swirl_color1") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\inv_magic_swirl_color2") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\inv_magic_swirl_color3") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\inv_magic_swirl_color4") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\inv_magic_swirl_color5") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\ability_ironmaidens_swirlingvortex") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\spell_nature_cyclone") f:Show()
+```
+
+### Atlas candidates (`SetAtlas`, 5 commands)
+
+Same frame; replace the `SetTexture(...)` call with `SetAtlas(...)` (the
+element scales to fill the frame):
+
+```
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetAtlas("portalblue") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetAtlas("portalred") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetAtlas("portalpurple") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetAtlas("dungeon") f:Show()
+/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(96,96) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetAtlas("dungeonskull") f:Show()
+```
+
+### Inline chat variants (optional, known-flaky on Forever)
+
+The 2026-12-19 session showed inline `|T`/`|A` prints echoing as literal text
+instead of rendering (chat-frame quirk), so these are cosmetic only; the
+large-frame probe above is the reliable method:
+
+```
+/run print("|TInterface\\Icons\\inv_magic_swirl_color1:32|t |TInterface\\Icons\\inv_netherportal:32|t")
+/run print("|A:portalblue:32:32|a |A:dungeon:32:32|a")
+```
+
+### Render caveat (MUB-11)
+
+`inv_12_mage_portal` (FileDataID 7294992) is in the Forever index but renders
+nothing on the client (MUB-11, settled 2026-12-19). `inv_12_mage_teleport`
+(7294993) is in the same `inv_12_mage_*` family, so see it with the probe
+rather than assuming index presence implies a render.
+
+### Checking the addon-list art itself
+
+Edit the `## IconAtlas:` line (or add `## IconTexture:` for a file icon) in
+`Muber.toc` and restart the client fully (`/reload` is not enough: the icon is
+read at addon load).
 
 ## Design
 
