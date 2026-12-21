@@ -3,7 +3,7 @@
 Snapshot of `docs/DECISIONS.md` as of 2026-12-21, archived in the
 context-slim round. All 23 entries come from the 2026-12-21 unattended and
 playtest cycles; every entry is implemented, and the tickets they shaped
-are tracked live in `docs/specs/ISSUES.md` and `VERIFICATION.md`. Their
+are tracked live in `docs/specs/ISSUES.md` and `docs/VERIFICATION.md`. Their
 durable facts are promoted to `docs/specs/KNOWLEDGE.md`, the MUB specs,
 and the CHANGELOG. Do not update this file: it is a historical record,
 and the supersession chains (an entry revised by a later one) only read

@@ -78,7 +78,7 @@ Keep tests short (`tests/network_test.lua`), failing before the fix:
 - `lua5.1 tools/check.lua`, `lua5.1 tests/run.lua` (disposable Docker
   container, removed afterwards).
 - `CHANGELOG.md` entry at release time.
-- `VERIFICATION.md` section 6: as a provider, have a second client query you
+- `docs/VERIFICATION.md` section 6: as a provider, have a second client query you
   and log out; `/muber debug` shows at most one whisper to it afterwards.
 
 ## Decisions

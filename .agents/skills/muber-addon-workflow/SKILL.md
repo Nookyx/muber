@@ -71,7 +71,7 @@ agents (Qwen4/OpenCode or otherwise); do not create per-agent duplicates.
   in-game proof, give a short numbered list of exactly the steps needed, each
   with the question that step answers (e.g., "does the hello arrive on
   /reload", "is the offer whisper text correct"). The standing checklist for
-  network and UI changes is `VERIFICATION.md` at the repository root.
+  network and UI changes is `docs/VERIFICATION.md`.
 - Periodic state must survive a `/reload` without double-firing: state in
   the summary which state lives in `MuberDB`.
 - New files in the TOC need a full game restart; other changes work with

@@ -119,7 +119,7 @@ Keep tests short (`tests/ui_test.lua`):
 
 - `lua5.1 tools/check.lua`, `lua5.1 tests/run.lua` (disposable Docker
   container).
-- `CHANGELOG.md` entry. `VERIFICATION.md` section 4 (two-client portal flow)
+- `CHANGELOG.md` entry. `docs/VERIFICATION.md` section 4 (two-client portal flow)
   stays valid; update its wording from "destination button" to the
   destination icons.
 

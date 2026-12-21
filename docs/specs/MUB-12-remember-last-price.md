@@ -138,7 +138,7 @@ tests at lines 676-735 and 869-890, the minimap tests at 910-959).
 ## Gates
 
 - `lua5.1 tools/check.lua` and `lua5.1 tests/run.lua`.
-- In game: VERIFICATION.md section 3 (offer/price lifecycle) and section 8
+- In game: docs/VERIFICATION.md section 3 (offer/price lifecycle) and section 8
   (persistence): set a price, reset it, confirm "last: Xg" appears and
   re-applies; `/reload` and confirm the memory survives; the grey box still
   shows the default price.

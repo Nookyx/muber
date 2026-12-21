@@ -56,7 +56,7 @@ House rules for this file:
   text instead of rendering the escape sequences (a chat-frame or command
   entry quirk, not a texture verdict). Use the large-frame probe (a frame
   with `SetTexture`) or the `GetFileIDFromPath` / `GetAtlasInfo` dumps
-  instead. (2026-12-19 playtest, VERIFICATION.md section 10)
+  instead. (2026-12-19 playtest, docs/VERIFICATION.md section 10)
 - MinimapButtonButton collects a frame only when `frame:GetName()` is
   non-nil; unnamed addon frames are invisible to it. (beta.7)
 - No LibStub/LibDBIcon-1.0 dependency by design: MUB-16 (0.13.0-beta.4)

@@ -220,7 +220,7 @@ Run: `lua5.1 tests/run.lua "ui"` -> green.
 
 ### Sub-task 5: release 0.14.0-beta.3
 
-- `VERIFICATION.md`: add the beta.3 section (note round-trip A->B, note
+- `docs/VERIFICATION.md`: add the beta.3 section (note round-trip A->B, note
   line in Find, 64-char cap, collision fix visual check).
 - Bump `NS.Version` (`Core/Constants.lua:10`), `Muber.toc` version,
   `CHANGELOG.md` new section (release commit is the only CHANGELOG touch).

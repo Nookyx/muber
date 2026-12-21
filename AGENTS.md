@@ -54,11 +54,11 @@ not per-agent duplicates: read it fully before changing code.
 | `.github/workflows/release.yml` | Tag-triggered release: gates, package, publish the GitHub release that the CurseForge webhook imports. |
 | `docs/specs/` | Issue workflow docs: README (overview), `ISSUES.md` (live tracker), `MUB-*` analysis specs, `KNOWLEDGE.md` grounded facts (dev-only). |
 | `docs/archive/` | Historical snapshots moved out of the live docs: closed beta proof sections (`VERIFICATION-history.md`), resolved decision-log entries (`DECISIONS-history.md`). Read-only records; the live docs point here. |
-| `VERIFICATION.md` | The maintainer's in-game verification checklist for network and UI changes. |
+| `docs/VERIFICATION.md` | The maintainer's in-game verification checklist for network and UI changes. |
 | `.agents/skills/muber-addon-workflow/` | Agent workflow skill and copied external references (see its `references/README.md` for attribution). |
 | `.agents/skills/muber-release/` | Release cockpit skill: version bump, gates, tagging, push, and `gh` verification around the release workflow. |
 | `.agents/skills/muber-issues/` | Issue intake and tracking: MUB ticket ids, the `ISSUES.md` tracker, analysis specs, and the user-confirmed resolution gate. |
-| `.agents/skills/muber-playtest/` | Playtest cockpit: the "what can I verify now" writeup from the tracker and VERIFICATION.md, the standing client constraints, taking results back, and obsolete-row pruning. |
+| `.agents/skills/muber-playtest/` | Playtest cockpit: the "what can I verify now" writeup from the tracker and the verification checklist, the standing client constraints, taking results back, and obsolete-row pruning. |
 | `.agents/skills/implement-unattended/` | Unattended sessions: the user's standing authorization to decide instead of ask, the decision log at `docs/DECISIONS.md`, and the close-with-release contract. |
 
 ## Local WoW Forever install (reference)

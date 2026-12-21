@@ -1,10 +1,10 @@
 # Muber verification history
 
 Snapshot of the per-beta proof sections (original sections 11-16) of
-VERIFICATION.md, archived 2026-12-21 in the context-slim round. Every ticket
-these sections cover is closed; the live checklist keeps only the open items
-(renumbered as sections 11-12 of VERIFICATION.md) and the dated results
-table. Do not update this file: it is a historical record.
+`docs/VERIFICATION.md`, archived 2026-12-21 in the context-slim round. Every
+ticket these sections cover is closed; the live checklist keeps only the open
+items (renumbered as sections 11-12 of `docs/VERIFICATION.md`) and the dated
+results table. Do not update this file: it is a historical record.
 
 The section numbers below are the original ones, so the results table's
 references to "Section 11" through "Section 16" resolve into this file.

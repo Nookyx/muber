@@ -1,6 +1,6 @@
 ---
 name: "muber-playtest"
-description: "Use when the user asks what to verify or test in game (a 'what can I test now' writeup), reports playtest results, or confirms/closes issues after an in-game session: generating the writeup from the tracker and VERIFICATION.md, honoring the standing client constraints, the confirm-and-close loop, and obsolete-row pruning."
+description: "Use when the user asks what to verify or test in game (a 'what can I test now' writeup), reports playtest results, or confirms/closes issues after an in-game session: generating the writeup from the tracker and docs/VERIFICATION.md, honoring the standing client constraints, the confirm-and-close loop, and obsolete-row pruning."
 ---
 
 # Muber playtest loop
@@ -15,7 +15,7 @@ them. Code rules live in `AGENTS.md`.
 
 - `docs/specs/ISSUES.md`: the live tracker. The writeup is built from the
   rows whose status is `awaiting confirmation` or `blocked`.
-- `VERIFICATION.md`: the manual checklist (sections 1-12) and the dated
+- `docs/VERIFICATION.md`: the manual checklist (sections 1-12) and the dated
   results table at the bottom. Every writeup step must trace to a checklist
   section or a spec's own procedure. Closed proof sections live in
   `docs/archive/VERIFICATION-history.md`; do not propose steps from there.
@@ -24,7 +24,7 @@ them. Code rules live in `AGENTS.md`.
 
 ## 1. Standing client constraints
 
-The user's test setup (recorded in the VERIFICATION.md results table; re-check
+The user's test setup (recorded in the docs/VERIFICATION.md results table; re-check
 with the user if a session suggests it changed):
 
 - Client A: level 38 Mage, **no portal spells learned** (portals become
@@ -51,7 +51,7 @@ When the user asks "what can I verify now":
    list; it is context, not homework.
 3. For each closable step give: the exact chat command(s), what to look at,
    and the ticket id it closes. Short bullets, no prose. Reuse the wording
-   already in the VERIFICATION.md checklists rather than re-deriving it.
+   already in the docs/VERIFICATION.md checklists rather than re-deriving it.
 4. Include any decision the user can make in the same session (for example
    a past icon pick: point at the probe command set persisted in the
    ticket spec, do not re-paste the whole command list unless asked).
@@ -71,7 +71,7 @@ When the user reports what they saw:
   named in the row.
 - **New problems**: file them per `muber-issues` §0 (next MUB id, tracker
   row, spec when the root cause is not grounded).
-- Record the session in the VERIFICATION.md results table: date, client
+- Record the session in the docs/VERIFICATION.md results table: date, client
   setup, version under test, per-section outcome, and any constraint
   changes (for example "portal learned", "non-trial second account
   available"). The table is append-only; never rewrite past rows.
