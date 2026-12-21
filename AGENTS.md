@@ -1,9 +1,5 @@
 # Muber Agent Guide
 
-Muber is a standalone World of Warcraft Classic addon for Mage portal services.
-Keep the project dependency-free: vanilla Lua 5.1, the WoW Forever addon API,
-and the addon's own namespace only.
-
 This file is the single steering document for all coding agents working in this
 repository (Qwen4/OpenCode, or anything else). There is intentionally one file,
 not per-agent duplicates: read it fully before changing code.
@@ -43,7 +39,7 @@ not per-agent duplicates: read it fully before changing code.
 | `Core/Net/Inbox.lua` | Incoming MUBER packet routing. |
 | `Core/Net/Diagnostics.lua` | Debug dumps and counters. |
 | `UI/MainFrame.lua` | The one UI frame; refresh functions are called directly from network events. |
-| `UI/MinimapButton.lua` | The minimap button: toggles the main window, drags with a per-character saved position; always draws its own button, no LibDBIcon dependency (MUB-16, 0.13.0-beta.4). |
+| `UI/MinimapButton.lua` | The minimap button: toggles the main window, drags with a per-character saved position; always draws its own button, no LibDBIcon dependency. |
 | `Core/Commands.lua` | Slash commands. |
 | `Muber.lua` | Lifecycle and event wiring; handlers protected at the boundary. |
 | `tests/harness.lua` | Fake WoW environment (Lua 5.1 only, no WoW client). |
@@ -149,8 +145,8 @@ the local-file tools default to the first install found - retail - so pass
   `NS.Module("Path.From.Toc", { "dependencies" })` with load-time dependencies
   that match the TOC order. `Core/Module.lua` itself never declares a module.
 - Files receive `ADDON_NAME, NS` via `...` and fall back to `_G.Muber`.
-- Add new files to `Muber.toc` after their dependencies. The TOC is the only
-  load order; do not maintain a second list.
+- Add new files to `Muber.toc` after their dependencies; do not maintain a
+  second load-order list.
 - Namespace everything through the module table. Do not create new globals;
   `tools/check.lua` fails the build on new global writes.
 - Keep saved variables under `MuberDB` (SavedVariablesPerCharacter). Use
@@ -164,7 +160,7 @@ the local-file tools default to the first install found - retail - so pass
 ## Testing rules
 
 - Tests run under plain Lua 5.1 against `tests/harness.lua`, which fakes the
-  WoW environment. No WoW client is needed.
+  WoW environment.
 - Tests must not require a running game, network, or live Blizzard APIs.
 - Every new bug fix gets a regression test that fails before the fix.
 - Every new behavior gets a test. Prefer testing through the module boundary
@@ -190,15 +186,10 @@ its file list from `Muber.toc`, so a file missing from the TOC is never tested.
 
 ## Release process
 
-Releases are tag-triggered: `.github/workflows/release.yml` is the single
-publisher (it verifies the tag, runs both gates, packages the TOC-listed
-runtime files, and creates the GitHub release that CurseForge imports via
-its webhook). The `muber-release` agent skill
-(`.agents/skills/muber-release/`) is the cockpit that prepares, tags,
-pushes, and verifies each release; follow it for every step. Two invariants
-always hold: never bump a version without its `CHANGELOG.md` section, and
-never re-cut a published tag (a new prerelease for the same base version
-takes the next suffix number).
+Releases are tag-triggered; follow the `muber-release` agent skill for every
+step. Two invariants always hold: never bump a version without its
+`CHANGELOG.md` section, and never re-cut a published tag (a new prerelease
+for the same base version takes the next suffix number).
 
 ## Git rules
 
