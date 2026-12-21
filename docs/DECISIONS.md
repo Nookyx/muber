@@ -113,3 +113,49 @@ entry carries:
   (e.g. `LeaveChannelByName` failing on the real client), the fallback is to
   keep the flag and additionally refuse outbound sends while disconnected;
   the flag already blocks automatic re-joins either way.
+
+## 2026-12-21: MUB-22..MUB-26 filing and design picks (unattended run)
+
+- **Decision:** file the five beta.6 playtest asks as MUB-22..MUB-26 with
+  these design picks, then implement them in this run.
+  - MUB-22 (version warning): new `Core/Net/VersionCheck.lua` copying
+    ForeverDungeonJournal's VersionCheck mechanics (login broadcast after 8s,
+    `GROUP_ROSTER_UPDATE` growth broadcast, 10s send throttle, 3-day per-peer
+    memory, 1-5s jittered replies). New packet kind `V` added to
+    `Inbox.VALID_KINDS`/`CHANNEL_KINDS`; old clients drop unknown kinds
+    silently, so the wire stays compatible (hard rule 13). Version compare
+    extracts all numbers from the version string and compares element-wise.
+    DB: `versionNotified[peerKey] = {version, at}`, `schemaVersion` 12 -> 13.
+  - MUB-23 (rider offer removal): keep R-message field position 3 but change
+    its semantics to the listing's advertised price; drop the `tipEdit` UI and
+    the `tip` parameter; old tip-carrying messages keep parsing.
+  - MUB-24 (decimal prices): accept `.` or `,` as the decimal delimiter,
+    normalize comma to dot, 2-decimal rounding. `SetNumeric(true)` is
+    replaced by a custom edit-box filter because the numeric flag blocks
+    `.`/`,`. Wire degradation for old clients is accepted and stated
+    explicitly: their parser drops fractional entries, integer prices are
+    unchanged.
+  - MUB-25/26 (auto-whispers): plain chat whispers via
+    `SendChatMessage(text, "WHISPER", nil, target)` rather than new addon
+    packet kinds through the Transport outbox.
+- **Alternatives:**
+  - MUB-22 via a G (heartbeat) field extension: 4/10. It would put a
+    third-party-facing field on an existing packet every old client parses,
+    and the FDJ-style separate kind keeps the existing packets byte-identical.
+  - MUB-25/26 through `Transport.SendWhisper` addon messages: 6/10. It keeps
+    everything inside Muber's own protocol, but a plain chat whisper is
+    readable by non-Muber peers, costs no kind/prefix budget, and matches
+    what a human player would type; the outbox path was kept as the fallback
+    if chat sends prove problematic in-game.
+  - MUB-24 keeping integer-only prices with a silver hint in the UI: 3/10.
+    The user explicitly ruled out `(50s / 1g)` style notation.
+- **Why:** all five are direct asks from the beta.6 playtest
+  (2026-12-21). The FDJ VersionCheck file is installed on the user's client
+  and was read in full, so the mechanics are grounded, not invented. The
+  chat-whisper pick avoids protocol churn on a release that already adds one
+  new kind, and the lockdown guard follows the existing
+  `Transport.IsLocked` nil-guarded pattern.
+- **Revisit:** the user can reject any of the five in the beta.7 playtest;
+  the version-warning kind and the auto-whisper texts are isolated
+  (`VersionCheck.lua`, two call sites in `PortalServices.lua`), so reverting
+  any of them is a small, local change.
