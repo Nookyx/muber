@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.0-beta.3
+- MUB-36: drivers set one global note (max 64 characters) in a new "Driver note" row on My Portals; it rides the D beacon's new field 11 (with empty placeholders at fields 9/10 when it rides without refreshment offers) and shows in the Find tab as a note line under the driver list whenever the selected driver carries one. Enter or focus loss commits (only on change), Escape restores, and the box caps typing at 64 characters; `Util.SanitizeNote` is the writer of record. `MuberDB.note` is the only stored key (schema 15 -> 16). This also fixes the beta.2-era collision where the My Portals Requests section sat on top of the MUB-34 refreshment rows: the section moved below the note row, and the Find tab's list viewport shrank 280 -> 262 to free the note line.
+- MUB-35: riders rate their driver 1-5 stars after an accepted ride; the rating rides the existing "S" packet as an additive field and folds into the driver's stats (unmatched ratings are counted, not attributed).
+- MUB-34: mages optionally offer conjured food and drink with their portals, free or priced (offer checks plus price boxes on My Portals); riders request them per booking on the Find tab. The offers ride D beacon fields 9/10 (schema 14 -> 15).
+- MUB-33: a new Stats tab (ledger icon) shows portals requested, accepted, and gold earned - total and per city - in provider and rider sections, backed by `MuberDB.stats` (schema 13 -> 14).
+- MUB-32: when a rider's gold lands for a booking, the rider auto-whispers the amount as a confirmation, thanking the driver and wishing a good ride; unmatched money deltas stay silent.
+- Wire changes are additive and one-way compatible within beta.3: the D beacon keeps its 8-field shape when nothing new is configured, and old peers ignore unknown trailing fields. Schema migrations 13 -> 14 -> 15 -> 16 run in order.
+
 ## 0.14.0-beta.2
 - MUB-31: one driver/rider vocabulary in every player-facing string. Drivers are the mages offering portals, riders are the users who request and use them. The Find tab's column header, empty state, selection hint and status line, the Scan and city-filter tooltips, the service prints, the beacon failure reason and the diagnostics reports all say "driver" where they used to say "mage" or "provider"; the booking decline reason rides along as free text, so older peers just display it. Branding and class facts keep "Mage" on purpose: the window title, the minimap tooltip, "This character is not a Mage" and "Portal advertising is Mage-only" (which now points at drivers instead of providers).
 - No wire, protocol or schema changes: the wire reason strings are free text with unchanged packet shape.

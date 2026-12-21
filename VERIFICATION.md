@@ -383,6 +383,54 @@ request and use them.
    class lines keep "Mage" ("This character is not a Mage...", "Portal
    advertising is Mage-only...").
 
+## 16. Beta.3 proof (MUB-32 payment whisper, MUB-33 stats, MUB-34 refreshments, MUB-35 reviews, MUB-36 driver note)
+
+Install `Muber-0.14.0-beta.3.zip` on client A, restart the client once, then
+walk the five features. Client constraints as before: A is a level 38 Mage
+with no portal spells learned (the provider legs that need a learned portal
+stay blocked, as in earlier betas); B is a trial account whose sends never
+reach A, so every rider-side confirmation needs A and B to see each other's
+traffic, which the trial restriction blocks. Everything below that says
+"B confirms" is expected to be blocked this session; the single-client legs
+(all of MUB-33, the MUB-36 editor and cap) still run fully on A.
+
+1. MUB-36 note editor (single client, My Portals tab):
+   a. A "Driver note" row sits between the drink row and the Requests
+      separator; no overlap anywhere on the tab (this also fixes the
+      beta.2-era collision where the Requests section sat on the
+      MUB-34 refreshment rows - check the food/drink rows are clear too).
+   b. Type a note, press Enter or click away: the print says "Driver note
+      saved."; the box keeps the text. Press Escape after editing: the box
+      restores the last saved text.
+   c. Type more than 64 characters: the box refuses the excess
+      (`SetMaxLetters`); paste a long string and confirm it is capped.
+   d. Clear the box and commit: the print says "Driver note cleared." and
+      `/muber status` shows no note.
+2. MUB-36 note line (needs two visible clients): with B seeing A's listing,
+   B opens the Find tab, selects A's row, and the note line under the list
+   reads "Note: <the note>". Deselect (or select a driver without a note):
+   the line hides. With A offline or the listing expired, the line is gone.
+3. MUB-34 refreshments (single client): My Portals shows a "Refreshments"
+   label with food and drink offer checks and price boxes; check food, set
+   a price, and the print confirms the offer. Uncheck: the offer withdraws.
+   An empty price means free.
+4. MUB-35 review (needs a real accepted ride): after a ride completes, the
+   rider is asked for a 1-5 star rating of the driver (stars in the print or
+   the flow per the implemented UI); the driver's Stats tab shows the rating
+   fold-in (average count). Blocked this session if B cannot whisper A.
+5. MUB-33 stats tab (single client): a fourth tab (ledger icon
+   `INV_Misc_Book_02`) shows portals requested/accepted/gold earned, total
+   and per city, in provider and rider sections. On a fresh profile the
+   counters read zero; after any local traffic (beacons, offers) the
+   provider side moves.
+6. MUB-32 payment confirmation (needs a real ride payment): when a driver's
+   gold arrives (a money delta matched to a booking), the rider auto-whispers
+   a thank-you. Unmatched money deltas stay silent. Blocked this session
+   (no ride completes without B).
+7. Regression sweep: Find tab list still scrolls (the viewport shrank to
+   make room for the note line); the empty state stays centered; no new Lua
+   errors on load, scan, or tab switches.
+
 ---
 
 Record results below when run:
