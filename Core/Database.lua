@@ -55,6 +55,17 @@ function Database.Initialize()
         end
     end
 
+    -- MUB-22: the outdated-addon warning's per-peer memory (schema 13).
+    -- Records are { version = string, at = epoch number }; anything else is
+    -- dropped so a corrupt save can never feed VersionCheck. Like the passes
+    -- above, this runs on every Initialize.
+    local versionNotified = EnsureTable(MuberDB, "versionNotified")
+    for peerKey, record in pairs(versionNotified) do
+        if type(record) ~= "table" or type(record.version) ~= "string" or type(record.at) ~= "number" then
+            versionNotified[peerKey] = nil
+        end
+    end
+
     for _, portal in ipairs(ConstantsMod.Portals) do
         if MuberDB.destinations[portal.code] == nil and MuberDB.destinations[portal.name] ~= nil then
             MuberDB.destinations[portal.code] = MuberDB.destinations[portal.name]

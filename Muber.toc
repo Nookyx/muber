@@ -19,6 +19,7 @@ Core/Net/Discovery.lua
 Core/Net/Bootstrap.lua
 Services/PortalServices.lua
 Core/Net/Beacons.lua
+Core/Net/VersionCheck.lua
 Core/Net/Inbox.lua
 Core/Net/Diagnostics.lua
 UI/MainFrame.lua

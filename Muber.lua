@@ -8,7 +8,7 @@ for _, event in ipairs({
     "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "CHAT_MSG_ADDON",
     "CHAT_MSG_SYSTEM", "CHANNEL_UI_UPDATE",
     "CHAT_MSG_CHANNEL_NOTICE", "CHAT_MSG_CHANNEL_NOTICE_USER", "ZONE_CHANGED_NEW_AREA",
-    "SPELLS_CHANGED",
+    "SPELLS_CHANGED", "GROUP_ROSTER_UPDATE",
 }) do
     frame:RegisterEvent(event)
 end
@@ -68,6 +68,10 @@ local function HandleEvent(event, ...)
         RefreshAfterLogin()
         if NS.MinimapButton then NS.MinimapButton:Ensure() end
         NS.Util.After(8, function() NS.Net.Discovery.WhisperRound("full", false) end, "initial discovery round")
+        -- MUB-22: baseline the group roster now, then run the version scan
+        -- (prune + re-warn + broadcast) a few seconds after login.
+        NS.Net.VersionCheck.OnPlayerLogin()
+        NS.Util.After(NS.Constants.Network.VersionLoginDelay, NS.Net.VersionCheck.OnLogin, "version login scan")
 
     elseif event == "PLAYER_ENTERING_WORLD" then
         NS.Util.After(2, RefreshAfterLogin, "world-entry refresh")
@@ -88,6 +92,10 @@ local function HandleEvent(event, ...)
         NS.Services.InitializeLearnedPortals()
         if MuberDB.online then NS.Services.BroadcastListing(true) end
         if NS.UI then NS.UI:Refresh() end
+
+    elseif event == "GROUP_ROSTER_UPDATE" then
+        -- MUB-22: a growing group may hold outdated players; re-announce.
+        NS.Net.VersionCheck.OnRosterUpdate()
     end
 end
 

@@ -105,6 +105,16 @@ NS.Network = {
     WhisperRecentCap = 60,
     WhisperRoundGap = 60,
     HelperSeedLimit = 40,
+    -- MUB-22: outdated-addon version exchange. A version broadcast is
+    -- throttled to one per VersionSendThrottle seconds; a heard newer peer
+    -- is remembered for VersionRememberFor; jittered replies land between
+    -- VersionReplyMin and VersionReplyMax seconds after the hearing; the
+    -- login scan runs VersionLoginDelay seconds after PLAYER_LOGIN.
+    VersionSendThrottle = 10,
+    VersionRememberFor = 3 * 24 * 60 * 60,
+    VersionReplyMin = 1,
+    VersionReplyMax = 5,
+    VersionLoginDelay = 8,
 }
 
 -- icon is UI-only art (a city portal icon per destination); the wire protocol
@@ -152,7 +162,7 @@ for _, portal in ipairs(NS.Portals) do
 end
 
 NS.Defaults = {
-    schemaVersion = 12,
+    schemaVersion = 13,
     online = false,
     free = false,
     defaultPrice = 1,
@@ -172,6 +182,12 @@ NS.Defaults = {
     minimap = {
         minimapPos = NS.MinimapLayout.DefaultAngle,
     },
+    -- MUB-22: per-peer memory for the outdated-addon warning: peers heard
+    -- running a newer version, as { [peerKey] = { version, at } } with `at`
+    -- on the epoch clock. Core.Net.VersionCheck prunes and refreshes it on
+    -- every Initialize and login scan; Database.Initialize drops corrupt
+    -- records. Added with a schemaVersion bump because it is a new root key.
+    versionNotified = {},
     network = {
         enabled = true,     -- Network presence is independent of portal-service availability.
         peers = {},       -- Direct Muber whisper contacts, saved between sessions.

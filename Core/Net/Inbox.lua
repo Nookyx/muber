@@ -1,11 +1,11 @@
 -- Net.Inbox
 -- Validates routes and dispatches incoming Muber packets. As in Wuber, only
--- D/X/Q/H/G are channel kinds; K and booking messages are whisper-only.
+-- D/X/Q/H/G/V are channel kinds; K and booking messages are whisper-only.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-local Inbox = NS.Module("Core.Net.Inbox", { "Core.Util", "Core.Protocol", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Beacons", "Services.PortalServices" })
+local Inbox = NS.Module("Core.Net.Inbox", { "Core.Util", "Core.Protocol", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Beacons", "Services.PortalServices", "Core.Net.VersionCheck" })
 NS.Net = NS.Net or {}
 NS.Net.Inbox = Inbox
 local UtilMod = NS.Mod("Core.Util")
@@ -14,14 +14,15 @@ local PresenceMod = NS.Mod("Core.Net.Presence")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
 local BeaconsMod = NS.Mod("Core.Net.Beacons")
 local ServicesMod = NS.Mod("Services.PortalServices")
+local VersionCheckMod = NS.Mod("Core.Net.VersionCheck")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ProtocolModVersion = ConstantsMod.ProtocolVersion
 
-local CHANNEL_KINDS = { D = true, X = true, Q = true, H = true, G = true }
+local CHANNEL_KINDS = { D = true, X = true, Q = true, H = true, G = true, V = true }
 local VALID_KINDS = {
     D = true, X = true, Q = true, H = true, G = true,
-    K = true, R = true, A = true, N = true,
+    K = true, R = true, A = true, N = true, V = true,
 }
 
 local function FactionCode()
@@ -135,6 +136,10 @@ function Inbox.OnAddonMessage(prefix, message, distribution, sender, target, zon
         PresenceMod.ReceiveGoodbye(sender, fields)
         -- MUB-4: the sender is leaving; stop beaconing it as a rider too.
         BeaconsMod.ForgetRider(sender)
+    elseif kind == "V" then
+        -- MUB-22: version exchange; the faction check above already ran on
+        -- field 3, so a V packet that reaches here is same-faction traffic.
+        VersionCheckMod.Receive(sender, fields)
     elseif kind == "D" then
         ServicesMod.ReceiveBeacon(sender, fields, distribution)
     elseif kind == "X" then
