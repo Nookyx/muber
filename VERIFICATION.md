@@ -200,8 +200,9 @@ Icons to check for MUB-7 (tabbed window):
       `Constants.MinimapButtonIcon`): settled 2026-12-19 - the file is in the
       Forever index (FileDataID 7294992) but the client renders nothing for
       it, which is the MUB-11 bug. The constant no longer points at it;
-      LibDBIcon users now get `spell_arcane_portalstormwind`. See
-      `KNOWLEDGE.md`.
+      LibDBIcon users now get `spell_arcane_portalstormwind`. (The LibDBIcon
+      path and the orphaned constant itself were removed later, in
+      0.13.0-beta.4, MUB-16.) See `KNOWLEDGE.md`.
 
 ## 11. Window and minimap UI (beta.5 proof)
 

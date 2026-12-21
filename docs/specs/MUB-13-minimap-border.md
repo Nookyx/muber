@@ -5,6 +5,12 @@ see the reference-recipes and revision-2 sections at the bottom); revised
 2026-12-20 (TOPLEFT anchor and glow); filed 2026-12-20 from user feedback on
 the minimap button: the icon has no border/outer circle.
 
+Note 2026-12-21: MUB-16 (0.13.0-beta.4) removed the LibDBIcon path entirely;
+the own button is the only path and the orphaned `MinimapButtonIcon` constant
+was deleted. The two-path discussion in "Current behavior" below (written
+before MUB-16) is historical; the reference-recipes section's LibDBIcon
+entries remain valid provenance for the copied geometry.
+
 ## Requirement
 
 The own minimap button (the path used when LibDBIcon-1.0 is NOT installed)

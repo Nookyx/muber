@@ -131,13 +131,6 @@ NS.MinimapLayout = {
     Radius = 5,
     DefaultAngle = 225, -- bottom-left (MUB-19: beta.4 feedback, off the cluster)
 }
--- LibDBIcon applies its icon with SetTexture, which takes a texture path and
--- not an atlas, so the library path uses a file-path icon. In-game probe
--- 2026-12-19 (MUB-11): the former inv_12_mage_portal file exists in the
--- Forever data but the client renders nothing for it, so do not use it.
--- spell_arcane_portalstormwind is the portal-service art already proven to
--- render in-game (the portal buttons show it since 0.12.0-beta.1).
-NS.MinimapButtonIcon = "Interface\\Icons\\spell_arcane_portalstormwind"
 
 -- Main window tab icons (MUB-7). Find and Network are texture paths; My
 -- Portals uses the faction portal atlases, the only verified mage-portal
@@ -173,8 +166,7 @@ NS.Defaults = {
     outgoing = {},
     earnings = 0,
     -- Minimap button position: a per-character angle in degrees around the
-    -- minimap edge (LibDBIcon-1.0 convention). The optional LibDBIcon path
-    -- writes drags straight back into this same table.
+    -- minimap edge (LibDBIcon-1.0 convention).
     minimap = {
         minimapPos = NS.MinimapLayout.DefaultAngle,
     },
@@ -210,6 +202,5 @@ Constants.PortalByCode = NS.PortalByCode
 Constants.PortalByName = NS.PortalByName
 Constants.MinimapIcons = NS.MinimapIcons
 Constants.MinimapLayout = NS.MinimapLayout
-Constants.MinimapButtonIcon = NS.MinimapButtonIcon
 Constants.TabIcons = NS.TabIcons
 Constants.Defaults = NS.Defaults

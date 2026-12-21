@@ -43,7 +43,7 @@ not per-agent duplicates: read it fully before changing code.
 | `Core/Net/Inbox.lua` | Incoming MUBER packet routing. |
 | `Core/Net/Diagnostics.lua` | Debug dumps and counters. |
 | `UI/MainFrame.lua` | The one UI frame; refresh functions are called directly from network events. |
-| `UI/MinimapButton.lua` | The minimap button: toggles the main window, drags with a per-character saved position, joins LibDBIcon-1.0 when installed. |
+| `UI/MinimapButton.lua` | The minimap button: toggles the main window, drags with a per-character saved position; always draws its own button, no LibDBIcon dependency (MUB-16, 0.13.0-beta.4). |
 | `Core/Commands.lua` | Slash commands. |
 | `Muber.lua` | Lifecycle and event wiring; handlers protected at the boundary. |
 | `tests/harness.lua` | Fake WoW environment (Lua 5.1 only, no WoW client). |
