@@ -43,11 +43,12 @@ House rules for this file:
 - Forever has no `SetMotionScriptsWhileAllowed` and its CheckButtons have
   no `SetEnabled` (regular Buttons do); a mouse-disabled control can never
   show a tooltip (OnEnter never fires). Muber hides unlearned portal checks
-  entirely (MUB-20, beta.7) and dims+disables the Request Portal button
-  while nothing is selected, accepting that its tooltip does not show in
-  that state (MUB-27, beta.9); `SetEnabled`/`EnableMouse` are
-  lockdown-sensitive and gated on `Util.CanMutateUI`, `SetAlpha` is a plain
-  widget property. (MUB-9, MUB-20, MUB-27)
+  entirely (MUB-20, beta.7) and disables the Request Portal button while
+  nothing is selected, accepting that its tooltip does not show in that
+  state; disabled buttons rely on the native grey-out, the extra SetAlpha
+  wash was removed (MUB-27 beta.9; MUB-30, 0.14.0-beta.1).
+  `SetEnabled`/`EnableMouse` are lockdown-sensitive and gated on
+  `Util.CanMutateUI`. (MUB-9, MUB-20, MUB-27, MUB-30)
 - Forever FontStrings accept `OnEnter`/`OnLeave` scripts but reject `OnClick` (the client raises "script type not supported by this object"); a clickable text label needs a transparent Button layered over the FontString. (MUB-15, 0.13.0-beta.3)
 - The `BasicFrameTemplate` family (`BaseBasicFrameTemplate`, the ancestor of `BasicFrameTemplateWithInset`) already ships a `CloseButton`; an addon that creates its own close button on top ends up with two overlapping X's. (MUB-17, 0.13.0-beta.4 playtest)
 - Inline chat icon probes (`/run print("|T...|t")`, `|A:...|a`) are not

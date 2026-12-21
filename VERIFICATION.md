@@ -326,44 +326,41 @@ the reply never arrives.
 
 ## 13. Beta.9 proof (MUB-13 revision 4, MUB-22 wording, MUB-27, MUB-28, MUB-29)
 
-The beta.9 round ships five fixes from the beta.8 playtest: the MUB-13 ring
-re-centering and enlarged glyph (revision 4), the MUB-22 warning wording, the
-MUB-27 Request Portal gating, the MUB-28 "Set default" button, and the MUB-29
-Network tab toggle. Client constraints are unchanged (sections 3 to 6
-provider/offer legs stay blocked), but none of the five items below needs a
-provider or a second account except the MUB-22 wording leg, which reuses the
-section 12 pure-version simulation.
+Recorded 2026-12-21 in the results table: MUB-22, MUB-27, MUB-28, MUB-29
+confirmed. MUB-13 revision 4 read good except the icon mass, 1px low, so
+the icon anchors 1px up (see section 14).
 
-- [ ] MUB-13 revision 4: the tracking ring reads centered on the portal icon
-      (the ring hole centers to within 0.2px of the button center by
-      measurement; the beta.8 "bottom-left" perception traced to the glyph
-      centroid bias, recorded in the MUB-13 spec revision 4), the glyph reads
-      bigger than beta.8 (22px, 20px while pressed), and the ring stroke
-      grazing the enlarged glyph's edge does not read broken. Check at the
-      default angle and after a drag.
-- [ ] MUB-22 new wording: with the section 12 pure-version simulation (both
-      installs' `NS.Version` edited to `0.13.0`/`0.13.1` and a full client
-      restart), the older client's warning reads verbatim "Muber Version
-      0.13.1 is available (you have 0.13.0). Update on CurseForge." The
-      ticket closes when the user confirms the new line in game.
-- [ ] MUB-27: with no mage selected (or after the selection expires), the
-      Request Portal button is dimmed (alpha 0.5) and not actionable;
-      selecting an offering mage and a portal enables it. The dimmed button
-      shows no tooltip (Forever cannot show tooltips on disabled buttons);
-      the user's request accepts that trade.
-- [ ] MUB-28: the "Set default" button right of the default-price "g" label
-      commits the typed text only when it differs from the last committed
-      text; a no-op click changes nothing; Enter and focus loss still commit
-      as before.
-- [ ] MUB-29: the Network tab's first button toggles the network. While
-      connected it reads "Leave MuberNet"; clicking it leaves MuberNet (the
-      status lines go offline, offering stops, and the ticker does not
-      silently re-join) and the label flips to "Rejoin MuberNet". Clicking
-      again re-joins and the label flips back, while offering stays off
-      (restarting it is My Portals' job). The tooltip explains what the
-      button does and why network presence and portal offering are separate
-      controls. `/muber disconnect` and `/muber connect` still drive the same
-      paths and the label follows.
+## 14. Beta.1 proof (MUB-13 revision 5, MUB-30)
+
+Built for the two beta.10 results: the minimap icon lift (MUB-13) and the
+native-only disabled buttons (MUB-30). Install `Muber-0.14.0-beta.1.zip`
+on client A (the main character) and check:
+
+### 14.1 MUB-13 revision 5: the icon sits centered
+
+1. `/reload`. Open the minimap button and look at the portal icon inside
+   the tracking ring.
+2. The icon mass should now read centered: the ring was confirmed good on
+   beta.10, and the glyph was lifted 1px (the ring's measured geometry
+   reads 1px low). Check at the default angle and after dragging the
+   button somewhere else.
+3. If it now reads 1px high, that is the expected over-shoot; report it
+   and 2px becomes the next step (or it may land as-is).
+
+### 14.2 MUB-30: disabled buttons keep only the native grey-out
+
+1. Open the window with nothing selected: the Find tab's Request Portal
+   button should look natively disabled (greyed out), with no extra alpha
+   wash over it, and the My Portals toggle likewise when nothing is
+   learned.
+2. Click Request Portal anyway: nothing should happen (the OnClick guard
+   stays as defense).
+3. Select an offering mage and a portal: the button should look normally
+   enabled again, with no alpha jump.
+4. Optional lockdown check: enter combat with the window open, watch the
+   disabled buttons stay grey (the SetEnabled state persists; the next
+   refresh re-applies it), and confirm no `ADDON_ACTION_BLOCKED` from the
+   reload cycle.
 
 ---
 
