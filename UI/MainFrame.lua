@@ -339,7 +339,7 @@ function UI:RefreshFind()
         self.statusText:SetText("Connected to MuberNet - " .. #allListings .. " Mages offering")
     else
         self.statusDot:SetAtlas("friends-status-offline")
-        self.statusText:SetText("|cffff5555Not connected to MuberNet|r")
+        self.statusText:SetText("|cffcc7777Not connected to MuberNet|r")
     end
 
     -- Filter buttons: exactly one selected (gold border). The window always
@@ -382,7 +382,7 @@ function UI:RefreshFind()
                     cell.icon:SetTexture(portal.icon)
                     cell.icon:Show()
                     if price == 0 then
-                        cell.price:SetText("|cff00ff00FREE|r")
+                        cell.price:SetText("|cff78c778FREE|r")
                     else
                         cell.price:SetText(price .. "g")
                     end
@@ -444,7 +444,7 @@ function UI:RefreshFind()
             local price = selected.prices[portal.code]
             entry.icon:SetTexture(portal.icon)
             entry.icon:Show()
-            entry.price:SetText(price == 0 and "|cff00ff00FREE|r" or (price .. "g"))
+            entry.price:SetText(price == 0 and "|cff78c778FREE|r" or (price .. "g"))
             entry.price:Show()
             entry.button:Show()
             entry.portalCode = portal.code
@@ -466,8 +466,8 @@ function UI:RefreshFind()
         local portal = ConstantsMod.PortalByCode[latest.portalCode]
         local color = "|cffffffff"
         if latest.status == "Pending" or latest.status == "Queued" then color = "|cffffff00"
-        elseif latest.status == "Accepted" then color = "|cff00ff00"
-        elseif latest.status == "Declined" then color = "|cffff5555" end
+        elseif latest.status == "Accepted" then color = "|cff78c778"
+        elseif latest.status == "Declined" then color = "|cffcc7777" end
         self.outgoingInfo:SetText("Latest request: " .. UtilMod.ShortName(latest.mage) .. " - " ..
             (portal and portal.name or latest.portalCode) .. " - " .. color .. tostring(latest.status) .. "|r")
     else
@@ -482,11 +482,11 @@ end
 function UI:RefreshPortals()
     local learned = #ServicesMod.EnabledPortals()
     if MuberDB.online then
-        self.portalStateLabel:SetText("Portal service: |cff00ff00OFFERING|r")
+        self.portalStateLabel:SetText("Portal service: |cff78c778OFFERING|r")
     elseif learned == 0 then
         self.portalStateLabel:SetText("Portal service: |cffffcc66NOT OFFERING|r (check a learned portal below)")
     else
-        self.portalStateLabel:SetText("Portal service: |cffff5555NOT OFFERING|r")
+        self.portalStateLabel:SetText("Portal service: |cffcc7777NOT OFFERING|r")
     end
     self.onlineButton:SetText(MuberDB.online and "Stop offering" or "Start offering")
     -- MUB-20: dim and disable the button when there is nothing to offer.
@@ -922,7 +922,7 @@ function UI:Show()
                     lastLabelButton:SetScript("OnClick", SafeClick(function()
                         ServicesMod.SetPrice(portal.code, ServicesMod.LastPrice(portal.code))
                     end))
-                    local freeLabel = CreateLabel(holder, "|cff00ff00FREE|r", 266, -6, 50, "GameFontHighlightSmall")
+                    local freeLabel = CreateLabel(holder, "|cff78c778FREE|r", 266, -6, 50, "GameFontHighlightSmall")
                     freeLabel:Hide()
 
                     self.portalRows[#self.portalRows + 1] = {

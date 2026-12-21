@@ -354,6 +354,7 @@ T.test("listing rows show name, zone, portal icons and prices", function()
     T.eq(row.cells[1].icon.texture, client.env.Muber.PortalByCode.SW.icon, "SW icon shown")
     T.ok(row.cells[1].price.text:find("5g", 1, true), "SW price shown")
     T.ok(row.cells[2].price.text:find("FREE", 1, true), "a 0 price renders as FREE")
+    T.ok(row.cells[2].price.text:find("78c778", 1, true), "the FREE price uses the soft green")
     T.ok(not row.cells[3].icon.shown, "unoffered portals leave no cell")
     T.clean(world)
 end)
@@ -392,6 +393,15 @@ T.test("selecting a row shows the gold border and the destination buttons", func
     T.ok(ui.outgoingInfo.text:find("Latest request", 1, true), "the latest-request line updates")
     T.ok(ui.outgoingInfo.text:find("Ironforge", 1, true), "the line names the destination")
     T.ok(ui.outgoingInfo.text:find("Pending", 1, true), "the line shows the pending status")
+
+    -- beta.5 color round: the outgoing request status follows the calm
+    -- palette (soft green accepted, dusty rose declined).
+    client.env.MuberDB.outgoing[1].status = "Accepted"
+    ui:Refresh()
+    T.ok(ui.outgoingInfo.text:find("78c778", 1, true), "Accepted shows the soft green status")
+    client.env.MuberDB.outgoing[1].status = "Declined"
+    ui:Refresh()
+    T.ok(ui.outgoingInfo.text:find("cc7777", 1, true), "Declined shows the dusty rose status")
     T.clean(world)
 end)
 
@@ -486,6 +496,18 @@ T.test("the status line reports the network state and listing count", function()
     local expectedAtlas = connected and "friends-status-online" or "friends-status-offline"
     T.eq(ui.statusDot.atlas, expectedAtlas, "the indicator is the Blizzard presence circle")
     T.ok(not ui.statusDot.colorTexture, "the indicator is not tinted with a raw color")
+
+    -- beta.5 color round: force the offline state (the harness client is
+    -- always joined to MuberNet) and pin the calmer text palette: dusty
+    -- rose, not the neon ffff5555.
+    for index, entry in ipairs(client.channelList) do
+        if entry[2] == client.env.Muber.NetworkChannel then client.channelList[index] = nil end
+    end
+    ui:Refresh()
+    T.ok(ui.statusText.text:find("cc7777", 1, true),
+        "the offline text uses the dusty rose: " .. tostring(ui.statusText.text))
+    T.ok(not ui.statusText.text:find("ff5555", 1, true), "the offline text is not neon")
+    T.eq(ui.statusDot.atlas, "friends-status-offline", "the offline indicator is the presence circle")
     T.clean(world)
 end)
 
@@ -636,11 +658,14 @@ T.test("the offering toggle flips the service state and its label", function()
     T.eq(ui.onlineButton.text, "Start offering")
     T.ok(ui.onlineButton.enabled, "Start offering is live while portals are learned and selected")
     T.ok(ui.portalStateLabel.text:find("NOT OFFERING", 1, true), "state label starts NOT OFFERING")
+    T.ok(ui.portalStateLabel.text:find("cc7777", 1, true),
+        "NOT OFFERING uses the dusty rose: " .. ui.portalStateLabel.text)
     ui.onlineButton:RunScript("OnClick")
     T.eq(client.env.MuberDB.online, true)
     T.eq(ui.onlineButton.text, "Stop offering")
     T.ok(ui.portalStateLabel.text:find("OFFERING", 1, true) and not ui.portalStateLabel.text:find("NOT", 1, true),
         "state label switches to OFFERING: " .. ui.portalStateLabel.text)
+    T.ok(ui.portalStateLabel.text:find("78c778", 1, true), "OFFERING uses the soft green")
     ui.onlineButton:RunScript("OnClick")
     T.eq(client.env.MuberDB.online, false)
     T.eq(ui.onlineButton.text, "Start offering")
