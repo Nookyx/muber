@@ -263,6 +263,52 @@ eyes on the next beta. All checks are out of combat unless stated otherwise.
       channel - the status dot kept showing Connected. Fixed for beta.7;
       re-check with the disconnect/rejoin legs on beta.7.)
 
+## 12. Network features and prices (beta.7 proof)
+
+The beta.7 round adds the version warning (MUB-22), drops the rider offer in
+favour of the listed price (MUB-23), adds sub-gold decimal prices (MUB-24),
+and auto-whispers around a booking (MUB-25/26). Provider legs need a learned
+portal; with the level-38 client still having none, run the single-client and
+requester legs below. Client B's trial restriction blocks B's outgoing
+whispers, which affects the MUB-26 leg only; check it with `/muber debug` if
+the reply never arrives.
+
+- [ ] MUB-22 version warning: both installs run beta.7, so simulate the
+      mismatch first: edit `NS.Version` in one AddOns copy's
+      `Core/Constants.lua` to a lower string (e.g. `0.13.0-beta.6`), then
+      restart both clients near each other on MuberNet. Within ~15 seconds
+      of the newer client's login the older-claiming one prints once a line
+      naming both versions, e.g. "MUBER 0.13.0-beta.7 is newer than your
+      v0.13.0-beta.6. Ask them for the latest version." The warning does not
+      repeat on `/reload` (three-day per-peer memory) and does not repeat
+      while the newer client's version is unchanged; a version change re-warns
+      once. `/muber debug` shows no V-packet traffic while disconnected.
+- [ ] MUB-22 group leg: invite a third client into a group; the roster growth
+      fires a throttled version broadcast (minimum: no errors in `/muber
+      debug` after grouping, and no duplicate warnings).
+- [ ] MUB-23 no rider offer: requesting a portal from a provider row no
+      longer shows a "Your offer" step; the request carries the listing's
+      price. On the provider side the per-city last-price memory (MUB-12)
+      still updates from the mage's own price edits only.
+- [ ] MUB-24 decimal prices: type `0,50g` and `0.50g` into a price box; both
+      commit as 0.50g and the listing advertises the decimal price (the mage
+      cell, the destination button and the provider row all render "0.50g").
+      Whole numbers still render plainly. Expected degradation: a beta.6-or-older
+      client drops a decimal-priced entry from a newer client's summary instead
+      of breaking.
+- [ ] MUB-25 auto-whisper on request: when A requests a portal, A's client
+      whispers B a short friendly line naming the destination and the price A
+      will pay: "Hi! I'd like a portal to Stormwind. Happy to pay 1g." It
+      arrives as a normal whisper from A.
+- [ ] MUB-26 auto-whisper on accept: when B accepts, B's client whispers A a
+      short friendly line: "Sure! Portal to Stormwind for 1g." The portal
+      opens as usual. (Blocked while B's trial restriction blocks outgoing
+      whispers; confirm with `/muber debug` if it does not arrive.)
+- [ ] No combat errors with the new whispers: requesting or accepting while in
+      combat skips the auto-whisper cleanly (no message sent, no lockdown
+      errors); the addon booking message still goes through the transport's
+      normal lockdown handling.
+
 ---
 
 Record results below when run:

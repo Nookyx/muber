@@ -159,3 +159,53 @@ entry carries:
   the version-warning kind and the auto-whisper texts are isolated
   (`VersionCheck.lua`, two call sites in `PortalServices.lua`), so reverting
   any of them is a small, local change.
+
+## 2026-12-21: MUB-22 implementation refinements (unattended run)
+
+- **Decision:** implement the version check with four refinements on top of
+  the filed design (the entry above), all decided while writing
+  `Core/Net/VersionCheck.lua` and its seven tests:
+  1. The V packet carries the faction in field 3
+     (`{"V", ProtocolVersion, factionCode, version}`), so Inbox's existing
+     faction check applies as-is with no kind-specific Inbox logic.
+  2. Keep-alive semantics: re-hearing the same newer version refreshes the
+     remembered `at` without re-warning; a version change re-warns once and
+     updates the record.
+  3. The login scan re-warns still-newer peers WITHOUT refreshing `at`, so
+     expiry is measured from the last real warning, not from the scan.
+  4. A session-scoped `answeredPeers` dampener: an equal-or-older peer gets
+     exactly one version reply per session (never cleared), which breaks the
+     same-version ping-pong during `T.settle`.
+- **Alternatives:**
+  - Version in field 2 with a faction-check bypass for V: 4/10. It needs a
+    special case in Inbox's route validation for one kind; the
+    faction-in-field-3 layout reuses the existing check with zero Inbox
+    logic changes beyond the kind registration.
+  - Record on first hearing only, no keep-alive refresh: 5/10. A three-day
+    memory that expires while the newer peer is still seen daily would
+    re-warn every three days; refreshing on each hearing ties expiry to
+    actual visibility.
+  - Time-based dampener for replies instead of the session set: 6/10. A time
+    window needs another clock read and still allows bursts; the session set
+    is simpler and the seven tests pin it exactly.
+- **Why:** each refinement fell out of writing the module and its tests,
+  which are all green (132/132); the dampener was required for the
+  same-version exchange test to terminate under `T.settle`.
+- **Revisit:** all four are local to `VersionCheck.lua`; the user can reject
+  any of them in the beta.7 playtest without touching the wire or the DB.
+
+## 2026-12-21: booking-response failure-line cleanup (unattended run)
+
+- **Decision:** remove the `tostring(transport)` interpolation from
+  `ReplyToRequest`'s send-failure message (commit 4f2a253). The local
+  `transport` does not exist in that scope (undefined since the initial
+  commit c19c867), so users saw "Could not send booking response: nil" on
+  the failure path. The message is static text now.
+- **Alternatives:**
+  - Leave it alone: 4/10. It is a cosmetic defect on a user-visible failure
+    path; the fix is one line with no wire or behavior impact.
+- **Why:** found incidentally while reading the MUB-25/26 call sites;
+  `SendBookingReply` returns a boolean only, so there is no transport detail
+  to interpolate.
+- **Revisit:** none needed; if a richer failure message is ever wanted,
+  `SendBookingReply` can return a reason instead.
