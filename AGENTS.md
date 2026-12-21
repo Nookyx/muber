@@ -129,6 +129,17 @@ the local-file tools default to the first install found - retail - so pass
 12. Trust only the sender of an event, never a name embedded in a payload.
 13. Wire-format changes must stay compatible with the previous version for
     one release cycle when possible; say so explicitly when they are not.
+14. Avoid getting stuck in a context-compaction loop before anything is
+    written. On a large task (big change set, large files) reading and
+    reasoning can consume the context window before anything is written,
+    and compaction then discards that work. Break the task into small
+    sub-tasks and record the sub-task plan, intermediate steps, and final
+    decisions/findings/conclusions in one "current-work" markdown file as
+    you go, so later work never has to re-read and re-reason over the whole
+    code base. Write that file from scratch at the start of each task: one
+    file per task, always fresh, never appended across tasks, and never
+    committed (scratch only; safe to delete once the round lands). Naming
+    convention: `docs/specs/WORKING-<date>-<slug>.md`.
 
 ## Module rules
 
