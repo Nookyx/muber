@@ -1347,7 +1347,9 @@ end)
 -- MUB-13 beta.7 rework: the ForeverDungeonJournal composition (a background
 -- disc and an icon centered inside the 54x54 ring), with the ring re-anchored
 -- at TOPLEFT(-2,1) to center its off-center art and the icon enlarged to 22px.
--- The measured geometry and the FDJ recipe live in UI/MinimapButton.lua.
+-- The beta.10 playtest confirmed the ring and the enlarged glyph, but the icon
+-- mass read 1px low, so the icon anchors CENTER(0, 1). The measured geometry
+-- and the FDJ recipe live in UI/MinimapButton.lua.
 T.test("MUB-13: the minimap button uses the FDJ background/icon/ring composition", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -1374,6 +1376,8 @@ T.test("MUB-13: the minimap button uses the FDJ background/icon/ring composition
     T.eq(icon.points[1][1], "CENTER", "the icon centers on the button")
     T.eq(icon.points[1][2], button, "the icon anchors to the button")
     T.eq(icon.points[1][3], "CENTER", "the icon aligns center-to-center")
+    T.eq(icon.points[1][4], 0, "the icon x offset stays 0")
+    T.eq(icon.points[1][5], 1, "the icon sits 1px up (beta.10 playtest: the glyph mass read 1px low)")
     T.eq(icon.atlas, "mageportalalliance", "the icon draws the faction portal atlas")
     T.clean(world)
 end)

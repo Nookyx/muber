@@ -175,7 +175,10 @@ function MinimapButton:Ensure()
     local atlas = ConstantsMod.MinimapIcons[UtilMod.Faction()] or ConstantsMod.MinimapIcons.Alliance
     local icon = button:CreateTexture(nil, "ARTWORK")
     icon:SetSize(layout.IconSize, layout.IconSize)
-    icon:SetPoint("CENTER", button, "CENTER")
+    -- MUB-13 beta.10 playtest: the ring reads centered and the enlarged glyph
+    -- reads good, but the icon mass still sits 1px low inside the hole, so the
+    -- icon anchors 1px up (the user retests; 2px is the fallback step).
+    icon:SetPoint("CENTER", button, "CENTER", 0, 1)
     local ok = icon.SetAtlas and pcall(icon.SetAtlas, icon, atlas, false)
     if not ok then
         button:SetNormalAtlas(atlas)
