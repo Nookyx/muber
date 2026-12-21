@@ -12,7 +12,7 @@ repository root.
 
 - Read `AGENTS.md` fully; it is the single source of truth. This skill adds
   method only.
-- Work on one issue or task at a time on its own branch.
+- Work on one issue or task at a time.
 - **Lua 5.1 only**, standard library only. LuaJIT is not a substitute
   (different table order and random numbers).
 
