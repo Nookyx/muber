@@ -647,6 +647,55 @@ function Services.ReplyToRequest(requestOrIndex, accept)
     return true
 end
 
+-- MUB-35: the rider rates the driver once per accepted ride. The rating rides
+-- as a whisper-only S packet {S, ver, rating, faction, realm}; the driver
+-- folds it into the MUB-33 stats (a global count and average, no per-city row,
+-- DECISIONS.md). The sender is matched by NameKey, never by a name carried in
+-- the payload (hard rule 12), and the record is only marked reviewed once the
+-- send succeeds, so a refused rating never burns the ride.
+function Services.SendReview(rating)
+    rating = tonumber(rating)
+    if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return false end
+    rating = math.floor(rating)
+    local request
+    for _, candidate in ipairs(MuberDB.outgoing) do
+        if candidate.status == "Accepted" and not candidate.reviewed then request = candidate; break end
+    end
+    if not request then return false end
+    local fields = { "S", ConstantsMod.ProtocolVersion, tostring(rating), UtilMod.FactionCode(), UtilMod.RealmName() or "" }
+    local target = request.whisperAddress or request.mage
+    local sent = SendWhisper(target, fields, "review:" .. UtilMod.NameKey(target))
+    if not sent then
+        UtilMod.Print("Rating could not be sent through Muber's addon-message outbox. Try again when addon messaging is available.")
+        return false
+    end
+    request.reviewed, request.rating = true, rating
+    UtilMod.Print("Rating sent to " .. UtilMod.ShortName(request.mage) .. ".")
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+-- MUB-35: the driver side. Match the sender against a recorded accepted ride
+-- (NameKey, newest first) and fold the rating into the provider stats. A rider
+-- with no matching accepted incoming record is counted by the inbox diagnostics
+-- but not attributed here (DECISIONS.md); the driver side also marks the matched
+-- record reviewed so a duplicate S packet can never double-count.
+function Services.HandleReview(sender, fields)
+    local rating = tonumber(fields[3])
+    if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return end
+    rating = math.floor(rating)
+    for _, request in ipairs(MuberDB.incoming) do
+        if request.status == "Accepted" and not request.reviewed and SamePlayer(request.customer, sender) then
+            request.reviewed, request.rating = true, rating
+            BumpStats("provider", "reviewsReceived", request.portalCode)
+            BumpStats("provider", "reviewPoints", request.portalCode, rating)
+            UtilMod.Print(UtilMod.ShortName(sender) .. " rated the ride " .. rating .. "/5.")
+            NS.Mod("UI.MainFrame"):Refresh()
+            return
+        end
+    end
+end
+
 function Services.PruneListings()
     if not NS.State or not NS.State.listings then return end
     local now, changed = UtilMod.Now(), false

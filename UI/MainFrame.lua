@@ -527,6 +527,32 @@ function UI:RefreshFind()
         self.outgoingInfo:SetText("No portal requests sent.")
     end
 
+    -- MUB-35: the rate-driver row (MUB-35). Stars while any outgoing ride is
+    -- Accepted and unreviewed - the same newest-first predicate
+    -- Services.SendReview scans with - otherwise "Rated N/5" for the newest
+    -- rated ride, and hidden when nothing is rateable. The rating is read
+    -- defensively (validated on read, like paidAt), so a hand-crafted record
+    -- can never print "Rated /5".
+    local pendingRide
+    for _, candidate in ipairs(MuberDB.outgoing) do
+        if candidate.status == "Accepted" and not candidate.reviewed then pendingRide = candidate; break end
+    end
+    local ratedRating = latest and latest.reviewed and tonumber(latest.rating) or nil
+    if pendingRide then
+        self.rateLabel:Show()
+        for _, star in ipairs(self.rateStars) do star:Show() end
+        self.rateRatedLabel:Hide()
+    elseif ratedRating then
+        self.rateLabel:Show()
+        for _, star in ipairs(self.rateStars) do star:Hide() end
+        self.rateRatedLabel:SetText("Rated " .. tostring(ratedRating) .. "/5")
+        self.rateRatedLabel:Show()
+    else
+        self.rateLabel:Hide()
+        for _, star in ipairs(self.rateStars) do star:Hide() end
+        self.rateRatedLabel:Hide()
+    end
+
     -- MUB-27 (beta.8 playtest): the request button must not be actionable
     -- without an offering mage selected. MUB-30 (beta.10 playtest): the
     -- disabled state relies on the native disabled grey-out; the extra
@@ -1053,6 +1079,33 @@ function UI:Show()
         self.drinkLabel:Hide()
 
         self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 12, -482, LIST_WIDTH, "GameFontHighlightSmall")
+
+        -- MUB-35: the rate-driver row. Five star buttons appear while any
+        -- outgoing ride is Accepted and unreviewed (the same predicate
+        -- Services.SendReview scans with); "Rated N/5" replaces them once the
+        -- newest ride is rated. Built hidden so a fresh client never shows a
+        -- stale row. The band below outgoingInfo is the only free space in
+        -- the Find tab: stars at y=-505 (20px) end exactly at the content
+        -- bottom of -524.
+        self.rateLabel = CreateLabel(find, "Rate the ride:", 12, -508, 104, "GameFontHighlightSmall")
+        self.rateStars = {}
+        for rating = 1, 5 do
+            local star = CreateFrame("Button", nil, find, nil)
+            star:SetSize(20, 20)
+            star:SetPoint("TOPLEFT", find, "TOPLEFT", 120 + (rating - 1) * 24, -505)
+            star:SetNormalTexture(ConstantsMod.StarIcon)
+            star:RegisterForClicks("LeftButtonUp")
+            star:SetScript("OnClick", SafeClick(function()
+                -- SendReview refreshes the window itself on success.
+                ServicesMod.SendReview(rating)
+            end))
+            SetControlTooltip(star, "Rate this driver " .. rating .. "/5.")
+            self.rateStars[rating] = star
+            star:Hide()
+        end
+        self.rateRatedLabel = CreateLabel(find, "", 120, -508, 300, "GameFontHighlightSmall")
+        self.rateLabel:Hide()
+        self.rateRatedLabel:Hide()
 
         -- ----- My Portals tab (MUB-9, Mages only) -----
         self.portalRows = {}

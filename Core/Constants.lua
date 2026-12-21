@@ -163,6 +163,12 @@ NS.RefreshmentIcons = {
     Drink = "Interface\\Icons\\INV_Drink_15",
 }
 
+-- MUB-35: the star used by the Find-tab rate-driver row. Spell_Nature_StarFall
+-- (FileDataID 136096) was verified present in the Forever interface files; the
+-- same glyph is drawn for all five rating buttons. UI-only art, the wire never
+-- reads it.
+NS.StarIcon = "Interface\\Icons\\Spell_Nature_StarFall"
+
 NS.PortalByCode = {}
 NS.PortalByName = {}
 for _, portal in ipairs(NS.Portals) do
@@ -265,3 +271,4 @@ Constants.MinimapLayout = NS.MinimapLayout
 Constants.TabIcons = NS.TabIcons
 Constants.Defaults = NS.Defaults
 Constants.RefreshmentIcons = NS.RefreshmentIcons
+Constants.StarIcon = NS.StarIcon
