@@ -34,6 +34,15 @@ The overview lives in `docs/specs/README.md`; the code rules live in
   on an external change; not being worked).
 - Update the row as work progresses. Keep the title short; detail belongs in
   the analysis spec (section 2), the commit, or `CHANGELOG.md`.
+- The Notes column carries only concise status: what is done in one clause
+  (commit hash where useful), what is blocked and why (client constraints,
+  external dependencies), the outstanding proof with its
+  `docs/VERIFICATION.md` section pointer, and the spec-or-git pointer.
+  Implementation records, gate counts, design alternatives and art
+  FileDataIDs stay out of rows; they live in the spec, the commit,
+  `CHANGELOG.md` or `KNOWLEDGE.md`. For a spec-less issue the row carries
+  the minimum design facts needed to confirm the fix in game (for example
+  the user-visible whisper text), not the implementation narrative.
 - Fixes follow the `muber-addon-workflow` skill: a failing test first for
   bugs, both gates green before the row moves on.
 
