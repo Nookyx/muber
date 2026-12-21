@@ -36,9 +36,9 @@ local function injectListings(client, listings)
     end
 end
 
-local function injectRequest(db, customer, portalCode, tip)
+local function injectRequest(db, customer, portalCode, price)
     db.incoming[#db.incoming + 1] = {
-        customer = customer, portalCode = portalCode, tip = tip or 0,
+        customer = customer, portalCode = portalCode, price = price or 0,
         status = "New", created = 0,
     }
 end
@@ -391,11 +391,12 @@ T.test("selecting a row shows the gold border and the destination buttons", func
     T.ok(not ui.destButtons[1].border.parts[1].shown, "first border hides")
     T.ok(ui.destButtons[2].border.parts[1].shown, "second border shows")
 
-    -- The request button sends with the destination and tip.
-    ui.tipEdit:SetText("5")
+    -- The request button sends with the destination; MUB-23 removed the tip
+    -- rider, so the request carries the listing's IF price (3).
     ui.requestButton:RunScript("OnClick")
     T.eq(#client.env.MuberDB.outgoing, 1, "an outgoing request was recorded")
     T.eq(client.env.MuberDB.outgoing[1].portalCode, "IF", "the request carries the chosen destination")
+    T.eq(client.env.MuberDB.outgoing[1].price, 3, "the request carries the listed price")
     T.ok(ui.outgoingInfo.text:find("Latest request", 1, true), "the latest-request line updates")
     T.ok(ui.outgoingInfo.text:find("Ironforge", 1, true), "the line names the destination")
     T.ok(ui.outgoingInfo.text:find("Pending", 1, true), "the line shows the pending status")
@@ -555,11 +556,11 @@ T.test("mage rows list peers and a request round-trips through the window", func
     T.ok(row.shown, "mage row visible")
     T.ok(row.nameText.text:find("Test A", 1, true), "row names the mage")
 
-    -- Select the mage, set a 5g offer, and request Stormwind.
+    -- Select the mage and request Stormwind. MUB-23: no offer box anymore;
+    -- the request carries the mage's advertised SW price (the default, 1g).
     row:RunScript("OnClick")
     T.eq(ui.selectedMage, "Test A")
     T.eq(ui.selectedPortal, "SW")
-    ui.tipEdit:SetText("5")
     ui.requestButton:RunScript("OnClick")
     T.settle(world)
     T.eq(#mage.env.MuberDB.incoming, 1, "mage received the request")
@@ -572,7 +573,7 @@ T.test("mage rows list peers and a request round-trips through the window", func
     T.ok(requestRow.shown, "request row visible")
     T.ok(requestRow.label.text:find("Test B", 1, true), "request row names the customer")
     T.ok(requestRow.label.text:find("Stormwind", 1, true), "request row names the destination")
-    T.ok(requestRow.label.text:find("5g", 1, true), "request row shows the offer")
+    T.ok(requestRow.label.text:find("1g", 1, true), "request row shows the advertised price")
     requestRow.accept:RunScript("OnClick")
     T.settle(world)
     T.eq(customer.env.MuberDB.outgoing[1].status, "Accepted")

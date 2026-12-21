@@ -39,9 +39,11 @@ T.test("online mage is listed for a peer, and a booking round-trips", function()
     T.eq(listing.name, "Test A")
     T.ok(listing.prices.SW ~= nil, "listing advertises Stormwind")
 
-    -- The customer books Stormwind with a 5g offer.
+    -- The customer books Stormwind. MUB-23 removed the tip rider: the
+    -- request carries the listing's advertised price (the default here),
+    -- and the requester pays it.
     local customerServices = customer.env.Muber.Services
-    T.ok(customerServices.RequestPortal("Test A", "SW", 5))
+    T.ok(customerServices.RequestPortal("Test A", "SW"))
     T.settle(world)
 
     -- The mage has a new incoming request.
@@ -49,7 +51,8 @@ T.test("online mage is listed for a peer, and a booking round-trips", function()
     T.eq(#incoming, 1)
     T.eq(incoming[1].customer, "Test B")
     T.eq(incoming[1].portalCode, "SW")
-    T.eq(incoming[1].tip, 5)
+    T.eq(incoming[1].price, 1, "the request carries the advertised price")
+    T.eq(incoming[1].tip, nil, "the tip rider is gone from the record")
     T.eq(incoming[1].status, "New")
 
     -- The mage accepts; the customer's outgoing request updates.
@@ -94,7 +97,7 @@ T.test("booking a portal the mage does not list is refused", function()
     T.settle(world)
 
     -- Undercity (11418) is Horde-only; the Alliance mage never lists it.
-    local ok = customer.env.Muber.Services.RequestPortal("Test A", "UC", 5)
+    local ok = customer.env.Muber.Services.RequestPortal("Test A", "UC")
     T.ok(not ok, "request for an unlisted destination fails")
     T.eq(#customer.env.MuberDB.outgoing, 0)
     T.clean(world)

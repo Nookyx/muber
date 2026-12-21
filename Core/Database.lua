@@ -67,11 +67,24 @@ function Database.Initialize()
     MuberDB.online = false -- Advertising always requires an explicit action after login.
     MuberDB.schemaVersion = ConstantsMod.Defaults.schemaVersion
 
+    -- MUB-23: the request rider changed meaning (voluntary tip -> the
+    -- listing's advertised price the requester pays). Saved records keep
+    -- the value but the key is renamed, so legacy tip data reads as the
+    -- price and the stale key never lingers. No schemaVersion bump: like
+    -- the lastPrices pass above, this runs on every Initialize.
     for _, request in ipairs(MuberDB.incoming) do
-        if type(request) == "table" and request.status == "New" then request.status = "Expired" end
+        if type(request) == "table" then
+            if request.tip ~= nil and request.price == nil then request.price = request.tip end
+            request.tip = nil
+            if request.status == "New" then request.status = "Expired" end
+        end
     end
     for _, request in ipairs(MuberDB.outgoing) do
-        if type(request) == "table" and request.status == "Pending" then request.status = "Expired" end
+        if type(request) == "table" then
+            if request.tip ~= nil and request.price == nil then request.price = request.tip end
+            request.tip = nil
+            if request.status == "Pending" then request.status = "Expired" end
+        end
     end
 
     NS.State = NS.State or {}

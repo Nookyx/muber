@@ -613,7 +613,7 @@ function UI:RefreshPortals()
             local item = request
             local portal = ConstantsMod.PortalByCode[request.portalCode]
             row.label:SetText(UtilMod.ShortName(request.customer) .. "  to " ..
-                (portal and portal.name or request.portalCode) .. "  " .. UtilMod.FormatGold(request.tip or 0) .. "g")
+                (portal and portal.name or request.portalCode) .. "  " .. UtilMod.FormatGold(request.price or 0) .. "g")
             row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
             row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
             SetControlTooltip(row.accept, "Accept this portal request. Inviting and casting remain manual.")
@@ -816,15 +816,15 @@ function UI:Show()
             }
         end
 
-        CreateLabel(find, "Your offer (gold)", 170, -388, 110, "GameFontNormalSmall")
-        self.tipEdit = CreateNumericEditBox(find, 56, 0, "Enter the optional amount of gold the customer offers.")
-        self.tipEdit:SetPoint("TOPLEFT", find, "TOPLEFT", 170, -406)
-        -- The request button stays enabled (Forever cannot show tooltips on
-        -- disabled buttons); with no selection the click does nothing.
-        self.requestButton = CreateButton(find, "Request Portal", 236, -406, 140, 26, function()
-            local tip = tonumber(UI.tipEdit:GetText()) or 0
+        -- MUB-23: the "Your offer" box is gone. The requester pays the
+        -- listing's advertised price, so the request button carries the
+        -- destination alone and sits where the offer box used to be,
+        -- centered against the destination-button row. The button stays
+        -- enabled (Forever cannot show tooltips on disabled buttons); with
+        -- no selection the click does nothing.
+        self.requestButton = CreateButton(find, "Request Portal", 170, -395, 140, 26, function()
             if UI.selectedMage and UI.selectedPortal then
-                ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal, tip)
+                ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal)
             end
         end)
         self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 12, -446, LIST_WIDTH, "GameFontHighlightSmall")

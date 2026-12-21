@@ -153,7 +153,11 @@ local function SendUnavailable(sender, portalCode, reason)
 end
 
 local function HandleIncomingRequest(sender, fields, requestTransport)
-    local portalCode, tip = fields[3], UtilMod.ClampGold(fields[4], 0)
+    -- MUB-23: field 3 keeps its wire position but its meaning changed from
+    -- the customer's voluntary tip to the listing's advertised price (the
+    -- requester pays it). Old clients still send a tip there; reading it as
+    -- the price stays wire-compatible for one release cycle.
+    local portalCode, price = fields[3], UtilMod.ClampGold(fields[4], 0)
     local requesterFaction = fields[5]
     local portal = ConstantsMod.PortalByCode[portalCode]
     if requesterFaction ~= FactionCode() then
@@ -172,16 +176,16 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
         SendUnavailable(sender, portalCode, "Portal not listed")
         return false
     end
-    -- The advertised price is informational; the customer's offer is voluntary.
-    -- Payment is handled manually in-game and must never be enforced by the addon.
+    -- The advertised price is informational; payment is handled manually
+    -- in-game and must never be enforced by the addon.
     if FindIncoming(sender, portalCode) then return true end
 
     table.insert(MuberDB.incoming, 1, {
-        customer = sender, portalCode = portalCode, tip = tip,
+        customer = sender, portalCode = portalCode, price = price,
         status = "New", transport = requestTransport or "ADDON", created = UtilMod.Now(),
     })
     TrimRequests()
-    UtilMod.Print("Portal request: " .. UtilMod.ShortName(sender) .. " → " .. portal.name .. " (offer " .. UtilMod.FormatGold(tip) .. "g).")
+    UtilMod.Print("Portal request: " .. UtilMod.ShortName(sender) .. " → " .. portal.name .. " (pays " .. UtilMod.FormatGold(price) .. "g).")
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
@@ -392,7 +396,11 @@ function Services.SetFree(enabled)
     NS.Mod("UI.MainFrame"):Refresh()
 end
 
-function Services.RequestPortal(mage, portalCode, tip)
+-- MUB-23: no tip rider anymore. The request carries the listing's advertised
+-- price for the destination (field 3 keeps its wire position), and the
+-- requester pays that price; the mage's per-city last-price memory stays a
+-- mage-side affordance only.
+function Services.RequestPortal(mage, portalCode)
     local portal = ConstantsMod.PortalByCode[portalCode]
     local mageKey = UtilMod.NameKey(mage)
     local listing = mageKey and NS.State.listings[mageKey]
@@ -404,8 +412,8 @@ function Services.RequestPortal(mage, portalCode, tip)
         UtilMod.Print("That Mage does not advertise this destination.")
         return false
     end
-    local offer = UtilMod.ClampGold(tip, listing.prices[portalCode])
-    local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(offer), FactionCode(), UtilMod.RealmName() or "" }
+    local price = UtilMod.ClampGold(listing.prices[portalCode])
+    local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(price), FactionCode(), UtilMod.RealmName() or "" }
     local target = listing.whisperAddress or listing.name
     local sent, transport = SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R"), "ADDON"
     if not sent then
@@ -413,7 +421,7 @@ function Services.RequestPortal(mage, portalCode, tip)
         return false
     end
     table.insert(MuberDB.outgoing, 1, {
-        mage = listing.name, whisperAddress = target, portalCode = portalCode, tip = offer, transport = transport,
+        mage = listing.name, whisperAddress = target, portalCode = portalCode, price = price, transport = transport,
         status = "Pending", created = UtilMod.Now(),
     })
     TrimRequests()

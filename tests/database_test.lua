@@ -113,3 +113,21 @@ T.test("MUB-24: a decimal defaultPrice survives Initialize", function()
     T.eq(client.env.MuberDB.defaultPrice, 0.5, "the sub-gold default is kept")
     T.clean(world)
 end)
+
+T.test("MUB-23: legacy tip fields on saved requests rename to price", function()
+    -- The request rider changed meaning (MUB-23): the field keeps its place
+    -- in saved records but is renamed, so old tip data reads as the price
+    -- and the stale key never lingers.
+    local world = T.newWorld()
+    local client = world:addClient("Alice", { db = {
+        incoming = { { customer = "Bob", portalCode = "SW", tip = 5, status = "Expired", created = 0 } },
+        outgoing = { { mage = "Carol", portalCode = "IF", tip = 3, status = "Expired", created = 0 } },
+    } })
+    T.settle(world)
+    local db = client.env.MuberDB
+    T.eq(db.incoming[1].price, 5, "the legacy incoming tip becomes the price")
+    T.eq(db.incoming[1].tip, nil, "the stale tip key is gone")
+    T.eq(db.outgoing[1].price, 3, "the legacy outgoing tip becomes the price")
+    T.eq(db.outgoing[1].tip, nil)
+    T.clean(world)
+end)
