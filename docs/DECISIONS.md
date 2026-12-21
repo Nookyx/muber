@@ -176,6 +176,10 @@ entry carries:
   4. A session-scoped `answeredPeers` dampener: an equal-or-older peer gets
      exactly one version reply per session (never cleared), which breaks the
      same-version ping-pong during `T.settle`.
+     Refinement 4 was superseded on 2026-12-21 by the FDJ-model redesign
+     entry at the bottom of this file: newer-only replies remove the
+     ping-pong the dampener existed to break, and `answeredPeers` is gone.
+     Refinements 1-3 still stand.
 - **Alternatives:**
   - Version in field 2 with a faction-check bypass for V: 4/10. It needs a
     special case in Inbox's route validation for one kind; the
@@ -209,3 +213,48 @@ entry carries:
   to interpolate.
 - **Revisit:** none needed; if a richer failure message is ever wanted,
   `SendBookingReply` can return a reason instead.
+
+## 2026-12-21: MUB-22 version check redesigned to the FDJ messaging model (user-directed)
+
+- **Decision:** redesign the MUB-22 version check to ForeverDungeonJournal's
+  messaging model, per the user's explicit pick this session. This supersedes
+  two recorded picks: the digit-sequence `ParseVersion` in the MUB-22..MUB-26
+  filing entry above, and refinement 4 (the `answeredPeers` dampener) in the
+  refinements entry.
+  1. FDJ-style `ParseVersion`: only a bare `X.Y` or `X.Y.Z` is a version (at
+     most 16 characters, major <= 99, minor and patch <= 999, copied from FDJ
+     verbatim). A suffixed version like `0.13.0-beta.7` parses as nil, so a
+     beta client neither announces nor warns nor answers, and peers ignore
+     its announcements. The check stays dormant while Muber ships suffixed
+     beta versions; the user explicitly accepted that.
+  2. Newer-only replies: the newer side answers an older peer's announcement
+     with a jittered copy of its own version; the older side warns once per
+     peer and version, remembers it for three days, and never replies.
+     Same-version peers stay fully silent. The ping-pong is removed at the
+     source, so `answeredPeers` is gone entirely.
+  3. Everything else stays: the per-peer 3-day `versionNotified` memory with
+     keep-alive refresh, the login scan's prune-and-re-warn (now also
+     pruning unparseable records), the 8s login broadcast, the roster-growth
+     broadcast, the 10s throttle, the 1-5s jitter, and the send-time gates
+     (parseable own version, presence enabled, not disconnected, faction
+     available). The wire format is unchanged (`{"V", ProtocolVersion,
+     factionCode, version}`), so the redesign is wire-compatible (hard rule
+     13) and needs no schema bump.
+- **Alternatives:**
+  - Keep the digit-sequence parse and the dampener: 4/10. The user preferred
+    FDJ's stricter model, and the dampener existed only to break the
+    same-version ping-pong the two-way reply created.
+  - Keep suffixed versions participating (`0.13.0-beta.7` as {0,13,0,7}):
+    5/10. It would let beta builds warn each other, but the suffix-ordering
+    question comes back, and the user picked FDJ's model where prerelease
+    strings simply do not participate.
+- **Why:** the user decided interactively on 2026-12-21 after comparing both
+  models; the FDJ reference file was read in full. Implemented failing-first:
+  six new behavior tests fail against the old module (red confirmed), three
+  timing/gating tests pass against both, then `Core/Net/VersionCheck.lua` was
+  rewritten to the FDJ model; gates green (134/134, check.lua ok).
+- **Revisit:** everything is local to `Core/Net/VersionCheck.lua` and
+  `tests/versioncheck_test.lua`; the user can reject any part in playtest.
+  In-game proof needs two installs on pure `X.Y.Z` versions (suffixed betas
+  are dormant by design); VERIFICATION.md section 12 carries the updated
+  instructions.

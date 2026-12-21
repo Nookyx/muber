@@ -1,8 +1,12 @@
 -- Net.VersionCheck
--- MUB-22: outdated-addon warning. Peers on MuberNet exchange a "V" packet
--- carrying their addon version. A client that hears a strictly newer version
--- warns once per peer and version, remembers that peer for three days, and
--- answers with a jittered copy of its own version. The mechanics follow
+-- MUB-22: outdated-addon warning, FDJ messaging model. Peers on MuberNet
+-- exchange a "V" packet carrying their addon version. Only a bare "X.Y" or
+-- "X.Y.Z" version participates: a suffixed (beta) version parses as invalid,
+-- so such a client neither announces nor warns nor answers, and peers ignore
+-- its announcements. The newer side answers an older peer's announcement
+-- with a jittered copy of its own version; the older side warns once per peer
+-- and version and remembers it for three days, but never replies, so
+-- mixed-version pairs cannot ping-pong. The mechanics follow
 -- ForeverDungeonJournal's VersionCheck: broadcast 8s after login, broadcast
 -- again when the group roster grows, a 10s send throttle, 1-5s jittered
 -- replies, and a 3-day per-peer memory. Old clients drop the unknown kind
@@ -19,12 +23,10 @@ local ConstantsMod = NS.Mod("Core.Constants")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local PresenceMod = NS.Mod("Core.Net.Presence")
 
--- Session state: one pending jittered reply per peer, the peers already
--- answered this session (the older-peer reply dampener), the roster size at
+-- Session state: one pending jittered reply per peer, the roster size at
 -- login, and the last announcement clock. None of it is persisted; a fresh
 -- login re-arms all of it.
 local pendingReply = {}
-local answeredPeers = {}
 local lastGroupSize = nil
 local lastBroadcastAt = nil
 
@@ -35,40 +37,43 @@ local function FactionCode()
     return ""
 end
 
--- Every numeric run in the version string, element-wise ("0.13.0-beta.7"
--- becomes {0, 13, 0, 7}). Capped at 8 elements; nil when no digits exist.
+-- FDJ-style parse: only a bare "X.Y" or "X.Y.Z" is a version. Anything else
+-- (a prerelease suffix, extra segments, junk) is nil, so a client on a beta
+-- build simply does not participate in the exchange until it runs a release
+-- version. Capped like FDJ: at most 16 characters, major <= 99, minor and
+-- patch <= 999.
 local function ParseVersion(value)
-    if type(value) ~= "string" then return nil end
-    local parts = {}
-    for number in value:gmatch("%d+") do
-        parts[#parts + 1] = tonumber(number)
-        if #parts >= 8 then break end
+    if type(value) ~= "string" or #value > 16 then return nil end
+    local a, b, c = value:match("^(%d+)%.(%d+)%.(%d+)$")
+    if not a then
+        a, b = value:match("^(%d+)%.(%d+)$")
+        c = "0"
     end
-    if #parts == 0 then return nil end
-    return parts
+    if not a then return nil end
+    a, b, c = tonumber(a), tonumber(b), tonumber(c)
+    if not a or not b or not c or a > 99 or b > 999 or c > 999 then return nil end
+    return { a, b, c }
 end
 
--- Element-wise zero-padded compare. This orders "0.13.0-beta.6" below
--- "0.13.0" for free: a release carries no trailing beta element.
+-- Element-wise compare of the two parsed triples.
 local function IsNewer(peer, mine)
-    local count = #peer > #mine and #peer or #mine
-    for index = 1, count do
-        local theirs = peer[index] or 0
-        local ours = mine[index] or 0
-        if theirs ~= ours then return theirs > ours end
+    for index = 1, 3 do
+        if peer[index] ~= mine[index] then return peer[index] > mine[index] end
     end
     return false
 end
 
 -- The gates every outgoing version packet passes, checked at send time:
--- network presence on, no explicit disconnect, and a faction available for
--- the packet's faction field.
+-- our own version must be a parseable release version, network presence on,
+-- no explicit disconnect, and a faction available for the packet's faction
+-- field.
 local function SendVersion()
+    if not ParseVersion(NS.Version) then return false end
     if not PresenceMod.IsEnabled() then return false end
     if TransportMod.disconnected then return false end
     local faction = FactionCode()
     if faction == "" then return false end
-    return TransportMod.SendChannel({ "V", ConstantsMod.ProtocolVersion, faction, tostring(NS.Version or "?") })
+    return TransportMod.SendChannel({ "V", ConstantsMod.ProtocolVersion, faction, tostring(NS.Version) })
 end
 
 -- Announce our own version, throttled. The clock is the epoch one (Util.Now)
@@ -120,40 +125,40 @@ function VersionCheck.Receive(sender, fields)
     if not localParts then return end
 
     local peerKey = UtilMod.NameKey(sender)
-    local now = UtilMod.Now()
+    if not peerKey then return end
 
-    if IsNewer(peerParts, localParts) then
-        -- The peer runs a newer Muber: warn once per peer and version,
-        -- record it for three days, and answer with our own version.
-        if not peerKey then return end
-        local notified = Notify()
-        local record = notified and notified[peerKey]
-        if record and type(record.at) == "number"
-            and now - record.at < ConstantsMod.Network.VersionRememberFor
-            and record.version == peerVersion then
-            -- Keep-alive: the same newer version heard again. Refresh the
-            -- memory, but do not warn or answer a second time.
-            record.at = now
-            return
-        end
-        Warn(peerVersion)
-        if notified then notified[peerKey] = { version = peerVersion, at = now } end
+    if IsNewer(localParts, peerParts) then
+        -- The peer runs an older Muber: answer with our own version so the
+        -- outdated side can warn about us. Only the newer side answers; the
+        -- older side never replies to a newer peer, so mixed-version pairs
+        -- cannot ping-pong. Older peers are never recorded; only newer ones
+        -- are worth remembering.
         ScheduleReply(peerKey)
         return
     end
 
-    -- Not newer. Equal versions stay silent. An older peer gets one answer
-    -- with our own version per session: without the dampener, two clients on
-    -- different versions would answer each other's replies forever. Older
-    -- peers are never recorded; only newer ones are worth remembering.
-    if not peerKey or answeredPeers[peerKey] then return end
-    answeredPeers[peerKey] = true
-    ScheduleReply(peerKey)
+    if not IsNewer(peerParts, localParts) then return end
+
+    -- The peer runs a newer Muber: warn once per peer and version and
+    -- remember it for three days. We never answer a newer peer.
+    local now = UtilMod.Now()
+    local notified = Notify()
+    local record = notified and notified[peerKey]
+    if record and type(record.at) == "number"
+        and now - record.at < ConstantsMod.Network.VersionRememberFor
+        and record.version == peerVersion then
+        -- Keep-alive: the same newer version heard again. Refresh the
+        -- memory, but do not warn a second time.
+        record.at = now
+        return
+    end
+    Warn(peerVersion)
+    if notified then notified[peerKey] = { version = peerVersion, at = now } end
 end
 
--- The login scan, called 8s after PLAYER_LOGIN: prune expired, corrupt, and
--- no-longer-newer records, re-warn peers whose remembered version is still
--- newer, then announce ourselves.
+-- The login scan, called 8s after PLAYER_LOGIN: prune expired, corrupt,
+-- unparseable, and no-longer-newer records, re-warn peers whose remembered
+-- version is still newer, then announce ourselves.
 function VersionCheck.OnLogin()
     local notified = Notify()
     if notified then

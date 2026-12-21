@@ -273,19 +273,27 @@ requester legs below. Client B's trial restriction blocks B's outgoing
 whispers, which affects the MUB-26 leg only; check it with `/muber debug` if
 the reply never arrives.
 
-- [ ] MUB-22 version warning: both installs run beta.7, so simulate the
-      mismatch first: edit `NS.Version` in one AddOns copy's
-      `Core/Constants.lua` to a lower string (e.g. `0.13.0-beta.6`), then
-      restart both clients near each other on MuberNet. Within ~15 seconds
-      of the newer client's login the older-claiming one prints once a line
-      naming both versions, e.g. "MUBER 0.13.0-beta.7 is newer than your
-      v0.13.0-beta.6. Ask them for the latest version." The warning does not
-      repeat on `/reload` (three-day per-peer memory) and does not repeat
-      while the newer client's version is unchanged; a version change re-warns
-      once. `/muber debug` shows no V-packet traffic while disconnected.
-- [ ] MUB-22 group leg: invite a third client into a group; the roster growth
-      fires a throttled version broadcast (minimum: no errors in `/muber
-      debug` after grouping, and no duplicate warnings).
+- [ ] MUB-22 version warning: the check only participates on bare `X.Y.Z`
+      versions (MUB-22 redesign, FDJ model), and every beta build is
+      suffixed, so simulate pure versions on both installs: edit
+      `NS.Version` in `Core/Constants.lua` of both AddOns copies to
+      `0.13.0` and `0.13.1`, then restart both clients near each other on
+      MuberNet. Within ~15 seconds of login the older client prints once a
+      line naming both versions, e.g. "MUBER 0.13.1 is newer than your
+      v0.13.0. Ask them for the latest version." The newer client answers
+      with one jittered re-broadcast (1-5s) and otherwise stays silent; the
+      older client never answers. The warning does not repeat while the
+      newer client's version is unchanged (keep-alive refresh), and a
+      version change re-warns once. After `/reload` the login scan re-warns
+      the still-newer peer once (expected: the three-day memory survives the
+      reload and the scan re-announces it). `/muber debug` shows no
+      V-packet traffic while disconnected. Note: the shipped beta.7
+      artifact carries the old two-way-reply behavior; the redesign ships
+      from the next release.
+- [ ] MUB-22 group leg: invite a third client into a group (with the pure
+      versions above, since a suffixed build broadcasts nothing); the roster
+      growth fires a throttled version broadcast (minimum: no errors in
+      `/muber debug` after grouping, and no duplicate warnings).
 - [ ] MUB-23 no rider offer: requesting a portal from a provider row no
       longer shows a "Your offer" step; the request carries the listing's
       price. On the provider side the per-city last-price memory (MUB-12)
