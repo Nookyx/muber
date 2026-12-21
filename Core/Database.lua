@@ -93,6 +93,12 @@ function Database.Initialize()
     MuberDB.foodPrice = UtilMod.SanitizeGoldText(MuberDB.foodPrice)
     MuberDB.drinkPrice = UtilMod.SanitizeGoldText(MuberDB.drinkPrice)
 
+    -- MUB-36: the driver note (schema 16). SanitizeNote is the single cap
+    -- writer (whitespace collapse, 64-char limit); a corrupt or over-long
+    -- saved note normalizes to the shape a typed one would have. Runs on
+    -- every Initialize, old saves included.
+    MuberDB.note = UtilMod.SanitizeNote(MuberDB.note)
+
     -- MUB-22: the outdated-addon warning's per-peer memory (schema 13).
     -- Records are { version = string, at = epoch number }; anything else is
     -- dropped so a corrupt save can never feed VersionCheck. Like the passes

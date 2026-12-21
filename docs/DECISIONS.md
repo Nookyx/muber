@@ -628,3 +628,80 @@ entry carries:
 - **Revisit:** if MainFrame.lua passes 1600 after MUB-36, extract the Stats
   tab build into its own file (the tabbed shell makes it the cleanest seam)
   rather than raising the cap again.
+
+## 2026-12-21: MUB-36 single global note supersedes the per-city redesign (user instruction)
+
+- **Decision:** the driver note is ONE global note, not a default plus
+  per-city notes. `MuberDB.note` (default `""`, max 64 chars) is the only
+  stored key; the D beacon carries it as field 11 only (no field 12 city
+  notes). This supersedes the per-city design recorded in "MUB-36 note
+  placement and beacon tail layout (redesign)" above; that entry's Find-tab
+  placement (a note line under the driver list, tied to the selection) and
+  the additive tail sharing with MUB-34 both stand, the per-city split does
+  not. `NS.Defaults.schemaVersion` bumps 15 -> 16 (new root key).
+- **Alternatives:**
+  - Keep per-city notes: 2/10. The user asked for the pivot directly, and
+    the byte math confirms it: per-city notes as `CODE=text,...` reach ~269
+    bytes worst case, past the 250-byte cap (the whole listing would be
+    rejected), and the 64-char CleanField limit fits about one city anyway.
+    The global note's worst case is ~198 bytes.
+  - Notes riding in the summary field 8: 3/10. The old redesign kept them
+    out for compatibility reasons that no longer bind, but field 11 is
+    cleaner regardless: the summary stays a pure `CODE:price` list that
+    every client already parses.
+- **Why:** the user's exact words: "If it helps with keeping the 250
+  character limit for messages, make the note not per city, but only a
+  single (global) note." One note, one field, comfortable byte budget.
+- **Wire continuity (still honored within beta.3):** when a note rides
+  without refreshment offers, fields 9/10 ride as `""` placeholders so the
+  tail slots stay contiguous (no nil holes before field 11); with nothing
+  configured the beacon stays exactly 8 fields, byte-identical to beta.2.
+  `ReceiveBeacon` maps `""`/absent to `nil` on the listing, so a cleared
+  note disappears on the next beacon without extra code.
+- **Revisit:** if playtest shows drivers want per-city context, a second
+  additive field is still available; the 250-byte budget has ~50 bytes of
+  headroom, enough for one short city annotation, not a full set.
+
+## 2026-12-21: MUB-36 layout implementation choices (agent's choice)
+
+- **Decision:** four layout decisions for the global note, all inside the
+  existing frames:
+  1. My Portals gets a compact note row after the drink row: "Driver note"
+     label at (12, -324) and a 320px `CreateTextEditBox` at (96, -322),
+     row ends -346. The Requests section moves below it (separator -354,
+     title -360, rows -382 with the 28px pitch, five rows end -516 inside
+     the -524 content bottom). This also fixes the pre-existing MUB-34
+     collision, where the Requests separator (-234) and rows (-262/-290)
+     sat on top of the refreshment label and rows.
+  2. The Find tab's list viewport shrinks 280 -> 262 (the list still
+     scrolls; 262px shows 8 rows of the 30px pitch) to free a 24px band for
+     the note line at y=-352, between the list (-346) and the request panel
+     (-370). The empty-state label re-centers -224 -> -215 on the new
+     viewport ((84 + 346) / 2).
+  3. `CreateTextEditBox` is a separate helper, not a generalization of
+     `CreateNumericEditBox`: the gold filter and the 7-letter cap are
+     load-bearing for prices; one shared helper with a mode flag would
+     complicate both callers. The new helper copies the commit discipline
+     (Enter releases focus, Escape restores, commit on focus loss only when
+     the text differs from `lastText`) and adds `SetMaxLetters(64)`.
+  4. `Util.SanitizeNote` is the single cap/collapse writer (control chars
+     to spaces, whitespace collapse, trim, 64 cap), called by both
+     `Services.SetNote` (at commit) and `Database.Initialize` (at load), so
+     a stored note always has the shape a typed one would. Same split as
+     `SanitizeGoldText`: filter at commit, sanitize at load.
+- **Alternatives:**
+  - Note row above the refreshments label: 4/10. It would push the whole
+    refreshments block into the requests section; the drink row is the
+    natural end of the "what you offer" stack.
+  - Note line below `selectedInfo` in the request panel: 3/10. No vertical
+    room without moving the request panel itself; the user asked for the
+    note in the driver area, not the request area.
+  - Shrinking the request row pitch to fit the note row without moving the
+    requests section: 2/10. The requests rows are buttons; 28px is already
+    the compact end, and the collision fix was overdue anyway.
+- **Why:** every choice keeps the shipped Find/My Portals geometry intact
+  except the two documented moves, and the collision fix removes a visible
+  defect the playtest would have caught regardless.
+- **Revisit:** if playtest shows the 262px viewport too tight, the note
+  line can move into the row band (rows are 26px + 4px gap) at the cost of
+  one visible row; the list scrolls either way.

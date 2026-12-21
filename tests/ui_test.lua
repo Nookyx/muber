@@ -662,8 +662,9 @@ T.test("mage list scales past the old seven-row cap through the scroll area", fu
     local ui = openWindow(client)
 
     -- ROW_PITCH and VIEWPORT mirror the Find tab geometry in UI/MainFrame
-    -- (LIST_VIEWPORT grew 176 -> 280 with the 860x600 window).
-    local ROW_PITCH, VIEWPORT = 30, 280
+    -- (LIST_VIEWPORT grew 176 -> 280 with the 860x600 window, then 280 -> 262
+    -- with the MUB-36 note line).
+    local ROW_PITCH, VIEWPORT = 30, 262
     local function manyNames(count)
         local list = {}
         for index = 1, count do list[#list + 1] = { name = "Mage" .. index, prices = { SW = 5 } } end
@@ -1649,7 +1650,7 @@ T.test("a schema 11 database without a minimap table migrates cleanly", function
     local client = world:addClient("Solo", { db = { schemaVersion = 11, online = true } })
     T.settle(world)
 
-    T.eq(client.env.MuberDB.schemaVersion, 15, "schema stamped to 15")
+    T.eq(client.env.MuberDB.schemaVersion, 16, "schema stamped to 16")
     T.eq(client.env.MuberDB.minimap.minimapPos,
         client.env.Muber.MinimapLayout.DefaultAngle, "default angle filled in")
     T.ok(client.env.Muber.MinimapButton.button, "button still created after migration")
@@ -2050,5 +2051,91 @@ T.test("MUB-35: the rate row follows the reviewable state of the outgoing rides"
     ui:Refresh()
     T.ok(ui.rateStars[3].shown, "an older pending ride re-opens the stars")
     T.ok(not ui.rateRatedLabel.shown, "the rated label hides while a ride pends")
+    T.clean(world)
+end)
+
+-- ---------------------------------------------------------------------------
+-- Driver note (MUB-36): one global note per driver, edited on My Portals and
+-- shown in the Find tab's driver area for the selected listing.
+-- ---------------------------------------------------------------------------
+
+T.test("MUB-36: the driver note editor commits on focus loss", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    T.ok(ui.noteEdit, "the note editor exists on My Portals")
+    T.eq(ui.noteEdit:GetText(), "", "the editor starts with the saved note (empty)")
+    T.eq(ui.noteEdit.maxLetters, client.env.Muber.Constants.NoteMaxChars,
+        "the editor caps at the note limit")
+
+    -- Commit on focus loss; lastText stays in sync so the next refresh does
+    -- not treat the committed text as a stale edit.
+    ui.noteEdit:SetText("Back alley teleports")
+    ui.noteEdit:RunScript("OnEditFocusLost")
+    T.eq(client.env.MuberDB.note, "Back alley teleports", "the note commits on focus loss")
+    T.eq(ui.noteEdit.lastText, "Back alley teleports", "lastText stays in sync")
+
+    -- An unchanged focus loss does not re-commit (the save print appears
+    -- exactly once for the change above).
+    local function saves()
+        local count = 0
+        for _, text in ipairs(world:visibleTexts()) do
+            if text:find("Driver note saved.", 1, true) then count = count + 1 end
+        end
+        return count
+    end
+    local before = saves()
+    ui.noteEdit:RunScript("OnEditFocusLost")
+    T.eq(saves(), before, "an unchanged focus loss does not re-commit")
+
+    -- An empty box clears the note.
+    ui.noteEdit:SetText("")
+    ui.noteEdit:RunScript("OnEditFocusLost")
+    T.eq(client.env.MuberDB.note, "", "an empty box clears the note")
+
+    -- A note set outside the editor resyncs the untouched box on refresh.
+    client.env.Muber.Services.SetNote("Whisper first")
+    ui:Refresh()
+    T.eq(ui.noteEdit:GetText(), "Whisper first", "the box resyncs to a new note")
+    T.clean(world)
+end)
+
+T.test("MUB-36: the Find tab shows the selected driver's note", function()
+    local world = T.newWorld()
+    local customer = world:addClient("B")
+    T.settle(world)
+    injectListings(customer, {
+        { name = "Mage One", prices = { SW = 5 } },
+        { name = "Mage Two", prices = { SW = 3 }, note = "Back alley teleports" },
+    })
+    local ui = openWindow(customer)
+
+    T.ok(ui.noteText, "the note line exists on the Find tab")
+    T.eq(ui.noteText.shown, false, "the note line starts hidden")
+
+    -- Rows sort by lowest price, so the 3g noted driver is row 1 and the 5g
+    -- un-noted driver is row 2.
+    ui.mageRows[2]:RunScript("OnClick")
+    T.eq(ui.selectedMage, "Mage One", "the un-noted driver is selected")
+    T.eq(ui.noteText.shown, false, "no note line without a note")
+
+    -- The noted driver: the line shows the note.
+    ui.mageRows[1]:RunScript("OnClick")
+    T.eq(ui.selectedMage, "Mage Two", "the noted driver is selected")
+    T.ok(ui.noteText.shown, "the note line shows for a noted driver")
+    T.ok(ui.noteText.text:find("Back alley teleports", 1, true),
+        "the note text reads on the line: " .. tostring(ui.noteText.text))
+
+    -- The listing withdraws the note while still selected: the line hides.
+    injectListings(customer, {
+        { name = "Mage One", prices = { SW = 5 } },
+        { name = "Mage Two", prices = { SW = 3 } },
+    })
+    ui:Refresh()
+    T.eq(ui.selectedMage, "Mage Two", "the selection survives the refresh")
+    T.eq(ui.noteText.shown, false, "the note line hides when the note withdraws")
     T.clean(world)
 end)

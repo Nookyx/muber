@@ -336,9 +336,10 @@ function Services.ReceiveBeacon(sender, fields, distribution)
     if not identity then return end
     -- MUB-34: the additive refreshment tail. Field 9 is food, field 10
     -- drink: "" (or absent) means the driver offers nothing, "0" means free.
-    -- The listing table is replaced wholesale, so a withdrawn offer simply
-    -- disappears from the listing on the next beacon.
-    local food, drink = fields[9], fields[10]
+    -- MUB-36 adds field 11, the driver's single global note: "" (or absent)
+    -- means no note. The listing table is replaced wholesale, so a withdrawn
+    -- offer or note simply disappears from the listing on the next beacon.
+    local food, drink, note = fields[9], fields[10], fields[11]
     NS.State.listings[identity.canonicalKey] = {
         name = identity.displayName, canonicalKey = identity.canonicalKey,
         whisperAddress = identity.whisperAddress,
@@ -347,6 +348,7 @@ function Services.ReceiveBeacon(sender, fields, distribution)
         via = distribution, channelFlag = channelFlag == "1",
         food = (type(food) == "string" and food ~= "") and food or nil,
         drink = (type(drink) == "string" and drink ~= "") and drink or nil,
+        note = (type(note) == "string" and note ~= "") and note or nil,
     }
     DiscoveryMod.RememberMage(sender, distribution, sender)
     NS.Mod("UI.MainFrame"):Refresh()
@@ -552,6 +554,20 @@ function Services.SetRefreshmentPrice(kind, text)
     end
     MuberDB[priceKey] = UtilMod.SanitizeGoldText(text)
     if MuberDB.online then Services.BroadcastListing(true) end
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+-- MUB-36: the single global driver note. SanitizeNote is the one writer
+-- (whitespace collapse, 64-char cap), so what the rider hears always matches
+-- what the driver typed minus control noise. The note rides the beacon's
+-- field 11; an empty note rides nothing. Returns false only if the DB is
+-- missing (should never happen after Initialize).
+function Services.SetNote(text)
+    if not MuberDB then return false end
+    MuberDB.note = UtilMod.SanitizeNote(text)
+    if MuberDB.online then Services.BroadcastListing(true) end
+    UtilMod.Print(MuberDB.note ~= "" and "Driver note saved." or "Driver note cleared.")
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end

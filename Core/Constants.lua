@@ -20,6 +20,7 @@ NS.ScanReplyCooldown = 15
 NS.RequestLimit = 25
 NS.MaxVisibleRequests = 5
 NS.MaxAddonMessageLength = 250
+NS.NoteMaxChars = 64 -- MUB-36: the driver note's text cap (also the wire field cap).
 NS.Network = {
     DriverTTL = 150,
     WhisperDriverTTL = 660,
@@ -177,11 +178,16 @@ for _, portal in ipairs(NS.Portals) do
 end
 
 NS.Defaults = {
-    schemaVersion = 15,
+    schemaVersion = 16,
     online = false,
     free = false,
     defaultPrice = 1,
     prices = {},
+    -- MUB-36: the single global driver note (schema 16). One free-form line
+    -- (max NS.NoteMaxChars) that rides the D beacon's field 11 and shows in
+    -- the Find tab for the selected listing. Empty means "no note". Added
+    -- with a schemaVersion bump because it is a new root key.
+    note = "",
     -- MUB-34: the refreshment offer switches and prices (schema 15). The
     -- boolean is the offer switch; the string is the price when offered
     -- ("0" = free, "" = never priced; the check handler normalizes "" to
@@ -262,6 +268,7 @@ Constants.ScanReplyCooldown = NS.ScanReplyCooldown
 Constants.RequestLimit = NS.RequestLimit
 Constants.MaxVisibleRequests = NS.MaxVisibleRequests
 Constants.MaxAddonMessageLength = NS.MaxAddonMessageLength
+Constants.NoteMaxChars = NS.NoteMaxChars
 Constants.Network = NS.Network
 Constants.Portals = NS.Portals
 Constants.PortalByCode = NS.PortalByCode

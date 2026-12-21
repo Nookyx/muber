@@ -36,7 +36,10 @@ local CONTENT_HEIGHT = FRAME_HEIGHT + CONTENT_TOP - 12
 -- run x=12..820, the same 12px margins as the rest of the content frame, and
 -- the columns spread with them.
 local LIST_WIDTH = 808
-local LIST_VIEWPORT = 280
+-- MUB-36: the viewport shrank 280 -> 262 to free the note line under the
+-- list (the list still scrolls; a 262px viewport shows 8 rows of the 30px
+-- pitch).
+local LIST_VIEWPORT = 262
 local ROW_PITCH, ROW_HEIGHT = 30, 26
 local ROW_WIDTH = LIST_WIDTH
 local NAME_COL_X, NAME_COL_WIDTH = 6, 190
@@ -156,6 +159,38 @@ local function CreateNumericEditBox(parent, width, initialValue, tooltip, onComm
         end))
     end
     SetControlTooltip(edit, tooltip or "Enter a gold amount, up to two decimals.")
+    return edit
+end
+
+-- MUB-36: plain-text edit box for the driver note. Deliberately NOT a
+-- generalization of CreateNumericEditBox: the gold filter and the 7-letter
+-- cap are load-bearing for prices, and a shared helper with a mode flag
+-- would complicate both callers. Same commit discipline: Enter releases
+-- focus (which fires OnEditFocusLost, so one commit path covers both),
+-- Escape restores the last synced text, and the commit runs only when the
+-- text differs from lastText. SetMaxLetters enforces the 64-char wire cap
+-- while typing; SanitizeNote remains the writer of record.
+local function CreateTextEditBox(parent, width, initialValue, tooltip, onCommit)
+    local edit = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
+    edit:SetSize(width, 24)
+    edit:SetAutoFocus(false)
+    edit:SetMaxLetters(ConstantsMod.NoteMaxChars)
+    initialValue = tostring(initialValue or "")
+    edit:SetText(initialValue)
+    edit.lastText = initialValue
+    edit:SetScript("OnEscapePressed", SafeClick(function(self)
+        self:SetText(self.lastText or "")
+        self:ClearFocus()
+    end))
+    edit:SetScript("OnEnterPressed", SafeClick(function(self) self:ClearFocus() end))
+    if onCommit then
+        edit:SetScript("OnEditFocusLost", SafeClick(function(self)
+            local text = self:GetText()
+            if text == self.lastText then return end
+            onCommit(self, text)
+        end))
+    end
+    SetControlTooltip(edit, tooltip or "Enter text, up to the note limit.")
     return edit
 end
 
@@ -455,6 +490,17 @@ function UI:RefreshFind()
         self.selectedPortal = nil
     end
 
+    -- MUB-36: the selected driver's note line, between the list and the
+    -- request panel. Shown only while a listed driver with a note stands
+    -- selected; the note arrives on the listing (beacon field 11) and the
+    -- line follows the selection like every other Find control.
+    if selected and type(selected.note) == "string" and selected.note ~= "" then
+        self.noteText:SetText("Note: " .. selected.note)
+        self.noteText:Show()
+    else
+        self.noteText:Hide()
+    end
+
     -- Destination buttons: one per portal the selected listing offers
     -- (max 3), price below, gold border on UI.selectedPortal.
     local choices = selected and DestinationsForListing(selected) or {}
@@ -695,6 +741,12 @@ function UI:RefreshPortals()
     if self.drinkEdit.lastText == nil or self.drinkEdit:GetText() == self.drinkEdit.lastText then
         self.drinkEdit:SetText(MuberDB.drinkPrice or "")
         self.drinkEdit.lastText = MuberDB.drinkPrice or ""
+    end
+    -- MUB-36: the note box carries the same typing guard: a beacon-driven
+    -- refresh resyncs an untouched box, never an in-progress edit.
+    if self.noteEdit.lastText == nil or self.noteEdit:GetText() == self.noteEdit.lastText then
+        self.noteEdit:SetText(MuberDB.note or "")
+        self.noteEdit.lastText = MuberDB.note or ""
     end
 
     -- Requests section: title carries the pending count; rows keep the
@@ -988,11 +1040,18 @@ function UI:Show()
         -- RefreshFind() (CreateMageRow above), so the pool covers any count.
         self.mageRows = {}
 
+        -- MUB-36: re-centered on the 262px viewport ((84 + 346) / 2 = 215).
         self.emptyState = CreateLabel(find,
             "No Drivers are offering portals right now. Click Scan to ask the network.",
-            12, -224, LIST_WIDTH, "GameFontHighlightSmall")
+            12, -215, LIST_WIDTH, "GameFontHighlightSmall")
         self.emptyState:SetJustifyH("CENTER")
         self.emptyState:SetShown(false)
+
+        -- MUB-36: the selected driver's note line, in the band the shrunken
+        -- viewport freed (list ends -346, request panel starts -370). Hidden
+        -- unless the selected listing carries a note (RefreshFind).
+        self.noteText = CreateLabel(find, "", 12, -352, LIST_WIDTH, "GameFontHighlightSmall")
+        self.noteText:SetShown(false)
 
         -- Request panel below the list.
         self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 12, -370, 430, "GameFontHighlight")
@@ -1317,18 +1376,36 @@ function UI:Show()
             self.drinkEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 122, -292)
             self.drinkGLabel = CreateLabel(portals, "g", 178, -294, 12, "GameFontHighlightSmall")
 
+            -- MUB-36: the single global driver note. One plain-text box next
+            -- to its label; the 64-char cap rides with SetMaxLetters and
+            -- Services.SetNote is the writer of record. The note rides the
+            -- beacon's field 11 and shows in the Find tab for the selected
+            -- listing. The row ends at -346, which is also where the Find
+            -- tab's shrunken list ends; the requests section below starts
+            -- clear of it (see the separator).
+            self.noteLabel = CreateLabel(portals, "Driver note", 12, -324, 80, "GameFontNormalSmall")
+            self.noteEdit = CreateTextEditBox(portals, 320, MuberDB.note,
+                "A note riders see when they select your listing (max 64 characters). Leave it empty for no note.",
+                function(self, text)
+                    if ServicesMod.SetNote(text) then self.lastText = text end
+                end)
+            self.noteEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 96, -322)
+
             -- Inbound requests get their own titled section under the
             -- services column, visually separated by a hairline. The taller
             -- window (860x600) gives the section room to breathe: the hairline
             -- sits lower and the rows use the wider REQUEST_ROW_PITCH.
+            -- MUB-36 moved the whole section below the note row (it used to
+            -- start at -234, on top of the MUB-34 refreshment rows); the five
+            -- request rows now end at -516, inside the -524 content bottom.
             local separator = portals:CreateTexture(nil, "ARTWORK")
             separator:SetSize(LIST_WIDTH, 1)
-            separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -234)
+            separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -354)
             separator:SetColorTexture(1, 1, 1, 0.25)
             self.requestSeparator = separator
-            self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -240, 300, "GameFontNormal")
+            self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -360, 300, "GameFontNormal")
             for index = 1, ConstantsMod.MaxVisibleRequests do
-                local y = -262 - ((index - 1) * REQUEST_ROW_PITCH)
+                local y = -382 - ((index - 1) * REQUEST_ROW_PITCH)
                 local rowHolder = CreateFrame("Frame", nil, portals)
                 rowHolder:SetSize(LIST_WIDTH, 22)
                 rowHolder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)

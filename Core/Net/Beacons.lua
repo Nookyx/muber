@@ -60,12 +60,24 @@ function Beacons.BuildBeacon()
     -- else the provider's price string. Both fields ride together once
     -- either offer stands, so the tail shape stays stable; with neither
     -- offered the beacon keeps exactly eight fields.
+    --
+    -- MUB-36: field 11 is the single global driver note ("" never rides:
+    -- empty means no note). When the note rides without refreshment offers,
+    -- fields 9/10 ride as "" placeholders so the tail slots stay contiguous
+    -- (no nil holes before field 11); with nothing configured at all the
+    -- beacon stays at eight fields, exactly as before.
     local offerFood = MuberDB and MuberDB.offerFood
     local offerDrink = MuberDB and MuberDB.offerDrink
+    local note = MuberDB and MuberDB.note
+    if type(note) ~= "string" or note == "" then note = nil end
     if offerFood or offerDrink then
         fields[9] = offerFood and RefreshmentWirePrice("foodPrice") or ""
         fields[10] = offerDrink and RefreshmentWirePrice("drinkPrice") or ""
+    elseif note then
+        fields[9] = ""
+        fields[10] = ""
     end
+    if note then fields[11] = note end
     return fields
 end
 

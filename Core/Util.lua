@@ -6,6 +6,8 @@ _G.Muber = NS
 local Util = NS.Module("Core.Util", { "Core.Constants" })
 NS.Util = Util
 
+local ConstantsMod = NS.Mod("Core.Constants")
+
 function Util.Plain(value)
     if type(issecretvalue) == "function" then
         local ok, secret = pcall(issecretvalue, value)
@@ -291,5 +293,24 @@ function Util.SanitizeGoldText(text)
         text = intPart .. "." .. fracPart:sub(1, 2)
     end
     if #text > 7 then text = text:sub(1, 7) end
+    return text
+end
+
+-- MUB-36: the driver note normalizer. One plain-text line: control characters
+-- become spaces, whitespace runs collapse, both ends trim, and the result caps
+-- at NoteMaxChars (a truncated tail space trims too). Empty means "no note".
+-- Both Services.SetNote (at commit) and Database.Initialize (at load) call it,
+-- so a stored note always has the shape a typed one would.
+function Util.SanitizeNote(text)
+    text = Util.Plain(text)
+    if type(text) ~= "string" then return "" end
+    text = text:gsub("[%c]", " "):gsub("%s+", " ")
+    if text:sub(1, 1) == " " then text = text:sub(2) end
+    if text:sub(-1) == " " then text = text:sub(1, -2) end
+    local max = ConstantsMod.NoteMaxChars
+    if #text > max then
+        text = text:sub(1, max)
+        if text:sub(-1) == " " then text = text:sub(1, -2) end
+    end
     return text
 end

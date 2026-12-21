@@ -382,6 +382,79 @@ T.test("MUB-34: the beacon carries refreshment offers and they land on the listi
     T.clean(world)
 end)
 
+T.test("MUB-36: the beacon carries the driver note and it lands on the listing", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+    local Beacons = mage.env.Muber.Net.Beacons
+    local beacon = Beacons.BuildBeacon()
+    T.eq(#beacon, 8, "nothing rides before the note is set")
+
+    local mageServices = mage.env.Muber.Services
+    T.ok(mageServices.SetNote("Back alley teleports"))
+    T.settle(world)
+    beacon = Beacons.BuildBeacon()
+    T.eq(#beacon, 11, "the note rides with placeholder refreshment fields")
+    T.eq(beacon[9], "", "the refreshment slot rides empty with only a note")
+    T.eq(beacon[10], "", "the drink slot rides empty with only a note")
+    T.eq(beacon[11], "Back alley teleports", "the note rides as field 11")
+
+    local listing = customer.env.Muber.State.listings.testa
+    T.ok(listing, "the customer has the listing")
+    T.eq(listing.note, "Back alley teleports", "the note lands on the listing")
+
+    -- Note plus real refreshment offers: all three tail slots ride.
+    T.ok(mageServices.SetRefreshment("drink", true))
+    T.ok(mageServices.SetRefreshmentPrice("drink", "2"))
+    T.settle(world)
+    beacon = Beacons.BuildBeacon()
+    T.eq(#beacon, 11, "note and offers ride together")
+    T.eq(beacon[10], "2", "the drink price keeps its slot")
+    T.eq(beacon[11], "Back alley teleports", "the note keeps its slot")
+    listing = customer.env.Muber.State.listings.testa
+    T.eq(listing.food, nil, "no food offer is invented")
+    T.eq(listing.drink, "2", "the drink offer still lands")
+    T.eq(listing.note, "Back alley teleports", "the note still lands")
+
+    -- Clearing the note (and the offers) shrinks the beacon back to 8.
+    T.ok(mageServices.SetNote(""))
+    T.ok(mageServices.SetRefreshment("drink", false))
+    T.settle(world)
+    beacon = Beacons.BuildBeacon()
+    T.eq(#beacon, 8, "a cleared note rides nothing")
+    listing = customer.env.Muber.State.listings.testa
+    T.eq(listing.note, nil, "a cleared note disappears from the listing")
+    T.clean(world)
+end)
+
+T.test("MUB-36: the note sanitizes at the service boundary and packs within the cap", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    world:addClient("B")
+    T.settle(world)
+
+    local mageServices = mage.env.Muber.Services
+    T.ok(mageServices.SetNote("  back\talley   teleports  "))
+    T.eq(mage.env.MuberDB.note, "back alley teleports",
+        "tabs and repeated spaces collapse, the ends trim")
+
+    local longNote = string.rep("x", 80)
+    T.ok(mageServices.SetNote(longNote))
+    T.eq(#mage.env.MuberDB.note, 64, "the note caps at 64 characters")
+
+    T.ok(mageServices.SetOnline(true))
+    T.settle(world)
+    local beacon = mage.env.Muber.Net.Beacons.BuildBeacon()
+    local packed = mage.env.Muber.Protocol.Pack(beacon)
+    T.ok(packed, "a max-length note still packs within the 250-byte cap")
+    T.ok(#packed <= 250, "the packed beacon stays inside the addon-message limit")
+    T.clean(world)
+end)
+
 T.test("MUB-34: a refreshment request lands on the booking and counts on both sides", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
