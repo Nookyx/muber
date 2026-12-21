@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0-beta.4
+- MUB-37: the My Portals offer rows mirror the portal rows: icon, name, check and price box align to the portal columns, the Default Price row carries a coin icon, and the drink icon is inv_drink_18. The Find/offer frame-handle collision is fixed too: an offer check no longer steals the Find selection (pinned by a regression test).
+- MUB-38: the tab strip builds Statistics ahead of Network and the Stats tab is renamed to "Statistics" (the internal tab id stays stats), with the icon swapped to INV_Misc_Note_01. A regression test pins the strip order and the rename.
+- MUB-35: the rider review's star icon is Spell_priest_divinestar_holy, swapped in during the beta.3 playtest.
+- No wire, protocol or schema changes. Development-workflow only: the agent docs were slimmed and reorganized (tracker rows, the checklist moved to `docs/`, skills and the agent guide trimmed), with no runtime effect.
+
 ## 0.14.0-beta.3
 - MUB-36: drivers set one global note (max 64 characters) in a new "Driver note" row on My Portals; it rides the D beacon's new field 11 (with empty placeholders at fields 9/10 when it rides without refreshment offers) and shows in the Find tab as a note line under the driver list whenever the selected driver carries one. Enter or focus loss commits (only on change), Escape restores, and the box caps typing at 64 characters; `Util.SanitizeNote` is the writer of record. `MuberDB.note` is the only stored key (schema 15 -> 16). This also fixes the beta.2-era collision where the My Portals Requests section sat on top of the MUB-34 refreshment rows: the section moved below the note row, and the Find tab's list viewport shrank 280 -> 262 to free the note line.
 - MUB-35: riders rate their driver 1-5 stars after an accepted ride; the rating rides the existing "S" packet as an additive field and folds into the driver's stats (unmatched ratings are counted, not attributed).
