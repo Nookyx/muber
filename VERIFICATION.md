@@ -8,6 +8,12 @@ Confirmed steps are marked `[x]` and their outcome is recorded in the dated
 results table at the bottom; nothing is deleted, so a re-run after a UI change
 can still see what passed before.
 
+The closed per-beta proof sections (original sections 11-16) were archived
+on 2026-12-21 to `docs/archive/VERIFICATION-history.md`; the open items they
+held are renumbered as live sections 11-12 below. The results table at the
+bottom still references the original section numbers; those references
+resolve into the archive.
+
 Recommended setup:
 
 - **Client A**: a Mage (or any character) with Muber loaded.
@@ -208,111 +214,19 @@ Icons to check for MUB-7 (tabbed window):
       confirmed rendering after a full client restart; ticket closed, its
       spec deleted.)
 
-## 11. Window and minimap UI (beta.5 proof)
+## 11. Network features and prices (MUB-23, MUB-25/26)
 
-The 2026-12-21 fix round (MUB-13/17/18/19/20/21) changed only geometry,
-gating and the status indicator art. The beta.8 session (2026-12-21)
-confirmed MUB-17, MUB-20 and MUB-21; MUB-13 got a revision-4 re-centering
-and re-verifies on beta.9. All checks are out of combat unless stated
-otherwise.
+Provider legs need a learned portal; the level-20 client still has none, so
+run the single-client and requester legs below. Client B's trial restriction
+blocks B's outgoing whispers, which affects the MUB-26 leg only; check it with
+`/muber debug` if the reply never arrives. The closed beta.7 items (the MUB-22
+version warning, the MUB-24 decimal prices) live in
+`docs/archive/VERIFICATION-history.md`.
 
-- [x] MUB-19: on a character with no saved minimap angle, the button appears
-      at the bottom-left of the minimap circle (default angle 225).
-      (2026-12-21 beta.6 playtest: confirmed.)
-- [x] MUB-13: the tracking ring sits centered on the portal icon at the
-      default position; after dragging the button to a new angle the ring
-      stays centered; no black strip or offset edge beside the icon; the
-      glyph reads bigger inside the ring, shrinks slightly (22x22 to 20x20)
-      while the mouse button is held and springs back on release, like the
-      other minimap icons.
-      (2026-12-21 beta.8 playtest: the FDJ composition and the press shrink
-      confirmed good, but the ring still read slightly off-center and the
-      icon read small. Revision 4 (21d994f) re-centered the ring at
-      TOPLEFT(-2, 1) - the measured hole offset, not a re-derivation - and
-      enlarged the icon 20 -> 22 (pressed 18 -> 20). Re-check on beta.9.
-      2026-12-21 beta.3 playtest: confirmed centered, the icon reads well,
-      and the press shrink springs back; ticket closed.)
-- [x] MUB-17: the window shows exactly one close X at the top-right and it
-      closes the window out of combat; in combat the click is refused and the
-      window stays open (the expected lockdown gate). The addon draws no
-      close button of its own; the template's default CloseButton is the one
-      shown.
-      (2026-12-21 beta.5/beta.6 feedback: beta.5's choice hid the wrong
-      button - the addon's own copy sat at TOPRIGHT(-5, -5), the wrong place
-      for the inset frame. Per user instruction beta.7 wires the template's
-      CloseButton and creates no duplicate. 2026-12-21 beta.8 playtest:
-      confirmed; ticket closed.)
-- [x] MUB-18: no window element reaches past the content's right margin
-      (nothing runs off the 860px window); the Scan button sits on the city
-      filter row, right-aligned; the mage list, the My Portals separator,
-      the request rows and the Network text all span to near the right edge;
-      nothing overlaps anywhere in the three tabs.
-      (2026-12-21 beta.6 playtest: confirmed.)
-- [x] MUB-20: unlearned portal rows show no checkbox; "Start offering" is
-      greyed out while every portal is unlearned or none is selected, and
-      becomes clickable once one portal is checked (it then starts offering);
-      the "Free portals (all prices 0)" label is vertically centered on its
-      checkbox; the Default Price row reads aligned - the "Default price"
-      label sits above the price box, not beside it.
-      (2026-12-21 beta.6 playtest: no complaint on the first three items;
-      the Default Price row's side-by-side label and box read misaligned and
-      is restacked for beta.7. 2026-12-21 beta.8 playtest: all four items
-      confirmed; ticket closed.)
-- [x] MUB-21: the Find tab's connection indicator is a circle (Blizzard's
-      friends-frame presence art), green when connected and muted grey when
-      disconnected; no neon square, no raw color tint; `/muber disconnect`
-      turns it grey and stays grey (the client really leaves MuberNet), and
-      `/muber on` turns it green again.
-      (2026-12-21 beta.6 playtest: `/muber disconnect` did not leave the
-      channel - the status dot kept showing Connected. Fixed for beta.7.
-      2026-12-21 beta.8 playtest: the disconnect/rejoin legs confirmed;
-      ticket closed.)
-
-## 12. Network features and prices (beta.7 proof)
-
-The beta.7 round adds the version warning (MUB-22), drops the rider offer in
-favour of the listed price (MUB-23), adds sub-gold decimal prices (MUB-24),
-and auto-whispers around a booking (MUB-25/26). Provider legs need a learned
-portal; with the level-38 client still having none, run the single-client and
-requester legs below. Client B's trial restriction blocks B's outgoing
-whispers, which affects the MUB-26 leg only; check it with `/muber debug` if
-the reply never arrives.
-
-- [ ] MUB-22 version warning: the check only participates on bare `X.Y.Z`
-      versions (MUB-22 redesign, FDJ model), and every beta build is
-      suffixed, so simulate pure versions on both installs: edit
-      `NS.Version` in `Core/Constants.lua` of both AddOns copies to
-      `0.13.0` and `0.13.1`, then restart both clients near each other on
-      MuberNet. Within ~15 seconds of login the older client prints once a
-      line naming both versions, e.g. "Muber Version 0.13.1 is available
-      (you have 0.13.0). Update on CurseForge." The newer client answers
-      with one jittered re-broadcast (1-5s) and otherwise stays silent; the
-      older client never answers. The warning does not repeat while the
-      newer client's version is unchanged (keep-alive refresh), and a
-      version change re-warns once. After `/reload` the login scan re-warns
-      the still-newer peer once, but only for peers it already remembers: a
-      peer that was dormant (suffixed build) at announcement time leaves
-      nothing to re-warn (measured in the beta.8 session). `/muber debug`
-      shows no V-packet traffic while disconnected.
-      (2026-12-21 beta.8 playtest: the FDJ messaging model confirmed in game
-      with the pure-version simulation and a full restart. The warning
-      wording changed on the user's request and ships from beta.9
-      (3a31a94); the ticket stays open until the user confirms the new
-      CurseForge line in game.)
-- [ ] MUB-22 group leg: invite a third client into a group (with the pure
-      versions above, since a suffixed build broadcasts nothing); the roster
-      growth fires a throttled version broadcast (minimum: no errors in
-      `/muber debug` after grouping, and no duplicate warnings).
 - [ ] MUB-23 no rider offer: requesting a portal from a provider row no
       longer shows a "Your offer" step; the request carries the listing's
       price. On the provider side the per-city last-price memory (MUB-12)
       still updates from the mage's own price edits only.
-- [x] MUB-24 decimal prices: type `0,50g` and `0.50g` into a price box; both
-      commit as 0.50g and the listing advertises the decimal price (the mage
-      cell, the destination button and the provider row all render "0.50g").
-      Whole numbers still render plainly. Expected degradation: a beta.6-or-older
-      client drops a decimal-priced entry from a newer client's summary instead
-      of breaking. (2026-12-21 beta.8 playtest: confirmed; ticket closed.)
 - [ ] MUB-25 auto-whisper on request: when A requests a portal, A's client
       whispers B a short friendly line naming the destination and the price A
       will pay: "Hi! I'd like a portal to Stormwind. Happy to pay 1g." It
@@ -326,75 +240,16 @@ the reply never arrives.
       errors); the addon booking message still goes through the transport's
       normal lockdown handling.
 
-## 13. Beta.9 proof (MUB-13 revision 4, MUB-22 wording, MUB-27, MUB-28, MUB-29)
+## 12. MUB-32..36 features (payment whisper, stats, refreshments, reviews, driver note)
 
-Recorded 2026-12-21 in the results table: MUB-22, MUB-27, MUB-28, MUB-29
-confirmed. MUB-13 revision 4 read good except the icon mass, 1px low, so
-the icon anchors 1px up (see section 14).
-
-## 14. Beta.1 proof (MUB-13 revision 5, MUB-30)
-
-Built for the two beta.10 results: the minimap icon lift (MUB-13) and the
-native-only disabled buttons (MUB-30). Install `Muber-0.14.0-beta.1.zip`
-on client A (the main character) and check:
-
-### 14.1 MUB-13 revision 5: the icon sits centered
-
-1. `/reload`. Open the minimap button and look at the portal icon inside
-   the tracking ring.
-2. The icon mass should now read centered: the ring was confirmed good on
-   beta.10, and the glyph was lifted 1px (the ring's measured geometry
-   reads 1px low). Check at the default angle and after dragging the
-   button somewhere else.
-3. If it now reads 1px high, that is the expected over-shoot; report it
-   and 2px becomes the next step (or it may land as-is).
-
-### 14.2 MUB-30: disabled buttons keep only the native grey-out
-
-1. Open the window with nothing selected: the Find tab's Request Portal
-   button should look natively disabled (greyed out), with no extra alpha
-   wash over it, and the My Portals toggle likewise when nothing is
-   learned.
-2. Click Request Portal anyway: nothing should happen (the OnClick guard
-   stays as defense).
-3. Select an offering mage and a portal: the button should look normally
-   enabled again, with no alpha jump.
-4. Optional lockdown check: enter combat with the window open, watch the
-   disabled buttons stay grey (the SetEnabled state persists; the next
-   refresh re-applies it), and confirm no `ADDON_ACTION_BLOCKED` from the
-   reload cycle.
-
-## 15. Beta.2 proof (MUB-31 driver/rider wording)
-
-Install `Muber-0.14.0-beta.2.zip` on client A, restart the client once, then
-check the wording. One vocabulary everywhere: drivers offer portals, riders
-request and use them.
-
-1. Find tab: the list column header reads "Driver"; the empty state reads
-   "No Drivers are offering portals right now..."; the hint above the button
-   reads "Select a Driver above to request a portal."; the status line reads
-   "Connected to MuberNet - N Drivers offering".
-2. Tooltips: Scan says "Ask the network for Drivers offering portals."; the
-   city filters say "Show every Driver..." / "Show only Drivers offering a
-   portal to <city>."
-3. `/muber help`: the peers line says "...direct clients, drivers and
-   unverified suggestions by source". `/muber peers` and `/muber status`
-   print "portal driver(s)" / "drivers" instead of providers.
-4. Branding is unchanged on purpose: the window title stays "Muber - Mage
-   Uber", the minimap tooltip stays "Muber - Mage portal services", and the
-   class lines keep "Mage" ("This character is not a Mage...", "Portal
-   advertising is Mage-only...").
-
-## 16. Beta.3 proof (MUB-32 payment whisper, MUB-33 stats, MUB-34 refreshments, MUB-35 reviews, MUB-36 driver note)
-
-Install `Muber-0.14.0-beta.3.zip` on client A, restart the client once, then
-walk the five features. Client constraints as before: A is a level 38 Mage
+Walk the five features on the current published beta (install its zip and
+restart the client once). Client constraints as before: A is a level 20 Mage
 with no portal spells learned (the provider legs that need a learned portal
-stay blocked, as in earlier betas); B is a trial account whose sends never
-reach A, so every rider-side confirmation needs A and B to see each other's
-traffic, which the trial restriction blocks. Everything below that says
-"B confirms" is expected to be blocked this session; the single-client legs
-(all of MUB-33, the MUB-36 editor and cap) still run fully on A.
+stay blocked); B is a trial account whose sends never reach A, so every
+rider-side confirmation needs A and B to see each other's traffic, which the
+trial restriction blocks. Everything below that says "B confirms" is expected
+to be blocked; the single-client legs (all of MUB-33, the MUB-36 editor and
+cap) still run fully on A.
 
 1. MUB-36 note editor (single client, My Portals tab):
    a. A "Driver note" row sits between the drink row and the Requests

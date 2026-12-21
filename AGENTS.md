@@ -53,6 +53,7 @@ not per-agent duplicates: read it fully before changing code.
 | `.pkgmeta` | CurseForge automatic-packaging config. `tools/check.lua` fails when a new top-level path is neither runtime content nor listed under `ignore:`. |
 | `.github/workflows/release.yml` | Tag-triggered release: gates, package, publish the GitHub release that the CurseForge webhook imports. |
 | `docs/specs/` | Issue workflow docs: README (overview), `ISSUES.md` (live tracker), `MUB-*` analysis specs, `KNOWLEDGE.md` grounded facts (dev-only). |
+| `docs/archive/` | Historical snapshots moved out of the live docs: closed beta proof sections (`VERIFICATION-history.md`), resolved decision-log entries (`DECISIONS-history.md`). Read-only records; the live docs point here. |
 | `VERIFICATION.md` | The maintainer's in-game verification checklist for network and UI changes. |
 | `.agents/skills/muber-addon-workflow/` | Agent workflow skill and copied external references (see its `references/README.md` for attribution). |
 | `.agents/skills/muber-release/` | Release cockpit skill: version bump, gates, tagging, push, and `gh` verification around the release workflow. |
