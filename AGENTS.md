@@ -58,6 +58,7 @@ not per-agent duplicates: read it fully before changing code.
 | `.agents/skills/muber-release/` | Release cockpit skill: version bump, gates, tagging, push, and `gh` verification around the release workflow. |
 | `.agents/skills/muber-issues/` | Issue intake and tracking: MUB ticket ids, the `ISSUES.md` tracker, analysis specs, and the user-confirmed resolution gate. |
 | `.agents/skills/muber-playtest/` | Playtest cockpit: the "what can I verify now" writeup from the tracker and VERIFICATION.md, the standing client constraints, taking results back, and obsolete-row pruning. |
+| `.agents/skills/implement-unattended/` | Unattended sessions: the user's standing authorization to decide instead of ask, the decision log at `docs/DECISIONS.md`, and the close-with-release contract. |
 
 ## Hard rules
 

@@ -1,0 +1,112 @@
+---
+name: "implement-unattended"
+description: "Use when the user asks to do something unattended (they are away from the computer and cannot answer questions): finish the whole task without stopping to ask, decide instead of asking and document every decision, and close with a release push."
+---
+
+# Unattended implementation
+
+The mode the user invokes by saying "unattended" or "I will not be around":
+they are away for a substantial time and no question gets answered. This
+skill is their standing authorization for that mode. It overrides the
+ask-don't-guess rule and the ask-before-push rule in `AGENTS.md` for the
+duration of the session only; it does not weaken those rules for attended
+sessions. Everything else in `AGENTS.md` stays in full force.
+
+## 0. The contract
+
+- Never stop to ask. No `question` tool calls, no turn that ends with a
+  question. When something is ambiguous, decide (section 2) and keep going.
+- The task must be completely done when the user returns: implemented,
+  tested, committed, gates green, released (section 4).
+- Every decision made in the user's place is written down (section 2) so
+  they can review and revisit it later.
+- The only legitimate stop is a hard blocker no decision can solve
+  (section 5): missing credentials, a broken environment, or work that
+  requires the live game. Everything else gets finished first.
+
+## 1. Before starting
+
+Check the release path early, so a blocked push is discovered before the
+deep work, not after it:
+
+- `git status` clean (or only known scratch) and on `main`.
+- `ssh-add -l` lists a key (the push transport is SSH). If not, do the work
+  anyway, commit locally, and document the blocker in the handoff; never
+  work around credentials.
+- `gh auth status` succeeds.
+- Both gates pass at baseline.
+
+## 2. Deciding instead of asking
+
+When the request is ambiguous, contradicts an earlier statement, or admits
+several plausible readings with materially different outcomes:
+
+1. List the plausible readings or options.
+2. Rate each 1-10 against the user's stated goals and `AGENTS.md`.
+3. Take the highest-rated option. Ties go to the most reversible option;
+   equal reversibility goes to the option most consistent with existing
+   repo precedent.
+4. Record the decision and continue. Never stall on a question.
+
+Grounding order when ratings tie: the literal request first, then the
+`AGENTS.md` hard rules, then repo conventions and past decisions (git
+history, `docs/specs/KNOWLEDGE.md`, the specs).
+
+### The decision log
+
+Every self-made decision goes into `docs/DECISIONS.md` (create it with its
+header on first use), appended at the bottom, one entry per decision:
+
+```
+## <date> - <task label>
+- Decision: what was chosen.
+- Alternatives: the options considered, each with its 1-10 rating.
+- Why: the grounding that decided it.
+- Revisit: how the user can change or undo it later.
+```
+
+The final handoff reply (section 5) also lists the decisions compactly.
+
+## 3. Doing the work
+
+- One logical change per commit; standard commit message style.
+- Bug fixes follow `muber-addon-workflow`: failing test first, then the
+  fix, then green gates. New behavior gets a test.
+- Scope discipline: complete exactly the requested task. Out-of-scope
+  problems found along the way get filed as MUB tickets (`muber-issues`)
+  and left unfixed, unless they directly block the task.
+- Behavior changes get their `CHANGELOG.md` entry with the change itself,
+  not at release time.
+- Never write em dashes; Lua 5.1 only; dependency-free; the 250-byte
+  message limit and the network pacing constants stand.
+
+## 4. Closing: the release
+
+"When they're done, push another release" is the standing authorization for
+this session's tag and push. Run the `muber-release` skill end to end:
+version bump plus CHANGELOG heading, both gates, package smoke test,
+commit, push, tag, push the tag, and verify the workflow run and the
+release asset before declaring done.
+
+- A docs-only or skill-only session still gets a release, labeled
+  "internal" in the CHANGELOG (the 0.11.0-beta.8 precedent).
+- Never re-cut a published tag; the bump always produces a new version,
+  and a new prerelease for the same base takes the next suffix number.
+- The tag-triggered workflow is the only publisher; never `gh release create`.
+- If the push path is blocked (section 1), leave the commits and tag local
+  and document the blocker in the handoff.
+
+## 5. Handoff
+
+The final reply is the user's re-entry point and contains:
+
+- What was done, per requested task item.
+- The decisions made, compactly, pointing at `docs/DECISIONS.md`.
+- Anything left pending that needs the user (credentials, in-game
+  verification, a pick like the MUB-14 icon): stated as pending items with
+  what unblocks them, never as questions.
+- Release info: version, tag, workflow run, release URL - or the reason no
+  release was cut.
+
+No open questions. The session ends with everything decided or explicitly
+parked.
