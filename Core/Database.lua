@@ -101,9 +101,6 @@ function Database.Initialize()
     NS.State = NS.State or {}
     NS.State.listings = {}
     NS.State.initialized = true
-    NS.State.lastChannelQuery = 0
-    NS.State.querySent = {}
-    NS.State.gossipAt = {}
     NS.State.riders = {}
     NS.State.presence = {}
     NS.State.validAddonMessages = 0
@@ -119,9 +116,6 @@ function Database.Initialize()
         lastAt = 0,
     }
     NS.State.channelOthersAt = nil
-    NS.State.beaconSignature = nil
-    NS.State.networkCounts = { gossip = 0, helper = 0, seeds = 0 }
-    NS.State.whisperAttempts = {}
     NS.State.offlineEvents = 0
     NS.State.secretSystemMessages = 0
     NS.State.secretNotFoundSuspected = nil

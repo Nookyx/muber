@@ -435,7 +435,6 @@ function Discovery.Probe(name, force, address, source)
         record.tries = (record.tries or 0) + 1
         qHistory[#qHistory + 1] = now
         lastProbeAt = now -- MUB-3 B3: opens the flow window for the suspect streak.
-        if NS.State then NS.State.querySent[key] = now end
     end
     return ok
 end
