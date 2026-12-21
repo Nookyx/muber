@@ -31,13 +31,17 @@ local CONTENT_WIDTH = FRAME_WIDTH - 2 * CONTENT_LEFT
 local CONTENT_HEIGHT = FRAME_HEIGHT + CONTENT_TOP - 12
 
 -- Find tab list: row pitch/height, column offsets and the scroll viewport.
-local LIST_WIDTH = 700
+-- MUB-18 (beta.4 playtest): the content spans the full width. Lists and rows
+-- run x=12..820, the same 12px margins as the rest of the content frame, and
+-- the columns spread with them; the old 700px width stopped at x=712 and left
+-- the right third of the window empty.
+local LIST_WIDTH = 808
 local LIST_VIEWPORT = 280
 local ROW_PITCH, ROW_HEIGHT = 30, 26
 local ROW_WIDTH = LIST_WIDTH
-local NAME_COL_X, NAME_COL_WIDTH = 6, 128
-local ZONE_COL_X, ZONE_COL_WIDTH = 140, 100
-local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 250, 20, 88
+local NAME_COL_X, NAME_COL_WIDTH = 6, 190
+local ZONE_COL_X, ZONE_COL_WIDTH = 202, 130
+local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 340, 20, 150
 
 -- Find tab request panel: destination buttons and the offer controls.
 local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
@@ -681,8 +685,12 @@ function UI:Show()
         self.statusDot:SetSize(10, 10)
         self.statusDot:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -10)
         self.statusDot:SetColorTexture(1, 0.25, 0.25, 1)
-        self.statusText = CreateLabel(find, "Not connected to MuberNet", 28, -8, 400, "GameFontHighlightSmall")
-        CreateButton(find, "Scan", CONTENT_WIDTH - 88, -8, 76, 24, function() ServicesMod.ScanForMages() end,
+        self.statusText = CreateLabel(find, "Not connected to MuberNet", 28, -8, 792, "GameFontHighlightSmall")
+        -- MUB-18: Scan moved off the status row onto the city filter row
+        -- (user suggestion 2026-12-21), right-aligned to the same x=820 right
+        -- margin the lists now reach, so the status row is text only and the
+        -- list below is not squeezed beside a Scan column.
+        self.scanButton = CreateButton(find, "Scan", CONTENT_WIDTH - 88, -36, 76, 24, function() ServicesMod.ScanForMages() end,
             "Ask the network for Mages offering portals.")
 
         -- Destination filter: "All" plus one city icon button per own-faction
@@ -960,12 +968,15 @@ function UI:Show()
                 local rowHolder = CreateFrame("Frame", nil, portals)
                 rowHolder:SetSize(LIST_WIDTH, 22)
                 rowHolder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)
-                rowHolder.label = CreateLabel(rowHolder, "", 0, 0, 300, "GameFontHighlightSmall")
+                rowHolder.label = CreateLabel(rowHolder, "", 0, 0, 620, "GameFontHighlightSmall")
                 -- RefreshPortals() wires per-item Accept/Decline handlers
                 -- before showing a row; the creation-time handlers are no-ops
                 -- so a stale row index can never fire ReplyToRequest.
-                rowHolder.accept = CreateButton(rowHolder, "Accept", 330, 0, 72, 22, function() end)
-                rowHolder.decline = CreateButton(rowHolder, "Decline", 408, 0, 84, 22, function() end)
+                -- MUB-18: the label widens with the row and the answer
+                -- buttons shift right to keep the row spanning the content;
+                -- Decline ends at x=802, inside the 808px row.
+                rowHolder.accept = CreateButton(rowHolder, "Accept", 640, 0, 72, 22, function() end)
+                rowHolder.decline = CreateButton(rowHolder, "Decline", 718, 0, 84, 22, function() end)
                 self.requestRows[index] = rowHolder
             end
         end

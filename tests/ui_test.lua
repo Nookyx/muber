@@ -151,6 +151,63 @@ T.test("the window keeps the pre-tabbed 860x600 size and content fits inside", f
     T.eq(ui.tabs.find.content.height, 524, "content height")
 end)
 
+T.test("the window content spans the full width", function()
+    -- MUB-18, beta.4 playtest: the 860x600 window underused its width. Every
+    -- Find list element ended at x=712 while the Scan column ran to x=820,
+    -- and the My Portals separator, the request rows and the Network text
+    -- ended at that same 712 boundary. The content now reaches x=820 (a 12px
+    -- right margin inside the 832px content frame) and Scan shares the city
+    -- filter row, right-aligned (user suggestion 2026-12-21).
+    local world = T.newWorld()
+    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(mage)
+
+    -- Scan: same row as the city filters, right-aligned to the right margin.
+    local all = ui.filterButtons[1]
+    local scan = ui.scanButton
+    T.ok(scan, "the Scan button handle is kept for the refresh path")
+    T.eq(scan.points[1][1], "TOPLEFT", "Scan anchors to the content")
+    T.eq(scan.points[1][2], ui.tabs.find.content, "Scan anchors to the Find content")
+    T.eq(scan.points[1][5], -36, "Scan sits on the filter row")
+    T.eq(scan.points[1][5], all.button.points[1][5], "Scan shares the All button's row")
+    T.eq(scan.width, 76, "Scan width")
+    T.eq(scan.points[1][4] + scan.width, 820, "Scan's right edge reaches the right margin")
+
+    -- Status row: the text spans from the dot to the right margin.
+    T.eq(ui.statusText.width, 792, "the status text spans to the right margin")
+
+    -- Find list: the scroll area, the rows and the columns reach the margin.
+    T.eq(ui.mageScroll.width, 808, "the mage list spans the content width")
+    injectListings(mage, { { name = "Thankfulday", prices = { SW = 0, IF = 20, DN = 50 } } })
+    ui:Refresh()
+    local row = ui.mageRows[1]
+    T.eq(row.width, 808, "the mage row spans the content width")
+    T.eq(row.nameText.width, 190, "the name column widened with the list")
+    T.eq(row.zoneText.points[1][4], 202, "the zone column starts after the wider name")
+    T.eq(row.zoneText.width, 130, "the zone column widened with the list")
+    T.eq(row.cells[3].icon.points[1][4], 640, "the third portal cell reaches toward the right edge")
+
+    -- My Portals: the request separator spans the content width.
+    T.eq(ui.requestSeparator.width, 808, "the request separator spans the content width")
+
+    -- Request rows: the label widens and Accept/Decline shift right, inside
+    -- the row.
+    injectRequest(mage.env.MuberDB, "Test B", "SW", 5)
+    ui:Refresh()
+    local requestRow = ui.requestRows[1]
+    T.eq(requestRow.label.width, 620, "the request label widens with the row")
+    T.eq(requestRow.accept.points[1][4], 640, "Accept shifted right")
+    T.eq(requestRow.decline.points[1][4], 718, "Decline shifted right")
+    T.eq(requestRow.decline.points[1][4] + requestRow.decline.width, 802,
+        "Decline stays inside the row")
+
+    -- Network: the status lines span the content width.
+    T.eq(ui.networkLines[1].width, 808, "the network status lines span the content width")
+
+    T.clean(world)
+end)
+
 T.test("filter buttons never overlap: All sits at x=12 and the first city at x=58", function()
     -- The city filters anchored off a stale slot index, so the first city
     -- landed at x=28, under the 40px-wide "All" button (the reported

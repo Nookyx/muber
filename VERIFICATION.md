@@ -216,6 +216,30 @@ Icons to check for MUB-7 (tabbed window):
       LibDBIcon users now get `spell_arcane_portalstormwind`. See
       `KNOWLEDGE.md`.
 
+## 11. Window and minimap UI (beta.5 proof)
+
+The 2026-12-21 fix round (MUB-13/17/18/19/20) changed only geometry and
+gating; every item below needs the maintainer's eyes on the next beta. All
+checks are out of combat unless stated otherwise.
+
+- [ ] MUB-19: on a character with no saved minimap angle, the button appears
+      at the bottom-left of the minimap circle (default angle 225).
+- [ ] MUB-13: the tracking ring sits centered on the portal icon at the
+      default position; after dragging the button to a new angle the ring
+      stays centered; no black strip or offset edge beside the icon.
+- [ ] MUB-17: the window shows exactly one close X at the top-right (the
+      template's duplicate is hidden) and that X still closes the window.
+- [ ] MUB-18: no window element reaches past the content's right margin
+      (nothing runs off the 860px window); the Scan button sits on the city
+      filter row, right-aligned; the mage list, the My Portals separator,
+      the request rows and the Network text all span to near the right edge;
+      nothing overlaps anywhere in the three tabs.
+- [ ] MUB-20: unlearned portal rows show no checkbox; "Start offering" is
+      greyed out while every portal is unlearned or none is selected, and
+      becomes clickable once one portal is checked (it then starts offering);
+      the "Free portals (all prices 0)" label is vertically centered on its
+      checkbox.
+
 ---
 
 Record results below when run:
