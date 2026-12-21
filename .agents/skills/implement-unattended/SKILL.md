@@ -43,14 +43,11 @@ several plausible readings with materially different outcomes:
 
 1. List the plausible readings or options.
 2. Rate each 1-10 against the user's stated goals and `AGENTS.md`.
-3. Take the highest-rated option. Ties go to the most reversible option;
-   equal reversibility goes to the option most consistent with existing
-   repo precedent.
+3. Take the highest-rated option. When ratings tie, decide by grounding
+   order: the literal request first, then the `AGENTS.md` hard rules,
+   then the most reversible option, then repo conventions and past
+   decisions (git history, `docs/specs/KNOWLEDGE.md`, the specs).
 4. Record the decision and continue. Never stall on a question.
-
-Grounding order when ratings tie: the literal request first, then the
-`AGENTS.md` hard rules, then repo conventions and past decisions (git
-history, `docs/specs/KNOWLEDGE.md`, the specs).
 
 ### The decision log
 
