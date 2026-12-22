@@ -6,16 +6,17 @@ T.test("all TOC modules register", function()
     local client = world:addClient("Alice")
     local NS = client.env.Muber
     T.ok(NS, "Muber namespace exists")
-    -- 18 TOC files minus Core/Module.lua and Muber.lua, which never declare.
+    -- 20 TOC files minus Core/Module.lua and Muber.lua, which never declare.
     local count = 0
     for _ in pairs(NS.Modules) do count = count + 1 end
-    T.eq(count, 16)
+    T.eq(count, 18)
     for _, name in ipairs({
         "Core.Constants", "Core.Util", "Core.Protocol", "Core.Database",
         "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery",
         "Core.Net.Bootstrap", "Core.Net.Beacons", "Core.Net.VersionCheck",
         "Core.Net.Inbox", "Core.Net.Diagnostics", "Services.PortalServices",
-        "UI.MainFrame", "UI.MinimapButton", "Core.Commands",
+        "UI.Widgets", "UI.MainFrame", "UI.FavoritesTab", "UI.MinimapButton",
+        "Core.Commands",
     }) do
         T.ok(NS.Modules[name], "module registered: " .. name)
     end
@@ -28,7 +29,7 @@ T.test("MuberDB initialized with defaults on ADDON_LOADED", function()
     T.settle(world)
     local db = client.env.MuberDB
     T.ok(type(db) == "table", "MuberDB is a table")
-    T.eq(db.schemaVersion, 16)
+    T.eq(db.schemaVersion, 17)
     T.eq(db.online, false)
     T.eq(db.free, false)
     T.eq(db.defaultPrice, 1)

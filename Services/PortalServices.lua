@@ -553,6 +553,43 @@ function Services.SetNote(text)
     return true
 end
 
+-- Favorites are local-only: a NameKey-keyed table of
+-- { name = display name, note = private note } records that never rides the
+-- wire. IsFavorite is the read side; ToggleFavorite is the write side for
+-- both the Find-tab row toggle and the Favorites tab's remove button.
+function Services.IsFavorite(name)
+    local key = name and UtilMod.NameKey(name)
+    return not not (key and MuberDB and MuberDB.favorites and MuberDB.favorites[key])
+end
+
+function Services.ToggleFavorite(name)
+    if not MuberDB or not name or name == "" then return false end
+    local key = UtilMod.NameKey(name)
+    if not key then return false end
+    if MuberDB.favorites[key] then
+        MuberDB.favorites[key] = nil
+        UtilMod.Print("Removed " .. name .. " from your favorites.")
+    else
+        MuberDB.favorites[key] = { name = name, note = "" }
+        UtilMod.Print("Added " .. name .. " to your favorites.")
+    end
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+-- The per-favorite private note. SanitizeNote is the cap writer, same as the
+-- global driver note. Returns false when the driver is not a favorite (the
+-- note has nowhere to live) or the DB is missing.
+function Services.SetFavoriteNote(name, text)
+    if not MuberDB then return false end
+    local key = name and UtilMod.NameKey(name)
+    local record = key and MuberDB.favorites[key]
+    if not record then return false end
+    record.note = UtilMod.SanitizeNote(text)
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
 -- No tip rider anymore. The request carries the listing's advertised
 -- price for the destination (field 3 keeps its wire position), and the
 -- requester pays that price; the mage's per-city last-price memory stays a

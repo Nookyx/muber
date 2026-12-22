@@ -47,24 +47,27 @@ end
 -- Tab shell (MUB-7)
 -- ---------------------------------------------------------------------------
 
-T.test("mages get four tabs and non-mages get three, with no offering side", function()
+T.test("mages get five tabs and non-mages get four, with no offering side", function()
     -- The My Portals tab is built only for Mages: class cannot change during
     -- a session, so this stays a build-time branch. The Stats tab (MUB-33)
-    -- exists for everyone: riders track requests and spend too.
+    -- and the Favorites tab (MUB-45) exist for everyone: riders track
+    -- requests, spend and favorite drivers too.
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     local grunt = world:addClient("G", { class = "Warrior" })
     T.settle(world)
 
     local mageUI = openWindow(mage)
-    T.eq(#mageUI.tabOrder, 4, "mage tab strip has four tabs")
-    T.ok(mageUI.tabs.find and mageUI.tabs.portals and mageUI.tabs.network and mageUI.tabs.stats,
-        "find, portals, network and stats tabs all exist")
+    T.eq(#mageUI.tabOrder, 5, "mage tab strip has five tabs")
+    T.ok(mageUI.tabs.find and mageUI.tabs.favorites and mageUI.tabs.portals
+        and mageUI.tabs.network and mageUI.tabs.stats,
+        "find, favorites, portals, network and stats tabs all exist")
     T.ok(mageUI.onlineButton, "the offering toggle lives on the My Portals tab")
 
     local gruntUI = openWindow(grunt)
-    T.eq(#gruntUI.tabOrder, 3, "non-mage tab strip has three tabs")
+    T.eq(#gruntUI.tabOrder, 4, "non-mage tab strip has four tabs")
     T.ok(gruntUI.tabs.stats, "the Stats tab exists for non-mages too")
+    T.ok(gruntUI.tabs.favorites, "the Favorites tab exists for non-mages too")
     T.eq(gruntUI.tabs.portals, nil, "no My Portals tab for a non-mage")
     T.eq(gruntUI.onlineButton, nil, "no offering toggle for a non-mage")
     T.eq(#gruntUI.portalRows, 0, "no portal rows for a non-mage")
@@ -96,13 +99,15 @@ T.test("MUB-38: the strip orders Statistics before Network and the tab is rename
     T.settle(world)
     local ui = openWindow(mage)
 
-    -- The swap (user request 2026-12-21): Find and My Portals keep their
-    -- slots; Statistics takes the third slot Network used to hold and
-    -- Network moves to the end.
+    -- The swap (user request 2026-12-21): Statistics takes the slot
+    -- Network used to hold and Network moves to the end. MUB-45 inserted
+    -- Favorites between Find and My Portals, shifting both one slot right;
+    -- Statistics still sits immediately before Network.
     T.eq(ui.tabOrder[1], "find", "Find stays first")
-    T.eq(ui.tabOrder[2], "portals", "My Portals stays second")
-    T.eq(ui.tabOrder[3], "stats", "Statistics sits third")
-    T.eq(ui.tabOrder[4], "network", "Network sits last")
+    T.eq(ui.tabOrder[2], "favorites", "Favorites sits second (MUB-45)")
+    T.eq(ui.tabOrder[3], "portals", "My Portals sits third")
+    T.eq(ui.tabOrder[4], "stats", "Statistics sits before Network")
+    T.eq(ui.tabOrder[5], "network", "Network sits last")
     T.eq(ui.tabs.stats.button.label, "Statistics", "the tab reads Statistics, not Stats")
 
     -- The tab id stays "stats": selection and refresh dispatch are id-based,
@@ -1862,7 +1867,7 @@ T.test("a schema 11 database without a minimap table migrates cleanly", function
     local client = world:addClient("Solo", { db = { schemaVersion = 11, online = true } })
     T.settle(world)
 
-    T.eq(client.env.MuberDB.schemaVersion, 16, "schema stamped to 16")
+    T.eq(client.env.MuberDB.schemaVersion, 17, "schema stamped to 17")
     T.eq(client.env.MuberDB.minimap.minimapPos,
         client.env.Muber.MinimapLayout.DefaultAngle, "default angle filled in")
     T.ok(client.env.Muber.MinimapButton.button, "button still created after migration")
@@ -2349,5 +2354,106 @@ T.test("MUB-36: the Find tab shows the selected driver's note", function()
     ui:Refresh()
     T.eq(ui.selectedMage, "Mage Two", "the selection survives the refresh")
     T.eq(ui.noteText.shown, false, "the note line hides when the note withdraws")
+    T.clean(world)
+end)
+
+-- ---------------------------------------------------------------------------
+-- Favorites (MUB-45): local-only favorite drivers with a private note each,
+-- toggled from the Find tab rows and managed on the Favorites tab.
+-- ---------------------------------------------------------------------------
+
+T.test("MUB-45: the Find row toggle adds and removes favorites", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    injectListings(client, {
+        { name = "Mage One", prices = { SW = 5 } },
+        { name = "Mage Two", prices = { SW = 3 } },
+    })
+    local ui = openWindow(client)
+    local Services = client.env.Muber.Services
+    local Util = client.env.Muber.Util
+    local key = Util.NameKey("Mage One")
+
+    -- Rows sort by lowest price: Mage Two (3g) is row 1, Mage One (5g) row 2.
+    local row = ui.mageRows[2]
+    T.eq(row.mageName, "Mage One", "the second row is the dearer driver")
+    T.eq(row.favIcon.texture, client.env.Muber.Constants.FavoriteIcon,
+        "the toggle carries the chocolate box icon")
+    T.eq(row.favIcon.vertexColor[1], 0.4, "an unfavorite driver shows the dim tint")
+
+    -- Clicking the toggle favorites the driver without selecting it.
+    row.favButton:RunScript("OnClick")
+    local record = client.env.MuberDB.favorites[key]
+    T.ok(record, "the favorite record exists under the NameKey")
+    T.eq(record.name, "Mage One", "the record carries the display name")
+    T.eq(record.note, "", "the record starts with an empty note")
+    T.eq(ui.selectedMage, nil, "toggling a favorite does not select the driver")
+    T.eq(row.favIcon.vertexColor[1], 1, "a favorite driver shows the natural tint")
+    T.ok(Services.IsFavorite("Mage One"), "IsFavorite reads the save")
+
+    -- A second click removes it again.
+    row.favButton:RunScript("OnClick")
+    T.eq(client.env.MuberDB.favorites[key], nil, "the second click removes the favorite")
+    T.ok(not Services.IsFavorite("Mage One"), "IsFavorite clears with the save")
+
+    T.clean(world)
+end)
+
+T.test("MUB-45: the Favorites tab lists, notes and removes favorites", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local Services = client.env.Muber.Services
+    local Util = client.env.Muber.Util
+    Services.ToggleFavorite("Zed Archer")
+    Services.ToggleFavorite("Abel Stone")
+    local ui = openWindow(client)
+
+    T.eq(client.env.Muber.Constants.TabIcons.Favorites.Texture,
+        client.env.Muber.Constants.FavoriteIcon, "the tab icon is the chocolate box")
+
+    -- The empty state hides once a favorite exists.
+    ui:SelectTab("favorites")
+    T.eq(ui.activeTab, "favorites", "the Favorites tab selects")
+    T.eq(ui.favEmpty.shown, false, "the empty label hides with favorites present")
+
+    -- Alphabetical by display name, whatever order they were added.
+    local rows = ui.favRows
+    T.eq(#rows, 2, "both favorites get a row")
+    T.eq(rows[1].driverName, "Abel Stone", "rows sort alphabetically")
+    T.eq(rows[2].driverName, "Zed Archer", "the second row is the later name")
+    T.eq(rows[1].nameText.text, "Abel Stone", "the row shows the short name")
+
+    -- The note editor commits on focus loss and keeps lastText in sync.
+    rows[1].noteEdit:SetText("Always at the tavern")
+    rows[1].noteEdit:RunScript("OnEditFocusLost")
+    T.eq(client.env.MuberDB.favorites[Util.NameKey("Abel Stone")].note,
+        "Always at the tavern", "the favorite note commits")
+    T.eq(rows[1].noteEdit.lastText, "Always at the tavern", "lastText stays in sync")
+
+    -- Removing from the Favorites tab drops the record; the empty label
+    -- returns only when the list empties.
+    rows[2].removeButton:RunScript("OnClick")
+    T.eq(client.env.MuberDB.favorites[Util.NameKey("Zed Archer")], nil,
+        "the remove button drops the favorite")
+    T.eq(rows[1].shown, true, "the remaining row stays visible")
+    T.eq(rows[2].shown, false, "the removed row hides")
+
+    Services.ToggleFavorite("Abel Stone")
+    T.eq(ui.favEmpty.shown, true, "the empty label returns when the list empties")
+    T.clean(world)
+end)
+
+T.test("MUB-45: SetFavoriteNote refuses a driver that is not a favorite", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local Services = client.env.Muber.Services
+    T.eq(Services.SetFavoriteNote("Nobody", "text"), false, "no record, no note")
+    Services.ToggleFavorite("Real Driver")
+    T.eq(Services.SetFavoriteNote("Real Driver", "ok"), true, "a favorite takes its note")
+    T.eq(client.env.MuberDB.favorites[client.env.Muber.Util.NameKey("Real Driver")].note,
+        "ok", "the note lands on the record")
     T.clean(world)
 end)

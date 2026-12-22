@@ -1,11 +1,14 @@
--- Main Muber window: a tabbed shell with the Find a Portal tab, the Mage-only
--- My Portals tab, the Network tab and the Stats tab. UI callbacks delegate to
+-- Main Muber window: a tabbed shell with the Find a Portal tab, the
+-- Favorites tab, the Mage-only My Portals tab, the Stats tab and the
+-- Network tab. The Favorites tab's build and refresh live in
+-- UI/FavoritesTab.lua (methods on this UI table); the shared widget
+-- factories live in UI/Widgets.lua. UI callbacks delegate to
 -- Services/Transport; no business logic lives here.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-local UI = NS.Module("UI.MainFrame", { "Core.Constants", "Core.Util", "Services.PortalServices", "Core.Net.Diagnostics", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery" }, { "Core.Commands" })
+local UI = NS.Module("UI.MainFrame", { "Core.Constants", "Core.Util", "Services.PortalServices", "Core.Net.Diagnostics", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "UI.Widgets" }, { "Core.Commands" })
 NS.UI = UI
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
@@ -14,6 +17,13 @@ local DiagnosticsMod = NS.Mod("Core.Net.Diagnostics")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local PresenceMod = NS.Mod("Core.Net.Presence")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
+local WidgetsMod = NS.Mod("UI.Widgets")
+-- Local aliases keep the widget factories at their existing call sites;
+-- the definitions live in UI/Widgets.lua.
+local SafeClick = WidgetsMod.SafeClick
+local SetControlTooltip = WidgetsMod.SetControlTooltip
+local CreateLabel = WidgetsMod.CreateLabel
+local CreateTextEditBox = WidgetsMod.CreateTextEditBox
 
 -- ---------------------------------------------------------------------------
 -- Geometry. Fixed sizes live here as named constants; the build code below
@@ -51,25 +61,6 @@ local PORTAL_ROW_PITCH, PORTAL_ROW_HEIGHT = 34, 32
 local PORTAL_ICON = 32
 local REQUEST_ROW_PITCH = 28
 
-local function SafeClick(callback)
-    return function(self, ...)
-        local ok, err = pcall(callback, self, ...)
-        if not ok then UtilMod.Print("That action failed: " .. tostring(err)) end
-    end
-end
-
-local function SetControlTooltip(control, text)
-    control:SetScript("OnEnter", SafeClick(function(self)
-        if not GameTooltip then return end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(text, 1, 1, 1, 1, true)
-        GameTooltip:Show()
-    end))
-    control:SetScript("OnLeave", SafeClick(function()
-        if GameTooltip then GameTooltip:Hide() end
-    end))
-end
-
 local function CreateButton(parent, text, x, y, width, height, callback, tooltip)
     local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     button:SetSize(width, height)
@@ -78,15 +69,6 @@ local function CreateButton(parent, text, x, y, width, height, callback, tooltip
     button:SetScript("OnClick", SafeClick(callback))
     SetControlTooltip(button, tooltip or ("Click to " .. tostring(text) .. "."))
     return button
-end
-
-local function CreateLabel(parent, text, x, y, width, fontObject)
-    local label = parent:CreateFontString(nil, "OVERLAY", fontObject or "GameFontHighlight")
-    label:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
-    if width then label:SetWidth(width) end
-    label:SetJustifyH("LEFT")
-    label:SetText(text or "")
-    return label
 end
 
 -- Gold selection border: four 1px strips around the control. Used for the
@@ -159,38 +141,6 @@ local function CreateNumericEditBox(parent, width, initialValue, tooltip, onComm
     return edit
 end
 
--- Plain-text edit box for the driver note. Deliberately NOT a
--- generalization of CreateNumericEditBox: the gold filter and the 7-letter
--- cap are load-bearing for prices, and a shared helper with a mode flag
--- would complicate both callers. Same commit discipline: Enter releases
--- focus (which fires OnEditFocusLost, so one commit path covers both),
--- Escape restores the last synced text, and the commit runs only when the
--- text differs from lastText. SetMaxLetters enforces the 64-char wire cap
--- while typing; SanitizeNote remains the writer of record.
-local function CreateTextEditBox(parent, width, initialValue, tooltip, onCommit)
-    local edit = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
-    edit:SetSize(width, 24)
-    edit:SetAutoFocus(false)
-    edit:SetMaxLetters(ConstantsMod.NoteMaxChars)
-    initialValue = tostring(initialValue or "")
-    edit:SetText(initialValue)
-    edit.lastText = initialValue
-    edit:SetScript("OnEscapePressed", SafeClick(function(self)
-        self:SetText(self.lastText or "")
-        self:ClearFocus()
-    end))
-    edit:SetScript("OnEnterPressed", SafeClick(function(self) self:ClearFocus() end))
-    if onCommit then
-        edit:SetScript("OnEditFocusLost", SafeClick(function(self)
-            local text = self:GetText()
-            if text == self.lastText then return end
-            onCommit(self, text)
-        end))
-    end
-    SetControlTooltip(edit, tooltip or "Enter text, up to the note limit.")
-    return edit
-end
-
 local function DestinationsForListing(listing)
     local result = {}
     if not listing then return result end
@@ -255,6 +205,24 @@ local function CreateMageRow(scrollChild, index)
         price:Hide()
         row.cells[#row.cells + 1] = { icon = icon, price = price }
     end
+
+    -- Favorite toggle (MUB-45): the chocolate-box icon on the row's right
+    -- edge, past the last portal cell. Natural tint when the driver is a
+    -- favorite, dim grey when not; RefreshFind re-syncs the tint and the
+    -- tooltip, and the click writes Services.ToggleFavorite. The child
+    -- button consumes the click, so toggling a favorite does not also
+    -- select the driver.
+    row.favButton = CreateFrame("Button", nil, row)
+    row.favButton:SetSize(20, 20)
+    row.favButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -3)
+    row.favButton:RegisterForClicks("LeftButtonUp")
+    row.favIcon = row.favButton:CreateTexture(nil, "ARTWORK")
+    row.favIcon:SetSize(20, 20)
+    row.favIcon:SetPoint("CENTER", row.favButton, "CENTER")
+    row.favIcon:SetTexture(ConstantsMod.FavoriteIcon)
+    row.favButton:SetScript("OnClick", SafeClick(function(self)
+        if self.mageName then ServicesMod.ToggleFavorite(self.mageName) end
+    end))
 
     row.border = AddSelectionBorder(row, ROW_WIDTH, ROW_HEIGHT)
     row:SetScript("OnClick", SafeClick(function(self)
@@ -360,6 +328,8 @@ function UI:Refresh()
     self:RefreshBadge()
     if self.activeTab == "find" then
         self:RefreshFind()
+    elseif self.activeTab == "favorites" then
+        self:RefreshFavorites()
     elseif self.activeTab == "portals" then
         self:RefreshPortals()
     elseif self.activeTab == "network" then
@@ -457,9 +427,21 @@ function UI:RefreshFind()
             row.cells[slot].icon:Hide()
             row.cells[slot].price:Hide()
         end
+
+        -- Favorite toggle state: natural tint when favorited, dim grey
+        -- when not. The button carries the driver name for its click, and
+        -- the tooltip names the action on the current state.
+        local favorite = ServicesMod.IsFavorite(listing.name)
+        row.favButton.mageName = listing.name
+        local tint = favorite and 1 or 0.4
+        row.favIcon:SetVertexColor(tint, tint, tint)
+        SetControlTooltip(row.favButton, favorite
+            and ("Remove " .. listing.name .. " from your favorites.")
+            or ("Add " .. listing.name .. " to your favorites."))
     end
     for index = #mages + 1, #rows do
         rows[index].mageName = nil
+        rows[index].favButton.mageName = nil
         rows[index]:Hide()
     end
 
@@ -1182,6 +1164,12 @@ function UI:Show()
         self.rateRatedLabel = CreateLabel(find, "", 120, -508, 300, "GameFontHighlightSmall")
         self.rateLabel:Hide()
         self.rateRatedLabel:Hide()
+
+        -- ----- Favorites tab (everyone: riders favorite drivers, and a
+        -- mage may favorite other drivers too). Built in
+        -- UI/FavoritesTab.lua; local-only, the list never rides the wire.
+        -- Inserted here so the strip stays find, favorites, portals, ... -----
+        self:BuildFavoritesTab(AddTab)
 
         -- ----- My Portals tab (Mages only) -----
         self.portalRows = {}

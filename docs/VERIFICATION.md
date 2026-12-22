@@ -353,7 +353,23 @@ B is a trial account whose sends never reach A.
    b. Hovering an unlearned row's city name still prints the "You haven't
       learned Portal: ..." tooltip (the name label keeps the mouse).
    c. Clicking does nothing on the disabled check, and no error prints.
-2. Regression sweep: no new Lua errors on load, tab switches or portal-row
+2. MUB-45 favorites (single client; any class sees the Favorites tab):
+   a. The tab strip reads Find a Portal, Favorites, My Portals, Statistics,
+      Network (non-mages: Find, Favorites, Statistics, Network), and the
+      Favorites tab icon is the chocolate box `Inv_valentinesboxofchocolates02`.
+   b. With a driver listed, the Find row's right edge shows the chocolate
+      box, dim while the driver is not a favorite; clicking it brightens
+      the icon and does NOT select the driver.
+   c. The Favorites tab starts with the empty-state line; after favoriting,
+      the driver appears in alphabetical order with a private note box.
+      Typing a note and pressing Enter (or clicking away) saves it; the
+      note survives a window close/reopen. Escape restores the last saved
+      text.
+   d. The chocolate box on a Favorites row removes the driver; the empty
+      line returns when the last one is removed.
+   e. Reload the client once: favorites and their notes persist (saved
+      variables, local-only; nothing rides the wire).
+3. Regression sweep: no new Lua errors on load, tab switches or portal-row
    refreshes.
 
 Record results below when run:

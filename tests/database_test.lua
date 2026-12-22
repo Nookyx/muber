@@ -6,7 +6,7 @@ T.test("fresh database gets defaults", function()
     local client = world:addClient("Alice")
     T.settle(world)
     local db = client.env.MuberDB
-    T.eq(db.schemaVersion, 16)
+    T.eq(db.schemaVersion, 17)
     T.eq(db.defaultPrice, 1)
     T.eq(db.earnings, 0)
     T.eq(db.stats.provider.portals, 0) -- MUB-33 stats root
@@ -18,6 +18,32 @@ T.test("fresh database gets defaults", function()
     T.eq(db.foodPrice, "")
     T.eq(db.waterPrice, "")
     T.eq(db.note, "") -- MUB-36 driver note
+    T.eq(type(db.favorites), "table", "MUB-45 favorites table exists")
+    T.clean(world)
+end)
+
+T.test("MUB-45: favorite records are sanitized on Initialize", function()
+    -- Corrupt or nameless records can never reach the Favorites tab, and
+    -- each note goes through SanitizeNote (the same cap writer as the
+    -- global driver note).
+    local long = ("x"):rep(200)
+    local world = T.newWorld()
+    local client = world:addClient("Alice", { db = {
+        favorites = {
+            good = { name = "Bob Builder", note = "  fast   teleports  " },
+            nameless = { note = "no name here" },
+            broken = "not a table",
+            longnote = { name = "Cara Cave", note = long },
+        },
+    } })
+    T.settle(world)
+    local db = client.env.MuberDB
+    T.ok(db.favorites.good, "a valid record survives")
+    T.eq(db.favorites.good.note, "fast teleports", "the note is whitespace-collapsed")
+    T.eq(db.favorites.nameless, nil, "a record without a usable name is dropped")
+    T.eq(db.favorites.broken, nil, "a non-table record is dropped")
+    T.eq(#db.favorites.longnote.note, client.env.Muber.Constants.NoteMaxChars,
+        "an over-long note is capped, not kept")
     T.clean(world)
 end)
 
@@ -75,7 +101,7 @@ T.test("schemaVersion is stamped and network tables exist", function()
     local client = world:addClient("Alice", { db = { schemaVersion = 3 } })
     T.settle(world)
     local db = client.env.MuberDB
-    T.eq(db.schemaVersion, 16)
+    T.eq(db.schemaVersion, 17)
     for _, key in ipairs({ "peers", "direct", "candidates", "offline", "seenMages" }) do
         T.ok(type(db.network[key]) == "table", "network." .. key .. " is a table")
     end

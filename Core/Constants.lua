@@ -147,6 +147,12 @@ NS.MinimapLayout = {
                           -- step as the FDJ recipe
 }
 
+-- The favorite-driver icon: the chocolate box (FileDataID 135450), used for
+-- the Favorites tab and the per-row favorite toggle on the Find tab.
+-- Verified present in the Forever interface files; UI-only art, the wire
+-- never reads it and favorites never leave the local save.
+NS.FavoriteIcon = "Interface\\Icons\\INV_ValentinesBoxOfChocolates02"
+
 -- Main window tab icons. Find and Network are texture paths; My Portals uses
 -- the faction portal atlases, the only verified mage-portal art, resolved per
 -- faction in UI/MainFrame.
@@ -155,6 +161,7 @@ NS.TabIcons = {
     Network = { Texture = "Interface\\Icons\\INV_Misc_Gear_01" },
     MyPortals = { Atlas = true }, -- per-faction atlas from MinimapIcons
     Stats = { Texture = "Interface\\Icons\\INV_Misc_Note_01" }, -- note
+    Favorites = { Texture = NS.FavoriteIcon }, -- chocolate box
 }
 
 -- Muber Eats icons: the highest-level conjured food and water a mage can
@@ -191,7 +198,7 @@ for _, portal in ipairs(NS.Portals) do
 end
 
 NS.Defaults = {
-    schemaVersion = 16,
+    schemaVersion = 17,
     online = false,
     free = false,
     defaultPrice = 1,
@@ -200,6 +207,11 @@ NS.Defaults = {
     -- NS.NoteMaxChars) that rides the D beacon's field 11 and shows in the
     -- Find tab for the selected listing. Empty means "no note".
     note = "",
+    -- Favorite drivers (schema 17). Local-only: keyed by Util.NameKey, each
+    -- record is { name = display name, note = private note (max
+    -- NS.NoteMaxChars) }. Favorites never ride the wire; they only order and
+    -- annotate the local driver lists.
+    favorites = {},
     -- The Muber Eats offer switches and prices (schema 15). The boolean is
     -- the offer switch; the string is the price when offered ("0" = free,
     -- "" = never priced; the check handler normalizes "" to "0" so the wire
@@ -286,3 +298,4 @@ Constants.MuberEatsIcons = NS.MuberEatsIcons
 Constants.StarIcon = NS.StarIcon
 Constants.CoinIcon = NS.CoinIcon
 Constants.NoteIcon = NS.NoteIcon
+Constants.FavoriteIcon = NS.FavoriteIcon

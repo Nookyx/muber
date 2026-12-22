@@ -99,6 +99,37 @@ entry carries:
   revert is the two-line Show/Enable swap in RefreshPortals; the test pins
   both states explicitly.
 
+## 2026-12-22 - MUB-45 favorites: local-only storage and the UI split
+
+- Decision: favorites live entirely in `MuberDB.favorites` (keyed by
+  `Util.NameKey`, each record `{ name, note }`, note capped at 64 chars by
+  `Util.SanitizeNote`), schemaVersion 16 -> 17 with a sanitize pass in
+  `Database.Initialize` that drops malformed records. Nothing rides the
+  wire: no protocol field, no beacon change. The Favorites tab sits between
+  Find and My Portals for every class; the Find-row toggle uses
+  `Inv_valentinesboxofchocolates02` (FileDataID 135450) per the user's icon
+  choice. Because the additions pushed `UI/MainFrame.lua` to 1645 lines
+  (over the 1600 FAIL cap in `tools/check.lua`, whose comment mandates
+  splitting tabs rather than raising the cap), the shared widget helpers
+  (SafeClick, SetControlTooltip, CreateLabel, CreateTextEditBox) moved to a
+  new `UI/Widgets.lua` and the Favorites tab's build/refresh to
+  `UI/FavoritesTab.lua`; the tab-file methods live on the same `NS.UI`
+  table so the Refresh dispatch and tests keep working.
+- Alternatives:
+  - Raise the size cap to fit (2/10): the cap comment explicitly says to
+    split tabs into their own files; raising it hides the growth instead of
+    managing it.
+  - Send favorites over the wire so they sync between characters (3/10):
+    the user asked for a private local list; wire changes cost compatibility
+    budget (rule 13) for no stated need.
+  - Keep the favorites code inline in MainFrame and split something else
+    (4/10): the favorites block is the newest and most self-contained; the
+    widget helpers are the natural shared seam.
+- Why: the user's request is a local convenience feature; the split follows
+  the repo's own stated rule for the size cap.
+- Revisit: if the user ever wants favorites to follow the character across
+  installations, that is a new ticket with its own wire-compat analysis.
+
 Resolved entries accumulate in `docs/archive/DECISIONS-history.md`; the
 23 entries of the 2026-12-21 cycle and the two approved 2026-12-22 entries
 are already there.

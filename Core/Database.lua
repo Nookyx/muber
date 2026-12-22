@@ -83,6 +83,20 @@ function Database.Initialize()
     -- every Initialize, old saves included.
     MuberDB.note = UtilMod.SanitizeNote(MuberDB.note)
 
+    -- Favorite drivers (schema 17). Local-only records
+    -- { name = string, note = string } keyed by NameKey; a record without a
+    -- usable name is dropped so a corrupt save can never feed the Favorites
+    -- tab, and SanitizeNote is the cap writer for each note. Runs on every
+    -- Initialize, old saves included.
+    local favorites = EnsureTable(MuberDB, "favorites")
+    for key, record in pairs(favorites) do
+        if type(record) ~= "table" or type(record.name) ~= "string" or UtilMod.NameKey(record.name) == nil then
+            favorites[key] = nil
+        else
+            record.note = UtilMod.SanitizeNote(record.note)
+        end
+    end
+
     -- The outdated-addon warning's per-peer memory (schema 13).
     -- Records are { version = string, at = epoch number }; anything else is
     -- dropped so a corrupt save can never feed VersionCheck. Like the passes
