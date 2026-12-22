@@ -16,6 +16,7 @@ Core/Protocol.lua
 Core/Net/Transport.lua
 Core/Net/Presence.lua
 Core/Net/Discovery.lua
+Core/Net/NotFound.lua
 Core/Net/Bootstrap.lua
 Services/PortalServices.lua
 Core/Net/Beacons.lua

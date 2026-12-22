@@ -630,9 +630,9 @@ local function AddonNotFoundFilter(frame, event, message, ...)
     -- once per chat frame. Only suppress a line matching a recent Muber
     -- addon whisper; ordinary player-generated not-found messages stay visible.
     local ok, hide = pcall(function()
-        local discovery = NS.Mod("Core.Net.Discovery")
-        return discovery and type(discovery.ShouldSuppressNotFoundMessage) == "function" and
-            discovery.ShouldSuppressNotFoundMessage(message) == true
+        local notFound = NS.Mod("Core.Net.NotFound")
+        return notFound and type(notFound.ShouldSuppressNotFoundMessage) == "function" and
+            notFound.ShouldSuppressNotFoundMessage(message) == true
     end)
     return ok and hide == true or false
 end

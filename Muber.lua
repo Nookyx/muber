@@ -82,7 +82,7 @@ local function HandleEvent(event, ...)
 
     elseif event == "CHAT_MSG_SYSTEM" then
         local message = ...
-        NS.Net.Discovery.OnSystemMessage(message)
+        NS.Net.NotFound.OnSystemMessage(message)
 
     elseif event == "CHANNEL_UI_UPDATE" or event == "CHAT_MSG_CHANNEL_NOTICE" or
         event == "CHAT_MSG_CHANNEL_NOTICE_USER" or event == "ZONE_CHANGED_NEW_AREA" then
