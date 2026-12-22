@@ -24,7 +24,11 @@ Core/Net/Inbox.lua
 Core/Net/Diagnostics.lua
 UI/Widgets.lua
 UI/MainFrame.lua
+UI/FindTab.lua
 UI/FavoritesTab.lua
+UI/PortalsTab.lua
+UI/StatsTab.lua
+UI/NetworkTab.lua
 UI/MinimapButton.lua
 Core/Commands.lua
 Muber.lua

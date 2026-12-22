@@ -69,6 +69,23 @@ T.test("MUB-24: FormatGold renders integers plainly and fractions with two decim
     T.clean(world)
 end)
 
+T.test("the Muber Eats price rule reads free for empty, zero or unparseable prices", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    local util = client.env.Muber.Util
+    T.ok(util.MuberEatsIsFree(""), "an empty price reads free")
+    T.ok(util.MuberEatsIsFree(0), "zero reads free")
+    T.ok(util.MuberEatsIsFree("abc"), "an unparseable price reads free")
+    T.ok(not util.MuberEatsIsFree(5), "a real price is not free")
+    T.eq(util.MuberEatsPriceText(0), "free")
+    T.eq(util.MuberEatsPriceText(nil), "free")
+    T.eq(util.MuberEatsPriceText(5), "5g")
+    T.eq(util.MuberEatsPriceText(0.5), "0.50g")
+    T.clean(world)
+end)
+
 T.test("MUB-24: SanitizeGoldText keeps digits and one dot, at most two decimals", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")

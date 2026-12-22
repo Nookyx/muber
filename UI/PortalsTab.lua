@@ -1,0 +1,494 @@
+-- My Portals tab (Mages only): the offering controls, the portal
+-- checklist and the incoming and outgoing request sections. Split out of
+-- UI/MainFrame.lua so each tab owns its build and refresh in one file;
+-- the methods live on the UI table (NS.UI) so the Refresh dispatch and
+-- the tests see them like every other tab's methods.
+
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+NS.Module("UI.PortalsTab", { "Core.Constants", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
+local UtilMod = NS.Mod("Core.Util")
+local ConstantsMod = NS.Mod("Core.Constants")
+local ServicesMod = NS.Mod("Services.PortalServices")
+local WidgetsMod = NS.Mod("UI.Widgets")
+local UI = NS.UI
+local SafeClick = WidgetsMod.SafeClick
+local SetControlTooltip = WidgetsMod.SetControlTooltip
+local CreateLabel = WidgetsMod.CreateLabel
+local CreateTextEditBox = WidgetsMod.CreateTextEditBox
+local CreateButton = WidgetsMod.CreateButton
+local AddHeader = WidgetsMod.AddHeader
+local CreateNumericEditBox = WidgetsMod.CreateNumericEditBox
+
+-- My Portals tab: portal rows and the requests section. The 32px pitch
+-- keeps the three-row stack ending clear of the free/default line below,
+-- with room for the header band above.
+local PORTAL_ROW_PITCH, PORTAL_ROW_HEIGHT = 32, 32
+local PORTAL_ICON = 32
+local REQUEST_ROW_PITCH = 28
+
+-- Portal tooltip that matches the current learned state. The unlearned
+-- explanation is carried by the name label, which keeps the mouse, as well
+-- as the check; the check is disabled while unlearned (Button:SetEnabled,
+-- inherited by CheckButton, works on Forever), so a stray script call on it
+-- is still refused by Services.SetDestination, which prints the guidance.
+local function PortalTooltip(portal, learned)
+    if learned == false then
+        return "You haven't learned Portal: " .. portal.name .. " yet, so it cannot be offered."
+    end
+    return "Toggle whether " .. portal.name .. " is included in your portal advert."
+end
+
+-- Row and divider width: the content width minus the 12px side margins,
+-- the same rule as the Find list. Kept local like the other tab geometry.
+local PORTAL_LIST_WIDTH = 1228
+
+-- Built once from UI:Show() through the addTab closure, which registers
+-- the tab and returns its content frame. The Mage-only branch stays a
+-- build-time branch here (class cannot change during a session).
+function UI:BuildPortalsTab(addTab)
+    local tabIcons = ConstantsMod.TabIcons
+    self.portalRows = {}
+    self.requestRows = {}
+    if UtilMod.IsMage() then
+        local portals = addTab("portals", "My Portals", tabIcons.MyPortals)
+
+        -- Red count badge: pending incoming requests.
+        local badge = self.tabs.portals.button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        badge:SetPoint("TOPRIGHT", self.tabs.portals.button, "TOPRIGHT", -4, -2)
+        badge:SetTextColor(1, 0.2, 0.2)
+        badge:Hide()
+        self.tabs.portals.badge = badge
+
+        self.portalStateLabel = CreateLabel(portals, "Portal service: NOT OFFERING", 12, -6, 400, "GameFontNormal")
+        self.onlineButton = CreateButton(portals, "Start offering", 12, -26, 130, 24, function()
+            -- With nothing learned and nothing selected
+            -- there is nothing to offer, so starting is refused. Stopping
+            -- stays available in every state. RefreshPortals disables and
+            -- dims the button in that state; this guard covers a stray
+            -- click or a stale enabled state during lockdown.
+            if not MuberDB.online and #ServicesMod.EnabledPortals() == 0 then return end
+            ServicesMod.SetOnline(not MuberDB.online)
+        end, "Offer or stop offering portal services. Network presence is unaffected.")
+
+        -- The portal table's column headers, yellow, with a hairline
+        -- divider before the first row.
+        self.portalHeaders = {
+            AddHeader(portals, "Portal", 14, -52, 100),
+            AddHeader(portals, "Offer", 244, -52, 32),
+            AddHeader(portals, "Price", 278, -52, 44),
+        }
+        local portalHeaderDivider = portals:CreateTexture(nil, "ARTWORK")
+        portalHeaderDivider:SetSize(PORTAL_LIST_WIDTH, 1)
+        portalHeaderDivider:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -64)
+        portalHeaderDivider:SetColorTexture(1, 1, 1, 0.25)
+        self.portalHeaderDivider = portalHeaderDivider
+
+        -- One row per own-faction portal (compacted like the old grid:
+        -- no holes for the other faction).
+        for _, portal in ipairs(ConstantsMod.Portals) do
+            if portal.faction == UtilMod.Faction() then
+                local index = #self.portalRows + 1
+                local y = -66 - (index - 1) * PORTAL_ROW_PITCH
+                local holder = CreateFrame("Frame", nil, portals)
+                holder:SetSize(PORTAL_LIST_WIDTH, PORTAL_ROW_HEIGHT)
+                holder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)
+
+                local icon = holder:CreateTexture(nil, "ARTWORK")
+                icon:SetSize(PORTAL_ICON, PORTAL_ICON)
+                icon:SetPoint("TOPLEFT", holder, "TOPLEFT", 2, 0)
+                icon:SetTexture(portal.icon)
+
+                -- Row layout: <icon> <city
+                -- name> <(unlearned) marker, unlearned only> <offer
+                -- check, visible always and disabled while unlearned>.
+                -- The name label takes the mouse so it can carry the
+                -- hover explanation.
+                local nameLabel = CreateLabel(holder, portal.name, 40, -6, 104, "GameFontHighlightSmall")
+                nameLabel:EnableMouse(true)
+
+                local unlearnedLabel = CreateLabel(holder, "(unlearned)", 148, -6, 80, "GameFontDisableSmall")
+                unlearnedLabel:SetTextColor(0.55, 0.55, 0.55)
+                unlearnedLabel:Hide()
+
+                -- "Offer" check button bound to MuberDB.destinations.
+                -- Forever's UICheckButtonTemplate is pure art (no OnClick
+                -- script, no auto-toggle), so the click computes the
+                -- desired state from the DB and the refresh re-syncs the
+                -- widget from the DB; this is correct whether or not the
+                -- engine toggles CheckButtons natively. Button:SetEnabled
+                -- (inherited by CheckButton) works on Forever: unlearned
+                -- rows keep the check visible but disabled (RefreshPortals);
+                -- SetDestination still refuses a stray click as defense.
+                local check = CreateFrame("CheckButton", nil, holder, "UICheckButtonTemplate")
+                check:SetSize(24, 24)
+                check:SetPoint("TOPLEFT", holder, "TOPLEFT", 232, -2)
+                check:SetScript("OnClick", SafeClick(function()
+                    ServicesMod.SetDestination(portal.code, not MuberDB.destinations[portal.code])
+                end))
+
+                local priceEdit = CreateNumericEditBox(holder, 40, ServicesMod.PortalPrice(portal.code),
+                    "Leave empty to use the default price.",
+                    function(self, text)
+                        if text == nil or text == "" then
+                            -- Empty box: back to the default price. This
+                            -- is the one reset path (the Reset button is
+                            -- gone); typing any amount saves it.
+                            ServicesMod.ResetPrice(portal.code)
+                            -- Resync the box to the effective price so the
+                            -- grey state shows a number, not an empty box.
+                            -- The refresh inside ResetPrice cannot do this:
+                            -- its typing guard still sees the pre-commit
+                            -- text and refuses to clobber it.
+                            local price = UtilMod.FormatGold(ServicesMod.PortalPrice(portal.code))
+                            self:SetText(price)
+                            self.lastText = price
+                        elseif ServicesMod.SetPrice(portal.code, text) then
+                            self.lastText = text
+                        end
+                    end)
+                priceEdit:SetPoint("TOPLEFT", holder, "TOPLEFT", 266, -4)
+
+                local gLabel = CreateLabel(holder, "g", 310, -6, 12, "GameFontHighlightSmall")
+                local defaultLabel = CreateLabel(holder, "default", 324, -6, 50, "GameFontDisableSmall")
+                local freeLabel = CreateLabel(holder, "|cff78c778FREE|r", 266, -6, 50, "GameFontHighlightSmall")
+                freeLabel:Hide()
+
+                self.portalRows[#self.portalRows + 1] = {
+                    portal = portal, holder = holder, icon = icon, nameLabel = nameLabel,
+                    unlearnedLabel = unlearnedLabel,
+                    check = check, priceEdit = priceEdit, gLabel = gLabel, defaultLabel = defaultLabel,
+                    freeLabel = freeLabel,
+                }
+            end
+        end
+
+        -- The free/default line (the -166 band), ONE row, entirely in
+        -- the left column: the default price block first - coin +
+        -- label + box + "g" - then the free-portals check with its
+        -- label. Enter or focus loss commits; a portal with its own
+        -- price ignores the default. The coin fronts the block, the
+        -- label and the "g" sit level on the line.
+        self.defaultPriceCoin = portals:CreateTexture(nil, "ARTWORK")
+        self.defaultPriceCoin:SetSize(14, 14)
+        self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -169)
+        self.defaultPriceCoin:SetTexture(ConstantsMod.CoinIcon)
+        self.defaultPriceLabel = CreateLabel(portals, "Default price", 34, -171, 90, "GameFontNormalSmall")
+        self.defaultPriceEdit = CreateNumericEditBox(portals, 40, MuberDB.defaultPrice,
+            "Enter the default advertised price in gold, up to two decimals. 0 means free. A portal with its own price ignores the default.",
+            function(self, text)
+                if ServicesMod.SetPrice(nil, text) then self.lastText = text end
+            end)
+        self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 128, -168)
+        self.defaultPriceGLabel = CreateLabel(portals, "g", 172, -171, 12, "GameFontHighlightSmall")
+
+        self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
+        self.freeCheck:SetSize(24, 24)
+        self.freeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 200, -166)
+        self.freeCheck:SetScript("OnClick", SafeClick(function()
+            ServicesMod.SetFree(not MuberDB.free)
+        end))
+        SetControlTooltip(self.freeCheck, "List every enabled portal at 0 gold. Unchecking restores your saved prices.")
+        -- Anchor the label LEFT to the checkbox's RIGHT edge so
+        -- its vertical center matches the 24px checkbox.
+        self.freePortalsLabel = CreateLabel(portals, "Free portals (all prices 0)", 228, -164, 240, "GameFontHighlightSmall")
+        self.freePortalsLabel:ClearAllPoints()
+        self.freePortalsLabel:SetPoint("LEFT", self.freeCheck, "RIGHT", 4, 0)
+
+        -- The column divider: a vertical hairline between the portal
+        -- rows and the Muber Eats column. It spans the portal rows and
+        -- stops above the free/default line (-166), so that line and
+        -- the note row below run undivided, full width.
+        local divider = portals:CreateTexture(nil, "ARTWORK")
+        divider:SetSize(1, 96)
+        divider:SetPoint("TOPLEFT", portals, "TOPLEFT", 620, -66)
+        divider:SetColorTexture(1, 1, 1, 0.25)
+        self.columnDivider = divider
+
+        -- Muber Eats. The mage optionally offers conjured food
+        -- and water with the portal service; each row is an offer check
+        -- plus a price box. 0 means free, and while the offer stands and
+        -- its price reads free a green FREE marker takes the "g" suffix's
+        -- place, so the free state never hides behind an unexplained zero.
+        -- The rows always show: the check is the only
+        -- way to offer, and unchecking withdraws the offer but keeps the
+        -- price string for the next check. The beacon tail carries the
+        -- offers (Beacons.BuildBeacon); riders request them per booking
+        -- on the Find tab.
+        -- The block is the right column beside the portal rows: the
+        -- label heads it in the header band (level with the Portal /
+        -- Offer / Price headers), the rows keep the
+        -- <icon> <name> <check> <price box> <g|FREE> order with
+        -- tightened gaps (the w44 name ends x=702, the check follows at
+        -- x=706). The food row aligns with the first portal row (top
+        -- -66); the water row sits one 34px pitch below.
+        self.muberEatsLabel = CreateLabel(portals, "Muber Eats", 634, -52, 120, "GameFontNormalSmall")
+
+        self.foodIcon = portals:CreateTexture(nil, "ARTWORK")
+        self.foodIcon:SetSize(18, 18)
+        self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -69)
+        self.foodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
+        self.foodLabel = CreateLabel(portals, "Food", 658, -72, 44, "GameFontHighlightSmall")
+        self.offerFoodCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
+        self.offerFoodCheck:SetSize(24, 24)
+        self.offerFoodCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 706, -66)
+        self.offerFoodCheck:SetScript("OnClick", SafeClick(function()
+            ServicesMod.SetMuberEats("food", not MuberDB.offerFood)
+        end))
+        SetControlTooltip(self.offerFoodCheck, "Offer conjured food with your portals. 0 means free. Checking with an empty box sets the price to 0.")
+        self.foodEdit = CreateNumericEditBox(portals, 40, MuberDB.foodPrice,
+            "Enter the food price in gold, up to two decimals. 0 means free.",
+            function(self, text)
+                if ServicesMod.SetMuberEatsPrice("food", text) then self.lastText = text end
+            end)
+        self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 736, -68)
+        self.foodGLabel = CreateLabel(portals, "g", 780, -70, 12, "GameFontHighlightSmall")
+        -- The green FREE marker sits in the "g" suffix's place; the
+        -- Refresh swaps the two while a free offer stands. Hidden at
+        -- build like the portal rows' free labels.
+        self.foodFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 780, -70, 50, "GameFontHighlightSmall")
+        self.foodFreeLabel:Hide()
+
+        self.waterIcon = portals:CreateTexture(nil, "ARTWORK")
+        self.waterIcon:SetSize(18, 18)
+        self.waterIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -103)
+        self.waterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
+        self.waterLabel = CreateLabel(portals, "Water", 658, -106, 44, "GameFontHighlightSmall")
+        self.offerWaterCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
+        self.offerWaterCheck:SetSize(24, 24)
+        self.offerWaterCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 706, -100)
+        self.offerWaterCheck:SetScript("OnClick", SafeClick(function()
+            ServicesMod.SetMuberEats("water", not MuberDB.offerWater)
+        end))
+        SetControlTooltip(self.offerWaterCheck, "Offer conjured water with your portals. 0 means free. Checking with an empty box sets the price to 0.")
+        self.waterEdit = CreateNumericEditBox(portals, 40, MuberDB.waterPrice,
+            "Enter the water price in gold, up to two decimals. 0 means free.",
+            function(self, text)
+                if ServicesMod.SetMuberEatsPrice("water", text) then self.lastText = text end
+            end)
+        self.waterEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 736, -102)
+        self.waterGLabel = CreateLabel(portals, "g", 780, -104, 12, "GameFontHighlightSmall")
+        self.waterFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 780, -104, 50, "GameFontHighlightSmall")
+        self.waterFreeLabel:Hide()
+
+        -- The single global driver note. The row spans the full
+        -- width: the icon fronts it on the content's left margin, the
+        -- label anchors RIGHT to the box's LEFT edge (the
+        -- free-portals label pattern) so it centers on the 24px box,
+        -- and the box stretches to x=1220, just inside the 1240 right
+        -- margin. The 64-char cap rides with
+        -- SetMaxLetters and Services.SetNote is the writer of record.
+        -- The note rides the beacon's field 11 and shows in the Find
+        -- tab for the selected listing.
+        self.noteIcon = portals:CreateTexture(nil, "ARTWORK")
+        self.noteIcon:SetSize(18, 18)
+        self.noteIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -197)
+        self.noteIcon:SetTexture(ConstantsMod.NoteIcon)
+        self.noteEdit = CreateTextEditBox(portals, 1102, MuberDB.note,
+            "A note riders see when they select your listing (max 64 characters). Leave it empty for no note.",
+            function(self, text)
+                if ServicesMod.SetNote(text) then self.lastText = text end
+            end)
+        self.noteEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 118, -194)
+        self.noteLabel = CreateLabel(portals, "Driver note", 12, -324, 80, "GameFontNormalSmall")
+        self.noteLabel:ClearAllPoints()
+        self.noteLabel:SetPoint("RIGHT", self.noteEdit, "LEFT", -4, 0)
+
+        -- Inbound requests get their own titled section filling the
+        -- band below the note row, visually separated by a full-width
+        -- hairline. The ten-row pool starts at -248 with the
+        -- REQUEST_ROW_PITCH; the last row ends at -522, well inside
+        -- the content bottom. Overflow beyond the pool collapses
+        -- into a "+N more" line (RefreshPortals).
+        local separator = portals:CreateTexture(nil, "ARTWORK")
+        separator:SetSize(PORTAL_LIST_WIDTH, 1)
+        separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -220)
+        separator:SetColorTexture(1, 1, 1, 0.25)
+        self.requestSeparator = separator
+        self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -226, 300, "GameFontNormal")
+        for index = 1, ConstantsMod.MaxVisibleRequests do
+            local y = -248 - ((index - 1) * REQUEST_ROW_PITCH)
+            local rowHolder = CreateFrame("Frame", nil, portals)
+            rowHolder:SetSize(PORTAL_LIST_WIDTH, 22)
+            rowHolder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)
+            rowHolder.label = CreateLabel(rowHolder, "", 0, 0, 1052, "GameFontHighlightSmall")
+            -- RefreshPortals() wires per-item Accept/Decline handlers
+            -- before showing a row; the creation-time handlers are no-ops
+            -- so a stale row index can never fire ReplyToRequest.
+            -- The label widens with the row and the answer
+            -- buttons shift right to keep the row spanning the content;
+            -- Decline ends at x=1222, inside the 1228px row.
+            rowHolder.accept = CreateButton(rowHolder, "Accept", 1060, 0, 72, 22, function() end)
+            rowHolder.decline = CreateButton(rowHolder, "Decline", 1138, 0, 84, 22, function() end)
+            self.requestRows[index] = rowHolder
+        end
+    end
+end
+
+function UI:RefreshPortals()
+    local learned = #ServicesMod.EnabledPortals()
+    if MuberDB.online then
+        self.portalStateLabel:SetText("Portal service: |cff78c778OFFERING|r")
+    elseif learned == 0 then
+        self.portalStateLabel:SetText("Portal service: |cffffcc66NOT OFFERING|r (check a learned portal below)")
+    else
+        self.portalStateLabel:SetText("Portal service: |cffcc7777NOT OFFERING|r")
+    end
+    self.onlineButton:SetText(MuberDB.online and "Stop offering" or "Start offering")
+    -- Disable the button when there is nothing to offer:
+    -- the native disabled grey-out is the only disabled
+    -- cue; the extra SetAlpha dimming is gone. SetEnabled is lockdown-
+    -- sensitive (AGENTS.md rule 6), so it applies only outside combat and the
+    -- next refresh re-applies it. The OnClick guard is the defense either way.
+    local canOffer = MuberDB.online or learned > 0
+    if UtilMod.CanMutateUI() then self.onlineButton:SetEnabled(canOffer) end
+
+    for _, entry in ipairs(self.portalRows) do
+        local portal = entry.portal
+        local isLearned = ServicesMod.IsPortalLearned(portal)
+        if isLearned == false then
+            -- Grey name plus the separate "(unlearned)" marker; no price box.
+            -- The check is disabled below and SetDestination refuses a
+            -- stray click as defense. The name label carries the hover
+            -- explanation.
+            entry.nameLabel:SetText("|cff888888" .. portal.name .. "|r")
+            entry.unlearnedLabel:Show()
+            entry.priceEdit:Hide()
+            entry.gLabel:Hide()
+            entry.defaultLabel:Hide()
+            entry.freeLabel:Hide()
+        elseif MuberDB.free then
+            -- Free mode: price boxes hidden, green FREE label instead.
+            entry.nameLabel:SetText(portal.name)
+            entry.unlearnedLabel:Hide()
+            entry.priceEdit:Hide()
+            entry.gLabel:Hide()
+            entry.defaultLabel:Hide()
+            entry.freeLabel:Show()
+        else
+            entry.nameLabel:SetText(portal.name)
+            entry.unlearnedLabel:Hide()
+            entry.freeLabel:Hide()
+            entry.priceEdit:Show()
+            entry.gLabel:Show()
+            -- Prefill the effective price, but never clobber text the player
+            -- is typing (a network refresh must not eat an in-progress edit):
+            -- only resync when the box still holds the last synced text.
+            if entry.priceEdit.lastText == nil or entry.priceEdit:GetText() == entry.priceEdit.lastText then
+                local price = UtilMod.FormatGold(ServicesMod.PortalPrice(portal.code))
+                entry.priceEdit:SetText(price)
+                entry.priceEdit.lastText = price
+            end
+            if MuberDB.prices[portal.code] == nil then
+                -- Default state: grey number plus the grey "default" label.
+                entry.priceEdit:SetTextColor(0.55, 0.55, 0.55)
+                entry.defaultLabel:SetText("default")
+                entry.defaultLabel:Show()
+            else
+                -- Own price: white number.
+                entry.priceEdit:SetTextColor(1, 1, 1)
+                entry.defaultLabel:Hide()
+            end
+        end
+        entry.check:SetChecked(not not MuberDB.destinations[portal.code])
+        -- Unlearned rows keep the check visible but disabled: the native
+        -- grey-out states it better than a hole in the row, and Button
+        -- :SetEnabled (which CheckButton inherits) works on Forever. The
+        -- disabled check cannot be clicked in-game; SetDestination still
+        -- refuses a stray script call as defense. Show/Enable are plain
+        -- widget state and always apply, matching the sibling calls above.
+        entry.check:Show()
+        entry.check:SetEnabled(isLearned ~= false)
+        SetControlTooltip(entry.check, PortalTooltip(portal, isLearned))
+        -- The name label carries the same explanation (it keeps the mouse).
+        SetControlTooltip(entry.nameLabel, PortalTooltip(portal, isLearned))
+    end
+
+    self.freeCheck:SetChecked(not not MuberDB.free)
+
+    -- The Muber Eats offer checks mirror the DB (the same resync
+    -- pattern as freeCheck and the portal checks). The price boxes keep the
+    -- typing guard of the portal price boxes: a network refresh must never
+    -- eat an in-progress edit, so resync only when the box still holds the
+    -- last synced text.
+    self.offerFoodCheck:SetChecked(not not MuberDB.offerFood)
+    self.offerWaterCheck:SetChecked(not not MuberDB.offerWater)
+    if self.foodEdit.lastText == nil or self.foodEdit:GetText() == self.foodEdit.lastText then
+        self.foodEdit:SetText(MuberDB.foodPrice or "")
+        self.foodEdit.lastText = MuberDB.foodPrice or ""
+    end
+    if self.waterEdit.lastText == nil or self.waterEdit:GetText() == self.waterEdit.lastText then
+        self.waterEdit:SetText(MuberDB.waterPrice or "")
+        self.waterEdit.lastText = MuberDB.waterPrice or ""
+    end
+    -- The green FREE marker mirrors the rider's free reading: it shows
+    -- while the offer stands AND its price reads free, taking the "g"
+    -- suffix's place, so a free offer never hides behind an unexplained
+    -- zero. SetMuberEats and SetMuberEatsPrice both Refresh, so checking
+    -- and committing keep it in sync.
+    if MuberDB.offerFood and UtilMod.MuberEatsIsFree(MuberDB.foodPrice) then
+        self.foodFreeLabel:Show()
+        self.foodGLabel:Hide()
+    else
+        self.foodFreeLabel:Hide()
+        self.foodGLabel:Show()
+    end
+    if MuberDB.offerWater and UtilMod.MuberEatsIsFree(MuberDB.waterPrice) then
+        self.waterFreeLabel:Show()
+        self.waterGLabel:Hide()
+    else
+        self.waterFreeLabel:Hide()
+        self.waterGLabel:Show()
+    end
+    -- The note box carries the same typing guard: a beacon-driven
+    -- refresh resyncs an untouched box, never an in-progress edit.
+    if self.noteEdit.lastText == nil or self.noteEdit:GetText() == self.noteEdit.lastText then
+        self.noteEdit:SetText(MuberDB.note or "")
+        self.noteEdit.lastText = MuberDB.note or ""
+    end
+
+    -- Requests section: title carries the pending count; rows keep the
+    -- per-refresh wiring of the click handlers (no stale row index).
+    -- Overflow: when more requests are pending than the pool holds, the
+    -- last slot becomes a "+N more" line (its answer buttons hidden) and
+    -- the title keeps the true count.
+    local pending = ServicesMod.PendingIncoming()
+    local pendingCount = #pending
+    local overflow = pendingCount > ConstantsMod.MaxVisibleRequests
+    local realCount = overflow and (ConstantsMod.MaxVisibleRequests - 1) or pendingCount
+    self.requestsTitle:SetText("Requests (" .. pendingCount .. ")")
+    for index, row in ipairs(self.requestRows) do
+        if overflow and index == ConstantsMod.MaxVisibleRequests then
+            local hidden = pendingCount - (ConstantsMod.MaxVisibleRequests - 1)
+            row.label:SetText("|cff78c778+" .. hidden .. " more|r")
+            row.accept:Hide()
+            row.decline:Hide()
+            row:Show()
+        elseif index <= realCount then
+            local request = pending[index]
+            local item = request
+            local portal = ConstantsMod.PortalByCode[request.portalCode]
+            -- A request that carried a Muber Eats flag names them on
+            -- the row, so the driver knows what to bring before accepting.
+            local muberEatsNote = ""
+            if request.muberEats then
+                if request.muberEats:find("F", 1, true) then muberEatsNote = muberEatsNote .. " + food" end
+                if request.muberEats:find("W", 1, true) then muberEatsNote = muberEatsNote .. " + water" end
+            end
+            row.label:SetText(UtilMod.ShortName(request.customer) .. "  to " ..
+                (portal and portal.name or request.portalCode) .. "  " .. UtilMod.FormatGold(request.price or 0) .. "g" ..
+                muberEatsNote)
+            row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
+            row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
+            SetControlTooltip(row.accept, "Accept this portal request. Inviting and casting remain manual.")
+            SetControlTooltip(row.decline, "Decline this portal request.")
+            row.accept:Show()
+            row.decline:Show()
+            row:Show()
+        else
+            row:Hide()
+        end
+    end
+end

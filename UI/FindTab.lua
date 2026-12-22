@@ -1,0 +1,663 @@
+-- Find a Portal tab: the driver listing with the destination filter, the
+-- request panel and the rate row. Split out of UI/MainFrame.lua so each
+-- tab owns its build and refresh in one file; the methods live on the UI
+-- table (NS.UI) so the Refresh dispatch and the tests see them like every
+-- other tab's methods.
+
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+NS.Module("UI.FindTab", { "Core.Constants", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame" })
+local UtilMod = NS.Mod("Core.Util")
+local ConstantsMod = NS.Mod("Core.Constants")
+local ServicesMod = NS.Mod("Services.PortalServices")
+local TransportMod = NS.Mod("Core.Net.Transport")
+local WidgetsMod = NS.Mod("UI.Widgets")
+local UI = NS.UI
+local SafeClick = WidgetsMod.SafeClick
+local SetControlTooltip = WidgetsMod.SetControlTooltip
+local CreateLabel = WidgetsMod.CreateLabel
+local CreateButton = WidgetsMod.CreateButton
+local AddHeader = WidgetsMod.AddHeader
+local AddSelectionBorder = WidgetsMod.AddSelectionBorder
+
+-- Find tab list: row pitch/height, column offsets and the scroll viewport.
+-- The content spans the full width: lists and rows run x=12..1240, the same
+-- 12px margins as the rest of the content frame, and the columns spread with
+-- them.
+local LIST_WIDTH = 1228
+-- The viewport height leaves room for the note line under the list (the list
+-- still scrolls; a 340px viewport shows 11 rows of the 30px pitch).
+local LIST_VIEWPORT = 340
+local ROW_PITCH, ROW_HEIGHT = 30, 26
+local ROW_WIDTH = LIST_WIDTH
+local NAME_COL_X, NAME_COL_WIDTH = 6, 290
+local ZONE_COL_X, ZONE_COL_WIDTH = 306, 180
+local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 496, 20, 150
+
+-- Find tab request panel: destination buttons and the offer controls.
+local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
+
+-- The request box (MUB-51): the dark panel behind the request section, from
+-- the header through the latest-request line; the rate row stays outside it.
+-- Colors and shape from the Find draft (MUB-7-draft-A-find.svg).
+local REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = -454, 144
+local REQUEST_BOX_FILL = { 31 / 255, 26 / 255, 19 / 255 }
+local REQUEST_BOX_BORDER = { 90 / 255, 74 / 255, 42 / 255 }
+
+-- The shell's content width (1280 - 2 * 14 side margins); kept local like
+-- the other tab geometry so this file reads on its own. The Scan button
+-- pins to its right edge.
+local CONTENT_WIDTH = 1252
+
+local function DestinationsForListing(listing)
+    local result = {}
+    if not listing then return result end
+    for _, portal in ipairs(ConstantsMod.Portals) do
+        if listing.prices and listing.prices[portal.code] ~= nil then
+            result[#result + 1] = portal
+        end
+    end
+    return result
+end
+
+-- The portal a fresh listing selection lands on: the destination filter city
+-- when the listing offers it (selecting a city preselects it in the
+-- request panel), else the first offered portal.
+local function FirstChoicePortal(listing)
+    if listing and UI.findFilter and listing.prices and listing.prices[UI.findFilter] ~= nil then
+        return UI.findFilter
+    end
+    local choices = DestinationsForListing(listing)
+    return choices[1] and choices[1].code or nil
+end
+
+-- Mage rows are children of the Find-tab scroll child and are created on
+-- demand by RefreshFind(), so the pool always covers the full listing
+-- count. Plain buttons (no Blizzard template) with name, zone and one icon
+-- plus price per offered portal; hover highlight and a gold selection
+-- border, no text prefix.
+local function CreateMageRow(scrollChild, index)
+    local row = CreateFrame("Button", nil, scrollChild)
+    row:SetSize(ROW_WIDTH, ROW_HEIGHT)
+    row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, -((index - 1) * ROW_PITCH))
+    row:RegisterForClicks("LeftButtonUp")
+
+    local highlight = row:CreateTexture(nil, "HIGHLIGHT")
+    highlight:SetSize(ROW_WIDTH, ROW_HEIGHT)
+    highlight:SetPoint("TOPLEFT", row, "TOPLEFT")
+    highlight:SetColorTexture(1, 1, 1, 0.12)
+    highlight:Hide()
+    row.highlightTex = highlight
+    row:SetScript("OnEnter", function(self) self.highlightTex:Show() end)
+    row:SetScript("OnLeave", function(self) self.highlightTex:Hide() end)
+
+    row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.nameText:SetPoint("TOPLEFT", row, "TOPLEFT", NAME_COL_X, -2)
+    row.nameText:SetWidth(NAME_COL_WIDTH)
+    row.nameText:SetJustifyH("LEFT")
+
+    row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.zoneText:SetPoint("TOPLEFT", row, "TOPLEFT", ZONE_COL_X, -2)
+    row.zoneText:SetWidth(ZONE_COL_WIDTH)
+    row.zoneText:SetJustifyH("LEFT")
+
+    row.cells = {}
+    for slot = 1, DEST_MAX do
+        local icon = row:CreateTexture(nil, "ARTWORK")
+        icon:SetSize(PORTAL_ICON_SIZE, PORTAL_ICON_SIZE)
+        icon:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -3)
+        icon:Hide()
+        local price = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        price:SetPoint("LEFT", icon, "RIGHT", 4, 0)
+        price:SetJustifyH("LEFT")
+        price:Hide()
+        row.cells[#row.cells + 1] = { icon = icon, price = price }
+    end
+
+    -- Favorite toggle (MUB-45): the chocolate-box icon on the row's right
+    -- edge, past the last portal cell. Natural tint when the driver is a
+    -- favorite, dim grey when not; RefreshFind re-syncs the tint and the
+    -- tooltip, and the click writes Services.ToggleFavorite. The child
+    -- button consumes the click, so toggling a favorite does not also
+    -- select the driver.
+    row.favButton = CreateFrame("Button", nil, row)
+    row.favButton:SetSize(20, 20)
+    row.favButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -3)
+    row.favButton:RegisterForClicks("LeftButtonUp")
+    row.favIcon = row.favButton:CreateTexture(nil, "ARTWORK")
+    row.favIcon:SetSize(20, 20)
+    row.favIcon:SetPoint("CENTER", row.favButton, "CENTER")
+    row.favIcon:SetTexture(ConstantsMod.FavoriteIcon)
+    row.favButton:SetScript("OnClick", SafeClick(function(self)
+        if self.mageName then ServicesMod.ToggleFavorite(self.mageName) end
+    end))
+
+    row.border = AddSelectionBorder(row, ROW_WIDTH, ROW_HEIGHT)
+    row:SetScript("OnClick", SafeClick(function(self)
+        if not self.mageName then return end
+        UI.selectedMage = self.mageName
+        UI.selectedPortal = FirstChoicePortal(NS.State.listings[UtilMod.NameKey(self.mageName)])
+        UI:Refresh()
+    end))
+    return row
+end
+
+-- Built once from UI:Show() through the addTab closure, which registers
+-- the tab and returns its content frame.
+function UI:BuildFindTab(addTab)
+    local tabIcons = ConstantsMod.TabIcons
+    local find = addTab("find", "Find a Portal", tabIcons.Find)
+
+    -- Blizzard's own presence circle from the friends frame
+    -- (friends-status-online / friends-status-offline atlases), set
+    -- untinted in RefreshFind like Blizzard_SocialUIShared does; the soft
+    -- colors are baked into the art, drawn at the native 19x19. The circle
+    -- anchors RIGHT-to-LEFT on the status text: the text's LEFT edge
+    -- midpoint is the label's vertical centre, so the circle stays centred
+    -- at any font height, where the old hand-computed TOPLEFT offset
+    -- assumed a taller line than GameFontNormal has and read low in game.
+    -- The -6 gap keeps the old span; the text reaches the x=1240 margin.
+    self.statusText = CreateLabel(find, "Not connected to MuberNet", 37, -6, 1203, "GameFontNormal")
+    self.statusDot = find:CreateTexture(nil, "ARTWORK")
+    self.statusDot:SetSize(19, 19)
+    self.statusDot:SetPoint("RIGHT", self.statusText, "LEFT", -6, 0)
+    -- Scan moved off the status row onto the city filter row,
+    -- right-aligned to the same x=1240 right
+    -- margin the lists now reach, so the status row is text only and the
+    -- list below is not squeezed beside a Scan column.
+    self.scanButton = CreateButton(find, "Scan", CONTENT_WIDTH - 88, -36, 76, 24, function() ServicesMod.ScanForMages() end,
+        "Ask the network for Drivers offering portals.")
+
+    -- Destination filter: "All" plus one city icon button per own-faction
+    -- portal. Exactly one is selected (gold border); the choice is not
+    -- saved and the window always opens on "All".
+    self.findFilter = nil
+    self.filterButtons = {}
+    local allButton = CreateButton(find, "All", 12, -36, 40, 24, function()
+        UI.findFilter = nil
+        UI:Refresh()
+    end, "Show every Driver, regardless of destination.")
+    self.filterButtons[#self.filterButtons + 1] = {
+        code = nil, button = allButton, border = AddSelectionBorder(allButton, 40, 24),
+    }
+    for _, portal in ipairs(ConstantsMod.Portals) do
+        if portal.faction == UtilMod.Faction() then
+            -- Slot after "All": All is already in the table, so the first
+            -- city is slot 2 (x=58). Using the raw count put the first
+            -- city at x=28, under the 40px-wide "All" button.
+            local index = #self.filterButtons + 1
+            local button = CreateFrame("Button", nil, find)
+            button:SetSize(24, 24)
+            button:SetPoint("TOPLEFT", find, "TOPLEFT", 58 + (index - 2) * 30, -36)
+            button:RegisterForClicks("LeftButtonUp")
+            local icon = button:CreateTexture(nil, "ARTWORK")
+            icon:SetSize(16, 16)
+            icon:SetPoint("CENTER", button, "CENTER")
+            icon:SetTexture(portal.icon)
+            local code = portal.code
+            button:SetScript("OnClick", SafeClick(function()
+                -- Selecting a city filters the list and preselects the
+                -- city in the request panel for the current selection.
+                UI.findFilter = code
+                local key = UI.selectedMage and UtilMod.NameKey(UI.selectedMage)
+                local listing = key and NS.State.listings[key]
+                if listing and listing.prices and listing.prices[code] ~= nil then
+                    UI.selectedPortal = code
+                end
+                UI:Refresh()
+            end))
+            SetControlTooltip(button, "Show only Drivers offering a portal to " .. portal.name .. ".")
+            self.filterButtons[#self.filterButtons + 1] = {
+                code = code, button = button, border = AddSelectionBorder(button, 24, 24),
+            }
+        end
+    end
+
+    -- Column headers over the list, yellow, with a hairline divider
+    -- between the header row and the first listing.
+    self.findHeaders = {
+        AddHeader(find, "Mage", 12, -66, 120),
+        AddHeader(find, "Zone", ZONE_COL_X, -66, ZONE_COL_WIDTH),
+        AddHeader(find, "Portals", PORTAL_COL_X, -66, 200),
+    }
+    local findHeaderDivider = find:CreateTexture(nil, "ARTWORK")
+    findHeaderDivider:SetSize(LIST_WIDTH, 1)
+    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -80)
+    findHeaderDivider:SetColorTexture(1, 1, 1, 0.25)
+    self.findHeaderDivider = findHeaderDivider
+
+    -- The mage list lives in a scroll frame so any listing count is
+    -- reachable. The template ships wheel handlers but the client only
+    -- dispatches wheel events to frames that opt in, so enable it once
+    -- here, at creation time.
+    local mageScroll = CreateFrame("ScrollFrame", nil, find, "UIPanelScrollFrameTemplate")
+    mageScroll:SetSize(LIST_WIDTH, LIST_VIEWPORT)
+    mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -84)
+    mageScroll:EnableMouseWheel(true)
+    local mageScrollChild = CreateFrame("Frame", nil, mageScroll)
+    mageScroll:SetScrollChild(mageScrollChild)
+    mageScrollChild:SetSize(LIST_WIDTH, ROW_PITCH)
+    self.mageScroll = mageScroll
+    self.mageScrollChild = mageScrollChild
+
+    -- Rows are children of the scroll child and are created on demand by
+    -- RefreshFind() (CreateMageRow above), so the pool covers any count.
+    self.mageRows = {}
+
+    -- Re-centered on the 340px viewport ((84 + 424) / 2 = 254).
+    self.emptyState = CreateLabel(find,
+        "No Drivers are offering portals right now. Click Scan to ask the network.",
+        12, -254, LIST_WIDTH, "GameFontHighlightSmall")
+    self.emptyState:SetJustifyH("CENTER")
+    self.emptyState:SetShown(false)
+
+    -- The selected driver's note line, in the band between the list and
+    -- the request box (list ends -424, box starts -454). Hidden unless
+    -- the selected listing carries a note (RefreshFind).
+    self.noteText = CreateLabel(find, "", 12, -432, LIST_WIDTH, "GameFontHighlightSmall")
+    self.noteText:SetShown(false)
+
+    -- The request box (MUB-51): the dark panel behind the whole request
+    -- section, per the Find draft. It spans the header through the
+    -- latest-request line; the rate row below stays outside. Always
+    -- shown: the section always carries the no-selection hint, so there
+    -- is no state where the box would be empty.
+    self.requestBox = WidgetsMod.CreateBoxedPanel(find, 12, REQUEST_BOX_TOP,
+        LIST_WIDTH, REQUEST_BOX_HEIGHT, REQUEST_BOX_FILL, REQUEST_BOX_BORDER)
+
+    -- Request panel inside the box.
+    self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 12, -462, 430, "GameFontHighlight")
+    self.destButtons = {}
+    for index = 1, DEST_MAX do
+        local x = 12 + (index - 1) * DEST_PITCH
+        local button = CreateFrame("Button", nil, find)
+        button:SetSize(DEST_SIZE, DEST_SIZE)
+        button:SetPoint("TOPLEFT", find, "TOPLEFT", x, -484)
+        button:RegisterForClicks("LeftButtonUp")
+        local icon = button:CreateTexture(nil, "ARTWORK")
+        icon:SetSize(DEST_SIZE - 8, DEST_SIZE - 8)
+        icon:SetPoint("CENTER", button, "CENTER")
+        button:SetScript("OnClick", SafeClick(function(self)
+            if not self.portalCode then return end
+            UI.selectedPortal = self.portalCode
+            UI:Refresh()
+        end))
+        button:Hide()
+        local price = CreateLabel(find, "", x - 6, -520, DEST_SIZE + 12, "GameFontDisableSmall")
+        price:SetJustifyH("CENTER")
+        price:Hide()
+        self.destButtons[#self.destButtons + 1] = {
+            button = button, icon = icon, price = price,
+            border = AddSelectionBorder(button, DEST_SIZE, DEST_SIZE),
+        }
+    end
+
+    -- The requester pays the listing's advertised price, so the
+    -- request button carries the destination alone, centered against the
+    -- destination-button row. RefreshFind dims and disables it
+    -- while no mage and portal are selected; a disabled button cannot
+    -- show a tooltip on Forever, so none shows in that state. The
+    -- OnClick guard below stays as defense.
+    self.requestButton = CreateButton(find, "Request Portal", 170, -487, 140, 26, function()
+        if UI.selectedMage and UI.selectedPortal then
+            -- The ticked muberEats ride as the request flag.
+            -- Only shown checks contribute (RefreshFind clears a hidden
+            -- check's flag), so a stale tick can never ride.
+            local muberEats
+            if UI.findFood and UI.findWater then muberEats = "FW"
+            elseif UI.findFood then muberEats = "F"
+            elseif UI.findWater then muberEats = "W" end
+            ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal, muberEats)
+        end
+    end)
+
+    -- The Muber Eats request row. Each check shows only when the
+    -- selected Driver offers that Muber Eats (RefreshFind gates on the
+    -- listing) and the label carries the offered price. Built hidden so a
+    -- client with no selection never shows a stale row; the click toggles
+    -- the rider-side flag and re-syncs through RefreshFind.
+    self.foodCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+    self.foodCheck:SetSize(24, 24)
+    self.foodCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -536)
+    self.foodCheck:SetScript("OnClick", SafeClick(function()
+        UI.findFood = not UI.findFood
+        UI:Refresh()
+    end))
+    SetControlTooltip(self.foodCheck, "Request conjured food with the portal.")
+    -- The find* prefix keeps these handles distinct from the My
+    -- Portals offer row's foodIcon/foodLabel/waterIcon/waterLabel. Both
+    -- tabs once wrote the same four names, so the My Portals build (last)
+    -- left the handles pointing at its own widgets and RefreshFind's hide
+    -- branch hid the My Portals offer icons whenever no listing was
+    -- selected - the missing-icons bug this naming prevents.
+    self.findFoodIcon = find:CreateTexture(nil, "ARTWORK")
+    self.findFoodIcon:SetSize(18, 18)
+    self.findFoodIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 42, -539)
+    self.findFoodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
+    self.findFoodLabel = CreateLabel(find, "", 64, -542, 84, "GameFontHighlightSmall")
+    self.waterCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+    self.waterCheck:SetSize(24, 24)
+    self.waterCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 156, -536)
+    self.waterCheck:SetScript("OnClick", SafeClick(function()
+        UI.findWater = not UI.findWater
+        UI:Refresh()
+    end))
+    SetControlTooltip(self.waterCheck, "Request conjured water with the portal.")
+    self.findWaterIcon = find:CreateTexture(nil, "ARTWORK")
+    self.findWaterIcon:SetSize(18, 18)
+    self.findWaterIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 186, -539)
+    self.findWaterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
+    self.findWaterLabel = CreateLabel(find, "", 208, -542, 84, "GameFontHighlightSmall")
+    self.foodCheck:Hide()
+    self.findFoodIcon:Hide()
+    self.findFoodLabel:Hide()
+    self.waterCheck:Hide()
+    self.findWaterIcon:Hide()
+    self.findWaterLabel:Hide()
+
+    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 12, -568, LIST_WIDTH, "GameFontHighlightSmall")
+
+    -- The rate-driver row. Five star buttons appear while any
+    -- outgoing ride is Accepted and unreviewed (the same predicate
+    -- Services.SendReview scans with); "Rated N/5" replaces them once the
+    -- newest ride is rated. Built hidden so a fresh client never shows a
+    -- stale row. The rate row sits below the request box (box bottom
+    -- -598): stars at y=-605 (20px) end well above the content bottom.
+    self.rateLabel = CreateLabel(find, "Rate the ride:", 12, -608, 104, "GameFontHighlightSmall")
+    self.rateStars = {}
+    -- MUB-47: the stars start dim and hovering star N colors stars
+    -- 1..N back to natural. The dim is a vertex color, not alpha: the
+    -- star silhouette stays fully opaque. The art is a texture child
+    -- rather than the button's normal texture because SetVertexColor
+    -- lives on textures, not on Buttons.
+    local STAR_DIM = 0.4
+    local function PaintStars(hovered)
+        for index, star in ipairs(self.rateStars) do
+            if index <= hovered then
+                star.starTex:SetVertexColor(1, 1, 1)
+            else
+                star.starTex:SetVertexColor(STAR_DIM, STAR_DIM, STAR_DIM)
+            end
+        end
+    end
+    for rating = 1, 5 do
+        local star = CreateFrame("Button", nil, find, nil)
+        star:SetSize(20, 20)
+        star:SetPoint("TOPLEFT", find, "TOPLEFT", 120 + (rating - 1) * 24, -605)
+        local starTex = star:CreateTexture(nil, "ARTWORK")
+        starTex:SetSize(20, 20)
+        starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
+        starTex:SetTexture(ConstantsMod.StarIcon)
+        starTex:SetVertexColor(STAR_DIM, STAR_DIM, STAR_DIM)
+        star.starTex = starTex
+        star:RegisterForClicks("LeftButtonUp")
+        star:SetScript("OnClick", SafeClick(function()
+            -- SendReview refreshes the window itself on success.
+            ServicesMod.SendReview(rating)
+        end))
+        -- The tooltip pair goes on first, then the hover paint wraps
+        -- it: SetControlTooltip assigns OnEnter/OnLeave outright, so
+        -- setting the paint handlers before it would lose them.
+        SetControlTooltip(star, "Rate this driver " .. rating .. "/5.")
+        local tooltipEnter, tooltipLeave = star:GetScript("OnEnter"), star:GetScript("OnLeave")
+        star:SetScript("OnEnter", function(self, ...)
+            tooltipEnter(self, ...)
+            PaintStars(rating)
+        end)
+        star:SetScript("OnLeave", function(self, ...)
+            tooltipLeave(self, ...)
+            PaintStars(0)
+        end)
+        self.rateStars[rating] = star
+        star:Hide()
+    end
+    self.rateRatedLabel = CreateLabel(find, "", 120, -608, 300, "GameFontHighlightSmall")
+    self.rateLabel:Hide()
+    self.rateRatedLabel:Hide()
+end
+
+function UI:RefreshFind()
+    -- Status line: the Blizzard presence circle plus the connection text.
+    -- Untinted atlases (colors baked into the art) instead of the
+    -- old neon SetColorTexture square; same mapping as Blizzard's
+    -- SocialUIUtil presence icons. N counts every current listing and
+    -- ignores the destination filter.
+    local allListings = ServicesMod.ListingsSorted()
+    if TransportMod.OnNetwork() then
+        self.statusDot:SetAtlas("friends-status-online")
+        -- Green, the same colour the My Portals offering-state label uses
+        -- for OFFERING, so both tabs read the same state the same way.
+        self.statusText:SetText("|cff78c778Connected to MuberNet - " .. #allListings .. " Drivers offering|r")
+    else
+        self.statusDot:SetAtlas("friends-status-offline")
+        self.statusText:SetText("|cffcc7777Not connected to MuberNet|r")
+    end
+
+    -- Filter buttons: exactly one selected (gold border). The window always
+    -- opens on "All" and the choice is not saved.
+    for _, entry in ipairs(self.filterButtons) do
+        local selected = (entry.code == self.findFilter)
+        if selected then entry.border:Show() else entry.border:Hide() end
+    end
+
+    -- The list itself comes from the service so the UI never sorts or
+    -- compares zones itself.
+    local mages = ServicesMod.ListingsForFinder(self.findFilter)
+    local rows = self.mageRows
+    for index, listing in ipairs(mages) do
+        local row = rows[index]
+        if not row then
+            -- Rows are created on demand so any listing count is reachable.
+            -- This follows the panel's existing pattern: the whole window is
+            -- built and mutated outside combat gating; the only lockdown
+            -- deferrals in the codebase live in Core/Net/Transport.
+            row = CreateMageRow(self.mageScrollChild, index)
+            rows[index] = row
+        end
+        row.mageName = listing.name
+        row:Show()
+        row.nameText:SetText(UtilMod.ShortName(listing.name))
+        row.zoneText:SetText(listing.zone or "Unknown")
+        local selected = (self.selectedMage == listing.name)
+        if selected then row.border:Show() else row.border:Hide() end
+
+        -- One icon plus price per offered portal, own faction only (beacons
+        -- are same-faction anyway; the check keeps injected listings honest).
+        local slot = 0
+        for _, portal in ipairs(ConstantsMod.Portals) do
+            local price = listing.prices[portal.code]
+            if price ~= nil and portal.faction == UtilMod.Faction() then
+                slot = slot + 1
+                local cell = row.cells[slot]
+                if cell then
+                    cell.icon:SetTexture(portal.icon)
+                    cell.icon:Show()
+                    if price == 0 then
+                        cell.price:SetText("|cff78c778FREE|r")
+                    else
+                        cell.price:SetText(UtilMod.FormatGold(price) .. "g")
+                    end
+                    cell.price:Show()
+                end
+            end
+        end
+        for slot = slot + 1, #row.cells do
+            row.cells[slot].icon:Hide()
+            row.cells[slot].price:Hide()
+        end
+
+        -- Favorite toggle state: natural tint when favorited, dim grey
+        -- when not. The button carries the driver name for its click, and
+        -- the tooltip names the action on the current state.
+        local favorite = ServicesMod.IsFavorite(listing.name)
+        row.favButton.mageName = listing.name
+        local tint = favorite and 1 or 0.4
+        row.favIcon:SetVertexColor(tint, tint, tint)
+        SetControlTooltip(row.favButton, favorite
+            and ("Remove " .. listing.name .. " from your favorites.")
+            or ("Add " .. listing.name .. " to your favorites."))
+    end
+    for index = #mages + 1, #rows do
+        rows[index].mageName = nil
+        rows[index].favButton.mageName = nil
+        rows[index]:Hide()
+    end
+
+    self.emptyState:SetShown(#mages == 0)
+
+    -- Size the scroll child to the used extent and clamp the offset so a
+    -- shrunken list cannot leave the view scrolled past the last row.
+    self.mageScrollChild:SetSize(LIST_WIDTH, #mages * ROW_PITCH)
+    local scrollRange = self.mageScroll:GetVerticalScrollRange()
+    if self.mageScroll:GetVerticalScroll() > scrollRange then
+        self.mageScroll:SetVerticalScroll(scrollRange)
+    end
+
+    -- Selection rules: a selection whose listing expired (ListingTTL) or is
+    -- hidden by the destination filter is cleared; a selected portal the
+    -- listing no longer offers falls back to the filter city if offered,
+    -- else the first offered portal.
+    local selectedKey = self.selectedMage and UtilMod.NameKey(self.selectedMage)
+    local selected = selectedKey and NS.State.listings[selectedKey]
+    if selected then
+        local expired = UtilMod.Now() - (selected.seen or 0) > ConstantsMod.ListingTTL
+        local hidden = self.findFilter and (selected.prices or {})[self.findFilter] == nil
+        if expired or hidden then
+            self.selectedMage, self.selectedPortal = nil, nil
+            selected = nil
+        end
+    end
+
+    if selected then
+        self.selectedInfo:SetText("Request a portal from " .. UtilMod.ShortName(self.selectedMage))
+        if not self.selectedPortal or selected.prices[self.selectedPortal] == nil then
+            self.selectedPortal = FirstChoicePortal(selected)
+        end
+    else
+        self.selectedInfo:SetText("Select a Driver above to request a portal.")
+        self.selectedPortal = nil
+    end
+
+    -- The selected driver's note line, between the list and the
+    -- request panel. Shown only while a listed driver with a note stands
+    -- selected; the note arrives on the listing (beacon field 11) and the
+    -- line follows the selection like every other Find control.
+    if selected and type(selected.note) == "string" and selected.note ~= "" then
+        self.noteText:SetText("Note: " .. selected.note)
+        self.noteText:Show()
+    else
+        self.noteText:Hide()
+    end
+
+    -- Destination buttons: one per portal the selected listing offers
+    -- (max 3), price below, gold border on UI.selectedPortal.
+    local choices = selected and DestinationsForListing(selected) or {}
+    for index, entry in ipairs(self.destButtons) do
+        local portal = choices[index]
+        if portal then
+            local price = selected.prices[portal.code]
+            entry.icon:SetTexture(portal.icon)
+            entry.icon:Show()
+            entry.price:SetText(price == 0 and "|cff78c778FREE|r" or (UtilMod.FormatGold(price) .. "g"))
+            entry.price:Show()
+            entry.button:Show()
+            entry.portalCode = portal.code
+            entry.button.portalCode = portal.code -- the OnClick reads self.portalCode
+            if self.selectedPortal == portal.code then entry.border:Show() else entry.border:Hide() end
+            SetControlTooltip(entry.button, "Request a portal to " .. portal.name .. ".")
+        else
+            entry.button:Hide()
+            entry.price:Hide()
+            entry.border:Hide()
+            entry.portalCode = nil
+            entry.button.portalCode = nil
+        end
+    end
+
+    -- The Muber Eats request row. Each check shows only when the
+    -- selected Driver offers that Muber Eats; a hidden check clears its flag
+    -- so a stale tick can never ride a later request. The label carries the
+    -- offered price ("free" or "<n>g").
+    -- The find* handles are the Find request row's own widgets; the
+    -- My Portals offer row's foodIcon/waterIcon are never touched here, so a
+    -- Find refresh can no longer hide them.
+    if selected and selected.food ~= nil then
+        self.foodCheck:Show()
+        self.findFoodIcon:Show()
+        self.findFoodLabel:SetText("Food (" .. UtilMod.MuberEatsPriceText(selected.food) .. ")")
+        self.findFoodLabel:Show()
+        -- The check mirrors the rider-side flag (the same resync pattern as
+        -- the free and destination checks): the harness does not toggle on
+        -- click, and a real click toggles the widget itself, so both paths
+        -- converge on UI.findFood here.
+        self.foodCheck:SetChecked(not not self.findFood)
+    else
+        self.foodCheck:Hide()
+        self.findFoodIcon:Hide()
+        self.findFoodLabel:Hide()
+        self.findFood = nil
+    end
+    if selected and selected.water ~= nil then
+        self.waterCheck:Show()
+        self.findWaterIcon:Show()
+        self.findWaterLabel:SetText("Water (" .. UtilMod.MuberEatsPriceText(selected.water) .. ")")
+        self.findWaterLabel:Show()
+        self.waterCheck:SetChecked(not not self.findWater)
+    else
+        self.waterCheck:Hide()
+        self.findWaterIcon:Hide()
+        self.findWaterLabel:Hide()
+        self.findWater = nil
+    end
+
+    -- Latest outgoing request, colored by status.
+    local latest = MuberDB.outgoing[1]
+    if latest then
+        local portal = ConstantsMod.PortalByCode[latest.portalCode]
+        local color = "|cffffffff"
+        if latest.status == "Pending" or latest.status == "Queued" then color = "|cffffff00"
+        elseif latest.status == "Accepted" then color = "|cff78c778"
+        elseif latest.status == "Declined" then color = "|cffcc7777" end
+        self.outgoingInfo:SetText("Latest request: " .. UtilMod.ShortName(latest.mage) .. " - " ..
+            (portal and portal.name or latest.portalCode) .. " - " .. color .. tostring(latest.status) .. "|r")
+    else
+        self.outgoingInfo:SetText("No portal requests sent.")
+    end
+
+    -- The rate-driver row. Stars while any outgoing ride is
+    -- Accepted and unreviewed - the same newest-first predicate
+    -- Services.SendReview scans with - otherwise "Rated N/5" for the newest
+    -- rated ride, and hidden when nothing is rateable. The rating is read
+    -- defensively (validated on read, like paidAt), so a hand-crafted record
+    -- can never print "Rated /5".
+    local pendingRide
+    for _, candidate in ipairs(MuberDB.outgoing) do
+        if candidate.status == "Accepted" and not candidate.reviewed then pendingRide = candidate; break end
+    end
+    local ratedRating = latest and latest.reviewed and tonumber(latest.rating) or nil
+    if pendingRide then
+        self.rateLabel:Show()
+        for _, star in ipairs(self.rateStars) do star:Show() end
+        self.rateRatedLabel:Hide()
+    elseif ratedRating then
+        self.rateLabel:Show()
+        for _, star in ipairs(self.rateStars) do star:Hide() end
+        self.rateRatedLabel:SetText("Rated " .. tostring(ratedRating) .. "/5")
+        self.rateRatedLabel:Show()
+    else
+        self.rateLabel:Hide()
+        for _, star in ipairs(self.rateStars) do star:Hide() end
+        self.rateRatedLabel:Hide()
+    end
+
+    -- The request button must not be actionable
+    -- without an offering mage selected. The
+    -- disabled state relies on the native disabled grey-out; the extra
+    -- SetAlpha dimming is gone. SetEnabled is lockdown-sensitive (rule 6), so
+    -- it applies only outside combat and the next refresh re-applies it. The
+    -- OnClick guard stays as defense either way.
+    local canRequest = self.selectedMage ~= nil and self.selectedPortal ~= nil
+    if UtilMod.CanMutateUI() then self.requestButton:SetEnabled(canRequest) end
+end
