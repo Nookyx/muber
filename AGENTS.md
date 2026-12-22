@@ -159,6 +159,10 @@ the local-file tools default to the first install found - retail - so pass
 - Files receive `ADDON_NAME, NS` via `...` and fall back to `_G.Muber`.
 - Add new files to `Muber.toc` after their dependencies; do not maintain a
   second load-order list.
+- Keep files under the size gate: `tools/check.lua` warns at 900 lines and
+  fails at 1600, for TOC files and `tests/*.lua` alike. The response to a
+  warning is to split the file by area (a UI tab, a test area), never to
+  raise the cap.
 - Namespace everything through the module table. Do not create new globals;
   `tools/check.lua` fails the build on new global writes.
 - Keep saved variables under `MuberDB` (SavedVariablesPerCharacter). Use

@@ -7,7 +7,7 @@
 -- 3. load-time API: all files run in a sandbox env; reading a live WoW API
 --                  global during file load is a failure (AGENTS.md rule 3)
 -- 4. global writes: only whitelisted globals may be written at load time
--- 5. sizes:         warn at 900 lines, fail at 1600
+-- 5. sizes:         warn at 900 lines, fail at 1600 (TOC files and tests)
 -- 6. coverage:      every addon .lua file is listed in the TOC and every
 --                  TOC entry exists
 -- 7. version:       the TOC "## Version:" matches NS.Version in
@@ -229,18 +229,42 @@ local WARN_LINES = 900
 -- split a tab into its own file, not to raise the cap again.
 local FAIL_LINES = 1600
 
+local function CheckSize(displayPath, fullPath)
+    local fh = io.open(fullPath, "r")
+    if not fh then return end
+    local lines = 0
+    for _ in fh:lines() do lines = lines + 1 end
+    fh:close()
+    if lines >= FAIL_LINES then
+        fail("%s is %d lines (limit %d)", displayPath, lines, FAIL_LINES)
+    elseif lines >= WARN_LINES then
+        warn("%s is %d lines (warning at %d)", displayPath, lines, WARN_LINES)
+    end
+end
+
 for _, path in ipairs(tocFiles) do
-    local full = rootDir .. "/" .. path
-    local fh = io.open(full, "r")
-    if fh then
-        local lines = 0
-        for _ in fh:lines() do lines = lines + 1 end
-        fh:close()
-        if lines >= FAIL_LINES then
-            fail("%s is %d lines (limit %d)", path, lines, FAIL_LINES)
-        elseif lines >= WARN_LINES then
-            warn("%s is %d lines (warning at %d)", path, lines, WARN_LINES)
+    CheckSize(path, rootDir .. "/" .. path)
+end
+
+-- Test files are not TOC-listed, so the loop above never saw them and a
+-- test file grew past every production file before anything flagged it.
+-- They get the same warn/fail: the response to a warning is to split the
+-- file by area on the next touch, not to raise the cap.
+do
+    local pipe
+    if package.config:sub(1, 1) == "\\" then
+        pipe = io.popen('dir /b "' .. rootDir .. '\\tests\\*.lua" 2>nul')
+    else
+        pipe = io.popen('(cd "' .. rootDir .. '/tests" && ls *.lua 2>/dev/null)')
+    end
+    if pipe then
+        for line in pipe:lines() do
+            line = (line:gsub("^%s+", "")):gsub("%s+$", "")
+            if line ~= "" and line:match("%.lua$") then
+                CheckSize("tests/" .. line, rootDir .. "/tests/" .. line)
+            end
         end
+        pipe:close()
     end
 end
 
