@@ -1,0 +1,432 @@
+-- Minimap button tests: the atlas composition, drag and saved angle,
+-- lockdown gating, refresh resilience and the no-LibDBIcon guarantees,
+-- plus the minimap-table schema migration.
+
+local T = ...
+
+local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
+
+-- Angle-based placement asserts: offsets are cos/sin of the saved
+-- angle times (minimap half-size + radius), y up, LibDBIcon convention.
+local function near(a, b)
+    return type(a) == "number" and math.abs(a - (b or 0)) < 0.001
+end
+
+local function expectedOffset(client, angle)
+    local layout = client.env.Muber.MinimapLayout
+    local w = client.env.Minimap:GetWidth() / 2 + layout.Radius
+    local h = client.env.Minimap:GetHeight() / 2 + layout.Radius
+    local rad = math.rad(angle)
+    return math.cos(rad) * w, math.sin(rad) * h
+end
+
+-- ---------------------------------------------------------------------------
+-- Minimap button
+-- ---------------------------------------------------------------------------
+
+T.test("minimap button uses the faction portal atlas anchored to the Minimap at the default angle", function()
+    local world = T.newWorld()
+    local alliance = world:addClient("A")
+    local horde = world:addClient("H", { faction = "Horde" })
+    T.settle(world)
+
+    local aButton = alliance.env.Muber.MinimapButton.button
+    T.ok(aButton, "alliance client has a minimap button")
+    -- MUB-13 beta.7 rework: the atlas art moved from the full-button
+    -- SetNormalAtlas to the FDJ-style 20x20 icon child drawn with SetAtlas.
+    local aIcon = alliance.env.Muber.MinimapButton.icon
+    T.ok(aIcon, "the icon child exists")
+    T.eq(aIcon.atlas, "mageportalalliance")
+    T.eq(aButton.normalAtlas, nil, "the button itself no longer draws the atlas")
+    T.eq(alliance.env.Muber.MinimapLayout.DefaultAngle, 225,
+        "MUB-19: the default angle is bottom-left, not the old top-right 45")
+    T.eq(aButton.points[1][1], "CENTER")
+    T.eq(aButton.points[1][2], alliance.env.Minimap, "anchored to the Minimap frame")
+    T.eq(aButton.points[1][3], "CENTER")
+    local defaultAngle = alliance.env.Muber.MinimapLayout.DefaultAngle
+    local ex, ey = expectedOffset(alliance, defaultAngle)
+    T.ok(near(aButton.points[1][4], ex) and near(aButton.points[1][5], ey),
+        "first-run button sits at the default angle (" .. defaultAngle .. ")")
+
+    local hIcon = horde.env.Muber.MinimapButton.icon
+    T.eq(hIcon.atlas, "mageportalhorde")
+    T.clean(world)
+end)
+
+-- MUB-13 beta.7 rework: the ForeverDungeonJournal composition (a background
+-- disc and an icon centered inside the 54x54 ring), with the ring re-anchored
+-- at TOPLEFT(-2,1) to center its off-center art and the icon enlarged to 22px.
+-- The beta.10 playtest confirmed the ring and the enlarged glyph, but the icon
+-- mass read 1px low, so the icon anchors CENTER(0, 1). The measured geometry
+-- and the FDJ recipe live in UI/MinimapButton.lua.
+
+T.test("MUB-13: the minimap button uses the FDJ background/icon/ring composition", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+    T.eq(button.width, 31, "the button stays 31px, the FDJ recipe size")
+    T.eq(button.height, 31, "the button stays 31px, the FDJ recipe size")
+
+    local bg = NS.MinimapButton.background
+    T.ok(bg, "a background disc exists")
+    T.eq(bg.texture, 136467, "the background is the UI-Minimap-Background art (FileDataID 136467)")
+    T.eq(bg.width, 20, "the background is 20px wide, the FDJ recipe size")
+    T.eq(bg.height, 20, "the background is 20px tall, the FDJ recipe size")
+    T.eq(bg.points[1][1], "CENTER", "the background centers on the button")
+    T.eq(bg.points[1][2], button, "the background anchors to the button")
+    T.eq(bg.points[1][3], "CENTER", "the background aligns center-to-center")
+
+    local icon = NS.MinimapButton.icon
+    T.ok(icon, "an icon texture exists")
+    T.eq(icon.width, 22, "the icon is 22px wide, enlarged from the FDJ 20px recipe (MUB-13)")
+    T.eq(icon.height, 22, "the icon is 22px tall, enlarged from the FDJ 20px recipe (MUB-13)")
+    T.eq(icon.points[1][1], "CENTER", "the icon centers on the button")
+    T.eq(icon.points[1][2], button, "the icon anchors to the button")
+    T.eq(icon.points[1][3], "CENTER", "the icon aligns center-to-center")
+    T.eq(icon.points[1][4], 0, "the icon x offset stays 0")
+    T.eq(icon.points[1][5], 1, "the icon sits 1px up (beta.10 playtest: the glyph mass read 1px low)")
+    T.eq(icon.atlas, "mageportalalliance", "the icon draws the faction portal atlas")
+    T.clean(world)
+end)
+
+-- MUB-13: the press shrink, LibDBIcon-1.0's held-button behavior. Muber's
+-- icon is drawn with SetAtlas (whole atlas cell), which leaves no room for
+-- LibDBIcon's zoom-out coord recipe, so the shrink comes from the texture
+-- size: IconSize idle, PressedIconSize held. Texture:SetSize is a region
+-- operation, not a protected frame operation, so it runs ungated like
+-- LibDBIcon's own handlers.
+
+T.test("MUB-13: the minimap icon shrinks while the mouse button is held", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+    local icon = NS.MinimapButton.icon
+    local idle = NS.MinimapLayout.IconSize
+    local pressed = NS.MinimapLayout.PressedIconSize
+    T.ok(pressed < idle, "the pressed size is smaller than the idle size")
+    T.eq(icon.width, idle, "the icon starts at the idle size")
+
+    button:RunScript("OnMouseDown")
+    T.eq(icon.width, pressed, "the icon shrinks while held")
+    T.eq(icon.height, pressed, "the icon shrinks while held")
+
+    button:RunScript("OnMouseUp")
+    T.eq(icon.width, idle, "the icon restores on release")
+    T.eq(icon.height, idle, "the icon restores on release")
+
+    -- A drag that ends off-button must not leave the icon stuck small:
+    -- OnDragStop resets the pressed state (LibDBIcon does the same via
+    -- onDragStop).
+    button:RunScript("OnMouseDown")
+    button:RunScript("OnDragStart")
+    button:RunScript("OnDragStop")
+    T.eq(icon.width, idle, "a drag end restores the icon even without OnMouseUp")
+    T.clean(world)
+end)
+
+-- MUB-13: FDJ's guarded-SetAtlas pattern (Journal.lua
+-- SetStepRowDungeonIcon): pcall the atlas draw, and when the API is missing
+-- or errors, fall back to the button's own full-button atlas art - the
+-- beta.6 path, degraded but visible - instead of shipping an empty ring.
+
+T.test("MUB-13: the icon falls back to button atlas art when SetAtlas is missing", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { noTextureSetAtlas = true })
+    T.settle(world)
+
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+    T.ok(button, "the button is still created")
+    T.eq(button.normalAtlas, "mageportalalliance", "the button draws the fallback atlas art")
+    local icon = NS.MinimapButton.icon
+    T.ok(icon, "the icon child still exists")
+    T.eq(icon.atlas, nil, "no atlas draw happened")
+    T.eq(icon.width, 22, "the icon keeps its layout size")
+    T.ok(NS.MinimapButton.background, "the background disc still exists")
+    T.ok(client.controls["MuberMinimapBorder"], "the ring still exists")
+    T.clean(world)
+end)
+
+-- MUB-13 regression: the own minimap button (no LibDBIcon) carries the classic
+-- tracking border ring: a 31x31 button and a 54x54 ring anchored TOPLEFT(-2, 1),
+-- the FDJ geometry with the x offset shifted to center the ring's off-center
+-- art (measured in UI/MinimapButton.lua). Named texture, so the harness
+-- control registry can see it; placement and look still need the in-game check.
+
+T.test("the own minimap button carries the classic tracking border ring", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    local button = client.env.Muber.MinimapButton.button
+    T.ok(button, "the own-button path created a button")
+    T.eq(button.width, 31, "the button is 31px wide, the FDJ recipe size")
+    T.eq(button.height, 31, "the button is 31px tall, the FDJ recipe size")
+    local border = client.controls["MuberMinimapBorder"]
+    T.ok(border, "a named border texture exists")
+    T.eq(border.texture, 136430, "the border is the MiniMap-TrackingBorder art (FileDataID 136430)")
+    T.eq(border.width, 54, "the border is 54px wide, the FDJ recipe size")
+    T.eq(border.height, 54, "the border is 54px tall, the FDJ recipe size")
+    T.eq(border.points[1][1], "TOPLEFT", "the border anchors TOPLEFT")
+    T.eq(border.points[1][2], button, "the border anchors to the button itself")
+    T.eq(border.points[1][3], "TOPLEFT", "the border aligns with the button corner")
+    T.eq(border.points[1][4], -2, "the border sits 2px left: FDJ's -1 lands the hole 1.2px right of center; -2 centers it (MUB-13)")
+    T.eq(border.points[1][5], 1, "the border sits 1px up, the FDJ offset")
+
+    -- MUB-15: the hover glow, the exact LibDBIcon r57 SetHighlightTexture
+    -- call with the 32x32 zoom-button highlight art (FileDataID 136477).
+    T.eq(button.highlightTexture, 136477, "the button carries the zoom-button highlight glow")
+    T.clean(world)
+end)
+
+T.test("a saved minimap angle survives Database.Initialize and re-anchors the button", function()
+    -- Per-character round-trip: the saved angle is what a previous session
+    -- wrote, and Initialize must preserve it (CopyDefaults deep-merge).
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { db = { minimap = { minimapPos = 270 } } })
+    T.settle(world)
+
+    T.eq(client.env.MuberDB.minimap.minimapPos, 270, "saved angle preserved through Initialize")
+    local button = client.env.Muber.MinimapButton.button
+    local ex, ey = expectedOffset(client, 270)
+    T.ok(near(button.points[1][4], ex) and near(button.points[1][5], ey),
+        "button anchored at the saved angle")
+    T.clean(world)
+end)
+
+T.test("a schema 11 database without a minimap table migrates cleanly", function()
+    -- v11 saves have no minimap field; Initialize must not error and must
+    -- fill in the default.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { db = { schemaVersion = 11, online = true } })
+    T.settle(world)
+
+    T.eq(client.env.MuberDB.schemaVersion, 17, "schema stamped to 17")
+    T.eq(client.env.MuberDB.minimap.minimapPos,
+        client.env.Muber.MinimapLayout.DefaultAngle, "default angle filled in")
+    T.ok(client.env.Muber.MinimapButton.button, "button still created after migration")
+    -- MUB-34: v11 saves predate the Muber Eats keys too; the sanitize pass
+    -- must fill in the defaults instead of leaving nils.
+    T.eq(client.env.MuberDB.offerFood, false, "food offer defaults to off")
+    T.eq(client.env.MuberDB.foodPrice, "", "food price defaults to empty (free)")
+    T.eq(client.env.MuberDB.waterPrice, "", "water price defaults to empty (free)")
+    T.clean(world)
+end)
+
+T.test("a corrupt or out-of-range saved angle falls back to the default", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { db = { minimap = { minimapPos = "banana" } } })
+    T.settle(world)
+    T.eq(client.env.MuberDB.minimap.minimapPos,
+        client.env.Muber.MinimapLayout.DefaultAngle, "non-numeric angle replaced")
+
+    local world2 = T.newWorld()
+    local client2 = world2:addClient("Solo", { db = { minimap = { minimapPos = 400 } } })
+    T.settle(world2)
+    T.eq(client2.env.MuberDB.minimap.minimapPos,
+        client2.env.Muber.MinimapLayout.DefaultAngle, "out-of-range angle replaced")
+    T.clean(world)
+    T.clean(world2)
+end)
+
+T.test("/muber minimap reset restores the default angle and re-anchors the button", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { db = { minimap = { minimapPos = 270 } } })
+    T.settle(world)
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+
+    client.env.SlashCmdList.MUBER("minimap reset")
+    T.eq(NS.MinimapButton:SavedAngle(), NS.MinimapLayout.DefaultAngle, "angle reset in the DB")
+    local ex, ey = expectedOffset(client, NS.MinimapLayout.DefaultAngle)
+    T.ok(near(button.points[1][4], ex) and near(button.points[1][5], ey),
+        "button re-anchored at the default angle")
+
+    -- Bare "minimap" is usage help, not a reset: if it reset, the erroring
+    -- stub below would surface as a "Command failed" chat line.
+    NS.MinimapButton.ResetPosition = function() error("must not reset on bare usage") end
+    client.env.SlashCmdList.MUBER("minimap")
+    local failed = false
+    for _, text in ipairs(client.chatTexts) do
+        if text:find("Command failed", 1, true) then failed = true end
+    end
+    T.ok(not failed, "bare /muber minimap does not reset")
+    T.clean(world)
+end)
+
+T.test("dragging the minimap button saves the cursor angle and re-anchors", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+
+    -- Cursor directly north of the minimap center: atan2(100, 0) = 90 degrees.
+    client:SetCursor(0, 100)
+    button:RunScript("OnDragStart")
+    button:RunScript("OnUpdate")
+    button:RunScript("OnDragStop")
+    T.ok(near(NS.MinimapButton:SavedAngle(), 90), "drag saved 90 degrees, got " .. tostring(NS.MinimapButton:SavedAngle()))
+    local ex, ey = expectedOffset(client, 90)
+    T.ok(near(button.points[1][4], ex) and near(button.points[1][5], ey),
+        "button re-anchored under the cursor")
+
+    -- A second drag to the west: OnDragStop alone must also save.
+    client:SetCursor(-100, 0)
+    button:RunScript("OnDragStop")
+    T.ok(near(NS.MinimapButton:SavedAngle(), 180), "second drag saved 180 degrees")
+    T.clean(world)
+end)
+
+T.test("minimap drag saves the angle but never re-anchors during lockdown", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+    local pointCount = #button.points
+
+    client.env.SetInCombatLockdownForTests(true)
+    client:SetCursor(100, 0)
+    button:RunScript("OnDragStop")
+    T.ok(near(NS.MinimapButton:SavedAngle(), 0), "angle saved even while locked")
+    T.eq(#button.points, pointCount, "no new anchor while locked")
+    T.ok(near(button.points[1][4], expectedOffset(client, NS.MinimapLayout.DefaultAngle)),
+        "anchor untouched while locked")
+
+    -- Unlocked: the same drag re-anchors again.
+    client.env.SetInCombatLockdownForTests(false)
+    button:RunScript("OnDragStop")
+    local ex, ey = expectedOffset(client, 0)
+    T.ok(near(button.points[1][4], ex) and near(button.points[1][5], ey),
+        "re-anchor resumes out of combat")
+    T.clean(world)
+end)
+
+-- MUB-16 regression: Muber must not rely on LibStub/LibDBIcon-1.0 being loaded
+-- by another addon. The old code probed LibStub inside Ensure() and, when it
+-- found LibDBIcon-1.0, handed the button to that library instead of drawing its
+-- own. That cross-addon dependency is gone: Muber always draws its own button
+-- and never calls LibStub at all. A recording fake LibStub that would hand back
+-- a usable library pins the removal.
+
+T.test("MUB-16: Muber never probes for LibStub/LibDBIcon", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    -- Installed between addClient (file load) and settle (PLAYER_LOGIN runs
+    -- Ensure), mirroring a user who has LibDBIcon-1.0 loaded from elsewhere.
+    local calls = 0
+    local fakeLib = {
+        Register = function() calls = calls + 1000 end,
+        SetButtonToPosition = function() calls = calls + 1000 end,
+    }
+    client.env.LibStub = function()
+        calls = calls + 1
+        return fakeLib
+    end
+    T.settle(world)
+    local NS = client.env.Muber
+
+    T.ok(NS.MinimapButton.button, "the own button is always drawn")
+    T.eq(calls, 0, "LibStub is never called")
+    T.eq(NS.MinimapButton.library, nil, "no library state is kept")
+    T.clean(world)
+end)
+
+T.test("own minimap button is named so button managers can list it", function()
+    -- Beta.7 playtest: MinimapButtonButton only lists minimap
+    -- buttons whose frame has a non-nil name; Muber's own button was created
+    -- unnamed and never appeared in the manager. Naming the frame makes it
+    -- listable. Fails before the fix (the frame is unnamed).
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local button = client.env.Muber.MinimapButton.button
+    T.eq(button:GetName(), "MuberMinimapButton", "own button carries a manager-visible name")
+    T.clean(world)
+end)
+
+T.test("minimap button toggles the window and respects combat lockdown", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = client.env.Muber.UI
+    local button = client.env.Muber.MinimapButton.button
+
+    button:RunScript("OnClick")
+    T.ok(ui.frame:IsShown(), "click opens the window")
+    client.env.SetInCombatLockdownForTests(true)
+    button:RunScript("OnClick")
+    T.ok(ui.frame:IsShown(), "close is blocked during lockdown")
+    client.env.SetInCombatLockdownForTests(false)
+    button:RunScript("OnClick")
+    T.ok(not ui.frame:IsShown(), "click closes the window out of combat")
+    T.clean(world)
+end)
+
+T.test("minimap icon stays fully visible in both online states", function()
+    -- Beta.5 playtest: the "not offering" alpha dimming is removed;
+    -- the icon must be 100% visible at all times. Before the fix the offline
+    -- state set alpha 0.4, so this test fails until the dimming is gone.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local button = client.env.Muber.MinimapButton.button
+
+    T.eq(client.env.MuberDB.online, false)
+    client.env.Muber.Services.SetOnline(true)
+    T.eq(client.env.MuberDB.online, true)
+    T.ok(button.alpha == nil or button.alpha == 1, "fully visible while offering")
+    client.env.Muber.Services.SetOnline(false)
+    T.eq(client.env.MuberDB.online, false)
+    T.ok(button.alpha == nil or button.alpha == 1, "fully visible while not offering")
+    T.clean(world)
+end)
+
+T.test("minimap Refresh runs without error and no longer dims the icon", function()
+    -- Regression test for the v0.11.0-beta.4 playtest error: the button used
+    -- SetVertexColor, which does not exist on Button in Forever (SimpleRegionAPI
+    -- only). The harness no longer provides it on Button, so a direct, unwrapped
+    -- Refresh() call errors before the fix and passes after. The
+    -- refresh no longer dims the icon either; Refresh stays a no-op hook so
+    -- the SetMinimapButton/UI:Refresh contract and the pcall hardening
+    -- remain intact.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local NS = client.env.Muber
+    local button = NS.MinimapButton.button
+    T.ok(button, "minimap button exists")
+
+    -- Direct call, not through any pcall-wrapped path: an error propagates.
+    NS.MinimapButton:Refresh()
+    T.ok(button.alpha == nil or button.alpha == 1, "no dimming after direct refresh")
+    client.env.MuberDB.online = true
+    NS.MinimapButton:Refresh()
+    T.ok(button.alpha == nil or button.alpha == 1, "no dimming while offering")
+    T.clean(world)
+end)
+
+T.test("own minimap button escapes the LOW minimap cluster (LibDBIcon recipe)", function()
+    -- Beta.5 playtest: the minimap cluster is LOW strata and its
+    -- backdrop art draws above the Minimap frame, so a default button parented
+    -- to Minimap renders half-covered by the compass ring. The LibDBIcon
+    -- recipe lifts the own button out of the cluster; MUB-53 raised it from
+    -- MEDIUM to HIGH so addon frames that climbed with the main frame cannot
+    -- cover it. Level 8 stays as LibDBIcon sets it. When LibDBIcon is
+    -- installed it governs its own buttons instead.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local button = client.env.Muber.MinimapButton.button
+    T.ok(button, "own button exists without LibStub")
+    T.eq(button.strata, "HIGH", "own button escapes the LOW cluster strata")
+    T.eq(button.level, 8, "own button uses the LibDBIcon level")
+    T.clean(world)
+end)
