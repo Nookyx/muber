@@ -291,6 +291,37 @@ cap) still run fully on A.
    make room for the note line); the empty state stays centered; no new Lua
    errors on load, scan, or tab switches.
 
+## 13. My Portals feedback round (MUB-39..43)
+
+Walk the renamed copy and the removed button on the current beta (install
+its zip and restart the client once). Client constraints as before: A is a
+level 38 Mage with no portal spells learned (the unlearned portal rows stay
+greyed, so their checks cannot be ticked and show no tooltip on Forever);
+B is a trial account whose sends never reach A. The wire rename (request
+field 7 codes "W"/"FW") cannot be exercised on the test clients - B's sends
+never reach A - so it rides on the code and the offline tests; everything
+below runs single-client on A. Items added as MUB-40..42 land.
+
+1. MUB-39 copy rename (single client):
+   a. My Portals shows the "Muber Eats" section label (not "Refreshments")
+      and the offer rows read "Food" and "Water" (not "Drink").
+   b. The Statistics tab lines read "Muber Eats provided:" and
+      "Muber Eats requested:" (counters still zero on a fresh profile).
+   c. Blocked on A (needs a learned portal): the water offer tooltip, the
+      Find-tab "Water (<price>)" check label and its tooltip, and the
+      "Water will be offered with the portal service." print - all need a
+      tickable offer check or a listing that offers water.
+2. MUB-43 Set default removal (single client, My Portals tab):
+   a. The Default price row shows the coin, the "Default price" label, the
+      box and the "g" - no "Set default" button anywhere on the tab.
+   b. Type a price, press Enter: the price commits (the print confirms) and
+      the box keeps the text. Click away instead: same commit.
+   c. Type an invalid amount (e.g. 9999999) and commit: refused, the box
+      keeps the last valid text.
+3. Regression sweep: nothing overlaps where the button used to sit; no new
+   Lua errors on load or tab switches; `/muber status` still lists the
+   default price.
+
 ---
 
 Record results below when run:

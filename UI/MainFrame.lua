@@ -1308,9 +1308,8 @@ function UI:Show()
             self.freePortalsLabel:ClearAllPoints()
             self.freePortalsLabel:SetPoint("LEFT", self.freeCheck, "RIGHT", 4, 0)
 
-            -- Default price: Enter, focus loss, or the "Set default" button
-            -- commits; a portal with its own
-            -- price ignores the default.
+            -- Default price: Enter or focus loss commits; a portal with its
+            -- own price ignores the default.
             -- The row stacks the label above the box.
             -- A single horizontal band read misaligned because the 24px box
             -- border did not line up with the 10px text; the "g" keeps the
@@ -1331,17 +1330,6 @@ function UI:Show()
                 end)
             self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -206)
             self.defaultPriceGLabel = CreateLabel(portals, "g", 68, -208, 12, "GameFontHighlightSmall")
-            -- The button right of the "g" label, vertically centered
-            -- on the 24px box like the per-portal Reset button. It mirrors the
-            -- focus-loss commit exactly: it only acts when the text changed,
-            -- and lastText only moves when the price actually committed, so
-            -- Escape and the focus-loss path stay consistent.
-            local defaultPriceEdit = self.defaultPriceEdit
-            self.defaultPriceButton = CreateButton(portals, "Set default", 92, -207, 130, 22, function()
-                local text = defaultPriceEdit:GetText()
-                if text == defaultPriceEdit.lastText then return end
-                if ServicesMod.SetPrice(nil, text) then defaultPriceEdit.lastText = text end
-            end, "Set the default advertised price from the box.")
 
             -- Muber Eats. The mage optionally offers conjured food
             -- and water with the portal service; each row is an offer check
