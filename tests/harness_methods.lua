@@ -15,13 +15,15 @@ function H.worldMeta:addClient(name, opts)
     local tocFiles = self.tocFiles
     local rootDir = self.rootDir
     for _, path in ipairs(tocFiles) do
-        local full = (rootDir and rootDir ~= "" and (rootDir .. "/" .. path)) or path
-        local chunk, err = loadfile(full)
-        if not chunk then error("failed to load " .. full .. ": " .. tostring(err)) end
-        setfenv(chunk, client.env)
-        local ok, loadErr = pcall(chunk, "Muber")
-        if not ok then
-            error("failed to run " .. path .. " in " .. name .. ": " .. tostring(loadErr))
+        if path:match("%.lua$") then
+            local full = (rootDir and rootDir ~= "" and (rootDir .. "/" .. path)) or path
+            local chunk, err = loadfile(full)
+            if not chunk then error("failed to load " .. full .. ": " .. tostring(err)) end
+            setfenv(chunk, client.env)
+            local ok, loadErr = pcall(chunk, "Muber")
+            if not ok then
+                error("failed to run " .. path .. " in " .. name .. ": " .. tostring(loadErr))
+            end
         end
     end
 

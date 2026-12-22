@@ -1,7 +1,8 @@
 -- Muber static checks.
 --
--- 1. parse:        every TOC file compiles (Lua 5.1 syntax)
--- 2. toc/modules:  every TOC file except Core/Module.lua and Muber.lua
+-- 1. parse:        every Lua TOC file compiles (Lua 5.1 syntax); non-Lua
+--                  entries (media assets) only need to exist
+-- 2. toc/modules:  every Lua TOC file except Core/Module.lua and Muber.lua
 --                  declares exactly one NS.Module whose name matches its
 --                  path, and every dependency appears earlier in the TOC
 -- 3. load-time API: all files run in a sandbox env; reading a live WoW API
@@ -66,14 +67,19 @@ for _, path in ipairs(tocFiles) do
     local fh = io.open(full, "r")
     if not fh then
         fail("TOC file missing: %s", path)
+        chunks[#chunks + 1] = false
+    elseif not path:match("%.lua$") then
+        -- Non-Lua entry (media asset): only its existence matters; the
+        -- sandbox skips the false placeholder to keep chunks aligned.
+        fh:close()
+        chunks[#chunks + 1] = false
     else
         fh:close()
-    end
-    -- Keep chunks aligned with tocFiles even when a file is missing.
-    local chunk, err = loadfile(full, "t", path)
-    chunks[#chunks + 1] = chunk
-    if not chunk and fh then
-        fail("parse error in %s: %s", path, tostring(err))
+        local chunk, err = loadfile(full, "t", path)
+        chunks[#chunks + 1] = chunk or false
+        if not chunk then
+            fail("parse error in %s: %s", path, tostring(err))
+        end
     end
 end
 
@@ -94,7 +100,7 @@ do
     end
 
     for index, path in ipairs(tocFiles) do
-        if not EXEMPT_MODULES[path] then
+        if not EXEMPT_MODULES[path] and path:match("%.lua$") then
             local full = rootDir .. "/" .. path
             local fh = io.open(full, "r")
             if fh then
@@ -243,7 +249,9 @@ local function CheckSize(displayPath, fullPath)
 end
 
 for _, path in ipairs(tocFiles) do
-    CheckSize(path, rootDir .. "/" .. path)
+    if path:match("%.lua$") then
+        CheckSize(path, rootDir .. "/" .. path)
+    end
 end
 
 -- Test files are not TOC-listed, so the loop above never saw them and a
@@ -340,7 +348,7 @@ end
 
 do
     local RUNTIME_TOP = {
-        ["Core"] = true, ["Services"] = true, ["UI"] = true,
+        ["Core"] = true, ["Services"] = true, ["UI"] = true, ["Media"] = true,
         ["Muber.toc"] = true, ["Muber.lua"] = true,
         ["README.md"] = true, ["LICENSE"] = true, ["NOTICE"] = true,
         ["CHANGELOG.md"] = true, [".pkgmeta"] = true,
@@ -372,7 +380,7 @@ do
         if not ("\n" .. source):match("\npackage%-as:%s*%S+") then
             fail(".pkgmeta has no package-as: directive")
         end
-        for _, dir in ipairs({ "Core", "Services", "UI" }) do
+        for _, dir in ipairs({ "Core", "Services", "UI", "Media" }) do
             if ignored[dir] then
                 fail(".pkgmeta ignores runtime directory %s", dir)
             end
