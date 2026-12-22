@@ -1020,12 +1020,13 @@ T.test("MUB-43: the Set default button is gone and focus loss still commits", fu
     T.clean(world)
 end)
 
-T.test("MUB-40: the default price shares the free-portals line as one row", function()
-    -- MUB-20's label-above-box stacking is gone: MUB-40 moves the default
-    -- price onto the free-portals line (the -160 band) at x=534, ONE line -
-    -- coin + label + box + "g" - under the Muber Eats column. The label and
-    -- the "g" sit level with each other on the line; MUB-41 shrank the box
-    -- from 52px to 40px, so the "g" follows the narrower box.
+T.test("MUB-40: the default price and the free-portals check share one left-column line", function()
+    -- Beta.5 playtest feedback: both controls live in the LEFT column (the
+    -- right column holds only Muber Eats), the default price FIRST, the
+    -- free-portals check after it. ONE line at the -160 band: coin + label
+    -- + box + "g", then the 24px check with its label anchored to the
+    -- check's right edge. MUB-41 shrank the box from 52px to 40px, so the
+    -- "g" follows the narrower box.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -1036,19 +1037,26 @@ T.test("MUB-40: the default price shares the free-portals line as one row", func
     local label = ui.defaultPriceLabel
     local box = ui.defaultPriceEdit
     local g = ui.defaultPriceGLabel
+    local check = ui.freeCheck
     T.ok(coin, "the coin is stored for pinning")
     T.ok(label, "the label is stored for pinning")
     T.ok(g, "the g label is stored for pinning")
 
-    T.eq(coin.points[1][4], 534, "the coin fronts the block at x=534")
-    T.eq(coin.points[1][5], -163, "the coin sits on the free-portals line")
-    T.eq(label.points[1][4], 554, "the label follows the coin")
-    T.eq(label.points[1][5], -165, "the label sits on the free-portals line")
-    T.eq(box.points[1][4], 648, "the box follows the label")
-    T.eq(box.points[1][5], -162, "the box sits on the free-portals line")
+    T.eq(coin.points[1][4], 14, "the coin fronts the block at the left margin")
+    T.eq(coin.points[1][5], -163, "the coin sits on the free/default line")
+    T.eq(label.points[1][4], 34, "the label follows the coin")
+    T.eq(label.points[1][5], -165, "the label sits on the free/default line")
+    T.eq(box.points[1][4], 128, "the box follows the label")
+    T.eq(box.points[1][5], -162, "the box sits on the free/default line")
     T.eq(box.width, 40, "the box is the MUB-41 40px width")
-    T.eq(g.points[1][4], 692, "the g sits right of the 40px box")
+    T.eq(g.points[1][4], 172, "the g sits right of the 40px box")
     T.eq(g.points[1][5], -165, "the g sits level with the label on the line")
+
+    -- The check follows the price block and stays left of the divider.
+    T.eq(check.points[1][4], 200, "the free check follows the price block")
+    T.eq(check.points[1][5], -160, "the check sits on the free/default line")
+    T.ok(g.points[1][4] + g.width < check.points[1][4],
+        "the price block stays left of the check")
     T.clean(world)
 end)
 
@@ -1142,46 +1150,67 @@ T.test("MUB-34: My Portals Muber Eats rows offer food and water with a price", f
     local ui = openWindow(mage)
     ui:SelectTab("portals")
 
-    -- Both rows exist, unchecked, with empty price boxes (empty = free). The
-    -- offer checks carry the offer* prefix: the Find tab owns the bare
-    -- foodCheck/waterCheck names for the request row, and the mage client
-    -- builds both tabs, so the two rows cannot share widget names.
+    -- Both rows exist, unchecked, with empty price boxes (0 = free once the
+    -- offer stands). The offer checks carry the offer* prefix: the Find tab
+    -- owns the bare foodCheck/waterCheck names for the request row, and the
+    -- mage client builds both tabs, so the two rows cannot share widget
+    -- names. Each row also carries a green FREE marker that replaces the "g"
+    -- suffix while the offer stands and its price reads free.
     T.ok(ui.offerFoodCheck and ui.foodEdit, "the food row widgets exist")
     T.ok(ui.offerWaterCheck and ui.waterEdit, "the water row widgets exist")
+    T.ok(ui.foodFreeLabel and ui.waterFreeLabel, "the free markers exist")
     T.eq(ui.offerFoodCheck:GetChecked(), false, "food starts unchecked")
     T.eq(ui.offerWaterCheck:GetChecked(), false, "water starts unchecked")
     T.eq(ui.foodEdit:GetText(), "", "the food price box starts empty")
     T.eq(ui.waterEdit:GetText(), "", "the water price box starts empty")
+    T.eq(ui.foodFreeLabel.shown, false, "no FREE marker while food is unoffered")
+    T.eq(ui.foodGLabel.shown, true, "the food g suffix shows while unoffered")
+    T.eq(ui.waterFreeLabel.shown, false, "no FREE marker while water is unoffered")
+    T.eq(ui.waterGLabel.shown, true, "the water g suffix shows while unoffered")
 
-    -- Checking food offers it; the empty box means free.
+    -- Checking food offers it; an empty box commits as 0, and the green
+    -- FREE marker takes the "g" suffix's place so the free state is
+    -- unmistakable (beta.5 feedback: the old "empty means free" wording
+    -- hid the state behind an unexplained zero).
     ui.offerFoodCheck:RunScript("OnClick")
     T.eq(mage.env.MuberDB.offerFood, true, "checking offers food")
     T.eq(mage.env.MuberDB.foodPrice, "0", "an empty box rides as free")
     T.eq(ui.offerFoodCheck:GetChecked(), true, "the refresh re-syncs the check")
+    T.eq(ui.foodFreeLabel.shown, true, "the FREE marker shows for a free offer")
+    T.eq(ui.foodGLabel.shown, false, "the g suffix yields to the FREE marker")
 
     -- Typing a price commits on focus loss; the raw sanitized text stores
-    -- (not the FormatGold rendering), so "2.5" never becomes "2.50".
+    -- (not the FormatGold rendering), so "2.5" never becomes "2.50". The
+    -- priced offer returns the "g" suffix.
     ui.foodEdit:SetText("5")
     ui.foodEdit:RunScript("OnEditFocusLost")
     T.eq(mage.env.MuberDB.foodPrice, "5", "the typed price commits")
     T.eq(ui.foodEdit.lastText, "5", "lastText stays in sync")
+    T.eq(ui.foodFreeLabel.shown, false, "the FREE marker hides for a priced offer")
+    T.eq(ui.foodGLabel.shown, true, "the g suffix returns for a priced offer")
 
     -- Unchecking withdraws the offer but keeps the price string; rechecking
-    -- restores it unchanged.
+    -- restores it unchanged. The FREE marker only ever rides a standing
+    -- offer, so it stays hidden while withdrawn.
     ui.offerFoodCheck:RunScript("OnClick")
     T.eq(mage.env.MuberDB.offerFood, false, "unchecking withdraws the offer")
     T.eq(mage.env.MuberDB.foodPrice, "5", "the price string survives")
+    T.eq(ui.foodFreeLabel.shown, false, "the FREE marker hides with the withdrawn offer")
     ui.offerFoodCheck:RunScript("OnClick")
     T.eq(mage.env.MuberDB.offerFood, true, "rechecking restores the offer")
     T.eq(mage.env.MuberDB.foodPrice, "5", "the restored offer keeps its price")
+    T.eq(ui.foodFreeLabel.shown, false, "the restored priced offer shows no FREE marker")
 
     -- The water mirrors with its own switch and box.
     ui.offerWaterCheck:RunScript("OnClick")
     T.eq(mage.env.MuberDB.offerWater, true, "checking offers water")
     T.eq(mage.env.MuberDB.waterPrice, "0", "an empty water box rides as free")
+    T.eq(ui.waterFreeLabel.shown, true, "the water FREE marker shows for a free offer")
+    T.eq(ui.waterGLabel.shown, false, "the water g suffix yields to the FREE marker")
     ui.waterEdit:SetText("2.5")
     ui.waterEdit:RunScript("OnEditFocusLost")
     T.eq(mage.env.MuberDB.waterPrice, "2.5", "the raw price text stores")
+    T.eq(ui.waterFreeLabel.shown, false, "the water FREE marker hides for a priced offer")
     T.clean(world)
 end)
 
@@ -1266,6 +1295,13 @@ T.test("MUB-37: the offer rows sit in the right column beside the portal rows", 
     T.eq(ui.waterEdit.width, 40, "the water box is the MUB-41 40px width")
     T.eq(ui.waterGLabel.points[1][4], 680, "the water g label follows the box")
     T.eq(ui.waterGLabel.points[1][5], -92, "the water g label sits on the water row")
+
+    -- The green FREE markers sit in the "g" suffix's place (the refresh
+    -- swaps them while a free offer stands), one per row on the row's line.
+    T.eq(ui.foodFreeLabel.points[1][4], 680, "the food FREE marker takes the g suffix's place")
+    T.eq(ui.foodFreeLabel.points[1][5], -58, "the food FREE marker sits on the food row")
+    T.eq(ui.waterFreeLabel.points[1][4], 680, "the water FREE marker takes the g suffix's place")
+    T.eq(ui.waterFreeLabel.points[1][5], -92, "the water FREE marker sits on the water row")
 
     -- The offer icons carry the Muber Eats textures (symbolic: the picks
     -- live in Constants so the UI cannot drift from them).
