@@ -211,6 +211,51 @@ entry carries:
 - Revisit: if the band reads cramped or the 32px pitch feels tight in
   playtest, the band y and the pitch are single-constant changes.
 
+## 2026-12-22 - beta.1 playtest triage (unattended run)
+
+- Decision: the 2026-12-22 beta.1 session closes MUB-40 (the amendment
+  re-test read clean), MUB-44 and MUB-46, and their checklist rows archive
+  per the muber-issues skill section 3 step 5. MUB-45 stays open with the
+  favoriting flow named as the outstanding part (the tab presence, the
+  chocolate-box icon and the empty-state line are confirmed; the flow
+  needs a driver listing visible to A). MUB-48 stays open too: 14.6a/b/d
+  confirmed, 14.6c (header yellow against the driver row's gold box)
+  untestable without a driver row. MUB-39 is unchanged (1c still blocked
+  on a learned portal).
+- Alternatives:
+  - Close MUB-48 treating 14.6c as structurally guaranteed (6/10): both
+    colors come from the same selection-border gold constant, but the
+    skill's wording is explicit that a partial confirmation stays open,
+    and MUB-39 set the precedent of keeping a partially-confirmed ticket
+    with its blocked sub-item named.
+- Why: the resolution gate closes only on user confirmation, and the
+  user's report confirmed the batch items outright while naming the
+  favorites flow and the status-line alignment as the gaps.
+- Revisit: the user can close MUB-45 or MUB-48 in one word once a driver
+  row is checkable; the rows then archive with their checklist items.
+
+## 2026-12-22 - status-line alignment fix without a ticket (unattended run)
+
+- Decision: fix the Find status circle's vertical misalignment without a
+  ticket (the user's explicit instruction), by anchoring the circle
+  RIGHT-to-LEFT on the status text instead of TOPLEFT on the tab content
+  at a hand-computed offset, and ship it as 0.15.0-beta.2 (the next
+  prerelease suffix, per the release invariant).
+- Alternatives:
+  - Runtime GetHeight() offset math to centre the dot on the label
+    (5/10): more code and a re-run hook for the same result, and the
+    offline harness does not model font metrics, so a test could not pin
+    it.
+  - CENTER-to-CENTER anchor with a width-derived x offset (3/10): works
+    vertically but entangles the horizontal span with the text width.
+- Why: the text's LEFT edge midpoint is the label's vertical centre by
+  definition, so RIGHT-to-LEFT keeps the circle centred at any font
+  height with one anchor and no measurement; the old TOPLEFT offset had
+  assumed a taller line than GameFontNormal has, which is why it read low
+  in game.
+- Revisit: if the circle reads off horizontally, the -6 gap constant is
+  the single knob; the vertical centring needs no knob.
+
 Resolved entries accumulate in `docs/archive/DECISIONS-history.md`; the
 23 entries of the 2026-12-21 cycle and the three approved 2026-12-22
 entries are already there.

@@ -235,3 +235,61 @@ traffic, which the trial restriction blocks. Everything below that says
 7. Regression sweep: Find tab list still scrolls (the viewport shrank to
    make room for the note line); the empty state stays centered; no new Lua
    errors on load, scan, or tab switches.
+
+---
+
+## 2026-12-22 proof (MUB-40 amendment, MUB-44, MUB-46 confirmed on 0.15.0-beta.1)
+
+Archived at close per the `muber-issues` skill section 3 step 5. The
+2026-12-22 playtest on 0.15.0-beta.1 confirmed the MUB-40 amendment re-test
+(old live section 13 item 2, with its item 3 sweep), MUB-44 (old section
+14.1) and MUB-46 (old section 14.3); the rows are preserved verbatim from
+the live checklist at close time. The session record lives in the dated
+results table in `docs/VERIFICATION.md`.
+
+### Old section 13, items 2-3: the My Portals feedback round (MUB-40 amendment)
+
+ 2. MUB-40 amendment (beta.6, single client, My Portals tab):
+    a. The free/default line runs entirely in the LEFT column: the default
+        price block first (coin, "Default price" label, box, "g"), then the
+        "Free portals (all prices 0)" check with its label. Nothing from
+        this line sits right of the divider; the right column holds only
+        the Muber Eats label and its Food and Water rows.
+    b. The free state is unmistakable on the Muber Eats rows: checking food
+        or water with an empty price box commits 0 and the row shows a
+        green FREE marker in place of the "g" suffix; typing a price
+        returns the "g"; unchecking hides the marker. The tooltips state
+        the one rule everywhere - "0 means free" - and the offer-check
+        tooltips add that checking with an empty box sets the price to 0;
+        the free-portals check's tooltip adds that unchecking restores the
+        saved prices.
+ 3. Regression sweep: nothing overlaps on the amended free/default line; no
+    new Lua errors on load or tab switches; `/muber status` still lists the
+    default price.
+
+### Old section 14, item 1: MUB-44
+
+ 1. MUB-44 (single client, My Portals tab):
+    a. Unlearned portal rows show their offer check DISABLED (greyed out),
+       not missing: the check is still drawn in its column, just inert.
+    b. Hovering an unlearned row's city name still prints the "You haven't
+       learned Portal: ..." tooltip (the name label keeps the mouse).
+    c. Clicking does nothing on the disabled check, and no error prints.
+
+### Old section 14, item 3: MUB-46
+
+ 3. MUB-46 full-width tabs (single client; check both a mage and a non-mage
+    if available):
+    a. The tab strip spans the full window content width edge to edge: the
+       tabs are evenly wide and the last tab's right edge sits at the same
+       right margin the content columns reach (no dead space on the right).
+    b. Mage (five tabs) and non-mage (four tabs) both fill the width; the
+       tabs are wider than the old fixed 150px and none overlaps its
+       neighbour.
+    c. Selecting each tab still shows its content and the gold underline
+       tracks the full tab width.
+
+### Old section 14, item 7: regression sweep
+
+ 7. Regression sweep: no new Lua errors on load, tab switches or portal-row
+    refreshes.
