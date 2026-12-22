@@ -214,6 +214,8 @@ for the same base version takes the next suffix number).
   do not rewrite existing history to retrofit it.
 - One logical change per commit; do not commit unrelated churn.
 - Update `CHANGELOG.md` under a version heading when behavior changes.
+  Entries are 1-3 lines: ticket, player-facing change, wire/schema impact.
+  Implementation detail belongs in the commit and the specs.
 - Do not commit generated artifacts or anything under a local scratch
   directory.
 - Git transport is SSH: `origin` is `git@github.com:Nookyx/muber.git`. If
