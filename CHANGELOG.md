@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.0-beta.5
+- No player-facing changes and no wire or schema changes: a maintenance
+  release that restructures internals (the not-found correlation moves to
+  `Core/Net/NotFound.lua`, the test harness and network tests split into
+  part files) and tightens the steering docs; behavior is identical to
+  0.15.0-beta.4.
+
 ## 0.15.0-beta.4
 - No player-facing changes and no wire or schema changes: a maintenance
   release that restructures the codebase (per-tab UI files, per-area test
