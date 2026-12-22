@@ -1,0 +1,614 @@
+-- Discovery and the not-found path: probe back-off, silent peers and the
+-- not-found correlation area (suppression, secret lines, suspect
+-- streak). Everything runs through the module boundary.
+local T = ...
+
+T.test("whisper to an unknown player records a not-found back-off", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    local Transport = client.env.Muber.Transport
+    local ok = Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:notfound")
+    T.ok(ok, "whisper was queued")
+    T.settle(world)
+
+    local db = client.env.MuberDB
+    local entry = db.network.offline.ghostpeer
+    T.ok(entry, "not-found peer recorded in the offline table")
+    T.eq(entry.reason, "NOT_FOUND")
+    T.ok(client.env.Muber.State.offlineEvents >= 1, "offline event counted")
+    T.clean(world)
+end)
+
+T.test("the not-found line for a Muber whisper is hidden from chat", function()
+    -- The suppression filter must be registered on the client and the
+    -- client-generated line must never reach chat text, while the back-off
+    -- bookkeeping still runs through the addon's own handler.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    local systemFilters = 0
+    for _, entry in ipairs(client.messageFilters) do
+        if entry.event == "CHAT_MSG_SYSTEM" then systemFilters = systemFilters + 1 end
+    end
+    T.eq(systemFilters, 1, "one CHAT_MSG_SYSTEM filter registered")
+
+    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:hidden")
+    T.ok(ok, "whisper queued")
+    T.settle(world)
+
+    T.ok(client.env.MuberDB.network.offline.ghostpeer, "not-found back-off recorded")
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        T.ok(not text:find("No player named", 1, true), "not-found line suppressed: " .. text)
+    end
+    T.clean(world)
+end)
+
+T.test("MUB-1: a Muber not-found is suppressed and backs off on one clock", function()
+    -- Root cause of MUB-1 (repeated visible "No player named '<name>'" lines
+    -- since the initial commit): Transport stamped whisper attempts with
+    -- GetTime() (seconds since boot) while Discovery correlated with time()
+    -- (Unix epoch), ~1.8e9 apart, so every window comparison read stale and no
+    -- line was ever hidden or backed off. Widening WhisperNotFoundWindow
+    -- could not fix a clock-origin mismatch. The harness now models the
+    -- two clock origins (time() = GetTime() + a fixed epoch offset), so this test
+    -- and the not-found suite fail if the stamp and the reader diverge again.
+    -- One whisper to an offline name must both hide the line and record the
+    -- NOT_FOUND back-off through the real correlation path.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:clock")
+    T.ok(ok, "whisper queued")
+    T.settle(world)
+
+    local entry = client.env.MuberDB.network.offline.ghostpeer
+    T.ok(entry, "not-found peer recorded in the offline table")
+    T.eq(entry.reason, "NOT_FOUND")
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        T.ok(not text:find("No player named", 1, true), "Muber not-found line suppressed: " .. text)
+    end
+    T.clean(world)
+end)
+
+T.test("a not-found line without a Muber whisper stays visible", function()
+    -- Suppression is exact-match only: ordinary not-found messages (from the
+    -- player's own whispers) must not be hidden.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    client:systemText("No player named 'Random Person' is currently playing.")
+    T.settle(world)
+
+    local found = false
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        if text:find("No player named 'Random Person'", 1, true) then found = true end
+    end
+    T.ok(found, "unrelated not-found line visible")
+    T.clean(world)
+end)
+
+T.test("a secret not-found line after a Muber whisper is counted as suspected", function()
+    -- The engine-level investigation (canaccessvalue gate in Blizzard's
+    -- ChatFrameFilters ApplyFilter wrapper) says a secret-argument line can
+    -- never be suppressed addon-side, so MarkOffline never runs and the peer
+    -- keeps being re-probed. This test pins the diagnostics for that
+    -- behavior: the suspected counter increments, the line stays visible (no
+    -- filter can see it), and the peer is NOT marked offline.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { secretNotFound = true })
+    T.settle(world)
+
+    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:secret")
+    T.ok(ok, "whisper queued")
+    T.settle(world)
+
+    T.eq(client.env.Muber.State.secretNotFoundSuspected, 1, "suspected not-found counted")
+    T.ok((client.env.Muber.State.secretSystemMessages or 0) >= 1, "secret line counted")
+    T.ok(not client.env.MuberDB.network.offline.ghostpeer, "peer NOT marked offline (line unreadable)")
+    local found = false
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        if text:find("No player named 'Ghost Peer'", 1, true) then found = true end
+    end
+    T.ok(found, "secret line visible: filters cannot suppress it")
+    T.clean(world)
+end)
+
+T.test("a secret system line without a recent Muber whisper is not suspected", function()
+    -- The counter must stay zero for secret lines that are not correlated
+    -- with a Muber whisper window, so /muber debug can tell suspected
+    -- not-found responses apart from unrelated secret lines.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    client:systemSecretText("Some other system message.")
+    T.settle(world)
+
+    T.eq(client.env.Muber.State.secretSystemMessages, 1, "secret line counted")
+    T.ok(not client.env.Muber.State.secretNotFoundSuspected, "no suspicion without a whisper")
+    T.clean(world)
+end)
+
+T.test("beta.9: a readable not-found line with no recent whisper is counted and recorded", function()
+    -- These diagnostics capture what CHAT_MSG_SYSTEM actually delivers: every
+    -- line counted, and the last few recorded with their issecretvalue verdict
+    -- and, when plain, a short excerpt. A not-found-shaped line that matches
+    -- no recent whisper is counted separately, which pins the failure between
+    -- wording and whisper window.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    client:systemText("No player named 'Random Person' is currently playing.")
+    T.settle(world)
+
+    local state = client.env.Muber.State
+    T.eq(state.systemMessagesSeen, 1, "delivered system line counted")
+    T.eq(state.notFoundPatternUnmatched, 1, "not-found-shaped line without a whisper counted")
+    local log = state.systemLineLog
+    T.eq(type(log), "table", "ring buffer created")
+    T.eq(#log, 1, "one line recorded")
+    T.eq(log[1].verdict, "plain", "readable line verdict recorded")
+    T.ok(log[1].text:find("No player named 'Random Person'", 1, true),
+        "readable excerpt recorded: " .. tostring(log[1].text))
+    T.clean(world)
+end)
+
+T.test("beta.9: a secret line is recorded as secret without storing its value", function()
+    -- Secret-values rule: never store a secret. The ring buffer keeps the
+    -- issecretvalue verdict and a literal marker, never the value itself.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    client:systemSecretText("No player named 'Ghost Peer' is currently playing.")
+    T.settle(world)
+
+    local state = client.env.Muber.State
+    T.eq(state.systemMessagesSeen, 1, "delivered system line counted")
+    T.eq(state.secretSystemMessages, 1, "secret line counted")
+    local log = state.systemLineLog
+    T.eq(#log, 1, "one line recorded")
+    T.eq(log[1].verdict, "secret", "secret verdict recorded")
+    T.eq(log[1].text, "<secret>", "secret value never stored, only the verdict")
+    T.clean(world)
+end)
+
+T.test("beta.9: the system-line ring buffer keeps only the last 12 lines", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    for index = 1, 15 do
+        client:systemText("System line number " .. index .. ".")
+    end
+    T.settle(world)
+
+    local state = client.env.Muber.State
+    local log = state.systemLineLog
+    T.eq(#log, 12, "ring buffer capped at 12")
+    T.eq(log[1].text, "System line number 4.", "oldest lines dropped first")
+    T.eq(log[12].text, "System line number 15.", "newest line kept")
+    T.eq(state.systemMessagesSeen, 15, "every line still counted")
+    T.clean(world)
+end)
+
+T.test("beta.9: the secret-lines report prints the totals and the ring buffer", function()
+    -- /muber debug and /muber nettest both call ReportSecretLines; the report
+    -- must show the new totals and the recorded lines, or the playtest cannot
+    -- use it to identify what the client delivers.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    client:systemSecretText("No player named 'Ghost Peer' is currently playing.")
+    T.settle(world)
+
+    client.env.Muber.Net.Diagnostics.ReportSecretLines()
+
+    local foundTotal, foundVerdict = false, false
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        if text:find("System chat lines delivered to Muber: 1", 1, true) then foundTotal = true end
+        if text:find("[secret] <secret>", 1, true) then foundVerdict = true end
+    end
+    T.ok(foundTotal, "total delivered count printed")
+    T.ok(foundVerdict, "ring buffer line printed")
+    T.clean(world)
+end)
+
+T.test("beta.10: a not-found line with Unicode curly quotes is correlated and hidden", function()
+    -- Beta.9 field data: the lines arrive plain, carry the exact
+    -- "No player named ..." prefix, yet every single line failed correlation.
+    -- The remaining systematic suspect is the quote characters: the extractor
+    -- only accepted ASCII ' or ", while a modern client can wrap the name in
+    -- UTF-8 curly quotes. The tolerant extractor must correlate the line,
+    -- record the back-off and hide it from chat.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { notFoundQuotes = "unicode" })
+    T.settle(world)
+
+    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:unicode")
+    T.ok(ok, "whisper queued")
+    T.settle(world)
+
+    T.ok(client.env.MuberDB.network.offline.ghostpeer, "not-found back-off recorded")
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        T.ok(not text:find("No player named", 1, true), "curly-quote line suppressed: " .. text)
+    end
+    T.clean(world)
+end)
+
+T.test("beta.10: a not-found response arriving after the old 20s window still correlates", function()
+    -- The whisper correlation window was 20s; a slow response (or a busy chat
+    -- pipeline) could expire the entry before the line arrives, leaving the
+    -- line visible and the peer re-probed. The window is now wider: a response
+    -- 30s old must still correlate, mark the peer offline and be hidden.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { notFoundDelay = 30 })
+    T.settle(world)
+
+    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:late")
+    T.ok(ok, "whisper queued")
+    world:advance(35)
+    T.settle(world)
+
+    T.ok(client.env.MuberDB.network.offline.ghostpeer, "late not-found still marks the peer offline")
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        T.ok(not text:find("Ghost Peer", 1, true), "late not-found line suppressed: " .. text)
+    end
+    T.clean(world)
+end)
+
+T.test("beta.10: mismatch diagnostics separate a bad name read from a missing whisper", function()
+    -- When a not-found-shaped line still matches nothing, /muber debug must
+    -- say why: the extractor could not read a name (wording or quote
+    -- characters we do not know), or the whisper table held no entry for the
+    -- name at all (evicted, never sent, or the line had no probe behind it).
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+
+    client:systemText("No player named 'Random Person' is currently playing.")
+    client:systemText("No player named 'Random Person' is not online right now.")
+    T.settle(world)
+
+    local state = client.env.Muber.State
+    T.eq(state.notFoundPatternUnmatched, 2, "both lines counted as unmatched")
+    T.eq(state.notFoundWhisperMissing, 1, "readable name with no whisper entry counted")
+    T.eq(state.notFoundExtractFailed, 1, "unreadable wording counted")
+    T.clean(world)
+end)
+
+T.test("beta.10: a response older than the window stays visible and counts as stale", function()
+    -- The window bounds correlation on purpose: a response that arrives after
+    -- it must not be hidden (it may belong to someone else's whisper), and the
+    -- diagnostics must call the whisper entry stale rather than missing. The
+    -- window is 60s, so the pin sits just beyond it at 70s.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { notFoundDelay = 70 })
+    T.settle(world)
+
+    local ok = client.env.Muber.Transport.SendWhisper("Ghost Peer", { "Q", "1", "A", "" }, "test:stale")
+    T.ok(ok, "whisper queued")
+    world:advance(75)
+    T.settle(world)
+
+    local state = client.env.Muber.State
+    T.eq(state.notFoundWhisperStale, 1, "stale whisper entry counted")
+    local found = false
+    for _, text in ipairs(world:visibleTexts("Solo")) do
+        if text:find("Ghost Peer", 1, true) then found = true end
+    end
+    T.ok(found, "response older than the window stays visible")
+    T.ok(not client.env.MuberDB.network.offline.ghostpeer, "peer NOT marked offline from a stale entry")
+    T.clean(world)
+end)
+
+T.test("a silent trusted peer is taken offline instead of re-probed every round", function()
+    -- MUB-1 option B (beta.7): on Forever the not-found line can arrive as an
+    -- unreadable secret value, so the reactive MarkOffline path never runs and
+    -- a trusted peer that never answers is re-probed every round. The round
+    -- must bound this addon-side: at most one probe per silent episode, then
+    -- the peer goes offline with reason SILENT.
+    local world = T.newWorld()
+    local client = world:addClient("Alara", { secretNotFound = true })
+    T.settle(world)
+
+    local Discovery = client.env.Muber.Net.Discovery
+    -- A directly heard peer that never answers; its not-found lines arrive
+    -- secret (secretNotFound), so only the round-level bound can stop it.
+    T.ok(Discovery.RememberDirect("Silent Peer", "Silent Peer", "WHISPER", "H"), "peer seeded")
+
+    local function probesTo(name)
+        local count = 0
+        for _, sent in ipairs(client.sent) do
+            if sent[3] == "WHISPER" and sent[4] == name then count = count + 1 end
+        end
+        return count
+    end
+
+    -- Round 1: the peer gets its single probe.
+    world:advance(10)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(probesTo("Silent Peer"), 1, "one probe sent")
+    T.ok(client.env.MuberDB.network.direct.silentpeer, "peer still active after one probe")
+    T.ok(not client.env.MuberDB.network.offline.silentpeer, "no offline record yet")
+
+    -- Round 2 after the gap: the bound fires instead of a second probe.
+    world:advance(20)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(probesTo("Silent Peer"), 1, "no second probe for a silent peer")
+    local offline = client.env.MuberDB.network.offline.silentpeer
+    T.ok(offline, "silent peer marked offline")
+    T.eq(offline.reason, "SILENT")
+    T.ok(not offline.rejectedUntil, "one probe keeps the short cooldown only")
+    T.ok(not client.env.MuberDB.network.direct.silentpeer, "peer removed from the direct table")
+
+    -- Round 3: the peer is gone from every table; nothing to probe.
+    world:advance(20)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(probesTo("Silent Peer"), 1, "no further probes in later rounds")
+
+    -- The visible storm is bounded: at most one not-found line per silent
+    -- episode (the first line may still be visible; that residue is parked).
+    local lines = 0
+    for _, text in ipairs(world:visibleTexts("Alara")) do
+        if text:find("No player named 'Silent Peer'", 1, true) then lines = lines + 1 end
+    end
+    T.eq(lines, 1, "one visible not-found line for the whole episode")
+    T.clean(world)
+end)
+
+T.test("inbound traffic re-establishes a silent peer with a fresh probe budget", function()
+    -- The SILENT bound must not be permanent: inbound traffic (RememberPeer /
+    -- RememberDirect) lifts the offline record, and a rediscovered peer earns
+    -- one more probe before the bound fires again.
+    local world = T.newWorld()
+    local client = world:addClient("Alara", { secretNotFound = true })
+    T.settle(world)
+
+    local Discovery = client.env.Muber.Net.Discovery
+    T.ok(Discovery.RememberDirect("Silent Peer", "Silent Peer", "WHISPER", "H"), "peer seeded")
+
+    local function probesTo(name)
+        local count = 0
+        for _, sent in ipairs(client.sent) do
+            if sent[3] == "WHISPER" and sent[4] == name then count = count + 1 end
+        end
+        return count
+    end
+
+    -- First episode: one probe, then the bound takes the peer offline.
+    world:advance(10)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(probesTo("Silent Peer"), 1, "first episode probe")
+    world:advance(20)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.ok(client.env.MuberDB.network.offline.silentpeer, "peer offline after the silent episode")
+
+    -- The peer comes back through the verified-contact path.
+    T.ok(Discovery.RememberPeer("Silent Peer", "Silent Peer", "WHISPER"), "peer re-established")
+    T.ok(not client.env.MuberDB.network.offline.silentpeer, "offline record lifted by inbound traffic")
+    T.ok(client.env.MuberDB.network.peers.silentpeer, "peer restored as a verified contact")
+
+    -- Fresh budget: the next round probes it once more.
+    world:advance(20)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(probesTo("Silent Peer"), 2, "re-established peer gets one fresh probe")
+
+    -- And the bound fires again after that single probe.
+    world:advance(20)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(probesTo("Silent Peer"), 2, "the bound applies again to the re-established peer")
+    T.eq(client.env.MuberDB.network.offline.silentpeer.reason, "SILENT")
+    T.clean(world)
+end)
+
+T.test("MUB-3 B1: stale legacy and helper candidates are not probed", function()
+    -- The beta.9 storm: 49 stale candidates, most logged out long before the
+    -- probe, re-whispered every retry gap. A candidate is only probe-eligible
+    -- while its latest suggestion is fresh: 30 min for LEGACY, 2 h for
+    -- HELPER/SEED. Trusted contacts and directly heard peers keep their
+    -- existing bounds and stay probe-eligible regardless of age.
+    local world = T.newWorld()
+    local client = world:addClient("Gate")
+    T.settle(world)
+
+    local Discovery = client.env.Muber.Net.Discovery
+    local Util = client.env.Muber.Util
+    local candidates = client.env.MuberDB.network.candidates
+
+    T.ok(Discovery.Discover("Old Timer", "LEGACY", "Someone"), "legacy candidate seeded")
+    T.ok(Discovery.Discover("Old Helper", "HELPER", "Someone"), "helper candidate seeded")
+    T.ok(Discovery.Discover("Fresh Face", "LEGACY", "Someone"), "fresh legacy candidate seeded")
+    T.ok(Discovery.RememberPeer("Trusted Pal", "Trusted Pal", "WHISPER"), "trusted contact seeded")
+
+    local now = world.time
+    candidates[Util.NameKey("Old Timer")].suggestedAt = now - 4000 -- past ProbeFreshLegacy (1800)
+    candidates[Util.NameKey("Old Helper")].suggestedAt = now - 8000 -- past ProbeFreshHelper (7200)
+    client.env.MuberDB.network.peers[Util.NameKey("Trusted Pal")].seenAt = now - 5000
+
+    world:advance(10)
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+
+    local function probesTo(name)
+        local count = 0
+        for _, sent in ipairs(client.sent) do
+            if sent[3] == "WHISPER" and sent[4] == name then count = count + 1 end
+        end
+        return count
+    end
+    T.eq(probesTo("Fresh Face"), 1, "a fresh legacy candidate is probed")
+    T.eq(probesTo("Old Timer"), 0, "a stale legacy candidate is not probed")
+    T.eq(probesTo("Old Helper"), 0, "a stale helper candidate is not probed")
+    T.eq(probesTo("Trusted Pal"), 1, "a trusted contact is probed regardless of age")
+    T.clean(world)
+end)
+
+T.test("MUB-3 B2: consecutive not-found bounces escalate the back-off and inbound resets it", function()
+    -- Wuber's OFFLINE_FOR / OFFLINE_FOUNDER / OFFLINE_AGAIN, mirrored: the
+    -- first not-found bounce cools down for OfflineCooldown (300 s), a second
+    -- consecutive bounce for 1800 s, a third or later for 3600 s. Any inbound
+    -- traffic from the name resets the count.
+    local world = T.newWorld()
+    local client = world:addClient("Backoff")
+    T.settle(world)
+    -- The forced probe gap (15 s) is measured from epoch zero for a new
+    -- record, so the clock must be past it before the first probe.
+    world:advance(10)
+
+    local Discovery = client.env.Muber.Net.Discovery
+    local db = client.env.MuberDB.network
+    local function offlineEntry() return db.offline.ghostpeer end
+    local function bounceCount() return db.bounces and db.bounces.ghostpeer and db.bounces.ghostpeer.n or 0 end
+    -- MarkOffline stamps untilAt on Discovery's epoch clock (UtilMod.Now(),
+    -- time()), the same clock its readers use. Assert against that clock, not
+    -- the harness boot clock (world.time / GetTime); the two differ by the
+    -- fixed epoch offset the harness now models (MUB-1).
+    local function epochNow() return client.env.time() end
+
+    -- Bounce 1: probe, the harness's not-found response correlates, and the
+    -- peer goes offline for the flat cooldown.
+    T.ok(Discovery.Discover("Ghost Peer", "LEGACY", "Someone"), "candidate seeded")
+    T.ok(Discovery.Probe("Ghost Peer", true), "probe sent")
+    T.settle(world)
+    T.ok(offlineEntry(), "first not-found marks the peer offline")
+    T.eq(bounceCount(), 1, "first bounce counted")
+    T.ok(offlineEntry().untilAt > epochNow() + 250 and offlineEntry().untilAt < epochNow() + 350,
+        "first bounce cools down for 300 s")
+
+    -- Bounce 2 after the cooldown: the escalation applies.
+    world:advance(310)
+    T.ok(Discovery.Discover("Ghost Peer", "LEGACY", "Someone"), "rediscovered after the cooldown")
+    T.ok(Discovery.Probe("Ghost Peer", true), "re-probed")
+    T.settle(world)
+    T.eq(bounceCount(), 2, "second consecutive bounce counted")
+    T.ok(offlineEntry().untilAt > epochNow() + 1500 and offlineEntry().untilAt < epochNow() + 2100,
+        "second bounce cools down for 1800 s")
+
+    -- Bounce 3: the longest cooldown.
+    world:advance(1810)
+    T.ok(Discovery.Discover("Ghost Peer", "LEGACY", "Someone"), "rediscovered again")
+    T.ok(Discovery.Probe("Ghost Peer", true), "probed again")
+    T.settle(world)
+    T.eq(bounceCount(), 3, "third bounce counted")
+    T.ok(offlineEntry().untilAt > epochNow() + 3300 and offlineEntry().untilAt < epochNow() + 3900,
+        "third bounce cools down for 3600 s")
+
+    -- Inbound traffic resets the count: the next not-found is a first bounce.
+    T.ok(Discovery.RememberDirect("Ghost Peer", "Ghost Peer", "WHISPER", "H"), "inbound traffic")
+    T.eq(bounceCount(), 0, "bounce count reset by inbound traffic")
+    T.ok(Discovery.Probe("Ghost Peer", true), "probed after inbound")
+    T.settle(world)
+    T.eq(bounceCount(), 1, "post-reset not-found counted as a first bounce")
+    T.ok(offlineEntry().untilAt > epochNow() + 250 and offlineEntry().untilAt < epochNow() + 350,
+        "post-reset cooldown is flat again")
+    T.clean(world)
+end)
+
+T.test("MUB-3 B3: unmatched not-found lines during active probing pause the rounds and warn", function()
+    -- Every defense in the correlation path can fail silently; the
+    -- calibration layer makes a broken mechanism loud: three
+    -- not-found-shaped lines that match no recent whisper while probes
+    -- are flowing trip the suspect flag, automatic rounds pause for
+    -- NotFoundSuspectPause, a warning prints, and rounds resume afterwards.
+    -- A forced scan (the player's own /muber scan) still answers during the
+    -- pause.
+    local world = T.newWorld()
+    local client = world:addClient("Calib")
+    T.settle(world)
+
+    local Discovery = client.env.Muber.Net.Discovery
+    local State = client.env.Muber.State
+
+    local function whispersTo(name)
+        local count = 0
+        for _, sent in ipairs(client.sent) do
+            if sent[3] == "WHISPER" and sent[4] == name then count = count + 1 end
+        end
+        return count
+    end
+
+    T.ok(Discovery.Discover("Probe Bait", "LEGACY", "Someone"), "candidate seeded")
+    world:advance(10)
+    T.ok(Discovery.Probe("Probe Bait", true), "probe sent, the flow window is open")
+    T.settle(world)
+
+    -- Two unmatched lines: counted, but below the threshold.
+    client:systemText("No player named 'Stranger One' is currently playing.")
+    client:systemText("No player named 'Stranger Two' is currently playing.")
+    T.settle(world)
+    T.eq(State.notFoundSuspectStreak, 2, "unmatched flow lines counted")
+    T.ok((State.notFoundSuspectUntil or 0) == 0, "no pause below the threshold")
+
+    -- The third line trips the flag.
+    client:systemText("No player named 'Stranger Three' is currently playing.")
+    T.settle(world)
+    T.ok((State.notFoundSuspectUntil or 0) > world.time, "suspect pause armed")
+    T.eq(State.notFoundSuspectStreak, 0, "streak resets after tripping")
+    local warned = false
+    for _, text in ipairs(world:visibleTexts("Calib")) do
+        if text:find("suspect", 1, true) then warned = true end
+    end
+    T.ok(warned, "warning printed when the flag trips")
+
+    -- The debug report shows the calibration state while the pause is armed.
+    client.env.Muber.Net.Diagnostics.ReportSecretLines()
+    local paused = false
+    for _, text in ipairs(world:visibleTexts("Calib")) do
+        if text:find("automatic rounds paused", 1, true) then paused = true end
+    end
+    T.ok(paused, "debug report shows the suspect pause")
+
+    -- Automatic rounds are paused while suspect. Advance past the round gap
+    -- so a zero selection can only come from the pause, and let the
+    -- maintenance ticker run its own paused rounds in between.
+    T.ok(Discovery.Discover("Fresh Face", "LEGACY", "Someone"), "second candidate seeded")
+    world:advance(60)
+    T.eq(Discovery.WhisperRound("full", false), 0, "a paused round selects nothing")
+    T.eq(whispersTo("Fresh Face"), 0, "paused maintenance rounds send no probe")
+
+    -- A forced scan still answers during the pause.
+    Discovery.WhisperRound("full", true)
+    T.settle(world)
+    T.eq(whispersTo("Fresh Face"), 1, "a forced scan probes during the pause")
+
+    -- After the pause expires, automatic rounds resume on their own.
+    T.ok(Discovery.Discover("Late Bait", "LEGACY", "Someone"), "third candidate seeded")
+    world:advance(320)
+    T.ok(whispersTo("Late Bait") >= 1, "automatic rounds resume after the pause")
+    T.clean(world)
+end)
+
+T.test("MUB-3 B3: a not-found line with no probe behind it never trips the suspect flag", function()
+    -- The player's own whisper to a stranger produces the same line with no
+    -- Muber probe behind it. Those lines stay visible (the beta.10 decision)
+    -- and must not trip the calibration flag: without a recent probe the
+    -- streak does not build.
+    local world = T.newWorld()
+    local client = world:addClient("Own")
+    T.settle(world)
+
+    local State = client.env.Muber.State
+    for index = 1, 5 do
+        client:systemText("No player named 'Someone Else " .. index .. "' is currently playing.")
+    end
+    T.settle(world)
+    T.eq(State.notFoundPatternUnmatched, 5, "all five lines counted as unmatched")
+    T.eq(State.notFoundSuspectStreak, 0, "no streak without a probe behind the lines")
+    T.ok((State.notFoundSuspectUntil or 0) == 0, "no suspect pause from user-caused lines")
+    T.clean(world)
+end)

@@ -1,0 +1,270 @@
+-- MUB-34/35/36: Muber Eats offers and requests, the driver note and the
+-- rider rating, from beacon to listing to stats. Everything runs
+-- through the module boundary.
+local T = ...
+
+local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
+
+T.test("MUB-34: the beacon carries Muber Eats offers and they land on the listing", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+    local Beacons = mage.env.Muber.Net.Beacons
+    local beacon = Beacons.BuildBeacon()
+    T.eq(#beacon, 8, "nothing rides before the muberEats are configured")
+
+    -- The My Portals checkboxes are the only writers of the offer state; the
+    -- service setter broadcasts the new beacon, so the customer hears it the
+    -- same way the in-game toggle does.
+    local mageServices = mage.env.Muber.Services
+    T.ok(mageServices.SetMuberEats("food", true))
+    T.ok(mageServices.SetMuberEats("water", true))
+    T.ok(mageServices.SetMuberEatsPrice("water", "2"))
+    T.settle(world)
+    beacon = Beacons.BuildBeacon()
+    T.eq(beacon[9], "0", "checked food with an empty price rides as free")
+    T.eq(beacon[10], "2", "the water price rides as a string")
+
+    local listing = customer.env.Muber.State.listings.testa
+    T.ok(listing, "the customer has the listing")
+    T.eq(listing.food, "0", "the free food offer lands on the listing")
+    T.eq(listing.water, "2", "the priced water offer lands on the listing")
+
+    -- Unchecking an offer hides it from the wire.
+    T.ok(mageServices.SetMuberEats("food", false))
+    T.settle(world)
+    listing = customer.env.Muber.State.listings.testa
+    T.eq(listing.food, nil, "an unchecked food offer disappears from the listing")
+    T.eq(listing.water, "2", "the water offer is unaffected")
+    T.clean(world)
+end)
+
+T.test("MUB-36: the beacon carries the driver note and it lands on the listing", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+    local Beacons = mage.env.Muber.Net.Beacons
+    local beacon = Beacons.BuildBeacon()
+    T.eq(#beacon, 8, "nothing rides before the note is set")
+
+    local mageServices = mage.env.Muber.Services
+    T.ok(mageServices.SetNote("Back alley teleports"))
+    T.settle(world)
+    beacon = Beacons.BuildBeacon()
+    T.eq(#beacon, 11, "the note rides with placeholder Muber Eats fields")
+    T.eq(beacon[9], "", "the Muber Eats slot rides empty with only a note")
+    T.eq(beacon[10], "", "the water slot rides empty with only a note")
+    T.eq(beacon[11], "Back alley teleports", "the note rides as field 11")
+
+    local listing = customer.env.Muber.State.listings.testa
+    T.ok(listing, "the customer has the listing")
+    T.eq(listing.note, "Back alley teleports", "the note lands on the listing")
+
+    -- Note plus real Muber Eats offers: all three tail slots ride.
+    T.ok(mageServices.SetMuberEats("water", true))
+    T.ok(mageServices.SetMuberEatsPrice("water", "2"))
+    T.settle(world)
+    beacon = Beacons.BuildBeacon()
+    T.eq(#beacon, 11, "note and offers ride together")
+    T.eq(beacon[10], "2", "the water price keeps its slot")
+    T.eq(beacon[11], "Back alley teleports", "the note keeps its slot")
+    listing = customer.env.Muber.State.listings.testa
+    T.eq(listing.food, nil, "no food offer is invented")
+    T.eq(listing.water, "2", "the water offer still lands")
+    T.eq(listing.note, "Back alley teleports", "the note still lands")
+
+    -- Clearing the note (and the offers) shrinks the beacon back to 8.
+    T.ok(mageServices.SetNote(""))
+    T.ok(mageServices.SetMuberEats("water", false))
+    T.settle(world)
+    beacon = Beacons.BuildBeacon()
+    T.eq(#beacon, 8, "a cleared note rides nothing")
+    listing = customer.env.Muber.State.listings.testa
+    T.eq(listing.note, nil, "a cleared note disappears from the listing")
+    T.clean(world)
+end)
+
+T.test("MUB-36: the note sanitizes at the service boundary and packs within the cap", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    world:addClient("B")
+    T.settle(world)
+
+    local mageServices = mage.env.Muber.Services
+    T.ok(mageServices.SetNote("  back\talley   teleports  "))
+    T.eq(mage.env.MuberDB.note, "back alley teleports",
+        "tabs and repeated spaces collapse, the ends trim")
+
+    local longNote = string.rep("x", 80)
+    T.ok(mageServices.SetNote(longNote))
+    T.eq(#mage.env.MuberDB.note, 64, "the note caps at 64 characters")
+
+    T.ok(mageServices.SetOnline(true))
+    T.settle(world)
+    local beacon = mage.env.Muber.Net.Beacons.BuildBeacon()
+    local packed = mage.env.Muber.Protocol.Pack(beacon)
+    T.ok(packed, "a max-length note still packs within the 250-byte cap")
+    T.ok(#packed <= 250, "the packed beacon stays inside the addon-message limit")
+    T.clean(world)
+end)
+
+T.test("MUB-34: a Muber Eats request lands on the booking and counts on both sides", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    local mageServices = mage.env.Muber.Services
+    local customerServices = customer.env.Muber.Services
+    T.ok(mageServices.SetOnline(true))
+    T.settle(world)
+
+    T.ok(customerServices.RequestPortal("Test A", "SW", "FW"), "a Muber Eats request is accepted")
+    T.settle(world)
+    T.eq(customer.env.MuberDB.outgoing[1].muberEats, "FW", "the outgoing record carries the request")
+    T.eq(customer.env.MuberDB.stats.rider.muberEatsRequested, 1, "the rider's counter bumps on send")
+    T.eq(mage.env.MuberDB.stats.provider.muberEats, 0, "the driver's counter waits for acceptance")
+
+    T.ok(mageServices.ReplyToRequest(1, true))
+    T.settle(world)
+    T.eq(mage.env.MuberDB.stats.provider.muberEats, 1, "accepting a Muber Eats booking counts it")
+
+    -- A plain request still counts as a portal.
+    T.ok(customerServices.RequestPortal("Test A", "SW"))
+    T.settle(world)
+    T.eq(customer.env.MuberDB.outgoing[1].muberEats, nil, "a plain request has no Muber Eats flag")
+    T.eq(customer.env.MuberDB.stats.rider.muberEatsRequested, 1, "a plain request does not bump muberEats")
+    T.ok(mageServices.ReplyToRequest(1, true))
+    T.settle(world)
+    T.eq(mage.env.MuberDB.stats.provider.portals, 2, "a plain accepted booking still counts as a portal")
+    T.eq(mage.env.MuberDB.stats.provider.muberEats, 1, "a plain booking does not count as a Muber Eats")
+    T.clean(world)
+end)
+
+T.test("MUB-35: a rider's rating lands after an accepted ride and counts once", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    local mageServices = mage.env.Muber.Services
+    local customerServices = customer.env.Muber.Services
+    T.ok(mageServices.SetOnline(true))
+    T.settle(world)
+
+    T.ok(customerServices.RequestPortal("Test A", "SW"))
+    T.settle(world)
+    T.ok(mageServices.ReplyToRequest(1, true))
+    T.settle(world)
+    T.eq(customer.env.MuberDB.outgoing[1].status, "Accepted")
+
+    -- The rating rides as a whisper-only S packet; the driver folds it into
+    -- the MUB-33 stats (global count and points only, no per-city row).
+    T.ok(customerServices.SendReview(4), "the rating sends after acceptance")
+    T.settle(world)
+    T.eq(mage.env.MuberDB.stats.provider.reviewsReceived, 1, "the driver's review count bumps")
+    T.eq(mage.env.MuberDB.stats.provider.reviewPoints, 4, "the rating points bump")
+
+    -- Both sides mark the ride reviewed: the rider cannot send twice, and a
+    -- duplicate packet cannot double-count on the driver.
+    T.eq(customer.env.MuberDB.outgoing[1].reviewed, true)
+    T.eq(customer.env.MuberDB.outgoing[1].rating, 4)
+    T.eq(mage.env.MuberDB.incoming[1].reviewed, true)
+    T.eq(mage.env.MuberDB.incoming[1].rating, 4)
+
+    T.eq(customerServices.SendReview(5), false, "a second rating for the same ride is refused")
+    T.settle(world)
+    T.eq(mage.env.MuberDB.stats.provider.reviewsReceived, 1, "one ride counts one review")
+    T.eq(mage.env.MuberDB.stats.provider.reviewPoints, 4)
+    T.clean(world)
+end)
+
+T.test("MUB-35: an invalid or premature rating is refused", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.settle(world)
+
+    -- Still pending: there is no accepted ride to rate yet.
+    T.eq(customer.env.Muber.Services.SendReview(4), false)
+
+    -- Accepted, but an out-of-range or malformed rating never rides.
+    T.ok(mage.env.Muber.Services.ReplyToRequest(1, true))
+    T.settle(world)
+    T.eq(customer.env.Muber.Services.SendReview(0), false)
+    T.eq(customer.env.Muber.Services.SendReview(6), false)
+    T.eq(customer.env.Muber.Services.SendReview(2.5), false)
+    T.eq(customer.env.Muber.Services.SendReview("abc"), false)
+    T.eq(customer.env.MuberDB.outgoing[1].reviewed, nil, "a refused rating leaves the ride unreviewed")
+    T.eq(mage.env.MuberDB.stats.provider.reviewsReceived, 0)
+    T.clean(world)
+end)
+
+T.test("MUB-35: a rating from a rider with no matching ride is counted but not attributed", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    world:addClient("B")
+    local stranger = world:addClient("C")
+    T.settle(world)
+
+    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+
+    -- C hand-crafts an S packet as if a rider with no recorded ride rated the
+    -- driver. The packet is same-faction traffic: Inbox counts it, but the
+    -- driver has no accepted ride from C to attribute it to (DECISIONS.md).
+    local Util = stranger.env.Muber.Util
+    local Protocol = stranger.env.Muber.Protocol
+    local wire = Protocol.Encode("S", "3", Util.FactionCode(), Util.RealmName() or "")
+    stranger.env.C_ChatInfo_SendAddonMessage("MUBER", wire, "WHISPER", "Test A")
+    world:flushPendingDeliveries()
+
+    T.eq(mage.env.MuberDB.stats.provider.reviewsReceived, 0, "an unmatched rating is not attributed")
+    T.eq(mage.env.MuberDB.stats.provider.reviewPoints, 0)
+    -- The same-faction S packet is delivered to the driver's inbox and simply
+    -- not attributed. That the faction check reads field 4 (the faction code)
+    -- rather than field 3 (the rating) is proven by the rating-lands test above
+    -- (a field-3 check would reject the rating there) and by the cross-faction
+    -- test below. Gossip (K) traffic can arrive after the S, so this must not
+    -- assert on incomingStats ordering.
+    local delivered = false
+    for _, received in ipairs(mage.received) do
+        if received[3] == "WHISPER" and received[2]:match("^S~") then delivered = true; break end
+    end
+    T.ok(delivered, "the same-faction S packet was delivered to the driver")
+    T.clean(world)
+end)
+
+T.test("MUB-35: a cross-faction rating packet never reaches the driver", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local horde = world:addClient("H", { faction = "Horde" })
+    T.settle(world)
+
+    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+
+    local Util = horde.env.Muber.Util
+    local Protocol = horde.env.Muber.Protocol
+    local wire = Protocol.Encode("S", "5", Util.FactionCode(), Util.RealmName() or "")
+    horde.env.C_ChatInfo_SendAddonMessage("MUBER", wire, "WHISPER", "Test A")
+    world:flushPendingDeliveries()
+
+    T.eq(mage.env.MuberDB.stats.provider.reviewsReceived, 0)
+    T.eq(mage.env.Muber.State.incomingStats.bySender.testh, nil,
+        "the cross-faction packet was rejected before it was counted")
+    T.clean(world)
+end)
