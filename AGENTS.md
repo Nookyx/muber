@@ -33,16 +33,17 @@ not per-agent duplicates: read it fully before changing code.
 | `Core/Net/Transport.lua` | Outbox pacing, channel checks, whisper traffic; the only file with combat/chat lockdown deferrals. |
 | `Core/Net/Presence.lua` | Hello/goodbye, heartbeats, offline tracking. |
 | `Core/Net/Discovery.lua` | Production discovery pipeline (drivers, riders, queries). |
+| `Core/Net/NotFound.lua` | Not-found correlation, chat-filter suppression and system-line diagnostics. |
 | `Core/Net/Bootstrap.lua` | First-load bootstrap and channel join. |
 | `Services/PortalServices.lua` | Learned spells, offers, listings, bookings. |
 | `Core/Net/Beacons.lua` | Periodic beacon traffic. |
 | `Core/Net/Inbox.lua` | Incoming MUBER packet routing. |
 | `Core/Net/Diagnostics.lua` | Debug dumps and counters. |
-| `UI/MainFrame.lua` | The one UI frame; refresh functions are called directly from network events. |
+| `UI/MainFrame.lua` | The window shell and tab strip; each tab lives in its own `UI/*Tab.lua` file; refresh functions are called directly from network events. |
 | `UI/MinimapButton.lua` | The minimap button: toggles the main window, drags with a per-character saved position; always draws its own button, no LibDBIcon dependency. |
 | `Core/Commands.lua` | Slash commands. |
 | `Muber.lua` | Lifecycle and event wiring; handlers protected at the boundary. |
-| `tests/harness.lua` | Fake WoW environment (Lua 5.1 only, no WoW client). |
+| `tests/harness.lua` | Fake WoW environment (Lua 5.1 only, no WoW client); assembled from the `tests/harness_*.lua` part files. |
 | `tests/run.lua` | Test runner. |
 | `tools/check.lua` | Static checks: parse, TOC vs modules, load-time API access, global writes, sizes, coverage, version sync, pkgmeta. |
 | `tools/package.lua` | Builds the runtime release zip from the TOC file list; used by the release workflow. |
