@@ -1074,10 +1074,11 @@ end)
 T.test("MUB-40: the default price and the free-portals check share one left-column line", function()
     -- Beta.5 playtest feedback: both controls live in the LEFT column (the
     -- right column holds only Muber Eats), the default price FIRST, the
-    -- free-portals check after it. ONE line at the -160 band: coin + label
+    -- free-portals check after it. ONE line at the -166 band: coin + label
     -- + box + "g", then the 24px check with its label anchored to the
     -- check's right edge. MUB-41 shrank the box from 52px to 40px, so the
-    -- "g" follows the narrower box.
+    -- "g" follows the narrower box. MUB-48 pushed the band down with the
+    -- header row.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -1094,18 +1095,18 @@ T.test("MUB-40: the default price and the free-portals check share one left-colu
     T.ok(g, "the g label is stored for pinning")
 
     T.eq(coin.points[1][4], 14, "the coin fronts the block at the left margin")
-    T.eq(coin.points[1][5], -163, "the coin sits on the free/default line")
+    T.eq(coin.points[1][5], -169, "the coin sits on the free/default line")
     T.eq(label.points[1][4], 34, "the label follows the coin")
-    T.eq(label.points[1][5], -165, "the label sits on the free/default line")
+    T.eq(label.points[1][5], -171, "the label sits on the free/default line")
     T.eq(box.points[1][4], 128, "the box follows the label")
-    T.eq(box.points[1][5], -162, "the box sits on the free/default line")
+    T.eq(box.points[1][5], -168, "the box sits on the free/default line")
     T.eq(box.width, 40, "the box is the MUB-41 40px width")
     T.eq(g.points[1][4], 172, "the g sits right of the 40px box")
-    T.eq(g.points[1][5], -165, "the g sits level with the label on the line")
+    T.eq(g.points[1][5], -171, "the g sits level with the label on the line")
 
     -- The check follows the price block and stays left of the divider.
     T.eq(check.points[1][4], 200, "the free check follows the price block")
-    T.eq(check.points[1][5], -160, "the check sits on the free/default line")
+    T.eq(check.points[1][5], -166, "the check sits on the free/default line")
     T.ok(g.points[1][4] + g.width < check.points[1][4],
         "the price block stays left of the check")
     T.clean(world)
@@ -1318,41 +1319,42 @@ T.test("MUB-37: the offer rows sit in the right column beside the portal rows", 
     -- MUB-40 moved the Muber Eats rows to the right column (x=534) beside
     -- the portal rows, with tightened gaps: the w44 label ends x=602, the
     -- check follows at x=606, the box at x=636 and the "g" at x=680. The
-    -- food row aligns with the first portal row (top -54); the water row
-    -- sits one 34px pitch below it.
+    -- food row aligns with the first portal row (top -66); the water row
+    -- sits one 34px pitch below it. MUB-48 moved the label into the
+    -- header band (level with Portal / Offer / Price at -52).
     T.eq(ui.muberEatsLabel.points[1][4], 534, "the Muber Eats label heads the right column")
-    T.eq(ui.muberEatsLabel.points[1][5], -28, "the label sits above the food row")
+    T.eq(ui.muberEatsLabel.points[1][5], -52, "the label sits in the header band")
     T.eq(ui.foodIcon.points[1][4], 534, "the food offer icon starts the right column")
-    T.eq(ui.foodIcon.points[1][5], -57, "the food icon aligns with the first portal row")
+    T.eq(ui.foodIcon.points[1][5], -69, "the food icon aligns with the first portal row")
     T.eq(ui.foodIcon.width, 18, "the food offer icon keeps its 18px size")
     T.eq(ui.foodLabel.points[1][4], 558, "the food name follows its icon")
-    T.eq(ui.foodLabel.points[1][5], -60, "the food name sits on the food row")
+    T.eq(ui.foodLabel.points[1][5], -72, "the food name sits on the food row")
     T.eq(ui.offerFoodCheck.points[1][4], 606, "the food check follows the tightened label")
-    T.eq(ui.offerFoodCheck.points[1][5], -54, "the food check aligns with the portal row top")
+    T.eq(ui.offerFoodCheck.points[1][5], -66, "the food check aligns with the portal row top")
     T.eq(ui.foodEdit.points[1][4], 636, "the food price box follows the check")
-    T.eq(ui.foodEdit.points[1][5], -56, "the food box sits on the food row")
+    T.eq(ui.foodEdit.points[1][5], -68, "the food box sits on the food row")
     T.eq(ui.foodEdit.width, 40, "the food box is the MUB-41 40px width")
     T.eq(ui.foodGLabel.points[1][4], 680, "the food g label follows the box")
-    T.eq(ui.foodGLabel.points[1][5], -58, "the food g label sits on the food row")
+    T.eq(ui.foodGLabel.points[1][5], -70, "the food g label sits on the food row")
     T.eq(ui.waterIcon.points[1][4], 534, "the water offer icon starts the right column")
-    T.eq(ui.waterIcon.points[1][5], -91, "the water icon sits one pitch below the food icon")
+    T.eq(ui.waterIcon.points[1][5], -103, "the water icon sits one pitch below the food icon")
     T.eq(ui.waterIcon.width, 18, "the water offer icon keeps its 18px size")
     T.eq(ui.waterLabel.points[1][4], 558, "the water name follows its icon")
-    T.eq(ui.waterLabel.points[1][5], -94, "the water name sits on the water row")
+    T.eq(ui.waterLabel.points[1][5], -106, "the water name sits on the water row")
     T.eq(ui.offerWaterCheck.points[1][4], 606, "the water check follows the tightened label")
-    T.eq(ui.offerWaterCheck.points[1][5], -88, "the water check sits one pitch below the food check")
+    T.eq(ui.offerWaterCheck.points[1][5], -100, "the water check sits one pitch below the food check")
     T.eq(ui.waterEdit.points[1][4], 636, "the water price box follows the check")
-    T.eq(ui.waterEdit.points[1][5], -90, "the water box sits on the water row")
+    T.eq(ui.waterEdit.points[1][5], -102, "the water box sits on the water row")
     T.eq(ui.waterEdit.width, 40, "the water box is the MUB-41 40px width")
     T.eq(ui.waterGLabel.points[1][4], 680, "the water g label follows the box")
-    T.eq(ui.waterGLabel.points[1][5], -92, "the water g label sits on the water row")
+    T.eq(ui.waterGLabel.points[1][5], -104, "the water g label sits on the water row")
 
     -- The green FREE markers sit in the "g" suffix's place (the refresh
     -- swaps them while a free offer stands), one per row on the row's line.
     T.eq(ui.foodFreeLabel.points[1][4], 680, "the food FREE marker takes the g suffix's place")
-    T.eq(ui.foodFreeLabel.points[1][5], -58, "the food FREE marker sits on the food row")
+    T.eq(ui.foodFreeLabel.points[1][5], -70, "the food FREE marker sits on the food row")
     T.eq(ui.waterFreeLabel.points[1][4], 680, "the water FREE marker takes the g suffix's place")
-    T.eq(ui.waterFreeLabel.points[1][5], -92, "the water FREE marker sits on the water row")
+    T.eq(ui.waterFreeLabel.points[1][5], -104, "the water FREE marker sits on the water row")
 
     -- The offer icons carry the Muber Eats textures (symbolic: the picks
     -- live in Constants so the UI cannot drift from them).
@@ -1374,12 +1376,12 @@ T.test("MUB-40: the divider spans the portal rows and stops above the free line"
     ui:SelectTab("portals")
 
     -- The vertical hairline separates the portal rows from the Muber Eats
-    -- column and ends above the free/default line (-160), so that line and
+    -- column and ends above the free/default line (-166), so that line and
     -- the note line below run undivided.
     T.ok(ui.columnDivider, "the upper zone carries a vertical divider")
     T.eq(ui.columnDivider.points[1][4], 520, "the divider sits between the two columns")
-    T.eq(ui.columnDivider.points[1][5], -54, "the divider starts at the first portal row")
-    T.eq(ui.columnDivider.height, 86, "the divider ends at -140, above the free/default line")
+    T.eq(ui.columnDivider.points[1][5], -66, "the divider starts at the first portal row")
+    T.eq(ui.columnDivider.height, 96, "the divider ends at -162, above the free/default line")
     T.eq(ui.columnDivider.colorTexture[4], 0.25, "the divider uses the separator hairline treatment")
     T.clean(world)
 end)
@@ -1420,7 +1422,7 @@ T.test("MUB-42: the driver note row spans the full width with its icon", functio
     -- stretches to x=796, the full-width band.
     T.ok(ui.noteIcon, "the note row carries an icon")
     T.eq(ui.noteIcon.points[1][4], 12, "the note icon sits on the content's left margin")
-    T.eq(ui.noteIcon.points[1][5], -191, "the note icon sits on the note row")
+    T.eq(ui.noteIcon.points[1][5], -197, "the note icon sits on the note row")
     T.eq(ui.noteIcon.width, 18, "the note icon keeps the 18px offer-icon size")
     T.eq(ui.noteIcon.texture, client.env.Muber.Constants.NoteIcon, "the icon uses the NoteIcon texture")
 
@@ -1432,7 +1434,7 @@ T.test("MUB-42: the driver note row spans the full width with its icon", functio
     T.eq(labelPoint[5], 0, "and no vertical offset")
 
     T.eq(ui.noteEdit.points[1][4], 118, "the editor starts right of the icon and label")
-    T.eq(ui.noteEdit.points[1][5], -188, "the editor sits on the note row")
+    T.eq(ui.noteEdit.points[1][5], -194, "the editor sits on the note row")
     T.eq(ui.noteEdit.width, 678, "the editor stretches to x=796, the full-width band")
     T.clean(world)
 end)
@@ -1456,6 +1458,53 @@ T.test("MUB-40: Requests fills the band below a full-width separator", function(
     T.eq(ui.requestRows[1].points[1][5], -248, "the first row starts below the title")
     T.eq(ui.requestRows[2].points[1][5], -248 - 28, "the rows keep the 28px pitch")
     T.eq(ui.requestRows[10].points[1][5], -248 - 9 * 28, "the last row ends at the content bottom")
+    T.clean(world)
+end)
+
+T.test("MUB-48: both portal tables carry yellow headers over a hairline divider", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+
+    -- Find tab: the header row renames "Driver" to "Mage" and turns gold;
+    -- the divider sits between the headers and the first listing row.
+    T.eq(#ui.findHeaders, 3, "the find table carries three headers")
+    T.eq(ui.findHeaders[1].text, "Mage", "the driver column header renames to Mage")
+    T.eq(ui.findHeaders[2].text, "Zone", "the zone header stays")
+    T.eq(ui.findHeaders[3].text, "Portals", "the portals header stays")
+    for index = 1, 3 do
+        local header = ui.findHeaders[index]
+        T.eq(header.points[1][5], -66, "find header " .. index .. " sits on the header row")
+        T.eq(header.textColor[1], 1, "find header " .. index .. " is gold")
+        T.eq(header.textColor[2], 0.82, "find header " .. index .. " keeps the selection gold")
+        T.eq(header.textColor[3], 0, "find header " .. index .. " has no blue")
+    end
+    T.eq(ui.findHeaderDivider.width, 808, "the find divider spans the list width")
+    T.eq(ui.findHeaderDivider.points[1][5], -80, "the find divider sits below the headers")
+    T.eq(ui.findHeaderDivider.colorTexture[4], 0.25, "the find divider uses the hairline treatment")
+
+    -- My Portals: Portal / Offer / Price headers over the first row, the
+    -- divider between them, and the rows start at -66 with the 32px pitch.
+    ui:SelectTab("portals")
+    T.eq(#ui.portalHeaders, 3, "the portal table carries three headers")
+    T.eq(ui.portalHeaders[1].text, "Portal", "the first column header is Portal")
+    T.eq(ui.portalHeaders[2].text, "Offer", "the offer column header is Offer")
+    T.eq(ui.portalHeaders[3].text, "Price", "the price column header is Price")
+    for index = 1, 3 do
+        local header = ui.portalHeaders[index]
+        T.eq(header.points[1][5], -52, "portal header " .. index .. " sits on the header band")
+        T.eq(header.textColor[1], 1, "portal header " .. index .. " is gold")
+        T.eq(header.textColor[2], 0.82, "portal header " .. index .. " keeps the selection gold")
+        T.eq(header.textColor[3], 0, "portal header " .. index .. " has no blue")
+    end
+    T.eq(ui.portalHeaderDivider.width, 808, "the portal divider spans the content width")
+    T.eq(ui.portalHeaderDivider.points[1][5], -64, "the portal divider sits below the headers")
+    T.eq(ui.portalHeaderDivider.colorTexture[4], 0.25, "the portal divider uses the hairline treatment")
+
+    T.eq(ui.portalRows[1].holder.points[1][5], -66, "the first portal row starts below the divider")
+    T.eq(ui.portalRows[2].holder.points[1][5], -66 - 32, "the rows keep the 32px pitch")
+    T.eq(ui.portalRows[3].holder.points[1][5], -66 - 64, "the last row ends above the free/default line")
     T.clean(world)
 end)
 

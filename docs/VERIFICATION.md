@@ -396,7 +396,20 @@ B is a trial account whose sends never reach A.
       offering"); disconnected: dusty rose ("Not connected to MuberNet").
    c. The status row sits at the same height as the My Portals "Portal
       service: ..." row (the two first rows line up when switching tabs).
-6. Regression sweep: no new Lua errors on load, tab switches or portal-row
+6. MUB-48 column headers (single client; walk both tabs):
+   a. Find a Portal: the header row reads Mage / Zone / Portals in yellow
+      (the first column no longer says "Driver"), with a faint horizontal
+      line under the headers and above the first listing row.
+   b. My Portals: Portal / Offer / Price read yellow, the "Muber Eats"
+      label sits at the same height on the right, and a faint line runs
+      under the whole band.
+   c. The header yellow matches the gold of the selected driver row's
+      bordered box on the Find tab.
+   d. Nothing collides: no header text overlaps the offer/price columns or
+      the Muber Eats column, the third portal row clears the Default price
+      / Free portals line, and the note row and Requests section are
+      unchanged.
+7. Regression sweep: no new Lua errors on load, tab switches or portal-row
    refreshes.
 
 Record results below when run:

@@ -182,6 +182,35 @@ entry carries:
 - Revisit: if the 19px dot reads too large or small in playtest, the size
   is a one-line change; the atlas choice stays either way.
 
+## 2026-12-22 - MUB-48: the My Portals header band and the 32px row pitch
+
+- Decision: the My Portals column headers (Portal / Offer / Price, with the
+  "Muber Eats" label moved into the same band on the right) sit at y -52
+  under the online button, a full-width hairline divider at -64, and the
+  portal rows start at -66 with the pitch tightened from 34 to 32 so the
+  three-row stack ends at -162, clear of the free/default line, which moves
+  to -166 and takes the note row (-194) with it. The Find tab keeps its
+  header row at -66 and only gains the divider at -80 above the list.
+- Alternatives:
+  - Keep the rows at -54 and squeeze the header band above them (4/10):
+    the online button ends at -50, leaving 4px; a header plus divider needs
+    ~12px, so something had to move either way.
+  - Reclaim space at the bottom instead (shrink the request pitch 28 -> 26
+    or the pool 10 -> 9) (2/10): the requests band ends 2px above the
+    content bottom already; cutting there degrades the densest interactive
+    rows to solve a problem the 32px pitch solves for free.
+  - Move the online button up into the state row (3/10): churns the
+    MUB-37/40 button geometry and its pins for no visual gain.
+  - Keep the "Muber Eats" label at -28 above the rows (4/10): it would
+    float 38px above the food row once the rows moved; the header band is
+    what the label is for.
+- Why: the vertical budget was the only constraint; 32px pitch keeps the
+  stack above the free/default line with the existing 4px-gap pattern, and
+  every shifted band keeps its 2px gaps (the note row to the separator).
+  All affected test pins were updated in the same commit.
+- Revisit: if the band reads cramped or the 32px pitch feels tight in
+  playtest, the band y and the pitch are single-constant changes.
+
 Resolved entries accumulate in `docs/archive/DECISIONS-history.md`; the
 23 entries of the 2026-12-21 cycle and the three approved 2026-12-22
 entries are already there.
