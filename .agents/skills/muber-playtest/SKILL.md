@@ -1,6 +1,6 @@
 ---
 name: "muber-playtest"
-description: "Use when the user asks what to verify or test in game (a 'what can I test now' writeup), reports playtest results, or confirms/closes issues after an in-game session: generating the writeup from the tracker and docs/VERIFICATION.md, honoring the standing client constraints, the confirm-and-close loop, and obsolete-row pruning."
+description: "Use when the user asks what to verify or test in game (a 'what can I test now' writeup), reports playtest results, or confirms/closes issues after an in-game session: generating the writeup from the tracker and docs/VERIFICATION.md, honoring the standing client constraints, the confirm-and-close loop, and obsolete-row and section pruning."
 ---
 
 # Muber playtest loop
@@ -15,10 +15,11 @@ them. Code rules live in `AGENTS.md`.
 
 - `docs/specs/ISSUES.md`: the live tracker. The writeup is built from the
   rows whose status is `awaiting confirmation` or `blocked`.
-- `docs/VERIFICATION.md`: the manual checklist (sections 1-12) and the dated
-  results table at the bottom. Every writeup step must trace to a checklist
-  section or a spec's own procedure. Closed proof sections live in
-  `docs/archive/VERIFICATION-history.md`; do not propose steps from there.
+- `docs/VERIFICATION.md`: the manual checklist (live sections only; the
+  numbers are stable and may gap) and the dated results table. Every
+  writeup step must trace to a checklist section or a spec's own procedure.
+  Closed proof sections live in `docs/archive/VERIFICATION-history.md`; do
+  not propose steps from there.
 - The released version: the writeup describes what the user can test on the
   latest published beta, not unreleased work.
 
@@ -84,6 +85,14 @@ After every round, remove what recent fixes superseded:
   `muber-issues` §3 step 5 (archived at close, not left as dead
   checkboxes). Unchecked rows for tickets that are confirmed gone prune
   the same way; the confirmation belongs in the dated results-table row.
+- A whole checklist section moves to the archive when its last unchecked
+  row is resolved and every ticket it references is closed: move it under a
+  dated heading in `docs/archive/VERIFICATION-history.md` keeping its
+  original number, note the move in the live file's intro, and repoint any
+  doc that cited the section number (the results table keeps the original
+  number by convention). Never leave an all-checked section live, and never
+  renumber the surviving sections: the pointers in the tracker, the
+  results table and KNOWLEDGE.md are stable.
 - Notes that promise a re-run that already happened ("awaits the re-run
   after ..."), or point at a procedure that moved or a spec deleted with
   its closed ticket.

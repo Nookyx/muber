@@ -293,3 +293,82 @@ results table in `docs/VERIFICATION.md`.
 
  7. Regression sweep: no new Lua errors on load, tab switches or portal-row
     refreshes.
+
+---
+
+## Round 2026-12-22 (context-audit): sections 1 and 10
+
+Both sections were fully confirmed (every item checked, every referenced
+ticket closed: MUB-7, MUB-10, MUB-11, MUB-14, MUB-16) and moved out of the
+live checklist on 2026-12-22. The original section numbers are kept, so
+the live results table's references to sections 1 and 10 resolve into
+this file.
+
+### 1. Load and basic wiring
+
+## 1. Load and basic wiring
+
+- [x] Enable Muber in the addon list on the Forever client. The addon must load
+      with **no "out of date" warning** (Interface 16001 matches) and no
+      dependency errors.
+- [x] `/console scriptErrors 1`, then `/reload`. No Lua errors on load.
+- [x] `/muber help` prints the command list (open window, on/off, disconnect,
+      test, scan, status, peers, price, free/paid, dest, accept/decline).
+- [x] `/muber` opens the main window on the **Find a Portal** tab, the tab
+      strip switches tabs (gold selected bar follows), tab clicks are blocked
+      in combat, and reopening returns to Find. (Confirmed 2026-12-19 on
+      0.12.0-beta.1 for the window opening; the tabbed-window steps were
+      confirmed and MUB-7 closed 2026-12-21 on 0.13.0-beta.4, so the separate
+      unchecked rows were removed as obsolete.)
+- [x] `/muber status` reports network state and does not report join failures.
+- [x] `/muber scan` completes and reports MuberNet/whisper contact refresh.
+      (2026-12-19: confirms MUB-10 - no /who, no whisper burst; a fresh client
+      with 0 contacts prints the whisper-discovery branch, the correct one.)
+- [x] `/muber test` (single-client self-test) completes without errors.
+
+The load, help, status, scan and test steps were confirmed 2026-12-19 on
+0.12.0-beta.1 (results table below). The tabbed-window steps were confirmed
+and MUB-7 closed 2026-12-21 on 0.13.0-beta.4.
+
+### 10. Icon checks
+
+## 10. Icon checks
+
+Use these to confirm a texture file or atlas exists on Forever before Muber
+uses it. Type each line into chat exactly as shown (`/run` and `/dump` need
+the doubled backslashes). Replace the path or atlas name to test others.
+Record every result in `docs/specs/KNOWLEDGE.md`.
+
+- [x] File exists: `/dump GetFileIDFromPath("Interface\\Icons\\INV_Misc_Map_01")`
+      prints a number when the file exists and nothing (`nil`) when it does
+      not. This is the reliable check; the visual check below is for seeing
+      what the icon looks like.
+- [x] Atlas exists: `/dump C_Texture.GetAtlasInfo("portalblue")` prints a
+      table (width, height, file) when the atlas exists and `nil` when not.
+- [x] See one icon large on screen (out of combat):
+      `/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(64,64) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\INV_Misc_Map_01") f:Show()`
+      For an atlas, replace `SetTexture("...")` with `SetAtlas("portalblue")`.
+      Hide it again with `/run MuberIconProbe:Hide()`; it is gone after
+      `/reload`. (The two inline-print probe rows were removed 2026-12-21 as
+      obsolete: on 2026-12-19 the chat echoed the command text instead of
+      rendering the escape sequences, so they are unreliable on Forever; the
+      large-frame probe above is the method. The MUB-14 spec that carried the
+      full candidate probe set was deleted when MUB-14 closed.)
+
+Icons to check for MUB-7 (tabbed window):
+
+- [x] `Interface\Icons\INV_Misc_Map_01` (Find a Portal tab) - renders
+      (2026-12-19).
+- [x] `Interface\Icons\INV_Misc_Gear_01` (Network tab) - renders
+      (2026-12-19).
+- [x] `Interface\Icons\inv_12_mage_portal` (the former
+      `Constants.MinimapButtonIcon`): settled 2026-12-19 - the file is in the
+      Forever index (FileDataID 7294992) but the client renders nothing for
+      it, which is the MUB-11 bug. The constant no longer points at it;
+      LibDBIcon users now get `spell_arcane_portalstormwind`. (The LibDBIcon
+      path and the orphaned constant itself were removed later, in
+      0.13.0-beta.4, MUB-16.) See `KNOWLEDGE.md`.
+- [x] MUB-14 (beta.7): the addon-list icon is the `dungeon` minimap atlas
+      (objecticonsatlas.blp sheet 1121272). (2026-12-21 beta.8 playtest:
+      confirmed rendering after a full client restart; ticket closed, its
+      spec deleted.)

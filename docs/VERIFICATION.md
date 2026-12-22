@@ -15,6 +15,10 @@ on 2026-12-21 to `docs/archive/VERIFICATION-history.md`; the open items they
 held are renumbered as live sections 11-12 below. The results table at the
 bottom still references the original section numbers; those references
 resolve into the archive.
+Sections 1 and 10 joined the archive on 2026-12-22 (every item confirmed,
+every referenced ticket closed). Live section numbers are stable: the
+gaps are intentional, and results-table references to sections 1 and 10
+resolve into the archive as well.
 
 Recommended setup:
 
@@ -26,30 +30,6 @@ Recommended setup:
   for red error text (`/console scriptErrors 1`).
 
 ---
-
-## 1. Load and basic wiring
-
-- [x] Enable Muber in the addon list on the Forever client. The addon must load
-      with **no "out of date" warning** (Interface 16001 matches) and no
-      dependency errors.
-- [x] `/console scriptErrors 1`, then `/reload`. No Lua errors on load.
-- [x] `/muber help` prints the command list (open window, on/off, disconnect,
-      test, scan, status, peers, price, free/paid, dest, accept/decline).
-- [x] `/muber` opens the main window on the **Find a Portal** tab, the tab
-      strip switches tabs (gold selected bar follows), tab clicks are blocked
-      in combat, and reopening returns to Find. (Confirmed 2026-12-19 on
-      0.12.0-beta.1 for the window opening; the tabbed-window steps were
-      confirmed and MUB-7 closed 2026-12-21 on 0.13.0-beta.4, so the separate
-      unchecked rows were removed as obsolete.)
-- [x] `/muber status` reports network state and does not report join failures.
-- [x] `/muber scan` completes and reports MuberNet/whisper contact refresh.
-      (2026-12-19: confirms MUB-10 - no /who, no whisper burst; a fresh client
-      with 0 contacts prints the whisper-discovery branch, the correct one.)
-- [x] `/muber test` (single-client self-test) completes without errors.
-
-The load, help, status, scan and test steps were confirmed 2026-12-19 on
-0.12.0-beta.1 (results table below). The tabbed-window steps were confirmed
-and MUB-7 closed 2026-12-21 on 0.13.0-beta.4.
 
 ## 2. Join, presence, and identity
 
@@ -176,47 +156,6 @@ and MUB-7 closed 2026-12-21 on 0.13.0-beta.4.
 - [ ] `C_UnitAuras`-style modern API availability: any aura-dependent code path
       (currently none in Muber core) must be availability-checked before use if
       added later - re-verify this checklist item if aura logic is introduced.
-
-## 10. Icon checks
-
-Use these to confirm a texture file or atlas exists on Forever before Muber
-uses it. Type each line into chat exactly as shown (`/run` and `/dump` need
-the doubled backslashes). Replace the path or atlas name to test others.
-Record every result in `docs/specs/KNOWLEDGE.md`.
-
-- [x] File exists: `/dump GetFileIDFromPath("Interface\\Icons\\INV_Misc_Map_01")`
-      prints a number when the file exists and nothing (`nil`) when it does
-      not. This is the reliable check; the visual check below is for seeing
-      what the icon looks like.
-- [x] Atlas exists: `/dump C_Texture.GetAtlasInfo("portalblue")` prints a
-      table (width, height, file) when the atlas exists and `nil` when not.
-- [x] See one icon large on screen (out of combat):
-      `/run local f=MuberIconProbe or CreateFrame("Frame","MuberIconProbe",UIParent) f:SetSize(64,64) f:SetPoint("CENTER") f.t=f.t or f:CreateTexture() f.t:SetAllPoints() f.t:SetTexture("Interface\\Icons\\INV_Misc_Map_01") f:Show()`
-      For an atlas, replace `SetTexture("...")` with `SetAtlas("portalblue")`.
-      Hide it again with `/run MuberIconProbe:Hide()`; it is gone after
-      `/reload`. (The two inline-print probe rows were removed 2026-12-21 as
-      obsolete: on 2026-12-19 the chat echoed the command text instead of
-      rendering the escape sequences, so they are unreliable on Forever; the
-      large-frame probe above is the method. The MUB-14 spec that carried the
-      full candidate probe set was deleted when MUB-14 closed.)
-
-Icons to check for MUB-7 (tabbed window):
-
-- [x] `Interface\Icons\INV_Misc_Map_01` (Find a Portal tab) - renders
-      (2026-12-19).
-- [x] `Interface\Icons\INV_Misc_Gear_01` (Network tab) - renders
-      (2026-12-19).
-- [x] `Interface\Icons\inv_12_mage_portal` (the former
-      `Constants.MinimapButtonIcon`): settled 2026-12-19 - the file is in the
-      Forever index (FileDataID 7294992) but the client renders nothing for
-      it, which is the MUB-11 bug. The constant no longer points at it;
-      LibDBIcon users now get `spell_arcane_portalstormwind`. (The LibDBIcon
-      path and the orphaned constant itself were removed later, in
-      0.13.0-beta.4, MUB-16.) See `KNOWLEDGE.md`.
-- [x] MUB-14 (beta.7): the addon-list icon is the `dungeon` minimap atlas
-      (objecticonsatlas.blp sheet 1121272). (2026-12-21 beta.8 playtest:
-      confirmed rendering after a full client restart; ticket closed, its
-      spec deleted.)
 
 ## 11. Network features and prices (MUB-23, MUB-25/26)
 
