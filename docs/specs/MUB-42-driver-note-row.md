@@ -1,8 +1,9 @@
 # MUB-42: driver note row - centered label and an icon
 
-Filed 2026-12-22. Status: **open** - the icon choice is pending the user's
-pick. MUB-40 relocates this row; the two are implemented in the same pass so
-the geometry below is the final composition.
+Filed 2026-12-22. Status: **open** - the icon is picked (2026-12-22:
+inv_misc_note_04, FileDataID 134330, confirmed in the Forever files); the
+implementation rides with MUB-40/41. MUB-40 relocates this row; the three are
+implemented in the same pass so the geometry below is the final composition.
 
 ## Requirement
 
@@ -10,8 +11,9 @@ From the 2026-12-22 playtest feedback:
 
 1. The "Driver note" label sits at the top of the row, not vertically centered
    on the input box. Center it.
-2. Add an icon for the driver note. The user asked for suggestions; the choice
-   is pending.
+2. Add an icon for the driver note. The user asked for suggestions; on
+   2026-12-22 they picked `inv_misc_note_04` (134330) over the four proposed
+   candidates.
 
 ## Current state (grounded, `UI/MainFrame.lua:1409-1415`)
 
