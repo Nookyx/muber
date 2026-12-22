@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.0-beta.6
+- MUB-54: seven playtest tweaks: My Portals rows gain a 4px gap (36px pitch, the lower bands shift down with them), the request box loses its dark fill and takes the hairline border color with its content inset 12px, the Request Portal button hides entirely while no mage and portal are selected, the Find empty-state message uses the larger highlight font, the Network Help button's tooltip names the command help, and "Portal casting, grouping, and payment remain manual." moves from the Network footer to the bottom of Find a Portal. No wire or schema change.
+- MUB-55: the Favorites tab becomes a table: gold "Mage" / "Note" column headers over a hairline divider, aligned columns, and a right-edge remove icon (new bundled `Media/Remove.tga`) replaces the plain text button (revises MUB-50). No wire or schema change.
+- MUB-56: the Statistics tab becomes two tables: "As a Driver" / "As a Rider" gold headers over hairline dividers, and a coin icon marks every row that states a gold amount. No wire or schema change.
+- MUB-57: the tab strip swaps Favorites and My Portals, now reading Find, My Portals, Favorites, Statistics, Network. No wire or schema change.
+- MUB-58: the rating stars use an original golden star bundled at `Media/Star.tga`, replaceable later by dropping a file at the same path; the FDJ-style star's texture was unlicensed, so Muber draws its own. No wire or schema change.
+
 ## 0.15.0-beta.5
 - No player-facing changes and no wire or schema changes: a maintenance
   release that restructures internals (the not-found correlation moves to
