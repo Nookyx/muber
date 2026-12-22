@@ -372,3 +372,30 @@ Icons to check for MUB-7 (tabbed window):
       (objecticonsatlas.blp sheet 1121272). (2026-12-21 beta.8 playtest:
       confirmed rendering after a full client restart; ticket closed, its
       spec deleted.)
+
+## 2026-12-22 proof (MUB-51, MUB-52, MUB-53 confirmed on 0.15.0-beta.5)
+
+The 2026-12-22 beta.5 session confirmed three of the five resize-batch
+items from live section 15. MUB-50 (the plain Remove button, old item 3)
+stays open, superseded by the MUB-55 Favorites redesign; MUB-49 (old
+item 4) stays open, it needs 20+ favorites saved to test. The confirmed
+items below keep their section-15 scope with outcomes.
+
+- [x] 1. MUB-52 resize: confirmed on every tab at the 2026-12-22 beta.5
+      session: the 1280x720 window, the tab strip spanning the content
+      width and the per-tab realignment all read clean, nothing clipped
+      or overlapping. Ticket closed; its rows moved out of the live
+      checklist.
+- [x] 2. MUB-51 request box: confirmed rendering with no driver selected
+      at the same session; the box, title, pool text and button all sat
+      inside the bordered draft-A box. Ticket closed; the appearance
+      amendments (no fill, hairline border, inner padding) filed under
+      MUB-54.
+- [x] 5. MUB-53 strata: confirmed against the installed addon set at the
+      same session: the main window drew above the other addons' frames
+      and the minimap button above their minimap-cluster buttons. Ticket
+      closed.
+- [x] Section 14 item 5 (status line re-test): the circle's vertical
+      alignment fix (anchored RIGHT-to-LEFT on the status text) confirmed
+      centred in both the connected and not-connected states at the
+      2026-12-22 beta.5 session; no ticket, per the user's instruction.

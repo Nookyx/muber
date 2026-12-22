@@ -121,6 +121,12 @@ House rules for this file:
   leave must also set a persistent flag the maintenance ticker honors, or
   the 5s join retry re-joins behind the user's back. (MUB-21,
   0.13.0-beta.7)
+- The chat command input caps every `/run` line at 255 characters: a longer
+  snippet is truncated mid-token and the client raises a Lua syntax error
+  (`'}' expected near '<eof>'`). Multi-step test injections must keep each
+  `/run` line at or below 255 chars or deliver state through SavedVariables
+  edits instead. (2026-12-22 beta.5 playtest; the 2026-12-19
+  `RequestCanLocalWhisperTarget` probe above hit the same truncation.)
 
 ## MUB-1: the "never visible" not-found goal (beta.14: clock-origin fix)
 

@@ -17,38 +17,50 @@ entry carries:
 - **Why:** the grounding that decided it.
 - **Revisit:** how the user can change or undo it later.
 
-## 2026-12-22 - context-optimizations: work directly on main
-- Decision: the audit-optimization series (items #1, #3, #4, #7-#14) lands as sequential commits on main, closed by a 0.15.0-beta.4 release.
-- Alternatives: a dedicated feature branch merged later (7/10); continuing on analysis/pseudo-feature-join-leave-move (3/10).
-- Why: the implement-unattended pre-check requires a clean main; the series is one logical stream; the analysis branch stays local per the user's decision; beta.4 was never published, so the number is free.
-- Revisit: reset main to origin/main (00251fb) and cherry-pick what to keep; every commit is independently revertable.
+## 2026-12-22 - beta.6 star asset: original bundled art, user-replaceable
+- Decision: bundle an original Muber-drawn golden star at `Media/Star.tga` (128x128 32-bit TGA, point-up, warm-gold gradient, transparent background) instead of copying FDJ's `FavouriteStar.tga`; the user may replace it later by dropping a conforming file at the same path.
+- Alternatives: copy FDJ's texture (1/10: unlicensed, violates the no-copied-assets rule); keep `Spell_priest_divinestar_holy` (3/10: the user explicitly asked for the FDJ-style star); wait for a user-drawn icon before shipping (4/10: blocks beta.6 on an external dependency).
+- Why: the user asked for the FDJ look but FDJ's art carries no license, so Muber draws its own; ImageMagick produced a verified point-up stopgap (the TGA writer flips vertically, so the source was pre-flipped); the spec sheet is handed to the user for a future hand-drawn replacement, and the swap is a pure file drop because the art never rides the wire.
+- Revisit: replace `Media/Star.tga` with any conforming TGA; no code change needed.
 
-## 2026-12-22 - context-optimizations: no MUB ticket ceremony
-- Decision: no MUB tickets filed for this internal series; items are tracked in the task WORKING file and commit messages.
-- Alternatives: one MUB ticket per item (6/10).
-- Why: the user gave a direct list from the audit; the items are internal quality work, not user-filed issues; the pseudo-feature run set the no-ceremony precedent by user decision.
-- Revisit: file tickets retroactively if the user wants tracker rows.
+## 2026-12-22 - beta.6 non-Lua TOC entries skip the Lua tooling
+- Decision: `tools/check.lua` and `tests/harness_methods.lua` skip non-`.lua` TOC entries for the parse/module/size checks, `Media` joins `RUNTIME_TOP` and the .pkgmeta ignore-guard loop, and the packager needs no change because TOC entries flow into the zip.
+- Alternatives: keep binary art out of the TOC and hardcode the path (3/10: the TOC is the single load-order source of truth); a separate asset loader (2/10: extra machinery for one file).
+- Why: the TOC must list the art for the client to load it, so the tooling that assumes every TOC line is Lua has to learn the exception; a `false` placeholder keeps check.lua's chunk alignment intact.
+- Revisit: none needed; internal tooling only.
 
-## 2026-12-22 - context-optimizations: sequential in-session execution, no sub-agent delegation
-- Decision: execute every item sequentially in this session.
-- Alternatives: delegate the ui_test split to a sub-agent in parallel (6/10).
-- Why: parallel commits to main race the git index and half-done sub-agent edits would poison gate runs; the 192K window with 48K keep plus the WORKING-file discipline absorbs the context load.
-- Revisit: none needed; process choice only.
+## 2026-12-22 - beta.6 Favorites redesign supersedes the plain Remove button
+- Decision: rebuild the Favorites tab as a table (yellow headers, hairline divider, aligned columns) with a right-edge remove icon per row; MUB-50 stays open with a supersession note pointing at MUB-55.
+- Alternatives: keep the plain button and only realign the columns (3/10: the user called the button odd and asked for icon-based removal); delete the MUB-50 row (2/10: the muber-issues rule forbids deleting an unconfirmed row).
+- Why: the beta.5 feedback ("looks really boring", the left button "looks odd") reverses the D4 plain-button decision; the tracker rule keeps unconfirmed rows alive with a pointer instead of folding them.
+- Revisit: the remove control is one widget; reverting to a text button is a local edit plus a test update.
 
-## 2026-12-22 - context-optimizations: no per-item CHANGELOG entries
-- Decision: no CHANGELOG entries per item; the 0.15.0-beta.4 release section summarizes the series, labeled internal.
-- Alternatives: a CHANGELOG bullet per item (4/10).
-- Why: the repo rule updates the CHANGELOG "when behavior changes"; every item is refactor, docs, or steering with identical behavior; the 0.11.0-beta.8 internal-label precedent covers docs-only releases.
-- Revisit: add entries if the user wants per-item history in the CHANGELOG.
+## 2026-12-22 - beta.6 Statistics redesign: two-column table with coin icons
+- Decision: rebuild the Statistics tab as a two-column table ("As a driver" / "As a rider" headers plus a divider row) with the native `inv_misc_coin_01` icon prefixing gold values; the per-city indented sub-rows stay.
+- Alternatives: keep the current stacked lines (3/10: the user asked for the available width to be used); draw a coin icon (4/10: the native icon reads at row size and needs no new art).
+- Why: the tab had unused width and no table structure while every other tab carries headers and a divider; the coin icon matches the user's "suitable small icons (e.g. gold coin)" ask with stock art.
+- Revisit: layout constants live in StatsTab; a revert is local.
 
-## 2026-12-22 - context-optimizations: skip loading muber-addon-workflow
-- Decision: do not load the muber-addon-workflow skill for this series.
-- Alternatives: load it (5/10).
-- Why: the series has no bug fixes, so its failing-test-first procedure does not apply; the unattended contract plus both gates cover the procedure; the skill load costs about 13K tokens.
-- Revisit: load it if a fix round becomes necessary mid-series.
+## 2026-12-22 - beta.6 tweak batch: one ticket MUB-54 for the seven tweaks
+- Decision: file the seven Part 1 tweaks as a single ticket MUB-54; close MUB-51 (confirmed as built in beta.5; its appearance amendments fold into MUB-54).
+- Alternatives: one ticket per tweak (4/10: seven tracker rows for cosmetic one-liners); folding everything into MUB-51 (3/10: MUB-51 is about the request box only).
+- Why: the user left the filing choice open ("File only one issue for all of that or update existing ones"); the tweaks share one playtest source and one proof section.
+- Revisit: split into per-tweak tickets if the user wants separate rows.
 
-## 2026-12-22 - context-optimizations: prior-cycle entries archive at the cycle boundary
-- Decision: the fourteen pre-cycle 2026-12-22 entries moved to docs/archive/DECISIONS-history.md under a dated heading when this iteration started, explicitly marked awaiting the user's verdict; the live log keeps only this cycle's entries, and the implement-unattended lifecycle codifies the cycle-bound move.
-- Alternatives: keep earlier-cycle entries in place until verdict (5/10: the live log grows to 21 KB and every session re-reads it); delete them (2/10: loses the audit trail before any verdict).
-- Why: the DECISIONS.md intro already defines the live file as holding the current open cycle's unresolved decisions; audit item #10 quantifies 21K to 8K; the archive keeps the entries and their order, so verdicts and supersession chains stay readable.
-- Revisit: move any entry back to the live log; the move is a pure cut and paste.
+## 2026-12-22 - beta.6 request box: no fill, hairline border, hidden button
+- Decision: the request box drops its background fill, its border takes the divider hairline color (white @0.25), its text gains a 12px inner inset, and the Request Portal button hides (not disables) while no mage is selected; this revises D7's filled draft-A box and the MUB-27-era disabled-button behavior.
+- Alternatives: keep the fill and only recolor the border (4/10: the user asked for "no background color"); keep the disabled button (3/10: the user asked to "hide ... entirely").
+- Why: direct beta.5 feedback on the shipped box; hiding is the user's explicit ask, and the OnClick guard stays as the safety net.
+- Revisit: `CreateBoxedPanel` takes the fill and border color as arguments; the shown/hidden swap is one call pair, and the tests pin both states.
+
+## 2026-12-22 - beta.6 tab order: Favorites after My Portals
+- Decision: swap the build order so the strip reads Find a Portal, My Portals, Favorites, Statistics, Network.
+- Alternatives: an explicit tab-order table (5/10: more machinery than the ask); leave the order as-is (2/10: direct user request).
+- Why: the user asked for the swap; the build order is the tab order, so moving the `BuildFavoritesTab` call is the whole change.
+- Revisit: move the call back; a test pins the order.
+
+## 2026-12-22 - beta.6 test seeds: 255-char cap, Horde-only
+- Decision: every `/run` injection line stays at or below 255 characters and targets Horde only (ORG/UC/TB prices, Horde zones); state that cannot fit gets exact SavedVariables-edit steps instead.
+- Alternatives: longer injections via clipboard paste (4/10: the user runs them from chat); multi-line chunks (3/10: each chat line is capped independently).
+- Why: the beta.5 session proved the 255-char chat cap truncates and throws; the fact is recorded in KNOWLEDGE.md under the Forever platform facts.
+- Revisit: none needed; process choice for the seed writeup.

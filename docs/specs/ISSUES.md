@@ -6,7 +6,7 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-54
+Next ticket id: MUB-59
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -26,8 +26,10 @@ Next ticket id: MUB-54
 | MUB-45 | feature | Favorites: mark favorite drivers, a Favorites tab, per-favorite notes | awaiting confirmation | - | Implemented: the favorite toggle on Find rows, the Favorites tab and per-favorite notes; the beta.1 playtest confirmed the tab, icon and empty state. Outstanding: the favoriting flow needs a driver listing visible to A; VERIFICATION.md section 14.2. |
 | MUB-47 | feature | Star rating: dimmed by default, colored on hover up to the hovered star | awaiting confirmation | - | Implemented: the stars render dimmed by default and hovering colors stars 1..N. Outstanding: in-game confirmation of the hover paint. |
 | MUB-48 | feature | Table column headers with dividers; yellow header font | awaiting confirmation | - | Implemented: yellow column headers with hairline dividers on both tabs; the beta.1 playtest confirmed headers and dividers on both tabs. Outstanding: the yellow-against-gold check needs a driver row visible to A; VERIFICATION.md section 14.6. |
-| MUB-49 | design | Favorites tab overflow handling | awaiting confirmation | - | Answered: the favorites list is already a ScrollFrame; the resize grows the viewport and a regression test pins the scroll (f9ac5b6). Outstanding: in-game confirmation; VERIFICATION.md section 15. |
-| MUB-50 | feature | Plain "Remove" button per favorites row | awaiting confirmation | - | Implemented (f9ac5b6): a plain Remove button replaces the row icon. Outstanding: in-game confirmation; VERIFICATION.md section 15. |
-| MUB-51 | feature | Bordered box around the Find request section | awaiting confirmation | - | Implemented (f9ac5b6): the request section sits in the bordered draft-A box. Outstanding: in-game confirmation; VERIFICATION.md section 15. |
-| MUB-52 | feature | Resize the main window to 1280x720 and realign every tab | awaiting confirmation | - | Implemented (f9ac5b6): the window grows to 1280x720 and every tab realigns. Outstanding: in-game confirmation; VERIFICATION.md section 15. |
-| MUB-53 | feature | Raise the frame strata above overlapping addon frames | awaiting confirmation | - | Implemented (f9ac5b6): the main window steps to DIALOG and the minimap button to HIGH. Outstanding: in-game confirmation; VERIFICATION.md section 15. |
+| MUB-49 | design | Favorites tab overflow handling | awaiting confirmation | - | Answered: the favorites list is already a ScrollFrame; the resize grows the viewport and a regression test pins the scroll (f9ac5b6). Outstanding: in-game confirmation needs 20+ favorites saved; VERIFICATION.md section 15. |
+| MUB-50 | feature | Plain "Remove" button per favorites row | awaiting confirmation | - | Implemented (f9ac5b6): a plain Remove button replaces the row icon. Superseded by MUB-55 (the Favorites redesign replaces it with a right-edge remove icon); confirmation deferred to MUB-55. Proof: VERIFICATION.md section 16. |
+| MUB-54 | feature | Find/Network UI tweak batch (seven Part 1 tweaks) | open | - | Filed from the 2026-12-22 beta.5 playtest (Part 1 confirmed); seven cosmetic/UX tweaks for beta.6. Proof: VERIFICATION.md section 16. |
+| MUB-55 | feature | Favorites tab redesign: table layout + right-edge remove icon | open | - | Filed from the beta.5 playtest; supersedes MUB-50's plain Remove button. Proof: VERIFICATION.md section 16. |
+| MUB-56 | feature | Statistics tab redesign: two-column table + coin icons | open | - | Filed from the beta.5 playtest. Proof: VERIFICATION.md section 16. |
+| MUB-57 | feature | Tab order: Favorites moves after My Portals | open | - | Filed from the beta.5 playtest; new order Find, My Portals, Favorites, Statistics, Network. Proof: VERIFICATION.md section 16. |
+| MUB-58 | feature | Rating stars: original bundled golden star | open | - | Filed from the beta.5 playtest; original Muber-drawn art, not a copy of FDJ's (unlicensed). Proof: VERIFICATION.md section 16. |

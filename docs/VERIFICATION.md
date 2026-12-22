@@ -16,9 +16,10 @@ held are renumbered as live sections 11-12 below. The results table at the
 bottom still references the original section numbers; those references
 resolve into the archive.
 Sections 1 and 10 joined the archive on 2026-12-22 (every item confirmed,
-every referenced ticket closed). Live section numbers are stable: the
-gaps are intentional, and results-table references to sections 1 and 10
-resolve into the archive as well.
+every referenced ticket closed). Section 15 joined the same day (its
+confirmed resize-batch items archived; MUB-49 and MUB-50 stay open). Live
+section numbers are stable: the gaps are intentional, and results-table
+references to archived sections resolve into the archive as well.
 
 Recommended setup:
 
@@ -263,15 +264,16 @@ keeps only MUB-39's outstanding item.
 
 ---
 
-## 14. UI batch round (open items: MUB-45, MUB-47, MUB-48, status line)
+## 14. UI batch round (open items: MUB-45, MUB-47, MUB-48)
 
 The 2026-12-22 beta.1 session confirmed MUB-44 (old item 1), MUB-46 (old
-item 3) and the regression sweep (old item 7); those rows archived at
-close, so the item numbers below keep their originals with gaps. Client
-constraints as before: A is a level 38 Mage with no portal spells learned;
-B is a trial account whose sends never reach A. The favorites flow and
-the driver-row comparisons need a driver listing visible to A, which no
-test client currently has.
+item 3) and the regression sweep (old item 7); the 2026-12-22 beta.5
+session confirmed the status-line re-test (old item 5); those rows
+archived at close, so the item numbers below keep their originals with
+gaps. Client constraints as before: A is a level 38 Mage with no portal
+spells learned; B is a trial account whose sends never reach A. The
+favorites flow and the driver-row comparisons need a driver listing
+visible to A, which no test client currently has.
 
 2. MUB-45 favorites (single client; any class sees the Favorites tab;
    2026-12-22 beta.1 confirmed 2a and the empty-state line of 2c - the
@@ -302,15 +304,6 @@ test client currently has.
       ("Rate this driver N/5.") still appears on hover.
    d. Clicking a star still sends the rating and flips the row to
       "Rated N/5".
-5. Status line re-test (single client, Find a Portal tab; on
-   0.15.0-beta.2): the 2026-12-22 beta.1 session confirmed the larger 19px
-   circle, the green ("Connected to MuberNet - N Drivers offering") /
-   dusty rose ("Not connected to MuberNet") text and the shared row height
-   with My Portals, but the circle's vertical alignment failed - it read
-   low against the text. The fix anchors the circle RIGHT-to-LEFT on the
-   status text (the text's LEFT edge midpoint is the label's vertical
-   centre); check on beta.2 that the circle is vertically centred on the
-   text in both states.
 6. MUB-48 column headers (single client; walk both tabs; 2026-12-22
    beta.1 confirmed 6a, 6b and 6d - 6c needs a driver row visible):
    a. Find a Portal: the header row reads Mage / Zone / Portals in yellow
@@ -337,44 +330,47 @@ Record results below when run:
 | 2026-12-22 | WoW Forever (Interface 16001), Muber 0.14.0-beta.4. Client A: level 38 Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 12: MUB-38 confirmed - the tab strip shows Find a Portal, My Portals, Statistics, Network in that order, with the note icon `INV_Misc_Note_01` on the Statistics tab; ticket closed. MUB-37 confirmed - the offer rows mirror the portal row layout, the coin icon `Inv_misc_coin_02` and the drink icon `inv_drink_18` render, and the beta.2-era icon collision fix holds; ticket closed. MUB-1 reattempted: whisper traffic stayed near zero; `/muber debug` showed whisper=1 sent, failed, and there were no correlatable not-found lines, so nothing to confirm; MUB-1 stays open. New observation to flag to the user: client A's debug now shows `restrictionFlag=true` (previously only B had it), which would block A's outgoing whispers (MUB-25, MUB-1 probing). Feedback from the My Portals review was filed as five new tickets: MUB-39 (copy rename: "Refreshments" to "Muber Eats", "Drink" to "Water", code identifiers included), MUB-40 (right-column layout with divider plus tightened gaps), MUB-41 (smaller gold boxes), MUB-42 (driver note label centering plus an icon), MUB-43 (remove the "Set default" button, reversing MUB-28 on the user's explicit call). Client constraints unchanged: A is level 38 with no portal spell (provider/offer legs blocked), B's trial sends never reach A. |
 | 2026-12-22 | WoW Forever (Interface 16001), Muber 0.14.0-beta.5. Client A: level 38 Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 13: items 2 to 6 read clean "as far as I can test" - MUB-41 (all four price boxes 40px, rows reflow) confirmed, MUB-42 (note icon renders, label centered, box stretched) confirmed, MUB-43 (no Set default button; Enter and click-away commit; invalid amounts refused) confirmed; all three tickets closed. MUB-39 partial: 1a (Muber Eats section label, Food/Water rows) and 1b (Statistics tab lines) confirmed; 1c stays blocked on A learning a portal. MUB-40: the beta.5 two-column layout reads well, but the user requested a same-day amendment - move the free-portals check and the default price entirely into the LEFT column with the default price first (the right column holds only Muber Eats), and make the free behavior unmistakable on the Muber Eats rows (empty price plus checked offer shows a green FREE marker; the "0 means free" rule stated in every relevant tooltip). The amendment is implemented and awaits a beta.6 re-test, so MUB-40 stays open. Client constraints unchanged: A is level 38 with no portal spell (provider/offer legs blocked), B's trial sends never reach A. |
 | 2026-12-22 | WoW Forever (Interface 16001), Muber 0.15.0-beta.1. Client A: level 38 Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 14: MUB-44 confirmed (unlearned offer checks show disabled with the name tooltip kept and clicks inert) and MUB-46 confirmed (the tab strip spans the content width and the selection bars follow); both tickets closed and their rows archived. MUB-48 confirmed 6a/6b/6d (yellow headers and hairline dividers on both tabs, nothing collides); 6c (header yellow against the selected driver row's gold box) still needs a driver row visible, so MUB-48 stays open. MUB-45 partial: the Favorites tab presence, the chocolate-box tab icon and the empty-state line confirmed; the favoriting flow (row toggle, note box, removal, reload persistence) still needs a driver listing visible to A. Section 13: the MUB-40 amendment re-test confirmed (the left-column free/default line and the green FREE markers); ticket closed, its rows archived; MUB-39's water item stays blocked on a learned portal. Status line: the larger circle, the green/rose text and the shared row height confirmed, but the circle's vertical alignment with the text failed (it read low against GameFontNormal); fixed by anchoring the circle RIGHT-to-LEFT on the status text, shipping in 0.15.0-beta.2 for re-test (no ticket, per the user's instruction). Regression sweep clean; no new Lua errors. Client constraints unchanged. |
+| 2026-12-22 | WoW Forever (Interface 16001), Muber 0.15.0-beta.5. Client A: level 38 Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 15 (resize batch): MUB-52 (the 1280x720 window and the per-tab realignment) confirmed on every tab; MUB-51 (the bordered request box) confirmed rendering with no driver selected; MUB-53 (the DIALOG/HIGH strata) confirmed against the installed addon set; all three tickets closed and their rows archived. MUB-50 (the plain Remove button): the user called the left-edge plain button odd and asked for icon-based removal as part of a Favorites redesign; the ticket stays open, superseded by MUB-55. MUB-49 (favorites overflow): not testable this session, it needs 20+ favorites saved; stays open. Section 14 item 5 (status line): the circle's vertical-alignment fix confirmed centred in both states; row archived. Seven minor UI tweaks requested, filed as MUB-54: the My Portals city rows read clamped (a small gap wanted); the Find request box wants no background fill, its border matched to the divider hairline and left padding for its text; the Request Portal button should be hidden (not disabled) while no mage is selected; the Find empty-state message wants a larger text size; the Network Help button wants clearer tooltip wording; and the "Portal casting, grouping, and payment remain manual." sentence should move from the Network tab to the bottom of Find a Portal. Four UI redesign requests filed: MUB-55 (Favorites tab: table headers + divider + aligned columns and a right-edge remove icon, revising the MUB-50 plain-button decision), MUB-56 (Statistics tab: a table layout using the available width with suitable icons such as a gold coin), MUB-57 (swap the Favorites and My Portals tab positions) and MUB-58 (rating stars: an FDJ-style golden star instead of Spell_priest_divinestar_holy, drawn as original Muber art because FDJ's texture is unlicensed). The beta.5 test-injection snippets all exceeded the 255-character chat-input cap, truncated and threw, so no wire legs ran; the cap is recorded in KNOWLEDGE.md. Client constraints unchanged: A is level 38 with no portal spell (provider/offer legs blocked), B's trial sends never reach A. |
 
-## 15. Resize batch (MUB-49..53, 0.15.0-beta.3)
+## 16. Beta.6 round (MUB-54..58 proof)
 
-Client constraints as before: A is a level 38 Mage with no portal spells
-learned; B is a trial account whose sends never reach A. Everything in this
-section is single-client; the favorites items only need local favorites
-(the Favorites tab and its rows work without any driver listing).
+The 2026-12-22 beta.5 session confirmed MUB-51 (old section 15 item 2),
+MUB-52 (old item 1) and MUB-53 (old item 5); those rows closed and moved
+to `docs/archive/VERIFICATION-history.md`. MUB-50 (old item 3) stays
+open, superseded by the MUB-55 redesign; MUB-49 (old item 4) stays open
+and needs 20+ favorites saved to test. Client constraints as before: A is
+a level 38 Mage with no portal spells learned; B is a trial account whose
+sends never reach A. Everything below is single-client; the beta.5 wire
+legs remain blocked.
 
-1. MUB-52 resize (single client; open the window and walk every tab):
-   a. The window shows at 1280x720 and opens near the screen centre; the
-      template close button stays top-right.
-   b. The tab strip still spans the content width at the new size
-      (MUB-46 holds) and the selection bar follows the highlighted tab.
-   c. Find a Portal: the list spans the content width, the Mage / Zone /
-      Portals columns spread out, the status line's text reaches the right
-      margin with the circle on its left, and Scan stays on the city
-      filter row.
-   d. My Portals: the portal rows sit in the left column, the Muber Eats
-      block right of the vertical divider, the driver note box stretches
-      to the right margin, and the Requests rows' Accept/Decline buttons
-      right-align at the content's right edge.
-   e. Statistics: the provider column sits left and the rider column
-      right, with no line overlapping the other column.
-   f. Nothing overflows the window on any tab: no control pokes past the
-      content edge and no row collides with the next.
-2. MUB-51 request box (Find tab): the "Request a portal from <mage>"
-   section sits inside a dark-filled box with a thin brown border, from
-   the selection header through the latest-request line; the rate row
-   stays outside the box. The box is visible with no driver selected
-   (the no-selection hint sits inside it).
-3. MUB-50 Remove button (Favorites tab): each favorites row carries a
-   plain text "Remove" button at its left edge (no icon); clicking it
-   removes the driver and the empty-state line returns when the last one
-   goes. The Find-row favorite toggle keeps the chocolate-box icon.
-4. MUB-49 favorites scrolling: with more than 20 favorites saved, the
-   list scrolls with the mouse wheel and clamps at the last row; nothing
-   overflows below the viewport.
-5. MUB-53 strata: with other addons' frames and buttons visible (the
-   installed addon set is the natural test bed), the Muber window draws
-   above them, and the Muber minimap button draws above the other
-   addons' minimap-cluster buttons.
+1. MUB-54 tweak batch (single client; Find a Portal, My Portals and
+   Network tabs):
+    a. My Portals: the city portal rows carry a visible gap between them
+       (4px), the price/label rows sit centred in their slots, and the
+       separator above the Requests section still divides cleanly.
+    b. Find a Portal: the request box has no background fill, its border
+       matches the divider hairline colour, and its text keeps a visible
+       left inset from the border.
+    c. Find a Portal: with no mage selected, the Request Portal button is
+       not visible at all (not greyed); selecting a mage makes it appear.
+    d. Find a Portal: the "No Drivers are offering portals right now."
+       empty-state message renders at the larger GameFontHighlight size;
+       driver rows keep the normal size.
+    e. Network: hovering the Help button shows the clearer tooltip
+       wording; the Network footer no longer carries the manual sentence;
+       the Find tab bottom shows "Portal casting, grouping, and payment
+       remain manual."
+2. MUB-55 Favorites tab: table column headers with the divider row under
+   them, aligned columns, and a right-edge remove icon per row (no plain
+   button). Remove still works and the row disappears.
+3. MUB-56 Statistics tab: two-column table layout with headers and a
+   divider, gold values prefixed with the coin icon, readable at
+   1280x720.
+4. MUB-57 tab order: the strip reads Find a Portal, My Portals,
+   Favorites, Statistics, Network; switching tabs still works and the
+   selected tab highlight follows.
+5. MUB-58 rating stars: the rate row and review stars render the bundled
+   golden star (Media/Star.tga); hover/click behaviour is unchanged from
+   the MUB-47 spec (dim -> gold on hover, click rates).
+6. Regression sweep: no Lua errors on load or tab switching; both gates
+   green before install.
