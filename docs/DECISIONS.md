@@ -64,3 +64,9 @@ entry carries:
 - Alternatives: longer injections via clipboard paste (4/10: the user runs them from chat); multi-line chunks (3/10: each chat line is capped independently).
 - Why: the beta.5 session proved the 255-char chat cap truncates and throws; the fact is recorded in KNOWLEDGE.md under the Forever platform facts.
 - Revisit: none needed; process choice for the seed writeup.
+
+## 2026-12-22 - beta.6 remove icon: bundled original art; stats coin reuses the price coin
+- Decision: the Favorites remove control bundles an original Muber-drawn X at `Media/Remove.tga` (64x64 32-bit TGA, dusty rose #CC7777 on transparent, mirroring the star's swap-by-file-drop pattern), and the Statistics gold-row coins reuse the existing `NS.CoinIcon` (the My Portals default-price coin) instead of adding a second coin constant.
+- Alternatives: a native remove glyph (2/10: icon searches for remove/minus/cross/cancel/delete returned only unrelated art); reusing the chocolate-box icon for removal (3/10: it means "favorite", the exact confusion MUB-50 fixed); a new `inv_misc_coin_01` constant for Stats (4/10: two coin constants for one icon family invites drift, and the price coin is already the addon's gold-amount icon).
+- Why: no clean native remove glyph exists in the Forever interface files, so the remove control follows the star precedent and ships original art; the Stats coin decision refines the earlier "inv_misc_coin_01" note in the Statistics redesign entry to what the implementation actually needs - one constant, consistent with My Portals.
+- Revisit: replace `Media/Remove.tga` with any conforming TGA; the coin is one constant, change it in `Core/Constants.lua` if a different native coin is wanted.

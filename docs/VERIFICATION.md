@@ -374,3 +374,30 @@ legs remain blocked.
    the MUB-47 spec (dim -> gold on hover, click rates).
 6. Regression sweep: no Lua errors on load or tab switching; both gates
    green before install.
+
+### Beta.6 seeds (Horde only, 255-char safe)
+
+Client A is Horde, so every portal code below is a Horde destination.
+Each `/run` line stays at or below the 255-character chat cap
+(KNOWLEDGE.md); the beta.5 snippets all exceeded it and truncated. Run
+the lines in chat, then open the Muber window and switch to each tab
+(every tab refreshes on show).
+
+Favorites for the MUB-55 table and the MUB-49 scroll check (25 rows):
+
+    /run for i=1,25 do MuberDB.favorites["seed"..i]={name="Seed Mage "..i,note="test note"} end
+
+Statistics for the MUB-56 coin rows (two lines, Horde cities):
+
+    /run MuberDB.stats={provider={portals=5,gold=12.5,reviewsReceived=3,reviewPoints=11,muberEats=2,perCity={ORG={portals=3,gold=7},TB={portals=2,gold=5.5}}}}
+    /run MuberDB.stats.rider={requests=4,accepted=2,gold=6,muberEatsRequested=1,perCity={ORG={requests=2,accepted=1,gold=3},UC={requests=2,accepted=1,gold=3}}}
+
+One accepted, unreviewed ride so the MUB-58 rate row shows its stars:
+
+    /run MuberDB.outgoing={ {mage="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Accepted",created=time()} }
+
+Cleanup after the round (then relog; Initialize restores the defaults):
+
+    /run MuberDB.favorites={}
+    /run MuberDB.outgoing={}
+    /run MuberDB.stats={provider={portals=0,gold=0,reviewsReceived=0,reviewPoints=0,muberEats=0,perCity={}},rider={requests=0,accepted=0,gold=0,muberEatsRequested=0,perCity={}}}
