@@ -340,6 +340,22 @@ session record, this section keeps only what is still open.
 
 ---
 
+## 14. UI batch round (MUB-44..48 and the status-line styling)
+
+Walk the batch on the current beta (install its zip and restart the client
+once). Client constraints as before: A is a level 38 Mage with no portal
+spells learned (which suits MUB-44: every portal row is an unlearned row);
+B is a trial account whose sends never reach A.
+
+1. MUB-44 (single client, My Portals tab):
+   a. Unlearned portal rows show their offer check DISABLED (greyed out),
+      not missing: the check is still drawn in its column, just inert.
+   b. Hovering an unlearned row's city name still prints the "You haven't
+      learned Portal: ..." tooltip (the name label keeps the mouse).
+   c. Clicking does nothing on the disabled check, and no error prints.
+2. Regression sweep: no new Lua errors on load, tab switches or portal-row
+   refreshes.
+
 Record results below when run:
 
 | Date | Client | Result | Notes |

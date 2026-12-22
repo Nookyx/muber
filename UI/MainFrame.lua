@@ -110,11 +110,11 @@ local function AddSelectionBorder(control, width, height)
         Hide = function() for _, tex in ipairs(parts) do tex:Hide() end end }
 end
 
--- Portal tooltip that matches the current learned state. SetMotionScriptsWhileAllowed
--- does not exist on Forever and a mouse-disabled control can never fire
--- OnEnter/OnLeave, so the unlearned explanation is carried by the name label
--- (which keeps the mouse) as well as the check; clicking an unlearned check is
--- refused by Services.SetDestination, which prints the guidance.
+-- Portal tooltip that matches the current learned state. The unlearned
+-- explanation is carried by the name label, which keeps the mouse, as well
+-- as the check; the check is disabled while unlearned (Button:SetEnabled,
+-- inherited by CheckButton, works on Forever), so a stray script call on it
+-- is still refused by Services.SetDestination, which prints the guidance.
 local function PortalTooltip(portal, learned)
     if learned == false then
         return "You haven't learned Portal: " .. portal.name .. " yet, so it cannot be offered."
@@ -647,7 +647,7 @@ function UI:RefreshPortals()
         local isLearned = ServicesMod.IsPortalLearned(portal)
         if isLearned == false then
             -- Grey name plus the separate "(unlearned)" marker; no price box.
-            -- The check is hidden below and SetDestination refuses a
+            -- The check is disabled below and SetDestination refuses a
             -- stray click as defense. The name label carries the hover
             -- explanation.
             entry.nameLabel:SetText("|cff888888" .. portal.name .. "|r")
@@ -690,16 +690,14 @@ function UI:RefreshPortals()
             end
         end
         entry.check:SetChecked(not not MuberDB.destinations[portal.code])
-        -- Unlearned rows hide the check entirely; a dimmed box-only
-        -- check once read as broken. Show/Hide are plain widget state and
-        -- always apply, matching the sibling Show/Hide calls above;
-        -- SetDestination refuses a stray click as defense either way.
-        local unlearned = (isLearned == false)
-        if unlearned then
-            entry.check:Hide()
-        else
-            entry.check:Show()
-        end
+        -- Unlearned rows keep the check visible but disabled: the native
+        -- grey-out states it better than a hole in the row, and Button
+        -- :SetEnabled (which CheckButton inherits) works on Forever. The
+        -- disabled check cannot be clicked in-game; SetDestination still
+        -- refuses a stray script call as defense. Show/Enable are plain
+        -- widget state and always apply, matching the sibling calls above.
+        entry.check:Show()
+        entry.check:SetEnabled(isLearned ~= false)
         SetControlTooltip(entry.check, PortalTooltip(portal, isLearned))
         -- The name label carries the same explanation (it keeps the mouse).
         SetControlTooltip(entry.nameLabel, PortalTooltip(portal, isLearned))
@@ -1226,9 +1224,9 @@ function UI:Show()
 
                     -- Row layout: <icon> <city
                     -- name> <(unlearned) marker, unlearned only> <offer
-                    -- check, active only when learned>. The name label takes
-                    -- the mouse so it can carry the hover explanation: a
-                    -- mouse-disabled check can never fire OnEnter on Forever.
+                    -- check, visible always and disabled while unlearned>.
+                    -- The name label takes the mouse so it can carry the
+                    -- hover explanation.
                     local nameLabel = CreateLabel(holder, portal.name, 40, -6, 104, "GameFontHighlightSmall")
                     nameLabel:EnableMouse(true)
 
@@ -1238,13 +1236,13 @@ function UI:Show()
 
                     -- "Offer" check button bound to MuberDB.destinations.
                     -- Forever's UICheckButtonTemplate is pure art (no OnClick
-                    -- script, no auto-toggle) and CheckButtons have no
-                    -- SetEnabled, so the click computes the desired state from
-                    -- the DB and the refresh re-syncs the widget from the DB;
-                    -- this is correct whether or not the engine toggles
-                    -- CheckButtons natively. Unlearned rows hide the check
-                    -- entirely (RefreshPortals); SetDestination still
-                    -- refuses a stray click as defense.
+                    -- script, no auto-toggle), so the click computes the
+                    -- desired state from the DB and the refresh re-syncs the
+                    -- widget from the DB; this is correct whether or not the
+                    -- engine toggles CheckButtons natively. Button:SetEnabled
+                    -- (inherited by CheckButton) works on Forever: unlearned
+                    -- rows keep the check visible but disabled (RefreshPortals);
+                    -- SetDestination still refuses a stray click as defense.
                     local check = CreateFrame("CheckButton", nil, holder, "UICheckButtonTemplate")
                     check:SetSize(24, 24)
                     check:SetPoint("TOPLEFT", holder, "TOPLEFT", 232, -2)

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.0-beta.1
+- MUB-44: unlearned portal rows keep their offer check visible but disabled (the native grey-out) instead of hiding it, per the maintainer's research that CheckButton inherits `Button:SetEnabled` and it works on Forever. The disabled check cannot be clicked in-game; `Services.SetDestination` still refuses a stray click as defense. The stale "CheckButtons have no SetEnabled" comments and the hide behavior are replaced, with the regression test flipped to pin shown-but-disabled. No wire or schema change.
+
 ## 0.14.0-beta.6
 - MUB-40 (amendment): the free-portals check and the default price move entirely into the left column of the My Portals upper zone, default price first (`coin, "Default price" label, box, "g"`, then the check and its label); the right column beside the portal rows now holds only the Muber Eats block. The free state becomes unmistakable on the Muber Eats rows: a checked offer whose price reads free shows a green FREE marker in place of the "g" suffix (typing a price returns the "g", unchecking hides the marker), and the "0 means free" rule is stated in every relevant tooltip - the food and water offer checks, their price boxes, the free-portals check and the default-price box. No wire or saved-data change: the marker only renders what the existing normalization already carries.
 

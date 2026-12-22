@@ -798,12 +798,12 @@ end)
 
 T.test("portal rows carry icons, offer checks and explain unlearned portals", function()
     -- Forever's UICheckButtonTemplate is pure art: no OnClick script and no
-    -- auto-toggle, and CheckButtons have no SetEnabled. Production computes
-    -- the next state from MuberDB and the refresh re-syncs the widget.
-    -- Unlearned rows show a grey name plus a separate "(unlearned)" marker,
-    -- hide the price box, and hide the check entirely (MUB-20: a dimmed
-    -- box-only check read as broken); SetDestination still refuses a stray
-    -- click as defense. The name label carries the hover explanation.
+    -- auto-toggle. Production computes the next state from MuberDB and the
+    -- refresh re-syncs the widget. Unlearned rows show a grey name plus a
+    -- separate "(unlearned)" marker and hide the price box; the check stays
+    -- visible but disabled (native grey-out, per Button:SetEnabled which
+    -- CheckButton inherits); SetDestination still refuses a stray click as
+    -- defense. The name label carries the hover explanation.
     local world = T.newWorld()
     local learner = world:addClient("Learner", { spells = { 10059 } }) -- only Stormwind
     T.settle(world)
@@ -825,18 +825,21 @@ T.test("portal rows carry icons, offer checks and explain unlearned portals", fu
     T.ok(sw.check:GetChecked(), "learned portal check starts checked")
     T.ok(sw.priceEdit.shown, "learned portal shows its price box")
     T.ok(sw.check.shown, "learned check is visible")
+    T.ok(sw.check:IsEnabled(), "learned check is enabled")
     T.ok(not sw.unlearnedLabel.shown, "learned row hides the unlearned marker")
 
     T.ok(ironforge.unlearnedLabel.shown, "unlearned row shows the marker")
     T.ok(ironforge.unlearnedLabel.text:find("(unlearned)", 1, true), "the marker reads (unlearned)")
     T.ok(not ironforge.priceEdit.shown, "unlearned portal hides its price box")
-    T.ok(not ironforge.check.shown, "unlearned check is hidden")
+    T.ok(ironforge.check.shown, "unlearned check stays visible")
+    T.ok(not ironforge.check:IsEnabled(), "unlearned check is disabled, not hidden")
 
     ironforge.nameLabel:RunScript("OnEnter")
     local tip = learner.env.GameTooltip.text or ""
     T.ok(tip:find("haven't learned", 1, true), "unlearned name tooltip explains the missing spell")
 
-    -- The click guard stays as defense even though the check is hidden.
+    -- The click guard stays as defense even though the disabled check
+    -- cannot be clicked in-game; a stray script call is still refused.
     ironforge.check:RunScript("OnClick")
     local guidance = false
     for _, text in ipairs(world:visibleTexts("Learner")) do
@@ -845,12 +848,13 @@ T.test("portal rows carry icons, offer checks and explain unlearned portals", fu
     T.ok(guidance, "click prints the SetDestination guidance")
     T.ok(not ironforge.check:GetChecked(), "the refused click leaves the check unchecked")
 
-    -- Learn Ironforge mid-session and refresh: marker, check visibility and
-    -- tooltip switch.
+    -- Learn Ironforge mid-session and refresh: marker, check enabled state
+    -- and tooltip switch.
     learner.env.LearnSpellForTests(11416)
     ui:Refresh()
     T.ok(not ironforge.unlearnedLabel.shown, "learned row drops the marker")
-    T.ok(ironforge.check.shown, "learned check is visible again")
+    T.ok(ironforge.check.shown, "check is visible")
+    T.ok(ironforge.check:IsEnabled(), "learned check is enabled again")
     ironforge.nameLabel:RunScript("OnEnter")
     tip = learner.env.GameTooltip.text or ""
     T.ok(tip:find("Toggle", 1, true), "learned tooltip explains the toggle")

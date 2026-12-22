@@ -72,6 +72,33 @@ entry carries:
 - Revisit: a future learned-portal session's results row confirms MUB-39
   1c; nothing here needs undoing otherwise.
 
+## 2026-12-22 - UI batch scope: version, ticket mapping and the checkbox re-evaluation (unattended run)
+
+- Decision: this batch ships as 0.15.0-beta.1 (tag `v0.15.0-beta.1`, the
+  repo's existing convention). The five filed tickets map to the task order:
+  MUB-44 (checkbox re-evaluation), MUB-45 (favorites), MUB-46 (full-width
+  tabs), MUB-47 (star hover), MUB-48 (table headers and bordered selection);
+  the status-circle/text styling task gets no ticket (cosmetic, committed
+  separately per the user's instruction). MUB-44 implements the user's
+  research direction: unlearned offer checks show disabled
+  (`SetEnabled(false)`, native grey-out) instead of hidden, because
+  CheckButton inherits `Button:SetEnabled` and it works on Forever; the
+  refresh keeps an explicit `Show()` re-sync so the harness state matches
+  the game's always-visible default.
+- Alternatives:
+  - File a ticket for the status styling too (3/10): the user explicitly
+    said not to file it, and it rides the same release.
+  - Keep hiding the unlearned check (2/10): the user's research and request
+    supersede the MUB-20 hide choice; the grey-out reads as "present but
+    inert", which is the clearer state.
+  - Disable-and-hide both (4/10): contradictory states; the user asked for
+    one.
+- Why: the user's message is the directive for all five tickets and the
+  version; the checkbox direction comes with their research citation.
+- Revisit: if the disabled check reads worse than the hole in game, the
+  revert is the two-line Show/Enable swap in RefreshPortals; the test pins
+  both states explicitly.
+
 Resolved entries accumulate in `docs/archive/DECISIONS-history.md`; the
 23 entries of the 2026-12-21 cycle and the two approved 2026-12-22 entries
 are already there.
