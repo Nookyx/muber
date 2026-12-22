@@ -52,8 +52,8 @@ From the 2026-12-22 playtest feedback:
      "note"-like than the scroll.
   - `inv_misc_note_01` (134327) is deliberately excluded: it is already the
     Statistics tab icon (MUB-38), and reusing it would conflate the two.
-- The texture path rides in `ConstantsMod` next to `RefreshmentIcons` /
-  `CoinIcon` / `StarIcon` once the pick is made (no raw path in MainFrame).
+- The texture path rides in `ConstantsMod` next to `MuberEatsIcons` /
+  `CoinIcon` / `StarIcon` (no raw path in MainFrame).
 
 ### Final row geometry (after the MUB-40 move + the icon)
 

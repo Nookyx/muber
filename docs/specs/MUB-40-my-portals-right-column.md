@@ -76,8 +76,8 @@ comes from MUB-41):
 | food g | (678,-152) | w12 |
 | water icon | (532,-179) | 18px |
 | water label | (556,-182) | w44 |
-| offerDrinkCheck | (604,-176) | 24px |
-| drinkEdit | (634,-178) | w40 h24 |
+| offerWaterCheck | (604,-176) | 24px |
+| waterEdit | (634,-178) | w40 h24 |
 | water g | (678,-180) | w12 |
 
 The food/water labels narrow from w50 to w44 so they end at x=600, leaving an
