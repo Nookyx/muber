@@ -17,48 +17,61 @@ entry carries:
 - **Why:** the grounding that decided it.
 - **Revisit:** how the user can change or undo it later.
 
-## 2026-12-22 - beta.4 playtest round batch (unattended run)
+## 2026-12-22 - MUB-40 amendment: the free-state clarity design (unattended run)
 
-- Decision: the withdrawn MUB-12 leaves the tracker: its `ISSUES.md` row is
-  deleted and the spec carries the withdrawal record, instead of keeping a
-  row with a "withdrawn" status.
+- Decision: the amended My Portals free state gets a green `FREE` label per
+  Muber Eats row (replacing the "g" suffix whenever the checked offer's
+  price reads free) and one rule, "0 means free", stated in all four
+  relevant tooltips (food/water check, food/water box, free-portals check,
+  default-price box).
 - Alternatives:
-  - Keep the MUB-12 row with a "withdrawn" status: 6/10. Visible, but the
-    tracker header says "Live issues only" and a withdrawn feature is not a
-    live issue; the row would sit awaiting a confirmation that can never
-    come.
-  - Delete the row and mark the spec withdrawn (chosen): 8/10. Follows the
-    tracker's own rule; the full record stays in git history and the spec
-    header, which is where the issue workflow already sends resolved issues.
-- Why: the `muber-issues` skill has no withdrawal convention, so the
-  grounding fell to the tracker's own header rule and the existing
-  resolve-and-leave pattern. The user's decision ("remove it entirely")
-  makes the feature dead, not pending.
-- Revisit: if the user wants the withdrawal visible in the tracker, re-add
-  a one-line row pointing at the spec; the spec header already carries the
-  full record.
+  - Keep only the rider-side "free" price text: 4/10. The user called the
+    empty-box transparency problem the main clarity gap; the small "free"
+    suffix shows where a rider reads a price, not where an offerer sets
+    one, and says nothing about the empty box committing 0.
+  - Grey-out or placeholder the price box when empty: 5/10. It flags an
+    empty box, but not that empty means free for a checked offer, and it
+    would touch box rendering the offline harness barely models.
+  - Green FREE marker plus the one tooltip rule (chosen): 8/10. The portal
+    free mode already renders the same green `|cff78c778FREE|r` label, so
+    the marker reuses the UI's existing "costs nothing" visual language,
+    and the tooltip rule matches what `SetMuberEats` already does (checking
+    with an empty box commits 0).
+- Why: the user's clarification put Muber Eats first ("not only about free
+  portals, but more importantly about free food/water") and asked to "make
+  it very clear"; the portal free-mode label is the in-UI precedent, and
+  the helper refactor (`MuberEatsIsFree`, shared by the price text and the
+  marker condition) keeps one free rule in code.
+- Revisit: if the marker reads noisy in game, dropping it is a delete of
+  the two label builds and the Refresh swap; the geometry and behavior
+  tests isolate it. The tooltip wording is four literal strings.
 
-## 2026-12-22 - CHANGELOG section placement for the batch (unattended run)
+## 2026-12-22 - beta.5 resolution gate: what "Section 13 looks clean" confirms (unattended run)
 
-- Decision: the `## 0.14.0-beta.5` CHANGELOG section (covering MUB-39
-  through MUB-43, including the MUB-39 breaking-wire note) rides the
-  `chore(release): 0.14.0-beta.5` commit, not the feature batch commit.
+- Decision: the user's "Section 13 of the verifications looks clean as far
+  as I can test" closes MUB-41, MUB-42 and MUB-43 (their checklist items
+  are all single-client and fully testable on beta.5), and partially
+  confirms MUB-39: items 1a/1b are confirmed, item 1c stays blocked on a
+  learned portal, so the ticket remains awaiting confirmation. MUB-40 stays
+  open: the beta.5 layout read clean, but the same-day amendment replaces
+  its checklist, and the amended design awaits a beta.6 re-test.
 - Alternatives:
-  - Add a CHANGELOG entry with the feature batch commit (the
-    `implement-unattended` skill's letter): 7/10. But there is no version
-    heading to put it under yet, and the MUB-39/MUB-43 commits earlier in
-    this cycle already shipped without one; an "Unreleased" heading has no
-    precedent here.
-  - Release-commit section per repo convention (chosen): 8/10. Every past
-    release in this repo (e.g. `2c295c5` for 0.14.0-beta.4) added its
-    section in the `chore(release)` commit, and the release skill's step 1
-    places the section there too.
-- Why: grounding order put repo conventions above the skill's letter here;
-  the section content is identical either way and the workflow publishes it
-  verbatim as the release body.
-- Revisit: none needed; if the user prefers entries-at-change-time, later
-  sessions can add draft sections under a version heading as work lands and
-  the release commit only reorders them.
+  - Close all of MUB-39 through MUB-43 on the statement (4/10): MUB-40's
+    checklist describes the layout the amendment supersedes, and closing it
+    would skip the confirmation gate for untested code.
+  - Keep MUB-39 fully open as if nothing were confirmed (5/10): 1a/1b were
+    visibly confirmed this session; the tracker row records what is
+    confirmed and what is outstanding instead.
+  - Close 41/42/43, partially confirm 39, keep 40 open (chosen): 8/10. It
+    matches the muber-issues resolution gate (close only on user
+    confirmation, name the outstanding part) and the standing client
+    constraint that 1c needs a learned portal.
+- Why: the user's sentence is scoped to what they could test; the dated
+  results row in `docs/VERIFICATION.md` carries the session record, and
+  section 13 keeps only the still-open items.
+- Revisit: a future learned-portal session's results row confirms MUB-39
+  1c; nothing here needs undoing otherwise.
 
 Resolved entries accumulate in `docs/archive/DECISIONS-history.md`; the
-23 entries of the 2026-12-21 cycle are already there.
+23 entries of the 2026-12-21 cycle and the two approved 2026-12-22 entries
+are already there.

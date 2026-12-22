@@ -1,9 +1,11 @@
 # MUB-40: My Portals two-column upper zone, full-width Requests, Reset removal
 
-Filed 2026-12-22. Status: **implemented, awaiting user confirmation** - the
+Filed 2026-12-22. Status: **implemented (amended 2026-12-22, see the
+amendment section at the bottom), awaiting user confirmation** - the
 design below was shaped with the user over the 2026-12-22 exchange (their
 amendment of the first right-column sketch) and they gave the go-ahead the
-same day. MUB-41 (smaller gold boxes) and MUB-42 (note row) land in the same
+same day. The beta.5 playtest read clean and the user filed a same-day
+amendment, folded here per their instruction not to file new tickets. MUB-41 (smaller gold boxes) and MUB-42 (note row) land in the same
 pass, so the geometry below already assumes their outcomes; the per-portal
 Reset button removal and the last-price ("last: Xg") removal (the user's
 additions, deliberately not filed as their own tickets - MUB-12 withdrawn)
@@ -171,3 +173,60 @@ The tab is one 808px-wide column; the content bottom is -524 (`:1157`,
 
 `lua5.1 tools/check.lua` and `lua5.1 tests/run.lua` both green. No release
 unless the user asks.
+## Amendment (2026-12-22, beta.5 review feedback, same ticket)
+
+The beta.5 build read clean in game ("as far as I can test"), and the user
+filed two comments the same day, folded into this ticket on their
+instruction ("do not file new issues, update the existing ones"):
+
+1. The free-portals check and the default price move entirely into the
+   LEFT column, with the default price FIRST: `<coin> Default price <box> g`
+   then `<check> Free portals (all prices 0)`, all x<520. The right column
+   holds only the Muber Eats label and its Food and Water rows.
+2. The "empty means free" transparency problem is not only about free
+   portals but "more importantly about free food/water (muber eats)": make
+   the free behavior very clear to the user.
+
+### Design (implemented 2026-12-22, unattended)
+
+- Geometry: the -160 line rebuilds left-first - coin (14,-163) 14x14, label
+  "Default price" (34,-165) w90, edit box (128,-162) w40, "g" (172,-165),
+  then freeCheck (200,-160) 24x24 with its label anchored LEFT to the
+  check's RIGHT edge +4,0 as before. Gaps mirror the old block (6/4/4) with
+  a 16px group gap before the check; the label ends near x=468, clear of
+  the divider at x=520. The divider itself is unchanged (-54..-140).
+- The one rule, "0 means free", is stated in every relevant tooltip: the
+  food/water offer checks ("0 means free. Checking with an empty box sets
+  the price to 0."), the food/water price boxes ("0 means free."), the
+  free-portals check (what unchecking restores), and the default-price box.
+- Free visibility on the Eats rows: per-row green `FREE` labels
+  (`foodFreeLabel`/`waterFreeLabel`, `|cff78c778FREE|r`, at the "g"
+  position (680,-58)/(680,-92) w50) built hidden. A row shows FREE while
+  its offer is checked AND its stored price reads free to the rider
+  (`MuberEatsIsFree`: `tonumber(price)` nil or <= 0, covering "" and "0."),
+  replacing the "g" suffix; typing a price returns the "g"; unchecking
+  hides the marker. The condition mirrors the portal free mode's existing
+  green FREE label, so the visual language is already in the UI.
+- `MuberEatsPriceText` refactored to use `MuberEatsIsFree` as the single
+  free rule (the rider-side "free" text and the marker condition agree by
+  construction).
+- No wire or behavior change beyond the marker: `MuberEatsWirePrice`
+  already rides ""/"0" as "0", and `SetMuberEats` already normalizes a
+  checked empty box to 0, so the marker only renders what the wire already
+  carries.
+
+### Tests (red-first)
+
+The MUB-40 geometry test was rewritten for the new left-column order and
+coordinates; the Eats behavior test pins the FREE-marker show/hide cycle
+(check empty -> FREE, type price -> "g", uncheck -> hidden); the
+right-column geometry test pins the two FREE labels at the "g" positions.
+All three failed before the implementation and pass after.
+
+### What stays from the original design
+
+Everything else stands: the two-column upper zone, the divider, the
+full-width note row, the full-width separator, the Requests band
+(ten visible rows, "+N more" overflow), the Reset removal and the
+last-price removal. The beta.5 confirmation covered those legs; only the
+free/default line and the Eats free clarity were amended.

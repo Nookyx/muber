@@ -1,7 +1,12 @@
 # MUB-39: rename "Refreshments" to "Muber Eats" and "Drink" to "Water"
 
 Filed 2026-12-22 (follow-up to the MUB-37 playtest feedback). Status:
-**open** - fully decided 2026-12-22 after two scope expansions at intake.
+**implemented, partially confirmed** - fully decided 2026-12-22 after two
+scope expansions at intake. The 2026-12-22 beta.5 playtest confirmed the
+renamed copy in My Portals and on the Statistics tab (verification items
+1a/1b); item 1c (the water offer tooltip, the Find-tab water check and its
+print) stays blocked on client A learning a portal, so the ticket remains
+awaiting confirmation on that leg.
 
 ## Requirement
 

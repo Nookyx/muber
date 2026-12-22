@@ -662,3 +662,50 @@ in order.
 - **Revisit:** each icon is one constant in `Core/Constants.lua`
   (`NS.TabIcons.Stats`, `NS.StarIcon`, `NS.RefreshmentIcons.Drink`); a swap
   is a one-line change if playtest rejects any of them.
+
+---
+
+The two entries below sat on the live log during the beta.5 cycle and moved here on 2026-12-22 when the user approved them. Both were followed through: the MUB-12 row left the tracker with its spec marked withdrawn, and the beta.5 CHANGELOG section rode the `chore(release): 0.14.0-beta.5` commit.
+
+## 2026-12-22 - beta.4 playtest round batch (unattended run)
+
+- Decision: the withdrawn MUB-12 leaves the tracker: its `ISSUES.md` row is
+  deleted and the spec carries the withdrawal record, instead of keeping a
+  row with a "withdrawn" status.
+- Alternatives:
+  - Keep the MUB-12 row with a "withdrawn" status: 6/10. Visible, but the
+    tracker header says "Live issues only" and a withdrawn feature is not a
+    live issue; the row would sit awaiting a confirmation that can never
+    come.
+  - Delete the row and mark the spec withdrawn (chosen): 8/10. Follows the
+    tracker's own rule; the full record stays in git history and the spec
+    header, which is where the issue workflow already sends resolved issues.
+- Why: the `muber-issues` skill has no withdrawal convention, so the
+  grounding fell to the tracker's own header rule and the existing
+  resolve-and-leave pattern. The user's decision ("remove it entirely")
+  makes the feature dead, not pending.
+- Revisit: if the user wants the withdrawal visible in the tracker, re-add
+  a one-line row pointing at the spec; the spec header already carries the
+  full record.
+
+## 2026-12-22 - CHANGELOG section placement for the batch (unattended run)
+
+- Decision: the `## 0.14.0-beta.5` CHANGELOG section (covering MUB-39
+  through MUB-43, including the MUB-39 breaking-wire note) rides the
+  `chore(release): 0.14.0-beta.5` commit, not the feature batch commit.
+- Alternatives:
+  - Add a CHANGELOG entry with the feature batch commit (the
+    `implement-unattended` skill's letter): 7/10. But there is no version
+    heading to put it under yet, and the MUB-39/MUB-43 commits earlier in
+    this cycle already shipped without one; an "Unreleased" heading has no
+    precedent here.
+  - Release-commit section per repo convention (chosen): 8/10. Every past
+    release in this repo (e.g. `2c295c5` for 0.14.0-beta.4) added its
+    section in the `chore(release)` commit, and the release skill's step 1
+    places the section there too.
+- Why: grounding order put repo conventions above the skill's letter here;
+  the section content is identical either way and the workflow publishes it
+  verbatim as the release body.
+- Revisit: none needed; if the user prefers entries-at-change-time, later
+  sessions can add draft sections under a version heading as work lands and
+  the release commit only reorders them.
