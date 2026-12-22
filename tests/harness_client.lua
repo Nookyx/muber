@@ -1,0 +1,646 @@
+-- Offline harness part: the fake client environment.
+-- Loaded by harness.lua against the shared context table H (see there for
+-- the assembly and what flows between parts).
+local H = ...
+
+
+-- Epoch offset for the fake clock; only the client section reads it.
+local EPOCH_OFFSET = 1700000000
+
+local GAME_CHANNELS = {
+    General = true,
+    Trade = true,
+    Services = true,
+    LookingForGroup = true,
+    LocalDefense = true,
+    WorldDefense = true,
+    GuildRecruitment = true,
+}
+
+local function AddDefaultChannels(client)
+    -- Channel ids are per-client array positions, like the real client's
+    -- GetChannelList()/ChatFrame channel indices.
+    client.channelList = {
+        { 1, "General", false },
+        { 2, "Trade", false },
+    }
+end
+
+local function ChannelNameById(client, id)
+    local entry = client.channelList[id]
+    return entry and entry[2] or nil
+end
+
+local function FindChannelByName(client, name)
+    for _, entry in ipairs(client.channelList) do
+        if entry[2] == name then return entry[1], entry[2] end
+    end
+    return nil
+end
+
+local function NewClient(world, name, opts)
+    opts = opts or {}
+    local client = setmetatable({
+        world = world,
+        name = name,
+        playerName = opts.playerName or ("Test " .. name),
+        realm = opts.realm or "Testrealm",
+        nameSplit = opts.nameSplit,  -- Forever shape: name APIs return (firstname, surname)
+        region = opts.region,        -- GetCurrentRegionName result, e.g. "EU"
+        class = opts.class or "Mage",
+        faction = opts.faction or "Alliance",
+        level = opts.level or 60,
+        gender = opts.gender or 0,
+        race = opts.race or 1,
+        env = {},
+        frames = {},
+        controls = {},
+        chatTexts = {},
+        sent = {},            -- every addon message this client sent
+        plainChats = {},      -- every plain-chat send (MUB-25/26 friendly whispers)
+        received = {},        -- every addon message delivered to this client
+        registrations = {},
+        channelList = {},
+        timers = {},          -- one-shot and repeating C_Timer work
+        time = 0,
+        seq = 0,
+        sendResult = opts.sendResult,
+        throttleUntil = opts.throttleUntil,
+        chatLocked = opts.chatLocked,
+        chatMessagingLocked = opts.chatMessagingLocked, -- InChatMessagingLockdown() result
+        hardFail = opts.hardFail,
+        knownSpells = opts.spells or {},
+        combat = opts.combat or false,
+        zone = opts.zone or "Stormwind City", -- GetZoneText result (MUB-8 zone sort)
+        money = opts.money or 0,       -- GetMoney result, copper (MUB-32 payment watch)
+        secretNotFound = opts.secretNotFound,
+        notFoundQuotes = opts.notFoundQuotes, -- "unicode" wraps the name in UTF-8 curly quotes
+        notFoundDelay = opts.notFoundDelay,   -- seconds before the not-found response arrives
+        noTextureSetAtlas = opts.noTextureSetAtlas or false,
+        loaded = false,
+    }, H.clientMeta)
+
+    AddDefaultChannels(client)
+
+    -- Per-client environment. Production files load via loadfile + setfenv and
+    -- receive ADDON_NAME via varargs; env._G keeps `_G` reads working inside them.
+    -- The __index fallback provides the Lua base library (type, pcall, string,
+    -- table, ...); unknown WoW API names resolve to nil, exactly like the real
+    -- client, so tests cannot accidentally depend on a fake that production
+    -- would not have.
+    local env = client.env
+    setmetatable(env, { __index = _G })
+    env._G = env
+    env.Muber = nil
+    world.clients[name] = client
+
+    -- Chat frame surface.
+    env.DEFAULT_CHAT_FRAME = H.NewControl(client, "Frame", "DEFAULT_CHAT_FRAME")
+    env.ChatFrame1 = H.NewControl(client, "Frame", "ChatFrame1")
+    env.ChatFrame2 = H.NewControl(client, "Frame", "ChatFrame2")
+    env.ChatFrame3 = H.NewControl(client, "Frame", "ChatFrame3")
+    env.ChatFrame4 = H.NewControl(client, "Frame", "ChatFrame4")
+    env.ChatFrame5 = H.NewControl(client, "Frame", "ChatFrame5")
+    env.ChatFrame6 = H.NewControl(client, "Frame", "ChatFrame6")
+    env.ChatFrame7 = H.NewControl(client, "Frame", "ChatFrame7")
+    env.ChatFrame8 = H.NewControl(client, "Frame", "ChatFrame8")
+    env.ChatFrame9 = H.NewControl(client, "Frame", "ChatFrame9")
+    env.ChatFrame10 = H.NewControl(client, "Frame", "ChatFrame10")
+    env.NUM_CHAT_WINDOWS = 10
+
+    env.UIPanelScrollFrameTemplate = { Name = "UIPanelScrollFrameTemplate" }
+    env.UIPanelButtonTemplate = { Name = "UIPanelButtonTemplate" }
+    env.InputBoxTemplate = { Name = "InputBoxTemplate" }
+    env.BasicFrameTemplateWithInset = { Name = "BasicFrameTemplateWithInset" }
+    -- MUB-9: the offer and free-mode check buttons are built from this
+    -- template. It is pure art on Forever (no OnClick script, no auto-toggle);
+    -- production toggles explicitly and the harness mirrors that contract.
+    env.UICheckButtonTemplate = { Name = "UICheckButtonTemplate" }
+
+    env.UIParent = H.NewControl(client, "Frame", "UIParent")
+    env.Minimap = H.NewControl(client, "Frame", "Minimap")
+    -- A real size so angle-based placement math (half-width + radius) has
+    -- something to work with; 140 matches the in-game default minimap frame.
+    env.Minimap:SetSize(140, 140)
+    env.GameTooltip = H.NewControl(client, "Tooltip", "GameTooltip")
+
+    -- Cursor position for drag tests. GetCursorPosition returns screen-ish
+    -- pixels (y up, like frames); tests place it with client:SetCursor(x, y).
+    client.cursorX, client.cursorY = 0, 0
+    function env.GetCursorPosition() return client.cursorX, client.cursorY end
+
+    -- Secret-value representation (MUB-1): the real client can deliver some
+    -- chat event arguments as "secret" values that addons can neither read nor
+    -- match; issecretvalue() returns true for them. The harness represents
+    -- such values as tables flagged secret = true, keeping the would-be text
+    -- in .text so the chat window can still display the line: the player sees
+    -- it, the addon cannot. Blizzard's filter wrapper skips callbacks on
+    -- secret arguments (canaccessvalue gate, ChatFrameFilters.lua), so
+    -- secret deliveries bypass chatFilterSuppresses (see flushPendingDeliveries).
+    function env.issecretvalue(value)
+        return type(value) == "table" and value.secret == true or false
+    end
+
+    env.SlashCmdList = {}
+    world.slashCmdLists = world.slashCmdLists or {}
+    world.slashCmdLists[name] = env.SlashCmdList
+
+    -- Frames. ScrollFrames get the scroll API; UIPanelScrollFrameTemplate
+    -- additionally gets the template's bar and script chain.
+    function env.CreateFrame(frameType, name, parent, template)
+        local frame = H.NewControl(client, frameType, name)
+        if frameType == "ScrollFrame" then
+            H.InstallScrollFrame(frame, template)
+        end
+        -- MUB-17: the BasicFrameTemplate family (BaseBasicFrameTemplate, the
+        -- ancestor of BasicFrameTemplateWithInset) ships its own CloseButton,
+        -- visible by default. Model it so the addon wiring the template's
+        -- button (beta.7: no own duplicate, template's shown) is testable.
+        local templateName = type(template) == "table" and template.Name or template
+        if templateName == "BasicFrameTemplateWithInset" then
+            local close = H.NewControl(client, "Button")
+            close.parent = frame
+            frame.CloseButton = close
+            close:Show()
+        end
+        return frame
+    end
+
+    -- Timer pump. Timers run on client.time; see the GetTime/time clock
+    -- definitions below for how the two clock origins are modeled.
+    function env.C_Timer_After(delay, fn)
+        client.seq = client.seq + 1
+        local timer = { at = client.time + (delay or 0), seq = client.seq, fn = fn, repeatDelay = nil, iterations = nil }
+        client.timers[#client.timers + 1] = timer
+        return { Cancel = function() timer.cancelled = true end }
+    end
+    function env.C_Timer_NewTimer(delay, fn)
+        return env.C_Timer_After(delay, fn)
+    end
+    function env.C_Timer_NewTicker(delay, fn, iterations)
+        client.seq = client.seq + 1
+        local timer = { at = client.time + (delay or 0), seq = client.seq, fn = fn, repeatDelay = delay or 0, iterations = iterations }
+        client.timers[#client.timers + 1] = timer
+        return { Cancel = function() timer.cancelled = true end }
+    end
+    env.C_Timer = {
+        After = env.C_Timer_After,
+        NewTimer = env.C_Timer_NewTimer,
+        NewTicker = env.C_Timer_NewTicker,
+    }
+    -- The real client's two clocks have different origins: GetTime() counts
+    -- seconds since boot (small), time() is Unix epoch (~1.8e9 larger). Any
+    -- comparison that mixes them fails by orders of magnitude. The harness
+    -- models this split with a fixed epoch offset so a cross-clock bug shows
+    -- up as a test failure instead of working in tests and breaking in game.
+    function env.GetTime() return client.time end
+    function env.time() return client.time + EPOCH_OFFSET end
+
+    -- Unit info used by Util/Presence/MainFrame. Default shapes match the
+    -- harness's simple client: UnitClass -> className, classFilename,
+    -- classID; UnitFullName -> name, realm; UnitFactionGroup -> group,
+    -- factionTag. With nameSplit the client models the real Forever shape
+    -- (MUB-2 field probe 2026-12-18): UnitName and UnitFullName each return
+    -- (firstname, surname) as two values, and neither is the realm.
+    local function NameParts()
+        local first, last = client.playerName:match("^(%S+)%s+(%S+)$")
+        if not first then return client.playerName end
+        return first, last
+    end
+    function env.UnitName(unit)
+        if unit == "player" then
+            if client.nameSplit then return NameParts() end
+            return client.playerName
+        end
+        return nil
+    end
+    function env.UnitFullName(unit)
+        if unit == "player" then
+            if client.nameSplit then return NameParts() end
+            return client.playerName, client.realm
+        end
+        return nil
+    end
+    function env.UnitClass(unit)
+        if unit == "player" then
+            local token = string.upper(client.class)
+            local display = token:sub(0, 1) .. string.lower(token):sub(2)
+            return display, token, 8
+        end
+        return nil
+    end
+    function env.UnitFactionGroup(unit)
+        if unit == "player" then
+            return (client.faction == "Horde") and "Horde" or "Alliance", client.faction
+        end
+        return nil
+    end
+    function env.UnitRace(unit)
+        if unit == "player" then return "Human", client.race end
+        return nil
+    end
+    function env.UnitSex(unit)
+        if unit == "player" then return client.gender and "Male" or "Female" end
+        return nil
+    end
+    function env.UnitLevel(unit)
+        if unit == "player" then return client.level end
+        return nil
+    end
+    function env.UnitIsPlayerControlled() return true end
+
+    -- Forever returns empty realm strings (MUB-2); the default client keeps
+    -- a realm so realm-carrying paths stay exercised.
+    function env.GetMoney() return client.money end
+    function env.GetRealmName() return client.nameSplit and "" or client.realm end
+    function env.GetNormalizedRealmName() return client.nameSplit and "" or client.realm end
+    function env.GetCurrentRegionName() return client.region end
+    function env.GetZoneText() return client.zone end
+    function env.GetSubZoneText() return "Mage District" end
+    function env.GetRealZoneText() return "Stormwind City" end
+
+    -- Combat state.
+    function env.InCombatLockdown() return client.combat end
+    function env.SetInCombatLockdownForTests(value) client.combat = value and true or false end
+
+    -- Spell book. opts.spells lists known spell ids.
+    local spellSet = {}
+    for _, id in ipairs(client.knownSpells) do spellSet[id] = true end
+    function env.C_SpellBook_IsSpellKnown(spellID) return spellSet[tonumber(spellID) or 0] and true or false end
+    env.C_SpellBook = { IsSpellKnown = env.C_SpellBook_IsSpellKnown }
+    function env.IsSpellKnown(spellID) return env.C_SpellBook_IsSpellKnown(spellID) end
+    function env.IsPlayerSpell(spellID) return env.C_SpellBook_IsSpellKnown(spellID) end
+    -- Test-only (mirrors SetInCombatLockdownForTests): learn a spell
+    -- mid-session. Updates the array read by GetSpellName/GetSpellLink and
+    -- the IsSpellKnown set, so UI state can be re-refreshed afterwards.
+    function env.LearnSpellForTests(spellID)
+        spellID = tonumber(spellID)
+        if not spellID then return end
+        client.knownSpells[#client.knownSpells + 1] = spellID
+        spellSet[spellID] = true
+    end
+
+    -- Chat/channel API. All addon sends go through C_ChatInfo.SendAddonMessage.
+    local registeredPrefixes = {}
+
+    -- Whisper addresses may be bare names or carry a realm suffix; Muber's
+    -- CleanPlayerName only accepts "First Last", so match leniently.
+    local function NameMatches(playerName, address)
+        local cleaned = string.lower(tostring(address or "")):gsub("%s*%-.*$", "")
+        cleaned = (cleaned:gsub("^%s+", "")):gsub("%s+$", "")
+        return cleaned ~= "" and cleaned == string.lower(playerName)
+    end
+
+    local function DeliverAddonMessage(sender, prefix, text, distribution, target)
+        -- Async delivery: the real client delivers on a later frame, and
+        -- synchronous delivery would expose reentrancy that does not exist
+        -- in-game (Transport.FlushQueue is called from event handlers).
+        -- Channel messages echo back to the sender, as the client does;
+        -- Inbox filters the self-echo. The localID in the payload is the
+        -- RECEIVER's own channel index.
+        local recipients = {}
+        if distribution == "WHISPER" then
+            for _, other in pairs(world.clients) do
+                if NameMatches(other.playerName, target) then
+                    recipients[#recipients + 1] = { client = other, localID = 0 }
+                end
+            end
+        elseif distribution == "CHANNEL" then
+            -- SendRaw passes the sender's numeric channel id (ResolveChannel);
+            -- resolve the channel name from the sender's own list, as the
+            -- client does, then deliver by name to each receiver's own index.
+            local name = (type(target) == "number") and ChannelNameById(sender, target)
+                or tostring(target or "")
+            if not name or name == "" then return end
+            for _, other in pairs(world.clients) do
+                local otherID = FindChannelByName(other, name)
+                if otherID then
+                    recipients[#recipients + 1] = { client = other, localID = otherID, name = name }
+                end
+            end
+        end
+
+        for _, entry in ipairs(recipients) do
+            local receiver = entry.client
+            local receiverLocalID = entry.localID or 0
+            local receiverChannelName = entry.name or ""
+            world.pendingDeliveries = world.pendingDeliveries or {}
+            world.pendingDeliveries[#world.pendingDeliveries + 1] = {
+                at = world.time,
+                receiver = receiver,
+                -- Forever CHAT_MSG_ADDON order: prefix, text, channel,
+                -- sender, target, zoneChannelID, localID, channelName, instanceID.
+                -- The sender is "First Last" (no realm) to satisfy
+                -- Util.CleanPlayerName.
+                payload = { prefix, text, distribution, sender.playerName,
+                            distribution == "WHISPER" and tostring(target or "") or "",
+                            0, receiverLocalID, receiverChannelName, 0 },
+            }
+            receiver.received[#receiver.received + 1] = { prefix, text, distribution, sender.playerName, target, receiverLocalID }
+        end
+    end
+
+    function env.C_ChatInfo_SendAddonMessage(prefix, text, distribution, target)
+        prefix = tostring(prefix or "")
+        text = tostring(text or "")
+        distribution = tostring(distribution or "")
+
+        local result
+        if client.hardFail then
+            result = 3 -- throttled hard
+        elseif client.chatLocked then
+            result = 11
+        elseif client.throttleUntil and client.time < client.throttleUntil then
+            result = 3
+        elseif client.sendResult ~= nil then
+            result = client.sendResult
+        else
+            result = 0
+        end
+
+        if result == 0 then
+            client.sent[#client.sent + 1] = { prefix, text, distribution, target }
+            if distribution == "WHISPER" then
+                local found = false
+                for _, other in pairs(world.clients) do
+                    if NameMatches(other.playerName, target) then found = true; break end
+                end
+                if not found then
+                    -- Match the client's whisper-to-unknown behavior so tests
+                    -- can assert the not-found path (Discovery parses this).
+                    -- With secretNotFound the line arrives as a secret value
+                    -- instead. notFoundQuotes switches the wrapping to UTF-8
+                    -- curly quotes (U+2018 and U+2019), the format a modern
+                    -- client may emit; notFoundDelay delivers the response
+                    -- late, modelling server latency that outlives the
+                    -- correlation window.
+                    world.pendingDeliveries = world.pendingDeliveries or {}
+                    local quoteOpen, quoteClose = "'", "'"
+                    if client.notFoundQuotes == "unicode" then
+                        quoteOpen, quoteClose = "\226\128\152", "\226\128\153"
+                    end
+                    local notFound = "No player named " .. quoteOpen .. tostring(target) .. quoteClose ..
+                        " is currently playing."
+                    local at = world.time + (client.notFoundDelay or 0)
+                    if client.secretNotFound then
+                        world.pendingDeliveries[#world.pendingDeliveries + 1] = {
+                            at = at,
+                            receiver = client,
+                            secretText = { secret = true, text = notFound },
+                        }
+                    else
+                        world.pendingDeliveries[#world.pendingDeliveries + 1] = {
+                            at = at,
+                            receiver = client,
+                            systemText = notFound,
+                        }
+                    end
+                end
+            end
+            DeliverAddonMessage(client, prefix, text, distribution, target)
+        end
+        return result
+    end
+
+    -- Plain chat (MUB-25/26 friendly whispers). Production guards these with
+    -- C_ChatInfo.InChatMessagingLockdown and skips while locked, so the fake
+    -- records every call unconditionally: a missing guard shows up as an
+    -- unexpected plainChat.
+    function env.SendChatMessage(text, chatType, language, target)
+        client.plainChats[#client.plainChats + 1] = {
+            text = tostring(text or ""), chatType = chatType, target = target,
+        }
+    end
+
+    function env.C_ChatInfo_InChatMessagingLockdown()
+        return client.chatMessagingLocked == true
+    end
+
+    function env.C_ChatInfo_RegisterAddonMessagePrefix(prefix)
+        if registeredPrefixes[prefix] then return 1 end -- DuplicatePrefix
+        registeredPrefixes[prefix] = true
+        return 0 -- Success
+    end
+
+    function env.C_ChatInfo_IsAddonMessagePrefixRegistered(prefix)
+        return registeredPrefixes[prefix] and true or false
+    end
+
+    function env.C_ChatInfo_GetChannelShortcut(id)
+        return ChannelNameById(client, id)
+    end
+
+    env.C_ChatInfo = {
+        SendAddonMessage = env.C_ChatInfo_SendAddonMessage,
+        InChatMessagingLockdown = env.C_ChatInfo_InChatMessagingLockdown,
+        RegisterAddonMessagePrefix = env.C_ChatInfo_RegisterAddonMessagePrefix,
+        IsAddonMessagePrefixRegistered = env.C_ChatInfo_IsAddonMessagePrefixRegistered,
+        GetChannelShortcut = env.C_ChatInfo_GetChannelShortcut,
+    }
+
+    -- Channel globals. Channel ids are display positions: entry[1] always
+    -- equals the entry's index in channelList, matching the real client's
+    -- GetChannelList()/GetChannelName() ids. Transport calls
+    -- GetChannelName(name) for the localID, GetChannelList() for triplets,
+    -- and legacy JoinTemporaryChannel/JoinChannelByName(name) to join.
+    function env.GetChannelName(nameOrId)
+        local entry
+        if type(nameOrId) == "number" then
+            entry = client.channelList[nameOrId]
+        else
+            for _, candidate in ipairs(client.channelList) do
+                if candidate[2] == nameOrId then entry = candidate break end
+            end
+        end
+        if entry then return entry[1], entry[2], 0, false end
+        return 0, nil, 0, false
+    end
+    function env.GetChannelList()
+        local out = {}
+        for i, entry in ipairs(client.channelList) do
+            out[#out + 1] = entry[1]
+            out[#out + 1] = entry[2]
+            out[#out + 1] = entry[3]
+        end
+        if #out == 0 then return 0, nil end
+        return unpack(out)
+    end
+    function env.GetChannelInfoFromIdentifier(identifier)
+        local id = tonumber(identifier) or FindChannelByName(client, identifier)
+        if not id then return nil end
+        return { localID = id, channelID = id, id = id, name = ChannelNameById(client, id) }
+    end
+    function env.JoinTemporaryChannel(name)
+        -- One-argument legacy join. false means failure.
+        if client.joinFails and client.joinFails[name] then return false end
+        local id = #client.channelList + 1
+        client.channelList[id] = { id, name, false }
+        return 1, id
+    end
+    function env.JoinChannelByName(name)
+        return env.JoinTemporaryChannel(name)
+    end
+    function env.LeaveChannelByName(name)
+        -- MUB-21: the real client removes the channel and the remaining
+        -- channels keep their display positions (entry[1] == index). The
+        -- argument may carry the "N. " prefix the channel list shows.
+        if type(name) ~= "string" then return end
+        local base = name:lower():gsub("^%d+%.%s*", "")
+        for index, entry in ipairs(client.channelList) do
+            if type(entry[2]) == "string" and entry[2]:lower() == base then
+                table.remove(client.channelList, index)
+                for slot, rest in ipairs(client.channelList) do rest[1] = slot end
+                return
+            end
+        end
+    end
+    function env.ChatFrame_RemoveChannel(frame, name)
+        -- Record-only no-op: the harness does not model channel removal.
+        client.removedChannels = client.removedChannels or {}
+        client.removedChannels[#client.removedChannels + 1] = name
+    end
+
+    -- Real message-event filter registry, faithful to Forever's
+    -- ChatFrameUtil.AddMessageEventFilter (Blizzard_ChatFrameBase): filters
+    -- are stored per event and deduplicated by callback identity; the first
+    -- filter returning true discards the line. On the real client the global
+    -- ChatFrame_AddMessageEventFilter is a deprecated alias to the same
+    -- function (Blizzard_DeprecatedChatInfo/Deprecated_ChatFrame.lua), so
+    -- both names are defined here. Options let tests simulate a client
+    -- without the API (noChatFilters) or a broken one (chatFiltersThrow).
+    client.messageFilters = {}
+    local function AddMessageEventFilter(event, callback)
+        if type(event) ~= "string" or type(callback) ~= "function" then return end
+        for _, entry in ipairs(client.messageFilters) do
+            if entry.event == event and entry.fn == callback then return end
+        end
+        client.messageFilters[#client.messageFilters + 1] = { event = event, fn = callback }
+    end
+    if opts.chatFiltersThrow then
+        env.ChatFrame_AddMessageEventFilter = function() error("ChatFrame_AddMessageEventFilter fault injected by test") end
+        env.ChatFrameUtil = { AddMessageEventFilter = env.ChatFrame_AddMessageEventFilter }
+    elseif not opts.noChatFilters then
+        env.ChatFrame_AddMessageEventFilter = AddMessageEventFilter
+        env.ChatFrameUtil = { AddMessageEventFilter = AddMessageEventFilter }
+    end
+
+    -- Channel swap used by Transport.KeepAfterGameChannels: swaps display
+    -- positions and keeps the id == position invariant.
+    function env.SwapChatChannelsByChannelIndex(a, b)
+        local list = client.channelList
+        list[a], list[b] = list[b], list[a]
+        if list[a] then list[a][1] = a end
+        if list[b] then list[b][1] = b end
+    end
+
+    -- Misc globals Muber may touch.
+    function env.GetSpellName(spellID)
+        for _, id in ipairs(client.knownSpells) do
+            if id == tonumber(spellID) then return "Portal: " .. id end
+        end
+        return nil
+    end
+    function env.GetSpellLink(spellID)
+        for _, id in ipairs(client.knownSpells) do
+            if id == tonumber(spellID) then return "|Hspell:" .. id .. ":Muber|hPortal " .. id .. "|h" end
+        end
+        return nil
+    end
+    function env.CleanUpGift() end
+    function env.CursorHasItem() return false end
+    function env.PickupInventoryItem() end
+    function env.PickupContainerItem() end
+    function env.ClearCursor() end
+    function env.GetCursorInfo() return nil end
+    function env.PlaySound(...) end
+    function env.UIErrorsFrame_AddMessageEventFilter(...) end
+
+    return client
+end
+
+-- Simulate the player's purse changing (MUB-32): move client.money, then fire
+-- PLAYER_MONEY synchronously. The real client fires the event after the money
+-- changed and documents no payload, so addMoney fires without arguments and
+-- handlers must read GetMoney() themselves.
+function H.clientMeta:addMoney(delta)
+    delta = tonumber(delta) or 0
+    self.money = math.max(0, self.money + delta)
+    self:fire("PLAYER_MONEY")
+end
+
+function H.clientMeta:fire(event, ...)
+    local list = self.registrations[event]
+    if not list then return false end
+    local any = false
+    for _, frame in ipairs(list) do
+        local fn = frame.scripts.OnEvent
+        if fn then
+            any = true
+            local ok, err = pcall(fn, frame, event, ...)
+            if not ok then
+                self.world.errors[#self.world.errors + 1] = {
+                    client = self.name,
+                    event = event,
+                    err = tostring(err),
+                }
+            end
+        end
+    end
+    return any
+end
+
+-- Send an addon message as this client through the world's delivery system.
+function H.clientMeta:sendAddon(prefix, text, distribution, target)
+    local fn = self.env.C_ChatInfo and self.env.C_ChatInfo.SendAddonMessage
+    if not fn then error("C_ChatInfo.SendAddonMessage missing") end
+    return fn(prefix, text, distribution, target)
+end
+
+function H.clientMeta:print(text)
+    self.chatTexts[#self.chatTexts + 1] = tostring(text)
+end
+
+-- Place the fake cursor (see env.GetCursorPosition) for drag tests.
+function H.clientMeta:SetCursor(x, y)
+    self.cursorX, self.cursorY = x or 0, y or 0
+end
+
+-- Mirrors ChatFrame_OnEvent: a registered filter returning true for the event
+-- keeps the line out of the chat frame. On the real client the filters run via
+-- ChatFrameUtil.ProcessMessageEventFilters before display, while frames
+-- registered with RegisterEvent still receive the event itself.
+function H.clientMeta:chatFilterSuppresses(event, ...)
+    for _, entry in ipairs(self.messageFilters or {}) do
+        if entry.event == event then
+            local ok, hide = pcall(entry.fn, nil, event, ...)
+            if ok and hide == true then return true end
+        end
+    end
+    return false
+end
+
+-- Simulate a client-generated system line (e.g. a not-found message from the
+-- player's own whisper) without a Muber whisper behind it.
+function H.clientMeta:systemText(text)
+    self.world.pendingDeliveries = self.world.pendingDeliveries or {}
+    self.world.pendingDeliveries[#self.world.pendingDeliveries + 1] = {
+        at = self.world.time,
+        receiver = self,
+        systemText = tostring(text),
+    }
+end
+
+-- Simulate a system line that arrives as a secret value (MUB-1): the
+-- engine's filter wrapper skips every message filter on secret arguments
+-- (canaccessvalue gate), so the line is always displayed while the addon
+-- cannot read or match it.
+function H.clientMeta:systemSecretText(text)
+    self.world.pendingDeliveries = self.world.pendingDeliveries or {}
+    self.world.pendingDeliveries[#self.world.pendingDeliveries + 1] = {
+        at = self.world.time,
+        receiver = self,
+        secretText = { secret = true, text = tostring(text) },
+    }
+end
+
+H.NewClient = NewClient

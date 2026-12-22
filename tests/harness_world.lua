@@ -1,0 +1,238 @@
+-- Offline harness part: the world, client and frame metatables.
+-- Loaded by harness.lua against the shared context table H (see there for
+-- the assembly and what flows between parts).
+local H = ...
+
+
+local worldMeta = {}
+worldMeta.__index = worldMeta
+
+local clientMeta = {}
+clientMeta.__index = clientMeta
+
+local frameMeta = {}
+frameMeta.__index = frameMeta
+
+-- Forward declaration: CreateFontString/CreateTexture below build child
+-- controls; the constructor itself is defined after the metatable.
+local NewControl
+
+function frameMeta:Show() self.shown = true end
+function frameMeta:Hide() self.shown = false end
+function frameMeta:IsShown() return self.shown and true or false end
+function frameMeta:SetShown(shown) self.shown = shown and true or false end
+function frameMeta:ClearPoints() self.points = nil end
+function frameMeta:ClearAllPoints() self.points = nil end
+function frameMeta:SetPoint(point, relativeTo, relPoint, x, y)
+    self.points = self.points or {}
+    self.points[#self.points + 1] = { point, relativeTo, relPoint, x, y }
+end
+function frameMeta:SetSize(w, h) self.width, self.height = w, h end
+function frameMeta:SetWidth(w) self.width = w end
+function frameMeta:SetHeight(h) self.height = h end
+function frameMeta:GetWidth() return self.width end
+function frameMeta:GetHeight() return self.height end
+function frameMeta:SetUserPlaced(placed) self.userPlaced = placed and true or false end
+function frameMeta:SetFrameStrata(strata) self.strata = strata end
+function frameMeta:SetFrameLevel(level) self.level = level end
+function frameMeta:SetAlpha(alpha) self.alpha = alpha end
+function frameMeta:EnableMouse(enabled) self.mouseEnabled = enabled and true or false end
+function frameMeta:RegisterForDrag(...) self.dragRegisters = (self.dragRegisters or 0) + 1 end
+function frameMeta:SetOwner(...) self.owner = true end
+function frameMeta:ClearLines() self.lines = {} end
+function frameMeta:AddLine(...) self.lines = self.lines or {}; self.lines[#self.lines + 1] = { ... } end
+function frameMeta:SetWrapText(text) self.wrappedText = text end
+
+function frameMeta:SetScript(name, fn)
+    -- The real client rejects click handlers on FontStrings ("script type not
+    -- supported by this object"); hover handlers are fine, so Blizzard's own
+    -- AddonList sets OnEnter/OnLeave on FontStrings (AddonList.lua:745). Mirror
+    -- the rejection here so a FontString click bug fails the suite instead of
+    -- surfacing only on the live client (MUB-15).
+    if self.kind == "FontString" and name == "OnClick" then
+        error("FontString:SetScript(): Cannot assign script handler for 'onclick' (script type not supported by this object)", 2)
+    end
+    if name == "OnEvent" then
+        self.scripts.OnEvent = fn
+        return
+    end
+    self.scripts[name] = fn
+end
+function frameMeta:GetScript(name) return self.scripts[name] end
+function frameMeta:RunScript(name, ...)
+    local fn = self.scripts[name]
+    if not fn then return nil end
+    return fn(self, ...)
+end
+
+function frameMeta:RegisterEvent(event)
+    self.registered[event] = true
+    local client = self.client
+    if client then
+        client.registrations[event] = client.registrations[event] or {}
+        client.registrations[event][#client.registrations[event] + 1] = self
+    end
+end
+function frameMeta:RegisterUnitEvent(event, ...) self:RegisterEvent(event) end
+function frameMeta:UnregisterEvent(event)
+    self.registered[event] = nil
+    local client = self.client
+    if client then
+        local list = client.registrations[event]
+        if list then
+            for i = #list, 1, -1 do
+                if list[i] == self then table.remove(list, i) end
+            end
+        end
+    end
+end
+function frameMeta:UnregisterAllEvents()
+    local client = self.client
+    for event in pairs(self.registered) do
+        if client then
+            local list = client.registrations[event]
+            if list then
+                for i = #list, 1, -1 do
+                    if list[i] == self then table.remove(list, i) end
+                end
+            end
+        end
+    end
+    self.registered = {}
+end
+
+function frameMeta:SetNormalTexture(path) self.normalTexture = path end
+function frameMeta:SetPushedTexture(path) self.pushedTexture = path end
+function frameMeta:SetHighlightTexture(path) self.highlightTexture = path end
+function frameMeta:SetDisabledTexture(path) self.disabledTexture = path end
+function frameMeta:SetColorTexture(...) self.colorTexture = { ... } end
+function frameMeta:SetTexture(path) self.texture = path end
+function frameMeta:SetAtlas(atlas) self.atlas = atlas end
+function frameMeta:SetNormalAtlas(atlas) self.normalAtlas = atlas end
+function frameMeta:RegisterForClicks(...) self.clicksRegistered = { ... } end
+function frameMeta:GetText() return self.text end
+function frameMeta:SetText(text) self.text = text; self:InvalidateLayout() end
+function frameMeta:SetFormattedText(format, ...)
+    local text = string.format(tostring(format), ...)
+    self.text = text
+    return text
+end
+function frameMeta:GetTextHeight() return 14 end
+function frameMeta:GetTextWidth() return #tostring(self.text or "") * 7 end
+function frameMeta:SetTextColor(...) self.textColor = { ... } end
+function frameMeta:SetFont(...) self.font = { ... } end
+function frameMeta:SetFontObject(...) self.fontObject = ... end
+function frameMeta:SetJustifyH(justify) self.justifyH = justify end
+function frameMeta:SetJustifyV(justify) self.justifyV = justify end
+function frameMeta:SetMaxLetters(letters) self.maxLetters = letters end
+function frameMeta:SetAutoFocus(focus) self.autoFocus = focus end
+function frameMeta:Enable() self.enabled = true end
+function frameMeta:Disable() self.enabled = false end
+function frameMeta:IsEnabled() return self.enabled and true or false end
+function frameMeta:SetEnabled(enabled) self.enabled = enabled and true or false end
+function frameMeta:SetMotionScriptsWhileAllowed(allowed) self.motionScripts = allowed and true or false end
+function frameMeta:SetClampedToScreen(clamped) self.clamped = clamped and true or false end
+function frameMeta:SetToplevel(top) self.toplevel = top and true or false end
+function frameMeta:SetIgnoreParentAlpha(alpha) end
+function frameMeta:GetParent() return self.parent end
+function frameMeta:GetName() return self.name end
+function frameMeta:GetNumPoints() return self.points and #self.points or 0 end
+function frameMeta:GetPoint(i)
+    if not self.points then return nil end
+    local point = self.points[i or 1]
+    return point and point[1], point and point[2], point and point[3], point and point[4], point and point[5]
+end
+
+-- Geometry the minimap drag math needs. Frames have no real position in the
+-- harness, so GetCenter returns the (default 0, 0) center and GetEffectiveScale
+-- the (default 1) scale; tests can override either field.
+function frameMeta:GetCenter() return self.centerX or 0, self.centerY or 0 end
+function frameMeta:GetEffectiveScale() return self.scale or 1 end
+
+function frameMeta:SetAttribute(...) end
+function frameMeta:GetAttribute() return nil end
+
+function frameMeta:ClearFocus() end
+function frameMeta:SetMovable(movable) self.movable = movable and true or false end
+function frameMeta:SetNumeric(numeric) self.numeric = numeric and true or false end
+function frameMeta:SetWordWrap(wrap) self.wordWrap = wrap and true or false end
+-- CheckButton state (MUB-9). Forever's UICheckButtonTemplate does not
+-- auto-toggle, so state is only what production sets; default unchecked.
+function frameMeta:GetChecked() return self.checked and true or false end
+function frameMeta:SetChecked(checked) self.checked = checked and true or false end
+function frameMeta:SetNormalFontObject(font) self.normalFontObject = font end
+function frameMeta:SetHighlightFontObject(font) self.highlightFontObject = font end
+function frameMeta:StartMoving() self.moving = true end
+function frameMeta:StopMovingOrSizing() self.moving = false end
+
+-- Child creation (labels, textures). Children inherit the frame methods.
+-- The real client applies the template/font name passed as the third
+-- argument; record it so tests can pin which font a label uses (the UI's
+-- CreateLabel passes the font object here).
+function frameMeta:CreateFontString(name, layer, template)
+    local fs = NewControl(self.client, "FontString", name)
+    if template then fs.fontObject = template end
+    return fs
+end
+function frameMeta:CreateTexture(name, layer, template)
+    return NewControl(self.client, "Texture", name)
+end
+
+function frameMeta:SetMinMaxValues(min, max) self.minValue, self.maxValue = min, max end
+function frameMeta:SetValue(value) self.value = value end
+function frameMeta:GetValue() return self.value end
+
+function frameMeta:SetHeaderHeight(height) self.headerHeight = height end
+function frameMeta:SetTemplate(template) self.template = template end
+
+function frameMeta:InvalidateLayout() end
+
+-- Text entries the client would print into chat. Tests assert against these.
+function frameMeta:AddMessage(text)
+    local client = self.client
+    if client then
+        client.chatTexts[#client.chatTexts + 1] = tostring(text)
+    end
+end
+
+NewControl = function(client, kind, name)
+    local frame = setmetatable({
+        client = client,
+        kind = kind,
+        name = name,
+        scripts = {},
+        registered = {},
+        shown = false,
+        children = {},
+        enabled = true,
+    }, frameMeta)
+    -- SetVertexColor is SimpleRegionAPI on the real client: it exists on
+    -- regions and textures, not on Button or Frame. Attach it only to
+    -- Texture-kind controls so tests cannot hide a Button call that would
+    -- error in-game (the v0.11.0-beta.4 minimap playtest error).
+    if kind == "Texture" then
+        frame.SetVertexColor = function(self, ...) self.vertexColor = { ... } end
+    end
+    -- Test option mirroring a client without Texture:SetAtlas (MUB-13
+    -- fallback): shadow the inherited method with a non-function value so a
+    -- production guard like `icon.SetAtlas and pcall(icon.SetAtlas, ...)`
+    -- short-circuits exactly like the real API-missing path. An unguarded
+    -- call errors here instead of passing silently.
+    if kind == "Texture" and client and client.noTextureSetAtlas then
+        frame.SetAtlas = false
+    end
+    if client then
+        if name then
+            local existing = client.controls[name]
+            if existing then return existing end
+        end
+        if name then client.controls[name] = frame end
+        client.frames[#client.frames + 1] = frame
+    end
+    return frame
+end
+
+H.worldMeta = worldMeta
+H.clientMeta = clientMeta
+H.frameMeta = frameMeta
+H.NewControl = NewControl
