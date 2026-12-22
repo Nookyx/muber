@@ -39,12 +39,12 @@ local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 496, 20, 150
 -- Find tab request panel: destination buttons and the offer controls.
 local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
 
--- The request box (MUB-51): the dark panel behind the request section, from
--- the header through the latest-request line; the rate row stays outside it.
--- Colors and shape from the Find draft (MUB-7-draft-A-find.svg).
+-- The request box (MUB-51/MUB-54): the border outline behind the request
+-- section, from the header through the latest-request line; the rate row
+-- stays outside it. MUB-54 took the dark fill off and moved the border to
+-- the divider hairline color (white @ 0.25) used across the tabs.
 local REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = -454, 144
-local REQUEST_BOX_FILL = { 31 / 255, 26 / 255, 19 / 255 }
-local REQUEST_BOX_BORDER = { 90 / 255, 74 / 255, 42 / 255 }
+local REQUEST_BOX_BORDER = { 1, 1, 1, 0.25 }
 
 -- The shell's content width (1280 - 2 * 14 side margins); kept local like
 -- the other tab geometry so this file reads on its own. The Scan button
@@ -246,10 +246,12 @@ function UI:BuildFindTab(addTab)
     -- RefreshFind() (CreateMageRow above), so the pool covers any count.
     self.mageRows = {}
 
-    -- Re-centered on the 340px viewport ((84 + 424) / 2 = 254).
+    -- Re-centered on the 340px viewport ((84 + 424) / 2 = 254). MUB-54:
+    -- the empty message reads in the larger highlight font; the rest of the
+    -- tab keeps the small font.
     self.emptyState = CreateLabel(find,
         "No Drivers are offering portals right now. Click Scan to ask the network.",
-        12, -254, LIST_WIDTH, "GameFontHighlightSmall")
+        12, -254, LIST_WIDTH, "GameFontHighlight")
     self.emptyState:SetJustifyH("CENTER")
     self.emptyState:SetShown(false)
 
@@ -259,19 +261,20 @@ function UI:BuildFindTab(addTab)
     self.noteText = CreateLabel(find, "", 12, -432, LIST_WIDTH, "GameFontHighlightSmall")
     self.noteText:SetShown(false)
 
-    -- The request box (MUB-51): the dark panel behind the whole request
-    -- section, per the Find draft. It spans the header through the
-    -- latest-request line; the rate row below stays outside. Always
-    -- shown: the section always carries the no-selection hint, so there
-    -- is no state where the box would be empty.
+    -- The request box (MUB-51/MUB-54): the hairline border around the whole
+    -- request section. It spans the header through the latest-request line;
+    -- the rate row below stays outside. Always shown: the section always
+    -- carries the no-selection hint, so there is no state where the box
+    -- would be empty. MUB-54 insets everything inside the box by 12px so
+    -- the content clears the border.
     self.requestBox = WidgetsMod.CreateBoxedPanel(find, 12, REQUEST_BOX_TOP,
-        LIST_WIDTH, REQUEST_BOX_HEIGHT, REQUEST_BOX_FILL, REQUEST_BOX_BORDER)
+        LIST_WIDTH, REQUEST_BOX_HEIGHT, REQUEST_BOX_BORDER)
 
-    -- Request panel inside the box.
-    self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 12, -462, 430, "GameFontHighlight")
+    -- Request panel inside the box, inset 12px from the border.
+    self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 24, -462, 430, "GameFontHighlight")
     self.destButtons = {}
     for index = 1, DEST_MAX do
-        local x = 12 + (index - 1) * DEST_PITCH
+        local x = 24 + (index - 1) * DEST_PITCH
         local button = CreateFrame("Button", nil, find)
         button:SetSize(DEST_SIZE, DEST_SIZE)
         button:SetPoint("TOPLEFT", find, "TOPLEFT", x, -484)
@@ -296,11 +299,12 @@ function UI:BuildFindTab(addTab)
 
     -- The requester pays the listing's advertised price, so the
     -- request button carries the destination alone, centered against the
-    -- destination-button row. RefreshFind dims and disables it
-    -- while no mage and portal are selected; a disabled button cannot
-    -- show a tooltip on Forever, so none shows in that state. The
-    -- OnClick guard below stays as defense.
-    self.requestButton = CreateButton(find, "Request Portal", 170, -487, 140, 26, function()
+    -- destination-button row. RefreshFind hides it entirely while no mage
+    -- and portal are selected (MUB-54: the disabled grey block read as
+    -- dead weight inside the box); a hidden button cannot show a tooltip,
+    -- so none shows in that state. The OnClick guard below stays as
+    -- defense for every path a hidden button could still take.
+    self.requestButton = CreateButton(find, "Request Portal", 182, -487, 140, 26, function()
         if UI.selectedMage and UI.selectedPortal then
             -- The ticked muberEats ride as the request flag.
             -- Only shown checks contribute (RefreshFind clears a hidden
@@ -312,6 +316,7 @@ function UI:BuildFindTab(addTab)
             ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal, muberEats)
         end
     end)
+    self.requestButton:Hide()
 
     -- The Muber Eats request row. Each check shows only when the
     -- selected Driver offers that Muber Eats (RefreshFind gates on the
@@ -320,7 +325,7 @@ function UI:BuildFindTab(addTab)
     -- the rider-side flag and re-syncs through RefreshFind.
     self.foodCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
     self.foodCheck:SetSize(24, 24)
-    self.foodCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -536)
+    self.foodCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 24, -536)
     self.foodCheck:SetScript("OnClick", SafeClick(function()
         UI.findFood = not UI.findFood
         UI:Refresh()
@@ -334,12 +339,12 @@ function UI:BuildFindTab(addTab)
     -- selected - the missing-icons bug this naming prevents.
     self.findFoodIcon = find:CreateTexture(nil, "ARTWORK")
     self.findFoodIcon:SetSize(18, 18)
-    self.findFoodIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 42, -539)
+    self.findFoodIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 54, -539)
     self.findFoodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
-    self.findFoodLabel = CreateLabel(find, "", 64, -542, 84, "GameFontHighlightSmall")
+    self.findFoodLabel = CreateLabel(find, "", 76, -542, 84, "GameFontHighlightSmall")
     self.waterCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
     self.waterCheck:SetSize(24, 24)
-    self.waterCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 156, -536)
+    self.waterCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 168, -536)
     self.waterCheck:SetScript("OnClick", SafeClick(function()
         UI.findWater = not UI.findWater
         UI:Refresh()
@@ -347,9 +352,9 @@ function UI:BuildFindTab(addTab)
     SetControlTooltip(self.waterCheck, "Request conjured water with the portal.")
     self.findWaterIcon = find:CreateTexture(nil, "ARTWORK")
     self.findWaterIcon:SetSize(18, 18)
-    self.findWaterIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 186, -539)
+    self.findWaterIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 198, -539)
     self.findWaterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
-    self.findWaterLabel = CreateLabel(find, "", 208, -542, 84, "GameFontHighlightSmall")
+    self.findWaterLabel = CreateLabel(find, "", 220, -542, 84, "GameFontHighlightSmall")
     self.foodCheck:Hide()
     self.findFoodIcon:Hide()
     self.findFoodLabel:Hide()
@@ -357,7 +362,7 @@ function UI:BuildFindTab(addTab)
     self.findWaterIcon:Hide()
     self.findWaterLabel:Hide()
 
-    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 12, -568, LIST_WIDTH, "GameFontHighlightSmall")
+    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, -568, LIST_WIDTH, "GameFontHighlightSmall")
 
     -- The rate-driver row. Five star buttons appear while any
     -- outgoing ride is Accepted and unreviewed (the same predicate
@@ -416,6 +421,14 @@ function UI:BuildFindTab(addTab)
     self.rateRatedLabel = CreateLabel(find, "", 120, -608, 300, "GameFontHighlightSmall")
     self.rateLabel:Hide()
     self.rateRatedLabel:Hide()
+
+    -- The manual-portal caveat (MUB-54): moved from the Network footer to
+    -- the bottom of the Find tab, where a rider reads it right after the
+    -- request and rate flow. Below the rate row, on the content's left
+    -- margin, inside the content bottom (-644).
+    self.manualNote = CreateLabel(find,
+        "Portal casting, grouping, and payment remain manual.",
+        12, -630, LIST_WIDTH, "GameFontDisableSmall")
 end
 
 function UI:RefreshFind()
@@ -652,12 +665,12 @@ function UI:RefreshFind()
         self.rateRatedLabel:Hide()
     end
 
-    -- The request button must not be actionable
-    -- without an offering mage selected. The
-    -- disabled state relies on the native disabled grey-out; the extra
-    -- SetAlpha dimming is gone. SetEnabled is lockdown-sensitive (rule 6), so
-    -- it applies only outside combat and the next refresh re-applies it. The
-    -- OnClick guard stays as defense either way.
+    -- The request button must not show without an offering mage selected.
+    -- MUB-54: it hides entirely instead of grey-ing out, so the request box
+    -- never carries a dead block. Show/Hide is not combat-protected, but
+    -- the refresh treats it like the other lockdown-sensitive state changes:
+    -- it applies only outside combat and the next refresh re-applies it.
+    -- The OnClick guard stays as defense either way.
     local canRequest = self.selectedMage ~= nil and self.selectedPortal ~= nil
-    if UtilMod.CanMutateUI() then self.requestButton:SetEnabled(canRequest) end
+    if UtilMod.CanMutateUI() then self.requestButton:SetShown(canRequest) end
 end

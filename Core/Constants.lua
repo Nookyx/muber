@@ -153,6 +153,12 @@ NS.MinimapLayout = {
 -- never reads it and favorites never leave the local save.
 NS.FavoriteIcon = "Interface\\Icons\\INV_ValentinesBoxOfChocolates02"
 
+-- The remove icon on the Favorites tab rows: original Muber-drawn art
+-- bundled at Media/Remove.tga (a soft-red X on a transparent ground), the
+-- same bundled-art pattern as the rating star. UI-only art; the wire never
+-- reads it and removing a favorite is a local-save write.
+NS.RemoveIcon = "Interface\\AddOns\\Muber\\Media\\Remove.tga"
+
 -- Main window tab icons. Find and Network are texture paths; My Portals uses
 -- the faction portal atlases, the only verified mage-portal art, resolved per
 -- faction in UI/MainFrame.
@@ -184,11 +190,13 @@ NS.CoinIcon = "Interface\\Icons\\Inv_misc_coin_02"
 -- never reads it.
 NS.NoteIcon = "Interface\\Icons\\inv_misc_note_04"
 
--- The star used by the Find-tab rate-driver row:
--- Spell_priest_divinestar_holy (FileDataID 608954), verified present in the
--- Forever interface files. The same glyph is drawn for all five rating
--- buttons. UI-only art, the wire never reads it.
-NS.StarIcon = "Interface\\Icons\\Spell_priest_divinestar_holy"
+-- The star used by the Find-tab rate-driver row: original Muber-drawn art
+-- bundled at Media/Star.tga (MUB-58). FDJ's golden star reads better than
+-- the old Blizzard icon but its texture is unlicensed, so Muber draws its
+-- own; a future replacement only swaps the file at the same path. The same
+-- art is drawn for all five rating buttons. UI-only art, the wire never
+-- reads it.
+NS.StarIcon = "Interface\\AddOns\\Muber\\Media\\Star.tga"
 
 NS.PortalByCode = {}
 NS.PortalByName = {}
@@ -299,3 +307,4 @@ Constants.StarIcon = NS.StarIcon
 Constants.CoinIcon = NS.CoinIcon
 Constants.NoteIcon = NS.NoteIcon
 Constants.FavoriteIcon = NS.FavoriteIcon
+Constants.RemoveIcon = NS.RemoveIcon

@@ -16,61 +16,92 @@ local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local WidgetsMod = NS.Mod("UI.Widgets")
+local AddHeader = WidgetsMod.AddHeader
+local SafeClick = WidgetsMod.SafeClick
 local UI = NS.UI
 
 -- Row geometry mirrors the Find tab's rows (same width and pitch) so the
--- two lists read alike; the viewport grew with the MUB-52 resize to show
--- 20 rows at the 30px pitch. Kept local on purpose: each tab file owns
--- its own layout, and the Favorites tab has no note line or request panel
--- pinning it to the Find tab's viewport math.
+-- two lists read alike. The MUB-55 header band moved the viewport top down;
+-- the height still shows 20 rows at the 30px pitch. Kept local on purpose:
+-- each tab file owns its own layout, and the Favorites tab has no note line
+-- or request panel pinning it to the Find tab's viewport math.
 local FAV_LIST_WIDTH = 1228
-local FAV_VIEWPORT = 620
+local FAV_VIEWPORT = 604
 local FAV_ROW_PITCH, FAV_ROW_HEIGHT = 30, 26
+
+-- Column layout (MUB-55): the name column aligns with the "Mage" header,
+-- the note box with the "Note" header, and the remove icon owns the right
+-- edge of every row. The note box stops 8px short of the icon.
+local FAV_NAME_X, FAV_NAME_WIDTH = 12, 240
+local FAV_NOTE_X = 260
+local FAV_NOTE_WIDTH = 932
 
 -- Favorite rows are children of the Favorites tab's scroll child, created
 -- on demand by RefreshFavorites() so the pool covers any favorite count.
--- Each row: a plain text Remove button (the 20x20 chocolate-box icon was
--- hard to hit and read as a toggle), the driver name, and the private
--- note box with the same commit discipline as the driver note (Enter or
--- focus loss commits, Escape restores, SanitizeNote is the writer of
--- record). The Find row's favorite toggle keeps the chocolate box icon.
+-- Each row: the driver name, the private note box with the same commit
+-- discipline as the driver note (Enter or focus loss commits, Escape
+-- restores, SanitizeNote is the writer of record), and a right-edge icon
+-- button for removal (MUB-55: the MUB-50 plain text button read as odd on
+-- the left edge; the icon is the bundled original remove art). The Find
+-- row's favorite toggle keeps the chocolate box icon.
 local function CreateFavoriteRow(scrollChild, index)
     local row = CreateFrame("Frame", nil, scrollChild)
     row:SetSize(FAV_LIST_WIDTH, FAV_ROW_HEIGHT)
     row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, -((index - 1) * FAV_ROW_PITCH))
 
-    row.removeButton = WidgetsMod.CreateButton(row, "Remove", 2, -2, 74, 22,
-        function(self)
-            if self.driverName then ServicesMod.ToggleFavorite(self.driverName) end
-        end,
-        "Remove this driver from your favorites.")
-
     row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    row.nameText:SetPoint("TOPLEFT", row, "TOPLEFT", 84, -2)
-    row.nameText:SetWidth(200)
+    row.nameText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NAME_X, -2)
+    row.nameText:SetWidth(FAV_NAME_WIDTH)
     row.nameText:SetJustifyH("LEFT")
 
-    row.noteEdit = WidgetsMod.CreateTextEditBox(row, 928, "",
+    row.noteEdit = WidgetsMod.CreateTextEditBox(row, FAV_NOTE_WIDTH, "",
         "Your private note about this driver (max 64 characters). Enter or click away saves, Escape restores.",
         function(self, text)
             if self.driverName and ServicesMod.SetFavoriteNote(self.driverName, text) then
                 self.lastText = text
             end
         end)
-    row.noteEdit:SetPoint("TOPLEFT", row, "TOPLEFT", 292, -1)
+    row.noteEdit:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NOTE_X, -1)
+
+    -- The remove icon: a 20x20 button on the row's right edge. The child
+    -- button consumes the click, so removing never touches the row itself.
+    row.removeButton = CreateFrame("Button", nil, row)
+    row.removeButton:SetSize(20, 20)
+    row.removeButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -8, -3)
+    row.removeButton:RegisterForClicks("LeftButtonUp")
+    row.removeIcon = row.removeButton:CreateTexture(nil, "ARTWORK")
+    row.removeIcon:SetSize(20, 20)
+    row.removeIcon:SetPoint("CENTER", row.removeButton, "CENTER")
+    row.removeIcon:SetTexture(ConstantsMod.RemoveIcon)
+    row.removeButton:SetScript("OnClick", SafeClick(function(self)
+        if self.driverName then ServicesMod.ToggleFavorite(self.driverName) end
+    end))
     return row
 end
 
--- Built once from UI:Show() between the Find and My Portals tabs, so the
--- strip order stays find, favorites, portals, stats, network. addTab is the
+-- Built once from UI:Show() after the My Portals tab, so the strip order
+-- stays find, portals, favorites, stats, network (MUB-57). addTab is the
 -- Show() closure that registers the tab and returns its content frame; the
 -- icon resolves through ConstantsMod.TabIcons.Favorites like the other tabs'.
 function UI:BuildFavoritesTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
     local favorites = addTab("favorites", "Favorites", tabIcons.Favorites)
+
+    -- Table headers (MUB-55): gold column headers over a hairline divider,
+    -- the same treatment the Find and My Portals tables use.
+    self.favHeaders = {
+        AddHeader(favorites, "Mage", FAV_NAME_X, -14, FAV_NAME_WIDTH),
+        AddHeader(favorites, "Note", FAV_NOTE_X, -14, 400),
+    }
+    local favHeaderDivider = favorites:CreateTexture(nil, "ARTWORK")
+    favHeaderDivider:SetSize(FAV_LIST_WIDTH, 1)
+    favHeaderDivider:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -26)
+    favHeaderDivider:SetColorTexture(1, 1, 1, 0.25)
+    self.favHeaderDivider = favHeaderDivider
+
     local favScroll = CreateFrame("ScrollFrame", nil, favorites, "UIPanelScrollFrameTemplate")
     favScroll:SetSize(FAV_LIST_WIDTH, FAV_VIEWPORT)
-    favScroll:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -12)
+    favScroll:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -28)
     favScroll:EnableMouseWheel(true)
     local favScrollChild = CreateFrame("Frame", nil, favScroll)
     favScroll:SetScrollChild(favScrollChild)

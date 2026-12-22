@@ -22,10 +22,11 @@ local CreateButton = WidgetsMod.CreateButton
 local AddHeader = WidgetsMod.AddHeader
 local CreateNumericEditBox = WidgetsMod.CreateNumericEditBox
 
--- My Portals tab: portal rows and the requests section. The 32px pitch
--- keeps the three-row stack ending clear of the free/default line below,
--- with room for the header band above.
-local PORTAL_ROW_PITCH, PORTAL_ROW_HEIGHT = 32, 32
+-- My Portals tab: portal rows and the requests section. The 36px pitch
+-- leaves a 4px gap between the 32px rows (MUB-54: the zero-gap rows read
+-- clamped), keeping the three-row stack clear of the free/default line
+-- below, with room for the header band above.
+local PORTAL_ROW_PITCH, PORTAL_ROW_HEIGHT = 36, 32
 local PORTAL_ICON = 32
 local REQUEST_ROW_PITCH = 28
 
@@ -165,44 +166,45 @@ function UI:BuildPortalsTab(addTab)
             end
         end
 
-        -- The free/default line (the -166 band), ONE row, entirely in
+        -- The free/default line (the -174 band), ONE row, entirely in
         -- the left column: the default price block first - coin +
         -- label + box + "g" - then the free-portals check with its
         -- label. Enter or focus loss commits; a portal with its own
         -- price ignores the default. The coin fronts the block, the
-        -- label and the "g" sit level on the line.
+        -- label and the "g" sit level on the line. MUB-54 pushed the
+        -- band down 8px with the roomier portal rows.
         self.defaultPriceCoin = portals:CreateTexture(nil, "ARTWORK")
         self.defaultPriceCoin:SetSize(14, 14)
-        self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -169)
+        self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -177)
         self.defaultPriceCoin:SetTexture(ConstantsMod.CoinIcon)
-        self.defaultPriceLabel = CreateLabel(portals, "Default price", 34, -171, 90, "GameFontNormalSmall")
+        self.defaultPriceLabel = CreateLabel(portals, "Default price", 34, -179, 90, "GameFontNormalSmall")
         self.defaultPriceEdit = CreateNumericEditBox(portals, 40, MuberDB.defaultPrice,
             "Enter the default advertised price in gold, up to two decimals. 0 means free. A portal with its own price ignores the default.",
             function(self, text)
                 if ServicesMod.SetPrice(nil, text) then self.lastText = text end
             end)
-        self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 128, -168)
-        self.defaultPriceGLabel = CreateLabel(portals, "g", 172, -171, 12, "GameFontHighlightSmall")
+        self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 128, -176)
+        self.defaultPriceGLabel = CreateLabel(portals, "g", 172, -179, 12, "GameFontHighlightSmall")
 
         self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.freeCheck:SetSize(24, 24)
-        self.freeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 200, -166)
+        self.freeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 200, -174)
         self.freeCheck:SetScript("OnClick", SafeClick(function()
             ServicesMod.SetFree(not MuberDB.free)
         end))
         SetControlTooltip(self.freeCheck, "List every enabled portal at 0 gold. Unchecking restores your saved prices.")
         -- Anchor the label LEFT to the checkbox's RIGHT edge so
         -- its vertical center matches the 24px checkbox.
-        self.freePortalsLabel = CreateLabel(portals, "Free portals (all prices 0)", 228, -164, 240, "GameFontHighlightSmall")
+        self.freePortalsLabel = CreateLabel(portals, "Free portals (all prices 0)", 228, -172, 240, "GameFontHighlightSmall")
         self.freePortalsLabel:ClearAllPoints()
         self.freePortalsLabel:SetPoint("LEFT", self.freeCheck, "RIGHT", 4, 0)
 
         -- The column divider: a vertical hairline between the portal
         -- rows and the Muber Eats column. It spans the portal rows and
-        -- stops above the free/default line (-166), so that line and
+        -- stops above the free/default line (-174), so that line and
         -- the note row below run undivided, full width.
         local divider = portals:CreateTexture(nil, "ARTWORK")
-        divider:SetSize(1, 96)
+        divider:SetSize(1, 104)
         divider:SetPoint("TOPLEFT", portals, "TOPLEFT", 620, -66)
         divider:SetColorTexture(1, 1, 1, 0.25)
         self.columnDivider = divider
@@ -284,32 +286,33 @@ function UI:BuildPortalsTab(addTab)
         -- tab for the selected listing.
         self.noteIcon = portals:CreateTexture(nil, "ARTWORK")
         self.noteIcon:SetSize(18, 18)
-        self.noteIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -197)
+        self.noteIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -205)
         self.noteIcon:SetTexture(ConstantsMod.NoteIcon)
         self.noteEdit = CreateTextEditBox(portals, 1102, MuberDB.note,
             "A note riders see when they select your listing (max 64 characters). Leave it empty for no note.",
             function(self, text)
                 if ServicesMod.SetNote(text) then self.lastText = text end
             end)
-        self.noteEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 118, -194)
+        self.noteEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 118, -202)
         self.noteLabel = CreateLabel(portals, "Driver note", 12, -324, 80, "GameFontNormalSmall")
         self.noteLabel:ClearAllPoints()
         self.noteLabel:SetPoint("RIGHT", self.noteEdit, "LEFT", -4, 0)
 
         -- Inbound requests get their own titled section filling the
         -- band below the note row, visually separated by a full-width
-        -- hairline. The ten-row pool starts at -248 with the
-        -- REQUEST_ROW_PITCH; the last row ends at -522, well inside
-        -- the content bottom. Overflow beyond the pool collapses
-        -- into a "+N more" line (RefreshPortals).
+        -- hairline. The ten-row pool starts at -256 with the
+        -- REQUEST_ROW_PITCH and stays well inside the content bottom
+        -- (MUB-54 pushed the band down with the roomier rows).
+        -- Overflow beyond the pool collapses into a "+N more" line
+        -- (RefreshPortals).
         local separator = portals:CreateTexture(nil, "ARTWORK")
         separator:SetSize(PORTAL_LIST_WIDTH, 1)
-        separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -220)
+        separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -228)
         separator:SetColorTexture(1, 1, 1, 0.25)
         self.requestSeparator = separator
-        self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -226, 300, "GameFontNormal")
+        self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -234, 300, "GameFontNormal")
         for index = 1, ConstantsMod.MaxVisibleRequests do
-            local y = -248 - ((index - 1) * REQUEST_ROW_PITCH)
+            local y = -256 - ((index - 1) * REQUEST_ROW_PITCH)
             local rowHolder = CreateFrame("Frame", nil, portals)
             rowHolder:SetSize(PORTAL_LIST_WIDTH, 22)
             rowHolder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)

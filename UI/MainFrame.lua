@@ -210,16 +210,17 @@ function UI:Show()
         -- the request panel and the rate row. -----
         self:BuildFindTab(AddTab)
 
-        -- ----- Favorites tab (everyone: riders favorite drivers, and a
-        -- mage may favorite other drivers too). Built in
-        -- UI/FavoritesTab.lua; local-only, the list never rides the wire.
-        -- Inserted here so the strip stays find, favorites, portals, ... -----
-        self:BuildFavoritesTab(AddTab)
-
         -- ----- My Portals tab (Mages only) -----
         -- Built in UI/PortalsTab.lua; the Mage branch stays a build-time
         -- branch there (class cannot change during a session). -----
         self:BuildPortalsTab(AddTab)
+
+        -- ----- Favorites tab (everyone: riders favorite drivers, and a
+        -- mage may favorite other drivers too). Built in
+        -- UI/FavoritesTab.lua; local-only, the list never rides the wire.
+        -- MUB-57 moved it after My Portals, so the strip reads find,
+        -- portals, favorites, stats, network. -----
+        self:BuildFavoritesTab(AddTab)
 
         -- ----- Statistics tab -----
         -- Built in UI/StatsTab.lua: the driver and rider counter rows. -----

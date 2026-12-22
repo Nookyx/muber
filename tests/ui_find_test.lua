@@ -1,6 +1,7 @@
 -- Find a Portal tab tests: the driver listing and its filters, row
--- selection, the request row with the Muber Eats gate, the rate row and
--- stars, the driver note, and the ListingsForFinder ordering rules.
+-- selection, the request row with the Muber Eats gate, the driver note,
+-- the favorites row toggle, the tab-bottom note, and the ListingsForFinder
+-- ordering rules. The rate row and stars live in ui_find_reviews_test.lua.
 
 local T = ...
 
@@ -73,6 +74,8 @@ T.test("the Find tab shows an empty state until a driver is offering", function(
     T.ok(ui.emptyState.shown, "empty state visible with no listings")
     T.ok(ui.emptyState.text:find("No Drivers are offering portals right now", 1, true),
         "empty state explains the Scan fallback")
+    T.eq(ui.emptyState.fontObject, "GameFontHighlight",
+        "the empty message uses the larger font (MUB-54 tweak 5)")
     T.ok(ui.selectedInfo.text:find("Select a Driver above to request a portal.", 1, true),
         "the no-selection hint uses the driver wording (MUB-31): " .. ui.selectedInfo.text)
 
@@ -155,31 +158,30 @@ T.test("selecting a row shows the gold border and the destination buttons", func
 end)
 
 -- MUB-27: the request button must not be actionable without an offering mage
--- selected. Beta.8 playtest feedback. MUB-30 (beta.10 playtest): the disabled
--- state relies on the native disabled grey-out, the extra SetAlpha dimming is
--- gone. SetEnabled is lockdown-sensitive so it applies only outside combat,
--- and the OnClick guard stays as defense.
+-- selected. The beta.5 playtest (MUB-54) asked for the button to be hidden
+-- entirely instead of greyed: a disabled button still drew a dead grey block
+-- inside the request box. RefreshFind shows it only with a selection; the
+-- OnClick guard stays as defense for every path a hidden button could still
+-- take. Show/Hide is not combat-protected, so no lockdown deferral is needed.
 
-T.test("MUB-27: the Request Portal button disables without a selection", function()
+T.test("MUB-54: the Request Portal button hides without a selection", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
 
-    -- No listing and no selection: the button is not actionable.
-    T.eq(ui.requestButton.enabled, false, "Request Portal starts disabled with no selection")
-    T.ok(ui.requestButton.alpha == nil or ui.requestButton.alpha == 1,
-        "the disabled button keeps the native grey-out, no alpha dimming (MUB-30)")
+    -- No listing and no selection: the button is not visible at all.
+    T.eq(ui.requestButton.shown, false, "Request Portal starts hidden with no selection")
     ui.requestButton:RunScript("OnClick")
-    T.eq(#client.env.MuberDB.outgoing, 0, "the disabled button refuses the click as defense")
+    T.eq(#client.env.MuberDB.outgoing, 0, "the guard refuses the click as defense")
 
-    -- A selection brings it back to life.
+    -- A selection brings it back.
     injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.requestButton.enabled, true, "Request Portal enables once a mage and portal are selected")
+    T.eq(ui.requestButton.shown, true, "Request Portal shows once a mage and portal are selected")
     ui.requestButton:RunScript("OnClick")
-    T.eq(#client.env.MuberDB.outgoing, 1, "the enabled button sends the request")
+    T.eq(#client.env.MuberDB.outgoing, 1, "the shown button sends the request")
     T.clean(world)
 end)
 
@@ -201,8 +203,8 @@ T.test("an expired or filtered-out selection clears itself", function()
     ui:Refresh()
     T.eq(ui.selectedMage, nil, "expired selection clears")
     T.eq(ui.selectedPortal, nil, "expired destination clears")
-    -- MUB-27: the button follows the selection back down.
-    T.eq(ui.requestButton.enabled, false, "the request button disables again with the selection")
+    -- MUB-27/MUB-54: the button follows the selection back down and hides.
+    T.eq(ui.requestButton.shown, false, "the request button hides again with the selection")
 
     -- Fresh listing, select again, then hide it behind the filter.
     NS.State.listings[key].seen = NS.Util.Now()
@@ -592,156 +594,6 @@ T.test("ListingsForFinder keeps expired listings out and free listings cheap", f
     T.eq(result[2].name, "Fresh", "the fresh paid listing follows")
     T.clean(world)
 end)
--- ---------------------------------------------------------------------------
--- Reviews (MUB-35): after an accepted ride the rider rates the driver from
--- the Find tab; the rating folds into the MUB-33 provider stats.
--- ---------------------------------------------------------------------------
-
-T.test("MUB-35: the rider rates an accepted ride from the Find tab", function()
-    local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
-    local customer = world:addClient("B")
-    T.settle(world)
-    mage.env.Muber.Services.SetOnline(true)
-    T.settle(world)
-
-    -- Book the ride through the window (the round-trip flow above).
-    local ui = openWindow(customer)
-    ui.mageRows[1]:RunScript("OnClick")
-    ui.requestButton:RunScript("OnClick")
-    T.settle(world)
-    local mageUI = openWindow(mage)
-    mageUI:SelectTab("portals")
-    mageUI.requestRows[1].accept:RunScript("OnClick")
-    T.settle(world)
-    T.eq(customer.env.MuberDB.outgoing[1].status, "Accepted")
-
-    -- The customer's Find tab now shows the rate row: five stars on the
-    -- verified star icon, no rated label yet.
-    T.ok(ui.rateLabel and ui.rateRatedLabel and #ui.rateStars == 5, "the rate row widgets exist")
-    T.ok(ui.rateLabel.shown, "the rate row appears after the ride is accepted")
-    for index, star in ipairs(ui.rateStars) do
-        T.ok(star.shown, "star " .. index .. " visible")
-        T.eq(star.starTex.texture, customer.env.Muber.Constants.StarIcon, "star " .. index .. " uses the star icon")
-    end
-    T.ok(not ui.rateRatedLabel.shown, "no rated label before the rating is sent")
-
-    -- Clicking the 4th star sends the rating and marks the ride reviewed...
-    ui.rateStars[4]:RunScript("OnClick")
-    T.settle(world)
-    T.eq(customer.env.MuberDB.outgoing[1].reviewed, true, "the ride is marked reviewed")
-    T.eq(customer.env.MuberDB.outgoing[1].rating, 4, "the rating is stored")
-    -- ...and the driver folds it into the provider stats.
-    T.eq(mage.env.MuberDB.stats.provider.reviewsReceived, 1, "the driver counted the review")
-    T.eq(mage.env.MuberDB.stats.provider.reviewPoints, 4, "the driver banked the points")
-
-    -- The row flips to "Rated 4/5" and the stars disappear.
-    T.ok(not ui.rateStars[1].shown, "the stars hide after the rating is sent")
-    T.ok(ui.rateRatedLabel.shown, "the rated label shows")
-    T.ok(ui.rateRatedLabel.text:find("Rated 4/5", 1, true), "the label reads Rated 4/5")
-
-    -- A second rating is refused: the ride was the only one.
-    T.eq(mage.env.Muber.Services.SendReview(5), false, "a second rating is refused")
-    T.eq(mage.env.MuberDB.stats.provider.reviewsReceived, 1, "no double count")
-    T.clean(world)
-end)
-
-T.test("MUB-35: the rate row follows the reviewable state of the outgoing rides", function()
-    local world = T.newWorld()
-    local client = world:addClient("Solo")
-    T.settle(world)
-    local ui = openWindow(client)
-
-    -- No rides at all: the whole row is hidden.
-    T.ok(ui.rateLabel and ui.rateRatedLabel and #ui.rateStars == 5, "the rate row widgets exist")
-    T.ok(not ui.rateLabel.shown, "hidden with no rides")
-    for _, star in ipairs(ui.rateStars) do T.ok(not star.shown, "star hidden with no rides") end
-    T.ok(not ui.rateRatedLabel.shown, "rated label hidden with no rides")
-
-    -- A declined ride is not rateable.
-    client.env.MuberDB.outgoing[1] = { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",
-        price = 1, status = "Declined", created = 0 }
-    ui:Refresh()
-    T.ok(not ui.rateLabel.shown, "hidden for a declined ride")
-
-    -- An accepted, unreviewed ride shows the stars.
-    client.env.MuberDB.outgoing[1].status = "Accepted"
-    ui:Refresh()
-    T.ok(ui.rateLabel.shown, "stars appear for an accepted ride")
-    T.ok(ui.rateStars[1].shown and ui.rateStars[5].shown, "all five stars visible")
-    T.ok(not ui.rateRatedLabel.shown, "no rated label while a ride pends")
-
-    -- Marking it reviewed flips the row to "Rated 3/5".
-    client.env.MuberDB.outgoing[1].reviewed = true
-    client.env.MuberDB.outgoing[1].rating = 3
-    ui:Refresh()
-    T.ok(not ui.rateStars[1].shown, "stars hide once the ride is rated")
-    T.ok(ui.rateRatedLabel.shown, "the rated label shows")
-    T.ok(ui.rateRatedLabel.text:find("Rated 3/5", 1, true), "the label reads Rated 3/5")
-
-    -- An older unreviewed accepted ride re-opens the stars even though the
-    -- newest ride is already rated (SendReview scans newest-first).
-    client.env.MuberDB.outgoing[2] = { mage = "Test C", whisperAddress = "Test C", portalCode = "IF",
-        price = 2, status = "Accepted", created = 0 }
-    ui:Refresh()
-    T.ok(ui.rateStars[3].shown, "an older pending ride re-opens the stars")
-    T.ok(not ui.rateRatedLabel.shown, "the rated label hides while a ride pends")
-    T.clean(world)
-end)
-
-T.test("MUB-47: stars are dim by default and hover colors stars 1..N", function()
-    local world = T.newWorld()
-    local client = world:addClient("Solo")
-    T.settle(world)
-    local ui = openWindow(client)
-
-    -- An accepted, unreviewed ride shows the stars.
-    client.env.MuberDB.outgoing[1] = { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",
-        price = 1, status = "Accepted", created = 0 }
-    ui:Refresh()
-    T.ok(ui.rateStars[1].shown and ui.rateStars[5].shown, "the stars show for a pending ride")
-
-    -- Default state: every star dim through a vertex color (alpha stays
-    -- untouched; the dim is the color, per the ticket).
-    local function dimOf(star)
-        local vc = star.starTex.vertexColor
-        return vc and vc[1] == 0.4 and vc[2] == 0.4 and vc[3] == 0.4
-    end
-    for index, star in ipairs(ui.rateStars) do
-        T.ok(dimOf(star), "star " .. index .. " starts dim")
-    end
-
-    -- Hovering star 3 colors stars 1..3 natural and leaves 4..5 dim.
-    ui.rateStars[3]:RunScript("OnEnter")
-    for index, star in ipairs(ui.rateStars) do
-        if index <= 3 then
-            local vc = star.starTex.vertexColor
-            T.ok(vc[1] == 1 and vc[2] == 1 and vc[3] == 1, "star " .. index .. " colors up to the hover")
-        else
-            T.ok(dimOf(star), "star " .. index .. " stays dim past the hover")
-        end
-    end
-
-    -- Leaving dims everything again.
-    ui.rateStars[3]:RunScript("OnLeave")
-    for index, star in ipairs(ui.rateStars) do
-        T.ok(dimOf(star), "star " .. index .. " dims on leave")
-    end
-
-    -- Hovering the first star colors only star 1.
-    ui.rateStars[1]:RunScript("OnEnter")
-    local vc1 = ui.rateStars[1].starTex.vertexColor
-    T.ok(vc1[1] == 1 and vc1[2] == 1 and vc1[3] == 1, "star 1 colors on its own hover")
-    T.ok(dimOf(ui.rateStars[2]), "star 2 stays dim")
-    ui.rateStars[1]:RunScript("OnLeave")
-
-    -- The click still rates and the row still flips to "Rated 2/5".
-    ui.rateStars[2]:RunScript("OnClick")
-    T.settle(world)
-    T.eq(client.env.MuberDB.outgoing[1].rating, 2, "the click still sends the rating")
-    T.ok(ui.rateRatedLabel.text:find("Rated 2/5", 1, true), "the row flips to Rated 2/5")
-    T.clean(world)
-end)
 
 -- ---------------------------------------------------------------------------
 -- Driver note (MUB-36): one global note per driver, edited on My Portals and
@@ -869,5 +721,22 @@ T.test("MUB-45: the Find row toggle adds and removes favorites", function()
     T.eq(client.env.MuberDB.favorites[key], nil, "the second click removes the favorite")
     T.ok(not Services.IsFavorite("Mage One"), "IsFavorite clears with the save")
 
+    T.clean(world)
+end)
+
+T.test("MUB-54: the Find tab bottom carries the manual sentence", function()
+    -- The beta.5 playtest moved "Portal casting, grouping, and payment
+    -- remain manual." out of the Network footer to the bottom of the Find
+    -- tab, where a rider reads it right after the request flow.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    T.ok(ui.manualNote, "the Find tab carries the manual note handle")
+    T.ok(ui.manualNote.text:find("Portal casting, grouping, and payment remain manual.", 1, true),
+        "the note carries the moved sentence")
+    T.eq(ui.manualNote.points[1][4], 12, "the note sits on the content's left margin")
+    T.eq(ui.manualNote.points[1][5], -630, "the note sits below the rate row, inside the content")
     T.clean(world)
 end)

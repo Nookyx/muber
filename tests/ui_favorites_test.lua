@@ -1,5 +1,5 @@
--- Favorites tab tests: the list, the private notes, the Remove button
--- and the scroll clamping (MUB-45/49/50).
+-- Favorites tab tests: the list, the private notes, the remove icon and
+-- the scroll clamping (MUB-45/49/55).
 
 local T = ...
 
@@ -71,8 +71,8 @@ end)
 T.test("MUB-49: the favorites list scrolls and clamps like the Find list", function()
     -- The favorites tab was reported as overflowing once the list grew. It
     -- already was a scroll frame; this test pins the behavior so a later
-    -- tab rewrite cannot silently drop it, and the MUB-52 resize widens the
-    -- viewport to 620px (20 rows of the 30px pitch).
+    -- tab rewrite cannot silently drop it. The MUB-55 header band moved the
+    -- viewport top down; the height still shows 20 rows of the 30px pitch.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -85,11 +85,11 @@ T.test("MUB-49: the favorites list scrolls and clamps like the Find list", funct
     T.ok(scroll, "the favorites list lives in a scroll frame")
     T.ok(scroll.mouseWheelEnabled, "wheel dispatch is enabled at creation")
     T.eq(scroll.width, 1228, "the list spans the content width")
-    T.eq(scroll.height, 620, "the viewport shows 20 rows after the resize")
+    T.eq(scroll.height, 604, "the viewport shows 20 rows under the MUB-55 header band")
 
     T.eq(#ui.favRows, 30, "every favorite gets a row")
     T.eq(ui.favScrollChild.height, 30 * 30, "the scroll child spans every row")
-    T.eq(scroll:GetVerticalScrollRange(), 30 * 30 - 620, "range is child minus viewport")
+    T.eq(scroll:GetVerticalScrollRange(), 30 * 30 - 604, "range is child minus viewport")
 
     -- The wheel reaches the bottom and clamps to the range.
     local guard = 0
@@ -108,11 +108,13 @@ T.test("MUB-49: the favorites list scrolls and clamps like the Find list", funct
     T.clean(world)
 end)
 
-T.test("MUB-50: favorites rows carry a plain Remove button", function()
-    -- The 20x20 chocolate-box icon was hard to hit and read as a toggle;
-    -- the favorites tab gets a plain text button like every other action
-    -- button in the addon (the user's stated acceptable form). The Find-row
-    -- toggle keeps the chocolate box icon.
+T.test("MUB-55: the Favorites tab is a table with a right-edge remove icon", function()
+    -- Beta.5 playtest: the favorites rows were plain stacked controls and
+    -- the user called the MUB-50 left-edge Remove button odd. The tab
+    -- becomes a table like the others: gold column headers over a hairline
+    -- divider, aligned name/note columns, and the remove control moves to
+    -- the row's right edge as an icon button (revises MUB-50; the Find-row
+    -- toggle keeps the chocolate box icon).
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -120,23 +122,43 @@ T.test("MUB-50: favorites rows carry a plain Remove button", function()
     local ui = openWindow(client)
     ui:SelectTab("favorites")
 
+    -- Table headers over a hairline divider.
+    T.eq(#ui.favHeaders, 2, "the favorites table carries two headers")
+    T.eq(ui.favHeaders[1].text, "Mage", "the name column header reads Mage")
+    T.eq(ui.favHeaders[2].text, "Note", "the note column header reads Note")
+    for index = 1, 2 do
+        T.eq(ui.favHeaders[index].points[1][5], -14, "header " .. index .. " sits on the header row")
+        T.eq(ui.favHeaders[index].textColor[1], 1, "header " .. index .. " is gold")
+        T.eq(ui.favHeaders[index].textColor[2], 0.82, "header " .. index .. " keeps the selection gold")
+    end
+    T.eq(ui.favHeaderDivider.width, 1228, "the divider spans the content width")
+    T.eq(ui.favHeaderDivider.points[1][5], -26, "the divider sits below the headers")
+    T.eq(ui.favHeaderDivider.colorTexture[4], 0.25, "the divider uses the hairline treatment")
+
+    -- The list starts below the divider and the columns align with the headers.
+    T.eq(ui.favScroll.points[1][5], -28, "the list starts below the divider")
     local row = ui.favRows[1]
+    T.eq(row.nameText.points[1][4], 12, "the name column aligns with the Mage header")
+    T.eq(row.nameText.width, 240, "the name column keeps a fixed width")
+    T.eq(row.noteEdit.points[1][4], 260, "the note column aligns with the Note header")
+    T.eq(row.noteEdit.width, 932, "the note box stops short of the remove icon")
+
+    -- The remove control is a right-edge icon button, not a text button.
     local remove = row.removeButton
     T.ok(remove, "the row keeps the removeButton handle")
     T.eq(remove.kind, "Button", "the remove control is a real button")
-    T.eq(remove.text, "Remove", "the button reads Remove")
-    T.eq(remove.width, 74, "the button is 74px wide")
-    T.eq(remove.height, 22, "the button is 22px tall")
-    T.eq(remove.points[1][4], 2, "the button sits at the row's left edge")
-    T.eq(remove.points[1][5], -2, "the button sits two pixels down")
-    T.eq(row.nameText.points[1][4], 84, "the name column starts after the button")
-    T.eq(row.nameText.width, 200, "the name column widened with the resize")
-    T.eq(row.noteEdit.points[1][4], 292, "the note box starts after the name")
-    T.eq(row.noteEdit.width, 928, "the note box widens with the resize")
+    T.eq(remove.width, 20, "the remove button is a 20px icon button")
+    T.eq(remove.height, 20, "the remove button is 20px tall")
+    T.eq(remove.points[1][1], "TOPRIGHT", "the remove button anchors to the row's right edge")
+    T.eq(remove.points[1][2], row, "relative to the row itself")
+    T.eq(remove.points[1][4], -8, "eight pixels in from the right edge")
+    T.eq(remove.points[1][5], -3, "and three down, centered on the row")
+    T.eq(row.removeIcon.texture, client.env.Muber.Constants.RemoveIcon,
+        "the icon is the bundled remove art")
 
-    -- The plain button still removes the favorite.
+    -- The icon still removes the favorite.
     remove:RunScript("OnClick")
     T.eq(client.env.MuberDB.favorites[client.env.Muber.Util.NameKey("Zed Archer")], nil,
-        "the plain button removes the favorite")
+        "the remove icon removes the favorite")
     T.clean(world)
 end)

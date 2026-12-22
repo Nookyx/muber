@@ -121,20 +121,15 @@ function Widgets.AddSelectionBorder(control, width, height)
         Hide = function() for _, tex in ipairs(parts) do tex:Hide() end end }
 end
 
--- Dark panel box: a fill texture plus four 1px border strips in the given
--- colors ({ r, g, b }, 0..1), anchored TOPLEFT to the parent at (x, y).
--- The Find tab's request section uses it (MUB-51, per the Find draft:
--- #1f1a13 fill, #5a4a2a border); the strips stay visible, so a caller that
--- wants the box only sometimes shows and hides the returned textures
--- itself. Returns { fill = texture, borders = { four textures } }.
-function Widgets.CreateBoxedPanel(parent, x, y, width, height, fill, border)
+-- Border-only panel box: four 1px border strips in the given color
+-- ({ r, g, b, a }, 0..1), anchored TOPLEFT to the parent at (x, y). The
+-- Find tab's request section uses it (MUB-54: the MUB-51 dark fill came
+-- off, the border took the divider hairline color white @ 0.25); the
+-- strips stay visible, so a caller that wants the box only sometimes shows
+-- and hides the returned textures itself. Returns { borders = { four
+-- textures } }.
+function Widgets.CreateBoxedPanel(parent, x, y, width, height, border)
     local box = {}
-    local fillTex = parent:CreateTexture(nil, "BACKGROUND")
-    fillTex:SetSize(width, height)
-    fillTex:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
-    fillTex:SetColorTexture(fill[1], fill[2], fill[3], 1)
-    fillTex:Show()
-    box.fill = fillTex
     -- All four strips anchor TOPLEFT to the parent with computed offsets:
     -- the box's position is a TOPLEFT offset, and the parent's own height
     -- is not known here, so a BOTTOMLEFT anchor would land somewhere else.
@@ -142,7 +137,7 @@ function Widgets.CreateBoxedPanel(parent, x, y, width, height, fill, border)
         local tex = parent:CreateTexture(nil, "BORDER")
         tex:SetSize(w, h)
         tex:SetPoint("TOPLEFT", parent, "TOPLEFT", dx, dy)
-        tex:SetColorTexture(border[1], border[2], border[3], 1)
+        tex:SetColorTexture(border[1], border[2], border[3], border[4])
         tex:Show()
         return tex
     end

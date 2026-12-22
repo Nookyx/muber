@@ -325,11 +325,11 @@ end)
 T.test("MUB-40: the default price and the free-portals check share one left-column line", function()
     -- Beta.5 playtest feedback: both controls live in the LEFT column (the
     -- right column holds only Muber Eats), the default price FIRST, the
-    -- free-portals check after it. ONE line at the -166 band: coin + label
+    -- free-portals check after it. ONE line at the -174 band: coin + label
     -- + box + "g", then the 24px check with its label anchored to the
     -- check's right edge. MUB-41 shrank the box from 52px to 40px, so the
     -- "g" follows the narrower box. MUB-48 pushed the band down with the
-    -- header row.
+    -- header row; MUB-54 pushed it another 8px below the roomier 36px rows.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -346,18 +346,18 @@ T.test("MUB-40: the default price and the free-portals check share one left-colu
     T.ok(g, "the g label is stored for pinning")
 
     T.eq(coin.points[1][4], 14, "the coin fronts the block at the left margin")
-    T.eq(coin.points[1][5], -169, "the coin sits on the free/default line")
+    T.eq(coin.points[1][5], -177, "the coin sits on the free/default line")
     T.eq(label.points[1][4], 34, "the label follows the coin")
-    T.eq(label.points[1][5], -171, "the label sits on the free/default line")
+    T.eq(label.points[1][5], -179, "the label sits on the free/default line")
     T.eq(box.points[1][4], 128, "the box follows the label")
-    T.eq(box.points[1][5], -168, "the box sits on the free/default line")
+    T.eq(box.points[1][5], -176, "the box sits on the free/default line")
     T.eq(box.width, 40, "the box is the MUB-41 40px width")
     T.eq(g.points[1][4], 172, "the g sits right of the 40px box")
-    T.eq(g.points[1][5], -171, "the g sits level with the label on the line")
+    T.eq(g.points[1][5], -179, "the g sits level with the label on the line")
 
     -- The check follows the price block and stays left of the divider.
     T.eq(check.points[1][4], 200, "the free check follows the price block")
-    T.eq(check.points[1][5], -166, "the check sits on the free/default line")
+    T.eq(check.points[1][5], -174, "the check sits on the free/default line")
     T.ok(g.points[1][4] + g.width < check.points[1][4],
         "the price block stays left of the check")
     T.clean(world)
@@ -628,13 +628,13 @@ T.test("MUB-40: the divider spans the portal rows and stops above the free line"
     ui:SelectTab("portals")
 
     -- The vertical hairline separates the portal rows from the Muber Eats
-    -- column and ends above the free/default line (-166), so that line and
+    -- column and ends above the free/default line (-174), so that line and
     -- the note line below run undivided. MUB-52 moved the column boundary
-    -- right with the resize.
+    -- right with the resize; MUB-54 grew the divider with the roomier rows.
     T.ok(ui.columnDivider, "the upper zone carries a vertical divider")
     T.eq(ui.columnDivider.points[1][4], 620, "the divider sits between the two columns")
     T.eq(ui.columnDivider.points[1][5], -66, "the divider starts at the first portal row")
-    T.eq(ui.columnDivider.height, 96, "the divider ends at -162, above the free/default line")
+    T.eq(ui.columnDivider.height, 104, "the divider ends at -170, above the free/default line")
     T.eq(ui.columnDivider.colorTexture[4], 0.25, "the divider uses the separator hairline treatment")
     T.clean(world)
 end)
@@ -676,7 +676,7 @@ T.test("MUB-42: the driver note row spans the full width with its icon", functio
     -- resize widened the band).
     T.ok(ui.noteIcon, "the note row carries an icon")
     T.eq(ui.noteIcon.points[1][4], 12, "the note icon sits on the content's left margin")
-    T.eq(ui.noteIcon.points[1][5], -197, "the note icon sits on the note row")
+    T.eq(ui.noteIcon.points[1][5], -205, "the note icon sits on the note row")
     T.eq(ui.noteIcon.width, 18, "the note icon keeps the 18px offer-icon size")
     T.eq(ui.noteIcon.texture, client.env.Muber.Constants.NoteIcon, "the icon uses the NoteIcon texture")
 
@@ -688,7 +688,7 @@ T.test("MUB-42: the driver note row spans the full width with its icon", functio
     T.eq(labelPoint[5], 0, "and no vertical offset")
 
     T.eq(ui.noteEdit.points[1][4], 118, "the editor starts right of the icon and label")
-    T.eq(ui.noteEdit.points[1][5], -194, "the editor sits on the note row")
+    T.eq(ui.noteEdit.points[1][5], -202, "the editor sits on the note row")
     T.eq(ui.noteEdit.width, 1102, "the editor stretches to x=1220, the resized full-width band")
     T.clean(world)
 end)
@@ -701,17 +701,18 @@ T.test("MUB-40: Requests fills the band below a full-width separator", function(
     ui:SelectTab("portals")
 
     -- The separator moved below the note row and spans the content; the
-    -- title sits under it; the ten-row pool starts at -248 with the 28px
+    -- title sits under it; the ten-row pool starts at -256 with the 28px
     -- pitch and the last row ends well inside the resized content bottom.
+    -- MUB-54 grew the portal rows and pushed the whole lower band down 8px.
     T.eq(ui.requestSeparator.points[1][4], 12, "the separator spans the content from the left margin")
-    T.eq(ui.requestSeparator.points[1][5], -220, "the separator sits below the note row")
+    T.eq(ui.requestSeparator.points[1][5], -228, "the separator sits below the note row")
     T.eq(ui.requestSeparator.width, 1228, "the separator is full width")
     T.eq(ui.requestsTitle.points[1][4], 12, "the title sits on the left margin")
-    T.eq(ui.requestsTitle.points[1][5], -226, "the title sits below the separator")
+    T.eq(ui.requestsTitle.points[1][5], -234, "the title sits below the separator")
     T.eq(#ui.requestRows, 10, "the pool carries ten rows")
-    T.eq(ui.requestRows[1].points[1][5], -248, "the first row starts below the title")
-    T.eq(ui.requestRows[2].points[1][5], -248 - 28, "the rows keep the 28px pitch")
-    T.eq(ui.requestRows[10].points[1][5], -248 - 9 * 28, "the last row stays inside the content bottom")
+    T.eq(ui.requestRows[1].points[1][5], -256, "the first row starts below the title")
+    T.eq(ui.requestRows[2].points[1][5], -256 - 28, "the rows keep the 28px pitch")
+    T.eq(ui.requestRows[10].points[1][5], -256 - 9 * 28, "the last row stays inside the content bottom")
     T.clean(world)
 end)
 
@@ -739,7 +740,8 @@ T.test("MUB-48: both portal tables carry yellow headers over a hairline divider"
     T.eq(ui.findHeaderDivider.colorTexture[4], 0.25, "the find divider uses the hairline treatment")
 
     -- My Portals: Portal / Offer / Price headers over the first row, the
-    -- divider between them, and the rows start at -66 with the 32px pitch.
+    -- divider between them, and the rows start at -66 with the 36px pitch
+    -- (MUB-54: 32px rows plus a 4px gap).
     ui:SelectTab("portals")
     T.eq(#ui.portalHeaders, 3, "the portal table carries three headers")
     T.eq(ui.portalHeaders[1].text, "Portal", "the first column header is Portal")
@@ -757,8 +759,8 @@ T.test("MUB-48: both portal tables carry yellow headers over a hairline divider"
     T.eq(ui.portalHeaderDivider.colorTexture[4], 0.25, "the portal divider uses the hairline treatment")
 
     T.eq(ui.portalRows[1].holder.points[1][5], -66, "the first portal row starts below the divider")
-    T.eq(ui.portalRows[2].holder.points[1][5], -66 - 32, "the rows keep the 32px pitch")
-    T.eq(ui.portalRows[3].holder.points[1][5], -66 - 64, "the last row ends above the free/default line")
+    T.eq(ui.portalRows[2].holder.points[1][5], -66 - 36, "the rows keep the 36px pitch (MUB-54)")
+    T.eq(ui.portalRows[3].holder.points[1][5], -66 - 72, "the last row ends above the free/default line")
     T.clean(world)
 end)
 
@@ -830,12 +832,13 @@ T.test("ResetPrice clears one portal's own price and rejects unknown codes", fun
     T.clean(world)
 end)
 
-T.test("MUB-51: the request section sits in a bordered box", function()
-    -- Per the Find-tab draft (MUB-7-draft-A-find.svg): the request panel
-    -- from the header through "Latest request" is boxed with a dark fill
-    -- (#1f1a13) and a 1px border (#5a4a2a); the rate row stays outside.
-    -- The box is always shown because the section always shows the
-    -- no-selection hint. Before the fix ui.requestBox does not exist.
+T.test("MUB-54: the request box is a hairline border with padded content", function()
+    -- Beta.5 playtest (MUB-54 tweaks 2-4): the request box lost its dark
+    -- fill, its border took the divider hairline color (white @ 0.25), and
+    -- everything inside the box gained a 12px left inset so the content
+    -- clears the border. The box position and the y layout are unchanged
+    -- from MUB-51; the rate row below stays outside. Before the fix the box
+    -- still carried the #1f1a13 fill and the un-inset content.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -843,32 +846,32 @@ T.test("MUB-51: the request section sits in a bordered box", function()
 
     local box = ui.requestBox
     T.ok(box, "the request section carries a box handle")
-    local fill = box.fill
-    T.ok(fill, "the box has a fill texture")
-    T.ok(fill.shown, "the fill shows with no selection (the section is always present)")
-    T.eq(fill.points[1][4], 12, "the box starts at the content's left margin")
-    T.eq(fill.points[1][5], -454, "the box top sits below the note line")
-    T.eq(fill.width, 1228, "the box spans the content width")
-    T.eq(fill.height, 144, "the box height covers header through latest request")
-    -- #1f1a13 fill.
-    T.ok(math.abs(fill.colorTexture[1] - 31 / 255) < 0.01, "the fill red matches #1f1a13")
-    T.ok(math.abs(fill.colorTexture[2] - 26 / 255) < 0.01, "the fill green matches #1f1a13")
-    T.ok(math.abs(fill.colorTexture[3] - 19 / 255) < 0.01, "the fill blue matches #1f1a13")
+    T.eq(box.fill, nil, "the box has no fill texture anymore")
 
-    -- Four 1px border strips in #5a4a2a.
+    -- Four 1px border strips in the divider hairline color.
     T.eq(#box.borders, 4, "the box carries four border strips")
     for index, strip in ipairs(box.borders) do
         T.ok(strip.shown, "border strip " .. index .. " shows with no selection")
-        T.ok(math.abs(strip.colorTexture[1] - 90 / 255) < 0.01,
-            "strip " .. index .. " red matches #5a4a2a")
-        T.ok(math.abs(strip.colorTexture[2] - 74 / 255) < 0.01,
-            "strip " .. index .. " green matches #5a4a2a")
-        T.ok(math.abs(strip.colorTexture[3] - 42 / 255) < 0.01,
-            "strip " .. index .. " blue matches #5a4a2a")
+        T.eq(strip.colorTexture[1], 1, "strip " .. index .. " is white")
+        T.eq(strip.colorTexture[2], 1, "strip " .. index .. " stays white")
+        T.eq(strip.colorTexture[3], 1, "strip " .. index .. " stays white")
+        T.eq(strip.colorTexture[4], 0.25, "strip " .. index .. " uses the hairline alpha")
     end
+    -- The top strip pins the box geometry: from the content's left margin
+    -- at -454 across the full width, the MUB-51 footprint unchanged.
+    T.eq(box.borders[1].points[1][4], 12, "the box starts at the content's left margin")
+    T.eq(box.borders[1].points[1][5], -454, "the box top sits below the note line")
+    T.eq(box.borders[1].width, 1228, "the box spans the content width")
 
-    -- The box spans selectedInfo (top, -462) through outgoingInfo (-568,
-    -- inside the -598 bottom); the rate row below the box stays outside it.
+    -- The content inside the box clears the border with the 12px inset.
+    T.eq(ui.selectedInfo.points[1][4], 24, "the header text insets from the border")
+    T.eq(ui.destButtons[1].button.points[1][4], 24, "the destination buttons inset too")
+    T.eq(ui.foodCheck.points[1][4], 24, "the Muber Eats check insets too")
+    T.eq(ui.requestButton.points[1][4], 182, "the request button re-centers on the inset row")
+    T.eq(ui.outgoingInfo.points[1][4], 24, "the latest-request line insets too")
+
+    -- The y layout is unchanged: the header (-462) through the latest
+    -- request (-568) sit inside the box, the rate row (-608) below it.
     T.eq(ui.selectedInfo.points[1][5], -462, "the header sits inside the box top")
     T.eq(ui.outgoingInfo.points[1][5], -568, "the latest-request line sits inside the box")
     T.eq(ui.rateLabel.points[1][5], -608, "the rate row sits below the box")

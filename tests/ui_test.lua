@@ -89,12 +89,13 @@ T.test("MUB-38: the strip orders Statistics before Network and the tab is rename
     local ui = openWindow(mage)
 
     -- The swap (user request 2026-12-21): Statistics takes the slot
-    -- Network used to hold and Network moves to the end. MUB-45 inserted
-    -- Favorites between Find and My Portals, shifting both one slot right;
-    -- Statistics still sits immediately before Network.
+    -- Network used to hold and Network moves to the end. MUB-57 then moved
+    -- Favorites after My Portals, so the mage strip reads find, portals,
+    -- favorites, stats, network; Statistics still sits immediately before
+    -- Network.
     T.eq(ui.tabOrder[1], "find", "Find stays first")
-    T.eq(ui.tabOrder[2], "favorites", "Favorites sits second (MUB-45)")
-    T.eq(ui.tabOrder[3], "portals", "My Portals sits third")
+    T.eq(ui.tabOrder[2], "portals", "My Portals sits second (MUB-57)")
+    T.eq(ui.tabOrder[3], "favorites", "Favorites sits after My Portals (MUB-57)")
     T.eq(ui.tabOrder[4], "stats", "Statistics sits before Network")
     T.eq(ui.tabOrder[5], "network", "Network sits last")
     T.eq(ui.tabs.stats.button.label, "Statistics", "the tab reads Statistics, not Stats")
@@ -226,6 +227,31 @@ T.test("MUB-29: Network tab toggle leaves and rejoins MuberNet", function()
     T.ok(NS.Transport.OnNetwork(), "the button rejoins MuberNet")
     T.eq(button.text, "Leave MuberNet", "the label flips back after rejoining")
     T.eq(client.env.MuberDB.online, false, "rejoining does not restart offering; that stays on My Portals")
+    T.clean(world)
+end)
+
+T.test("MUB-54: the Help tooltip explains the commands and the manual sentence leaves the footer", function()
+    -- Beta.5 playtest: the Help button's default tooltip ("Click to Help.")
+    -- said nothing about what the help looks like, and the "Portal casting,
+    -- grouping, and payment remain manual." sentence moved to the bottom of
+    -- the Find tab (ui_find_test pins its new home), leaving the footer
+    -- about the network concepts only.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+
+    local help = ui.networkHelpButton
+    T.ok(help, "the Network tab stores the Help button handle")
+    help:RunScript("OnEnter")
+    local tip = client.env.GameTooltip.text or ""
+    T.ok(tip:find("slash-command", 1, true), "the tooltip names what help prints: " .. tip)
+
+    T.ok(ui.networkFooter, "the Network tab stores the footer handle")
+    T.ok(not ui.networkFooter.text:find("remain manual", 1, true),
+        "the manual sentence left the footer")
+    T.ok(ui.networkFooter.text:find("second Muber client", 1, true),
+        "the footer keeps the network concepts")
     T.clean(world)
 end)
 

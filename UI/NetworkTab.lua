@@ -48,15 +48,21 @@ function UI:BuildNetworkTab(addTab)
     end, "Leave MuberNet: stop all Muber traffic and stop offering portals. Rejoin with this button; offering restarts only from My Portals.")
     CreateButton(network, "Network Test", 170, -92, 110, 26, function() DiagnosticsMod.Run() end,
         "Run the local network self-test.")
-    CreateButton(network, "Help", 288, -92, 80, 26, function() NS.Mod("Core.Commands").Help() end)
+    -- MUB-54: the Help button's default tooltip ("Click to Help.") said
+    -- nothing about what the help looks like; name the payload instead.
+    self.networkHelpButton = CreateButton(network, "Help", 288, -92, 80, 26, function() NS.Mod("Core.Commands").Help() end,
+        "Show the slash-command help in chat: window, connect, pricing, scan, peers and status commands.")
 
     -- The old footer paragraph, moved here as wrapped grey help text.
-    -- It explains the network concepts once, on the tab about them,
-    -- instead of at the bottom of every view.
+    -- It explains the network concepts once, on the tab about them.
+    -- MUB-54 moved the "Portal casting, grouping, and payment remain
+    -- manual." sentence to the bottom of the Find tab, where a rider reads
+    -- it right after the request flow.
     local footer = CreateLabel(network,
-        "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery. Portal casting, grouping, and payment remain manual.",
+        "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery.",
         12, -140, NETWORK_WIDTH, "GameFontDisableSmall")
     footer:SetWordWrap(true)
+    self.networkFooter = footer
 end
 
 function UI:RefreshNetwork()
