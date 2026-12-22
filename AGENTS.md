@@ -138,6 +138,14 @@ the local-file tools default to the first install found - retail - so pass
     committed (scratch only). Delete it once the task is done, and delete
     any stale WORKING scratch files you find. Naming convention:
     `docs/specs/WORKING-<date>-<slug>.md`.
+15. Read code in slices, not whole files. Never full-read a source file
+    over roughly 400 lines: grep for the symbol or anchor first, then
+    read only the reported region with offset/limit. Never re-read a file
+    you already read this task; if you need something from it again,
+    grep it instead of reading it back.
+16. Access docs grep-first. Never full-read a doc over roughly 6 KB (the
+    specs, the trackers, the changelog): grep it by ticket id or heading
+    and read the reported section.
 
 ## Module rules
 
