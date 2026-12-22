@@ -1,9 +1,10 @@
 # MUB-42: driver note row - centered label and an icon
 
-Filed 2026-12-22. Status: **open** - the icon is picked (2026-12-22:
-inv_misc_note_04, FileDataID 134330, confirmed in the Forever files); the
-implementation rides with MUB-40/41. MUB-40 relocates this row; the three are
-implemented in the same pass so the geometry below is the final composition.
+Filed 2026-12-22. Status: **implemented, awaiting user confirmation** - the
+icon is picked (2026-12-22: inv_misc_note_04, FileDataID 134330, confirmed in
+the Forever files); the implementation rides with MUB-40/41. MUB-40 relocates
+this row; the three are implemented in the same pass so the geometry below is
+the final composition.
 
 ## Requirement
 
@@ -61,12 +62,13 @@ From the 2026-12-22 playtest feedback:
 | --- | --- | --- |
 | note icon | (12,-191) | 18px |
 | noteLabel | anchored RIGHT -> noteEdit LEFT, (-4, 0) | w80 |
-| noteEdit | (118,-188) | w320 h24 |
+| noteEdit | (118,-188) | w678 h24 |
 
 The icon (center -200) and the edit box (center -200) align; the label centers
 on the box. The icon ends at x=30, the label (w80, right edge at x=114) spans
 x=34..114, and the box starts at x=118 - a 4px gutter between label and box,
-matching the food/water rows.
+matching the food/water rows. Per the MUB-40 full-width band the box stretches
+to x=796 (w678), not the w320 it carries today.
 
 ## Test plan
 

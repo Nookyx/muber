@@ -647,10 +647,7 @@ function UI:RefreshPortals()
             entry.priceEdit:Hide()
             entry.gLabel:Hide()
             entry.defaultLabel:Hide()
-            entry.resetButton:Hide()
             entry.freeLabel:Hide()
-            entry.lastLabel:Hide()
-            entry.lastLabelButton:Hide()
         elseif MuberDB.free then
             -- Free mode: price boxes hidden, green FREE label instead.
             entry.nameLabel:SetText(portal.name)
@@ -658,10 +655,7 @@ function UI:RefreshPortals()
             entry.priceEdit:Hide()
             entry.gLabel:Hide()
             entry.defaultLabel:Hide()
-            entry.resetButton:Hide()
             entry.freeLabel:Show()
-            entry.lastLabel:Hide()
-            entry.lastLabelButton:Hide()
         else
             entry.nameLabel:SetText(portal.name)
             entry.unlearnedLabel:Hide()
@@ -681,35 +675,10 @@ function UI:RefreshPortals()
                 entry.priceEdit:SetTextColor(0.55, 0.55, 0.55)
                 entry.defaultLabel:SetText("default")
                 entry.defaultLabel:Show()
-                entry.resetButton:Hide()
-                -- Offer the last remembered price with one click.
-                -- The grey box keeps showing the default price and the
-                -- resync guard above stays untouched: the memory is an extra
-                -- affordance, not a change to what the grey box means.
-                local last = ServicesMod.LastPrice(portal.code)
-                if last then
-                    entry.lastLabel:SetText("|cff00ccfflast: " .. UtilMod.FormatGold(last) .. "g|r")
-                    entry.lastLabel:Show()
-                    entry.lastLabelButton:Show()
-                    -- The click/hover target is the Button layered over the
-                    -- label, and EnableMouse is lockdown-sensitive
-                    -- (AGENTS.md rule 6), so apply it only outside combat; the
-                    -- next refresh re-applies it. The OnClick handler itself
-                    -- needs no gate, matching the reset/check handlers.
-                    if UtilMod.CanMutateUI() then entry.lastLabelButton:EnableMouse(true) end
-                    SetControlTooltip(entry.lastLabelButton, "Set " .. portal.name ..
-                        " back to your last price (" .. UtilMod.FormatGold(last) .. "g).")
-                else
-                    entry.lastLabel:Hide()
-                    entry.lastLabelButton:Hide()
-                end
             else
-                -- Own price: white number and a Reset button.
+                -- Own price: white number.
                 entry.priceEdit:SetTextColor(1, 1, 1)
                 entry.defaultLabel:Hide()
-                entry.resetButton:Show()
-                entry.lastLabel:Hide()
-                entry.lastLabelButton:Hide()
             end
         end
         entry.check:SetChecked(not not MuberDB.destinations[portal.code])
@@ -754,11 +723,23 @@ function UI:RefreshPortals()
 
     -- Requests section: title carries the pending count; rows keep the
     -- per-refresh wiring of the click handlers (no stale row index).
+    -- Overflow: when more requests are pending than the pool holds, the
+    -- last slot becomes a "+N more" line (its answer buttons hidden) and
+    -- the title keeps the true count.
     local pending = ServicesMod.PendingIncoming()
-    self.requestsTitle:SetText("Requests (" .. #pending .. ")")
+    local pendingCount = #pending
+    local overflow = pendingCount > ConstantsMod.MaxVisibleRequests
+    local realCount = overflow and (ConstantsMod.MaxVisibleRequests - 1) or pendingCount
+    self.requestsTitle:SetText("Requests (" .. pendingCount .. ")")
     for index, row in ipairs(self.requestRows) do
-        local request = pending[index]
-        if request then
+        if overflow and index == ConstantsMod.MaxVisibleRequests then
+            local hidden = pendingCount - (ConstantsMod.MaxVisibleRequests - 1)
+            row.label:SetText("|cff78c778+" .. hidden .. " more|r")
+            row.accept:Hide()
+            row.decline:Hide()
+            row:Show()
+        elseif index <= realCount then
+            local request = pending[index]
             local item = request
             local portal = ConstantsMod.PortalByCode[request.portalCode]
             -- A request that carried a Muber Eats flag names them on
@@ -775,6 +756,8 @@ function UI:RefreshPortals()
             row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
             SetControlTooltip(row.accept, "Accept this portal request. Inviting and casting remain manual.")
             SetControlTooltip(row.decline, "Decline this portal request.")
+            row.accept:Show()
+            row.decline:Show()
             row:Show()
         else
             row:Hide()
@@ -1242,59 +1225,47 @@ function UI:Show()
                         ServicesMod.SetDestination(portal.code, not MuberDB.destinations[portal.code])
                     end))
 
-                    local priceEdit = CreateNumericEditBox(holder, 52, ServicesMod.PortalPrice(portal.code),
-                        "Leave empty or click Reset to use the default price.",
+                    local priceEdit = CreateNumericEditBox(holder, 40, ServicesMod.PortalPrice(portal.code),
+                        "Leave empty to use the default price.",
                         function(self, text)
                             if text == nil or text == "" then
-                                -- Empty box: back to the default price.
+                                -- Empty box: back to the default price. This
+                                -- is the one reset path (the Reset button is
+                                -- gone); typing any amount saves it.
                                 ServicesMod.ResetPrice(portal.code)
-                                self.lastText = ""
+                                -- Resync the box to the effective price so the
+                                -- grey state shows a number, not an empty box.
+                                -- The refresh inside ResetPrice cannot do this:
+                                -- its typing guard still sees the pre-commit
+                                -- text and refuses to clobber it.
+                                local price = UtilMod.FormatGold(ServicesMod.PortalPrice(portal.code))
+                                self:SetText(price)
+                                self.lastText = price
                             elseif ServicesMod.SetPrice(portal.code, text) then
                                 self.lastText = text
                             end
                         end)
                     priceEdit:SetPoint("TOPLEFT", holder, "TOPLEFT", 266, -4)
 
-                    local gLabel = CreateLabel(holder, "g", 322, -6, 12, "GameFontHighlightSmall")
-                    local defaultLabel = CreateLabel(holder, "default", 336, -6, 50, "GameFontDisableSmall")
-                    local resetButton = CreateButton(holder, "Reset", 336, -6, 52, 20, function()
-                        ServicesMod.ResetPrice(portal.code)
-                    end, "Use the default price again.")
-                    -- The clickable "last: Xg" affordance, shown only
-                    -- in the grey default state when a memory exists (right
-                    -- of the "default" label; the Reset button's slot is
-                    -- hidden in that state, so nothing collides). The real
-                    -- client rejects an OnClick handler on a FontString
-                    -- ("script type not supported by this object"), which
-                    -- aborted the whole window build, so the visible
-                    -- text stays a FontString and a transparent Button layered
-                    -- over it carries the click and hover. Clicking re-applies
-                    -- the memory through the normal SetPrice path, so
-                    -- validation, print and broadcast stay in one place.
-                    -- EnableMouse is applied in RefreshPortals, gated on
-                    -- CanMutateUI like the check button above.
-                    local lastLabel = CreateLabel(holder, "", 392, -6, 110, "GameFontHighlightSmall")
-                    lastLabel:Hide()
-                    local lastLabelButton = CreateFrame("Button", nil, holder)
-                    lastLabelButton:SetSize(114, 16)
-                    lastLabelButton:SetPoint("TOPLEFT", holder, "TOPLEFT", 390, -4)
-                    lastLabelButton:RegisterForClicks("LeftButtonUp")
-                    lastLabelButton:Hide()
-                    lastLabelButton:SetScript("OnClick", SafeClick(function()
-                        ServicesMod.SetPrice(portal.code, ServicesMod.LastPrice(portal.code))
-                    end))
+                    local gLabel = CreateLabel(holder, "g", 310, -6, 12, "GameFontHighlightSmall")
+                    local defaultLabel = CreateLabel(holder, "default", 324, -6, 50, "GameFontDisableSmall")
                     local freeLabel = CreateLabel(holder, "|cff78c778FREE|r", 266, -6, 50, "GameFontHighlightSmall")
                     freeLabel:Hide()
 
                     self.portalRows[#self.portalRows + 1] = {
                         portal = portal, icon = icon, nameLabel = nameLabel, unlearnedLabel = unlearnedLabel,
                         check = check, priceEdit = priceEdit, gLabel = gLabel, defaultLabel = defaultLabel,
-                        resetButton = resetButton, lastLabel = lastLabel,
-                        lastLabelButton = lastLabelButton, freeLabel = freeLabel,
+                        freeLabel = freeLabel,
                     }
                 end
             end
 
+            -- Free portals check plus the default price, ONE line (the
+            -- -160 band): the check stays at the left margin, and the
+            -- default price block sits at x=534 under the Muber Eats
+            -- column. Enter or focus loss commits; a portal with its own
+            -- price ignores the default. The coin fronts the block, the
+            -- label and the "g" sit level on the line.
             self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
             self.freeCheck:SetSize(24, 24)
             self.freeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -160)
@@ -1308,28 +1279,28 @@ function UI:Show()
             self.freePortalsLabel:ClearAllPoints()
             self.freePortalsLabel:SetPoint("LEFT", self.freeCheck, "RIGHT", 4, 0)
 
-            -- Default price: Enter or focus loss commits; a portal with its
-            -- own price ignores the default.
-            -- The row stacks the label above the box.
-            -- A single horizontal band read misaligned because the 24px box
-            -- border did not line up with the 10px text; the "g" keeps the
-            -- per-portal row convention (two pixels below the box top, right
-            -- of the 52px box).
-            -- The coin icon (FileDataID
-            -- 133785) fronts the label on the content's left margin; the
-            -- label shifts right to make room.
             self.defaultPriceCoin = portals:CreateTexture(nil, "ARTWORK")
             self.defaultPriceCoin:SetSize(14, 14)
-            self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -185)
+            self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 534, -163)
             self.defaultPriceCoin:SetTexture(ConstantsMod.CoinIcon)
-            self.defaultPriceLabel = CreateLabel(portals, "Default price", 32, -186, 90, "GameFontNormalSmall")
-            self.defaultPriceEdit = CreateNumericEditBox(portals, 52, MuberDB.defaultPrice,
+            self.defaultPriceLabel = CreateLabel(portals, "Default price", 554, -165, 90, "GameFontNormalSmall")
+            self.defaultPriceEdit = CreateNumericEditBox(portals, 40, MuberDB.defaultPrice,
                 "Enter the default advertised price in gold, up to two decimals. A portal with its own price ignores the default.",
                 function(self, text)
                     if ServicesMod.SetPrice(nil, text) then self.lastText = text end
                 end)
-            self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -206)
-            self.defaultPriceGLabel = CreateLabel(portals, "g", 68, -208, 12, "GameFontHighlightSmall")
+            self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 648, -162)
+            self.defaultPriceGLabel = CreateLabel(portals, "g", 692, -165, 12, "GameFontHighlightSmall")
+
+            -- The column divider: a vertical hairline between the portal
+            -- rows and the Muber Eats column. It spans the portal rows and
+            -- stops above the free/default line (-160), so that line and
+            -- the note row below run undivided, full width.
+            local divider = portals:CreateTexture(nil, "ARTWORK")
+            divider:SetSize(1, 86)
+            divider:SetPoint("TOPLEFT", portals, "TOPLEFT", 520, -54)
+            divider:SetColorTexture(1, 1, 1, 0.25)
+            self.columnDivider = divider
 
             -- Muber Eats. The mage optionally offers conjured food
             -- and water with the portal service; each row is an offer check
@@ -1338,84 +1309,90 @@ function UI:Show()
             -- offer but keeps the price string for the next check. The beacon
             -- tail carries the offers (Beacons.BuildBeacon); riders request
             -- them per booking on the Find tab.
-            -- The rows mirror the portal row layout:
-            -- <icon> <name> <check> <price box> <g>. The icon
-            -- and name take the portal rows' left columns (x=14 keeps the
-            -- portal icon column at the 18px size; the name follows at
-            -- x=38), and the check, box and g take the portal rows' right
-            -- columns: the portal holder sits 12px in from the content edge,
-            -- so its 232/266/322 offsets land here as 244/278/334.
-            self.muberEatsLabel = CreateLabel(portals, "Muber Eats", 12, -238, 120, "GameFontNormalSmall")
+            -- The block is the right column beside the portal rows: the
+            -- label heads it at x=534, the rows keep the
+            -- <icon> <name> <check> <price box> <g> order with tightened
+            -- gaps (the w44 name ends x=602, the check follows at x=606).
+            -- The food row aligns with the first portal row (top -54); the
+            -- water row sits one 34px pitch below.
+            self.muberEatsLabel = CreateLabel(portals, "Muber Eats", 534, -28, 120, "GameFontNormalSmall")
 
             self.foodIcon = portals:CreateTexture(nil, "ARTWORK")
             self.foodIcon:SetSize(18, 18)
-            self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -263)
+            self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 534, -57)
             self.foodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
-            self.foodLabel = CreateLabel(portals, "Food", 38, -266, 50, "GameFontHighlightSmall")
+            self.foodLabel = CreateLabel(portals, "Food", 558, -60, 44, "GameFontHighlightSmall")
             self.offerFoodCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
             self.offerFoodCheck:SetSize(24, 24)
-            self.offerFoodCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 244, -260)
+            self.offerFoodCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 606, -54)
             self.offerFoodCheck:SetScript("OnClick", SafeClick(function()
                 ServicesMod.SetMuberEats("food", not MuberDB.offerFood)
             end))
             SetControlTooltip(self.offerFoodCheck, "Offer conjured food with your portals. An empty price means free.")
-            self.foodEdit = CreateNumericEditBox(portals, 52, MuberDB.foodPrice,
+            self.foodEdit = CreateNumericEditBox(portals, 40, MuberDB.foodPrice,
                 "Enter the food price in gold, up to two decimals. Empty means free.",
                 function(self, text)
                     if ServicesMod.SetMuberEatsPrice("food", text) then self.lastText = text end
                 end)
-            self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 278, -262)
-            self.foodGLabel = CreateLabel(portals, "g", 334, -264, 12, "GameFontHighlightSmall")
+            self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 636, -56)
+            self.foodGLabel = CreateLabel(portals, "g", 680, -58, 12, "GameFontHighlightSmall")
 
             self.waterIcon = portals:CreateTexture(nil, "ARTWORK")
             self.waterIcon:SetSize(18, 18)
-            self.waterIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -293)
+            self.waterIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 534, -91)
             self.waterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
-            self.waterLabel = CreateLabel(portals, "Water", 38, -296, 50, "GameFontHighlightSmall")
+            self.waterLabel = CreateLabel(portals, "Water", 558, -94, 44, "GameFontHighlightSmall")
             self.offerWaterCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
             self.offerWaterCheck:SetSize(24, 24)
-            self.offerWaterCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 244, -290)
+            self.offerWaterCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 606, -88)
             self.offerWaterCheck:SetScript("OnClick", SafeClick(function()
                 ServicesMod.SetMuberEats("water", not MuberDB.offerWater)
             end))
             SetControlTooltip(self.offerWaterCheck, "Offer conjured water with your portals. An empty price means free.")
-            self.waterEdit = CreateNumericEditBox(portals, 52, MuberDB.waterPrice,
+            self.waterEdit = CreateNumericEditBox(portals, 40, MuberDB.waterPrice,
                 "Enter the water price in gold, up to two decimals. Empty means free.",
                 function(self, text)
                     if ServicesMod.SetMuberEatsPrice("water", text) then self.lastText = text end
                 end)
-            self.waterEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 278, -292)
-            self.waterGLabel = CreateLabel(portals, "g", 334, -294, 12, "GameFontHighlightSmall")
+            self.waterEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 636, -90)
+            self.waterGLabel = CreateLabel(portals, "g", 680, -92, 12, "GameFontHighlightSmall")
 
-            -- The single global driver note. One plain-text box next
-            -- to its label; the 64-char cap rides with SetMaxLetters and
-            -- Services.SetNote is the writer of record. The note rides the
-            -- beacon's field 11 and shows in the Find tab for the selected
-            -- listing. The row ends at -346, which is also where the Find
-            -- tab's shrunken list ends; the requests section below starts
-            -- clear of it (see the separator).
-            self.noteLabel = CreateLabel(portals, "Driver note", 12, -324, 80, "GameFontNormalSmall")
-            self.noteEdit = CreateTextEditBox(portals, 320, MuberDB.note,
+            -- The single global driver note. The row spans the full
+            -- width: the icon fronts it on the content's left margin, the
+            -- label anchors RIGHT to the box's LEFT edge (the
+            -- free-portals label pattern) so it centers on the 24px box,
+            -- and the box stretches to x=796. The 64-char cap rides with
+            -- SetMaxLetters and Services.SetNote is the writer of record.
+            -- The note rides the beacon's field 11 and shows in the Find
+            -- tab for the selected listing.
+            self.noteIcon = portals:CreateTexture(nil, "ARTWORK")
+            self.noteIcon:SetSize(18, 18)
+            self.noteIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -191)
+            self.noteIcon:SetTexture(ConstantsMod.NoteIcon)
+            self.noteEdit = CreateTextEditBox(portals, 678, MuberDB.note,
                 "A note riders see when they select your listing (max 64 characters). Leave it empty for no note.",
                 function(self, text)
                     if ServicesMod.SetNote(text) then self.lastText = text end
                 end)
-            self.noteEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 96, -322)
+            self.noteEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 118, -188)
+            self.noteLabel = CreateLabel(portals, "Driver note", 12, -324, 80, "GameFontNormalSmall")
+            self.noteLabel:ClearAllPoints()
+            self.noteLabel:SetPoint("RIGHT", self.noteEdit, "LEFT", -4, 0)
 
-            -- Inbound requests get their own titled section under the
-            -- services column, visually separated by a hairline. The taller
-            -- window (860x600) gives the section room to breathe: the hairline
-            -- sits lower and the rows use the wider REQUEST_ROW_PITCH.
-            -- The whole section sits below the note row; the five
-            -- request rows end at -516, inside the -524 content bottom.
+            -- Inbound requests get their own titled section filling the
+            -- band below the note row, visually separated by a full-width
+            -- hairline. The ten-row pool starts at -248 with the
+            -- REQUEST_ROW_PITCH; the last row ends at -522, inside the
+            -- -524 content bottom. Overflow beyond the pool collapses
+            -- into a "+N more" line (RefreshPortals).
             local separator = portals:CreateTexture(nil, "ARTWORK")
             separator:SetSize(LIST_WIDTH, 1)
-            separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -354)
+            separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -220)
             separator:SetColorTexture(1, 1, 1, 0.25)
             self.requestSeparator = separator
-            self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -360, 300, "GameFontNormal")
+            self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -226, 300, "GameFontNormal")
             for index = 1, ConstantsMod.MaxVisibleRequests do
-                local y = -382 - ((index - 1) * REQUEST_ROW_PITCH)
+                local y = -248 - ((index - 1) * REQUEST_ROW_PITCH)
                 local rowHolder = CreateFrame("Frame", nil, portals)
                 rowHolder:SetSize(LIST_WIDTH, 22)
                 rowHolder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)

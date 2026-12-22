@@ -74,8 +74,10 @@ and MUB-7 closed 2026-12-21 on 0.13.0-beta.4.
 - [ ] `/muber price 5000` → the default price box shows 5000; portals without
       their own price show the grey default number and a "default" label.
 - [ ] Type a price into a portal's box and press Enter → the number turns
-      white, a Reset button appears, and the listing advertises that price.
-      Clicking Reset (or emptying the box) returns it to the grey default.
+      white and the listing advertises that price (the MUB-40 batch removed
+      the Reset button; the box tooltip says "Leave empty to use the default
+      price."). Emptying the box returns it to the grey default: the box
+      resyncs to the default number, it does not stay empty.
 - [ ] Check "Free portals (all prices 0)" → the price boxes hide behind a
       green FREE label and the listing advertises 0; unchecking restores the
       boxes.
@@ -255,10 +257,12 @@ to be blocked; the single-client legs (all of MUB-33, the MUB-36 editor and
 cap) still run fully on A.
 
 1. MUB-36 note editor (single client, My Portals tab):
-   a. A "Driver note" row sits between the drink row and the Requests
-      separator; no overlap anywhere on the tab (this also fixes the
-      beta.2-era collision where the Requests section sat on the
-      MUB-34 refreshment rows - check the food/drink rows are clear too).
+   a. A "Driver note" row spans the full width between the free/default
+      line and the Requests separator (the MUB-40 layout moved it out
+      from under the Muber Eats column); no overlap anywhere on the tab
+      (this also fixes the beta.2-era collision where the Requests
+      section sat on the MUB-34 refreshment rows - check the food/water
+      rows are clear too).
    b. Type a note, press Enter or click away: the print says "Driver note
       saved."; the box keeps the text. Press Escape after editing: the box
       restores the last saved text.
@@ -270,10 +274,11 @@ cap) still run fully on A.
    B opens the Find tab, selects A's row, and the note line under the list
    reads "Note: <the note>". Deselect (or select a driver without a note):
    the line hides. With A offline or the listing expired, the line is gone.
-3. MUB-34 refreshments (single client): My Portals shows a "Refreshments"
-   label with food and drink offer checks and price boxes; check food, set
-   a price, and the print confirms the offer. Uncheck: the offer withdraws.
-   An empty price means free.
+3. MUB-34 refreshments (single client): My Portals shows the "Muber Eats"
+   label (the MUB-39 rename) with food and water offer checks and price
+   boxes, in the right column beside the portal rows (the MUB-40 layout);
+   check food, set a price, and the print confirms the offer. Uncheck: the
+   offer withdraws. An empty price means free.
 4. MUB-35 review (needs a real accepted ride): after a ride completes, the
    rider is asked for a 1-5 star rating of the driver (stars in the print or
    the flow per the implemented UI); the driver's Stats tab shows the rating
@@ -293,14 +298,14 @@ cap) still run fully on A.
 
 ## 13. My Portals feedback round (MUB-39..43)
 
-Walk the renamed copy and the removed button on the current beta (install
-its zip and restart the client once). Client constraints as before: A is a
-level 38 Mage with no portal spells learned (the unlearned portal rows stay
-greyed, so their checks cannot be ticked and show no tooltip on Forever);
-B is a trial account whose sends never reach A. The wire rename (request
-field 7 codes "W"/"FW") cannot be exercised on the test clients - B's sends
-never reach A - so it rides on the code and the offline tests; everything
-below runs single-client on A. Items added as MUB-40..42 land.
+Walk the renamed copy, the layout rework and the removed controls on the
+current beta (install its zip and restart the client once). Client
+constraints as before: A is a level 38 Mage with no portal spells learned
+(the unlearned portal rows stay greyed, so their checks cannot be ticked
+and show no tooltip on Forever); B is a trial account whose sends never
+reach A. The wire rename (request field 7 codes "W"/"FW") cannot be
+exercised on the test clients - B's sends never reach A - so it rides on
+the code and the offline tests; everything below runs single-client on A.
 
 1. MUB-39 copy rename (single client):
    a. My Portals shows the "Muber Eats" section label (not "Refreshments")
@@ -318,7 +323,38 @@ below runs single-client on A. Items added as MUB-40..42 land.
       the box keeps the text. Click away instead: same commit.
    c. Type an invalid amount (e.g. 9999999) and commit: refused, the box
       keeps the last valid text.
-3. Regression sweep: nothing overlaps where the button used to sit; no new
+3. MUB-40 layout rework plus the Reset and last-price removals (single
+   client, My Portals tab):
+   a. The upper zone is two-column beside the portal rows: the status
+      line, Start offering and the portal rows on the left; the "Muber
+      Eats" label with its Food and Water rows on the right (x~534). A
+      vertical divider sits between the columns and stops above the
+      free/default line.
+   b. The "Free portals (all prices 0)" check and the "Default price"
+      coin, label, box and "g" share ONE line; the note row below runs
+      full width; a full-width horizontal separator, then the Requests
+      section.
+   c. Requests fills the band below the separator: rows are visible up
+      to ten and the title shows the true pending count. The "+N more"
+      overflow line only appears past ten pending - not exercisable on
+      the test clients (A cannot receive requests); it rides on the
+      offline tests.
+   d. No Reset button on any portal row; the price box tooltip reads
+      "Leave empty to use the default price."; emptying the box resets
+      to the default and the box resyncs to the default number (it does
+      not stay empty).
+   e. No "last: Xg" line anywhere on the tab (MUB-12 withdrawn): the
+      price box itself prefills the effective price, custom or default.
+4. MUB-41 smaller gold boxes (single client): all four price boxes (the
+   portal rows, the default price, food and water) are 40px wide,
+   visibly narrower than beta.4's 52px; the portal row reflows around
+   the narrower box (box, "g", "default" hug it); typed prices commit
+   as before.
+5. MUB-42 note row (single client): the note icon (inv_misc_note_04)
+   renders at the note row's left margin; the "Driver note" label sits
+   vertically centered on the input box; the box stretches to near the
+   tab's right edge.
+6. Regression sweep: nothing overlaps where the button used to sit; no new
    Lua errors on load or tab switches; `/muber status` still lists the
    default price.
 

@@ -68,22 +68,6 @@ function Database.Initialize()
     local angle = UtilMod.Num(minimap.minimapPos, 0, 360)
     minimap.minimapPos = angle and (angle % 360) or ConstantsMod.MinimapLayout.DefaultAngle
 
-    -- The per-portal price memory. Sanitize like the minimap angle:
-    -- only known portal codes with in-range values survive (values keep up
-    -- to two decimals instead of flooring); everything else is
-    -- dropped so a corrupt save can never feed the UI. No schemaVersion
-    -- bump: the version is informational and this runs on every Initialize,
-    -- old saves included.
-    local lastPrices = EnsureTable(MuberDB, "lastPrices")
-    for code, value in pairs(lastPrices) do
-        local number = UtilMod.Num(value, 0, 1000000)
-        if not number or not ConstantsMod.PortalByCode[code] then
-            lastPrices[code] = nil
-        else
-            lastPrices[code] = UtilMod.ClampGold(number)
-        end
-    end
-
     -- The Muber Eats offer switches and prices (schema 15). The
     -- booleans coerce; the price strings survive only as sanitized gold text
     -- (empty stays empty: it means "free when offered"). Runs on every
@@ -128,7 +112,7 @@ function Database.Initialize()
     -- listing's advertised price the requester pays). Saved records keep
     -- the value but the key is renamed, so legacy tip data reads as the
     -- price and the stale key never lingers. No schemaVersion bump: like
-    -- the lastPrices pass above, this runs on every Initialize.
+    -- the sanitize passes above, this runs on every Initialize.
     for _, request in ipairs(MuberDB.incoming) do
         if type(request) == "table" then
             if request.tip ~= nil and request.price == nil then request.price = request.tip end

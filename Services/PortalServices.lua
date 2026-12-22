@@ -469,12 +469,6 @@ function Services.SetPrice(portalCode, amount)
     price = UtilMod.ClampGold(price)
     if portalCode and ConstantsMod.PortalByCode[portalCode] then
         MuberDB.prices[portalCode] = price
-        -- Remember the last set price per portal so a reset (or a
-        -- new session) can offer it back with one click. The default path
-        -- below does not record: the default price is global and already
-        -- persisted, and storing it per portal would duplicate it and
-        -- mislabel it as "your last price".
-        MuberDB.lastPrices[portalCode] = price
         UtilMod.Print(ConstantsMod.PortalByCode[portalCode].name .. " price set to " .. UtilMod.FormatGold(price) .. "g.")
     else
         MuberDB.defaultPrice = price
@@ -487,8 +481,6 @@ end
 
 -- Drop a portal's own price so it falls back to the default again.
 -- The UI never writes MuberDB.prices itself; this is the only reset path.
--- The remembered price in lastPrices deliberately survives the
--- reset; the grey price state offers it back with one click.
 function Services.ResetPrice(portalCode)
     if not portalCode or not ConstantsMod.PortalByCode[portalCode] then return false end
     MuberDB.prices[portalCode] = nil
@@ -497,17 +489,6 @@ function Services.ResetPrice(portalCode)
     if MuberDB.online then Services.BroadcastListing(true) end
     NS.Mod("UI.MainFrame"):Refresh()
     return true
-end
-
--- The last price the player set for this portal, or nil when never
--- set (or when the code is unknown). The read accessor the UI and tests go
--- through; Initialize already sanitized the table, the clamp is the second
--- line of defense.
-function Services.LastPrice(portalCode)
-    if not portalCode or not ConstantsMod.PortalByCode[portalCode] then return nil end
-    local value = MuberDB.lastPrices[portalCode]
-    if type(value) ~= "number" then return nil end
-    return UtilMod.ClampGold(value)
 end
 
 function Services.SetFree(enabled)

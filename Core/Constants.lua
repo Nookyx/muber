@@ -18,7 +18,11 @@ NS.HeartbeatSeconds = 60
 NS.BeaconJitterSeconds = 10
 NS.ScanReplyCooldown = 15
 NS.RequestLimit = 25
-NS.MaxVisibleRequests = 5
+-- The My Portals Requests pool size. The band fits ten 28px rows from
+-- -248 down to the -524 content bottom; when more requests are pending the
+-- last slot becomes a "+N more" line instead of a request row (the title
+-- keeps the true count).
+NS.MaxVisibleRequests = 10
 NS.MaxAddonMessageLength = 250
 NS.NoteMaxChars = 64 -- the driver note's text cap (also the wire field cap).
 NS.Network = {
@@ -168,6 +172,11 @@ NS.MuberEatsIcons = {
 -- wire never reads it.
 NS.CoinIcon = "Interface\\Icons\\Inv_misc_coin_02"
 
+-- The driver note row's icon, fronting the note label (FileDataID 134330).
+-- Verified present in the Forever interface files; UI-only art, the wire
+-- never reads it.
+NS.NoteIcon = "Interface\\Icons\\inv_misc_note_04"
+
 -- The star used by the Find-tab rate-driver row:
 -- Spell_priest_divinestar_holy (FileDataID 608954), verified present in the
 -- Forever interface files. The same glyph is drawn for all five rating
@@ -200,12 +209,6 @@ NS.Defaults = {
     offerWater = false,
     foodPrice = "",
     waterPrice = "",
-    -- The last price the player set per portal, so a reset (or a new session)
-    -- can offer it back with one click. Recorded by Services.SetPrice on the
-    -- portal path only; preserved by ResetPrice. No schemaVersion bump: the
-    -- version is informational and Database.Initialize's EnsureTable is
-    -- idempotent for old saves.
-    lastPrices = {},
     destinations = {},
     incoming = {},
     outgoing = {},
@@ -282,3 +285,4 @@ Constants.Defaults = NS.Defaults
 Constants.MuberEatsIcons = NS.MuberEatsIcons
 Constants.StarIcon = NS.StarIcon
 Constants.CoinIcon = NS.CoinIcon
+Constants.NoteIcon = NS.NoteIcon

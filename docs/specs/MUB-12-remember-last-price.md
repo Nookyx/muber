@@ -1,8 +1,20 @@
 # MUB-12: Remember the last set price per portal
 
-Status: open. Filed 2026-12-20 from user feedback: after a price is set and
-then reset (or after a session that ended without an own price), the value the
-player last typed is gone and has to be retyped.
+Status: **withdrawn** (2026-12-22, by the user's decision during the beta.4
+playtest round). The feature was implemented per the option A design below
+and never confirmed in game; the user then withdrew it and had the whole
+last-price memory removed: the price box prefills the effective price
+(custom-or-default) on its own, typing saves it, and clearing the box
+restores the default - no second memory, no "last: Xg" affordance, and the
+per-portal Reset button went with it (folded into MUB-40's scope). Removed
+with the MUB-40/41/42 batch: the `Services.SetPrice` lastPrices write, the
+`Services.LastPrice` accessor, the `MuberDB.lastPrices` default and sanitize
+pass, and the UI's lastLabel/lastLabelButton widgets; the MUB-12 tests went
+with the feature. The tracker row is gone (the tracker holds live issues
+only); this spec and git history carry the record. The MUB-15 crash fix for
+the "last: Xg" click became moot when the widget went. No wire impact; no
+migration (the maintainer wipes SavedVariables, and an old save's stale
+`lastPrices` key is simply ignored). The analysis below is kept as filed.
 
 ## Requirement
 

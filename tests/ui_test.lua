@@ -894,12 +894,24 @@ T.test("price boxes show the default state, own prices and the reset path", func
     ui:SelectTab("portals")
     local sw = ui.portalRows[1]
 
-    -- Default state: grey number, grey "default" label, no Reset button.
+    -- The row carries no Reset button and no last-price affordance (MUB-40):
+    -- the box prefills the effective price, typing saves it, and emptying
+    -- the box is the one reset path.
+    T.eq(sw.resetButton, nil, "the row carries no Reset button")
+    T.eq(sw.lastLabel, nil, "the row carries no last-price label")
+    T.eq(sw.lastLabelButton, nil, "the row carries no last-price click target")
+
+    -- Default state: grey number, grey "default" label.
     T.eq(client.env.MuberDB.prices.SW, nil, "no own price starts")
     T.eq(sw.priceEdit:GetText(), "1", "the box prefills the effective price")
     T.eq(sw.priceEdit.textColor[1], 0.55, "default price renders grey")
     T.ok(sw.defaultLabel.shown, "the default label shows")
-    T.ok(not sw.resetButton.shown, "no Reset button in the default state")
+
+    -- The tooltip explains the empty-box path (the Reset button is gone).
+    sw.priceEdit:RunScript("OnEnter")
+    local tip = client.env.GameTooltip.text or ""
+    T.ok(tip:find("Leave empty to use the default price", 1, true),
+        "the tooltip explains the empty-box reset path")
 
     -- Commit a new price on focus loss (Enter releases focus, which fires
     -- OnEditFocusLost, so one commit path covers both).
@@ -907,23 +919,17 @@ T.test("price boxes show the default state, own prices and the reset path", func
     sw.priceEdit:RunScript("OnEditFocusLost")
     T.eq(client.env.MuberDB.prices.SW, 7, "the edit commits on focus loss")
     T.eq(sw.priceEdit.textColor[1], 1, "own price renders white")
-    T.ok(sw.resetButton.shown, "the Reset button appears")
     T.ok(not sw.defaultLabel.shown, "the default label hides")
 
-    -- Reset returns to the default state.
-    sw.resetButton:RunScript("OnClick")
-    T.eq(client.env.MuberDB.prices.SW, nil, "Reset clears the own price")
-    T.eq(sw.priceEdit:GetText(), "1", "the box resyncs to the default price")
-    T.ok(sw.defaultLabel.shown, "the default label returns")
-    T.ok(not sw.resetButton.shown, "the Reset button hides again")
-
-    -- An empty box also means "back to default".
+    -- An empty box means "back to default": the only reset path now.
     sw.priceEdit:SetText("9")
     sw.priceEdit:RunScript("OnEditFocusLost")
     T.eq(client.env.MuberDB.prices.SW, 9, "second price commits")
     sw.priceEdit:SetText("")
     sw.priceEdit:RunScript("OnEditFocusLost")
     T.eq(client.env.MuberDB.prices.SW, nil, "the empty box resets to the default")
+    T.eq(sw.priceEdit:GetText(), "1", "the box resyncs to the default price")
+    T.ok(sw.defaultLabel.shown, "the default label returns")
     T.clean(world)
 end)
 
@@ -1014,37 +1020,35 @@ T.test("MUB-43: the Set default button is gone and focus loss still commits", fu
     T.clean(world)
 end)
 
-T.test("MUB-20: the default price row stacks the label above the box", function()
-    -- Beta.5/beta.6 finding: the Default price row shared one horizontal
-    -- band (label at y=-186, box at y=-188, "g" at y=-186), and the 24px
-    -- box border did not line up with the 10px text, so the row read
-    -- misaligned. The beta.7 layout puts the label above and the box +
-    -- "g" below; the "g" keeps the per-portal row convention (two pixels
-    -- below the box top, right of the 52px box). MUB-37 (2026-12-21) added
-    -- the coin icon at the left margin and shifted the label right of it;
-    -- the stacking this test pins is unchanged.
+T.test("MUB-40: the default price shares the free-portals line as one row", function()
+    -- MUB-20's label-above-box stacking is gone: MUB-40 moves the default
+    -- price onto the free-portals line (the -160 band) at x=534, ONE line -
+    -- coin + label + box + "g" - under the Muber Eats column. The label and
+    -- the "g" sit level with each other on the line; MUB-41 shrank the box
+    -- from 52px to 40px, so the "g" follows the narrower box.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = openWindow(client)
     ui:SelectTab("portals")
 
+    local coin = ui.defaultPriceCoin
     local label = ui.defaultPriceLabel
     local box = ui.defaultPriceEdit
     local g = ui.defaultPriceGLabel
+    T.ok(coin, "the coin is stored for pinning")
     T.ok(label, "the label is stored for pinning")
     T.ok(g, "the g label is stored for pinning")
 
-    local labelPoint = label.points[1]
-    local boxPoint = box.points[1]
-    local gPoint = g.points[1]
-    T.eq(labelPoint[1], "TOPLEFT")
-    T.eq(labelPoint[2], ui.tabs.portals.content, "the label anchors to the portals content")
-    T.eq(labelPoint[4], 32, "the label sits right of the coin (MUB-37)")
-    T.eq(boxPoint[4], 12, "the box sits at the left margin, under the label")
-    T.ok(boxPoint[5] < labelPoint[5], "the box is below the label, not beside it")
-    T.eq(gPoint[4], 12 + 52 + 4, "the g sits right of the 52px box")
-    T.eq(gPoint[5], boxPoint[5] - 2, "the g keeps the per-portal row convention")
+    T.eq(coin.points[1][4], 534, "the coin fronts the block at x=534")
+    T.eq(coin.points[1][5], -163, "the coin sits on the free-portals line")
+    T.eq(label.points[1][4], 554, "the label follows the coin")
+    T.eq(label.points[1][5], -165, "the label sits on the free-portals line")
+    T.eq(box.points[1][4], 648, "the box follows the label")
+    T.eq(box.points[1][5], -162, "the box sits on the free-portals line")
+    T.eq(box.width, 40, "the box is the MUB-41 40px width")
+    T.eq(g.points[1][4], 692, "the g sits right of the 40px box")
+    T.eq(g.points[1][5], -165, "the g sits level with the label on the line")
     T.clean(world)
 end)
 
@@ -1224,42 +1228,192 @@ T.test("MUB-37: the Find request row and the My Portals offer row own separate w
     T.clean(world)
 end)
 
-T.test("MUB-37: the offer rows mirror the portal row layout and the Default price row carries a coin", function()
+T.test("MUB-37: the offer rows sit in the right column beside the portal rows", function()
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = openWindow(mage)
     ui:SelectTab("portals")
 
-    -- Offer rows read <icon> <name> <check> <price box> like the portal rows
-    -- (user request 2026-12-21). The portal rows anchor to a holder 12px in
-    -- from the content edge, so the shared columns sit at x=244 (check),
-    -- x=278 (price box) and x=334 (g) on the offer rows; the 18px icon keeps
-    -- the portal rows' icon column (x=14) and the name follows it at x=38.
-    T.eq(ui.foodIcon.points[1][4], 14, "the food offer icon sits in the portal icon column")
+    -- MUB-40 moved the Muber Eats rows to the right column (x=534) beside
+    -- the portal rows, with tightened gaps: the w44 label ends x=602, the
+    -- check follows at x=606, the box at x=636 and the "g" at x=680. The
+    -- food row aligns with the first portal row (top -54); the water row
+    -- sits one 34px pitch below it.
+    T.eq(ui.muberEatsLabel.points[1][4], 534, "the Muber Eats label heads the right column")
+    T.eq(ui.muberEatsLabel.points[1][5], -28, "the label sits above the food row")
+    T.eq(ui.foodIcon.points[1][4], 534, "the food offer icon starts the right column")
+    T.eq(ui.foodIcon.points[1][5], -57, "the food icon aligns with the first portal row")
     T.eq(ui.foodIcon.width, 18, "the food offer icon keeps its 18px size")
-    T.eq(ui.foodLabel.points[1][4], 38, "the food name follows its icon")
-    T.eq(ui.offerFoodCheck.points[1][4], 244, "the food check aligns with the portal check column")
-    T.eq(ui.foodEdit.points[1][4], 278, "the food price box aligns with the portal price column")
-    T.eq(ui.foodGLabel.points[1][4], 334, "the food g label aligns with the portal g column")
-    T.eq(ui.waterIcon.points[1][4], 14, "the water offer icon sits in the portal icon column")
+    T.eq(ui.foodLabel.points[1][4], 558, "the food name follows its icon")
+    T.eq(ui.foodLabel.points[1][5], -60, "the food name sits on the food row")
+    T.eq(ui.offerFoodCheck.points[1][4], 606, "the food check follows the tightened label")
+    T.eq(ui.offerFoodCheck.points[1][5], -54, "the food check aligns with the portal row top")
+    T.eq(ui.foodEdit.points[1][4], 636, "the food price box follows the check")
+    T.eq(ui.foodEdit.points[1][5], -56, "the food box sits on the food row")
+    T.eq(ui.foodEdit.width, 40, "the food box is the MUB-41 40px width")
+    T.eq(ui.foodGLabel.points[1][4], 680, "the food g label follows the box")
+    T.eq(ui.foodGLabel.points[1][5], -58, "the food g label sits on the food row")
+    T.eq(ui.waterIcon.points[1][4], 534, "the water offer icon starts the right column")
+    T.eq(ui.waterIcon.points[1][5], -91, "the water icon sits one pitch below the food icon")
     T.eq(ui.waterIcon.width, 18, "the water offer icon keeps its 18px size")
-    T.eq(ui.waterLabel.points[1][4], 38, "the water name follows its icon")
-    T.eq(ui.offerWaterCheck.points[1][4], 244, "the water check aligns with the portal check column")
-    T.eq(ui.waterEdit.points[1][4], 278, "the water price box aligns with the portal price column")
-    T.eq(ui.waterGLabel.points[1][4], 334, "the water g label aligns with the portal g column")
+    T.eq(ui.waterLabel.points[1][4], 558, "the water name follows its icon")
+    T.eq(ui.waterLabel.points[1][5], -94, "the water name sits on the water row")
+    T.eq(ui.offerWaterCheck.points[1][4], 606, "the water check follows the tightened label")
+    T.eq(ui.offerWaterCheck.points[1][5], -88, "the water check sits one pitch below the food check")
+    T.eq(ui.waterEdit.points[1][4], 636, "the water price box follows the check")
+    T.eq(ui.waterEdit.points[1][5], -90, "the water box sits on the water row")
+    T.eq(ui.waterEdit.width, 40, "the water box is the MUB-41 40px width")
+    T.eq(ui.waterGLabel.points[1][4], 680, "the water g label follows the box")
+    T.eq(ui.waterGLabel.points[1][5], -92, "the water g label sits on the water row")
 
     -- The offer icons carry the Muber Eats textures (symbolic: the picks
     -- live in Constants so the UI cannot drift from them).
     T.eq(ui.foodIcon.texture, mage.env.Muber.Constants.MuberEatsIcons.Food, "the food icon uses the food texture")
     T.eq(ui.waterIcon.texture, mage.env.Muber.Constants.MuberEatsIcons.Water, "the water icon uses the water texture")
+    T.clean(world)
+end)
 
-    -- The coin (user pick 2026-12-21) sits in front of the Default price
-    -- label; the label shifts right to make room.
-    T.ok(ui.defaultPriceCoin, "the Default price row carries a coin icon")
-    T.ok(ui.defaultPriceCoin.texture == mage.env.Muber.Constants.CoinIcon, "the coin uses the CoinIcon texture")
-    T.eq(ui.defaultPriceCoin.points[1][4], 12, "the coin sits on the content's left margin")
-    T.eq(ui.defaultPriceLabel.points[1][4], 32, "the Default price label sits right of the coin")
+-- ---------------------------------------------------------------------------
+-- MUB-40/41/42: the two-column upper zone, the full-width note row and the
+-- full-width Requests band (beta.4 playtest feedback).
+-- ---------------------------------------------------------------------------
+
+T.test("MUB-40: the divider spans the portal rows and stops above the free line", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    -- The vertical hairline separates the portal rows from the Muber Eats
+    -- column and ends above the free/default line (-160), so that line and
+    -- the note line below run undivided.
+    T.ok(ui.columnDivider, "the upper zone carries a vertical divider")
+    T.eq(ui.columnDivider.points[1][4], 520, "the divider sits between the two columns")
+    T.eq(ui.columnDivider.points[1][5], -54, "the divider starts at the first portal row")
+    T.eq(ui.columnDivider.height, 86, "the divider ends at -140, above the free/default line")
+    T.eq(ui.columnDivider.colorTexture[4], 0.25, "the divider uses the separator hairline treatment")
+    T.clean(world)
+end)
+
+T.test("MUB-41: every gold price box is 40px wide and the portal row reflows", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+    local sw = ui.portalRows[1]
+
+    -- All four call sites shrink from 52px to 40px.
+    T.eq(sw.priceEdit.width, 40, "the portal row box is 40px")
+    T.eq(ui.defaultPriceEdit.width, 40, "the default price box is 40px")
+    T.eq(ui.foodEdit.width, 40, "the food box is 40px")
+    T.eq(ui.waterEdit.width, 40, "the water box is 40px")
+
+    -- The portal row reflows around the narrower box: the "g" follows it at
+    -- x=310 and the "default" label at x=324; with the Reset button and the
+    -- last-price label gone the row ends at the "default" label.
+    T.eq(sw.priceEdit.points[1][4], 266, "the portal price box keeps its column")
+    T.eq(sw.gLabel.points[1][4], 310, "the g follows the 40px box")
+    T.eq(sw.defaultLabel.points[1][4], 324, "the default label follows the g")
+    T.clean(world)
+end)
+
+T.test("MUB-42: the driver note row spans the full width with its icon", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    -- The icon (user pick: inv_misc_note_04) fronts the row on the content's
+    -- left margin; the label anchors RIGHT to the box's LEFT edge (the
+    -- free-portals label pattern) so it centers on the 24px box; the box
+    -- stretches to x=796, the full-width band.
+    T.ok(ui.noteIcon, "the note row carries an icon")
+    T.eq(ui.noteIcon.points[1][4], 12, "the note icon sits on the content's left margin")
+    T.eq(ui.noteIcon.points[1][5], -191, "the note icon sits on the note row")
+    T.eq(ui.noteIcon.width, 18, "the note icon keeps the 18px offer-icon size")
+    T.eq(ui.noteIcon.texture, client.env.Muber.Constants.NoteIcon, "the icon uses the NoteIcon texture")
+
+    local labelPoint = ui.noteLabel.points[1]
+    T.eq(labelPoint[1], "RIGHT", "the label anchors on its right edge")
+    T.eq(labelPoint[2], ui.noteEdit, "relative to the note editor")
+    T.eq(labelPoint[3], "LEFT", "to the editor's left edge")
+    T.eq(labelPoint[4], -4, "with a 4px gap")
+    T.eq(labelPoint[5], 0, "and no vertical offset")
+
+    T.eq(ui.noteEdit.points[1][4], 118, "the editor starts right of the icon and label")
+    T.eq(ui.noteEdit.points[1][5], -188, "the editor sits on the note row")
+    T.eq(ui.noteEdit.width, 678, "the editor stretches to x=796, the full-width band")
+    T.clean(world)
+end)
+
+T.test("MUB-40: Requests fills the band below a full-width separator", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    -- The separator moved below the note row and spans the content; the
+    -- title sits under it; the ten-row pool starts at -248 with the 28px
+    -- pitch and the last row ends at the -524 content bottom.
+    T.eq(ui.requestSeparator.points[1][4], 12, "the separator spans the content from the left margin")
+    T.eq(ui.requestSeparator.points[1][5], -220, "the separator sits below the note row")
+    T.eq(ui.requestSeparator.width, 808, "the separator is full width")
+    T.eq(ui.requestsTitle.points[1][4], 12, "the title sits on the left margin")
+    T.eq(ui.requestsTitle.points[1][5], -226, "the title sits below the separator")
+    T.eq(#ui.requestRows, 10, "the pool carries ten rows")
+    T.eq(ui.requestRows[1].points[1][5], -248, "the first row starts below the title")
+    T.eq(ui.requestRows[2].points[1][5], -248 - 28, "the rows keep the 28px pitch")
+    T.eq(ui.requestRows[10].points[1][5], -248 - 9 * 28, "the last row ends at the content bottom")
+    T.clean(world)
+end)
+
+T.test("MUB-40: overflow requests collapse into a +N more line", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    -- Ten pending fit the pool exactly: every row shows, no overflow line.
+    for index = 1, 10 do
+        injectRequest(client.env.MuberDB, "Customer " .. index, "SW", 5)
+    end
+    ui:Refresh()
+    T.eq(ui.requestsTitle.text, "Requests (10)", "the title counts all ten")
+    for index = 1, 10 do
+        T.ok(ui.requestRows[index].shown, "row " .. index .. " shows at ten pending")
+    end
+    T.ok(not ui.requestRows[10].label.text:find("more", 1, true), "no overflow line at ten pending")
+
+    -- Two more: rows 1..9 stay real, slot 10 becomes the "+3 more" line
+    -- (N = pending - 9), its answer buttons hidden, title keeps the truth.
+    injectRequest(client.env.MuberDB, "Customer 11", "SW", 5)
+    injectRequest(client.env.MuberDB, "Customer 12", "SW", 5)
+    ui:Refresh()
+    T.eq(ui.requestsTitle.text, "Requests (12)", "the title keeps the true count")
+    for index = 1, 9 do
+        T.ok(ui.requestRows[index].shown, "row " .. index .. " stays a real row")
+        T.ok(ui.requestRows[index].accept.shown, "row " .. index .. " keeps its answer buttons")
+    end
+    T.ok(ui.requestRows[10].shown, "the overflow line shows")
+    T.ok(ui.requestRows[10].label.text:find("+3 more", 1, true),
+        "the overflow line counts the hidden requests: " .. tostring(ui.requestRows[10].label.text))
+    T.ok(not ui.requestRows[10].accept.shown, "the overflow line hides Accept")
+    T.ok(not ui.requestRows[10].decline.shown, "the overflow line hides Decline")
+
+    -- Back to ten pending: the overflow line becomes a real row again, with
+    -- its answer buttons restored.
+    client.env.MuberDB.incoming[11].status = "Declined"
+    client.env.MuberDB.incoming[12].status = "Declined"
+    ui:Refresh()
+    T.eq(ui.requestsTitle.text, "Requests (10)", "the title recounts the pending ten")
+    T.ok(not ui.requestRows[10].label.text:find("more", 1, true), "the overflow line is gone")
+    T.ok(ui.requestRows[10].accept.shown, "the restored row shows Accept again")
     T.clean(world)
 end)
 
@@ -1452,84 +1606,12 @@ T.test("ResetPrice clears one portal's own price and rejects unknown codes", fun
     T.clean(world)
 end)
 
--- MUB-12: the last set price per portal is remembered. SetPrice records it
--- on the portal path only (the default price is global and already
--- persisted), ResetPrice preserves the memory, and LastPrice is the read
--- accessor the UI and tests go through.
-T.test("MUB-12: SetPrice remembers the price, ResetPrice preserves the memory", function()
-    local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
-    T.settle(world)
-    local Services = client.env.Muber.Services
-
-    T.eq(Services.LastPrice("SW"), nil, "a never-set portal has no memory")
-    T.eq(Services.LastPrice("XX"), nil, "an unknown code has no memory")
-    T.eq(Services.LastPrice(nil), nil, "a missing code has no memory")
-
-    Services.SetPrice("SW", 7)
-    T.eq(client.env.MuberDB.lastPrices.SW, 7, "the portal path records the memory")
-    T.eq(Services.LastPrice("SW"), 7, "LastPrice exposes the memory")
-
-    Services.SetPrice(nil, 5)
-    T.eq(client.env.MuberDB.defaultPrice, 5, "the default path sets the default price")
-    T.eq(client.env.MuberDB.lastPrices.SW, 7, "the default path records no per-portal memory")
-    T.eq(client.env.MuberDB.lastPrices.IF, nil, "the default path writes no entry")
-
-    T.ok(Services.ResetPrice("SW"), "reset succeeds")
-    T.eq(client.env.MuberDB.prices.SW, nil, "reset clears the own price")
-    T.eq(client.env.MuberDB.lastPrices.SW, 7, "reset preserves the memory")
-    T.eq(Services.LastPrice("SW"), 7, "LastPrice still exposes the memory after reset")
-
-    Services.SetPrice("SW", -3)
-    T.eq(client.env.MuberDB.lastPrices.SW, 7, "a refused price changes nothing")
-    T.clean(world)
-end)
-
--- MUB-12 UI: the grey (default) price state offers the last remembered price
--- as a clickable "last: Xg" label; the own-price, free and unlearned states
--- hide it. Clicking it re-applies the memory through the normal SetPrice
--- path, so validation, print and broadcast all stay in one place.
-T.test("MUB-12: the grey price state offers the last remembered price", function()
-    local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = { 10059 } }) -- only Stormwind
-    T.settle(world)
-    local Services = client.env.Muber.Services
-    local ui = openWindow(client)
-    ui:SelectTab("portals")
-
-    local row = ui.portalRows[1]
-    T.eq(row.portal.code, "SW")
-    T.ok(row.lastLabel, "the row carries a last-price label")
-    T.ok(not row.lastLabel.shown, "no memory: the label is hidden in the grey state")
-
-    Services.SetPrice("SW", 7)
-    T.ok(not row.lastLabel.shown, "the own-price state hides the label")
-    T.ok(row.resetButton.shown, "the own-price state shows Reset")
-
-    Services.ResetPrice("SW")
-    T.ok(row.lastLabel.shown, "after reset the grey state offers the memory")
-    T.ok(row.lastLabel.text:find("last: 7g", 1, true), "the label reads the remembered price")
-
-    row.lastLabelButton:RunScript("OnClick")
-    T.eq(client.env.MuberDB.prices.SW, 7, "the click re-applies the remembered price")
-    T.ok(not row.lastLabel.shown, "the row flips back to the own-price state")
-    T.ok(row.resetButton.shown, "Reset is shown again")
-
-    Services.ResetPrice("SW")
-    Services.SetFree(true)
-    T.ok(not row.lastLabel.shown, "free mode hides the label")
-    Services.SetFree(false)
-
-    T.ok(not ui.portalRows[2].lastLabel.shown, "an unlearned row hides the label")
-    T.clean(world)
-end)
-
--- MUB-15 regression: opening the window must complete the whole build. A
--- FontString carrying an OnClick is rejected by the real client ("script type
--- not supported by this object"), and the error aborts UI:Show midway, so the
--- window never appeared and the Network tab (built after the portal rows) was
--- never created. The rows must use a real click target so the build runs to
--- completion.
+-- MUB-15 regression: opening the window must complete the whole build. The
+-- original trigger (a FontString carrying an OnClick, rejected by the real
+-- client with "script type not supported by this object", aborting UI:Show
+-- midway so the Network tab was never created) disappeared with the
+-- last-price label it protected; the build-completion pins stay so any
+-- future widget that aborts the build mid-way fails here.
 T.test("MUB-15: opening the window builds every tab including Network", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = { 10059 } })
@@ -1540,13 +1622,6 @@ T.test("MUB-15: opening the window builds every tab including Network", function
     T.ok(ui.tabs and ui.tabs.portals, "the My Portals tab is built")
     T.ok(ui.tabs and ui.tabs.network, "the Network tab is built (build not aborted midway)")
     T.ok(#ui.portalRows > 0, "the portal rows are built")
-    T.ok(ui.portalRows[1].lastLabel, "the rows carry the last-price label")
-    -- The click target must be a real Button carrying the handler, not the
-    -- FontString (which the client rejects OnClick on); that is what lets the
-    -- build run to completion.
-    T.ok(ui.portalRows[1].lastLabelButton, "the rows carry a Button click target")
-    T.ok(ui.portalRows[1].lastLabelButton:GetScript("OnClick"),
-        "the click target Button carries the OnClick handler")
     T.clean(world)
 end)
 

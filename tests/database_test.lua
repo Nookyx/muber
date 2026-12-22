@@ -82,37 +82,6 @@ T.test("schemaVersion is stamped and network tables exist", function()
     T.clean(world)
 end)
 
--- MUB-12: the per-portal price memory. An old save without lastPrices
--- migrates to an empty table (no schemaVersion bump: the version is
--- informational and EnsureTable is idempotent), and Initialize sanitizes
--- corrupt entries the way it sanitizes the minimap angle.
-T.test("MUB-12: an old save without lastPrices migrates to an empty table", function()
-    local world = T.newWorld()
-    local client = world:addClient("Alice", { db = { prices = { SW = 7 } } })
-    T.settle(world)
-    local db = client.env.MuberDB
-    T.eq(type(db.lastPrices), "table")
-    T.eq(next(db.lastPrices), nil)
-    T.clean(world)
-end)
-
-T.test("MUB-12: corrupt lastPrices entries are dropped by Initialize", function()
-    local world = T.newWorld()
-    local client = world:addClient("Alice", { db = {
-        lastPrices = { SW = 7, IF = "abc", DN = -1, XX = 5, ORG = 3.5 },
-    } })
-    T.settle(world)
-    local db = client.env.MuberDB
-    T.eq(db.lastPrices.SW, 7, "a valid memory survives")
-    T.eq(db.lastPrices.IF, nil, "a non-number memory is dropped")
-    T.eq(db.lastPrices.DN, nil, "an out-of-range memory is dropped")
-    T.eq(db.lastPrices.XX, nil, "an unknown portal code is dropped")
-    -- MUB-24 changed this expectation: fractional memories keep their
-    -- decimals (rounded to two) instead of flooring to whole gold.
-    T.eq(db.lastPrices.ORG, 3.5, "a fractional memory keeps its decimals (MUB-24)")
-    T.clean(world)
-end)
-
 T.test("MUB-24: a decimal defaultPrice survives Initialize", function()
     local world = T.newWorld()
     local client = world:addClient("Alice", { db = { defaultPrice = 0.5 } })
