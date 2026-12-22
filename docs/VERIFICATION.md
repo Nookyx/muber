@@ -396,6 +396,16 @@ One accepted, unreviewed ride so the MUB-58 rate row shows its stars:
 
     /run MuberDB.outgoing={ {mage="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Accepted",created=time()} }
 
+One driver listing so the Find tab has a row to select. This serves
+section 16 item 1c ("selecting a mage makes it appear") and the checks
+that need a driver row visible to A: the MUB-45 favorite toggle, the
+MUB-48 yellow-against-gold header check and the MUB-8 provider-row
+rendering. It lives in runtime state, not the save: it expires with the
+150s listing TTL (re-run the line if the row disappears) and is gone
+after a reload or relog, so it needs no cleanup:
+
+    /run Muber.State.listings={zedarcher={name="Zed Archer",zone="Orgrimmar",prices={ORG=2,UC=3,TB=5},seen=time()}}
+
 Cleanup after the round (then relog; Initialize restores the defaults):
 
     /run MuberDB.favorites={}
