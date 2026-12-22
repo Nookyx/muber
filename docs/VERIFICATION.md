@@ -169,8 +169,7 @@ version warning, the MUB-24 decimal prices) live in
 
 - [ ] MUB-23 no rider offer: requesting a portal from a provider row no
       longer shows a "Your offer" step; the request carries the listing's
-      price. On the provider side the per-city last-price memory (MUB-12)
-      still updates from the mage's own price edits only.
+      price.
 - [ ] MUB-25 auto-whisper on request: when A requests a portal, A's client
       whispers B a short friendly line naming the destination and the price A
       will pay: "Hi! I'd like a portal to Stormwind. Happy to pay 1g." It
