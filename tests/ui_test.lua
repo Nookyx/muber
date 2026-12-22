@@ -118,6 +118,37 @@ T.test("MUB-38: the strip orders Statistics before Network and the tab is rename
     T.clean(world)
 end)
 
+T.test("MUB-46: the tab strip fills the content width with even tabs", function()
+    -- CONTENT_WIDTH is 832 and TAB_GAP 6, so the even share is
+    -- floor((832 - (count-1)*6)/count): 161 for the mage's five tabs, 203
+    -- for the non-mage's four. Every tab (and its highlight and selection
+    -- bar) takes that width, left-aligned from CONTENT_LEFT 14, so the strip
+    -- spans the content whether the My Portals tab exists or not.
+    local world = T.newWorld()
+    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    local grunt = world:addClient("G", { class = "Warrior" })
+    T.settle(world)
+
+    local function checkStrip(ui, count, expectedWidth)
+        T.eq(#ui.tabOrder, count, "the strip carries the expected tab count")
+        for index, id in ipairs(ui.tabOrder) do
+            local entry = ui.tabs[id]
+            T.eq(entry.button.width, expectedWidth, id .. " tab takes the even share")
+            T.eq(entry.button.highlight.width, expectedWidth, id .. " highlight matches")
+            T.eq(entry.selectedBar.width, expectedWidth, id .. " selection bar matches")
+            -- The layout pass clears the provisional anchor, so exactly one
+            -- point remains: TOPLEFT at the even slot x = 14 + (i-1)*(w+gap).
+            T.eq(#entry.button.points, 1, id .. " has a single anchor after layout")
+            local x = entry.button.points[1][4]
+            T.eq(x, 14 + (index - 1) * (expectedWidth + 6), id .. " sits at its even slot")
+        end
+    end
+
+    checkStrip(openWindow(mage), 5, 161)
+    checkStrip(openWindow(grunt), 4, 203)
+    T.clean(world)
+end)
+
 T.test("clicking a tab shows its content and hides the others", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })

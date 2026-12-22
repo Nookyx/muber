@@ -369,7 +369,17 @@ B is a trial account whose sends never reach A.
       line returns when the last one is removed.
    e. Reload the client once: favorites and their notes persist (saved
       variables, local-only; nothing rides the wire).
-3. Regression sweep: no new Lua errors on load, tab switches or portal-row
+3. MUB-46 full-width tabs (single client; check both a mage and a non-mage
+   if available):
+   a. The tab strip spans the full window content width edge to edge: the
+      tabs are evenly wide and the last tab's right edge sits at the same
+      right margin the content columns reach (no dead space on the right).
+   b. Mage (five tabs) and non-mage (four tabs) both fill the width; the
+      tabs are wider than the old fixed 150px and none overlaps its
+      neighbour.
+   c. Selecting each tab still shows its content and the gold underline
+      tracks the full tab width.
+4. Regression sweep: no new Lua errors on load, tab switches or portal-row
    refreshes.
 
 Record results below when run:

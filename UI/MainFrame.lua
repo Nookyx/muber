@@ -248,6 +248,9 @@ local function CreateTabButton(parent, id, label, iconSpec, x)
     highlight:SetSize(TAB_WIDTH, TAB_HEIGHT)
     highlight:SetPoint("TOPLEFT", button, "TOPLEFT")
     highlight:SetColorTexture(1, 1, 1, 0.15)
+    -- Exposed so the full-width layout pass (after the last tab is added)
+    -- can resize the highlight with the button.
+    button.highlight = highlight
 
     local icon = button:CreateTexture(nil, "ARTWORK")
     icon:SetSize(20, 20)
@@ -1479,6 +1482,34 @@ function UI:Show()
             "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery. Portal casting, grouping, and payment remain manual.",
             12, -140, LIST_WIDTH, "GameFontDisableSmall")
         footer:SetWordWrap(true)
+
+        -- Full-width tab strip (MUB-46): every tab shares the content width
+        -- evenly, so the strip always spans CONTENT_WIDTH whether there are
+        -- four tabs (non-mage: Find, Favorites, Statistics, Network) or five
+        -- (mage adds My Portals). The count is only final after the last
+        -- AddTab, so this runs once here: each button is resized and
+        -- repositioned to an equal share, left-aligned from CONTENT_LEFT.
+        -- ClearAllPoints first because the button was provisionally anchored
+        -- in CreateTabButton; a plain Button carries no template anchors, so
+        -- clearing drops nothing needed. The icon, label and selection bar
+        -- anchor to the button itself and follow automatically; only the
+        -- button's own frame-relative anchor and the two full-width textures
+        -- (highlight, selection bar) are set here.
+        do
+            local count = #self.tabOrder
+            if count > 0 then
+                local tabWidth = math.floor((CONTENT_WIDTH - (count - 1) * TAB_GAP) / count)
+                for index, id in ipairs(self.tabOrder) do
+                    local entry = self.tabs[id]
+                    local x = CONTENT_LEFT + (index - 1) * (tabWidth + TAB_GAP)
+                    entry.button:ClearAllPoints()
+                    entry.button:SetPoint("TOPLEFT", frame, "TOPLEFT", x, TAB_TOP)
+                    entry.button:SetSize(tabWidth, TAB_HEIGHT)
+                    entry.button.highlight:SetSize(tabWidth, TAB_HEIGHT)
+                    entry.selectedBar:SetSize(tabWidth, 2)
+                end
+            end
+        end
 
         self.frame = frame
     end
