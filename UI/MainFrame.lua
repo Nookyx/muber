@@ -1150,17 +1150,49 @@ function UI:Show()
         -- bottom of -524.
         self.rateLabel = CreateLabel(find, "Rate the ride:", 12, -508, 104, "GameFontHighlightSmall")
         self.rateStars = {}
+        -- MUB-47: the stars start dim and hovering star N colors stars
+        -- 1..N back to natural. The dim is a vertex color, not alpha: the
+        -- star silhouette stays fully opaque. The art is a texture child
+        -- rather than the button's normal texture because SetVertexColor
+        -- lives on textures, not on Buttons.
+        local STAR_DIM = 0.4
+        local function PaintStars(hovered)
+            for index, star in ipairs(self.rateStars) do
+                if index <= hovered then
+                    star.starTex:SetVertexColor(1, 1, 1)
+                else
+                    star.starTex:SetVertexColor(STAR_DIM, STAR_DIM, STAR_DIM)
+                end
+            end
+        end
         for rating = 1, 5 do
             local star = CreateFrame("Button", nil, find, nil)
             star:SetSize(20, 20)
             star:SetPoint("TOPLEFT", find, "TOPLEFT", 120 + (rating - 1) * 24, -505)
-            star:SetNormalTexture(ConstantsMod.StarIcon)
+            local starTex = star:CreateTexture(nil, "ARTWORK")
+            starTex:SetSize(20, 20)
+            starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
+            starTex:SetTexture(ConstantsMod.StarIcon)
+            starTex:SetVertexColor(STAR_DIM, STAR_DIM, STAR_DIM)
+            star.starTex = starTex
             star:RegisterForClicks("LeftButtonUp")
             star:SetScript("OnClick", SafeClick(function()
                 -- SendReview refreshes the window itself on success.
                 ServicesMod.SendReview(rating)
             end))
+            -- The tooltip pair goes on first, then the hover paint wraps
+            -- it: SetControlTooltip assigns OnEnter/OnLeave outright, so
+            -- setting the paint handlers before it would lose them.
             SetControlTooltip(star, "Rate this driver " .. rating .. "/5.")
+            local tooltipEnter, tooltipLeave = star:GetScript("OnEnter"), star:GetScript("OnLeave")
+            star:SetScript("OnEnter", function(self, ...)
+                tooltipEnter(self, ...)
+                PaintStars(rating)
+            end)
+            star:SetScript("OnLeave", function(self, ...)
+                tooltipLeave(self, ...)
+                PaintStars(0)
+            end)
             self.rateStars[rating] = star
             star:Hide()
         end

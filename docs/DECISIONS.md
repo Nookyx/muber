@@ -130,6 +130,33 @@ entry carries:
 - Revisit: if the user ever wants favorites to follow the character across
   installations, that is a new ticket with its own wire-compat analysis.
 
+## 2026-12-22 - MUB-46/47: the layout pass and the star-paint texture
+
+- Decision: the full-width tab strip is laid out in one pass after the last
+  `AddTab` (the tab count is only final there), resizing each button,
+  highlight and selection bar to `floor((CONTENT_WIDTH - (n-1)*gap)/n)` and
+  re-anchoring from `CONTENT_LEFT`; `CreateTabButton` keeps its provisional
+  fixed width. The rate stars paint through a per-star texture child with a
+  vertex color (dim 0.4 grey default, natural on hover up to the hovered
+  star) instead of the button's normal texture, and the hover handlers wrap
+  the tooltip pair `SetControlTooltip` installs.
+- Alternatives:
+  - Pass the final width into `AddTab` up front (3/10): the mage tab count
+    is a build-time branch, but threading it through every `AddTab` call
+    site adds a parameter that only one caller can answer.
+  - Dim the stars with alpha (2/10): the ticket explicitly asks for a dim
+    color, not transparency, and alpha would let the background show through
+    the star silhouette.
+  - Keep `SetNormalTexture` and tint it some other way (3/10): the client's
+    `SetVertexColor` exists on textures and regions, not on Buttons; a
+    texture child is the direct route and the test harness mirrors that
+    split on purpose.
+- Why: both follow from measured client constraints (tab count known only
+  after the build; `SetVertexColor` not on Buttons; `SetControlTooltip`
+  assigns OnEnter/OnLeave outright, so the paint handlers must wrap them).
+- Revisit: none expected; the star paint is self-contained in the Find tab
+  build block.
+
 Resolved entries accumulate in `docs/archive/DECISIONS-history.md`; the
 23 entries of the 2026-12-21 cycle and the two approved 2026-12-22 entries
 are already there.

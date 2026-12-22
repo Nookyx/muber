@@ -379,7 +379,17 @@ B is a trial account whose sends never reach A.
       neighbour.
    c. Selecting each tab still shows its content and the gold underline
       tracks the full tab width.
-4. Regression sweep: no new Lua errors on load, tab switches or portal-row
+4. MUB-47 star hover (single client; needs an accepted, unreviewed ride so
+   the rate row shows):
+   a. The five stars appear dim grey, fully opaque (no transparency), not
+      bright gold.
+   b. Hovering star 3 turns stars 1, 2 and 3 gold and leaves 4 and 5 dim;
+      hovering star 1 turns only star 1 gold.
+   c. Moving the mouse off the stars dims all five again, and the tooltip
+      ("Rate this driver N/5.") still appears on hover.
+   d. Clicking a star still sends the rating and flips the row to
+      "Rated N/5".
+5. Regression sweep: no new Lua errors on load, tab switches or portal-row
    refreshes.
 
 Record results below when run:

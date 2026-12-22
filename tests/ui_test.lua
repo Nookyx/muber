@@ -2235,7 +2235,7 @@ T.test("MUB-35: the rider rates an accepted ride from the Find tab", function()
     T.ok(ui.rateLabel.shown, "the rate row appears after the ride is accepted")
     for index, star in ipairs(ui.rateStars) do
         T.ok(star.shown, "star " .. index .. " visible")
-        T.eq(star.normalTexture, customer.env.Muber.Constants.StarIcon, "star " .. index .. " uses the star icon")
+        T.eq(star.starTex.texture, customer.env.Muber.Constants.StarIcon, "star " .. index .. " uses the star icon")
     end
     T.ok(not ui.rateRatedLabel.shown, "no rated label before the rating is sent")
 
@@ -2299,6 +2299,60 @@ T.test("MUB-35: the rate row follows the reviewable state of the outgoing rides"
     ui:Refresh()
     T.ok(ui.rateStars[3].shown, "an older pending ride re-opens the stars")
     T.ok(not ui.rateRatedLabel.shown, "the rated label hides while a ride pends")
+    T.clean(world)
+end)
+
+T.test("MUB-47: stars are dim by default and hover colors stars 1..N", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    -- An accepted, unreviewed ride shows the stars.
+    client.env.MuberDB.outgoing[1] = { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",
+        price = 1, status = "Accepted", created = 0 }
+    ui:Refresh()
+    T.ok(ui.rateStars[1].shown and ui.rateStars[5].shown, "the stars show for a pending ride")
+
+    -- Default state: every star dim through a vertex color (alpha stays
+    -- untouched; the dim is the color, per the ticket).
+    local function dimOf(star)
+        local vc = star.starTex.vertexColor
+        return vc and vc[1] == 0.4 and vc[2] == 0.4 and vc[3] == 0.4
+    end
+    for index, star in ipairs(ui.rateStars) do
+        T.ok(dimOf(star), "star " .. index .. " starts dim")
+    end
+
+    -- Hovering star 3 colors stars 1..3 natural and leaves 4..5 dim.
+    ui.rateStars[3]:RunScript("OnEnter")
+    for index, star in ipairs(ui.rateStars) do
+        if index <= 3 then
+            local vc = star.starTex.vertexColor
+            T.ok(vc[1] == 1 and vc[2] == 1 and vc[3] == 1, "star " .. index .. " colors up to the hover")
+        else
+            T.ok(dimOf(star), "star " .. index .. " stays dim past the hover")
+        end
+    end
+
+    -- Leaving dims everything again.
+    ui.rateStars[3]:RunScript("OnLeave")
+    for index, star in ipairs(ui.rateStars) do
+        T.ok(dimOf(star), "star " .. index .. " dims on leave")
+    end
+
+    -- Hovering the first star colors only star 1.
+    ui.rateStars[1]:RunScript("OnEnter")
+    local vc1 = ui.rateStars[1].starTex.vertexColor
+    T.ok(vc1[1] == 1 and vc1[2] == 1 and vc1[3] == 1, "star 1 colors on its own hover")
+    T.ok(dimOf(ui.rateStars[2]), "star 2 stays dim")
+    ui.rateStars[1]:RunScript("OnLeave")
+
+    -- The click still rates and the row still flips to "Rated 2/5".
+    ui.rateStars[2]:RunScript("OnClick")
+    T.settle(world)
+    T.eq(client.env.MuberDB.outgoing[1].rating, 2, "the click still sends the rating")
+    T.ok(ui.rateRatedLabel.text:find("Rated 2/5", 1, true), "the row flips to Rated 2/5")
     T.clean(world)
 end)
 
