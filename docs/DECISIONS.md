@@ -256,6 +256,110 @@ entry carries:
 - Revisit: if the circle reads off horizontally, the -6 gap constant is
   the single knob; the vertical centring needs no knob.
 
+## 2026-12-22 - MUB-50: plain "Remove" button on favorites rows
+
+- Decision: the Favorites tab row's removal control becomes a plain text
+  "Remove" button (UIPanelButtonTemplate, 74x22) at the row's left edge,
+  keeping the same `ToggleFavorite` write and per-row tooltip. The
+  chocolate-box icon stays as the Favorites tab icon and the Find-row
+  favorite toggle.
+- Alternatives:
+  - Keep the 20x20 chocolate-box icon button (2/10): the user named the
+    plain form as sufficient, so the icon-only control does not match the
+    request even though removal already worked.
+  - Keep the icon and add a text button beside it (3/10): two controls for
+    one action reads noisy and doubles the row's left-edge clutter.
+  - Replace with the text button (chosen): 8/10, the user's stated
+    acceptable form.
+- Why: the user's sentence ("a plain 'remove' button in each favorite row
+  in the favorites tab suffices") endorses the replacement outright; the
+  icon's meaning survives on the tab icon and the Find-row toggle.
+- Revisit: reverting is swapping the button's texture back and shrinking
+  it; the write path is identical either way.
+
+## 2026-12-22 - MUB-49: favorites overflow needs no new mechanism
+
+- Decision: the Favorites tab keeps its existing ScrollFrame (wheel
+  dispatch, rows on demand, clamped scroll child) as the overflow answer;
+  no new scrolling code. A regression test pins the scroll behavior so a
+  future layout change cannot silently drop it, and the 1280x720 resize
+  grows the viewport 262 -> 620 (20 rows visible).
+- Alternatives:
+  - Add a second scroll mechanism or pagination (2/10): the list already
+    scrolls; new machinery would duplicate tested behavior.
+  - Leave the list untested and just widen it (5/10): the resize touches
+    the row/child geometry, which is exactly where a silent regression
+    would hide.
+- Why: grounding shows the favorites list is a full ScrollFrame with the
+  Find list's recipe; the user's question ("does it overflow?") is answered
+  by existing code, and the ticket closes on the grounding.
+- Revisit: the viewport height is one constant in `UI/FavoritesTab.lua`.
+
+## 2026-12-22 - MUB-52: exact 1280x720 and the column redistribution
+
+- Decision: take "maybe something like 1280x720" literally: the window
+  becomes 1280x720 (content 1252x644). The extra width goes to the lists
+  (1228), the Find columns spread (name 290, zone 180, portal column at
+  496), the My Portals divider moves to x=620 with the Muber Eats block
+  and note box following, the request rows' Accept/Decline right-align,
+  and the Stats columns split at x=640. Because `UI/MainFrame.lua` sits
+  at its 1600-line cap, the four generic factories (CreateButton,
+  AddHeader, AddSelectionBorder, CreateNumericEditBox) move to
+  `UI/Widgets.lua`, the same split precedent as MUB-45.
+- Alternatives:
+  - A slightly smaller window that leaves taskbar headroom (5/10): the
+    user picked the size; second-guessing it hides a decision the user
+    can reverse with one constant pair.
+  - Keep the columns where they are and center the content (3/10): long
+    mage names and notes are exactly what the extra width is for.
+- Why: the request is explicit about the size; the redistribution keeps
+  every existing gap pattern (6px right margin, 2px row gaps) so the
+  realignment is one rule, not per-tab improvisation.
+- Revisit: `FRAME_WIDTH`/`FRAME_HEIGHT` are the single knobs; if 1280x720
+  reads too large on the playtest monitor, shrinking them is safe because
+  every dependent width derives from them or the content width.
+
+## 2026-12-22 - MUB-51: request box scope and colors
+
+- Decision: the bordered box around the Find tab's request section spans
+  the selection header, destination buttons with prices, the Request
+  Portal button, the Muber Eats row and the latest-request line; the rate
+  row stays outside. Colors come from the draft the user referenced
+  (`MUB-7-draft-A-find.svg`): #1f1a13 fill, #5a4a2a 1px border, drawn as
+  the four hairline strips the existing selection border already uses.
+  The box is always shown because the section is always present (it
+  carries the no-selection hint).
+- Alternatives:
+  - Include the rate row in the box (4/10): the draft puts "Latest
+    request" inside and shows no rate row in the box; rating a driver is
+    meta, not part of the request.
+  - A native single-piece border (3/10): no such template guarantee on
+    Forever; the four-strip border is the codebase's own proven route
+    (`AddSelectionBorder`) and the harness models it.
+- Why: the user pointed at the draft as the reference, so its scope and
+  palette are the spec; the strip border reuses tested code instead of
+  inventing a drawing path.
+- Revisit: the box geometry and colors are constants in the Find build;
+  hiding it for a state is one Show call.
+
+## 2026-12-22 - MUB-53: one-stratum steps for the frame and minimap button
+
+- Decision: the main window steps HIGH -> DIALOG and the minimap button
+  steps MEDIUM -> HIGH, one stratum each.
+- Alternatives:
+  - Jump the main window to FULLSCREEN (3/10): that strata band is for
+    fullscreen overlays; sharing it with Blizzard's own popups would put
+    Muber above dialogs that should own the screen.
+  - Keep HIGH and chase the overlapping addons (4/10): the user reported
+    residual overlap at HIGH; other addons' DIALOG frames (e.g. bag or
+    map addons) would still draw over it.
+- Why: DIALOG sits above every normal addon frame while staying below
+  Blizzard's fullscreen UI, which matches "raise it so minor things stop
+  overlapping"; the minimap button's HIGH clears the LOW-strata minimap
+  cluster and other addons' MEDIUM buttons without leaving the minimap.
+- Revisit: both are single `SetFrameStrata` lines; the tests pin the
+  values, so a step back is a one-line revert with a pin update.
+
 Resolved entries accumulate in `docs/archive/DECISIONS-history.md`; the
 23 entries of the 2026-12-21 cycle and the three approved 2026-12-22
 entries are already there.
