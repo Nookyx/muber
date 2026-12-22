@@ -130,7 +130,7 @@ secret-value chat-filter wall above is NOT what blocked MUB-1. Root cause
 (found 2026-12-18; present since the initial commit c19c867):
 a clock-origin mismatch. `Transport.RememberWhisperAttempt` stamped whisper
 attempts with `GetTime()` (seconds since boot) while
-`Discovery.MatchRecentNotFound` correlated with `time()` (Unix epoch,
+`NotFound.MatchRecentNotFound` correlated with `time()` (Unix epoch,
 ~1.8e9 larger), so the window test (`now - attempt.at <=
 WhisperNotFoundWindow`) was always false: no Muber not-found line was ever
 hidden and the reactive `NOT_FOUND` back-off never ran. Beta.14 stamps
