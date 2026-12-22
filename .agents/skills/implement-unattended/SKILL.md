@@ -35,6 +35,9 @@ deep work, not after it:
   work around credentials.
 - `gh auth status` succeeds.
 - Both gates pass at baseline.
+- The WORKING scratch file (AGENTS.md rule 14) exists and records the
+  skills loaded for this task, so a post-compaction resume does not
+  reload them.
 
 ## 2. Deciding instead of asking
 

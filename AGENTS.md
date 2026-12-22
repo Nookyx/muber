@@ -137,7 +137,8 @@ the local-file tools default to the first install found - retail - so pass
     file per task, always fresh, never appended across tasks, and never
     committed (scratch only). Delete it once the task is done, and delete
     any stale WORKING scratch files you find. Naming convention:
-    `docs/specs/WORKING-<date>-<slug>.md`.
+    `docs/specs/WORKING-<date>-<slug>.md`. Record in that file which
+    skills you loaded, so a post-compaction resume does not reload them.
 15. Read code in slices, not whole files. Never full-read a source file
     over roughly 400 lines: grep for the symbol or anchor first, then
     read only the reported region with offset/limit. Never re-read a file
