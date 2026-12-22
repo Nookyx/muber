@@ -1137,11 +1137,11 @@ T.test("incoming requests live in their own titled section", function()
 end)
 
 -- ---------------------------------------------------------------------------
--- Refreshments (MUB-34): the mage offers conjured food/drink with the
+-- Muber Eats (MUB-34): the mage offers conjured food/water with the
 -- service, the rider requests them alongside the portal.
 -- ---------------------------------------------------------------------------
 
-T.test("MUB-34: My Portals refreshment rows offer food and drink with a price", function()
+T.test("MUB-34: My Portals Muber Eats rows offer food and water with a price", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -1150,14 +1150,14 @@ T.test("MUB-34: My Portals refreshment rows offer food and drink with a price", 
 
     -- Both rows exist, unchecked, with empty price boxes (empty = free). The
     -- offer checks carry the offer* prefix: the Find tab owns the bare
-    -- foodCheck/drinkCheck names for the request row, and the mage client
+    -- foodCheck/waterCheck names for the request row, and the mage client
     -- builds both tabs, so the two rows cannot share widget names.
     T.ok(ui.offerFoodCheck and ui.foodEdit, "the food row widgets exist")
-    T.ok(ui.offerDrinkCheck and ui.drinkEdit, "the drink row widgets exist")
+    T.ok(ui.offerWaterCheck and ui.waterEdit, "the water row widgets exist")
     T.eq(ui.offerFoodCheck:GetChecked(), false, "food starts unchecked")
-    T.eq(ui.offerDrinkCheck:GetChecked(), false, "drink starts unchecked")
+    T.eq(ui.offerWaterCheck:GetChecked(), false, "water starts unchecked")
     T.eq(ui.foodEdit:GetText(), "", "the food price box starts empty")
-    T.eq(ui.drinkEdit:GetText(), "", "the drink price box starts empty")
+    T.eq(ui.waterEdit:GetText(), "", "the water price box starts empty")
 
     -- Checking food offers it; the empty box means free.
     ui.offerFoodCheck:RunScript("OnClick")
@@ -1181,13 +1181,13 @@ T.test("MUB-34: My Portals refreshment rows offer food and drink with a price", 
     T.eq(mage.env.MuberDB.offerFood, true, "rechecking restores the offer")
     T.eq(mage.env.MuberDB.foodPrice, "5", "the restored offer keeps its price")
 
-    -- The drink mirrors with its own switch and box.
-    ui.offerDrinkCheck:RunScript("OnClick")
-    T.eq(mage.env.MuberDB.offerDrink, true, "checking offers drink")
-    T.eq(mage.env.MuberDB.drinkPrice, "0", "an empty drink box rides as free")
-    ui.drinkEdit:SetText("2.5")
-    ui.drinkEdit:RunScript("OnEditFocusLost")
-    T.eq(mage.env.MuberDB.drinkPrice, "2.5", "the raw price text stores")
+    -- The water mirrors with its own switch and box.
+    ui.offerWaterCheck:RunScript("OnClick")
+    T.eq(mage.env.MuberDB.offerWater, true, "checking offers water")
+    T.eq(mage.env.MuberDB.waterPrice, "0", "an empty water box rides as free")
+    ui.waterEdit:SetText("2.5")
+    ui.waterEdit:RunScript("OnEditFocusLost")
+    T.eq(mage.env.MuberDB.waterPrice, "2.5", "the raw price text stores")
     T.clean(world)
 end)
 
@@ -1199,11 +1199,11 @@ T.test("MUB-37: the Find request row and the My Portals offer row own separate w
 
     -- Structural: the Find request row owns find-prefixed icon/label handles.
     -- Before the fix both tabs wrote the same four handles (foodIcon,
-    -- foodLabel, drinkIcon, drinkLabel); the My Portals build, running last,
+    -- foodLabel, waterIcon, waterLabel); the My Portals build, running last,
     -- left those pointing at its own widgets and orphaned the Find ones.
-    T.ok(ui.findFoodIcon and ui.findFoodLabel and ui.findDrinkIcon and ui.findDrinkLabel,
-        "the Find request row owns findFoodIcon/findFoodLabel/findDrinkIcon/findDrinkLabel")
-    T.ok(ui.findFoodIcon ~= ui.foodIcon and ui.findDrinkIcon ~= ui.drinkIcon,
+    T.ok(ui.findFoodIcon and ui.findFoodLabel and ui.findWaterIcon and ui.findWaterLabel,
+        "the Find request row owns findFoodIcon/findFoodLabel/findWaterIcon/findWaterLabel")
+    T.ok(ui.findFoodIcon ~= ui.foodIcon and ui.findWaterIcon ~= ui.waterIcon,
         "the Find icons are distinct from the My Portals offer icons")
 
     -- Behavioral: the harness starts controls hidden, so Show the offer icons
@@ -1212,25 +1212,25 @@ T.test("MUB-37: the Find request row and the My Portals offer row own separate w
     -- hid the My Portals widgets through the collided handles, which is the
     -- missing-icons bug the user reported.
     ui.foodIcon:Show()
-    ui.drinkIcon:Show()
+    ui.waterIcon:Show()
     ui:Refresh()
     T.ok(ui.foodIcon.shown, "the My Portals food offer icon survives a Find refresh with no selection")
-    T.ok(ui.drinkIcon.shown, "the My Portals drink offer icon survives a Find refresh with no selection")
+    T.ok(ui.waterIcon.shown, "the My Portals water offer icon survives a Find refresh with no selection")
     T.eq(ui.findFoodIcon.shown, false, "the Find food icon stays hidden with no selection")
-    T.eq(ui.findDrinkIcon.shown, false, "the Find drink icon stays hidden with no selection")
+    T.eq(ui.findWaterIcon.shown, false, "the Find water icon stays hidden with no selection")
 
     -- The show branch drives the Find widgets: a selected listing that offers
-    -- both refreshments shows the Find icons and price labels and leaves the
+    -- both muberEats shows the Find icons and price labels and leaves the
     -- offer row visible.
-    injectListings(mage, { { name = "Mage One", prices = { SW = 5 }, food = "0", drink = "2" } })
+    injectListings(mage, { { name = "Mage One", prices = { SW = 5 }, food = "0", water = "2" } })
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
     T.ok(ui.findFoodIcon.shown, "the Find food icon shows when the listing offers food")
-    T.ok(ui.findDrinkIcon.shown, "the Find drink icon shows when the listing offers drink")
+    T.ok(ui.findWaterIcon.shown, "the Find water icon shows when the listing offers water")
     T.ok(ui.findFoodLabel and ui.findFoodLabel.text:find("free", 1, true), "the Find food price reads on the Find label")
-    T.ok(ui.findDrinkLabel and ui.findDrinkLabel.text:find("2g", 1, true), "the Find drink price reads on the Find label")
+    T.ok(ui.findWaterLabel and ui.findWaterLabel.text:find("2g", 1, true), "the Find water price reads on the Find label")
     T.ok(ui.foodIcon.shown, "the offer food icon stays visible while the Find row shows")
-    T.ok(ui.drinkIcon.shown, "the offer drink icon stays visible while the Find row shows")
+    T.ok(ui.waterIcon.shown, "the offer water icon stays visible while the Find row shows")
     T.clean(world)
 end)
 
@@ -1252,17 +1252,17 @@ T.test("MUB-37: the offer rows mirror the portal row layout and the Default pric
     T.eq(ui.offerFoodCheck.points[1][4], 244, "the food check aligns with the portal check column")
     T.eq(ui.foodEdit.points[1][4], 278, "the food price box aligns with the portal price column")
     T.eq(ui.foodGLabel.points[1][4], 334, "the food g label aligns with the portal g column")
-    T.eq(ui.drinkIcon.points[1][4], 14, "the drink offer icon sits in the portal icon column")
-    T.eq(ui.drinkIcon.width, 18, "the drink offer icon keeps its 18px size")
-    T.eq(ui.drinkLabel.points[1][4], 38, "the drink name follows its icon")
-    T.eq(ui.offerDrinkCheck.points[1][4], 244, "the drink check aligns with the portal check column")
-    T.eq(ui.drinkEdit.points[1][4], 278, "the drink price box aligns with the portal price column")
-    T.eq(ui.drinkGLabel.points[1][4], 334, "the drink g label aligns with the portal g column")
+    T.eq(ui.waterIcon.points[1][4], 14, "the water offer icon sits in the portal icon column")
+    T.eq(ui.waterIcon.width, 18, "the water offer icon keeps its 18px size")
+    T.eq(ui.waterLabel.points[1][4], 38, "the water name follows its icon")
+    T.eq(ui.offerWaterCheck.points[1][4], 244, "the water check aligns with the portal check column")
+    T.eq(ui.waterEdit.points[1][4], 278, "the water price box aligns with the portal price column")
+    T.eq(ui.waterGLabel.points[1][4], 334, "the water g label aligns with the portal g column")
 
-    -- The offer icons carry the refreshment textures (symbolic: the picks
+    -- The offer icons carry the Muber Eats textures (symbolic: the picks
     -- live in Constants so the UI cannot drift from them).
-    T.eq(ui.foodIcon.texture, mage.env.Muber.Constants.RefreshmentIcons.Food, "the food icon uses the food texture")
-    T.eq(ui.drinkIcon.texture, mage.env.Muber.Constants.RefreshmentIcons.Drink, "the drink icon uses the drink texture")
+    T.eq(ui.foodIcon.texture, mage.env.Muber.Constants.MuberEatsIcons.Food, "the food icon uses the food texture")
+    T.eq(ui.waterIcon.texture, mage.env.Muber.Constants.MuberEatsIcons.Water, "the water icon uses the water texture")
 
     -- The coin (user pick 2026-12-21) sits in front of the Default price
     -- label; the label shifts right to make room.
@@ -1273,7 +1273,7 @@ T.test("MUB-37: the offer rows mirror the portal row layout and the Default pric
     T.clean(world)
 end)
 
-T.test("MUB-34: the Find request row gates refreshments on the selected listing", function()
+T.test("MUB-34: the Find request row gates muberEats on the selected listing", function()
     local world = T.newWorld()
     local customer = world:addClient("B")
     T.settle(world)
@@ -1284,24 +1284,24 @@ T.test("MUB-34: the Find request row gates refreshments on the selected listing"
 
     -- Nothing selected: both request checkboxes stay hidden.
     T.eq(ui.foodCheck.shown, false, "food request hidden with no selection")
-    T.eq(ui.drinkCheck.shown, false, "drink request hidden with no selection")
+    T.eq(ui.waterCheck.shown, false, "water request hidden with no selection")
 
     -- A selected listing that offers nothing: still hidden.
     ui.mageRows[1]:RunScript("OnClick")
     T.eq(ui.selectedMage, "Mage One", "the mage is selected")
     T.eq(ui.foodCheck.shown, false, "food hidden when the listing offers none")
-    T.eq(ui.drinkCheck.shown, false, "drink hidden when the listing offers none")
+    T.eq(ui.waterCheck.shown, false, "water hidden when the listing offers none")
 
     -- The same listing offers both: shown, unchecked, prices on the labels.
     injectListings(customer, {
-        { name = "Mage One", prices = { SW = 5 }, food = "0", drink = "2" },
+        { name = "Mage One", prices = { SW = 5 }, food = "0", water = "2" },
     })
     ui:Refresh()
     T.eq(ui.foodCheck.shown, true, "food shown when offered")
-    T.eq(ui.drinkCheck.shown, true, "drink shown when offered")
+    T.eq(ui.waterCheck.shown, true, "water shown when offered")
     T.eq(ui.foodCheck:GetChecked(), false, "food starts unchecked")
     T.ok(ui.findFoodLabel.text:find("free", 1, true), "the free food price reads on the label")
-    T.ok(ui.findDrinkLabel.text:find("2g", 1, true), "the drink price reads on the label")
+    T.ok(ui.findWaterLabel.text:find("2g", 1, true), "the water price reads on the label")
 
     -- Ticking food records the rider-side request state and survives the
     -- refresh while the offer stands.
@@ -1312,55 +1312,55 @@ T.test("MUB-34: the Find request row gates refreshments on the selected listing"
     T.eq(ui.findFood, true, "the tick survives a refresh while offered")
 
     -- The listing withdraws food: the check hides and the tick clears, so a
-    -- stale tick can never ride a later request. Drink is unaffected.
+    -- stale tick can never ride a later request. Water is unaffected.
     injectListings(customer, {
-        { name = "Mage One", prices = { SW = 5 }, drink = "2" },
+        { name = "Mage One", prices = { SW = 5 }, water = "2" },
     })
     ui:Refresh()
     T.eq(ui.foodCheck.shown, false, "food hides when the offer withdraws")
     T.eq(ui.findFood, nil, "the stale food tick clears")
-    T.eq(ui.drinkCheck.shown, true, "the drink request is unaffected")
+    T.eq(ui.waterCheck.shown, true, "the water request is unaffected")
     T.clean(world)
 end)
 
-T.test("MUB-34: a ticked refreshment rides the request and counts on both sides", function()
+T.test("MUB-34: a ticked Muber Eats rides the request and counts on both sides", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
     T.ok(mage.env.Muber.Services.SetOnline(true))
-    -- Offer food free and a priced drink before the beacon goes out. The
+    -- Offer food free and a priced water before the beacon goes out. The
     -- setters broadcast (the same pattern as SetPrice/SetFree): checking
     -- normalizes the empty price to free, then the price edit replaces it.
     -- Settle delivers the beacons to the rider.
-    mage.env.Muber.Services.SetRefreshment("food", true)
-    mage.env.Muber.Services.SetRefreshment("drink", true)
-    mage.env.Muber.Services.SetRefreshmentPrice("drink", "2")
+    mage.env.Muber.Services.SetMuberEats("food", true)
+    mage.env.Muber.Services.SetMuberEats("water", true)
+    mage.env.Muber.Services.SetMuberEatsPrice("water", "2")
     T.settle(world)
 
     local ui = openWindow(customer)
     ui.mageRows[1]:RunScript("OnClick")
     T.ok(ui.foodCheck.shown, "the food request appears")
-    T.ok(ui.drinkCheck.shown, "the drink request appears")
+    T.ok(ui.waterCheck.shown, "the water request appears")
     ui.foodCheck:RunScript("OnClick")
-    ui.drinkCheck:RunScript("OnClick")
+    ui.waterCheck:RunScript("OnClick")
     ui.requestButton:RunScript("OnClick")
     T.settle(world)
 
-    T.eq(customer.env.MuberDB.outgoing[1].refreshments, "FD", "the request carries both refreshments")
-    T.eq(customer.env.MuberDB.stats.rider.refreshmentsRequested, 1, "the rider counter bumps on send")
-    T.eq(mage.env.MuberDB.stats.provider.refreshments, 0, "the driver counter waits for acceptance")
+    T.eq(customer.env.MuberDB.outgoing[1].muberEats, "FW", "the request carries both muberEats")
+    T.eq(customer.env.MuberDB.stats.rider.muberEatsRequested, 1, "the rider counter bumps on send")
+    T.eq(mage.env.MuberDB.stats.provider.muberEats, 0, "the driver counter waits for acceptance")
 
-    -- The driver sees the refreshments on the request row and accepting
+    -- The driver sees the muberEats on the request row and accepting
     -- counts them alongside the portal.
     local mageUI = openWindow(mage)
     mageUI:SelectTab("portals")
     T.ok(mageUI.requestRows[1].shown, "the request lands on My Portals")
     T.ok(mageUI.requestRows[1].label.text:find("food", 1, true), "the row names the food request")
-    T.ok(mageUI.requestRows[1].label.text:find("drink", 1, true), "the row names the drink request")
+    T.ok(mageUI.requestRows[1].label.text:find("water", 1, true), "the row names the water request")
     mageUI.requestRows[1].accept:RunScript("OnClick")
     T.settle(world)
-    T.eq(mage.env.MuberDB.stats.provider.refreshments, 1, "accepting counts the refreshment")
+    T.eq(mage.env.MuberDB.stats.provider.muberEats, 1, "accepting counts the Muber Eats")
     T.eq(mage.env.MuberDB.stats.provider.portals, 1, "the portal counter still counts it")
     T.clean(world)
 end)
@@ -1761,11 +1761,11 @@ T.test("a schema 11 database without a minimap table migrates cleanly", function
     T.eq(client.env.MuberDB.minimap.minimapPos,
         client.env.Muber.MinimapLayout.DefaultAngle, "default angle filled in")
     T.ok(client.env.Muber.MinimapButton.button, "button still created after migration")
-    -- MUB-34: v11 saves predate the refreshment keys too; the sanitize pass
+    -- MUB-34: v11 saves predate the Muber Eats keys too; the sanitize pass
     -- must fill in the defaults instead of leaving nils.
     T.eq(client.env.MuberDB.offerFood, false, "food offer defaults to off")
     T.eq(client.env.MuberDB.foodPrice, "", "food price defaults to empty (free)")
-    T.eq(client.env.MuberDB.drinkPrice, "", "drink price defaults to empty (free)")
+    T.eq(client.env.MuberDB.waterPrice, "", "water price defaults to empty (free)")
     T.clean(world)
 end)
 
@@ -1811,11 +1811,11 @@ T.test("the stats tab renders provider and rider rows from the counters (MUB-33)
     local client = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS, db = {
         stats = {
             provider = {
-                portals = 3, gold = 2.5, reviewsReceived = 2, reviewPoints = 7, refreshments = 1,
+                portals = 3, gold = 2.5, reviewsReceived = 2, reviewPoints = 7, muberEats = 1,
                 perCity = { SW = { portals = 2, gold = 2 }, IF = { portals = 1, gold = 0.5 } },
             },
             rider = {
-                requests = 5, accepted = 3, gold = 4, refreshmentsRequested = 2,
+                requests = 5, accepted = 3, gold = 4, muberEatsRequested = 2,
                 perCity = { SW = { requests = 4, accepted = 2, gold = 3 } },
             },
         },
@@ -1839,7 +1839,7 @@ T.test("the stats tab renders provider and rider rows from the counters (MUB-33)
     T.ok(providerText:find("Accepted portals: 3", 1, true), providerText)
     T.ok(providerText:find("Gold earned: 2.50g", 1, true), providerText)
     T.ok(providerText:find("Reviews received: 2 (avg 3.5/5)", 1, true), providerText)
-    T.ok(providerText:find("Refreshments provided: 1", 1, true), providerText)
+    T.ok(providerText:find("Muber Eats provided: 1", 1, true), providerText)
     T.ok(providerText:find("Per city:", 1, true), providerText)
     T.ok(providerText:find("Stormwind: 2 portals, 2g", 1, true), providerText)
     T.ok(providerText:find("Ironforge: 1 portal, 0.50g", 1, true), providerText)
@@ -1850,7 +1850,7 @@ T.test("the stats tab renders provider and rider rows from the counters (MUB-33)
     T.ok(riderText:find("Requests sent: 5", 1, true), riderText)
     T.ok(riderText:find("Accepted: 3", 1, true), riderText)
     T.ok(riderText:find("Gold spent: 4g", 1, true), riderText)
-    T.ok(riderText:find("Refreshments requested: 2", 1, true), riderText)
+    T.ok(riderText:find("Muber Eats requested: 2", 1, true), riderText)
     T.ok(riderText:find("Per city:", 1, true), riderText)
     T.ok(riderText:find("Stormwind: 4 requests, 2 accepted, 3g", 1, true), riderText)
     T.clean(world)

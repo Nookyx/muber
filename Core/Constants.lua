@@ -153,14 +153,14 @@ NS.TabIcons = {
     Stats = { Texture = "Interface\\Icons\\INV_Misc_Note_01" }, -- note
 }
 
--- Refreshment icons: the highest-level conjured food and drink a mage can
+-- Muber Eats icons: the highest-level conjured food and water a mage can
 -- offer. Food is the cinnamon roll (conjured treat, item 22895, requires 55);
--- drink is inv_drink_18 (FileDataID 132805). Both texture paths were verified
+-- water is inv_drink_18 (FileDataID 132805). Both texture paths were verified
 -- present in the Forever interface files; UI-only art, the wire never reads
 -- them.
-NS.RefreshmentIcons = {
+NS.MuberEatsIcons = {
     Food = "Interface\\Icons\\INV_Misc_Food_73CinnamonRoll",
-    Drink = "Interface\\Icons\\inv_drink_18",
+    Water = "Interface\\Icons\\inv_drink_18",
 }
 
 -- The coin icon in front of the My Portals Default price row (FileDataID
@@ -191,15 +191,15 @@ NS.Defaults = {
     -- NS.NoteMaxChars) that rides the D beacon's field 11 and shows in the
     -- Find tab for the selected listing. Empty means "no note".
     note = "",
-    -- The refreshment offer switches and prices (schema 15). The boolean is
+    -- The Muber Eats offer switches and prices (schema 15). The boolean is
     -- the offer switch; the string is the price when offered ("0" = free,
     -- "" = never priced; the check handler normalizes "" to "0" so the wire
     -- always carries a price when the offer stands). Unchecking keeps the
     -- price string; rechecking restores it.
     offerFood = false,
-    offerDrink = false,
+    offerWater = false,
     foodPrice = "",
-    drinkPrice = "",
+    waterPrice = "",
     -- The last price the player set per portal, so a reset (or a new session)
     -- can offer it back with one click. Recorded by Services.SetPrice on the
     -- portal path only; preserved by ResetPrice. No schemaVersion bump: the
@@ -214,22 +214,22 @@ NS.Defaults = {
     -- bookings and confirmed earnings; the rider side tracks requests,
     -- acceptances and spend. Per-city rows are created on first use by
     -- Services.BumpStats and sanitized by Database.Initialize; the Stats tab
-    -- reads them. The reviews and refreshments counters are fed by the
-    -- refreshment and review flows.
+    -- reads them. The reviews and muberEats counters are fed by the
+    -- Muber Eats and review flows.
     stats = {
         provider = {
             portals = 0,          -- accepted incoming bookings
             gold = 0,             -- confirmed earnings
             reviewsReceived = 0,  -- count of star reviews received
             reviewPoints = 0,     -- sum of the star ratings behind the count
-            refreshments = 0,     -- bookings that carried food/drink
+            muberEats = 0,        -- bookings that carried food/water
             perCity = {},         -- { [code] = { portals, gold } }
         },
         rider = {
             requests = 0,         -- outgoing portal requests sent
             accepted = 0,         -- requests that reached Accepted
             gold = 0,             -- confirmed spend
-            refreshmentsRequested = 0,
+            muberEatsRequested = 0,
             perCity = {},         -- { [code] = { requests, accepted, gold } }
         },
     },
@@ -279,6 +279,6 @@ Constants.MinimapIcons = NS.MinimapIcons
 Constants.MinimapLayout = NS.MinimapLayout
 Constants.TabIcons = NS.TabIcons
 Constants.Defaults = NS.Defaults
-Constants.RefreshmentIcons = NS.RefreshmentIcons
+Constants.MuberEatsIcons = NS.MuberEatsIcons
 Constants.StarIcon = NS.StarIcon
 Constants.CoinIcon = NS.CoinIcon

@@ -18,8 +18,8 @@ end
 -- so a corrupt save can never feed the Stats tab. Runs on every Initialize,
 -- old saves included; the field lists mirror NS.Defaults.stats.
 local StatsShape = {
-    provider = { counters = { "portals", "gold", "reviewsReceived", "reviewPoints", "refreshments" }, cityFields = { "portals", "gold" } },
-    rider = { counters = { "requests", "accepted", "gold", "refreshmentsRequested" }, cityFields = { "requests", "accepted", "gold" } },
+    provider = { counters = { "portals", "gold", "reviewsReceived", "reviewPoints", "muberEats" }, cityFields = { "portals", "gold" } },
+    rider = { counters = { "requests", "accepted", "gold", "muberEatsRequested" }, cityFields = { "requests", "accepted", "gold" } },
 }
 
 local function SanitizeStats()
@@ -84,14 +84,14 @@ function Database.Initialize()
         end
     end
 
-    -- The refreshment offer switches and prices (schema 15). The
+    -- The Muber Eats offer switches and prices (schema 15). The
     -- booleans coerce; the price strings survive only as sanitized gold text
     -- (empty stays empty: it means "free when offered"). Runs on every
     -- Initialize, old saves included.
     MuberDB.offerFood = not not MuberDB.offerFood
-    MuberDB.offerDrink = not not MuberDB.offerDrink
+    MuberDB.offerWater = not not MuberDB.offerWater
     MuberDB.foodPrice = UtilMod.SanitizeGoldText(MuberDB.foodPrice)
-    MuberDB.drinkPrice = UtilMod.SanitizeGoldText(MuberDB.drinkPrice)
+    MuberDB.waterPrice = UtilMod.SanitizeGoldText(MuberDB.waterPrice)
 
     -- The driver note (schema 16). SanitizeNote is the single cap
     -- writer (whitespace collapse, 64-char limit); a corrupt or over-long

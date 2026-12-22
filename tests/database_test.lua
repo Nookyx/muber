@@ -13,10 +13,10 @@ T.test("fresh database gets defaults", function()
     T.eq(db.stats.rider.gold, 0)
     T.eq(db.online, false)
     T.eq(db.free, false)
-    T.eq(db.offerFood, false) -- MUB-34 refreshment offers
-    T.eq(db.offerDrink, false)
+    T.eq(db.offerFood, false) -- MUB-34 Muber Eats offers
+    T.eq(db.offerWater, false)
     T.eq(db.foodPrice, "")
-    T.eq(db.drinkPrice, "")
+    T.eq(db.waterPrice, "")
     T.eq(db.note, "") -- MUB-36 driver note
     T.clean(world)
 end)

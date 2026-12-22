@@ -39,10 +39,10 @@ local function ChannelFlag()
     return (at and Now() - at < 180 and TransportMod.OnNetwork()) and "1" or "0"
 end
 
--- The wire price for one offered refreshment. "" (never priced)
+-- The wire price for one offered Muber Eats. "" (never priced)
 -- rides as "0" (free); anything else rides verbatim so the raw text the
 -- provider typed reaches the rider unchanged.
-local function RefreshmentWirePrice(priceKey)
+local function MuberEatsWirePrice(priceKey)
     local price = MuberDB and MuberDB[priceKey]
     if type(price) == "string" and price ~= "" then return price end
     return "0"
@@ -55,24 +55,24 @@ function Beacons.BuildBeacon()
         "D", ProtocolModVersion, UtilMod.FactionCode(), NS.Version,
         ChannelFlag(), UtilMod.RealmName() or "", UtilMod.ZoneName(), summary,
     }
-    -- The additive refreshment tail. Field 9 is food, field 10
-    -- drink: "" when the driver offers nothing, "0" when offered free,
+    -- The additive Muber Eats tail. Field 9 is food, field 10
+    -- water: "" when the driver offers nothing, "0" when offered free,
     -- else the provider's price string. Both fields ride together once
     -- either offer stands, so the tail shape stays stable; with neither
     -- offered the beacon keeps exactly eight fields.
     --
     -- Field 11 is the single global driver note ("" never rides:
-    -- empty means no note). When the note rides without refreshment offers,
+    -- empty means no note). When the note rides without Muber Eats offers,
     -- fields 9/10 ride as "" placeholders so the tail slots stay contiguous
     -- (no nil holes before field 11); with nothing configured at all the
     -- beacon stays at eight fields, exactly as before.
     local offerFood = MuberDB and MuberDB.offerFood
-    local offerDrink = MuberDB and MuberDB.offerDrink
+    local offerWater = MuberDB and MuberDB.offerWater
     local note = MuberDB and MuberDB.note
     if type(note) ~= "string" or note == "" then note = nil end
-    if offerFood or offerDrink then
-        fields[9] = offerFood and RefreshmentWirePrice("foodPrice") or ""
-        fields[10] = offerDrink and RefreshmentWirePrice("drinkPrice") or ""
+    if offerFood or offerWater then
+        fields[9] = offerFood and MuberEatsWirePrice("foodPrice") or ""
+        fields[10] = offerWater and MuberEatsWirePrice("waterPrice") or ""
     elseif note then
         fields[9] = ""
         fields[10] = ""

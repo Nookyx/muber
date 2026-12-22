@@ -199,11 +199,11 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
     -- the price stays wire-compatible for one release cycle.
     local portalCode, price = fields[3], UtilMod.ClampGold(fields[4], 0)
     local requesterFaction = fields[5]
-    -- Field 7 carries the rider's refreshment request ("F", "D" or
-    -- "FD"); anything else (absent, empty, malformed) means nothing requested,
+    -- Field 7 carries the rider's Muber Eats request ("F", "W" or
+    -- "FW"); anything else (absent, empty, malformed) means nothing requested,
     -- so a bad flag can never sink the request itself.
-    local refreshments = fields[7]
-    if refreshments ~= "F" and refreshments ~= "D" and refreshments ~= "FD" then refreshments = nil end
+    local muberEats = fields[7]
+    if muberEats ~= "F" and muberEats ~= "W" and muberEats ~= "FW" then muberEats = nil end
     local portal = ConstantsMod.PortalByCode[portalCode]
     if requesterFaction ~= UtilMod.FactionCode() then
         SendUnavailable(sender, portalCode, "Different faction")
@@ -226,7 +226,7 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
     if FindIncoming(sender, portalCode) then return true end
 
     table.insert(MuberDB.incoming, 1, {
-        customer = sender, portalCode = portalCode, price = price, refreshments = refreshments,
+        customer = sender, portalCode = portalCode, price = price, muberEats = muberEats,
         status = "New", transport = requestTransport or "ADDON", created = UtilMod.Now(),
     })
     TrimRequests()
@@ -334,12 +334,12 @@ function Services.ReceiveBeacon(sender, fields, distribution)
 
     local identity = UtilMod.PlayerIdentity(sender)
     if not identity then return end
-    -- The additive refreshment tail. Field 9 is food, field 10
-    -- drink: "" (or absent) means the driver offers nothing, "0" means free.
+    -- The additive Muber Eats tail. Field 9 is food, field 10
+    -- water: "" (or absent) means the driver offers nothing, "0" means free.
     -- Field 11 is the driver's single global note: "" (or absent)
     -- means no note. The listing table is replaced wholesale, so a withdrawn
     -- offer or note simply disappears from the listing on the next beacon.
-    local food, drink, note = fields[9], fields[10], fields[11]
+    local food, water, note = fields[9], fields[10], fields[11]
     NS.State.listings[identity.canonicalKey] = {
         name = identity.displayName, canonicalKey = identity.canonicalKey,
         whisperAddress = identity.whisperAddress,
@@ -347,7 +347,7 @@ function Services.ReceiveBeacon(sender, fields, distribution)
         zone = zone or "Unknown", prices = prices, seen = UtilMod.Now(),
         via = distribution, channelFlag = channelFlag == "1",
         food = (type(food) == "string" and food ~= "") and food or nil,
-        drink = (type(drink) == "string" and drink ~= "") and drink or nil,
+        water = (type(water) == "string" and water ~= "") and water or nil,
         note = (type(note) == "string" and note ~= "") and note or nil,
     }
     DiscoveryMod.RememberMage(sender, distribution, sender)
@@ -517,17 +517,17 @@ function Services.SetFree(enabled)
     NS.Mod("UI.MainFrame"):Refresh()
 end
 
--- The refreshment offer switches (kind "food" or "drink"). Checking
+-- The Muber Eats offer switches (kind "food" or "water"). Checking
 -- normalizes an empty price to "0" (free) so the wire always carries a price
 -- string when the offer stands; unchecking keeps the price string for the
 -- next check. The beacon tail carries the offers; riders request them per
--- booking through RequestPortal's refreshment flag.
-function Services.SetRefreshment(kind, offered)
+-- booking through RequestPortal's Muber Eats flag.
+function Services.SetMuberEats(kind, offered)
     local priceKey, offerKey, label
     if kind == "food" then
         priceKey, offerKey, label = "foodPrice", "offerFood", "Food"
-    elseif kind == "drink" then
-        priceKey, offerKey, label = "drinkPrice", "offerDrink", "Drink"
+    elseif kind == "water" then
+        priceKey, offerKey, label = "waterPrice", "offerWater", "Water"
     else
         return false
     end
@@ -540,15 +540,15 @@ function Services.SetRefreshment(kind, offered)
     return true
 end
 
--- The refreshment offer price. The raw sanitized text stores (not a
+-- The Muber Eats offer price. The raw sanitized text stores (not a
 -- FormatGold rendering), so "2.5" never becomes "2.50"; an empty box means
 -- free and the wire renders it as "0" when the offer stands.
-function Services.SetRefreshmentPrice(kind, text)
+function Services.SetMuberEatsPrice(kind, text)
     local priceKey
     if kind == "food" then
         priceKey = "foodPrice"
-    elseif kind == "drink" then
-        priceKey = "drinkPrice"
+    elseif kind == "water" then
+        priceKey = "waterPrice"
     else
         return false
     end
@@ -576,7 +576,7 @@ end
 -- price for the destination (field 3 keeps its wire position), and the
 -- requester pays that price; the mage's per-city last-price memory stays a
 -- mage-side affordance only.
-function Services.RequestPortal(mage, portalCode, refreshments)
+function Services.RequestPortal(mage, portalCode, muberEats)
     local portal = ConstantsMod.PortalByCode[portalCode]
     local mageKey = UtilMod.NameKey(mage)
     local listing = mageKey and NS.State.listings[mageKey]
@@ -588,14 +588,14 @@ function Services.RequestPortal(mage, portalCode, refreshments)
         UtilMod.Print("That Driver does not advertise this destination.")
         return false
     end
-    -- The rider may request the driver's conjured food and drink.
+    -- The rider may request the driver's conjured food and water.
     -- The flag rides as wire field 7, only when something is requested
-    -- ("F", "D" or "FD"); anything else is ignored so a malformed flag can
+    -- ("F", "W" or "FW"); anything else is ignored so a malformed flag can
     -- never sink the portal request itself.
-    if refreshments ~= "F" and refreshments ~= "D" and refreshments ~= "FD" then refreshments = nil end
+    if muberEats ~= "F" and muberEats ~= "W" and muberEats ~= "FW" then muberEats = nil end
     local price = UtilMod.ClampGold(listing.prices[portalCode])
     local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(price), UtilMod.FactionCode(), UtilMod.RealmName() or "" }
-    if refreshments then fields[7] = refreshments end
+    if muberEats then fields[7] = muberEats end
     local target = listing.whisperAddress or listing.name
     local sent, transport = SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R"), "ADDON"
     if not sent then
@@ -604,11 +604,11 @@ function Services.RequestPortal(mage, portalCode, refreshments)
     end
     table.insert(MuberDB.outgoing, 1, {
         mage = listing.name, whisperAddress = target, portalCode = portalCode, price = price, transport = transport,
-        refreshments = refreshments, status = "Pending", created = UtilMod.Now(),
+        muberEats = muberEats, status = "Pending", created = UtilMod.Now(),
     })
     TrimRequests()
     BumpStats("rider", "requests", portalCode)
-    if refreshments then BumpStats("rider", "refreshmentsRequested", portalCode) end
+    if muberEats then BumpStats("rider", "muberEatsRequested", portalCode) end
     UtilMod.Print("Portal request sent to " .. UtilMod.ShortName(mage) .. ".")
     -- A short friendly note so the mage knows the destination and
     -- the price the requester pays. Plain chat, never the booking path.
@@ -647,9 +647,9 @@ function Services.ReplyToRequest(requestOrIndex, accept)
     request.responseTransport, request.updated = "ADDON", UtilMod.Now()
     if accept then
         BumpStats("provider", "portals", request.portalCode)
-        -- A booking that carried a refreshment request also counts
-        -- as a refreshment served; a plain booking counts as the portal only.
-        if request.refreshments then BumpStats("provider", "refreshments", request.portalCode) end
+        -- A booking that carried a Muber Eats request also counts
+        -- as a Muber Eats served; a plain booking counts as the portal only.
+        if request.muberEats then BumpStats("provider", "muberEats", request.portalCode) end
         UtilMod.Print("Accepted " .. UtilMod.ShortName(request.customer) .. ". Invite them or join their party manually before casting.")
         -- A short friendly reply with the destination and the price
         -- the requester pays. Plain chat, never the booking path.
