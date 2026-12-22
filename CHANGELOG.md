@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.0-beta.2
+- Status line: the Find tab's presence circle now anchors RIGHT-to-LEFT on the status text (the text's LEFT edge midpoint is the label's vertical centre), so the 19px circle stays vertically centred on the text at any font height. The previous hand-computed TOPLEFT offset assumed a taller line than `GameFontNormal` has, so the circle read slightly low against the text (maintainer playtest finding on 0.15.0-beta.1). No behavior, wire or schema change.
+
 ## 0.15.0-beta.1
 - MUB-48: both portal tables carry yellow column headers (#ffd100, the same gold the selection borders use) with a hairline divider before the data rows: Find a Portal reads Mage / Zone / Portals (the "Driver" header renames to "Mage"), My Portals reads Portal / Offer / Price with the "Muber Eats" label joining the header band on the right. The My Portals rows move down to make room for the band, the row pitch tightens 34 -> 32 so the three-row stack still ends above the free/default line, and the free/default and note rows shift down with it; the Requests section is untouched. No wire or schema change.
 - Status line restyled: the Find tab's presence circle is drawn at the atlas's native 19px (the old 10px draw downscaled it) and vertically centred on the text; the status text uses the larger `GameFontNormal` font at the same height as the My Portals offering-state label, so both tabs' first rows line up. Connected text is green (the same colour My Portals uses for OFFERING); disconnected stays dusty rose. No behavior, wire or schema change.

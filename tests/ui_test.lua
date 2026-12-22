@@ -660,6 +660,28 @@ T.test("the status line reports the network state and listing count", function()
     T.clean(world)
 end)
 
+T.test("the status dot is vertically centred on the status text", function()
+    -- The 19px circle anchored TOPLEFT at a hand-computed offset read low
+    -- against GameFontNormal in game: the offset assumed a taller line than
+    -- the font has. Anchoring the dot's RIGHT edge to the text's LEFT edge
+    -- midpoint (the label's vertical centre) keeps the circle centred on the
+    -- text at any font height, and keeps the old horizontal span: the dot's
+    -- right edge sits 6px left of the text.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    local point = ui.statusDot.points[1]
+    T.eq(point[1], "RIGHT", "the dot anchors by its right edge")
+    T.eq(point[2], ui.statusText, "the dot anchors to the status text itself")
+    T.eq(point[3], "LEFT", "the text's LEFT edge midpoint is the label's vertical centre")
+    T.eq(point[4], -6, "the dot keeps its 6px gap to the text")
+    T.eq(point[5], 0, "the dot shares the text's vertical centre")
+    T.eq(ui.statusDot:GetNumPoints(), 1, "the dot carries exactly one anchor")
+    T.clean(world)
+end)
+
 T.test("a failing minimap refresh cannot take down the panel refresh", function()
     -- UI:Refresh() pcall-wraps the minimap refresh, so one
     -- widget's failure can never abort the tab refreshes again (the beta.4

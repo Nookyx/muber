@@ -965,19 +965,19 @@ function UI:Show()
         -- ----- Find a Portal tab -----
         local find = AddTab("find", "Find a Portal", tabIcons.Find)
 
-        -- Blizzard's own presence circle from the
-        -- friends frame (friends-status-online / friends-status-offline
-        -- atlases), set untinted in RefreshFind like Blizzard_SocialUIShared
-        -- does; the soft colors are baked into the art. Drawn at the atlas's
-        -- native 19x19 (the old 10px draw downscaled it) and vertically
-        -- centred on the status text. The text uses GameFontNormal at the
-        -- same y as the My Portals offering-state label, so the Find and My
-        -- Portals first rows line up; it starts after the wider dot and
-        -- still reaches the x=820 right margin (37 + 783).
+        -- Blizzard's own presence circle from the friends frame
+        -- (friends-status-online / friends-status-offline atlases), set
+        -- untinted in RefreshFind like Blizzard_SocialUIShared does; the soft
+        -- colors are baked into the art, drawn at the native 19x19. The circle
+        -- anchors RIGHT-to-LEFT on the status text: the text's LEFT edge
+        -- midpoint is the label's vertical centre, so the circle stays centred
+        -- at any font height, where the old hand-computed TOPLEFT offset
+        -- assumed a taller line than GameFontNormal has and read low in game.
+        -- The -6 gap keeps the old span; the text reaches the x=820 margin.
+        self.statusText = CreateLabel(find, "Not connected to MuberNet", 37, -6, 783, "GameFontNormal")
         self.statusDot = find:CreateTexture(nil, "ARTWORK")
         self.statusDot:SetSize(19, 19)
-        self.statusDot:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -4)
-        self.statusText = CreateLabel(find, "Not connected to MuberNet", 37, -6, 783, "GameFontNormal")
+        self.statusDot:SetPoint("RIGHT", self.statusText, "LEFT", -6, 0)
         -- Scan moved off the status row onto the city filter row,
         -- right-aligned to the same x=820 right
         -- margin the lists now reach, so the status row is text only and the
