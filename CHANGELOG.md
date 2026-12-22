@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0-beta.4
+- No player-facing changes and no wire or schema changes: a maintenance
+  release that restructures the codebase (per-tab UI files, per-area test
+  files) and slims the docs; behavior is identical to 0.15.0-beta.3.
+
 ## 0.15.0-beta.3
 - MUB-52: the main window grows from 860x600 to 1280x720 (content 1252x644) and every tab realigns to it: the lists widen to 1228px, the Find columns spread (Mage 290, Zone 180, the portal column at 496), the Find list viewport grows 262 to 340, My Portals gains a column divider at x=620 with the Muber Eats block shifted right of it and the driver note box stretching to the right margin, the request rows right-align their Accept/Decline buttons, and the Statistics columns split at x=640. The generic widget factories (buttons, headers, selection borders, numeric and text edit boxes) move to `UI/Widgets.lua`, and a new boxed-panel factory lands there for MUB-51. No wire or schema change.
 - MUB-51: the Find tab's "Request a portal from <mage>" section sits in a bordered box per the draft: a dark fill (#1f1a13) with a 1px border (#5a4a2a) spanning the selection header, the destination buttons with prices, the Request Portal button, the Muber Eats row and the latest-request line; the rate row stays outside the box. The box is always shown, since the section always carries the no-selection hint. No wire or schema change.
