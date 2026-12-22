@@ -372,7 +372,9 @@ function UI:RefreshFind()
     local allListings = ServicesMod.ListingsSorted()
     if TransportMod.OnNetwork() then
         self.statusDot:SetAtlas("friends-status-online")
-        self.statusText:SetText("Connected to MuberNet - " .. #allListings .. " Drivers offering")
+        -- Green, the same colour the My Portals offering-state label uses
+        -- for OFFERING, so both tabs read the same state the same way.
+        self.statusText:SetText("|cff78c778Connected to MuberNet - " .. #allListings .. " Drivers offering|r")
     else
         self.statusDot:SetAtlas("friends-status-offline")
         self.statusText:SetText("|cffcc7777Not connected to MuberNet|r")
@@ -956,12 +958,16 @@ function UI:Show()
         -- Blizzard's own presence circle from the
         -- friends frame (friends-status-online / friends-status-offline
         -- atlases), set untinted in RefreshFind like Blizzard_SocialUIShared
-        -- does; the soft colors are baked into the art. Size and anchors stay
-        -- so the layout pins hold.
+        -- does; the soft colors are baked into the art. Drawn at the atlas's
+        -- native 19x19 (the old 10px draw downscaled it) and vertically
+        -- centred on the status text. The text uses GameFontNormal at the
+        -- same y as the My Portals offering-state label, so the Find and My
+        -- Portals first rows line up; it starts after the wider dot and
+        -- still reaches the x=820 right margin (37 + 783).
         self.statusDot = find:CreateTexture(nil, "ARTWORK")
-        self.statusDot:SetSize(10, 10)
-        self.statusDot:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -10)
-        self.statusText = CreateLabel(find, "Not connected to MuberNet", 28, -8, 792, "GameFontHighlightSmall")
+        self.statusDot:SetSize(19, 19)
+        self.statusDot:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -4)
+        self.statusText = CreateLabel(find, "Not connected to MuberNet", 37, -6, 783, "GameFontNormal")
         -- Scan moved off the status row onto the city filter row,
         -- right-aligned to the same x=820 right
         -- margin the lists now reach, so the status row is text only and the

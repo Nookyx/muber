@@ -157,6 +157,31 @@ entry carries:
 - Revisit: none expected; the star paint is self-contained in the Find tab
   build block.
 
+## 2026-12-22 - Status line styling (no ticket)
+
+- Decision: the Find tab's presence circle draws at the atlas's native
+  19x19 (the `friends-status-online/offline` elements are 19px in
+  `uifriends.blp`; the old 10px draw downscaled them) and centers on the
+  status text; the text moves to `GameFontNormal` at y -6, the same row the
+  My Portals offering-state label uses, so the two tabs' first rows line
+  up; the connected text takes the `78c778` green the offering label uses
+  for OFFERING.
+- Alternatives:
+  - Draw the dot at 38px from the `-2x` atlas (4/10): double the native
+    size reads oversized next to 12px text; the ticket asked for "larger",
+    and native size already is the enlargement (10 -> 19).
+  - Size the font in pixels (3/10): font heights are scale-dependent at
+    runtime; picking the client's own font object is the stable route.
+  - Keep `GameFontHighlightSmall` and only move the y (5/10): the ticket
+    explicitly asked for a larger text size and color, and the small font
+    is the addon-wide row font the status line was meant to stand out from.
+- Why: the ticket asked for a bigger dot, bigger/colored text, and
+  alignment with the My Portals offering-state row; all three land without
+  touching any layout pin the tests hold (the status row has no column
+  neighbours).
+- Revisit: if the 19px dot reads too large or small in playtest, the size
+  is a one-line change; the atlas choice stays either way.
+
 Resolved entries accumulate in `docs/archive/DECISIONS-history.md`; the
-23 entries of the 2026-12-21 cycle and the two approved 2026-12-22 entries
-are already there.
+23 entries of the 2026-12-21 cycle and the three approved 2026-12-22
+entries are already there.

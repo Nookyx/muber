@@ -389,7 +389,14 @@ B is a trial account whose sends never reach A.
       ("Rate this driver N/5.") still appears on hover.
    d. Clicking a star still sends the rating and flips the row to
       "Rated N/5".
-5. Regression sweep: no new Lua errors on load, tab switches or portal-row
+5. Status line (single client, Find a Portal tab):
+   a. The presence circle is visibly larger than the old small dot (drawn
+      at the atlas's native 19px) and stays vertically centred on the text.
+   b. Connected: the text is green ("Connected to MuberNet - N Drivers
+      offering"); disconnected: dusty rose ("Not connected to MuberNet").
+   c. The status row sits at the same height as the My Portals "Portal
+      service: ..." row (the two first rows line up when switching tabs).
+6. Regression sweep: no new Lua errors on load, tab switches or portal-row
    refreshes.
 
 Record results below when run:

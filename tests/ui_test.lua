@@ -277,8 +277,15 @@ T.test("the window content spans the full width", function()
     T.eq(scan.width, 76, "Scan width")
     T.eq(scan.points[1][4] + scan.width, 820, "Scan's right edge reaches the right margin")
 
-    -- Status row: the text spans from the dot to the right margin.
-    T.eq(ui.statusText.width, 792, "the status text spans to the right margin")
+    -- Status row (MUB batch task 5): the dot is drawn at the atlas's native
+    -- 19x19 and the text uses GameFontNormal at the My Portals label's y,
+    -- spanning from after the dot to the x=820 right margin (37 + 783).
+    T.eq(ui.statusDot.width, 19, "the status dot is the native 19px circle")
+    T.eq(ui.statusDot.height, 19, "the status dot is square")
+    T.eq(ui.statusText.width, 783, "the status text spans to the right margin")
+    T.eq(ui.statusText.points[1][4] + ui.statusText.width, 820, "the status text reaches the right margin")
+    T.eq(ui.statusText.points[1][5], -6, "the status text shares the My Portals label's row")
+    T.eq(ui.statusText.fontObject, "GameFontNormal", "the status text uses the larger font")
 
     -- Find list: the scroll area, the rows and the columns reach the margin.
     T.eq(ui.mageScroll.width, 808, "the mage list spans the content width")
@@ -621,6 +628,10 @@ T.test("the status line reports the network state and listing count", function()
         T.ok(ui.statusText.text:find("Connected to MuberNet", 1, true),
             "connected status shown: " .. tostring(ui.statusText.text))
         T.ok(ui.statusText.text:find("0 Drivers offering", 1, true), "listing count starts at zero")
+        -- The online text carries the same green the My Portals offering
+        -- state uses, so both tabs colour a live service identically.
+        T.ok(ui.statusText.text:find("78c778", 1, true),
+            "the online text uses the offering green: " .. tostring(ui.statusText.text))
         injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
         ui:Refresh()
         T.ok(ui.statusText.text:find("1 Drivers offering", 1, true), "listing count follows the list")

@@ -214,8 +214,13 @@ function frameMeta:StartMoving() self.moving = true end
 function frameMeta:StopMovingOrSizing() self.moving = false end
 
 -- Child creation (labels, textures). Children inherit the frame methods.
+-- The real client applies the template/font name passed as the third
+-- argument; record it so tests can pin which font a label uses (the UI's
+-- CreateLabel passes the font object here).
 function frameMeta:CreateFontString(name, layer, template)
-    return NewControl(self.client, "FontString", name)
+    local fs = NewControl(self.client, "FontString", name)
+    if template then fs.fontObject = template end
+    return fs
 end
 function frameMeta:CreateTexture(name, layer, template)
     return NewControl(self.client, "Texture", name)
