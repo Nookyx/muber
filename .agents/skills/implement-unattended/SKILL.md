@@ -70,9 +70,13 @@ The log is a working surface, not an archive: it only ever holds
 unresolved decisions, and its normal state is the empty header. It must
 never grow over time.
 
-- A session appends its decisions. Unresolved entries from an earlier
-  cycle (still awaiting the user's verdict) stay in place; new entries
-  append below them.
+- A session appends its decisions. When a new unattended iteration starts,
+  an earlier cycle's entries still awaiting the user's verdict move to
+  `docs/archive/DECISIONS-history.md` under a dated heading, explicitly
+  marked awaiting verdict: archival is not resolution, and the user's
+  verdicts still land through the ticket confirmations in
+  `docs/specs/ISSUES.md` and `docs/VERIFICATION.md`. The live log keeps
+  only the current cycle.
 - When the user returns and reviews, each entry gets confirmed or
   declined, and the log is cleaned up as resolutions land: a confirmed
   entry's durable facts move to `docs/specs/KNOWLEDGE.md` (or the
