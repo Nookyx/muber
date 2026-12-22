@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.0-beta.5
+- MUB-39: the copy rename lands everywhere: "Refreshments" is now "Muber Eats" and "Drink" is now "Water" (UI strings, MuberDB keys, stats counters and code identifiers; the icon filepaths and "Food" are unchanged). Breaking wire change, compatibility waived by the maintainer: the request packet's field 7 codes rename "FD" to "FW" and "D" to "W", so old and new builds do not interoperate on that field (the beacon packet kind "D" is a different letter and is unchanged). No DB migration: the maintainer wipes SavedVariables and no other Muber users exist.
+- MUB-40: the My Portals upper zone is two-column beside the portal rows: the Muber Eats block moves to the right column behind a vertical divider that stops above the free/default line; the free-portals check and the default price share one line; the note row and the Requests section run full width, with Requests filling the band below a full-width separator (up to ten visible rows and a "+N more" overflow line past that, the title keeping the true count). The per-portal Reset button is gone: emptying the price box is the one reset path (the box resyncs to the default price) and its tooltip says so. The last-price ("last: Xg") memory is removed entirely (MUB-12 withdrawn): the box prefills the effective price, custom or default, typing saves it, and clearing restores the default.
+- MUB-41: all four gold price boxes (the portal rows, the default price, food and water) shrink from 52px to 40px, and the portal row reflows around the narrower boxes.
+- MUB-42: the driver note row gains an icon (inv_misc_note_04) at its left margin, the "Driver note" label centers on the input box, and the box stretches to near the tab's full width.
+- MUB-43: the "Set default" button is gone (reversing MUB-28 on the maintainer's explicit call); every price box already commits on Enter or focus loss.
+- Wire and schema: the only change is the MUB-39 field 7 rename above (breaking, waived); no protocol version bump and no schemaVersion change - the removed `MuberDB.lastPrices` key is simply ignored if an older save carries it.
+
 ## 0.14.0-beta.4
 - MUB-37: the My Portals offer rows mirror the portal rows: icon, name, check and price box align to the portal columns, the Default Price row carries a coin icon, and the drink icon is inv_drink_18. The Find/offer frame-handle collision is fixed too: an offer check no longer steals the Find selection (pinned by a regression test).
 - MUB-38: the tab strip builds Statistics ahead of Network and the Stats tab is renamed to "Statistics" (the internal tab id stays stats), with the icon swapped to INV_Misc_Note_01. A regression test pins the strip order and the rename.
