@@ -18,50 +18,46 @@ local ServicesMod = NS.Mod("Services.PortalServices")
 local WidgetsMod = NS.Mod("UI.Widgets")
 local UI = NS.UI
 
--- Row geometry mirrors the Find tab's rows (same width, pitch and height)
--- so the two lists read alike. Kept local on purpose: each tab file owns
+-- Row geometry mirrors the Find tab's rows (same width and pitch) so the
+-- two lists read alike; the viewport grew with the MUB-52 resize to show
+-- 20 rows at the 30px pitch. Kept local on purpose: each tab file owns
 -- its own layout, and the Favorites tab has no note line or request panel
 -- pinning it to the Find tab's viewport math.
-local FAV_LIST_WIDTH = 808
-local FAV_VIEWPORT = 262
+local FAV_LIST_WIDTH = 1228
+local FAV_VIEWPORT = 620
 local FAV_ROW_PITCH, FAV_ROW_HEIGHT = 30, 26
 
 -- Favorite rows are children of the Favorites tab's scroll child, created
 -- on demand by RefreshFavorites() so the pool covers any favorite count.
--- Each row: the chocolate-box remove button, the driver name, and the
--- private note box with the same commit discipline as the driver note
--- (Enter or focus loss commits, Escape restores, SanitizeNote is the
--- writer of record).
+-- Each row: a plain text Remove button (the 20x20 chocolate-box icon was
+-- hard to hit and read as a toggle), the driver name, and the private
+-- note box with the same commit discipline as the driver note (Enter or
+-- focus loss commits, Escape restores, SanitizeNote is the writer of
+-- record). The Find row's favorite toggle keeps the chocolate box icon.
 local function CreateFavoriteRow(scrollChild, index)
     local row = CreateFrame("Frame", nil, scrollChild)
     row:SetSize(FAV_LIST_WIDTH, FAV_ROW_HEIGHT)
     row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, -((index - 1) * FAV_ROW_PITCH))
 
-    row.removeButton = CreateFrame("Button", nil, row)
-    row.removeButton:SetSize(20, 20)
-    row.removeButton:SetPoint("TOPLEFT", row, "TOPLEFT", 2, -3)
-    row.removeButton:RegisterForClicks("LeftButtonUp")
-    row.removeIcon = row.removeButton:CreateTexture(nil, "ARTWORK")
-    row.removeIcon:SetSize(20, 20)
-    row.removeIcon:SetPoint("CENTER", row.removeButton, "CENTER")
-    row.removeIcon:SetTexture(ConstantsMod.FavoriteIcon)
-    row.removeButton:SetScript("OnClick", WidgetsMod.SafeClick(function(self)
-        if self.driverName then ServicesMod.ToggleFavorite(self.driverName) end
-    end))
+    row.removeButton = WidgetsMod.CreateButton(row, "Remove", 2, -2, 74, 22,
+        function(self)
+            if self.driverName then ServicesMod.ToggleFavorite(self.driverName) end
+        end,
+        "Remove this driver from your favorites.")
 
     row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    row.nameText:SetPoint("TOPLEFT", row, "TOPLEFT", 28, -2)
-    row.nameText:SetWidth(160)
+    row.nameText:SetPoint("TOPLEFT", row, "TOPLEFT", 84, -2)
+    row.nameText:SetWidth(200)
     row.nameText:SetJustifyH("LEFT")
 
-    row.noteEdit = WidgetsMod.CreateTextEditBox(row, 600, "",
+    row.noteEdit = WidgetsMod.CreateTextEditBox(row, 928, "",
         "Your private note about this driver (max 64 characters). Enter or click away saves, Escape restores.",
         function(self, text)
             if self.driverName and ServicesMod.SetFavoriteNote(self.driverName, text) then
                 self.lastText = text
             end
         end)
-    row.noteEdit:SetPoint("TOPLEFT", row, "TOPLEFT", 196, -1)
+    row.noteEdit:SetPoint("TOPLEFT", row, "TOPLEFT", 292, -1)
     return row
 end
 

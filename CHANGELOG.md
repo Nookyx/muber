@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.0-beta.3
+- MUB-52: the main window grows from 860x600 to 1280x720 (content 1252x644) and every tab realigns to it: the lists widen to 1228px, the Find columns spread (Mage 290, Zone 180, the portal column at 496), the Find list viewport grows 262 to 340, My Portals gains a column divider at x=620 with the Muber Eats block shifted right of it and the driver note box stretching to the right margin, the request rows right-align their Accept/Decline buttons, and the Statistics columns split at x=640. The generic widget factories (buttons, headers, selection borders, numeric and text edit boxes) move to `UI/Widgets.lua`, and a new boxed-panel factory lands there for MUB-51. No wire or schema change.
+- MUB-51: the Find tab's "Request a portal from <mage>" section sits in a bordered box per the draft: a dark fill (#1f1a13) with a 1px border (#5a4a2a) spanning the selection header, the destination buttons with prices, the Request Portal button, the Muber Eats row and the latest-request line; the rate row stays outside the box. The box is always shown, since the section always carries the no-selection hint. No wire or schema change.
+- MUB-50: favorites rows carry a plain text "Remove" button (74x22) at the row's left edge, replacing the 20x20 chocolate-box icon that was hard to hit and read as a toggle; same remove write and a per-row tooltip. The chocolate box stays as the Favorites tab icon and the Find-row favorite toggle. No wire or schema change.
+- MUB-49: favorites overflow is answered with the existing scroll frame (rows are created on demand, wheel scrolling, clamped offsets); the resize grows the viewport 262 to 620, showing 20 rows, and a regression test pins the scroll behavior so a future layout change cannot silently drop it. No wire or schema change.
+- MUB-53: the main window steps up from HIGH to DIALOG strata and the minimap button from MEDIUM to HIGH, so other addons' frames and minimap-cluster buttons stop covering Muber. No wire or schema change.
+
 ## 0.15.0-beta.2
 - Status line: the Find tab's presence circle now anchors RIGHT-to-LEFT on the status text (the text's LEFT edge midpoint is the label's vertical centre), so the 19px circle stays vertically centred on the text at any font height. The previous hand-computed TOPLEFT offset assumed a taller line than `GameFontNormal` has, so the circle read slightly low against the text (maintainer playtest finding on 0.15.0-beta.1). No behavior, wire or schema change.
 

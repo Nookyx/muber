@@ -119,8 +119,8 @@ T.test("MUB-38: the strip orders Statistics before Network and the tab is rename
 end)
 
 T.test("MUB-46: the tab strip fills the content width with even tabs", function()
-    -- CONTENT_WIDTH is 832 and TAB_GAP 6, so the even share is
-    -- floor((832 - (count-1)*6)/count): 161 for the mage's five tabs, 203
+    -- CONTENT_WIDTH is 1252 and TAB_GAP 6, so the even share is
+    -- floor((1252 - (count-1)*6)/count): 245 for the mage's five tabs, 308
     -- for the non-mage's four. Every tab (and its highlight and selection
     -- bar) takes that width, left-aligned from CONTENT_LEFT 14, so the strip
     -- spans the content whether the My Portals tab exists or not.
@@ -144,8 +144,8 @@ T.test("MUB-46: the tab strip fills the content width with even tabs", function(
         end
     end
 
-    checkStrip(openWindow(mage), 5, 161)
-    checkStrip(openWindow(grunt), 4, 203)
+    checkStrip(openWindow(mage), 5, 245)
+    checkStrip(openWindow(grunt), 4, 308)
     T.clean(world)
 end)
 
@@ -240,27 +240,28 @@ T.test("MUB-29: Network tab toggle leaves and rejoins MuberNet", function()
     T.clean(world)
 end)
 
-T.test("the window keeps the pre-tabbed 860x600 size and content fits inside", function()
-    -- The tabbed UI shrank the window to 560x440; feedback asked for the
-    -- pre-tabbed size back, so the content columns must fit the larger frame.
+T.test("MUB-52: the window is 1280x720 and content fits inside", function()
+    -- The 860x600 window crowded every column once the favorites list and the
+    -- request box arrived; the resize batch (MUB-52) moves to an exact
+    -- 1280x720 and redistributes the columns inside it.
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = openWindow(mage)
 
-    T.eq(ui.frame.width, 860, "window width")
-    T.eq(ui.frame.height, 600, "window height")
-    T.eq(ui.tabs.find.content.width, 832, "content width")
-    T.eq(ui.tabs.find.content.height, 524, "content height")
+    T.eq(ui.frame.width, 1280, "window width")
+    T.eq(ui.frame.height, 720, "window height")
+    T.eq(ui.tabs.find.content.width, 1252, "content width")
+    T.eq(ui.tabs.find.content.height, 644, "content height")
 end)
 
 T.test("the window content spans the full width", function()
-    -- MUB-18, beta.4 playtest: the 860x600 window underused its width. Every
-    -- Find list element ended at x=712 while the Scan column ran to x=820,
-    -- and the My Portals separator, the request rows and the Network text
-    -- ended at that same 712 boundary. The content now reaches x=820 (a 12px
-    -- right margin inside the 832px content frame) and Scan shares the city
-    -- filter row, right-aligned (user suggestion 2026-12-21).
+    -- MUB-18, beta.4 playtest: the old window underused its width. Every
+    -- Find list element ended short of the Scan column, and the My Portals
+    -- separator, the request rows and the Network text ended at that same
+    -- short boundary. The content now reaches x=1240 (a 12px right margin
+    -- inside the 1252px content frame) and Scan shares the city filter row,
+    -- right-aligned (user suggestion 2026-12-21).
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -275,45 +276,45 @@ T.test("the window content spans the full width", function()
     T.eq(scan.points[1][5], -36, "Scan sits on the filter row")
     T.eq(scan.points[1][5], all.button.points[1][5], "Scan shares the All button's row")
     T.eq(scan.width, 76, "Scan width")
-    T.eq(scan.points[1][4] + scan.width, 820, "Scan's right edge reaches the right margin")
+    T.eq(scan.points[1][4] + scan.width, 1240, "Scan's right edge reaches the right margin")
 
     -- Status row (MUB batch task 5): the dot is drawn at the atlas's native
     -- 19x19 and the text uses GameFontNormal at the My Portals label's y,
-    -- spanning from after the dot to the x=820 right margin (37 + 783).
+    -- spanning from after the dot to the x=1240 right margin (37 + 1203).
     T.eq(ui.statusDot.width, 19, "the status dot is the native 19px circle")
     T.eq(ui.statusDot.height, 19, "the status dot is square")
-    T.eq(ui.statusText.width, 783, "the status text spans to the right margin")
-    T.eq(ui.statusText.points[1][4] + ui.statusText.width, 820, "the status text reaches the right margin")
+    T.eq(ui.statusText.width, 1203, "the status text spans to the right margin")
+    T.eq(ui.statusText.points[1][4] + ui.statusText.width, 1240, "the status text reaches the right margin")
     T.eq(ui.statusText.points[1][5], -6, "the status text shares the My Portals label's row")
     T.eq(ui.statusText.fontObject, "GameFontNormal", "the status text uses the larger font")
 
     -- Find list: the scroll area, the rows and the columns reach the margin.
-    T.eq(ui.mageScroll.width, 808, "the mage list spans the content width")
+    T.eq(ui.mageScroll.width, 1228, "the mage list spans the content width")
     injectListings(mage, { { name = "Thankfulday", prices = { SW = 0, IF = 20, DN = 50 } } })
     ui:Refresh()
     local row = ui.mageRows[1]
-    T.eq(row.width, 808, "the mage row spans the content width")
-    T.eq(row.nameText.width, 190, "the name column widened with the list")
-    T.eq(row.zoneText.points[1][4], 202, "the zone column starts after the wider name")
-    T.eq(row.zoneText.width, 130, "the zone column widened with the list")
-    T.eq(row.cells[3].icon.points[1][4], 640, "the third portal cell reaches toward the right edge")
+    T.eq(row.width, 1228, "the mage row spans the content width")
+    T.eq(row.nameText.width, 290, "the name column widened with the resize")
+    T.eq(row.zoneText.points[1][4], 306, "the zone column starts after the wider name")
+    T.eq(row.zoneText.width, 180, "the zone column widened with the resize")
+    T.eq(row.cells[3].icon.points[1][4], 796, "the third portal cell reaches toward the right edge")
 
     -- My Portals: the request separator spans the content width.
-    T.eq(ui.requestSeparator.width, 808, "the request separator spans the content width")
+    T.eq(ui.requestSeparator.width, 1228, "the request separator spans the content width")
 
     -- Request rows: the label widens and Accept/Decline shift right, inside
     -- the row.
     injectRequest(mage.env.MuberDB, "Test B", "SW", 5)
     ui:Refresh()
     local requestRow = ui.requestRows[1]
-    T.eq(requestRow.label.width, 620, "the request label widens with the row")
-    T.eq(requestRow.accept.points[1][4], 640, "Accept shifted right")
-    T.eq(requestRow.decline.points[1][4], 718, "Decline shifted right")
-    T.eq(requestRow.decline.points[1][4] + requestRow.decline.width, 802,
+    T.eq(requestRow.label.width, 1052, "the request label widens with the row")
+    T.eq(requestRow.accept.points[1][4], 1060, "Accept shifted right")
+    T.eq(requestRow.decline.points[1][4], 1138, "Decline shifted right")
+    T.eq(requestRow.decline.points[1][4] + requestRow.decline.width, 1222,
         "Decline stays inside the row")
 
     -- Network: the status lines span the content width.
-    T.eq(ui.networkLines[1].width, 808, "the network status lines span the content width")
+    T.eq(ui.networkLines[1].width, 1228, "the network status lines span the content width")
 
     T.clean(world)
 end)
@@ -412,15 +413,16 @@ T.test("the window shows the template's close button, not a duplicate", function
     T.clean(world)
 end)
 
-T.test("main frame sits above other addon frames (HIGH strata)", function()
+T.test("main frame sits above other addon frames (DIALOG strata)", function()
     -- Beta.5 playtest: other addons covered the Muber frame because
-    -- it inherited the default MEDIUM strata. HIGH puts it above most addon
-    -- frames while staying below Blizzard's DIALOG popups.
+    -- it inherited the default MEDIUM strata. The resize batch (MUB-53)
+    -- raises it one more step: DIALOG puts it above addon frames that also
+    -- climbed to HIGH, below only Blizzard's FULLSCREEN and TOOLTIP layers.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
-    T.eq(ui.frame.strata, "HIGH", "main frame uses HIGH strata")
+    T.eq(ui.frame.strata, "DIALOG", "main frame uses DIALOG strata")
     T.clean(world)
 end)
 
@@ -755,8 +757,8 @@ T.test("mage list scales past the old seven-row cap through the scroll area", fu
 
     -- ROW_PITCH and VIEWPORT mirror the Find tab geometry in UI/MainFrame
     -- (LIST_VIEWPORT grew 176 -> 280 with the 860x600 window, then 280 -> 262
-    -- with the MUB-36 note line).
-    local ROW_PITCH, VIEWPORT = 30, 262
+    -- with the MUB-36 note line, then 262 -> 340 with the MUB-52 resize).
+    local ROW_PITCH, VIEWPORT = 30, 340
     local function manyNames(count)
         local list = {}
         for index = 1, count do list[#list + 1] = { name = "Mage" .. index, prices = { SW = 5 } } end
@@ -1338,44 +1340,45 @@ T.test("MUB-37: the offer rows sit in the right column beside the portal rows", 
     local ui = openWindow(mage)
     ui:SelectTab("portals")
 
-    -- MUB-40 moved the Muber Eats rows to the right column (x=534) beside
-    -- the portal rows, with tightened gaps: the w44 label ends x=602, the
-    -- check follows at x=606, the box at x=636 and the "g" at x=680. The
+    -- MUB-40 moved the Muber Eats rows to the right column beside
+    -- the portal rows, with tightened gaps; MUB-52 shifted the column
+    -- +100px with the resize (the w44 label ends x=702, the
+    -- check follows at x=706, the box at x=736 and the "g" at x=780). The
     -- food row aligns with the first portal row (top -66); the water row
     -- sits one 34px pitch below it. MUB-48 moved the label into the
     -- header band (level with Portal / Offer / Price at -52).
-    T.eq(ui.muberEatsLabel.points[1][4], 534, "the Muber Eats label heads the right column")
+    T.eq(ui.muberEatsLabel.points[1][4], 634, "the Muber Eats label heads the right column")
     T.eq(ui.muberEatsLabel.points[1][5], -52, "the label sits in the header band")
-    T.eq(ui.foodIcon.points[1][4], 534, "the food offer icon starts the right column")
+    T.eq(ui.foodIcon.points[1][4], 634, "the food offer icon starts the right column")
     T.eq(ui.foodIcon.points[1][5], -69, "the food icon aligns with the first portal row")
     T.eq(ui.foodIcon.width, 18, "the food offer icon keeps its 18px size")
-    T.eq(ui.foodLabel.points[1][4], 558, "the food name follows its icon")
+    T.eq(ui.foodLabel.points[1][4], 658, "the food name follows its icon")
     T.eq(ui.foodLabel.points[1][5], -72, "the food name sits on the food row")
-    T.eq(ui.offerFoodCheck.points[1][4], 606, "the food check follows the tightened label")
+    T.eq(ui.offerFoodCheck.points[1][4], 706, "the food check follows the tightened label")
     T.eq(ui.offerFoodCheck.points[1][5], -66, "the food check aligns with the portal row top")
-    T.eq(ui.foodEdit.points[1][4], 636, "the food price box follows the check")
+    T.eq(ui.foodEdit.points[1][4], 736, "the food price box follows the check")
     T.eq(ui.foodEdit.points[1][5], -68, "the food box sits on the food row")
     T.eq(ui.foodEdit.width, 40, "the food box is the MUB-41 40px width")
-    T.eq(ui.foodGLabel.points[1][4], 680, "the food g label follows the box")
+    T.eq(ui.foodGLabel.points[1][4], 780, "the food g label follows the box")
     T.eq(ui.foodGLabel.points[1][5], -70, "the food g label sits on the food row")
-    T.eq(ui.waterIcon.points[1][4], 534, "the water offer icon starts the right column")
+    T.eq(ui.waterIcon.points[1][4], 634, "the water offer icon starts the right column")
     T.eq(ui.waterIcon.points[1][5], -103, "the water icon sits one pitch below the food icon")
     T.eq(ui.waterIcon.width, 18, "the water offer icon keeps its 18px size")
-    T.eq(ui.waterLabel.points[1][4], 558, "the water name follows its icon")
+    T.eq(ui.waterLabel.points[1][4], 658, "the water name follows its icon")
     T.eq(ui.waterLabel.points[1][5], -106, "the water name sits on the water row")
-    T.eq(ui.offerWaterCheck.points[1][4], 606, "the water check follows the tightened label")
+    T.eq(ui.offerWaterCheck.points[1][4], 706, "the water check follows the tightened label")
     T.eq(ui.offerWaterCheck.points[1][5], -100, "the water check sits one pitch below the food check")
-    T.eq(ui.waterEdit.points[1][4], 636, "the water price box follows the check")
+    T.eq(ui.waterEdit.points[1][4], 736, "the water price box follows the check")
     T.eq(ui.waterEdit.points[1][5], -102, "the water box sits on the water row")
     T.eq(ui.waterEdit.width, 40, "the water box is the MUB-41 40px width")
-    T.eq(ui.waterGLabel.points[1][4], 680, "the water g label follows the box")
+    T.eq(ui.waterGLabel.points[1][4], 780, "the water g label follows the box")
     T.eq(ui.waterGLabel.points[1][5], -104, "the water g label sits on the water row")
 
     -- The green FREE markers sit in the "g" suffix's place (the refresh
     -- swaps them while a free offer stands), one per row on the row's line.
-    T.eq(ui.foodFreeLabel.points[1][4], 680, "the food FREE marker takes the g suffix's place")
+    T.eq(ui.foodFreeLabel.points[1][4], 780, "the food FREE marker takes the g suffix's place")
     T.eq(ui.foodFreeLabel.points[1][5], -70, "the food FREE marker sits on the food row")
-    T.eq(ui.waterFreeLabel.points[1][4], 680, "the water FREE marker takes the g suffix's place")
+    T.eq(ui.waterFreeLabel.points[1][4], 780, "the water FREE marker takes the g suffix's place")
     T.eq(ui.waterFreeLabel.points[1][5], -104, "the water FREE marker sits on the water row")
 
     -- The offer icons carry the Muber Eats textures (symbolic: the picks
@@ -1399,9 +1402,10 @@ T.test("MUB-40: the divider spans the portal rows and stops above the free line"
 
     -- The vertical hairline separates the portal rows from the Muber Eats
     -- column and ends above the free/default line (-166), so that line and
-    -- the note line below run undivided.
+    -- the note line below run undivided. MUB-52 moved the column boundary
+    -- right with the resize.
     T.ok(ui.columnDivider, "the upper zone carries a vertical divider")
-    T.eq(ui.columnDivider.points[1][4], 520, "the divider sits between the two columns")
+    T.eq(ui.columnDivider.points[1][4], 620, "the divider sits between the two columns")
     T.eq(ui.columnDivider.points[1][5], -66, "the divider starts at the first portal row")
     T.eq(ui.columnDivider.height, 96, "the divider ends at -162, above the free/default line")
     T.eq(ui.columnDivider.colorTexture[4], 0.25, "the divider uses the separator hairline treatment")
@@ -1441,7 +1445,8 @@ T.test("MUB-42: the driver note row spans the full width with its icon", functio
     -- The icon (user pick: inv_misc_note_04) fronts the row on the content's
     -- left margin; the label anchors RIGHT to the box's LEFT edge (the
     -- free-portals label pattern) so it centers on the 24px box; the box
-    -- stretches to x=796, the full-width band.
+    -- stretches to x=1220, just inside the 1240 right margin (the MUB-52
+    -- resize widened the band).
     T.ok(ui.noteIcon, "the note row carries an icon")
     T.eq(ui.noteIcon.points[1][4], 12, "the note icon sits on the content's left margin")
     T.eq(ui.noteIcon.points[1][5], -197, "the note icon sits on the note row")
@@ -1457,7 +1462,7 @@ T.test("MUB-42: the driver note row spans the full width with its icon", functio
 
     T.eq(ui.noteEdit.points[1][4], 118, "the editor starts right of the icon and label")
     T.eq(ui.noteEdit.points[1][5], -194, "the editor sits on the note row")
-    T.eq(ui.noteEdit.width, 678, "the editor stretches to x=796, the full-width band")
+    T.eq(ui.noteEdit.width, 1102, "the editor stretches to x=1220, the resized full-width band")
     T.clean(world)
 end)
 
@@ -1470,16 +1475,16 @@ T.test("MUB-40: Requests fills the band below a full-width separator", function(
 
     -- The separator moved below the note row and spans the content; the
     -- title sits under it; the ten-row pool starts at -248 with the 28px
-    -- pitch and the last row ends at the -524 content bottom.
+    -- pitch and the last row ends well inside the resized content bottom.
     T.eq(ui.requestSeparator.points[1][4], 12, "the separator spans the content from the left margin")
     T.eq(ui.requestSeparator.points[1][5], -220, "the separator sits below the note row")
-    T.eq(ui.requestSeparator.width, 808, "the separator is full width")
+    T.eq(ui.requestSeparator.width, 1228, "the separator is full width")
     T.eq(ui.requestsTitle.points[1][4], 12, "the title sits on the left margin")
     T.eq(ui.requestsTitle.points[1][5], -226, "the title sits below the separator")
     T.eq(#ui.requestRows, 10, "the pool carries ten rows")
     T.eq(ui.requestRows[1].points[1][5], -248, "the first row starts below the title")
     T.eq(ui.requestRows[2].points[1][5], -248 - 28, "the rows keep the 28px pitch")
-    T.eq(ui.requestRows[10].points[1][5], -248 - 9 * 28, "the last row ends at the content bottom")
+    T.eq(ui.requestRows[10].points[1][5], -248 - 9 * 28, "the last row stays inside the content bottom")
     T.clean(world)
 end)
 
@@ -1502,7 +1507,7 @@ T.test("MUB-48: both portal tables carry yellow headers over a hairline divider"
         T.eq(header.textColor[2], 0.82, "find header " .. index .. " keeps the selection gold")
         T.eq(header.textColor[3], 0, "find header " .. index .. " has no blue")
     end
-    T.eq(ui.findHeaderDivider.width, 808, "the find divider spans the list width")
+    T.eq(ui.findHeaderDivider.width, 1228, "the find divider spans the list width")
     T.eq(ui.findHeaderDivider.points[1][5], -80, "the find divider sits below the headers")
     T.eq(ui.findHeaderDivider.colorTexture[4], 0.25, "the find divider uses the hairline treatment")
 
@@ -1520,7 +1525,7 @@ T.test("MUB-48: both portal tables carry yellow headers over a hairline divider"
         T.eq(header.textColor[2], 0.82, "portal header " .. index .. " keeps the selection gold")
         T.eq(header.textColor[3], 0, "portal header " .. index .. " has no blue")
     end
-    T.eq(ui.portalHeaderDivider.width, 808, "the portal divider spans the content width")
+    T.eq(ui.portalHeaderDivider.width, 1228, "the portal divider spans the content width")
     T.eq(ui.portalHeaderDivider.points[1][5], -64, "the portal divider sits below the headers")
     T.eq(ui.portalHeaderDivider.colorTexture[4], 0.25, "the portal divider uses the hairline treatment")
 
@@ -2276,14 +2281,16 @@ T.test("own minimap button escapes the LOW minimap cluster (LibDBIcon recipe)", 
     -- Beta.5 playtest: the minimap cluster is LOW strata and its
     -- backdrop art draws above the Minimap frame, so a default button parented
     -- to Minimap renders half-covered by the compass ring. The LibDBIcon
-    -- recipe (MEDIUM strata + level 8) lifts the own button out of the
-    -- cluster. When LibDBIcon is installed it governs its own buttons instead.
+    -- recipe lifts the own button out of the cluster; MUB-53 raised it from
+    -- MEDIUM to HIGH so addon frames that climbed with the main frame cannot
+    -- cover it. Level 8 stays as LibDBIcon sets it. When LibDBIcon is
+    -- installed it governs its own buttons instead.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local button = client.env.Muber.MinimapButton.button
     T.ok(button, "own button exists without LibStub")
-    T.eq(button.strata, "MEDIUM", "own button escapes the LOW cluster strata")
+    T.eq(button.strata, "HIGH", "own button escapes the LOW cluster strata")
     T.eq(button.level, 8, "own button uses the LibDBIcon level")
     T.clean(world)
 end)
@@ -2622,5 +2629,123 @@ T.test("MUB-45: SetFavoriteNote refuses a driver that is not a favorite", functi
     T.eq(Services.SetFavoriteNote("Real Driver", "ok"), true, "a favorite takes its note")
     T.eq(client.env.MuberDB.favorites[client.env.Muber.Util.NameKey("Real Driver")].note,
         "ok", "the note lands on the record")
+    T.clean(world)
+end)
+
+T.test("MUB-49: the favorites list scrolls and clamps like the Find list", function()
+    -- The favorites tab was reported as overflowing once the list grew. It
+    -- already was a scroll frame; this test pins the behavior so a later
+    -- tab rewrite cannot silently drop it, and the MUB-52 resize widens the
+    -- viewport to 620px (20 rows of the 30px pitch).
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local Services = client.env.Muber.Services
+    for index = 1, 30 do Services.ToggleFavorite("Fav Driver " .. index) end
+    local ui = openWindow(client)
+    ui:SelectTab("favorites")
+
+    local scroll = ui.favScroll
+    T.ok(scroll, "the favorites list lives in a scroll frame")
+    T.ok(scroll.mouseWheelEnabled, "wheel dispatch is enabled at creation")
+    T.eq(scroll.width, 1228, "the list spans the content width")
+    T.eq(scroll.height, 620, "the viewport shows 20 rows after the resize")
+
+    T.eq(#ui.favRows, 30, "every favorite gets a row")
+    T.eq(ui.favScrollChild.height, 30 * 30, "the scroll child spans every row")
+    T.eq(scroll:GetVerticalScrollRange(), 30 * 30 - 620, "range is child minus viewport")
+
+    -- The wheel reaches the bottom and clamps to the range.
+    local guard = 0
+    while scroll:GetVerticalScroll() < scroll:GetVerticalScrollRange() and guard < 200 do
+        scroll:RunScript("OnMouseWheel", -1)
+        guard = guard + 1
+    end
+    T.eq(scroll:GetVerticalScroll(), scroll:GetVerticalScrollRange(), "wheel reaches the last row")
+
+    -- Shrink: the offset clamps to the new range and spare rows hide.
+    for index = 30, 1, -1 do Services.ToggleFavorite("Fav Driver " .. index) end
+    ui:Refresh()
+    T.eq(scroll:GetVerticalScroll(), 0, "offset clamps to zero when the list empties")
+    T.eq(scroll:GetVerticalScrollRange(), 0, "an empty list does not scroll")
+    T.ok(ui.favRows[1] and not ui.favRows[1].shown, "spare row 1 stays pooled but hidden")
+    T.clean(world)
+end)
+
+T.test("MUB-50: favorites rows carry a plain Remove button", function()
+    -- The 20x20 chocolate-box icon was hard to hit and read as a toggle;
+    -- the favorites tab gets a plain text button like every other action
+    -- button in the addon (the user's stated acceptable form). The Find-row
+    -- toggle keeps the chocolate box icon.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    client.env.Muber.Services.ToggleFavorite("Zed Archer")
+    local ui = openWindow(client)
+    ui:SelectTab("favorites")
+
+    local row = ui.favRows[1]
+    local remove = row.removeButton
+    T.ok(remove, "the row keeps the removeButton handle")
+    T.eq(remove.kind, "Button", "the remove control is a real button")
+    T.eq(remove.text, "Remove", "the button reads Remove")
+    T.eq(remove.width, 74, "the button is 74px wide")
+    T.eq(remove.height, 22, "the button is 22px tall")
+    T.eq(remove.points[1][4], 2, "the button sits at the row's left edge")
+    T.eq(remove.points[1][5], -2, "the button sits two pixels down")
+    T.eq(row.nameText.points[1][4], 84, "the name column starts after the button")
+    T.eq(row.nameText.width, 200, "the name column widened with the resize")
+    T.eq(row.noteEdit.points[1][4], 292, "the note box starts after the name")
+    T.eq(row.noteEdit.width, 928, "the note box widens with the resize")
+
+    -- The plain button still removes the favorite.
+    remove:RunScript("OnClick")
+    T.eq(client.env.MuberDB.favorites[client.env.Muber.Util.NameKey("Zed Archer")], nil,
+        "the plain button removes the favorite")
+    T.clean(world)
+end)
+
+T.test("MUB-51: the request section sits in a bordered box", function()
+    -- Per the Find-tab draft (MUB-7-draft-A-find.svg): the request panel
+    -- from the header through "Latest request" is boxed with a dark fill
+    -- (#1f1a13) and a 1px border (#5a4a2a); the rate row stays outside.
+    -- The box is always shown because the section always shows the
+    -- no-selection hint. Before the fix ui.requestBox does not exist.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+
+    local box = ui.requestBox
+    T.ok(box, "the request section carries a box handle")
+    local fill = box.fill
+    T.ok(fill, "the box has a fill texture")
+    T.ok(fill.shown, "the fill shows with no selection (the section is always present)")
+    T.eq(fill.points[1][4], 12, "the box starts at the content's left margin")
+    T.eq(fill.points[1][5], -454, "the box top sits below the note line")
+    T.eq(fill.width, 1228, "the box spans the content width")
+    T.eq(fill.height, 144, "the box height covers header through latest request")
+    -- #1f1a13 fill.
+    T.ok(math.abs(fill.colorTexture[1] - 31 / 255) < 0.01, "the fill red matches #1f1a13")
+    T.ok(math.abs(fill.colorTexture[2] - 26 / 255) < 0.01, "the fill green matches #1f1a13")
+    T.ok(math.abs(fill.colorTexture[3] - 19 / 255) < 0.01, "the fill blue matches #1f1a13")
+
+    -- Four 1px border strips in #5a4a2a.
+    T.eq(#box.borders, 4, "the box carries four border strips")
+    for index, strip in ipairs(box.borders) do
+        T.ok(strip.shown, "border strip " .. index .. " shows with no selection")
+        T.ok(math.abs(strip.colorTexture[1] - 90 / 255) < 0.01,
+            "strip " .. index .. " red matches #5a4a2a")
+        T.ok(math.abs(strip.colorTexture[2] - 74 / 255) < 0.01,
+            "strip " .. index .. " green matches #5a4a2a")
+        T.ok(math.abs(strip.colorTexture[3] - 42 / 255) < 0.01,
+            "strip " .. index .. " blue matches #5a4a2a")
+    end
+
+    -- The box spans selectedInfo (top, -462) through outgoingInfo (-568,
+    -- inside the -598 bottom); the rate row below the box stays outside it.
+    T.eq(ui.selectedInfo.points[1][5], -462, "the header sits inside the box top")
+    T.eq(ui.outgoingInfo.points[1][5], -568, "the latest-request line sits inside the box")
+    T.eq(ui.rateLabel.points[1][5], -608, "the rate row sits below the box")
     T.clean(world)
 end)

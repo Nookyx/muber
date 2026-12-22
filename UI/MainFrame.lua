@@ -24,15 +24,20 @@ local SafeClick = WidgetsMod.SafeClick
 local SetControlTooltip = WidgetsMod.SetControlTooltip
 local CreateLabel = WidgetsMod.CreateLabel
 local CreateTextEditBox = WidgetsMod.CreateTextEditBox
+local CreateButton = WidgetsMod.CreateButton
+local AddHeader = WidgetsMod.AddHeader
+local AddSelectionBorder = WidgetsMod.AddSelectionBorder
+local CreateNumericEditBox = WidgetsMod.CreateNumericEditBox
 
 -- ---------------------------------------------------------------------------
 -- Geometry. Fixed sizes live here as named constants; the build code below
 -- anchors everything to the content frames with these values.
 -- ---------------------------------------------------------------------------
 
--- The window is 860x600: a smaller tabbed size crowded every column. The
--- content frames below scale with these two numbers.
-local FRAME_WIDTH, FRAME_HEIGHT = 860, 600
+-- The window is 1280x720 (MUB-52): the 860x600 frame crowded every column
+-- once the favorites list and the request box arrived. The content frames
+-- below scale with these two numbers.
+local FRAME_WIDTH, FRAME_HEIGHT = 1280, 720
 local TAB_WIDTH, TAB_HEIGHT, TAB_GAP = 150, 30, 6
 local TAB_TOP = -28
 local CONTENT_LEFT, CONTENT_TOP = 14, -64
@@ -40,21 +45,28 @@ local CONTENT_WIDTH = FRAME_WIDTH - 2 * CONTENT_LEFT
 local CONTENT_HEIGHT = FRAME_HEIGHT + CONTENT_TOP - 12
 
 -- Find tab list: row pitch/height, column offsets and the scroll viewport.
--- The content spans the full width: lists and rows run x=12..820, the same
+-- The content spans the full width: lists and rows run x=12..1240, the same
 -- 12px margins as the rest of the content frame, and the columns spread with
 -- them.
-local LIST_WIDTH = 808
+local LIST_WIDTH = 1228
 -- The viewport height leaves room for the note line under the list (the list
--- still scrolls; a 262px viewport shows 8 rows of the 30px pitch).
-local LIST_VIEWPORT = 262
+-- still scrolls; a 340px viewport shows 11 rows of the 30px pitch).
+local LIST_VIEWPORT = 340
 local ROW_PITCH, ROW_HEIGHT = 30, 26
 local ROW_WIDTH = LIST_WIDTH
-local NAME_COL_X, NAME_COL_WIDTH = 6, 190
-local ZONE_COL_X, ZONE_COL_WIDTH = 202, 130
-local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 340, 20, 150
+local NAME_COL_X, NAME_COL_WIDTH = 6, 290
+local ZONE_COL_X, ZONE_COL_WIDTH = 306, 180
+local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 496, 20, 150
 
 -- Find tab request panel: destination buttons and the offer controls.
 local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
+
+-- The request box (MUB-51): the dark panel behind the request section, from
+-- the header through the latest-request line; the rate row stays outside it.
+-- Colors and shape from the Find draft (MUB-7-draft-A-find.svg).
+local REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = -454, 144
+local REQUEST_BOX_FILL = { 31 / 255, 26 / 255, 19 / 255 }
+local REQUEST_BOX_BORDER = { 90 / 255, 74 / 255, 42 / 255 }
 
 -- My Portals tab: portal rows and the requests section. The 32px pitch
 -- keeps the three-row stack ending clear of the free/default line below,
@@ -62,45 +74,6 @@ local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
 local PORTAL_ROW_PITCH, PORTAL_ROW_HEIGHT = 32, 32
 local PORTAL_ICON = 32
 local REQUEST_ROW_PITCH = 28
-
-local function CreateButton(parent, text, x, y, width, height, callback, tooltip)
-    local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    button:SetSize(width, height)
-    button:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
-    button:SetText(text)
-    button:SetScript("OnClick", SafeClick(callback))
-    SetControlTooltip(button, tooltip or ("Click to " .. tostring(text) .. "."))
-    return button
-end
-
--- Yellow column header for a table-like layout: the selection-border gold
--- (#ffd100). The caller draws the hairline divider below the header row.
-local function AddHeader(parent, text, x, y, width)
-    local label = CreateLabel(parent, text, x, y, width, "GameFontDisableSmall")
-    label:SetTextColor(1, 0.82, 0)
-    return label
-end
-
--- Gold selection border: four 1px strips around the control. Used for the
--- selected tab underline alternative, the listing rows, the destination
--- buttons and the destination filter buttons. Returns { Show, Hide }.
-local function AddSelectionBorder(control, width, height)
-    local parts = {}
-    local function strip(w, h, point, relPoint, x, y)
-        local tex = control:CreateTexture(nil, "BORDER")
-        tex:SetSize(w, h)
-        tex:SetPoint(point, control, relPoint or point, x or 0, y or 0)
-        tex:SetColorTexture(1, 0.82, 0, 1)
-        tex:Hide()
-        parts[#parts + 1] = tex
-    end
-    strip(width, 1, "TOPLEFT", "TOPLEFT")
-    strip(width, 1, "BOTTOMLEFT", "BOTTOMLEFT")
-    strip(1, height, "TOPLEFT", "TOPLEFT")
-    strip(1, height, "TOPRIGHT", "TOPRIGHT")
-    return { parts = parts, Show = function() for _, tex in ipairs(parts) do tex:Show() end end,
-        Hide = function() for _, tex in ipairs(parts) do tex:Hide() end end }
-end
 
 -- Portal tooltip that matches the current learned state. The unlearned
 -- explanation is carried by the name label, which keeps the mouse, as well
@@ -112,43 +85,6 @@ local function PortalTooltip(portal, learned)
         return "You haven't learned Portal: " .. portal.name .. " yet, so it cannot be offered."
     end
     return "Toggle whether " .. portal.name .. " is included in your portal advert."
-end
-
--- Gold amount edit box with an optional commit-on-focus-loss. Enter releases
--- focus, which fires OnEditFocusLost, so the commit runs from exactly one
--- script; Escape restores the last synced text and cancels. The commit
--- callback receives (editBox, text) and decides what an empty box means.
--- SetNumeric(true) is gone because it blocks "." and "," on Forever;
--- an OnTextChanged filter (Util.SanitizeGoldText) keeps the text a gold
--- amount while typing instead. Only user input is filtered, so the programmatic
--- SetText resyncs never re-enter the filter.
-local function CreateNumericEditBox(parent, width, initialValue, tooltip, onCommit)
-    local edit = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
-    edit:SetSize(width, 24)
-    edit:SetAutoFocus(false)
-    edit:SetMaxLetters(7)
-    edit:SetText(tostring(initialValue or 0))
-    edit.lastText = tostring(initialValue or 0)
-    edit:SetScript("OnTextChanged", function(self, userInput)
-        if not userInput then return end
-        local text = self:GetText()
-        local sanitized = UtilMod.SanitizeGoldText(text)
-        if sanitized ~= text then self:SetText(sanitized) end
-    end)
-    edit:SetScript("OnEscapePressed", SafeClick(function(self)
-        self:SetText(self.lastText or "")
-        self:ClearFocus()
-    end))
-    edit:SetScript("OnEnterPressed", SafeClick(function(self) self:ClearFocus() end))
-    if onCommit then
-        edit:SetScript("OnEditFocusLost", SafeClick(function(self)
-            local text = self:GetText()
-            if text == self.lastText then return end
-            onCommit(self, text)
-        end))
-    end
-    SetControlTooltip(edit, tooltip or "Enter a gold amount, up to two decimals.")
-    return edit
 end
 
 local function DestinationsForListing(listing)
@@ -816,7 +752,7 @@ end
 -- muberEats). Per-city rows follow the Constants portal order and only
 -- appear once the city has a row; unused pool labels hide.
 local STATS_LABELS_PER_COLUMN = 12
-local STATS_COLUMN_X = { provider = 12, rider = 420 }
+local STATS_COLUMN_X = { provider = 12, rider = 640 }
 local STATS_LINE_PITCH = 22
 
 local function StatsCount(value)
@@ -908,9 +844,10 @@ function UI:Show()
     if not self.frame then
         local frame = CreateFrame("Frame", "MuberMainFrame", UIParent, "BasicFrameTemplateWithInset")
         -- The template inherits the default MEDIUM
-        -- strata, so other addons' frames covered the panel. HIGH sits above
-        -- most addon frames and below Blizzard's DIALOG popups.
-        frame:SetFrameStrata("HIGH")
+        -- strata, so other addons' frames covered the panel. DIALOG sits
+        -- above addon frames and their own raised strata, matching the
+        -- Blizzard popup layer the window should not hide under.
+        frame:SetFrameStrata("DIALOG")
         frame:SetSize(FRAME_WIDTH, FRAME_HEIGHT)
         frame:SetPoint("CENTER")
         frame:SetMovable(true)
@@ -973,13 +910,13 @@ function UI:Show()
         -- midpoint is the label's vertical centre, so the circle stays centred
         -- at any font height, where the old hand-computed TOPLEFT offset
         -- assumed a taller line than GameFontNormal has and read low in game.
-        -- The -6 gap keeps the old span; the text reaches the x=820 margin.
-        self.statusText = CreateLabel(find, "Not connected to MuberNet", 37, -6, 783, "GameFontNormal")
+        -- The -6 gap keeps the old span; the text reaches the x=1240 margin.
+        self.statusText = CreateLabel(find, "Not connected to MuberNet", 37, -6, 1203, "GameFontNormal")
         self.statusDot = find:CreateTexture(nil, "ARTWORK")
         self.statusDot:SetSize(19, 19)
         self.statusDot:SetPoint("RIGHT", self.statusText, "LEFT", -6, 0)
         -- Scan moved off the status row onto the city filter row,
-        -- right-aligned to the same x=820 right
+        -- right-aligned to the same x=1240 right
         -- margin the lists now reach, so the status row is text only and the
         -- list below is not squeezed beside a Scan column.
         self.scanButton = CreateButton(find, "Scan", CONTENT_WIDTH - 88, -36, 76, 24, function() ServicesMod.ScanForMages() end,
@@ -1061,27 +998,35 @@ function UI:Show()
         -- RefreshFind() (CreateMageRow above), so the pool covers any count.
         self.mageRows = {}
 
-        -- Re-centered on the 262px viewport ((84 + 346) / 2 = 215).
+        -- Re-centered on the 340px viewport ((84 + 424) / 2 = 254).
         self.emptyState = CreateLabel(find,
             "No Drivers are offering portals right now. Click Scan to ask the network.",
-            12, -215, LIST_WIDTH, "GameFontHighlightSmall")
+            12, -254, LIST_WIDTH, "GameFontHighlightSmall")
         self.emptyState:SetJustifyH("CENTER")
         self.emptyState:SetShown(false)
 
-        -- The selected driver's note line, in the band the shrunken
-        -- viewport freed (list ends -346, request panel starts -370). Hidden
-        -- unless the selected listing carries a note (RefreshFind).
-        self.noteText = CreateLabel(find, "", 12, -352, LIST_WIDTH, "GameFontHighlightSmall")
+        -- The selected driver's note line, in the band between the list and
+        -- the request box (list ends -424, box starts -454). Hidden unless
+        -- the selected listing carries a note (RefreshFind).
+        self.noteText = CreateLabel(find, "", 12, -432, LIST_WIDTH, "GameFontHighlightSmall")
         self.noteText:SetShown(false)
 
-        -- Request panel below the list.
-        self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 12, -370, 430, "GameFontHighlight")
+        -- The request box (MUB-51): the dark panel behind the whole request
+        -- section, per the Find draft. It spans the header through the
+        -- latest-request line; the rate row below stays outside. Always
+        -- shown: the section always carries the no-selection hint, so there
+        -- is no state where the box would be empty.
+        self.requestBox = WidgetsMod.CreateBoxedPanel(find, 12, REQUEST_BOX_TOP,
+            LIST_WIDTH, REQUEST_BOX_HEIGHT, REQUEST_BOX_FILL, REQUEST_BOX_BORDER)
+
+        -- Request panel inside the box.
+        self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 12, -462, 430, "GameFontHighlight")
         self.destButtons = {}
         for index = 1, DEST_MAX do
             local x = 12 + (index - 1) * DEST_PITCH
             local button = CreateFrame("Button", nil, find)
             button:SetSize(DEST_SIZE, DEST_SIZE)
-            button:SetPoint("TOPLEFT", find, "TOPLEFT", x, -392)
+            button:SetPoint("TOPLEFT", find, "TOPLEFT", x, -484)
             button:RegisterForClicks("LeftButtonUp")
             local icon = button:CreateTexture(nil, "ARTWORK")
             icon:SetSize(DEST_SIZE - 8, DEST_SIZE - 8)
@@ -1092,7 +1037,7 @@ function UI:Show()
                 UI:Refresh()
             end))
             button:Hide()
-            local price = CreateLabel(find, "", x - 6, -428, DEST_SIZE + 12, "GameFontDisableSmall")
+            local price = CreateLabel(find, "", x - 6, -520, DEST_SIZE + 12, "GameFontDisableSmall")
             price:SetJustifyH("CENTER")
             price:Hide()
             self.destButtons[#self.destButtons + 1] = {
@@ -1107,7 +1052,7 @@ function UI:Show()
         -- while no mage and portal are selected; a disabled button cannot
         -- show a tooltip on Forever, so none shows in that state. The
         -- OnClick guard below stays as defense.
-        self.requestButton = CreateButton(find, "Request Portal", 170, -395, 140, 26, function()
+        self.requestButton = CreateButton(find, "Request Portal", 170, -487, 140, 26, function()
             if UI.selectedMage and UI.selectedPortal then
                 -- The ticked muberEats ride as the request flag.
                 -- Only shown checks contribute (RefreshFind clears a hidden
@@ -1127,7 +1072,7 @@ function UI:Show()
         -- the rider-side flag and re-syncs through RefreshFind.
         self.foodCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
         self.foodCheck:SetSize(24, 24)
-        self.foodCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -450)
+        self.foodCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -536)
         self.foodCheck:SetScript("OnClick", SafeClick(function()
             UI.findFood = not UI.findFood
             UI:Refresh()
@@ -1141,12 +1086,12 @@ function UI:Show()
         -- selected - the missing-icons bug this naming prevents.
         self.findFoodIcon = find:CreateTexture(nil, "ARTWORK")
         self.findFoodIcon:SetSize(18, 18)
-        self.findFoodIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 42, -453)
+        self.findFoodIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 42, -539)
         self.findFoodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
-        self.findFoodLabel = CreateLabel(find, "", 64, -456, 84, "GameFontHighlightSmall")
+        self.findFoodLabel = CreateLabel(find, "", 64, -542, 84, "GameFontHighlightSmall")
         self.waterCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
         self.waterCheck:SetSize(24, 24)
-        self.waterCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 156, -450)
+        self.waterCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 156, -536)
         self.waterCheck:SetScript("OnClick", SafeClick(function()
             UI.findWater = not UI.findWater
             UI:Refresh()
@@ -1154,9 +1099,9 @@ function UI:Show()
         SetControlTooltip(self.waterCheck, "Request conjured water with the portal.")
         self.findWaterIcon = find:CreateTexture(nil, "ARTWORK")
         self.findWaterIcon:SetSize(18, 18)
-        self.findWaterIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 186, -453)
+        self.findWaterIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 186, -539)
         self.findWaterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
-        self.findWaterLabel = CreateLabel(find, "", 208, -456, 84, "GameFontHighlightSmall")
+        self.findWaterLabel = CreateLabel(find, "", 208, -542, 84, "GameFontHighlightSmall")
         self.foodCheck:Hide()
         self.findFoodIcon:Hide()
         self.findFoodLabel:Hide()
@@ -1164,16 +1109,15 @@ function UI:Show()
         self.findWaterIcon:Hide()
         self.findWaterLabel:Hide()
 
-        self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 12, -482, LIST_WIDTH, "GameFontHighlightSmall")
+        self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 12, -568, LIST_WIDTH, "GameFontHighlightSmall")
 
         -- The rate-driver row. Five star buttons appear while any
         -- outgoing ride is Accepted and unreviewed (the same predicate
         -- Services.SendReview scans with); "Rated N/5" replaces them once the
         -- newest ride is rated. Built hidden so a fresh client never shows a
-        -- stale row. The band below outgoingInfo is the only free space in
-        -- the Find tab: stars at y=-505 (20px) end exactly at the content
-        -- bottom of -524.
-        self.rateLabel = CreateLabel(find, "Rate the ride:", 12, -508, 104, "GameFontHighlightSmall")
+        -- stale row. The rate row sits below the request box (box bottom
+        -- -598): stars at y=-605 (20px) end well above the content bottom.
+        self.rateLabel = CreateLabel(find, "Rate the ride:", 12, -608, 104, "GameFontHighlightSmall")
         self.rateStars = {}
         -- MUB-47: the stars start dim and hovering star N colors stars
         -- 1..N back to natural. The dim is a vertex color, not alpha: the
@@ -1193,7 +1137,7 @@ function UI:Show()
         for rating = 1, 5 do
             local star = CreateFrame("Button", nil, find, nil)
             star:SetSize(20, 20)
-            star:SetPoint("TOPLEFT", find, "TOPLEFT", 120 + (rating - 1) * 24, -505)
+            star:SetPoint("TOPLEFT", find, "TOPLEFT", 120 + (rating - 1) * 24, -605)
             local starTex = star:CreateTexture(nil, "ARTWORK")
             starTex:SetSize(20, 20)
             starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
@@ -1221,7 +1165,7 @@ function UI:Show()
             self.rateStars[rating] = star
             star:Hide()
         end
-        self.rateRatedLabel = CreateLabel(find, "", 120, -508, 300, "GameFontHighlightSmall")
+        self.rateRatedLabel = CreateLabel(find, "", 120, -608, 300, "GameFontHighlightSmall")
         self.rateLabel:Hide()
         self.rateRatedLabel:Hide()
 
@@ -1385,7 +1329,7 @@ function UI:Show()
             -- the note row below run undivided, full width.
             local divider = portals:CreateTexture(nil, "ARTWORK")
             divider:SetSize(1, 96)
-            divider:SetPoint("TOPLEFT", portals, "TOPLEFT", 520, -66)
+            divider:SetPoint("TOPLEFT", portals, "TOPLEFT", 620, -66)
             divider:SetColorTexture(1, 1, 1, 0.25)
             self.columnDivider = divider
 
@@ -1403,19 +1347,19 @@ function UI:Show()
             -- label heads it in the header band (level with the Portal /
             -- Offer / Price headers), the rows keep the
             -- <icon> <name> <check> <price box> <g|FREE> order with
-            -- tightened gaps (the w44 name ends x=602, the check follows at
-            -- x=606). The food row aligns with the first portal row (top
+            -- tightened gaps (the w44 name ends x=702, the check follows at
+            -- x=706). The food row aligns with the first portal row (top
             -- -66); the water row sits one 34px pitch below.
-            self.muberEatsLabel = CreateLabel(portals, "Muber Eats", 534, -52, 120, "GameFontNormalSmall")
+            self.muberEatsLabel = CreateLabel(portals, "Muber Eats", 634, -52, 120, "GameFontNormalSmall")
 
             self.foodIcon = portals:CreateTexture(nil, "ARTWORK")
             self.foodIcon:SetSize(18, 18)
-            self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 534, -69)
+            self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -69)
             self.foodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
-            self.foodLabel = CreateLabel(portals, "Food", 558, -72, 44, "GameFontHighlightSmall")
+            self.foodLabel = CreateLabel(portals, "Food", 658, -72, 44, "GameFontHighlightSmall")
             self.offerFoodCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
             self.offerFoodCheck:SetSize(24, 24)
-            self.offerFoodCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 606, -66)
+            self.offerFoodCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 706, -66)
             self.offerFoodCheck:SetScript("OnClick", SafeClick(function()
                 ServicesMod.SetMuberEats("food", not MuberDB.offerFood)
             end))
@@ -1425,22 +1369,22 @@ function UI:Show()
                 function(self, text)
                     if ServicesMod.SetMuberEatsPrice("food", text) then self.lastText = text end
                 end)
-            self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 636, -68)
-            self.foodGLabel = CreateLabel(portals, "g", 680, -70, 12, "GameFontHighlightSmall")
+            self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 736, -68)
+            self.foodGLabel = CreateLabel(portals, "g", 780, -70, 12, "GameFontHighlightSmall")
             -- The green FREE marker sits in the "g" suffix's place; the
             -- Refresh swaps the two while a free offer stands. Hidden at
             -- build like the portal rows' free labels.
-            self.foodFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 680, -70, 50, "GameFontHighlightSmall")
+            self.foodFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 780, -70, 50, "GameFontHighlightSmall")
             self.foodFreeLabel:Hide()
 
             self.waterIcon = portals:CreateTexture(nil, "ARTWORK")
             self.waterIcon:SetSize(18, 18)
-            self.waterIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 534, -103)
+            self.waterIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -103)
             self.waterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
-            self.waterLabel = CreateLabel(portals, "Water", 558, -106, 44, "GameFontHighlightSmall")
+            self.waterLabel = CreateLabel(portals, "Water", 658, -106, 44, "GameFontHighlightSmall")
             self.offerWaterCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
             self.offerWaterCheck:SetSize(24, 24)
-            self.offerWaterCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 606, -100)
+            self.offerWaterCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 706, -100)
             self.offerWaterCheck:SetScript("OnClick", SafeClick(function()
                 ServicesMod.SetMuberEats("water", not MuberDB.offerWater)
             end))
@@ -1450,16 +1394,17 @@ function UI:Show()
                 function(self, text)
                     if ServicesMod.SetMuberEatsPrice("water", text) then self.lastText = text end
                 end)
-            self.waterEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 636, -102)
-            self.waterGLabel = CreateLabel(portals, "g", 680, -104, 12, "GameFontHighlightSmall")
-            self.waterFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 680, -104, 50, "GameFontHighlightSmall")
+            self.waterEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 736, -102)
+            self.waterGLabel = CreateLabel(portals, "g", 780, -104, 12, "GameFontHighlightSmall")
+            self.waterFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 780, -104, 50, "GameFontHighlightSmall")
             self.waterFreeLabel:Hide()
 
             -- The single global driver note. The row spans the full
             -- width: the icon fronts it on the content's left margin, the
             -- label anchors RIGHT to the box's LEFT edge (the
             -- free-portals label pattern) so it centers on the 24px box,
-            -- and the box stretches to x=796. The 64-char cap rides with
+            -- and the box stretches to x=1220, just inside the 1240 right
+            -- margin. The 64-char cap rides with
             -- SetMaxLetters and Services.SetNote is the writer of record.
             -- The note rides the beacon's field 11 and shows in the Find
             -- tab for the selected listing.
@@ -1467,7 +1412,7 @@ function UI:Show()
             self.noteIcon:SetSize(18, 18)
             self.noteIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -197)
             self.noteIcon:SetTexture(ConstantsMod.NoteIcon)
-            self.noteEdit = CreateTextEditBox(portals, 678, MuberDB.note,
+            self.noteEdit = CreateTextEditBox(portals, 1102, MuberDB.note,
                 "A note riders see when they select your listing (max 64 characters). Leave it empty for no note.",
                 function(self, text)
                     if ServicesMod.SetNote(text) then self.lastText = text end
@@ -1480,8 +1425,8 @@ function UI:Show()
             -- Inbound requests get their own titled section filling the
             -- band below the note row, visually separated by a full-width
             -- hairline. The ten-row pool starts at -248 with the
-            -- REQUEST_ROW_PITCH; the last row ends at -522, inside the
-            -- -524 content bottom. Overflow beyond the pool collapses
+            -- REQUEST_ROW_PITCH; the last row ends at -522, well inside
+            -- the content bottom. Overflow beyond the pool collapses
             -- into a "+N more" line (RefreshPortals).
             local separator = portals:CreateTexture(nil, "ARTWORK")
             separator:SetSize(LIST_WIDTH, 1)
@@ -1494,15 +1439,15 @@ function UI:Show()
                 local rowHolder = CreateFrame("Frame", nil, portals)
                 rowHolder:SetSize(LIST_WIDTH, 22)
                 rowHolder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)
-                rowHolder.label = CreateLabel(rowHolder, "", 0, 0, 620, "GameFontHighlightSmall")
+                rowHolder.label = CreateLabel(rowHolder, "", 0, 0, 1052, "GameFontHighlightSmall")
                 -- RefreshPortals() wires per-item Accept/Decline handlers
                 -- before showing a row; the creation-time handlers are no-ops
                 -- so a stale row index can never fire ReplyToRequest.
                 -- The label widens with the row and the answer
                 -- buttons shift right to keep the row spanning the content;
-                -- Decline ends at x=802, inside the 808px row.
-                rowHolder.accept = CreateButton(rowHolder, "Accept", 640, 0, 72, 22, function() end)
-                rowHolder.decline = CreateButton(rowHolder, "Decline", 718, 0, 84, 22, function() end)
+                -- Decline ends at x=1222, inside the 1228px row.
+                rowHolder.accept = CreateButton(rowHolder, "Accept", 1060, 0, 72, 22, function() end)
+                rowHolder.decline = CreateButton(rowHolder, "Decline", 1138, 0, 84, 22, function() end)
                 self.requestRows[index] = rowHolder
             end
         end
@@ -1519,7 +1464,7 @@ function UI:Show()
         for _, key in ipairs({ "provider", "rider" }) do
             for index = 1, STATS_LABELS_PER_COLUMN do
                 local label = CreateLabel(stats, "", STATS_COLUMN_X[key], -12 - (index - 1) * STATS_LINE_PITCH,
-                    390, "GameFontHighlightSmall")
+                    600, "GameFontHighlightSmall")
                 label:Hide()
                 self.statsLines[key][index] = label
             end

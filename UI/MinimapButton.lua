@@ -149,9 +149,10 @@ function MinimapButton:Ensure()
     -- LibDBIcon recipe: the MinimapCluster is LOW
     -- strata and MinimapBackdrop draws above the Minimap frame, so a default
     -- button parented to Minimap renders half-covered by the compass ring.
-    -- MEDIUM strata escapes the cluster entirely; level 8 matches what
-    -- LibDBIcon-1.0 applies to its own buttons.
-    button:SetFrameStrata("MEDIUM")
+    -- MUB-53: HIGH strata (with the main frame) so addon frames that climbed
+    -- cannot cover it; level 8 matches what LibDBIcon-1.0 applies to its own
+    -- buttons.
+    button:SetFrameStrata("HIGH")
     button:SetFrameLevel(8)
 
     -- The ForeverDungeonJournal composition, copied from

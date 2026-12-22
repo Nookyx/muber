@@ -78,3 +78,116 @@ function Widgets.CreateTextEditBox(parent, width, initialValue, tooltip, onCommi
     Widgets.SetControlTooltip(edit, tooltip or "Enter text, up to the note limit.")
     return edit
 end
+
+-- Standard action button: UIPanelButtonTemplate at (x, y) with the click
+-- wrapped in SafeClick and a tooltip. Used for every plain button in the
+-- window (tabs' actions, request answers, the favorites Remove).
+function Widgets.CreateButton(parent, text, x, y, width, height, callback, tooltip)
+    local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    button:SetSize(width, height)
+    button:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
+    button:SetText(text)
+    button:SetScript("OnClick", Widgets.SafeClick(callback))
+    Widgets.SetControlTooltip(button, tooltip or ("Click to " .. tostring(text) .. "."))
+    return button
+end
+
+-- Yellow column header for a table-like layout: the selection-border gold
+-- (#ffd100). The caller draws the hairline divider below the header row.
+function Widgets.AddHeader(parent, text, x, y, width)
+    local label = Widgets.CreateLabel(parent, text, x, y, width, "GameFontDisableSmall")
+    label:SetTextColor(1, 0.82, 0)
+    return label
+end
+
+-- Gold selection border: four 1px strips around the control. Used for the
+-- selected tab underline alternative, the listing rows, the destination
+-- buttons and the destination filter buttons. Returns { Show, Hide }.
+function Widgets.AddSelectionBorder(control, width, height)
+    local parts = {}
+    local function strip(w, h, point, relPoint, x, y)
+        local tex = control:CreateTexture(nil, "BORDER")
+        tex:SetSize(w, h)
+        tex:SetPoint(point, control, relPoint or point, x or 0, y or 0)
+        tex:SetColorTexture(1, 0.82, 0, 1)
+        tex:Hide()
+        parts[#parts + 1] = tex
+    end
+    strip(width, 1, "TOPLEFT", "TOPLEFT")
+    strip(width, 1, "BOTTOMLEFT", "BOTTOMLEFT")
+    strip(1, height, "TOPLEFT", "TOPLEFT")
+    strip(1, height, "TOPRIGHT", "TOPRIGHT")
+    return { parts = parts, Show = function() for _, tex in ipairs(parts) do tex:Show() end end,
+        Hide = function() for _, tex in ipairs(parts) do tex:Hide() end end }
+end
+
+-- Dark panel box: a fill texture plus four 1px border strips in the given
+-- colors ({ r, g, b }, 0..1), anchored TOPLEFT to the parent at (x, y).
+-- The Find tab's request section uses it (MUB-51, per the Find draft:
+-- #1f1a13 fill, #5a4a2a border); the strips stay visible, so a caller that
+-- wants the box only sometimes shows and hides the returned textures
+-- itself. Returns { fill = texture, borders = { four textures } }.
+function Widgets.CreateBoxedPanel(parent, x, y, width, height, fill, border)
+    local box = {}
+    local fillTex = parent:CreateTexture(nil, "BACKGROUND")
+    fillTex:SetSize(width, height)
+    fillTex:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
+    fillTex:SetColorTexture(fill[1], fill[2], fill[3], 1)
+    fillTex:Show()
+    box.fill = fillTex
+    -- All four strips anchor TOPLEFT to the parent with computed offsets:
+    -- the box's position is a TOPLEFT offset, and the parent's own height
+    -- is not known here, so a BOTTOMLEFT anchor would land somewhere else.
+    local function strip(w, h, dx, dy)
+        local tex = parent:CreateTexture(nil, "BORDER")
+        tex:SetSize(w, h)
+        tex:SetPoint("TOPLEFT", parent, "TOPLEFT", dx, dy)
+        tex:SetColorTexture(border[1], border[2], border[3], 1)
+        tex:Show()
+        return tex
+    end
+    box.borders = {
+        strip(width, 1, x, y),
+        strip(width, 1, x, y - height),
+        strip(1, height, x, y),
+        strip(1, height, x + width - 1, y),
+    }
+    return box
+end
+
+-- Gold amount edit box with an optional commit-on-focus-loss. Enter releases
+-- focus, which fires OnEditFocusLost, so the commit runs from exactly one
+-- script; Escape restores the last synced text and cancels. The commit
+-- callback receives (editBox, text) and decides what an empty box means.
+-- SetNumeric(true) is gone because it blocks "." and "," on Forever;
+-- an OnTextChanged filter (Util.SanitizeGoldText) keeps the text a gold
+-- amount while typing instead. Only user input is filtered, so the
+-- programmatic SetText resyncs never re-enter the filter.
+function Widgets.CreateNumericEditBox(parent, width, initialValue, tooltip, onCommit)
+    local edit = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
+    edit:SetSize(width, 24)
+    edit:SetAutoFocus(false)
+    edit:SetMaxLetters(7)
+    edit:SetText(tostring(initialValue or 0))
+    edit.lastText = tostring(initialValue or 0)
+    edit:SetScript("OnTextChanged", function(self, userInput)
+        if not userInput then return end
+        local text = self:GetText()
+        local sanitized = UtilMod.SanitizeGoldText(text)
+        if sanitized ~= text then self:SetText(sanitized) end
+    end)
+    edit:SetScript("OnEscapePressed", Widgets.SafeClick(function(self)
+        self:SetText(self.lastText or "")
+        self:ClearFocus()
+    end))
+    edit:SetScript("OnEnterPressed", Widgets.SafeClick(function(self) self:ClearFocus() end))
+    if onCommit then
+        edit:SetScript("OnEditFocusLost", Widgets.SafeClick(function(self)
+            local text = self:GetText()
+            if text == self.lastText then return end
+            onCommit(self, text)
+        end))
+    end
+    Widgets.SetControlTooltip(edit, tooltip or "Enter a gold amount, up to two decimals.")
+    return edit
+end
