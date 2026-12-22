@@ -146,6 +146,9 @@ the local-file tools default to the first install found - retail - so pass
 16. Access docs grep-first. Never full-read a doc over roughly 6 KB (the
     specs, the trackers, the changelog): grep it by ticket id or heading
     and read the reported section.
+17. Never read AGENTS.md itself. Its full text is injected into every
+    session; re-reading it, especially after a compaction, adds nothing
+    but cost.
 
 ## Module rules
 
