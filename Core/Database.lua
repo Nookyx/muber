@@ -88,14 +88,27 @@ function Database.Initialize()
     -- usable name is dropped so a corrupt save can never feed the Favorites
     -- tab, and SanitizeNote is the cap writer for each note. Runs on every
     -- Initialize, old saves included.
-    local favorites = EnsureTable(MuberDB, "favorites")
-    for key, record in pairs(favorites) do
-        if type(record) ~= "table" or type(record.name) ~= "string" or UtilMod.NameKey(record.name) == nil then
-            favorites[key] = nil
-        else
-            record.note = UtilMod.SanitizeNote(record.note)
+    -- The table is rebuilt under the NameKey (lowercase, no spaces or
+    -- dashes) so a save keyed by a raw display name - a seed or an older
+    -- build - and the key the toggle writes are one record; two records for
+    -- one driver would show two rows and a toggle that could not remove the
+    -- first (the beta.14 feedback). Duplicates merge, keeping a non-empty
+    -- note.
+    local oldFavorites = EnsureTable(MuberDB, "favorites")
+    local favorites = {}
+    for _, record in pairs(oldFavorites) do
+        if type(record) == "table" and type(record.name) == "string" then
+            local key = UtilMod.NameKey(record.name)
+            if key then
+                record.note = UtilMod.SanitizeNote(record.note)
+                local existing = favorites[key]
+                if not existing or (existing.note == "" and record.note ~= "") then
+                    favorites[key] = record
+                end
+            end
         end
     end
+    MuberDB.favorites = favorites
 
     -- The outdated-addon warning's per-peer memory (schema 13).
     -- Records are { version = string, at = epoch number }; anything else is

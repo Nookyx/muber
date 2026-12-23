@@ -38,12 +38,39 @@ T.test("MUB-45: favorite records are sanitized on Initialize", function()
     } })
     T.settle(world)
     local db = client.env.MuberDB
-    T.ok(db.favorites.good, "a valid record survives")
-    T.eq(db.favorites.good.note, "fast teleports", "the note is whitespace-collapsed")
+    local Util = client.env.Muber.Util
+    T.ok(db.favorites[Util.NameKey("Bob Builder")], "a valid record survives")
+    T.eq(db.favorites[Util.NameKey("Bob Builder")].note, "fast teleports",
+        "the note is whitespace-collapsed")
     T.eq(db.favorites.nameless, nil, "a record without a usable name is dropped")
     T.eq(db.favorites.broken, nil, "a non-table record is dropped")
-    T.eq(#db.favorites.longnote.note, client.env.Muber.Constants.NoteMaxChars,
+    T.eq(db.favorites.good, nil, "records live under the NameKey, not the save key")
+    T.eq(#db.favorites[Util.NameKey("Cara Cave")].note, client.env.Muber.Constants.NoteMaxChars,
         "an over-long note is capped, not kept")
+    T.clean(world)
+end)
+
+T.test("MUB-45: favorites re-key by NameKey so duplicate saves merge", function()
+    -- The beta.14 feedback saw two rows for one driver: a seed keyed the
+    -- favorites table by the raw display name while the toggle keys by
+    -- NameKey (lowercase, no spaces or dashes). Initialize re-keys every
+    -- record under its NameKey and merges duplicates, keeping a non-empty
+    -- note, so old saves and new toggles agree on one record per driver.
+    local world = T.newWorld()
+    local client = world:addClient("Alice", { db = {
+        favorites = {
+            ["Kara Stormwind"] = { name = "Kara Stormwind", note = "old note" },
+            ["karamage"] = { name = "Kara Stormwind", note = "" },
+        },
+    } })
+    T.settle(world)
+    local db = client.env.MuberDB
+    local count = 0
+    for _ in pairs(db.favorites) do count = count + 1 end
+    T.eq(count, 1, "the two key shapes of one driver merge into a single record")
+    local record = db.favorites[client.env.Muber.Util.NameKey("Kara Stormwind")]
+    T.ok(record, "the merged record lives under the NameKey")
+    T.eq(record.note, "old note", "the merged record keeps the non-empty note")
     T.clean(world)
 end)
 
