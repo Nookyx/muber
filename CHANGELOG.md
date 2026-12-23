@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.0-beta.2
+
+- MUB-68: the request chime becomes selectable. The Settings tab (Mages) gains a sound picker with 29 in-game sounds and a Play audition button; the pick persists per character and the new-request chime plays it. Saved-variables impact: schema 19 (new `settings.requestSoundKit`); no wire change.
+- MUB-36: the Find columns rebalance so driver notes never truncate. The name column fits the 12-character name cap, the note column widens to the 48-character wire cap, and the portal and rating columns tighten against it. UI-only.
+- MUB-8: the Find filter row (Filter label, All and the city buttons) left-aligns with the table headers instead of indented. UI-only.
+- MUB-63: the Find Connect/Disconnect button keeps its connected-state position when the status reads "Disconnected", so it no longer jumps between states. UI-only.
+- MUB-9: the My Portals request rows centre their text and Accept/Decline buttons on the 22px row inside the hover highlight. UI-only.
+- MUB-70: the Favorites tab carries a "Remove" column header over the remove icon. UI-only.
+- MUB-65: the Rune of Portals header name carries a colon, matching the addon's label convention. UI-only.
+
 ## 0.16.0-beta.1
 
 - MUB-45: fixed the duplicate favorites bug. A save keyed favorites by display name while the toggle keys by name, so one driver could show two rows and the first could not be removed; on load the favorites now merge under the name key, keeping any note. Saved-variables impact: schema 18 (new `settings` table); no wire change.
