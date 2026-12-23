@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.0-beta.4
+
+- MUB-71: Muber pauses all network traffic inside dungeons, raids and battlegrounds. While paused the client stays joined to MuberNet, the Find tab shows a yellow "Paused - Disabled in Instances" status line instead of the connection state, and traffic resumes automatically on leaving. No wire or schema change.
+
 ## 0.16.0-beta.3
 
 - MUB-36: the Find name column fits Forever's real name cap. The beta.2 column assumed a 12-character name cap, but character creation caps each name field at 12 letters, so display names reach 25 characters; the column now fits the full 25 and the zone, portal, note and rating columns shift right with it. UI-only.
