@@ -119,6 +119,19 @@ function UI:RefreshBadge()
     end
 end
 
+-- The tab dispatch: the display name for diagnostics plus the refresh method
+-- each tab file owns. MUB-59: Refresh() runs the badge and the tab refresh
+-- under separate pcalls, so one widget's failure can never abort the panel or
+-- surface from the control the user happened to click; the diagnostic names
+-- the tab that failed.
+local TAB_REFRESH = {
+    find = { name = "Find a Portal", method = "RefreshFind" },
+    portals = { name = "My Portals", method = "RefreshPortals" },
+    favorites = { name = "Favorites", method = "RefreshFavorites" },
+    stats = { name = "Statistics", method = "RefreshStats" },
+    network = { name = "Network", method = "RefreshNetwork" },
+}
+
 function UI:Refresh()
     -- Refresh the minimap button before the frame-shown early return: every
     -- Services mutator calls Refresh() directly, so this is the single update
@@ -130,17 +143,16 @@ function UI:Refresh()
     end
     if not self.frame or not self.frame:IsShown() then return end
 
-    self:RefreshBadge()
-    if self.activeTab == "find" then
-        self:RefreshFind()
-    elseif self.activeTab == "favorites" then
-        self:RefreshFavorites()
-    elseif self.activeTab == "portals" then
-        self:RefreshPortals()
-    elseif self.activeTab == "network" then
-        self:RefreshNetwork()
-    elseif self.activeTab == "stats" then
-        self:RefreshStats()
+    local ok, err = pcall(self.RefreshBadge, self)
+    if not ok then
+        UtilMod.Print("Muber's badge refresh failed: " .. tostring(err))
+    end
+    local tab = TAB_REFRESH[self.activeTab]
+    if tab then
+        ok, err = pcall(self[tab.method], self)
+        if not ok then
+            UtilMod.Print("Muber's " .. tab.name .. " tab refresh failed: " .. tostring(err))
+        end
     end
 end
 

@@ -163,6 +163,59 @@ T.test("MUB-47: stars are dim by default and hover colors stars 1..N", function(
     T.clean(world)
 end)
 
+T.test("MUB-59: a tab refresh failure cannot surface from an unrelated control", function()
+    -- The beta.6 playtest reported a Lua error on the star click while the
+    -- remove icon worked. The star path is fully guarded, so the error had
+    -- to come from a tab refresh surfacing through whatever control called
+    -- UI:Refresh() (the star click is one of the few synchronous ones).
+    -- Refresh() now pcall-guards the badge and the active tab's refresh and
+    -- attributes any failure to the tab; this test pins both halves.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    -- An accepted, unreviewed ride shows the stars.
+    client.env.MuberDB.outgoing[1] = { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",
+        price = 1, status = "Accepted", created = 0 }
+    ui:Refresh()
+    T.ok(ui.rateStars[3].shown, "the stars show for a pending ride")
+
+    -- A Find tab refresh that throws (the simulated beta.6 failure shape).
+    -- The star click must still rate, and the error must not surface as the
+    -- generic "That action failed" from the clicked control.
+    local originalFind = ui.RefreshFind
+    ui.RefreshFind = function() error("simulated tab refresh failure") end
+    ui.rateStars[3]:RunScript("OnClick")
+    T.settle(world)
+    T.eq(client.env.MuberDB.outgoing[1].rating, 3, "the rating still lands")
+
+    local tabDiagnostic, actionFailed = false, false
+    for _, text in ipairs(client.chatTexts) do
+        if text:find("Find a Portal tab refresh failed", 1, true) then tabDiagnostic = true end
+        if text:find("That action failed", 1, true) then actionFailed = true end
+    end
+    T.ok(tabDiagnostic, "the failure is attributed to the tab, not the control")
+    T.ok(not actionFailed, "no generic action-failed line surfaces from the star click")
+    ui.RefreshFind = originalFind
+
+    -- A badge failure must not abort the tab refresh either.
+    ui.RefreshBadge = function() error("simulated badge failure") end
+    local refreshes = 0
+    ui.RefreshFind = function(self)
+        refreshes = refreshes + 1
+        return originalFind(self)
+    end
+    ui:Refresh()
+    T.ok(refreshes == 1, "the tab refresh still runs after a badge failure")
+    local badgeDiagnostic = false
+    for _, text in ipairs(client.chatTexts) do
+        if text:find("badge refresh failed", 1, true) then badgeDiagnostic = true end
+    end
+    T.ok(badgeDiagnostic, "the badge failure prints its own diagnostic")
+    T.clean(world)
+end)
+
 T.test("MUB-58: the rating stars use the bundled original star art", function()
     -- The beta.5 playtest asked for the FDJ-style golden star. FDJ's texture
     -- is unlicensed, so Muber draws its own and bundles it; the MUB-47 test
