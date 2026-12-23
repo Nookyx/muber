@@ -446,6 +446,33 @@ T.test("incoming requests live in their own titled section", function()
     T.clean(world)
 end)
 
+T.test("MUB-9: the request row centres its text and buttons on the 22px row", function()
+    -- The label anchors LEFT-to-LEFT: its edge midpoint sits on the row's
+    -- vertical centre, so the text centres on the 22px row instead of
+    -- hanging at its top, and the 22px Accept/Decline buttons chained to
+    -- the label's RIGHT edge midpoint centre exactly on the row inside
+    -- the hover highlight.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    local row = ui.requestRows[1]
+    T.eq(row.height, 22, "the row holder is 22px tall")
+    T.eq(row.label.points[1][1], "LEFT", "the label anchors its edge midpoint")
+    T.eq(row.label.points[1][2], row, "to the row holder")
+    T.eq(row.label.points[1][3], "LEFT", "left edge to left edge")
+    T.eq(row.label.points[1][4], 0, "at the row's left edge")
+    T.eq(row.label.points[1][5], 0, "on the row's vertical centre")
+    T.eq(row.accept.points[1][2], row.label, "Accept chains to the label's right edge")
+    T.eq(row.accept.points[1][3], "RIGHT", "from its right edge midpoint")
+    T.eq(row.accept.height, 22, "the button is the row's full height")
+    T.eq(row.decline.points[1][2], row.accept, "Decline chains to Accept")
+    T.eq(row.decline.height, 22, "the button is the row's full height")
+    T.clean(world)
+end)
+
 -- ---------------------------------------------------------------------------
 -- Muber Eats (MUB-34): the mage offers conjured food/water with the
 -- service, the rider requests them alongside the portal.

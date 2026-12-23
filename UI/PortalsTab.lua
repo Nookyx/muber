@@ -377,8 +377,14 @@ function UI:BuildPortalsTab(addTab)
             -- box left the buttons floating far past the end of a short
             -- request. Accept and Decline anchor to the label's right edge
             -- and travel with it, so the controls sit beside the text at
-            -- any request length.
+            -- any request length. The label anchors LEFT-to-LEFT so its
+            -- edge midpoint carries the row's vertical centre: the text
+            -- centres on the 22px row instead of hanging at its top, and
+            -- the 22px buttons chained to its right edge midpoint centre
+            -- exactly on the row inside the hover highlight.
             rowHolder.label = CreateLabel(rowHolder, "", 0, 0, nil, "GameFontHighlight")
+            rowHolder.label:ClearAllPoints()
+            rowHolder.label:SetPoint("LEFT", rowHolder, "LEFT", 0, 0)
             -- RefreshPortals() wires per-item Accept/Decline handlers
             -- before showing a row; the creation-time handlers are no-ops
             -- so a stale row index can never fire ReplyToRequest.
