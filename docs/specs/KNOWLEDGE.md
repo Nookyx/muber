@@ -127,13 +127,16 @@ House rules for this file:
   `/run` line at or below 255 chars or deliver state through SavedVariables
   edits instead. (2026-12-22 beta.5 playtest; the 2026-12-19
   `RequestCanLocalWhisperTarget` probe above hit the same truncation.)
-- Copying an addon folder over a previous install can raise a TOC asset
-  error at login: "Muber.toc:36 Couldn't open
-  Interface/AddOns/Muber/Media/Star.tga" (Count 1) fired once while the
-  file itself was a valid 128x128 RGBA TGA, byte-identical in repo, zip
-  and install. It is a load race during the folder copy, not a defect;
-  install a fresh copy (delete the folder, then copy) instead of
-  overwriting in place. (MUB-61, 2026-12-23 beta.7 session)
+- The Forever client's TOC loader cannot open a non-Lua entry: listing a
+  media asset in Muber.toc raises "Muber.toc:36 Couldn't open
+  Interface/AddOns/Muber/Media/Star.tga" at every login, even though the
+  file is a valid TGA, byte-identical in repo, zip and install, and the
+  runtime SetTexture loads it fine. It is not a copy race - a clean
+  delete-then-copy install reproduced it on beta.12. Media must never be
+  listed in the TOC; it ships through tools/package.lua's explicit list
+  (CurseForge's .pkgmeta ships it independently), and check.lua fails any
+  non-Lua TOC entry. (MUB-61, 2026-12-23; the earlier "load race" reading
+  was wrong)
 - The star-click path was audited and found clean (no reachable Lua
   error) and confirmed in game (beta.7 session): stars render, clicking
   rates, no error. UI:Refresh() pcall-guards the badge and the active
