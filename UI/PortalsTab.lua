@@ -43,6 +43,29 @@ local function PortalTooltip(portal, learned)
     return "Toggle whether " .. portal.name .. " is included in your portal advert."
 end
 
+-- The Rune of Portals bag count and the item's own icon, both read live and
+-- guarded (rule 5): a missing or erroring item API reads as count 0 with no
+-- icon, never an error. The icon comes from the item itself, so no texture
+-- path is hardcoded and the art always matches the item.
+local function RuneInfo()
+    local itemId = ConstantsMod.RuneOfPortalsId
+    local count, icon = 0, nil
+    if type(C_Item) == "table" then
+        if type(C_Item.GetItemCount) == "function" then
+            local ok, value = pcall(C_Item.GetItemCount, itemId)
+            value = UtilMod.Plain(ok and value or nil)
+            if type(value) == "number" and value >= 0 then count = value end
+        end
+        if type(C_Item.GetItemInfoInstant) == "function" then
+            -- The icon is the fifth return: itemID, itemType, itemSubType,
+            -- itemEquipLoc, icon, classID, subClassID.
+            local ok, _, _, _, _, itemIcon = pcall(C_Item.GetItemInfoInstant, itemId)
+            icon = UtilMod.Plain(ok and itemIcon or nil)
+        end
+    end
+    return count, icon
+end
+
 -- Row and divider width: the content width minus the 12px side margins,
 -- the same rule as the Find list. Kept local like the other tab geometry.
 local PORTAL_LIST_WIDTH = 1228
@@ -74,6 +97,20 @@ function UI:BuildPortalsTab(addTab)
             if not MuberDB.online and #ServicesMod.EnabledPortals() == 0 then return end
             ServicesMod.SetOnline(not MuberDB.online)
         end, "Offer or stop offering portal services. Network presence is unaffected.")
+
+        -- Rune of Portals count, top-right of the header band: the item's
+        -- own icon beside the bag count. The count label auto-sizes with its
+        -- right edge pinned to the list's right margin, and the icon tracks
+        -- the label's left edge, so the [icon][count] block stays right-
+        -- aligned at any count. RefreshPortals fills the text and the icon
+        -- texture (the icon hides when the item art cannot be resolved).
+        self.runeCountLabel = portals:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        self.runeCountLabel:SetPoint("TOPRIGHT", portals, "TOPRIGHT", -12, -7)
+        self.runeCountLabel:SetText("0")
+        self.runeIcon = portals:CreateTexture(nil, "ARTWORK")
+        self.runeIcon:SetSize(18, 18)
+        self.runeIcon:SetPoint("TOPRIGHT", self.runeCountLabel, "TOPLEFT", -4, 3)
+        self.runeIcon:Hide()
 
         -- The portal table's column headers, yellow, with a hairline
         -- divider before the first row.
@@ -358,6 +395,19 @@ function UI:RefreshPortals()
     -- next refresh re-applies it. The OnClick guard is the defense either way.
     local canOffer = MuberDB.online or learned > 0
     if UtilMod.CanMutateUI() then self.onlineButton:SetEnabled(canOffer) end
+
+    -- The Rune of Portals count in the header: bag count beside the item's
+    -- own icon, both read guarded (RuneInfo). A failed read shows 0 with no
+    -- icon. Text and texture updates on the tab's own widgets, the same
+    -- surface the portal rows already refresh on.
+    local runeCount, runeIcon = RuneInfo()
+    self.runeCountLabel:SetText(tostring(runeCount))
+    if runeIcon ~= nil then
+        self.runeIcon:SetTexture(runeIcon)
+        self.runeIcon:Show()
+    else
+        self.runeIcon:Hide()
+    end
 
     for _, entry in ipairs(self.portalRows) do
         local portal = entry.portal

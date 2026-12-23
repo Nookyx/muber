@@ -1,0 +1,74 @@
+-- My Portals header: the Rune of Portals bag count and the item's own icon.
+-- The count is read live (C_Item.GetItemCount) and the icon from the item
+-- itself (C_Item.GetItemInfoInstant); both are guarded, so a failed read
+-- degrades to 0 with no icon rather than an error.
+
+local T = ...
+
+local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
+local RUNE_ID = 17032
+local RUNE_ICON = "Interface\\Icons\\INV_Misc_Rune_01" -- the harness's fake icon
+
+local function openWindow(client)
+    client.env.SlashCmdList.MUBER("")
+    return client.env.Muber.UI
+end
+
+T.test("the My Portals header shows the Rune of Portals bag count and icon", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", {
+        spells = ALLIANCE_MAGE_SPELLS,
+        itemCounts = { [RUNE_ID] = 3 },
+    })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    T.eq(ui.runeCountLabel.text, "3", "the header shows the bag count")
+    T.ok(ui.runeIcon.shown, "the rune icon shows")
+    T.eq(ui.runeIcon.texture, RUNE_ICON, "the icon is the item's own art")
+    T.clean(world)
+end)
+
+T.test("the rune count reads zero when the mage carries none", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    T.eq(ui.runeCountLabel.text, "0", "no runes reads 0")
+    T.ok(ui.runeIcon.shown, "the icon still shows at a zero count")
+    T.clean(world)
+end)
+
+T.test("the rune icon hides when the item art cannot be resolved", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", {
+        spells = ALLIANCE_MAGE_SPELLS,
+        itemCounts = { [RUNE_ID] = 5 },
+        noItemIcons = true,
+    })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    T.eq(ui.runeCountLabel.text, "5", "the count still reads with no icon")
+    T.ok(not ui.runeIcon.shown, "the icon hides when the art is unresolvable")
+    T.clean(world)
+end)
+
+T.test("the rune count survives a missing item API", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    -- Strip the C_Item fake entirely: the guarded read must degrade to 0
+    -- with no icon instead of erroring the tab refresh.
+    client.env.C_Item = nil
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    T.eq(ui.runeCountLabel.text, "0", "a missing item API reads 0")
+    T.ok(not ui.runeIcon.shown, "a missing item API hides the icon")
+    T.clean(world)
+end)

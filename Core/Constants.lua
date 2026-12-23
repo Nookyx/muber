@@ -190,6 +190,13 @@ NS.CoinIcon = "Interface\\Icons\\Inv_misc_coin_02"
 -- never reads it.
 NS.NoteIcon = "Interface\\Icons\\inv_misc_note_04"
 
+-- The Rune of Portals item id, counted in the My Portals header for mages
+-- that carry the consumable. The header reads the count and the item's own
+-- icon at runtime (C_Item.GetItemCount / C_Item.GetItemInfoInstant), so no
+-- icon path is hardcoded here; the id is the only stable piece. UI-only, the
+-- wire never reads it.
+NS.RuneOfPortalsId = 17032
+
 -- The star used by the Find-tab rate-driver row: original Muber-drawn art
 -- bundled at Media/Star.tga (MUB-58). FDJ's golden star reads better than
 -- the old Blizzard icon but its texture is unlicensed, so Muber draws its
@@ -333,6 +340,7 @@ Constants.MuberEatsIcons = NS.MuberEatsIcons
 Constants.StarIcon = NS.StarIcon
 Constants.CoinIcon = NS.CoinIcon
 Constants.NoteIcon = NS.NoteIcon
+Constants.RuneOfPortalsId = NS.RuneOfPortalsId
 Constants.FavoriteIcon = NS.FavoriteIcon
 Constants.RemoveIcon = NS.RemoveIcon
 Constants.PresenceTTL = NS.PresenceTTL

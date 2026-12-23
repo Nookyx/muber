@@ -36,6 +36,11 @@ local ROW_WIDTH = LIST_WIDTH
 local NAME_COL_X, NAME_COL_WIDTH = 6, 290
 local ZONE_COL_X, ZONE_COL_WIDTH = 306, 180
 local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 496, 20, 150
+-- The rating column sits in the gap between the last portal cell's price
+-- (x~864 worst case) and the Favorite toggle (x1176): the driver's average
+-- rating, so every user sees every driver's score while browsing, not only
+-- the favorites they track.
+local RATING_COL_X, RATING_ICON_SIZE = 1010, 16
 
 -- Find tab request panel: destination buttons and the offer controls.
 local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
@@ -113,6 +118,20 @@ local function CreateMageRow(scrollChild, index)
         price:Hide()
         row.cells[#row.cells + 1] = { icon = icon, price = price }
     end
+
+    -- The driver's average rating: the bundled star beside the score, the
+    -- same pair the Favorites rows draw. Hidden until the listing carries a
+    -- rating; RefreshFind fills the text. The icon centers on the 26px row
+    -- and the text centers on the icon, one vertical line.
+    row.ratingIcon = row:CreateTexture(nil, "ARTWORK")
+    row.ratingIcon:SetSize(RATING_ICON_SIZE, RATING_ICON_SIZE)
+    row.ratingIcon:SetPoint("TOPLEFT", row, "TOPLEFT", RATING_COL_X, -(ROW_HEIGHT - RATING_ICON_SIZE) / 2)
+    row.ratingIcon:SetTexture(ConstantsMod.StarIcon)
+    row.ratingIcon:Hide()
+    row.ratingText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.ratingText:SetPoint("LEFT", row.ratingIcon, "RIGHT", 4, 0)
+    row.ratingText:SetJustifyH("LEFT")
+    row.ratingText:Hide()
 
     -- Favorite toggle (MUB-45): the chocolate-box icon on the row's right
     -- edge, past the last portal cell. Natural tint when the driver is a
@@ -235,6 +254,7 @@ function UI:BuildFindTab(addTab)
         AddHeader(find, "Mage", 12, -66, 120),
         AddHeader(find, "Zone", ZONE_COL_X, -66, ZONE_COL_WIDTH),
         AddHeader(find, "Portals", PORTAL_COL_X, -66, 200),
+        AddHeader(find, "Rating", RATING_COL_X, -66, 80),
         -- Favorite over the toggle column (MUB-63): the column had no
         -- header to name it. The header reaches the x=1240 right margin.
         AddHeader(find, "Favorite", 1176, -66, 64),
@@ -531,6 +551,20 @@ function UI:RefreshFind()
         for slot = slot + 1, #row.cells do
             row.cells[slot].icon:Hide()
             row.cells[slot].price:Hide()
+        end
+
+        -- The driver's average rating (beacon field 12), shown for every
+        -- listing so all users see each driver's score while browsing, not
+        -- only the favorites they track. Hidden when the driver has no
+        -- reviews yet (the field simply does not ride).
+        local rating = listing.rating
+        if rating then
+            row.ratingText:SetText(string.format("%.1f", rating))
+            row.ratingIcon:Show()
+            row.ratingText:Show()
+        else
+            row.ratingIcon:Hide()
+            row.ratingText:Hide()
         end
 
         -- Favorite toggle state: natural tint when favorited, dim grey

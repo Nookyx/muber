@@ -77,6 +77,8 @@ local function NewClient(world, name, opts)
         notFoundQuotes = opts.notFoundQuotes, -- "unicode" wraps the name in UTF-8 curly quotes
         notFoundDelay = opts.notFoundDelay,   -- seconds before the not-found response arrives
         noTextureSetAtlas = opts.noTextureSetAtlas or false,
+        itemCounts = opts.itemCounts or {}, -- C_Item.GetItemCount results, by item id
+        noItemIcons = opts.noItemIcons or false, -- GetItemInfoInstant returns nil
         loaded = false,
     }, H.clientMeta)
 
@@ -258,6 +260,26 @@ local function NewClient(world, name, opts)
     function env.GetZoneText() return client.zone end
     function env.GetSubZoneText() return "Mage District" end
     function env.GetRealZoneText() return "Stormwind City" end
+
+    -- Item data for the Rune of Portals count (MUB-64). opts.itemCounts maps
+    -- an item id to its bag count; an unknown id reads 0, mirroring the live
+    -- API. GetItemInfoInstant returns the rune's own icon (a stable fake path
+    -- stands in for the runtime fileID) unless opts.noItemIcons suppresses
+    -- every icon, which exercises the header's hidden-icon guard.
+    function env.C_Item_GetItemCount(item)
+        return client.itemCounts[tonumber(item) or 0] or 0
+    end
+    function env.C_Item_GetItemInfoInstant(item)
+        if client.noItemIcons then return nil end
+        if tonumber(item) == 17032 then
+            return 17032, "Item", "Consumable", "", "Interface\\Icons\\INV_Misc_Rune_01", 0, 0
+        end
+        return nil
+    end
+    env.C_Item = {
+        GetItemCount = env.C_Item_GetItemCount,
+        GetItemInfoInstant = env.C_Item_GetItemInfoInstant,
+    }
 
     -- Combat state.
     function env.InCombatLockdown() return client.combat end

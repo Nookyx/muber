@@ -111,6 +111,36 @@ T.test("listing rows show name, zone, portal icons and prices", function()
     T.clean(world)
 end)
 
+T.test("listing rows show the driver's average rating", function()
+    -- The rating rides beacon field 12 and is stored on every listing, so
+    -- every user sees every driver's score while browsing - not only the
+    -- favorites they track. A driver with no reviews yet shows no star.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    injectListings(client, {
+        { name = "Rated Mage", prices = { SW = 5 }, rating = 4.7 },
+        { name = "Plain Mage", prices = { SW = 5 } },
+    })
+    ui:Refresh()
+
+    -- Locate rows by name; listing order is the finder's job, not this test's.
+    local ratedRow, plainRow
+    for _, row in ipairs(ui.mageRows) do
+        if row.mageName == "Rated Mage" then ratedRow = row
+        elseif row.mageName == "Plain Mage" then plainRow = row end
+    end
+    T.ok(ratedRow and ratedRow.shown, "the rated mage is listed")
+    T.ok(ratedRow.ratingIcon.shown, "the rated mage shows the star")
+    T.eq(ratedRow.ratingText.text, "4.7", "the row shows the average to one decimal")
+    T.ok(plainRow and plainRow.shown, "the unrated mage is listed")
+    T.ok(not plainRow.ratingIcon.shown, "an unrated driver shows no star")
+    T.ok(not plainRow.ratingText.shown, "an unrated driver shows no score")
+    T.clean(world)
+end)
+
 T.test("selecting a row shows the gold border and the destination buttons", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -397,9 +427,9 @@ T.test("MUB-63: the Find row centers its text and the favorite column carries a 
     T.eq(row.zoneText.points[1][4], 306, "the zone keeps the column x")
     T.eq(row.zoneText.points[1][5], 0, "the zone shares the row's vertical centre")
 
-    -- The Favorite header sits over the toggle column, right of the Portals
+    -- The Favorite header sits over the toggle column, right of the Rating
     -- header, on the same header row.
-    local favHeader = ui.findHeaders[4]
+    local favHeader = ui.findHeaders[5]
     T.ok(favHeader, "the Find header row carries the Favorite column")
     T.eq(favHeader.text, "Favorite", "the header names the column")
     T.eq(favHeader.points[1][5], -66, "the header shares the header row")
