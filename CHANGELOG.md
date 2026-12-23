@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.0-beta.3
+
+- MUB-36: the Find name column fits Forever's real name cap. The beta.2 column assumed a 12-character name cap, but character creation caps each name field at 12 letters, so display names reach 25 characters; the column now fits the full 25 and the zone, portal, note and rating columns shift right with it. UI-only.
+- MUB-68: the request chime list is reworked. The picker's 29 sounds are replaced with 19 curated classic-era notification kits (party invite, ready check, raid warning, PvP queue, quest complete, map ping and friends); the default stays the party-invite chime and a saved sound outside the new list falls back to it. No wire or schema change.
+
 ## 0.16.0-beta.2
 
 - MUB-68: the request chime becomes selectable. The Settings tab (Mages) gains a sound picker with 29 in-game sounds and a Play audition button; the pick persists per character and the new-request chime plays it. Saved-variables impact: schema 19 (new `settings.requestSoundKit`); no wire change.
