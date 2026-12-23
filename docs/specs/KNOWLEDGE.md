@@ -86,6 +86,12 @@ House rules for this file:
   return empty strings and `GetRealmID` returns 0. Reading
   `UnitFullName[2]` as a realm yields the player's surname - that is
   exactly the "Realm identity: Ashbourne" bug. (MUB-2)
+- Forever player names contain no hyphens (no realm names either; the
+  user confirmed this on 2026-12-23). `Util.ShortName`'s
+  `gsub("%-.*$", "")` hyphen-strip is a realm-name-era artifact that is
+  unreachable on real Forever names, so it stays a dormant quirk, not a
+  bug; `Util.CleanPlayerName` still accepts hyphens inside tokens but no
+  real name exercises that. (2026-12-23)
 - Forever's geographic identity is `GetCurrentRegion` (3) /
   `GetCurrentRegionName` ("EU"). No client API exposes the faction
   ruleset (PVP/Normal/RP-PVP); `C_GameRules.GetActiveGameMode` /
