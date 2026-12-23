@@ -404,6 +404,7 @@ T.test("MUB-63: the Find status area reads as one labelled row with the toggle",
     T.eq(button.points[1][1], "LEFT", "the toggle anchors right of the value")
     T.eq(button.points[1][2], ui.statusText, "the toggle anchors to the status value")
     T.eq(button.points[1][3], "RIGHT", "the toggle meets the value's right edge")
+    T.eq(button.points[1][4], 10, "with a 10px gap: the fixed-width value keeps the toggle at its connected-state x in both states (MUB-63)")
     T.eq(button.text, "Disconnect", "on the network the toggle offers to disconnect")
     T.ok(client.env.Muber.Transport.OnNetwork(), "the harness client starts joined")
 

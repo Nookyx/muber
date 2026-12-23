@@ -48,6 +48,12 @@ local NOTE_COL_MAX_CHARS = 20
 -- (x1176): the driver's average rating, so every user sees every driver's
 -- score while browsing, not only the favorites they track.
 local RATING_COL_X, RATING_ICON_SIZE = 1024, 16
+-- The status value reserves the width of the longest connected string
+-- ("Connected - NNN Drivers offering") so the Connect/Disconnect toggle
+-- keeps its connected-state x position even while the value reads the
+-- shorter "Disconnected"; the user accepts the gap that state leaves
+-- before the toggle (MUB-63).
+local STATUS_VALUE_WIDTH = 230
 
 -- Find tab request panel: destination buttons and the offer controls.
 local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
@@ -202,15 +208,14 @@ function UI:BuildFindTab(addTab)
     -- TOPLEFT offset assumed a taller line than GameFontNormal has and
     -- read low in game. The atlases are set untinted in RefreshFind; the
     -- soft colors are baked into the art, drawn at the native 19x19.
-    -- The label and the value auto-size to their text (MUB-63): the fixed
-    -- 150px label box left the state value floating ~40px past the end of
-    -- the text, and the fixed 240px value box did the same to the toggle.
-    -- Both gaps now read as the 6px and 10px offsets they are.
+    -- The label auto-sizes to its text; the value reserves the longest
+    -- connected string's width (STATUS_VALUE_WIDTH) instead, so the
+    -- toggle right of it never moves between states (MUB-63).
     self.muberNetLabel = AddHeader(find, "MuberNet Status:", 37, -6, nil)
     self.statusDot = find:CreateTexture(nil, "ARTWORK")
     self.statusDot:SetSize(19, 19)
     self.statusDot:SetPoint("RIGHT", self.muberNetLabel, "LEFT", -6, 0)
-    self.statusText = CreateLabel(find, "Not connected to MuberNet", 0, 0, nil, "GameFontNormal")
+    self.statusText = CreateLabel(find, "Not connected to MuberNet", 0, 0, STATUS_VALUE_WIDTH, "GameFontNormal")
     self.statusText:ClearAllPoints()
     self.statusText:SetPoint("LEFT", self.muberNetLabel, "RIGHT", 6, 0)
     -- The Connect/Disconnect toggle (MUB-63): right of the value, vertically
