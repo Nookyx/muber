@@ -114,7 +114,8 @@ end)
 T.test("listing rows show the driver's average rating", function()
     -- The rating rides beacon field 11 and is stored on every listing, so
     -- every user sees every driver's score while browsing - not only the
-    -- favorites they track. A driver with no reviews yet shows no star.
+    -- favorites they track. A driver with no reviews yet shows the star
+    -- dimmed grey beside a "(no rating)" label, never a blank cell.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -135,9 +136,12 @@ T.test("listing rows show the driver's average rating", function()
     T.ok(ratedRow and ratedRow.shown, "the rated mage is listed")
     T.ok(ratedRow.ratingIcon.shown, "the rated mage shows the star")
     T.eq(ratedRow.ratingText.text, "4.7", "the row shows the average to one decimal")
+    T.eq(ratedRow.ratingIcon.vertexColor[1], 1, "the rated star keeps the natural tint")
     T.ok(plainRow and plainRow.shown, "the unrated mage is listed")
-    T.ok(not plainRow.ratingIcon.shown, "an unrated driver shows no star")
-    T.ok(not plainRow.ratingText.shown, "an unrated driver shows no score")
+    T.ok(plainRow.ratingIcon.shown, "an unrated driver shows the star")
+    T.eq(plainRow.ratingIcon.vertexColor[1], 0.4, "the unrated star is dimmed grey")
+    T.eq(plainRow.ratingText.text, "(no rating)", "the unrated row carries the label")
+    T.eq(plainRow.ratingText.textColor[1], 0.55, "the label renders in the grey placeholder tone")
     T.clean(world)
 end)
 

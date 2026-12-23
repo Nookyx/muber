@@ -630,8 +630,10 @@ reach A. Everything below is single-client; the listings are seeded locally.
 
 1. MUB-64 rating column: open the Find tab. The rated listing (Zed, seeded
    with rating 4.5) shows a gold star and "4.5" in the Rating column between
-   the Portals and Favorite columns; the unrated listing (Kara) shows no star
-   and no score. The gold "Rating" column header sits above the column.
+   the Portals and Favorite columns; the unrated listing (Kara) shows the
+   same star dimmed grey beside a "(no rating)" label - the beta.12 rework
+   of the beta.9 design, the old "no star, no score" is rejected. The gold
+   "Rating" column header sits above the column.
 2. MUB-64 rating column fit: the star and score sit between the last portal
    price and the Favorite toggle with no overlap or clipping, and the row
    still highlights white on hover.
@@ -655,8 +657,8 @@ Client A is Horde, so every portal code below is a Horde destination. Each
 the line in chat, then open the Muber window and switch to the Find tab.
 
 The two Find listings for the MUB-64 rating column: one rated (Zed, to prove
-the star and average render) and one unrated (Kara, to prove an unrated driver
-shows no star). The listing is runtime state: it expires with its TTL and is
+the star and average render) and one unrated (Kara, to prove the dimmed grey
+star and "(no rating)" label). The listing is runtime state: it expires with its TTL and is
 gone after a reload or relog, so it needs no cleanup. The rune count (MUB-65)
 reads the character's real bags and cannot be seeded with `/run`; a character
 carrying no Rune of Portals shows 0, so a positive count needs the mage to

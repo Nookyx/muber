@@ -120,9 +120,11 @@ local function CreateMageRow(scrollChild, index)
     end
 
     -- The driver's average rating: the bundled star beside the score, the
-    -- same pair the Favorites rows draw. Hidden until the listing carries a
-    -- rating; RefreshFind fills the text. The icon centers on the 26px row
-    -- and the text centers on the icon, one vertical line.
+    -- same pair the Favorites rows draw. Every listing row carries the
+    -- pair - a rated driver's star goes gold beside the average, an
+    -- unrated one dims the star grey beside a "(no rating)" label;
+    -- RefreshFind fills the tint and the text. The icon centers on the
+    -- 26px row and the text centers on the icon, one vertical line.
     row.ratingIcon = row:CreateTexture(nil, "ARTWORK")
     row.ratingIcon:SetSize(RATING_ICON_SIZE, RATING_ICON_SIZE)
     row.ratingIcon:SetPoint("TOPLEFT", row, "TOPLEFT", RATING_COL_X, -(ROW_HEIGHT - RATING_ICON_SIZE) / 2)
@@ -555,17 +557,21 @@ function UI:RefreshFind()
 
         -- The driver's average rating (beacon field 11), shown for every
         -- listing so all users see each driver's score while browsing, not
-        -- only the favorites they track. Hidden when the driver has no
-        -- reviews yet (the field simply does not ride).
+        -- only the favorites they track. A driver with no reviews yet gets
+        -- the same star dimmed grey beside a "(no rating)" label, so the
+        -- column never renders a blank cell mid-list.
         local rating = listing.rating
         if rating then
+            row.ratingIcon:SetVertexColor(1, 1, 1)
+            row.ratingText:SetTextColor(1, 1, 1)
             row.ratingText:SetText(string.format("%.1f", rating))
-            row.ratingIcon:Show()
-            row.ratingText:Show()
         else
-            row.ratingIcon:Hide()
-            row.ratingText:Hide()
+            row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
+            row.ratingText:SetTextColor(0.55, 0.55, 0.55)
+            row.ratingText:SetText("(no rating)")
         end
+        row.ratingIcon:Show()
+        row.ratingText:Show()
 
         -- Favorite toggle state: natural tint when favorited, dim grey
         -- when not. The button carries the driver name for its click, and

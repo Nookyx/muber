@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0-beta.12
+
+- MUB-64: the Find rating column rework. An unrated driver's row shows the rating star dimmed grey beside a "(no rating)" label instead of rendering nothing, so the column never has a blank cell mid-list; rated rows are unchanged (gold star + one-decimal average). UI-only, no wire or schema change.
+
 ## 0.15.0-beta.11
 - MUB-66: a text correction to beta.10. The driver-note and favorite-note tooltips said 64 characters but the cap is 48; they now say 48, and the wire comments left stale by the realm drop and the note-cap change are refreshed to match. No behavior change - the caps were already correct in beta.10; this fixes the text and comments.
 
