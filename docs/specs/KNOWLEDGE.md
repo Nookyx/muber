@@ -232,3 +232,12 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   changes. Design each wire change on its own merits. Revisit at the first
   stable release. (2026-12-21 user instruction; the entry carrying it is
   archived in `docs/archive/DECISIONS-history.md`)
+
+## Driver rating display (MUB-64, closed)
+
+- The rating rides beacon field 11 and is stored on every listing, so the
+  Find rows render each driver's star + one-decimal average for every user
+  (UI-only, no extra packet); an unrated driver shows one dimmed grey star
+  beside "(no rating)" - the five-star alternative was rejected 2026-12-23.
+  The driver's own rating stays in Statistics. (MUB-64, CHANGELOG
+  0.15.0-beta.9/beta.12, da6b432)
