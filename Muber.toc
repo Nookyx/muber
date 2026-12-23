@@ -33,5 +33,3 @@ UI/NetworkTab.lua
 UI/MinimapButton.lua
 Core/Commands.lua
 Muber.lua
-Media/Star.tga
-Media/Remove.tga

@@ -232,6 +232,13 @@ entries[#entries + 1] = { name = "Muber/Muber.toc", data = readFile(rootDir .. "
 for _, path in ipairs(tocFiles) do
     entries[#entries + 1] = { name = "Muber/" .. path, data = readFile(rootDir .. "/" .. path) }
 end
+-- Media assets are deliberately not listed in the TOC: the Forever client's
+-- TOC loader cannot open a non-Lua entry and raises "Couldn't open ..." at
+-- every login (MUB-61). The packager ships them explicitly instead, so the
+-- runtime SetTexture paths in Core/Constants.lua keep resolving.
+for _, path in ipairs({ "Media/Star.tga", "Media/Remove.tga" }) do
+    entries[#entries + 1] = { name = "Muber/" .. path, data = readFile(rootDir .. "/" .. path) }
+end
 for _, name in ipairs({ "README.md", "LICENSE", "NOTICE" }) do
     entries[#entries + 1] = { name = "Muber/" .. name, data = readFile(rootDir .. "/" .. name) }
 end

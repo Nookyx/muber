@@ -1,7 +1,7 @@
 -- Muber static checks.
 --
--- 1. parse:        every Lua TOC file compiles (Lua 5.1 syntax); non-Lua
---                  entries (media assets) only need to exist
+-- 1. parse:        every Lua TOC file compiles (Lua 5.1 syntax); a non-Lua
+--                  entry is a failure (the client cannot open it, MUB-61)
 -- 2. toc/modules:  every Lua TOC file except Core/Module.lua and Muber.lua
 --                  declares exactly one NS.Module whose name matches its
 --                  path, and every dependency appears earlier in the TOC
@@ -69,9 +69,12 @@ for _, path in ipairs(tocFiles) do
         fail("TOC file missing: %s", path)
         chunks[#chunks + 1] = false
     elseif not path:match("%.lua$") then
-        -- Non-Lua entry (media asset): only its existence matters; the
-        -- sandbox skips the false placeholder to keep chunks aligned.
+        -- The Forever client's TOC loader cannot open a non-Lua entry: a
+        -- media asset listed here raises "Couldn't open ..." at every login
+        -- (MUB-61). Media ships through tools/package.lua instead, so the
+        -- TOC stays Lua-only.
         fh:close()
+        fail("non-Lua TOC entry, the client cannot open it (MUB-61): %s", path)
         chunks[#chunks + 1] = false
     else
         fh:close()
