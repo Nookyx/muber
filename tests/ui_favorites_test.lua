@@ -33,7 +33,7 @@ T.test("MUB-45: the Favorites tab lists, notes and removes favorites", function(
     T.eq(#rows, 2, "both favorites get a row")
     T.eq(rows[1].driverName, "Abel Stone", "rows sort alphabetically")
     T.eq(rows[2].driverName, "Zed Archer", "the second row is the later name")
-    T.eq(rows[1].nameText.text, "Abel Stone", "the row shows the short name")
+    T.eq(rows[1].nameText.text, "|cff3FC7EBAbel Stone|r", "the row shows the short name in mage blue")
 
     -- The note editor commits on focus loss and keeps lastText in sync.
     rows[1].noteEdit:SetText("Always at the tavern")
@@ -71,8 +71,8 @@ end)
 T.test("MUB-49: the favorites list scrolls and clamps like the Find list", function()
     -- The favorites tab was reported as overflowing once the list grew. It
     -- already was a scroll frame; this test pins the behavior so a later
-    -- tab rewrite cannot silently drop it. The MUB-55 header band moved the
-    -- viewport top down; the height still shows 20 rows of the 30px pitch.
+    -- tab rewrite cannot silently drop it. The MUB-55 v2 two-line rows use
+    -- the 46px pitch; the viewport height is unchanged.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -85,11 +85,11 @@ T.test("MUB-49: the favorites list scrolls and clamps like the Find list", funct
     T.ok(scroll, "the favorites list lives in a scroll frame")
     T.ok(scroll.mouseWheelEnabled, "wheel dispatch is enabled at creation")
     T.eq(scroll.width, 1228, "the list spans the content width")
-    T.eq(scroll.height, 604, "the viewport shows 20 rows under the MUB-55 header band")
+    T.eq(scroll.height, 604, "the viewport height is unchanged by the v2 rows")
 
     T.eq(#ui.favRows, 30, "every favorite gets a row")
-    T.eq(ui.favScrollChild.height, 30 * 30, "the scroll child spans every row")
-    T.eq(scroll:GetVerticalScrollRange(), 30 * 30 - 604, "range is child minus viewport")
+    T.eq(ui.favScrollChild.height, 30 * 46, "the scroll child spans every two-line row")
+    T.eq(scroll:GetVerticalScrollRange(), 30 * 46 - 604, "range is child minus viewport")
 
     -- The wheel reaches the bottom and clamps to the range.
     local guard = 0
@@ -138,10 +138,10 @@ T.test("MUB-55: the Favorites tab is a table with a right-edge remove icon", fun
     -- The list starts below the divider and the columns align with the headers.
     T.eq(ui.favScroll.points[1][5], -28, "the list starts below the divider")
     local row = ui.favRows[1]
-    T.eq(row.nameText.points[1][4], 12, "the name column aligns with the Mage header")
-    T.eq(row.nameText.width, 240, "the name column keeps a fixed width")
-    T.eq(row.noteEdit.points[1][4], 260, "the note column aligns with the Note header")
-    T.eq(row.noteEdit.width, 932, "the note box stops short of the remove icon")
+    T.eq(row.nameText.points[1][4], 27, "the name sits past the presence dot")
+    T.eq(row.nameText.width, 116, "the name column keeps a fixed width")
+    T.eq(row.noteEdit.points[1][4], 252, "the note column aligns with the Note header")
+    T.eq(row.noteEdit.width, 940, "the note box stops short of the remove icon")
 
     -- The remove control is a right-edge icon button, not a text button.
     local remove = row.removeButton
@@ -152,7 +152,7 @@ T.test("MUB-55: the Favorites tab is a table with a right-edge remove icon", fun
     T.eq(remove.points[1][1], "TOPRIGHT", "the remove button anchors to the row's right edge")
     T.eq(remove.points[1][2], row, "relative to the row itself")
     T.eq(remove.points[1][4], -8, "eight pixels in from the right edge")
-    T.eq(remove.points[1][5], -3, "and three down, centered on the row")
+    T.eq(remove.points[1][5], -11, "and centered in the two-line row")
     T.eq(row.removeIcon.texture, client.env.Muber.Constants.RemoveIcon,
         "the icon is the bundled remove art")
 
@@ -160,5 +160,128 @@ T.test("MUB-55: the Favorites tab is a table with a right-edge remove icon", fun
     remove:RunScript("OnClick")
     T.eq(client.env.MuberDB.favorites[client.env.Muber.Util.NameKey("Zed Archer")], nil,
         "the remove icon removes the favorite")
+    T.clean(world)
+end)
+
+T.test("MUB-55: FavoriteState reads offering, online and rating from the live tables", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local Services = client.env.Muber.Services
+    local Util = client.env.Muber.Util
+    local Constants = client.env.Muber.Constants
+    local NS = client.env.Muber
+
+    -- Nothing known: offline, not offering, no zone, no rating.
+    local state = Services.FavoriteState("Nobody")
+    T.eq(state.online, false, "an unknown driver is offline")
+    T.eq(state.offering, false, "an unknown driver is not offering")
+    T.eq(state.zone, nil, "an unknown driver has no zone")
+    T.eq(state.rating, nil, "an unknown driver has no rating")
+
+    -- A fresh listing: offering right now, zone and rating from the beacon.
+    NS.State.listings = NS.State.listings or {}
+    local key = Util.NameKey("Zed Archer")
+    NS.State.listings[key] = {
+        name = "Zed Archer", canonicalKey = key, zone = "Orgrimmar",
+        prices = { ORG = 2 }, seen = Util.Now(), rating = 4.5,
+    }
+    state = Services.FavoriteState("Zed Archer")
+    T.eq(state.online, true, "a fresh listing is online")
+    T.eq(state.offering, true, "a fresh listing is offering")
+    T.eq(state.zone, "Orgrimmar", "the listing zone shows")
+    T.eq(state.rating, 4.5, "the beacon rating shows")
+
+    -- A stale listing stops being an offer...
+    NS.State.listings[key].seen = Util.Now() - (Constants.ListingTTL + 1)
+    state = Services.FavoriteState("Zed Archer")
+    T.eq(state.offering, false, "a stale listing is no longer offering")
+    T.eq(state.online, false, "a stale listing alone is not online")
+
+    -- ...but a fresh presence entry still reads online with its zone.
+    NS.State.presence = NS.State.presence or {}
+    NS.State.presence[key] = { name = "Zed Archer", zone = "Thunder Bluff", seen = Util.Now() }
+    state = Services.FavoriteState("Zed Archer")
+    T.eq(state.online, true, "fresh presence reads online without an offer")
+    T.eq(state.offering, false, "presence alone is not an offer")
+    T.eq(state.zone, "Thunder Bluff", "the presence zone shows while not offering")
+    T.eq(state.rating, nil, "no rating without a fresh listing")
+
+    -- Presence older than the TTL reads offline again.
+    NS.State.presence[key].seen = Util.Now() - (Constants.PresenceTTL + 1)
+    state = Services.FavoriteState("Zed Archer")
+    T.eq(state.online, false, "stale presence reads offline")
+    T.clean(world)
+end)
+
+T.test("MUB-55 v2: the two-line driver block shows presence, location, rating and offering", function()
+    -- The beta.6 playtest rejected the single-line table ("still boring"):
+    -- the name column becomes a two-line block (name over location) carrying
+    -- the presence circle, the online/offline label, the rating and the
+    -- offering indicator, all driven by Services.FavoriteState.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local Services = client.env.Muber.Services
+    local Util = client.env.Muber.Util
+    local NS = client.env.Muber
+    Services.ToggleFavorite("Zed Archer")   -- fresh listing: offering
+    Services.ToggleFavorite("Abel Stone")   -- fresh presence only: online
+    Services.ToggleFavorite("Kara Vane")    -- nothing known: offline
+    local ui = openWindow(client)
+    ui:SelectTab("favorites")
+
+    -- Rows: alphabetically Abel Stone, Kara Vane, Zed Archer.
+    T.eq(#ui.favRows, 3, "every favorite gets a two-line row")
+    T.eq(ui.favRows[1].height, 42, "the row is two text lines tall")
+
+    local abel, kara, zed = ui.favRows[1], ui.favRows[2], ui.favRows[3]
+
+    -- Zed: fresh listing with a rating - online, offering, zone and star.
+    local zedKey = Util.NameKey("Zed Archer")
+    NS.State.listings = NS.State.listings or {}
+    NS.State.listings[zedKey] = {
+        name = "Zed Archer", canonicalKey = zedKey, zone = "Orgrimmar",
+        prices = { ORG = 2 }, seen = Util.Now(), rating = 4.5,
+    }
+    -- Abel: fresh presence only - online, not offering, presence zone.
+    NS.State.presence = NS.State.presence or {}
+    NS.State.presence[Util.NameKey("Abel Stone")] = {
+        name = "Abel Stone", zone = "Thunder Bluff", seen = Util.Now(),
+    }
+    ui:Refresh()
+
+    -- Zed: the offering block reads complete.
+    T.eq(zed.presenceDot.atlas, "friends-status-online", "Zed's dot reads online")
+    T.eq(zed.nameText.text, "|cff3FC7EBZed Archer|r", "the name rides in mage blue")
+    T.eq(zed.statusText.text, "|cff78c778Online|r", "Zed's status label reads Online in green")
+    T.eq(zed.zoneText.text, "Orgrimmar", "the listing zone shows")
+    T.ok(zed.zoneText.shown, "the zone shows while online")
+    T.ok(zed.ratingIcon.shown and zed.ratingText.shown, "the rating shows with the star icon")
+    T.eq(zed.ratingText.text, "4.5", "the rating renders to one decimal")
+    T.eq(zed.ratingIcon.texture, client.env.Muber.Constants.StarIcon, "the rating star is the bundled art")
+    T.eq(zed.offeringText.text, "|cff78c778Offering|r", "the offering indicator reads green")
+    T.ok(zed.offeringText.shown, "the offering indicator shows with a fresh listing")
+
+    -- Abel: online without an offer - zone from presence, no rating, no
+    -- offering indicator.
+    T.eq(abel.presenceDot.atlas, "friends-status-online", "Abel's dot reads online")
+    T.eq(abel.statusText.text, "|cff78c778Online|r", "Abel's status label reads Online")
+    T.eq(abel.zoneText.text, "Thunder Bluff", "the presence zone shows")
+    T.ok(abel.zoneText.shown, "the zone shows while online")
+    T.ok(not abel.ratingIcon.shown, "no rating without a fresh listing")
+    T.ok(not abel.ratingText.shown, "no rating text without a fresh listing")
+    T.ok(not abel.offeringText.shown, "no offering indicator without a listing")
+
+    -- Kara: nothing known - the offline half of the row.
+    T.eq(kara.presenceDot.atlas, "friends-status-offline", "Kara's dot reads offline")
+    T.eq(kara.statusText.text, "|cffcc7777Offline|r", "Kara's status label reads Offline in red")
+    T.ok(not kara.zoneText.shown, "no location while offline")
+    T.ok(not kara.ratingIcon.shown, "no rating while offline")
+    T.ok(not kara.offeringText.shown, "no offering indicator while offline")
+
+    -- The note box centers in the taller row and the geometry constants hold.
+    T.eq(abel.noteEdit.points[1][5], -9, "the note box centers in the two-line row")
+    T.eq(abel.noteEdit.points[1][4], 252, "the note column starts past the driver block")
     T.clean(world)
 end)

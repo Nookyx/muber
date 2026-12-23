@@ -20,39 +20,90 @@ local AddHeader = WidgetsMod.AddHeader
 local SafeClick = WidgetsMod.SafeClick
 local UI = NS.UI
 
--- Row geometry mirrors the Find tab's rows (same width and pitch) so the
--- two lists read alike. The MUB-55 header band moved the viewport top down;
--- the height still shows 20 rows at the 30px pitch. Kept local on purpose:
--- each tab file owns its own layout, and the Favorites tab has no note line
--- or request panel pinning it to the Find tab's viewport math.
+-- Row geometry (MUB-55 v2): every row carries two text lines, so the pitch
+-- grew from the Find tab's single-line 30px to 46px. The header band moved
+-- the viewport top down; the height still shows a full block of rows. Kept
+-- local on purpose: each tab file owns its own layout, and the Favorites
+-- tab has no note line or request panel pinning it to the Find tab's
+-- viewport math.
 local FAV_LIST_WIDTH = 1228
 local FAV_VIEWPORT = 604
-local FAV_ROW_PITCH, FAV_ROW_HEIGHT = 30, 26
+local FAV_ROW_PITCH, FAV_ROW_HEIGHT = 46, 42
 
--- Column layout (MUB-55): the name column aligns with the "Mage" header,
--- the note box with the "Note" header, and the remove icon owns the right
--- edge of every row. The note box stops 8px short of the icon.
-local FAV_NAME_X, FAV_NAME_WIDTH = 12, 240
-local FAV_NOTE_X = 260
-local FAV_NOTE_WIDTH = 932
+-- Column layout (MUB-55 v2): the name column carries the two-line driver
+-- block (name row over location row) plus the presence dot, the status
+-- label, the rating and the offering indicator; the note box sits right
+-- past the column and the remove icon owns the right edge of every row.
+-- The note box stops 8px short of the icon.
+local FAV_NAME_X, FAV_NAME_WIDTH = 12, 236
+local FAV_NOTE_X = 252
+local FAV_NOTE_WIDTH = 940
+
+-- Two-line row internals: line 1 is the identity (dot, name, status
+-- label), line 2 the live state (location, rating, offering indicator).
+-- The sub-positions are local so the row reads on its own.
+local FAV_DOT_X, FAV_DOT_Y, FAV_DOT_SIZE = 12, -4, 12
+local FAV_LINE1_Y = -3
+local FAV_NAME_TEXT_X, FAV_NAME_TEXT_WIDTH = 27, 116
+local FAV_STATUS_X, FAV_STATUS_WIDTH = 147, 60
+local FAV_LINE2_Y = -21
+local FAV_ZONE_X, FAV_ZONE_WIDTH = 27, 104
+local FAV_RATING_ICON_X, FAV_RATING_ICON_SIZE = 137, 12
+local FAV_RATING_TEXT_X, FAV_RATING_TEXT_WIDTH = 151, 26
+local FAV_OFFERING_X, FAV_OFFERING_WIDTH = 183, 52
 
 -- Favorite rows are children of the Favorites tab's scroll child, created
 -- on demand by RefreshFavorites() so the pool covers any favorite count.
--- Each row: the driver name, the private note box with the same commit
--- discipline as the driver note (Enter or focus loss commits, Escape
--- restores, SanitizeNote is the writer of record), and a right-edge icon
--- button for removal (MUB-55: the MUB-50 plain text button read as odd on
--- the left edge; the icon is the bundled original remove art). The Find
--- row's favorite toggle keeps the chocolate box icon.
+-- Each row (MUB-55 v2): a two-line driver block - line 1 the presence dot,
+-- the mage-blue name and the online/offline label; line 2 the current
+-- location, the rating and the offering indicator - then the private note
+-- box with the same commit discipline as the driver note (Enter or focus
+-- loss commits, Escape restores, SanitizeNote is the writer of record), and
+-- a right-edge icon button for removal. RefreshFavorites drives every block
+-- field from Services.FavoriteState and hides what it cannot ground. The
+-- Find row's favorite toggle keeps the chocolate box icon.
 local function CreateFavoriteRow(scrollChild, index)
     local row = CreateFrame("Frame", nil, scrollChild)
     row:SetSize(FAV_LIST_WIDTH, FAV_ROW_HEIGHT)
     row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, -((index - 1) * FAV_ROW_PITCH))
 
+    -- Line 1: the presence circle (the same friends-status atlas the Find
+    -- status line uses), the name in mage blue, the status label.
+    row.presenceDot = row:CreateTexture(nil, "ARTWORK")
+    row.presenceDot:SetSize(FAV_DOT_SIZE, FAV_DOT_SIZE)
+    row.presenceDot:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_DOT_X, FAV_DOT_Y)
+
     row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    row.nameText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NAME_X, -2)
-    row.nameText:SetWidth(FAV_NAME_WIDTH)
+    row.nameText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NAME_TEXT_X, FAV_LINE1_Y)
+    row.nameText:SetWidth(FAV_NAME_TEXT_WIDTH)
     row.nameText:SetJustifyH("LEFT")
+
+    row.statusText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.statusText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_STATUS_X, FAV_LINE1_Y)
+    row.statusText:SetWidth(FAV_STATUS_WIDTH)
+    row.statusText:SetJustifyH("LEFT")
+
+    -- Line 2: the location, then the rating (bundled star plus the number)
+    -- and the offering indicator. All three hide when the state is unknown.
+    row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.zoneText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_ZONE_X, FAV_LINE2_Y)
+    row.zoneText:SetWidth(FAV_ZONE_WIDTH)
+    row.zoneText:SetJustifyH("LEFT")
+
+    row.ratingIcon = row:CreateTexture(nil, "ARTWORK")
+    row.ratingIcon:SetSize(FAV_RATING_ICON_SIZE, FAV_RATING_ICON_SIZE)
+    row.ratingIcon:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RATING_ICON_X, FAV_LINE2_Y - 1)
+    row.ratingIcon:SetTexture(ConstantsMod.StarIcon)
+
+    row.ratingText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.ratingText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RATING_TEXT_X, FAV_LINE2_Y)
+    row.ratingText:SetWidth(FAV_RATING_TEXT_WIDTH)
+    row.ratingText:SetJustifyH("LEFT")
+
+    row.offeringText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.offeringText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_OFFERING_X, FAV_LINE2_Y)
+    row.offeringText:SetWidth(FAV_OFFERING_WIDTH)
+    row.offeringText:SetJustifyH("LEFT")
 
     row.noteEdit = WidgetsMod.CreateTextEditBox(row, FAV_NOTE_WIDTH, "",
         "Your private note about this driver (max 64 characters). Enter or click away saves, Escape restores.",
@@ -61,13 +112,15 @@ local function CreateFavoriteRow(scrollChild, index)
                 self.lastText = text
             end
         end)
-    row.noteEdit:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NOTE_X, -1)
+    -- Centered in the two-line row (24px box in a 42px row).
+    row.noteEdit:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NOTE_X, -9)
 
-    -- The remove icon: a 20x20 button on the row's right edge. The child
-    -- button consumes the click, so removing never touches the row itself.
+    -- The remove icon: a 20x20 button on the row's right edge, centered
+    -- in the taller row. The child button consumes the click, so removing
+    -- never touches the row itself.
     row.removeButton = CreateFrame("Button", nil, row)
     row.removeButton:SetSize(20, 20)
-    row.removeButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -8, -3)
+    row.removeButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -8, -11)
     row.removeButton:RegisterForClicks("LeftButtonUp")
     row.removeIcon = row.removeButton:CreateTexture(nil, "ARTWORK")
     row.removeIcon:SetSize(20, 20)
@@ -88,7 +141,8 @@ function UI:BuildFavoritesTab(addTab)
     local favorites = addTab("favorites", "Favorites", tabIcons.Favorites)
 
     -- Table headers (MUB-55): gold column headers over a hairline divider,
-    -- the same treatment the Find and My Portals tables use.
+    -- the same treatment the Find and My Portals tables use. The Mage header
+    -- fronts the two-line driver block; the Note header the note column.
     self.favHeaders = {
         AddHeader(favorites, "Mage", FAV_NAME_X, -14, FAV_NAME_WIDTH),
         AddHeader(favorites, "Note", FAV_NOTE_X, -14, 400),
@@ -141,7 +195,41 @@ function UI:RefreshFavorites()
         row.driverName = record.name
         row.removeButton.driverName = record.name
         row.noteEdit.driverName = record.name
-        row.nameText:SetText(UtilMod.ShortName(record.name))
+
+        -- The two-line driver block, driven entirely by the live state: the
+        -- presence circle and the status label always show; the location,
+        -- the rating and the offering indicator hide when the state cannot
+        -- ground them (an offline favorite knows nothing about the driver).
+        local state = ServicesMod.FavoriteState(record.name)
+        row.presenceDot:SetAtlas(state.online and ConstantsMod.PresenceDots.Online
+            or ConstantsMod.PresenceDots.Offline)
+        row.nameText:SetText(ConstantsMod.MageNameColor .. UtilMod.ShortName(record.name) .. "|r")
+        if state.online then
+            row.statusText:SetText("|cff78c778Online|r")
+        else
+            row.statusText:SetText("|cffcc7777Offline|r")
+        end
+        if state.online and state.zone then
+            row.zoneText:SetText(state.zone)
+            row.zoneText:Show()
+        else
+            row.zoneText:Hide()
+        end
+        if state.online and state.rating then
+            row.ratingText:SetText(string.format("%.1f", state.rating))
+            row.ratingIcon:Show()
+            row.ratingText:Show()
+        else
+            row.ratingIcon:Hide()
+            row.ratingText:Hide()
+        end
+        if state.offering then
+            row.offeringText:SetText("|cff78c778Offering|r")
+            row.offeringText:Show()
+        else
+            row.offeringText:Hide()
+        end
+
         WidgetsMod.SetControlTooltip(row.removeButton, "Remove " .. record.name .. " from your favorites.")
         -- Typing guard, the same one the portal and note boxes use: a
         -- network or service refresh must never eat an in-progress edit, so

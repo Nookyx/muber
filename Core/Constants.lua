@@ -198,6 +198,25 @@ NS.NoteIcon = "Interface\\Icons\\inv_misc_note_04"
 -- reads it.
 NS.StarIcon = "Interface\\AddOns\\Muber\\Media\\Star.tga"
 
+-- The presence freshness window in seconds for UI state queries: a presence
+-- entry older than this reads as offline. Matches the sweep window in
+-- Core.Net.Presence, which prunes on the same figure.
+NS.PresenceTTL = 15 * 60
+
+-- The presence state circles: the Blizzard friends-status atlases the Find
+-- tab's status line uses; the Favorites rows draw the same pair so both
+-- lists read online/offline the same way. UI-only art, the wire never reads
+-- it.
+NS.PresenceDots = {
+    Online = "friends-status-online",
+    Offline = "friends-status-offline",
+}
+
+-- Mage blue: the mage class color (#3FC7EB) that every list carries for
+-- driver and customer names, so a mage name reads the same wherever one
+-- identifies a person. UI-only; the wire never reads it.
+NS.MageNameColor = "|cff3FC7EB"
+
 NS.PortalByCode = {}
 NS.PortalByName = {}
 for _, portal in ipairs(NS.Portals) do
@@ -308,3 +327,6 @@ Constants.CoinIcon = NS.CoinIcon
 Constants.NoteIcon = NS.NoteIcon
 Constants.FavoriteIcon = NS.FavoriteIcon
 Constants.RemoveIcon = NS.RemoveIcon
+Constants.PresenceTTL = NS.PresenceTTL
+Constants.PresenceDots = NS.PresenceDots
+Constants.MageNameColor = NS.MageNameColor

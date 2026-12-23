@@ -268,3 +268,38 @@ T.test("MUB-35: a cross-faction rating packet never reaches the driver", functio
         "the cross-faction packet was rejected before it was counted")
     T.clean(world)
 end)
+
+T.test("MUB-55: the beacon carries the driver's average rating as field 12", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+    local Beacons = mage.env.Muber.Net.Beacons
+    local beacon = Beacons.BuildBeacon()
+    T.eq(#beacon, 8, "no rating rides before the first review")
+
+    -- Fold a rating locally, the way HandleReview does: two reviews,
+    -- seven points, an average of 3.5.
+    mage.env.MuberDB.stats.provider.reviewsReceived = 2
+    mage.env.MuberDB.stats.provider.reviewPoints = 7
+    T.ok(mage.env.Muber.Services.BroadcastListing(true))
+    T.settle(world)
+    beacon = Beacons.BuildBeacon()
+    T.eq(#beacon, 12, "the rating rides alone with placeholder tail slots")
+    T.eq(beacon[9], "", "the food slot rides empty with only a rating")
+    T.eq(beacon[10], "", "the water slot rides empty with only a rating")
+    T.eq(beacon[11], "", "the note slot rides empty with only a rating")
+    T.eq(beacon[12], "3.5", "the average rides as one decimal")
+
+    local listing = customer.env.Muber.State.listings.testa
+    T.ok(listing, "the customer has the listing")
+    T.eq(listing.rating, 3.5, "the rating lands on the listing as a number")
+
+    -- The packed beacon stays inside the cap with the full tail.
+    local packed = mage.env.Muber.Protocol.Pack(beacon)
+    T.ok(packed and #packed <= 250, "the rating tail packs within the cap")
+    T.clean(world)
+end)

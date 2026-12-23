@@ -337,8 +337,10 @@ function Services.ReceiveBeacon(sender, fields, distribution)
     -- The additive Muber Eats tail. Field 9 is food, field 10
     -- water: "" (or absent) means the driver offers nothing, "0" means free.
     -- Field 11 is the driver's single global note: "" (or absent)
-    -- means no note. The listing table is replaced wholesale, so a withdrawn
-    -- offer or note simply disappears from the listing on the next beacon.
+    -- means no note. Field 12 is the driver's average rating (absent with no
+    -- reviews): the Favorites rows show it while the listing stands. The
+    -- listing table is replaced wholesale, so a withdrawn offer or note
+    -- simply disappears from the listing on the next beacon.
     local food, water, note = fields[9], fields[10], fields[11]
     NS.State.listings[identity.canonicalKey] = {
         name = identity.displayName, canonicalKey = identity.canonicalKey,
@@ -349,6 +351,7 @@ function Services.ReceiveBeacon(sender, fields, distribution)
         food = (type(food) == "string" and food ~= "") and food or nil,
         water = (type(water) == "string" and water ~= "") and water or nil,
         note = (type(note) == "string" and note ~= "") and note or nil,
+        rating = tonumber(fields[12]),
     }
     DiscoveryMod.RememberMage(sender, distribution, sender)
     NS.Mod("UI.MainFrame"):Refresh()
@@ -588,6 +591,35 @@ function Services.SetFavoriteNote(name, text)
     record.note = UtilMod.SanitizeNote(text)
     NS.Mod("UI.MainFrame"):Refresh()
     return true
+end
+
+-- The live state of one favorite, read from the same tables the Find list
+-- uses: a fresh listing means the driver is offering right now and carries
+-- the zone and the average rating the beacon rode; a fresh presence entry
+-- means the driver is online even without a standing offer. The Favorites
+-- tab renders from this; a field stays nil (or false) when nothing is
+-- known, so the rows hide what they cannot ground.
+function Services.FavoriteState(name)
+    local key = UtilMod.NameKey(name)
+    local now = UtilMod.Now()
+    local state = { online = false, offering = false }
+    local listing = key and NS.State and NS.State.listings and NS.State.listings[key]
+    if listing then
+        local ttl = listing.via == "WHISPER" and ConstantsMod.WhisperListingTTL or ConstantsMod.ListingTTL
+        if now - (listing.seen or 0) <= ttl then
+            state.online, state.offering = true, true
+            state.zone = listing.zone
+            state.rating = tonumber(listing.rating)
+        end
+    end
+    if not state.online then
+        local presence = key and NS.State and NS.State.presence and NS.State.presence[key]
+        if presence and now - (presence.seen or 0) <= ConstantsMod.PresenceTTL then
+            state.online = true
+            state.zone = presence.zone
+        end
+    end
+    return state
 end
 
 -- No tip rider anymore. The request carries the listing's advertised

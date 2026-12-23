@@ -48,6 +48,19 @@ local function MuberEatsWirePrice(priceKey)
     return "0"
 end
 
+-- The driver's average rating as a wire string (one decimal, e.g. "4.3"),
+-- folded from the local review counters. nil with no reviews yet: the field
+-- simply does not ride, and a rider on an older beacon hides the rating in
+-- the Favorites rows instead of guessing one.
+local function RatingWire()
+    local stats = MuberDB and MuberDB.stats
+    local provider = stats and stats.provider
+    local reviews = provider and tonumber(provider.reviewsReceived) or 0
+    if reviews <= 0 then return nil end
+    local points = tonumber(provider.reviewPoints) or 0
+    return string.format("%.1f", points / reviews)
+end
+
 function Beacons.BuildBeacon()
     local summary = ServicesMod.PortalSummary()
     if summary == "" then return nil end
@@ -78,6 +91,17 @@ function Beacons.BuildBeacon()
         fields[10] = ""
     end
     if note then fields[11] = note end
+    -- Field 12 is the driver's average rating ("" never rides: no reviews
+    -- means the field is simply absent). When it rides without the offers or
+    -- note, the earlier tail slots ride as "" placeholders so the tail stays
+    -- contiguous (no nil holes before field 12).
+    local rating = RatingWire()
+    if rating then
+        if not fields[9] then fields[9] = "" end
+        if not fields[10] then fields[10] = "" end
+        if not fields[11] then fields[11] = "" end
+        fields[12] = rating
+    end
     return fields
 end
 
