@@ -116,7 +116,7 @@ local function CreateFavoriteRow(scrollChild, index)
     row.offeringText:SetJustifyH("LEFT")
 
     row.noteEdit = WidgetsMod.CreateTextEditBox(row, FAV_NOTE_WIDTH, "",
-        "Your private note about this driver (max 64 characters). Enter or click away saves, Escape restores.",
+        "Your private note about this driver (max 48 characters). Enter or click away saves, Escape restores.",
         function(self, text)
             if self.driverName and ServicesMod.SetFavoriteNote(self.driverName, text) then
                 self.lastText = text

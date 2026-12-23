@@ -553,7 +553,7 @@ function UI:RefreshFind()
             row.cells[slot].price:Hide()
         end
 
-        -- The driver's average rating (beacon field 12), shown for every
+        -- The driver's average rating (beacon field 11), shown for every
         -- listing so all users see each driver's score while browsing, not
         -- only the favorites they track. Hidden when the driver has no
         -- reviews yet (the field simply does not ride).
@@ -622,7 +622,7 @@ function UI:RefreshFind()
 
     -- The selected driver's note line, between the list and the
     -- request panel. Shown only while a listed driver with a note stands
-    -- selected; the note arrives on the listing (beacon field 11) and the
+    -- selected; the note arrives on the listing (beacon field 10) and the
     -- line follows the selection like every other Find control.
     if selected and type(selected.note) == "string" and selected.note ~= "" then
         self.noteText:SetText("Note: " .. selected.note)

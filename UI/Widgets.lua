@@ -53,8 +53,8 @@ end
 -- discipline: Enter releases focus (which fires OnEditFocusLost, so one
 -- commit path covers both), Escape restores the last synced text, and the
 -- commit runs only when the text differs from lastText. SetMaxLetters
--- enforces the 64-char wire cap while typing; SanitizeNote remains the
--- writer of record.
+-- enforces the note cap (NoteMaxChars) while typing; SanitizeNote remains
+-- the writer of record.
 function Widgets.CreateTextEditBox(parent, width, initialValue, tooltip, onCommit)
     local edit = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
     edit:SetSize(width, 24)

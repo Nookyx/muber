@@ -322,16 +322,16 @@ function UI:BuildPortalsTab(addTab)
         -- label anchors RIGHT to the box's LEFT edge (the
         -- free-portals label pattern) so it centers on the 24px box,
         -- and the box stretches to x=1220, just inside the 1240 right
-        -- margin. The 64-char cap rides with
+        -- margin. The note cap (NoteMaxChars) rides with
         -- SetMaxLetters and Services.SetNote is the writer of record.
-        -- The note rides the beacon's field 11 and shows in the Find
+        -- The note rides the beacon's field 10 and shows in the Find
         -- tab for the selected listing.
         self.noteIcon = portals:CreateTexture(nil, "ARTWORK")
         self.noteIcon:SetSize(18, 18)
         self.noteIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -214)
         self.noteIcon:SetTexture(ConstantsMod.NoteIcon)
         self.noteEdit = CreateTextEditBox(portals, 1102, MuberDB.note,
-            "A note riders see when they select your listing (max 64 characters). Leave it empty for no note.",
+            "A note riders see when they select your listing (max 48 characters). Leave it empty for no note.",
             function(self, text)
                 if ServicesMod.SetNote(text) then self.lastText = text end
             end)

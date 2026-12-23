@@ -30,7 +30,7 @@ local function IsSameFactionPacket(kind, fields, sender)
     local faction = UtilMod.FactionCode()
     if faction == "" then return false end
     if kind == "R" then return fields[5] == faction end
-    -- The review packet is {S, ver, rating, faction, realm}, so the
+    -- The review packet is {S, ver, rating, faction}, so the
     -- faction code rides in field 4 (field 3 is the rating itself).
     if kind == "S" then return fields[4] == faction end
     if kind == "A" or kind == "N" then

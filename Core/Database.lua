@@ -78,9 +78,9 @@ function Database.Initialize()
     MuberDB.waterPrice = UtilMod.SanitizeGoldText(MuberDB.waterPrice)
 
     -- The driver note (schema 16). SanitizeNote is the single cap
-    -- writer (whitespace collapse, 64-char limit); a corrupt or over-long
-    -- saved note normalizes to the shape a typed one would have. Runs on
-    -- every Initialize, old saves included.
+    -- writer (whitespace collapse, the NoteMaxChars limit); a corrupt or
+    -- over-long saved note normalizes to the shape a typed one would have.
+    -- Runs on every Initialize, old saves included.
     MuberDB.note = UtilMod.SanitizeNote(MuberDB.note)
 
     -- Favorite drivers (schema 17). Local-only records

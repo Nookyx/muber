@@ -544,9 +544,9 @@ function Services.SetMuberEatsPrice(kind, text)
 end
 
 -- The single global driver note. SanitizeNote is the one writer
--- (whitespace collapse, 64-char cap), so what the rider hears always matches
+-- (whitespace collapse, 48-char cap), so what the rider hears always matches
 -- what the driver typed minus control noise. The note rides the beacon's
--- field 11; an empty note rides nothing. Returns false only if the DB is
+-- field 10; an empty note rides nothing. Returns false only if the DB is
 -- missing (should never happen after Initialize).
 function Services.SetNote(text)
     if not MuberDB then return false end
@@ -640,7 +640,7 @@ function Services.RequestPortal(mage, portalCode, muberEats)
         return false
     end
     -- The rider may request the driver's conjured food and water.
-    -- The flag rides as wire field 7, only when something is requested
+    -- The flag rides as wire field 6, only when something is requested
     -- ("F", "W" or "FW"); anything else is ignored so a malformed flag can
     -- never sink the portal request itself.
     if muberEats ~= "F" and muberEats ~= "W" and muberEats ~= "FW" then muberEats = nil end
@@ -715,7 +715,7 @@ function Services.ReplyToRequest(requestOrIndex, accept)
 end
 
 -- The rider rates the driver once per accepted ride. The rating rides
--- as a whisper-only S packet {S, ver, rating, faction, realm}; the driver
+-- as a whisper-only S packet {S, ver, rating, faction}; the driver
 -- folds it into the stats (a global count and average, no per-city row,
 -- DECISIONS.md). The sender is matched by NameKey, never by a name carried in
 -- the payload (hard rule 12), and the record is only marked reviewed once the

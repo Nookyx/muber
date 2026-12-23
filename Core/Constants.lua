@@ -248,7 +248,7 @@ NS.Defaults = {
     defaultPrice = 1,
     prices = {},
     -- The single global driver note (schema 16). One free-form line (max
-    -- NS.NoteMaxChars) that rides the D beacon's field 11 and shows in the
+    -- NS.NoteMaxChars) that rides the D beacon's field 10 and shows in the
     -- Find tab for the selected listing. Empty means "no note".
     note = "",
     -- Favorite drivers (schema 17). Local-only: keyed by Util.NameKey, each
