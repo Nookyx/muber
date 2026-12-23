@@ -465,3 +465,223 @@ item 3) lives on as agent rule 7 in AGENTS.md, so archiving loses nothing.
       (currently none in Muber core) must be availability-checked before use if
       added later - re-verify this checklist item if aura logic is introduced.
       (Standing guard, not a session item; lives on as agent rule 7.)
+
+## 2026-12-23 archive: sections 19 and 21 (the 0.16.0-beta.1 round)
+
+Section 19 (beta.9 round: MUB-64 rating column, MUB-65 Rune of Portals count)
+joined the archive on 2026-12-23: the 0.16.0-beta.1 session confirmed MUB-64
+and MUB-65 (MUB-61, confirmed on beta.13, rides along in the section's item 5).
+Section 21 (the 0.16.0-beta.1 round checklist) joined the same day: that
+session confirmed MUB-35, MUB-45, MUB-47, MUB-49, MUB-62, MUB-64, MUB-65 and
+MUB-69, and gave beta.2 feedback that rescoped MUB-8, MUB-9, MUB-36, MUB-63 and
+MUB-68 and filed MUB-70; the beta.2 retests live in live section 22. The
+confirmations belong to the dated results-table row for the 0.16.0-beta.1
+session. The closed rows pruned from sections 12, 14 and 18 are recorded under
+the dated proof heading below.
+
+## 19. Beta.9 round (archived 2026-12-23: MUB-64, MUB-65 and MUB-61 confirmed)
+
+Beta.9 carries the post-beta.8 requests and is UI-only: no wire or schema
+change (the 250-byte budget analysis found the worst-case D beacon at
+201/250 bytes on Forever, so no packet change was needed). MUB-64 adds a
+Rating column to the Find listing rows: each driver's average (star +
+one-decimal) already rides beacon field 11 and is stored on every listing, so
+the Find rows now render it for every user, not only the favorites they
+track. MUB-65 adds the Rune of Portals bag count to the My Portals header:
+the count reads live (C_Item.GetItemCount) and the item's own icon
+(C_Item.GetItemInfoInstant) draws at the header top-right; a failed read
+degrades to 0 with no icon. Client constraints as before: A is a level 38
+Horde Mage with no portal spells learned; B is a trial whose sends never
+reach A. Everything below is single-client; the listings are seeded locally.
+
+1. MUB-64 rating column: open the Find tab. The rated listing (Zed, seeded
+   with rating 4.5) shows a gold star and "4.5" in the Rating column between
+   the Portals and Favorite columns; the unrated listing (Kara) shows the
+   same star dimmed grey beside a "(no rating)" label - the beta.12 rework
+   of the beta.9 design, the old "no star, no score" is rejected. The gold
+   "Rating" column header sits above the column.
+2. MUB-64 rating column fit: the star and score sit between the last portal
+   price and the Favorite toggle with no overlap or clipping, and the row
+   still highlights white on hover.
+3. MUB-65 rune count: open the My Portals tab. The header top-right shows the
+   Rune of Portals icon and the bag count. The count matches the number of
+   Rune of Portals in the bags (a character carrying none shows 0), and the
+   icon is the item's own rune art, not a placeholder or a blank.
+4. MUB-65 rune count fit: the [icon][count] block is right-aligned at the
+   header right edge, does not overlap the "Portal service:" state label or
+   the column headers below it, and the icon and count center on one vertical
+   line.
+5. MUB-61 carry-over: this beta.9 install is a fresh folder copy (delete then
+   copy, per the playtest skill). Log in and watch for the "Couldn't open
+   .../Media/Star.tga" error. A clean login (no error, the star still renders
+   on the rate row) closes MUB-61.
+
+### Beta.9 seeds (Horde only, 255-char safe)
+
+Client A is Horde, so every portal code below is a Horde destination. Each
+`/run` line stays at or below the 255-character chat cap (KNOWLEDGE.md). Run
+the line in chat, then open the Muber window and switch to the Find tab.
+
+The two Find listings for the MUB-64 rating column: one rated (Zed, to prove
+the star and average render) and one unrated (Kara, to prove the dimmed grey
+star and "(no rating)" label). The listing is runtime state: it expires with its TTL and is
+gone after a reload or relog, so it needs no cleanup. The rune count (MUB-65)
+reads the character's real bags and cannot be seeded with `/run`; a character
+carrying no Rune of Portals shows 0, so a positive count needs the mage to
+carry the consumable.
+
+    /run Muber.State.listings={zedarcher={name="Zed Archer",zone="Orgrimmar",prices={ORG=2},seen=time(),rating=4.5},karavane={name="Kara Vane",zone="Thunder Bluff",prices={ORG=3},seen=time()}}
+
+Session results (2026-12-23 beta.1):
+
+- [x] 1-2. MUB-64 rating column: confirmed at the 2026-12-23 beta.1 session
+      (Zed's gold star and 4.5, Kara's dimmed grey star beside "(no rating)",
+      no overlap, hover highlight intact); ticket closed.
+- [x] 3-4. MUB-65 rune count: confirmed at the same session (the icon and
+      count sit right-aligned at the header top-right, no overlap, the red
+      zero reads correctly at level 38); ticket closed.
+- [x] 5. MUB-61 carry-over: confirmed on the beta.13 session (clean login,
+      no TOC media error); ticket closed.
+
+## 21. 0.16.0-beta.1 round (archived 2026-12-23: the beta.1 session; rescoped retests live in section 22)
+
+Version under test: 0.16.0-beta.1. Install is a fresh folder copy (delete the
+old Muber folder, copy the unzipped one in); a FULL client restart is required
+(TOC files changed: UI/NetworkTab.lua left, UI/SettingsTab.lua added).
+
+Closable now (client A alone, out of combat):
+
+1. MUB-68 Settings tab:
+   a. The tab strip's last tab reads "Settings" (was Network) and carries
+      three checkboxes: "Play a sound whenever there is a new request" (the
+      row exists because A is a Mage), "Automatically join MuberNet on
+      login" and "Show Minimap Button"; all three start checked.
+   b. Uncheck "Show Minimap Button": the minimap button disappears at once;
+      re-check it: it returns.
+   c. With the sound checkbox checked, run
+      `/run Muber.Services.PlayRequestSound()`: the party-invite chime plays.
+      (The real trigger - an incoming request - needs a second client; see
+      the blocked list.)
+   d. Uncheck "Automatically join MuberNet on login", `/reload`: the status
+      reads Disconnected (no automatic join). Re-check it, `/reload`: the
+      addon auto-joins again. Connect/Disconnect work in either state.
+   e. The checkboxes persist across a relog.
+2. MUB-45 favorites merge: run the favorites seed below (two records for one
+   driver, one keyed by the raw display name), then `/reload` and open the
+   Favorites tab: exactly ONE Zed row, note "fast rides", and its remove
+   icon removes it. (The merge runs on Initialize, hence the /reload.)
+3. MUB-8/36/62/63/64 Find tab: run the two listing seeds below, then open
+   Find a Portal:
+   a. A gold "Filter" label sits left of the All button, centered on the
+      button row (MUB-8).
+   b. The "MuberNet Status:" label and the state value auto-size to their
+      text; the gaps read tight, no dead space (MUB-63).
+   c. A Note column sits between Portals and Rating: Zed reads "fast
+      rides", Abel's long note truncates with "..." (MUB-36). The note line
+      above the request box is gone.
+   d. Ratings: Zed shows the gold star and 4.5; Abel (no rating) shows the
+      dimmed grey star beside "(no rating)" (MUB-64 carry-over).
+   e. No body text anywhere renders smaller than a table header (MUB-62).
+4. MUB-9/65 My Portals: run the incoming-request seed, then open My Portals:
+   a. The tab label carries a gold "(1)" (was a red corner badge); the
+      request row's label auto-sizes and Accept/Decline sit right beside the
+      text (MUB-9).
+   b. Accepting the seeded request prints "Accepted Seed Rider and invited
+      them; casting remains manual." with no Lua error (the whisper and the
+      invite to a non-existent player cannot deliver; see the blocked list).
+   c. The header top-right reads [icon] "Rune of Portals" + the bag count;
+      the count reads white, or the dusty-rose red at 0 (MUB-65). A at
+      level 38 likely carries no rune, so the red zero is the expected read.
+5. MUB-35/47 rating gate: run the pending-ride seed, then open Find: the
+   rate row shows NO stars while the ride pends. Then run the flip seed:
+   the five stars appear; hovering colors stars 1..N (MUB-47 carry-over).
+
+Optional (MUB-49): the 25-favorites seed below fills the Favorites tab past
+one viewport; the list scrolls and nothing overflows the window.
+
+Session results (2026-12-23 beta.1; the confirmations also feed the dated
+results-table row):
+
+- [ ] 1. MUB-68 Settings tab: beta.2 feedback rescoped the sound selection -
+      the single party-invite chime becomes a dropdown of curated request
+      sounds with a Play audition button. The retest lives in live section
+      22.
+- [x] 2. MUB-45 favorites merge: confirmed (one row per driver keeping the
+      note); ticket closed.
+- [x] 3. Find tab: e (MUB-62 global font) and d (MUB-64 rating column)
+      confirmed; both tickets closed.
+- [ ] 3. Find tab: a (MUB-8 Filter alignment), b (MUB-63 toggle position)
+      and c (MUB-36 note truncation) were rejected by beta.2 feedback and
+      rescoped; the retests live in live section 22.
+- [x] 4. My Portals: b (MUB-69 auto-invite on accept) and c (MUB-65 rune
+      count) confirmed; both tickets closed. The Rune of Portals label colon
+      tweak was waived ticket-filing per the user (it ships in beta.2).
+- [ ] 4. My Portals: a (MUB-9 request-row centering) was rescoped; the
+      retest lives in live section 22.
+- [x] 5. MUB-35/47 rating gate: confirmed (no stars while pends, stars on
+      the accepted flip, hover colours); both tickets closed.
+- [x] Optional MUB-49: the 25-favorites seed scrolls clean; ticket closed.
+      MUB-70 (the Remove header) was filed the same session; its retest
+      lives in live section 22.
+
+Blocked (not homework): MUB-1/4/23/25/26/32/33/34 wire legs and MUB-66's
+two-client session need a non-trial second client (B's sends never reach A);
+MUB-69's invite delivery and the MUB-68 sound's real trigger need a real
+incoming request; MUB-35's review send needs a real completed ride (A has no
+portal spell).
+
+### 0.16.0-beta.1 seeds (Horde only, 255-char safe)
+
+Zed's listing (short note, rating 4.5) and Abel's (76-char note to prove the
+Note column truncation, no rating):
+
+    /run Muber.State.listings={zedarcher={name="Zed Archer",zone="Orgrimmar",prices={ORG=2},seen=time(),rating=4.5,note="fast rides"}}
+    /run Muber.State.listings.abelstone={name="Abel Stone",zone="Thunder Bluff",prices={ORG=5},seen=time(),note="Waits by the fire mast, whisper first and always happy to help new travelers"}
+
+The MUB-45 favorites seed: one driver, two records (raw-name key with an
+empty note, NameKey with "fast rides"); after /reload the merge must leave
+one row keeping "fast rides":
+
+    /run MuberDB.favorites={["Zed Archer"]={name="Zed Archer",note=""},zedarcher={name="Zed Archer",note="fast rides"}}
+
+One incoming request (the MUB-9 gold counter and the request row):
+
+    /run MuberDB.incoming={ {customer="Seed Rider",portalCode="ORG",price=2,status="New",created=time()} }
+
+One PENDING outgoing ride (the MUB-35 gate: no stars), then the flip:
+
+    /run MuberDB.outgoing={ {mage="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Pending",created=time()} }
+    /run MuberDB.outgoing[1].status="Accepted"
+
+Optional 25-row favorites seed (MUB-49):
+
+    /run for i=1,25 do MuberDB.favorites["seed"..i]={name="Seed Mage "..i,note="test note"} end
+
+Cleanup after the round (then relog; Initialize restores the defaults):
+
+    /run MuberDB.favorites={}
+    /run MuberDB.outgoing={}
+    /run MuberDB.incoming={}
+    /run Muber.State.listings={}
+
+## 2026-12-23 proof (closed rows pruned from sections 12, 14 and 18)
+
+The 0.16.0-beta.1 session closed MUB-35 (section 12 item 4), MUB-45 and MUB-47
+(section 14 items 2 and 4) and MUB-62 (section 18 items 2 to 4); MUB-61
+(section 18 item 1) had already closed on beta.13. Those rows left the live
+file; the confirmations belong to the dated results-table row for the
+0.16.0-beta.1 session.
+
+- [x] Section 12 item 4 (MUB-35 review): the rating gate confirmed - a pending
+      ride shows no stars, the accepted flip shows them (section 21 item 5);
+      ticket closed.
+- [x] Section 14 item 2 (MUB-45 favorites): the favorites merge confirmed -
+      two records for one driver merge to one row keeping the note (section 21
+      item 2); ticket closed.
+- [x] Section 14 item 4 (MUB-47 star hover): the rating gate and star hover
+      confirmed (section 21 item 5); ticket closed.
+- [x] Section 18 items 2 to 4 (MUB-62 global table batch): the golden headers,
+      the 6px header gap, the gold text and the hover highlight confirmed
+      (section 21 item 3); ticket closed.
+- [x] Section 18 item 1 (MUB-61 clean login): confirmed on the beta.13 session
+      (no TOC media error); ticket closed.

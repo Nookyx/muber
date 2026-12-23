@@ -127,6 +127,12 @@ House rules for this file:
   `/run` line at or below 255 chars or deliver state through SavedVariables
   edits instead. (2026-12-22 beta.5 playtest; the 2026-12-19
   `RequestCanLocalWhisperTarget` probe above hit the same truncation.)
+- Test seed commands that write `Muber.State.*` / `MuberDB.*` tables directly
+  bypass the production mutators and their refresh calls, so the seeded state
+  never reaches the rendered UI on its own. Every seed snippet therefore ends
+  with a trailing `; Muber.UI:Refresh()` to force one redraw. Seed listings
+  also expire with the normal ListingTTL, so a seeded proof must be run in the
+  same session it is typed. (2026-12-23 beta.1 feedback, section 22)
 - The Forever client's TOC loader cannot open a non-Lua entry: listing a
   media asset in Muber.toc raises "Muber.toc:36 Couldn't open
   Interface/AddOns/Muber/Media/Star.tga" at every login, even though the
