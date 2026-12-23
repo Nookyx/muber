@@ -105,7 +105,17 @@ function frameMeta:SetNormalTexture(path) self.normalTexture = path end
 function frameMeta:SetPushedTexture(path) self.pushedTexture = path end
 function frameMeta:SetHighlightTexture(path) self.highlightTexture = path end
 function frameMeta:SetDisabledTexture(path) self.disabledTexture = path end
-function frameMeta:SetColorTexture(...) self.colorTexture = { ... } end
+function frameMeta:SetColorTexture(...)
+    -- Mirror the client: SetColorTexture needs colorR/G/B (alpha optional).
+    -- Lua truncates a function call that is not the last argument to a single
+    -- value, so SetColorTexture(unpack(gold), 1) would pass only (gold[1], 1)
+    -- and the client rejects it (MUB-67, the beta.13 window-open crash).
+    local r, g, b = ...
+    if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then
+        error("SetColorTexture needs colorR/G/B numbers", 2)
+    end
+    self.colorTexture = { ... }
+end
 function frameMeta:SetTexture(path) self.texture = path end
 function frameMeta:SetAtlas(atlas) self.atlas = atlas end
 function frameMeta:SetNormalAtlas(atlas) self.normalAtlas = atlas end

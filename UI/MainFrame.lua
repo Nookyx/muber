@@ -74,7 +74,10 @@ local function CreateTabButton(parent, id, label, iconSpec, x)
     local selectedBar = button:CreateTexture(nil, "ARTWORK")
     selectedBar:SetSize(TAB_WIDTH, 2)
     selectedBar:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT")
-    selectedBar:SetColorTexture(unpack(ConstantsMod.GoldColor), 1)
+    -- Index the gold components explicitly: an unpack(GoldColor) in a non-tail
+    -- position truncates to one value, which would hand SetColorTexture only
+    -- (gold[1], 1) and crash the window open on the client (MUB-67).
+    selectedBar:SetColorTexture(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3], 1)
     selectedBar:Hide()
 
     button:SetScript("OnClick", SafeClick(function() UI:SelectTab(id) end))

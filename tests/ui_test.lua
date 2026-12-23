@@ -151,6 +151,11 @@ T.test("clicking a tab shows its content and hides the others", function()
     T.ok(not ui.tabs.portals.content.shown, "My Portals content hidden")
     T.ok(not ui.tabs.network.content.shown, "Network content hidden")
     T.ok(ui.tabs.find.selectedBar.shown, "Find tab shows its selected bar")
+    -- MUB-67: the selection underline carries the full gold triple. An
+    -- unpack(GoldColor) in a non-tail position truncated it to two components
+    -- and crashed the window open on the client.
+    T.eq(ui.tabs.find.selectedBar.colorTexture[3], 0, "the selection underline is gold (blue-free)")
+    T.eq(ui.tabs.find.selectedBar.colorTexture[4], 1, "the selection underline is full alpha")
 
     ui.tabs.network.button:RunScript("OnClick")
     T.eq(ui.activeTab, "network", "click selects the Network tab")

@@ -111,7 +111,9 @@ function Widgets.AddSelectionBorder(control, width, height)
         local tex = control:CreateTexture(nil, "BORDER")
         tex:SetSize(w, h)
         tex:SetPoint(point, control, relPoint or point, x or 0, y or 0)
-        tex:SetColorTexture(unpack(ConstantsMod.GoldColor), 1)
+        -- Index the gold components explicitly: a non-tail unpack(GoldColor)
+        -- truncates to one value, which SetColorTexture rejects on the client.
+        tex:SetColorTexture(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3], 1)
         tex:Hide()
         parts[#parts + 1] = tex
     end
