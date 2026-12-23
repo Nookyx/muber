@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0-beta.14
+
+- MUB-67: fixed the window-open crash (bad argument to SetColorTexture). The gold selection underline and the selection borders now index the gold color components explicitly instead of unpacking them in a non-tail position, which Lua truncates to a single value and the client rejected. The window opens and the gold underline and borders draw. No wire or schema change.
+
 ## 0.15.0-beta.13
 
 - MUB-61: fixed the "Couldn't open .../Media/Star.tga" login error. The TOC no longer lists the bundled media (the Forever client's TOC loader cannot open a non-Lua entry); the star and remove icons ship through the release packager and still render. No wire or schema change.
