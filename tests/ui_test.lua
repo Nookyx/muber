@@ -428,10 +428,10 @@ T.test("the window content spans the full width", function()
     ui:Refresh()
     local row = ui.mageRows[1]
     T.eq(row.width, 1228, "the mage row spans the content width")
-    T.eq(row.nameText.width, 100, "the name column fits the 12-char name cap (MUB-36)")
-    T.eq(row.zoneText.points[1][4], 114, "the zone column starts after the narrowed name")
+    T.eq(row.nameText.width, 200, "the name column fits the 25-char Forever name cap (MUB-36)")
+    T.eq(row.zoneText.points[1][4], 214, "the zone column starts after the widened name")
     T.eq(row.zoneText.width, 140, "the zone column keeps a compact width")
-    T.eq(row.cells[3].icon.points[1][4], 262 + 2 * 76, "the third portal cell keeps the tighter pitch")
+    T.eq(row.cells[3].icon.points[1][4], 362 + 2 * 76, "the third portal cell keeps the tighter pitch")
 
     -- My Portals: the request separator spans the content width.
     T.eq(ui.requestSeparator.width, 1228, "the request separator spans the content width")

@@ -436,28 +436,29 @@ T.test("MUB-63: the Find row centers its text and the favorite column carries a 
     ui:Refresh()
 
     local row = ui.mageRows[1]
-    -- The MUB-36 rebalance: the name column shrinks to the 12-char name
-    -- cap, the zone and portal columns tighten, the note column widens to
-    -- the 48-char wire cap (notes never truncate) and the rating column
-    -- tightens against it.
+    -- The MUB-36 rebalance: the name column fits the 25-char Forever name
+    -- cap (12 + 1 space + 12 letters, grounded in the client's character
+    -- creation XML), the zone and portal columns shift right with it, the
+    -- note column keeps the 48-char wire cap and the rating column keeps
+    -- its place.
     T.eq(row.nameText.points[1][1], "LEFT", "the name centers on the row")
     T.eq(row.nameText.points[1][2], row, "the name anchors to the row")
     T.eq(row.nameText.points[1][4], 6, "the name keeps the column x")
     T.eq(row.nameText.points[1][5], 0, "the name shares the row's vertical centre")
-    T.eq(row.nameText.width, 100, "the name column fits the 12-char name cap")
+    T.eq(row.nameText.width, 200, "the name column fits the 25-char Forever name cap")
     T.eq(row.zoneText.points[1][1], "LEFT", "the zone centers on the row")
     T.eq(row.zoneText.points[1][2], row, "the zone anchors to the row")
-    T.eq(row.zoneText.points[1][4], 114, "the zone keeps the column x")
+    T.eq(row.zoneText.points[1][4], 214, "the zone keeps the column x")
     T.eq(row.zoneText.points[1][5], 0, "the zone shares the row's vertical centre")
     T.eq(row.zoneText.width, 140, "the zone column keeps a compact width")
-    T.eq(row.cells[1].icon.points[1][4], 262, "the portal column starts at x=262")
-    T.eq(row.cells[3].icon.points[1][4], 262 + 2 * 76, "the cells keep the 76px pitch")
-    T.eq(row.noteText.points[1][4], 486, "the note column starts at x=486")
-    T.eq(row.noteText.width, 560, "the note column widens to the wire cap")
+    T.eq(row.cells[1].icon.points[1][4], 362, "the portal column starts at x=362")
+    T.eq(row.cells[3].icon.points[1][4], 362 + 2 * 76, "the cells keep the 76px pitch")
+    T.eq(row.noteText.points[1][4], 598, "the note column starts at x=598")
+    T.eq(row.noteText.width, 452, "the note column still carries the 48-char wire cap")
     T.eq(row.ratingIcon.points[1][4], 1058, "the rating column tightens against the note column")
-    T.eq(ui.findHeaders[2].points[1][4], 114, "the Zone header follows its column")
-    T.eq(ui.findHeaders[3].points[1][4], 262, "the Portals header follows its column")
-    T.eq(ui.findHeaders[4].points[1][4], 486, "the Note header follows its column")
+    T.eq(ui.findHeaders[2].points[1][4], 214, "the Zone header follows its column")
+    T.eq(ui.findHeaders[3].points[1][4], 362, "the Portals header follows its column")
+    T.eq(ui.findHeaders[4].points[1][4], 598, "the Note header follows its column")
     T.eq(ui.findHeaders[5].points[1][4], 1058, "the Rating header follows its column")
 
     -- The Favorite header sits over the toggle column, right of the Note
@@ -468,6 +469,27 @@ T.test("MUB-63: the Find row centers its text and the favorite column carries a 
     T.eq(favHeader.points[1][5], -66, "the header shares the header row")
     T.eq(favHeader.points[1][4] + favHeader.width, 1240, "the header reaches the right margin")
 
+    T.clean(world)
+end)
+
+T.test("MUB-36: a max-length Forever name renders in full", function()
+    -- Forever's character creation caps each name field at 12 letters
+    -- (letters="12" in the client's own CharacterCreate XML for both the
+    -- first-name and surname boxes), so the longest display name is
+    -- 12 + 1 space + 12 = 25 chars. The name column is sized for that
+    -- cap and the row text never truncates a name.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+    injectListings(client, { { name = "AAAAAAAAAAAA BBBBBBBBBBBB", prices = { SW = 5 } } })
+    ui:Refresh()
+
+    local row = ui.mageRows[1]
+    T.ok(row.nameText.text:find("AAAAAAAAAAAA BBBBBBBBBBBB", 1, true),
+        "the 25-char max-length name renders in full")
+    T.eq(row.nameText.text, "|cff3FC7EBAAAAAAAAAAAA BBBBBBBBBBBB|r",
+        "the rendered name carries no ellipsis or cut")
     T.clean(world)
 end)
 

@@ -34,19 +34,21 @@ local LIST_WIDTH = 1228
 local LIST_VIEWPORT = 340
 local ROW_PITCH, ROW_HEIGHT = 30, 26
 local ROW_WIDTH = LIST_WIDTH
--- The MUB-36 rebalance: the name column fits the 12-char name cap (the
--- client's name limit), the zone column keeps a compact width, the portal
--- cell pitch only has to carry a 20px icon plus a short gold price, the
--- note column widens to the 48-char wire cap so a real note never
--- truncates, and the rating column tightens against it. The Favorite
--- toggle keeps the row's right edge.
-local NAME_COL_X, NAME_COL_WIDTH = 6, 100
-local ZONE_COL_X, ZONE_COL_WIDTH = 114, 140
-local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 262, 20, 76
+-- The MUB-36 rebalance: the name column fits the 25-char Forever name cap
+-- (character creation caps each name field at 12 letters - letters="12" in
+-- the client's own CharacterCreate XML - so the longest display name is
+-- 12 + 1 space + 12 = 25 chars, at ~8px per char), the zone column keeps a
+-- compact width, the portal cell pitch only has to carry a 20px icon plus a
+-- short gold price, the note column keeps the 48-char wire cap with room
+-- to spare, and the rating column keeps its place. The Favorite toggle
+-- keeps the row's right edge.
+local NAME_COL_X, NAME_COL_WIDTH = 6, 200
+local ZONE_COL_X, ZONE_COL_WIDTH = 214, 140
+local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 362, 20, 76
 -- The Note column (MUB-36) carries the driver's beacon note (field 10).
 -- The line that used to carry the selected driver's note above the
 -- request box is gone; every row shows its own note here instead.
-local NOTE_COL_X, NOTE_COL_WIDTH = 486, 560
+local NOTE_COL_X, NOTE_COL_WIDTH = 598, 452
 -- The note cap is the wire cap (NoteMaxChars): every writer sanitizes to
 -- it, so TruncateNote never fires on a real note; it remains only as a
 -- guard against over-cap data.
@@ -303,7 +305,7 @@ function UI:BuildFindTab(addTab)
     -- Column headers over the list, yellow, with a hairline divider
     -- between the header row and the first listing.
     self.findHeaders = {
-        AddHeader(find, "Mage", 12, -66, 120),
+        AddHeader(find, "Mage", 12, -66, 220),
         AddHeader(find, "Zone", ZONE_COL_X, -66, ZONE_COL_WIDTH),
         AddHeader(find, "Portals", PORTAL_COL_X, -66, 200),
         AddHeader(find, "Note", NOTE_COL_X, -66, NOTE_COL_WIDTH),
