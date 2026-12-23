@@ -71,6 +71,7 @@ local function NewClient(world, name, opts)
         hardFail = opts.hardFail,
         knownSpells = opts.spells or {},
         combat = opts.combat or false,
+        instanceType = opts.instanceType, -- IsInInstance kind: "party"/"raid"/"pvp" or nil
         zone = opts.zone or "Stormwind City", -- GetZoneText result (MUB-8 zone sort)
         money = opts.money or 0,       -- GetMoney result, copper (MUB-32 payment watch)
         secretNotFound = opts.secretNotFound,
@@ -284,6 +285,15 @@ local function NewClient(world, name, opts)
     -- Combat state.
     function env.InCombatLockdown() return client.combat end
     function env.SetInCombatLockdownForTests(value) client.combat = value and true or false end
+
+    -- Instance state. client.instanceType holds the IsInInstance
+    -- kind ("party"/"raid"/"pvp") or nil for outside an instance;
+    -- SetInstanceForTests flips it mid-session, mirroring a zone change.
+    function env.IsInInstance()
+        if not client.instanceType then return false end
+        return true, client.instanceType
+    end
+    function env.SetInstanceForTests(kind) client.instanceType = kind end
 
     -- Spell book. opts.spells lists known spell ids.
     local spellSet = {}

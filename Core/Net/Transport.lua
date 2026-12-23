@@ -15,6 +15,7 @@ Transport.channelID = nil
 Transport.prefixRegistered = false
 Transport.joined = false
 Transport.disconnected = false
+Transport.instancePaused = false
 Transport.joinFails = 0
 Transport.warned = false
 Transport.sent = 0
@@ -297,6 +298,47 @@ function Transport.Reconnect()
     return Transport.CheckChannel(true)
 end
 
+-- The instance pause. Inside a party instance, raid or battleground
+-- the portal service is meaningless and every packet is noise, so all
+-- traffic is gated while the client stays joined to MuberNet. The flag is
+-- runtime state: it never overwrites Transport.disconnected (manual) or
+-- MuberDB.online (advertising), and resume only auto-rejoins when the user
+-- has not manually disconnected. IsInInstance is type-checked because the
+-- client may not expose it; unknown kinds do not pause, because the request
+-- covers dungeons, raids and battlegrounds (party/raid/pvp) only.
+local INSTANCE_PAUSE_KINDS = { party = true, raid = true, pvp = true }
+
+function Transport.EvaluateInstancePause()
+    local inInstance, kind
+    if type(IsInInstance) == "function" then
+        local ok, result, instanceKind = pcall(IsInInstance)
+        if ok then inInstance, kind = result, instanceKind end
+    end
+    local shouldPause = inInstance == true and kind ~= nil and INSTANCE_PAUSE_KINDS[kind] == true
+    if shouldPause == Transport.instancePaused then return end
+
+    if shouldPause then
+        Transport.instancePaused = true
+        -- Drop anything already queued so it cannot leak out after the
+        -- pause. table.remove, not the Remove helper: that local is declared
+        -- below this function and would not be in its scope.
+        for index = #queue, 1, -1 do table.remove(queue, index) end
+    else
+        Transport.instancePaused = false
+        -- Resume: rejoin only when the user has not manually disconnected,
+        -- re-announce, and re-broadcast the listing, which expired on peers
+        -- (ListingTTL) while the pause was silent.
+        if not Transport.disconnected then
+            Transport.CheckChannel(Transport.AutoJoinEnabled())
+        end
+        NS.Mod("Core.Net.Presence").Announce(true)
+        if MuberDB and MuberDB.online then
+            NS.Mod("Services.PortalServices").BroadcastListing(true)
+        end
+        NS.Mod("UI.MainFrame"):Refresh()
+    end
+end
+
 function Transport.OnNetwork()
     return ResolveChannel() ~= nil
 end
@@ -512,6 +554,9 @@ function Transport.FlushQueue()
 end
 
 local function Enqueue(distribution, target, payload, key, kind)
+    -- The instance pause gates the single send chokepoint, so no
+    -- route (channel or whisper) can transmit while paused.
+    if Transport.instancePaused then return false, "paused inside an instance" end
     if type(payload) ~= "string" or #payload > ConstantsMod.MaxAddonMessageLength then return false, "invalid message" end
     if distribution ~= "CHANNEL" and distribution ~= "WHISPER" then return false, "unsupported route" end
     if distribution == "WHISPER" and (type(target) ~= "string" or target == "") then return false, "missing whisper target" end
@@ -686,5 +731,8 @@ function Transport.InstallFilters()
 end
 
 function Transport.OnChannelEvent()
+    -- While paused the client stays joined, so a zone event must
+    -- not start join churn from inside an instance.
+    if Transport.instancePaused then return end
     Transport.CheckChannel(true)
 end

@@ -84,6 +84,10 @@ local function RecordIncoming(sender, distribution, kind)
 end
 
 function Inbox.OnAddonMessage(prefix, message, distribution, sender, target, zoneChannelID, localID, channelName)
+    -- The instance pause drops every incoming packet before it is
+    -- validated, counted or dispatched; the client stays joined, so the
+    -- game still delivers, but nothing is processed into state.
+    if TransportMod.instancePaused then return end
     if prefix ~= ConstantsMod.AddonMessagePrefix then return end
     sender = UtilMod.Str(sender, 80)
     if not sender then return end

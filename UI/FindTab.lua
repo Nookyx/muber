@@ -529,19 +529,33 @@ function UI:RefreshFind()
     -- ignores the destination filter. The Connect/Disconnect toggle right
     -- of the value mirrors the channel state (MUB-63): the label and the
     -- tooltip flip with it, and the tooltip keeps explaining why network
-    -- presence and portal offering are separate controls.
+    -- presence and portal offering are separate controls. The instance
+    -- pause takes precedence over both readings: while paused
+    -- inside a dungeon, raid or battleground the yellow away dot reads
+    -- "temporarily off", never the red offline one, and the toggle keeps
+    -- mirroring the channel, because the client stays joined while paused.
     local allListings = ServicesMod.ListingsSorted()
-    if TransportMod.OnNetwork() then
+    if TransportMod.instancePaused then
+        self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Paused)
+        -- Yellow, the same colour the booking rows use for Pending and
+        -- Queued: the pause is a waiting state, not a failure.
+        self.statusText:SetText("|cffffff00Paused - Disabled in Instances|r")
+    elseif TransportMod.OnNetwork() then
         self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Online)
         -- Green, the same colour the My Portals offering-state label uses
         -- for OFFERING, so both tabs read the same state the same way.
         self.statusText:SetText("|cff78c778Connected - " .. #allListings .. " Drivers offering|r")
+    else
+        self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Offline)
+        self.statusText:SetText("|cffcc7777Disconnected|r")
+    end
+    -- The toggle mirrors the channel state (MUB-63), including while
+    -- paused: the client is still joined, so the button stays "Disconnect".
+    if TransportMod.OnNetwork() then
         self.connectButton:SetText("Disconnect")
         SetControlTooltip(self.connectButton,
             "Disconnect from MuberNet: stop all Muber traffic and stop offering portals. Reconnect here; offering restarts only from My Portals.")
     else
-        self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Offline)
-        self.statusText:SetText("|cffcc7777Disconnected|r")
         self.connectButton:SetText("Connect")
         SetControlTooltip(self.connectButton,
             "Connect to MuberNet: resume presence and discovery traffic. Offering stays off until you restart it on My Portals.")

@@ -220,6 +220,10 @@ NS.PresenceTTL = 15 * 60
 NS.PresenceDots = {
     Online = "friends-status-online",
     Offline = "friends-status-busy",
+    -- The instance pause shows the yellow away dot, never the red busy
+    -- one: the pause is a waiting state that resumes on leaving the
+    -- instance, not a failure.
+    Paused = "friends-status-away",
 }
 
 -- Mage blue: the mage class color (#3FC7EB) that every list carries for

@@ -8,14 +8,18 @@ packets, no whispers, no heartbeats, no beacons, no discovery rounds, no
 booking or review handling. The requester floated "maybe even force leave
 MuberNet". When the player leaves the instance, Muber resumes.
 
-Two design decisions are OPEN (awaiting the user; this spec records the
-options and the recommendation):
+Both design decisions are resolved (user, 2026-12-24):
 
-1. Mechanism: gate traffic in code, or actually leave the MuberNet channel.
-2. Transparency: how the pause is surfaced to the user (status line, print,
-   settings toggle, or silent).
+1. Mechanism: gate traffic in code, stay joined to MuberNet (Option 1).
+   No chat print on pause entry.
+2. Transparency: the Find status line only: "Paused - Disabled in
+   Instances" with the yellow away dot (never the red offline one), no
+   BG/Dungeon/Raid split, no chat print, no settings toggle.
 
-No implementation starts before both are decided.
+The user also confirmed: Forever has battlegrounds but no arenas, and the
+rider-wants-a-portal-out-of-the-instance case does not make sense (inside
+an instance group, a mage portals the group for free at the end of runs
+anyway), so the pause narrows no real use case.
 
 ## Grounded current behavior (file:line)
 

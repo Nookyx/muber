@@ -22,6 +22,16 @@ local function StartMaintenance()
     local ok, err = pcall(C_Timer.NewTicker, 5, function()
         local ran, failure = pcall(function()
             if not MuberDB or not NS.State or not NS.State.initialized then return end
+            -- Self-heal the instance pause every tick. The zone
+            -- events cover entries and exits; the tick covers teleports and
+            -- any missed event.
+            NS.Transport.EvaluateInstancePause()
+            if NS.Transport.instancePaused then
+                -- Paused inside an instance: local bookkeeping only, no
+                -- network traffic of any kind.
+                NS.Services.PruneListings()
+                return
+            end
             -- Idempotent: retries only if the ADDON_LOADED install failed or
             -- the filter API was not available yet on this client build.
             NS.Transport.InstallFilters()
@@ -39,9 +49,18 @@ local function StartMaintenance()
 end
 
 local function RefreshAfterLogin()
+    -- Re-evaluate the pause here too, because this runs on login
+    -- (possibly inside an instance) and on every world entry.
+    NS.Transport.EvaluateInstancePause()
     NS.Services.InitializeLearnedPortals()
     NS.Services.WatchMoneyReset()
     NS.Transport.RegisterPrefix()
+    if NS.Transport.instancePaused then
+        -- Inside a dungeon, raid or battleground: keep the local
+        -- initialization, skip every network step.
+        if NS.UI then NS.UI:Refresh() end
+        return
+    end
     -- MUB-68: the login refresh is the automatic join the settings switch
     -- gates; an explicit Connect (Transport.Reconnect) is never gated.
     NS.Transport.CheckChannel(NS.Transport.AutoJoinEnabled())
@@ -91,7 +110,14 @@ local function HandleEvent(event, ...)
         NS.Net.NotFound.OnSystemMessage(message)
 
     elseif event == "CHANNEL_UI_UPDATE" or event == "CHAT_MSG_CHANNEL_NOTICE" or
-        event == "CHAT_MSG_CHANNEL_NOTICE_USER" or event == "ZONE_CHANGED_NEW_AREA" then
+        event == "CHAT_MSG_CHANNEL_NOTICE_USER" then
+        NS.Transport.OnChannelEvent()
+        if NS.UI then NS.UI:Refresh() end
+
+    elseif event == "ZONE_CHANGED_NEW_AREA" then
+        -- Re-evaluate the pause before the channel event, so the
+        -- gated re-join check sees the fresh flag.
+        NS.Transport.EvaluateInstancePause()
         NS.Transport.OnChannelEvent()
         if NS.UI then NS.UI:Refresh() end
 
