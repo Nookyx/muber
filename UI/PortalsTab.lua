@@ -480,7 +480,9 @@ function UI:RefreshPortals()
                 if request.muberEats:find("F", 1, true) then muberEatsNote = muberEatsNote .. " + food" end
                 if request.muberEats:find("W", 1, true) then muberEatsNote = muberEatsNote .. " + water" end
             end
-            row.label:SetText(UtilMod.ShortName(request.customer) .. "  to " ..
+            -- Mage blue on the customer name (MUB-60), like every other
+            -- list that identifies a mage.
+            row.label:SetText(ConstantsMod.MageNameColor .. UtilMod.ShortName(request.customer) .. "|r  to " ..
                 (portal and portal.name or request.portalCode) .. "  " .. UtilMod.FormatGold(request.price or 0) .. "g" ..
                 muberEatsNote)
             row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))

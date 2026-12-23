@@ -471,7 +471,9 @@ function UI:RefreshFind()
         end
         row.mageName = listing.name
         row:Show()
-        row.nameText:SetText(UtilMod.ShortName(listing.name))
+        -- Mage blue on every driver name (MUB-60): the class color marks a
+        -- person wherever a list identifies one.
+        row.nameText:SetText(ConstantsMod.MageNameColor .. UtilMod.ShortName(listing.name) .. "|r")
         row.zoneText:SetText(listing.zone or "Unknown")
         local selected = (self.selectedMage == listing.name)
         if selected then row.border:Show() else row.border:Hide() end
@@ -544,7 +546,8 @@ function UI:RefreshFind()
     end
 
     if selected then
-        self.selectedInfo:SetText("Request a portal from " .. UtilMod.ShortName(self.selectedMage))
+        self.selectedInfo:SetText("Request a portal from " ..
+            ConstantsMod.MageNameColor .. UtilMod.ShortName(self.selectedMage) .. "|r")
         if not self.selectedPortal or selected.prices[self.selectedPortal] == nil then
             self.selectedPortal = FirstChoicePortal(selected)
         end
@@ -633,7 +636,8 @@ function UI:RefreshFind()
         if latest.status == "Pending" or latest.status == "Queued" then color = "|cffffff00"
         elseif latest.status == "Accepted" then color = "|cff78c778"
         elseif latest.status == "Declined" then color = "|cffcc7777" end
-        self.outgoingInfo:SetText("Latest request: " .. UtilMod.ShortName(latest.mage) .. " - " ..
+        self.outgoingInfo:SetText("Latest request: " ..
+            ConstantsMod.MageNameColor .. UtilMod.ShortName(latest.mage) .. "|r - " ..
             (portal and portal.name or latest.portalCode) .. " - " .. color .. tostring(latest.status) .. "|r")
     else
         self.outgoingInfo:SetText("No portal requests sent.")

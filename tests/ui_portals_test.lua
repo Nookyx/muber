@@ -438,6 +438,7 @@ T.test("incoming requests live in their own titled section", function()
     T.eq(ui.requestsTitle.text, "Requests (1)", "the title counts one pending request")
     T.ok(ui.requestRows[1].shown, "the request row appears")
     T.ok(ui.requestRows[1].label.text:find("Test B", 1, true), "the row names the customer")
+    T.ok(ui.requestRows[1].label.text:find("|cff3FC7EB", 1, true), "the customer name rides in mage blue (MUB-60)")
     T.clean(world)
 end)
 

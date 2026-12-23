@@ -98,6 +98,7 @@ T.test("listing rows show name, zone, portal icons and prices", function()
     ui:Refresh()
     local row = ui.mageRows[1]
     T.ok(row.nameText.text:find("Test A", 1, true), "row names the mage")
+    T.ok(row.nameText.text:find("|cff3FC7EB", 1, true), "the driver name rides in mage blue (MUB-60)")
     T.eq(row.zoneText.text, "Thunder Bluff", "row shows the mage's zone")
 
     -- SW = 5g, IF = FREE, DN not offered.
@@ -129,6 +130,7 @@ T.test("selecting a row shows the gold border and the destination buttons", func
     T.ok(ui.destButtons[1].border.parts[1].shown, "selected destination shows its gold border")
     T.eq(ui.selectedPortal, "SW", "the filter-less selection lands on the first portal")
     T.ok(ui.selectedInfo.text:find("Test A", 1, true), "selection label names the mage")
+    T.ok(ui.selectedInfo.text:find("|cff3FC7EB", 1, true), "the selection label carries the mage blue name (MUB-60)")
 
     -- Clicking the second destination button switches the selection.
     ui.destButtons[2].button:RunScript("OnClick")
@@ -143,6 +145,7 @@ T.test("selecting a row shows the gold border and the destination buttons", func
     T.eq(client.env.MuberDB.outgoing[1].portalCode, "IF", "the request carries the chosen destination")
     T.eq(client.env.MuberDB.outgoing[1].price, 3, "the request carries the listed price")
     T.ok(ui.outgoingInfo.text:find("Latest request", 1, true), "the latest-request line updates")
+    T.ok(ui.outgoingInfo.text:find("|cff3FC7EB", 1, true), "the line carries the mage blue name (MUB-60)")
     T.ok(ui.outgoingInfo.text:find("Ironforge", 1, true), "the line names the destination")
     T.ok(ui.outgoingInfo.text:find("Pending", 1, true), "the line shows the pending status")
 
