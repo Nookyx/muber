@@ -34,20 +34,27 @@ local LIST_WIDTH = 1228
 local LIST_VIEWPORT = 340
 local ROW_PITCH, ROW_HEIGHT = 30, 26
 local ROW_WIDTH = LIST_WIDTH
-local NAME_COL_X, NAME_COL_WIDTH = 6, 290
-local ZONE_COL_X, ZONE_COL_WIDTH = 306, 180
-local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 496, 20, 150
--- The Note column (MUB-36) sits between the last portal cell's price
--- (x~864 worst case) and the rating column: the driver's beacon note
--- (field 10), truncated to the column width. The line that used to carry
--- the selected driver's note above the request box is gone; every row
--- shows its own note here instead.
-local NOTE_COL_X, NOTE_COL_WIDTH = 876, 140
-local NOTE_COL_MAX_CHARS = 20
+-- The MUB-36 rebalance: the name column fits the 12-char name cap (the
+-- client's name limit), the zone column keeps a compact width, the portal
+-- cell pitch only has to carry a 20px icon plus a short gold price, the
+-- note column widens to the 48-char wire cap so a real note never
+-- truncates, and the rating column tightens against it. The Favorite
+-- toggle keeps the row's right edge.
+local NAME_COL_X, NAME_COL_WIDTH = 6, 100
+local ZONE_COL_X, ZONE_COL_WIDTH = 114, 140
+local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 262, 20, 76
+-- The Note column (MUB-36) carries the driver's beacon note (field 10).
+-- The line that used to carry the selected driver's note above the
+-- request box is gone; every row shows its own note here instead.
+local NOTE_COL_X, NOTE_COL_WIDTH = 486, 560
+-- The note cap is the wire cap (NoteMaxChars): every writer sanitizes to
+-- it, so TruncateNote never fires on a real note; it remains only as a
+-- guard against over-cap data.
+local NOTE_COL_MAX_CHARS = ConstantsMod.NoteMaxChars
 -- The rating column sits between the note column and the Favorite toggle
 -- (x1176): the driver's average rating, so every user sees every driver's
 -- score while browsing, not only the favorites they track.
-local RATING_COL_X, RATING_ICON_SIZE = 1024, 16
+local RATING_COL_X, RATING_ICON_SIZE = 1058, 16
 -- The status value reserves the width of the longest connected string
 -- ("Connected - NNN Drivers offering") so the Connect/Disconnect toggle
 -- keeps its connected-state x position even while the value reads the
@@ -98,10 +105,11 @@ end
 -- count. Plain buttons (no Blizzard template) with name, zone and one icon
 -- plus price per offered portal; hover highlight and a gold selection
 -- border, no text prefix.
--- The Note column truncates to its width: a 48-char note (the cap) would
--- overflow into the rating column, so the column shows the first chars and
--- an ellipsis. Character-count truncation is font-width independent enough
--- for a single-line table column.
+-- The Note column never truncates a real note: the cap is the wire cap
+-- (NoteMaxChars, 48), which every writer enforces, and the column is wide
+-- enough to carry it. The truncation remains only as a guard against
+-- over-cap data that no writer produces; character-count truncation is
+-- font-width independent enough for a single-line table column.
 local function TruncateNote(note)
     if #note <= NOTE_COL_MAX_CHARS then return note end
     return note:sub(1, NOTE_COL_MAX_CHARS - 3) .. "..."

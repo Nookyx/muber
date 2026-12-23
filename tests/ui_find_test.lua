@@ -436,14 +436,29 @@ T.test("MUB-63: the Find row centers its text and the favorite column carries a 
     ui:Refresh()
 
     local row = ui.mageRows[1]
+    -- The MUB-36 rebalance: the name column shrinks to the 12-char name
+    -- cap, the zone and portal columns tighten, the note column widens to
+    -- the 48-char wire cap (notes never truncate) and the rating column
+    -- tightens against it.
     T.eq(row.nameText.points[1][1], "LEFT", "the name centers on the row")
     T.eq(row.nameText.points[1][2], row, "the name anchors to the row")
     T.eq(row.nameText.points[1][4], 6, "the name keeps the column x")
     T.eq(row.nameText.points[1][5], 0, "the name shares the row's vertical centre")
+    T.eq(row.nameText.width, 100, "the name column fits the 12-char name cap")
     T.eq(row.zoneText.points[1][1], "LEFT", "the zone centers on the row")
     T.eq(row.zoneText.points[1][2], row, "the zone anchors to the row")
-    T.eq(row.zoneText.points[1][4], 306, "the zone keeps the column x")
+    T.eq(row.zoneText.points[1][4], 114, "the zone keeps the column x")
     T.eq(row.zoneText.points[1][5], 0, "the zone shares the row's vertical centre")
+    T.eq(row.zoneText.width, 140, "the zone column keeps a compact width")
+    T.eq(row.cells[1].icon.points[1][4], 262, "the portal column starts at x=262")
+    T.eq(row.cells[3].icon.points[1][4], 262 + 2 * 76, "the cells keep the 76px pitch")
+    T.eq(row.noteText.points[1][4], 486, "the note column starts at x=486")
+    T.eq(row.noteText.width, 560, "the note column widens to the wire cap")
+    T.eq(row.ratingIcon.points[1][4], 1058, "the rating column tightens against the note column")
+    T.eq(ui.findHeaders[2].points[1][4], 114, "the Zone header follows its column")
+    T.eq(ui.findHeaders[3].points[1][4], 262, "the Portals header follows its column")
+    T.eq(ui.findHeaders[4].points[1][4], 486, "the Note header follows its column")
+    T.eq(ui.findHeaders[5].points[1][4], 1058, "the Rating header follows its column")
 
     -- The Favorite header sits over the toggle column, right of the Note
     -- and Rating headers, on the same header row.
@@ -811,7 +826,10 @@ T.test("MUB-36: the Find tab shows each driver's note in the Note column", funct
     T.clean(world)
 end)
 
-T.test("MUB-36: a long note truncates to the Note column", function()
+T.test("MUB-36: a max-length note renders in full, never truncated", function()
+    -- The note column widens to the 48-char wire cap (NoteMaxChars), the
+    -- cap every writer enforces, so a real note never truncates; the
+    -- truncation remains only as a guard against over-cap data.
     local world = T.newWorld()
     local customer = world:addClient("B")
     T.settle(world)
@@ -820,8 +838,7 @@ T.test("MUB-36: a long note truncates to the Note column", function()
     })
     local ui = openWindow(customer)
     local text = ui.mageRows[1].noteText.text
-    T.ok(text:find("...$", 1), "the truncated note ends in an ellipsis: " .. tostring(text))
-    T.eq(#text, 20, "the column cap holds the ellipsis inside the width")
+    T.eq(text, ("x"):rep(48), "the wire-max note renders in full: " .. tostring(text))
     T.clean(world)
 end)
 
