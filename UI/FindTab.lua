@@ -28,19 +28,26 @@ local AddRowHover = WidgetsMod.AddRowHover
 -- 12px margins as the rest of the content frame, and the columns spread with
 -- them.
 local LIST_WIDTH = 1228
--- The viewport height leaves room for the note line under the list (the list
--- still scrolls; a 340px viewport shows 11 rows of the 30px pitch).
+-- The viewport still scrolls; a 340px viewport shows 11 rows of the 30px
+-- pitch. The band between the list and the request box keeps its spacing
+-- after the note line moved into the Note column (MUB-36).
 local LIST_VIEWPORT = 340
 local ROW_PITCH, ROW_HEIGHT = 30, 26
 local ROW_WIDTH = LIST_WIDTH
 local NAME_COL_X, NAME_COL_WIDTH = 6, 290
 local ZONE_COL_X, ZONE_COL_WIDTH = 306, 180
 local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 496, 20, 150
--- The rating column sits in the gap between the last portal cell's price
--- (x~864 worst case) and the Favorite toggle (x1176): the driver's average
--- rating, so every user sees every driver's score while browsing, not only
--- the favorites they track.
-local RATING_COL_X, RATING_ICON_SIZE = 1010, 16
+-- The Note column (MUB-36) sits between the last portal cell's price
+-- (x~864 worst case) and the rating column: the driver's beacon note
+-- (field 10), truncated to the column width. The line that used to carry
+-- the selected driver's note above the request box is gone; every row
+-- shows its own note here instead.
+local NOTE_COL_X, NOTE_COL_WIDTH = 876, 140
+local NOTE_COL_MAX_CHARS = 20
+-- The rating column sits between the note column and the Favorite toggle
+-- (x1176): the driver's average rating, so every user sees every driver's
+-- score while browsing, not only the favorites they track.
+local RATING_COL_X, RATING_ICON_SIZE = 1024, 16
 
 -- Find tab request panel: destination buttons and the offer controls.
 local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
@@ -85,6 +92,15 @@ end
 -- count. Plain buttons (no Blizzard template) with name, zone and one icon
 -- plus price per offered portal; hover highlight and a gold selection
 -- border, no text prefix.
+-- The Note column truncates to its width: a 48-char note (the cap) would
+-- overflow into the rating column, so the column shows the first chars and
+-- an ellipsis. Character-count truncation is font-width independent enough
+-- for a single-line table column.
+local function TruncateNote(note)
+    if #note <= NOTE_COL_MAX_CHARS then return note end
+    return note:sub(1, NOTE_COL_MAX_CHARS - 3) .. "..."
+end
+
 local function CreateMageRow(scrollChild, index)
     local row = CreateFrame("Button", nil, scrollChild)
     row:SetSize(ROW_WIDTH, ROW_HEIGHT)
@@ -118,6 +134,14 @@ local function CreateMageRow(scrollChild, index)
         price:Hide()
         row.cells[#row.cells + 1] = { icon = icon, price = price }
     end
+
+    -- The driver's beacon note (MUB-36): single line, truncated to the
+    -- column; RefreshFind hides it when the listing carries no note.
+    row.noteText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    row.noteText:SetPoint("LEFT", row, "LEFT", NOTE_COL_X, 0)
+    row.noteText:SetWidth(NOTE_COL_WIDTH)
+    row.noteText:SetJustifyH("LEFT")
+    row.noteText:Hide()
 
     -- The driver's average rating: the bundled star beside the score, the
     -- same pair the Favorites rows draw. Every listing row carries the
@@ -178,11 +202,15 @@ function UI:BuildFindTab(addTab)
     -- TOPLEFT offset assumed a taller line than GameFontNormal has and
     -- read low in game. The atlases are set untinted in RefreshFind; the
     -- soft colors are baked into the art, drawn at the native 19x19.
-    self.muberNetLabel = AddHeader(find, "MuberNet Status:", 37, -6, 150)
+    -- The label and the value auto-size to their text (MUB-63): the fixed
+    -- 150px label box left the state value floating ~40px past the end of
+    -- the text, and the fixed 240px value box did the same to the toggle.
+    -- Both gaps now read as the 6px and 10px offsets they are.
+    self.muberNetLabel = AddHeader(find, "MuberNet Status:", 37, -6, nil)
     self.statusDot = find:CreateTexture(nil, "ARTWORK")
     self.statusDot:SetSize(19, 19)
     self.statusDot:SetPoint("RIGHT", self.muberNetLabel, "LEFT", -6, 0)
-    self.statusText = CreateLabel(find, "Not connected to MuberNet", 0, 0, 240, "GameFontNormal")
+    self.statusText = CreateLabel(find, "Not connected to MuberNet", 0, 0, nil, "GameFontNormal")
     self.statusText:ClearAllPoints()
     self.statusText:SetPoint("LEFT", self.muberNetLabel, "RIGHT", 6, 0)
     -- The Connect/Disconnect toggle (MUB-63): right of the value, vertically
@@ -207,25 +235,32 @@ function UI:BuildFindTab(addTab)
 
     -- Destination filter: "All" plus one city icon button per own-faction
     -- portal. Exactly one is selected (gold border); the choice is not
-    -- saved and the window always opens on "All".
+    -- saved and the window always opens on "All". The gold "Filter" label
+    -- names the row (MUB-8): it sits left of the All button, centered on
+    -- the button row via a CENTER-to-CENTER anchor (robust at any font
+    -- height, the same principle as the status dot), and the buttons shift
+    -- right to make room for it.
     self.findFilter = nil
     self.filterButtons = {}
-    local allButton = CreateButton(find, "All", 12, -36, 40, 24, function()
+    local allButton = CreateButton(find, "All", 70, -36, 40, 24, function()
         UI.findFilter = nil
         UI:Refresh()
     end, "Show every Driver, regardless of destination.")
+    self.filterLabel = AddHeader(find, "Filter", 0, 0, nil)
+    self.filterLabel:ClearAllPoints()
+    self.filterLabel:SetPoint("CENTER", allButton, "CENTER", -43, 0)
     self.filterButtons[#self.filterButtons + 1] = {
         code = nil, button = allButton, border = AddSelectionBorder(allButton, 40, 24),
     }
     for _, portal in ipairs(ConstantsMod.Portals) do
         if portal.faction == UtilMod.Faction() then
             -- Slot after "All": All is already in the table, so the first
-            -- city is slot 2 (x=58). Using the raw count put the first
-            -- city at x=28, under the 40px-wide "All" button.
+            -- city is slot 2. The row starts at x=116 to clear the Filter
+            -- label and the 40px-wide "All" button at x=70.
             local index = #self.filterButtons + 1
             local button = CreateFrame("Button", nil, find)
             button:SetSize(24, 24)
-            button:SetPoint("TOPLEFT", find, "TOPLEFT", 58 + (index - 2) * 30, -36)
+            button:SetPoint("TOPLEFT", find, "TOPLEFT", 116 + (index - 2) * 30, -36)
             button:RegisterForClicks("LeftButtonUp")
             local icon = button:CreateTexture(nil, "ARTWORK")
             icon:SetSize(16, 16)
@@ -256,6 +291,7 @@ function UI:BuildFindTab(addTab)
         AddHeader(find, "Mage", 12, -66, 120),
         AddHeader(find, "Zone", ZONE_COL_X, -66, ZONE_COL_WIDTH),
         AddHeader(find, "Portals", PORTAL_COL_X, -66, 200),
+        AddHeader(find, "Note", NOTE_COL_X, -66, NOTE_COL_WIDTH),
         AddHeader(find, "Rating", RATING_COL_X, -66, 80),
         -- Favorite over the toggle column (MUB-63): the column had no
         -- header to name it. The header reaches the x=1240 right margin.
@@ -296,12 +332,6 @@ function UI:BuildFindTab(addTab)
         12, -259, LIST_WIDTH, "GameFontHighlight")
     self.emptyState:SetJustifyH("CENTER")
     self.emptyState:SetShown(false)
-
-    -- The selected driver's note line, in the band between the list and
-    -- the request box (list ends -429, box starts -454). Hidden unless
-    -- the selected listing carries a note (RefreshFind).
-    self.noteText = CreateLabel(find, "", 12, -437, LIST_WIDTH, "GameFontHighlight")
-    self.noteText:SetShown(false)
 
     -- The request box (MUB-51/MUB-54): the hairline border around the whole
     -- request section. It spans the header through the rate row, which sits
@@ -555,6 +585,15 @@ function UI:RefreshFind()
             row.cells[slot].price:Hide()
         end
 
+        -- The driver's beacon note (MUB-36), truncated to the column and
+        -- hidden when the listing carries none.
+        if type(listing.note) == "string" and listing.note ~= "" then
+            row.noteText:SetText(TruncateNote(listing.note))
+            row.noteText:Show()
+        else
+            row.noteText:Hide()
+        end
+
         -- The driver's average rating (beacon field 11), shown for every
         -- listing so all users see each driver's score while browsing, not
         -- only the favorites they track. A driver with no reviews yet gets
@@ -624,17 +663,6 @@ function UI:RefreshFind()
     else
         self.selectedInfo:SetText("Select a Driver above to request a portal.")
         self.selectedPortal = nil
-    end
-
-    -- The selected driver's note line, between the list and the
-    -- request panel. Shown only while a listed driver with a note stands
-    -- selected; the note arrives on the listing (beacon field 10) and the
-    -- line follows the selection like every other Find control.
-    if selected and type(selected.note) == "string" and selected.note ~= "" then
-        self.noteText:SetText("Note: " .. selected.note)
-        self.noteText:Show()
-    else
-        self.noteText:Hide()
     end
 
     -- Destination buttons: one per portal the selected listing offers

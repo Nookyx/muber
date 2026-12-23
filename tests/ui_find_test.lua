@@ -29,9 +29,10 @@ local function injectListings(client, listings)
     end
 end
 
-T.test("filter buttons never overlap: All sits at x=12 and the first city at x=58", function()
-    -- Each city anchors to the content at 58 + (slot - 1) * 30, clearing
-    -- All's right edge at x=52.
+T.test("filter buttons never overlap: the Filter label, All at x=70 and the first city at x=116", function()
+    -- The gold Filter label sits left of All (CENTER-to-CENTER on the
+    -- button row); each city anchors to the content at 116 + (slot - 1) *
+    -- 30, clearing All's right edge at x=110.
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -45,14 +46,15 @@ T.test("filter buttons never overlap: All sits at x=12 and the first city at x=5
     local all = ui.filterButtons[1]
     T.eq(all.button.points[1][1], "TOPLEFT", "All anchors to the content top-left")
     T.eq(all.button.points[1][2], ui.tabs.find.content, "All anchors to the Find content")
-    T.eq(all.button.points[1][4], 12, "All x offset")
+    T.eq(all.button.points[1][4], 70, "All x offset")
+    T.ok(ui.filterLabel, "the Filter label exists")
     T.eq(all.button.width, 40, "All is 40px wide")
     T.eq(#ui.filterButtons, 1 + factionCount, "All plus the faction portals")
     for index = 2, #ui.filterButtons do
         local f = ui.filterButtons[index]
         T.eq(f.button.points[1][1], "TOPLEFT", "city filters anchor to the content")
         T.eq(f.button.points[1][2], ui.tabs.find.content, "anchored to the Find content")
-        T.eq(f.button.points[1][4], 58 + (index - 2) * 30, "city " .. (index - 1) .. " x offset")
+        T.eq(f.button.points[1][4], 116 + (index - 2) * 30, "city " .. (index - 1) .. " x offset")
     end
     T.ok(ui.filterButtons[2].button.points[1][4] >= all.button.points[1][4] + all.button.width,
         "the first city clears the All button")
@@ -431,9 +433,9 @@ T.test("MUB-63: the Find row centers its text and the favorite column carries a 
     T.eq(row.zoneText.points[1][4], 306, "the zone keeps the column x")
     T.eq(row.zoneText.points[1][5], 0, "the zone shares the row's vertical centre")
 
-    -- The Favorite header sits over the toggle column, right of the Rating
-    -- header, on the same header row.
-    local favHeader = ui.findHeaders[5]
+    -- The Favorite header sits over the toggle column, right of the Note
+    -- and Rating headers, on the same header row.
+    local favHeader = ui.findHeaders[6]
     T.ok(favHeader, "the Find header row carries the Favorite column")
     T.eq(favHeader.text, "Favorite", "the header names the column")
     T.eq(favHeader.points[1][5], -66, "the header shares the header row")
@@ -767,7 +769,7 @@ T.test("MUB-36: the driver note editor commits on focus loss", function()
     T.clean(world)
 end)
 
-T.test("MUB-36: the Find tab shows the selected driver's note", function()
+T.test("MUB-36: the Find tab shows each driver's note in the Note column", function()
     local world = T.newWorld()
     local customer = world:addClient("B")
     T.settle(world)
@@ -777,30 +779,37 @@ T.test("MUB-36: the Find tab shows the selected driver's note", function()
     })
     local ui = openWindow(customer)
 
-    T.ok(ui.noteText, "the note line exists on the Find tab")
-    T.eq(ui.noteText.shown, false, "the note line starts hidden")
+    -- The note line above the request box is gone; the column replaced it.
+    T.eq(ui.noteText, nil, "the note line above the request box is gone")
 
     -- Rows sort by lowest price, so the 3g noted driver is row 1 and the 5g
     -- un-noted driver is row 2.
-    ui.mageRows[2]:RunScript("OnClick")
-    T.eq(ui.selectedMage, "Mage One", "the un-noted driver is selected")
-    T.eq(ui.noteText.shown, false, "no note line without a note")
+    T.ok(ui.mageRows[1].noteText.shown, "the noted driver's row shows the note")
+    T.ok(ui.mageRows[1].noteText.text:find("Back alley teleports", 1, true),
+        "the note text reads in the column: " .. tostring(ui.mageRows[1].noteText.text))
+    T.eq(ui.mageRows[2].noteText.shown, false, "an un-noted driver's cell hides")
 
-    -- The noted driver: the line shows the note.
-    ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.selectedMage, "Mage Two", "the noted driver is selected")
-    T.ok(ui.noteText.shown, "the note line shows for a noted driver")
-    T.ok(ui.noteText.text:find("Back alley teleports", 1, true),
-        "the note text reads on the line: " .. tostring(ui.noteText.text))
-
-    -- The listing withdraws the note while still selected: the line hides.
+    -- The listing withdraws the note: the cell hides without any selection.
     injectListings(customer, {
         { name = "Mage One", prices = { SW = 5 } },
         { name = "Mage Two", prices = { SW = 3 } },
     })
     ui:Refresh()
-    T.eq(ui.selectedMage, "Mage Two", "the selection survives the refresh")
-    T.eq(ui.noteText.shown, false, "the note line hides when the note withdraws")
+    T.eq(ui.mageRows[1].noteText.shown, false, "the cell hides when the note withdraws")
+    T.clean(world)
+end)
+
+T.test("MUB-36: a long note truncates to the Note column", function()
+    local world = T.newWorld()
+    local customer = world:addClient("B")
+    T.settle(world)
+    injectListings(customer, {
+        { name = "Mage One", prices = { SW = 5 }, note = ("x"):rep(48) },
+    })
+    local ui = openWindow(customer)
+    local text = ui.mageRows[1].noteText.text
+    T.ok(text:find("...$", 1), "the truncated note ends in an ellipsis: " .. tostring(text))
+    T.eq(#text, 20, "the column cap holds the ellipsis inside the width")
     T.clean(world)
 end)
 

@@ -414,10 +414,10 @@ T.test("the window content spans the full width", function()
     -- Status row (MUB-63): the golden "MuberNet Status:" label, the value
     -- text right of it, the 19px dot anchored to the label, and the
     -- Connect/Disconnect toggle right of the value.
-    T.eq(ui.muberNetLabel.width, 150, "the status label keeps a fixed column")
+    T.eq(ui.muberNetLabel.width, nil, "the status label auto-sizes to its text (MUB-63)")
     T.eq(ui.statusDot.width, 19, "the status dot is the native 19px circle")
     T.eq(ui.statusDot.height, 19, "the status dot is square")
-    T.eq(ui.statusText.width, 240, "the status value keeps a fixed column")
+    T.eq(ui.statusText.width, nil, "the status value auto-sizes to its text (MUB-63)")
     T.eq(ui.statusText.points[1][5], 0, "the value centers on the label line")
     T.eq(ui.statusText.fontObject, "GameFontNormal", "the status value uses the larger font")
     T.ok(ui.connectButton, "the status row carries the connect toggle")

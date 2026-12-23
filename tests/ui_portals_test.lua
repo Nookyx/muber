@@ -732,14 +732,16 @@ T.test("MUB-48: both portal tables carry yellow headers over a hairline divider"
     -- Find tab: the header row renames "Driver" to "Mage" and turns gold;
     -- the divider sits between the headers and the first listing row. The
     -- beta.8 round added the Favorite header over the toggle column; the
-    -- rating round added the Rating column between Portals and Favorite.
-    T.eq(#ui.findHeaders, 5, "the find table carries five headers")
+    -- rating round added the Rating column; MUB-36 added the Note column
+    -- between Portals and Rating.
+    T.eq(#ui.findHeaders, 6, "the find table carries six headers")
     T.eq(ui.findHeaders[1].text, "Mage", "the driver column header renames to Mage")
     T.eq(ui.findHeaders[2].text, "Zone", "the zone header stays")
     T.eq(ui.findHeaders[3].text, "Portals", "the portals header stays")
-    T.eq(ui.findHeaders[4].text, "Rating", "the rating column header names the driver's score")
-    T.eq(ui.findHeaders[5].text, "Favorite", "the favorite column header names the toggle column")
-    for index = 1, 5 do
+    T.eq(ui.findHeaders[4].text, "Note", "the note column header names the driver note")
+    T.eq(ui.findHeaders[5].text, "Rating", "the rating column header names the driver's score")
+    T.eq(ui.findHeaders[6].text, "Favorite", "the favorite column header names the toggle column")
+    for index = 1, 6 do
         local header = ui.findHeaders[index]
         T.eq(header.points[1][5], -66, "find header " .. index .. " sits on the header row")
         T.eq(header.textColor[1], 1, "find header " .. index .. " is gold")
