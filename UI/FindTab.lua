@@ -21,6 +21,7 @@ local CreateLabel = WidgetsMod.CreateLabel
 local CreateButton = WidgetsMod.CreateButton
 local AddHeader = WidgetsMod.AddHeader
 local AddSelectionBorder = WidgetsMod.AddSelectionBorder
+local AddRowHover = WidgetsMod.AddRowHover
 
 -- Find tab list: row pitch/height, column offsets and the scroll viewport.
 -- The content spans the full width: lists and rows run x=12..1240, the same
@@ -40,10 +41,11 @@ local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 496, 20, 150
 local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
 
 -- The request box (MUB-51/MUB-54): the border outline behind the request
--- section, from the header through the latest-request line; the rate row
--- stays outside it. MUB-54 took the dark fill off and moved the border to
--- the divider hairline color (white @ 0.25) used across the tabs.
-local REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = -454, 144
+-- section, from the header through the rate row (the rate row sits inside
+-- the box; the box grew to contain it). MUB-54 took the dark fill off and
+-- moved the border to the divider hairline color (white @ 0.25) used across
+-- the tabs.
+local REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = -454, 175
 local REQUEST_BOX_BORDER = { 1, 1, 1, 0.25 }
 
 -- The shell's content width (1280 - 2 * 14 side margins); kept local like
@@ -84,22 +86,18 @@ local function CreateMageRow(scrollChild, index)
     row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, -((index - 1) * ROW_PITCH))
     row:RegisterForClicks("LeftButtonUp")
 
-    local highlight = row:CreateTexture(nil, "HIGHLIGHT")
-    highlight:SetSize(ROW_WIDTH, ROW_HEIGHT)
-    highlight:SetPoint("TOPLEFT", row, "TOPLEFT")
-    highlight:SetColorTexture(1, 1, 1, 0.12)
-    highlight:Hide()
-    row.highlightTex = highlight
-    row:SetScript("OnEnter", function(self) self.highlightTex:Show() end)
-    row:SetScript("OnLeave", function(self) self.highlightTex:Hide() end)
+    AddRowHover(row)
 
+    -- The texts anchor LEFT-to-ROW so they center vertically on the 26px
+    -- row at any font height; the old TOPLEFT y-offset assumed a taller
+    -- line than GameFontHighlightSmall has and read low in game.
     row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    row.nameText:SetPoint("TOPLEFT", row, "TOPLEFT", NAME_COL_X, -2)
+    row.nameText:SetPoint("LEFT", row, "LEFT", NAME_COL_X, 0)
     row.nameText:SetWidth(NAME_COL_WIDTH)
     row.nameText:SetJustifyH("LEFT")
 
     row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    row.zoneText:SetPoint("TOPLEFT", row, "TOPLEFT", ZONE_COL_X, -2)
+    row.zoneText:SetPoint("LEFT", row, "LEFT", ZONE_COL_X, 0)
     row.zoneText:SetWidth(ZONE_COL_WIDTH)
     row.zoneText:SetJustifyH("LEFT")
 
@@ -150,19 +148,35 @@ function UI:BuildFindTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
     local find = addTab("find", "Find a Portal", tabIcons.Find)
 
-    -- Blizzard's own presence circle from the friends frame
-    -- (friends-status-online / friends-status-offline atlases), set
-    -- untinted in RefreshFind like Blizzard_SocialUIShared does; the soft
-    -- colors are baked into the art, drawn at the native 19x19. The circle
-    -- anchors RIGHT-to-LEFT on the status text: the text's LEFT edge
-    -- midpoint is the label's vertical centre, so the circle stays centred
-    -- at any font height, where the old hand-computed TOPLEFT offset
-    -- assumed a taller line than GameFontNormal has and read low in game.
-    -- The -6 gap keeps the old span; the text reaches the x=1240 margin.
-    self.statusText = CreateLabel(find, "Not connected to MuberNet", 37, -6, 1203, "GameFontNormal")
+    -- The status row reads as one labelled line (MUB-63): the golden
+    -- "MuberNet Status:" label at the status font size, the state value
+    -- right of it, and the Connect/Disconnect toggle right of the value.
+    -- The Blizzard presence circle anchors RIGHT-to-LEFT on the label: the
+    -- label's LEFT edge midpoint is its vertical centre, so the circle
+    -- stays centred at any font height, where the old hand-computed
+    -- TOPLEFT offset assumed a taller line than GameFontNormal has and
+    -- read low in game. The atlases are set untinted in RefreshFind; the
+    -- soft colors are baked into the art, drawn at the native 19x19.
+    self.muberNetLabel = AddHeader(find, "MuberNet Status:", 37, -6, 150)
     self.statusDot = find:CreateTexture(nil, "ARTWORK")
     self.statusDot:SetSize(19, 19)
-    self.statusDot:SetPoint("RIGHT", self.statusText, "LEFT", -6, 0)
+    self.statusDot:SetPoint("RIGHT", self.muberNetLabel, "LEFT", -6, 0)
+    self.statusText = CreateLabel(find, "Not connected to MuberNet", 0, 0, 240, "GameFontNormal")
+    self.statusText:ClearAllPoints()
+    self.statusText:SetPoint("LEFT", self.muberNetLabel, "RIGHT", 6, 0)
+    -- The Connect/Disconnect toggle (MUB-63): right of the value, vertically
+    -- centred on the row, mirroring the channel state (RefreshFind flips the
+    -- label and the tooltip). The single leave/rejoin path shared with
+    -- /muber disconnect and /muber connect.
+    self.connectButton = CreateButton(find, "Disconnect", 0, 0, 110, 24, function()
+        if TransportMod.OnNetwork() then
+            NS.Mod("Core.Commands").Disconnect()
+        else
+            NS.Mod("Core.Commands").Connect()
+        end
+    end, "Disconnect from MuberNet: stop all Muber traffic and stop offering portals. Reconnect here; offering restarts only from My Portals.")
+    self.connectButton:ClearAllPoints()
+    self.connectButton:SetPoint("LEFT", self.statusText, "RIGHT", 10, 0)
     -- Scan moved off the status row onto the city filter row,
     -- right-aligned to the same x=1240 right
     -- margin the lists now reach, so the status row is text only and the
@@ -221,10 +235,16 @@ function UI:BuildFindTab(addTab)
         AddHeader(find, "Mage", 12, -66, 120),
         AddHeader(find, "Zone", ZONE_COL_X, -66, ZONE_COL_WIDTH),
         AddHeader(find, "Portals", PORTAL_COL_X, -66, 200),
+        -- Favorite over the toggle column (MUB-63): the column had no
+        -- header to name it. The header reaches the x=1240 right margin.
+        AddHeader(find, "Favorite", 1176, -66, 64),
     }
     local findHeaderDivider = find:CreateTexture(nil, "ARTWORK")
     findHeaderDivider:SetSize(LIST_WIDTH, 1)
-    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -80)
+    -- The divider sits 16px below the header top edge (4px of clearance
+    -- under the taller GameFontNormal header box), and the first data row
+    -- starts 6px below the divider: the standard table gap.
+    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -82)
     findHeaderDivider:SetColorTexture(1, 1, 1, 0.25)
     self.findHeaderDivider = findHeaderDivider
 
@@ -234,7 +254,7 @@ function UI:BuildFindTab(addTab)
     -- here, at creation time.
     local mageScroll = CreateFrame("ScrollFrame", nil, find, "UIPanelScrollFrameTemplate")
     mageScroll:SetSize(LIST_WIDTH, LIST_VIEWPORT)
-    mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -84)
+    mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -89)
     mageScroll:EnableMouseWheel(true)
     local mageScrollChild = CreateFrame("Frame", nil, mageScroll)
     mageScroll:SetScrollChild(mageScrollChild)
@@ -246,27 +266,27 @@ function UI:BuildFindTab(addTab)
     -- RefreshFind() (CreateMageRow above), so the pool covers any count.
     self.mageRows = {}
 
-    -- Re-centered on the 340px viewport ((84 + 424) / 2 = 254). MUB-54:
+    -- Re-centered on the 340px viewport ((89 + 429) / 2 = 259). MUB-54:
     -- the empty message reads in the larger highlight font; the rest of the
     -- tab keeps the small font.
     self.emptyState = CreateLabel(find,
         "No Drivers are offering portals right now. Click Scan to ask the network.",
-        12, -254, LIST_WIDTH, "GameFontHighlight")
+        12, -259, LIST_WIDTH, "GameFontHighlight")
     self.emptyState:SetJustifyH("CENTER")
     self.emptyState:SetShown(false)
 
     -- The selected driver's note line, in the band between the list and
-    -- the request box (list ends -424, box starts -454). Hidden unless
+    -- the request box (list ends -429, box starts -454). Hidden unless
     -- the selected listing carries a note (RefreshFind).
-    self.noteText = CreateLabel(find, "", 12, -432, LIST_WIDTH, "GameFontHighlightSmall")
+    self.noteText = CreateLabel(find, "", 12, -437, LIST_WIDTH, "GameFontHighlightSmall")
     self.noteText:SetShown(false)
 
     -- The request box (MUB-51/MUB-54): the hairline border around the whole
-    -- request section. It spans the header through the latest-request line;
-    -- the rate row below stays outside. Always shown: the section always
-    -- carries the no-selection hint, so there is no state where the box
-    -- would be empty. MUB-54 insets everything inside the box by 12px so
-    -- the content clears the border.
+    -- request section. It spans the header through the rate row, which sits
+    -- inside the box. Always shown: the section always carries the
+    -- no-selection hint, so there is no state where the box would be empty.
+    -- MUB-54 insets everything inside the box by 12px so the content clears
+    -- the border.
     self.requestBox = WidgetsMod.CreateBoxedPanel(find, 12, REQUEST_BOX_TOP,
         LIST_WIDTH, REQUEST_BOX_HEIGHT, REQUEST_BOX_BORDER)
 
@@ -368,9 +388,10 @@ function UI:BuildFindTab(addTab)
     -- outgoing ride is Accepted and unreviewed (the same predicate
     -- Services.SendReview scans with); "Rated N/5" replaces them once the
     -- newest ride is rated. Built hidden so a fresh client never shows a
-    -- stale row. The rate row sits below the request box (box bottom
-    -- -598): stars at y=-605 (20px) end well above the content bottom.
-    self.rateLabel = CreateLabel(find, "Rate the ride:", 12, -608, 104, "GameFontHighlightSmall")
+    -- stale row. The rate row sits inside the request box (box bottom
+    -- -629), inset 12px from the border like every other control in the
+    -- box; the stars at y=-605 end well above the content bottom.
+    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, -608, 104, "GameFontHighlightSmall")
     self.rateStars = {}
     -- MUB-47: the stars start dim and hovering star N colors stars
     -- 1..N back to natural. The dim is a vertex color, not alpha: the
@@ -390,7 +411,7 @@ function UI:BuildFindTab(addTab)
     for rating = 1, 5 do
         local star = CreateFrame("Button", nil, find, nil)
         star:SetSize(20, 20)
-        star:SetPoint("TOPLEFT", find, "TOPLEFT", 120 + (rating - 1) * 24, -605)
+        star:SetPoint("TOPLEFT", find, "TOPLEFT", 132 + (rating - 1) * 24, -605)
         local starTex = star:CreateTexture(nil, "ARTWORK")
         starTex:SetSize(20, 20)
         starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
@@ -418,17 +439,17 @@ function UI:BuildFindTab(addTab)
         self.rateStars[rating] = star
         star:Hide()
     end
-    self.rateRatedLabel = CreateLabel(find, "", 120, -608, 300, "GameFontHighlightSmall")
+    self.rateRatedLabel = CreateLabel(find, "", 132, -608, 300, "GameFontHighlightSmall")
     self.rateLabel:Hide()
     self.rateRatedLabel:Hide()
 
     -- The manual-portal caveat (MUB-54): moved from the Network footer to
     -- the bottom of the Find tab, where a rider reads it right after the
-    -- request and rate flow. Below the rate row, on the content's left
-    -- margin, inside the content bottom (-644).
+    -- request and rate flow. Below the request box (bottom -629), on the
+    -- content's left margin, inside the content bottom (-644).
     self.manualNote = CreateLabel(find,
         "Portal casting, grouping, and payment remain manual.",
-        12, -630, LIST_WIDTH, "GameFontDisableSmall")
+        12, -633, LIST_WIDTH, "GameFontDisableSmall")
 end
 
 function UI:RefreshFind()
@@ -436,16 +457,25 @@ function UI:RefreshFind()
     -- Untinted atlases (colors baked into the art) instead of the
     -- old neon SetColorTexture square; same mapping as Blizzard's
     -- SocialUIUtil presence icons. N counts every current listing and
-    -- ignores the destination filter.
+    -- ignores the destination filter. The Connect/Disconnect toggle right
+    -- of the value mirrors the channel state (MUB-63): the label and the
+    -- tooltip flip with it, and the tooltip keeps explaining why network
+    -- presence and portal offering are separate controls.
     local allListings = ServicesMod.ListingsSorted()
     if TransportMod.OnNetwork() then
-        self.statusDot:SetAtlas("friends-status-online")
+        self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Online)
         -- Green, the same colour the My Portals offering-state label uses
         -- for OFFERING, so both tabs read the same state the same way.
-        self.statusText:SetText("|cff78c778Connected to MuberNet - " .. #allListings .. " Drivers offering|r")
+        self.statusText:SetText("|cff78c778Connected - " .. #allListings .. " Drivers offering|r")
+        self.connectButton:SetText("Disconnect")
+        SetControlTooltip(self.connectButton,
+            "Disconnect from MuberNet: stop all Muber traffic and stop offering portals. Reconnect here; offering restarts only from My Portals.")
     else
-        self.statusDot:SetAtlas("friends-status-offline")
-        self.statusText:SetText("|cffcc7777Not connected to MuberNet|r")
+        self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Offline)
+        self.statusText:SetText("|cffcc7777Disconnected|r")
+        self.connectButton:SetText("Connect")
+        SetControlTooltip(self.connectButton,
+            "Connect to MuberNet: resume presence and discovery traffic. Offering stays off until you restart it on My Portals.")
     end
 
     -- Filter buttons: exactly one selected (gold border). The window always
@@ -492,7 +522,7 @@ function UI:RefreshFind()
                     if price == 0 then
                         cell.price:SetText("|cff78c778FREE|r")
                     else
-                        cell.price:SetText(UtilMod.FormatGold(price) .. "g")
+                        cell.price:SetText(ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r")
                     end
                     cell.price:Show()
                 end
@@ -576,7 +606,7 @@ function UI:RefreshFind()
             local price = selected.prices[portal.code]
             entry.icon:SetTexture(portal.icon)
             entry.icon:Show()
-            entry.price:SetText(price == 0 and "|cff78c778FREE|r" or (UtilMod.FormatGold(price) .. "g"))
+            entry.price:SetText(price == 0 and "|cff78c778FREE|r" or (ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r"))
             entry.price:Show()
             entry.button:Show()
             entry.portalCode = portal.code
@@ -602,7 +632,11 @@ function UI:RefreshFind()
     if selected and selected.food ~= nil then
         self.foodCheck:Show()
         self.findFoodIcon:Show()
-        self.findFoodLabel:SetText("Food (" .. UtilMod.MuberEatsPriceText(selected.food) .. ")")
+        -- The offered amount rides in the shared gold; "free" is a state
+        -- marker and stays plain.
+        self.findFoodLabel:SetText("Food (" ..
+            (UtilMod.MuberEatsIsFree(selected.food) and "free"
+                or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.food) .. "g|r")) .. ")")
         self.findFoodLabel:Show()
         -- The check mirrors the rider-side flag (the same resync pattern as
         -- the free and destination checks): the harness does not toggle on
@@ -618,7 +652,9 @@ function UI:RefreshFind()
     if selected and selected.water ~= nil then
         self.waterCheck:Show()
         self.findWaterIcon:Show()
-        self.findWaterLabel:SetText("Water (" .. UtilMod.MuberEatsPriceText(selected.water) .. ")")
+        self.findWaterLabel:SetText("Water (" ..
+            (UtilMod.MuberEatsIsFree(selected.water) and "free"
+                or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.water) .. "g|r")) .. ")")
         self.findWaterLabel:Show()
         self.waterCheck:SetChecked(not not self.findWater)
     else

@@ -132,14 +132,14 @@ T.test("MUB-55: the Favorites tab is a table with a right-edge remove icon", fun
         T.eq(ui.favHeaders[index].textColor[2], 0.82, "header " .. index .. " keeps the selection gold")
     end
     T.eq(ui.favHeaderDivider.width, 1228, "the divider spans the content width")
-    T.eq(ui.favHeaderDivider.points[1][5], -26, "the divider sits below the headers")
+    T.eq(ui.favHeaderDivider.points[1][5], -30, "the divider sits below the headers")
     T.eq(ui.favHeaderDivider.colorTexture[4], 0.25, "the divider uses the hairline treatment")
 
     -- The list starts below the divider and the columns align with the headers.
-    T.eq(ui.favScroll.points[1][5], -28, "the list starts below the divider")
+    T.eq(ui.favScroll.points[1][5], -37, "the list starts below the divider")
     local row = ui.favRows[1]
-    T.eq(row.nameText.points[1][4], 27, "the name sits past the presence dot")
-    T.eq(row.nameText.width, 116, "the name column keeps a fixed width")
+    T.eq(row.nameText.points[1][4], 37, "the name sits past the presence dot")
+    T.eq(row.nameText.width, 104, "the name column keeps a fixed width")
     T.eq(row.noteEdit.points[1][4], 252, "the note column aligns with the Note header")
     T.eq(row.noteEdit.width, 940, "the note box stops short of the remove icon")
 
@@ -274,14 +274,73 @@ T.test("MUB-55 v2: the two-line driver block shows presence, location, rating an
     T.ok(not abel.offeringText.shown, "no offering indicator without a listing")
 
     -- Kara: nothing known - the offline half of the row.
-    T.eq(kara.presenceDot.atlas, "friends-status-offline", "Kara's dot reads offline")
+    T.eq(kara.presenceDot.atlas, "friends-status-busy", "Kara's dot reads offline in red")
     T.eq(kara.statusText.text, "|cffcc7777Offline|r", "Kara's status label reads Offline in red")
     T.ok(not kara.zoneText.shown, "no location while offline")
     T.ok(not kara.ratingIcon.shown, "no rating while offline")
     T.ok(not kara.offeringText.shown, "no offering indicator while offline")
 
-    -- The note box centers in the taller row and the geometry constants hold.
-    T.eq(abel.noteEdit.points[1][5], -9, "the note box centers in the two-line row")
+    -- The note box centers on the two-line content block and the geometry
+    -- constants hold.
+    T.eq(abel.noteEdit.points[1][5], -5, "the note box centers on the driver block")
     T.eq(abel.noteEdit.points[1][4], 252, "the note column starts past the driver block")
+    T.clean(world)
+end)
+
+T.test("MUB-55 v3: the driver block aligns, divides and reads offline in red", function()
+    -- Beta.7 playtest: the two-line block read off - the 12px dot sat beside
+    -- the name at a hand-computed offset, the note box hung low in the row,
+    -- the blocks ran together with no divider between them, and the offline
+    -- circle was the grey away state. The dot grows to the Find status
+    -- circle's native 19px and centers on the name line through its anchor,
+    -- the note box centers on the content block, each block carries a
+    -- hairline divider at its bottom (the last block none), and the offline
+    -- circle is the red DND state.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local Services = client.env.Muber.Services
+    Services.ToggleFavorite("Zed Archer")
+    Services.ToggleFavorite("Abel Stone")
+    Services.ToggleFavorite("Kara Vane")
+    local ui = openWindow(client)
+    ui:SelectTab("favorites")
+
+    local abel, kara = ui.favRows[1], ui.favRows[2]
+
+    -- The dot: the native 19px circle, centered on the name line through
+    -- the RIGHT-to-LEFT anchor (the Find status circle's pattern), at the
+    -- content's left margin.
+    T.eq(abel.presenceDot.width, 19, "the presence dot is the native 19px circle")
+    T.eq(abel.presenceDot.height, 19, "the presence dot is square")
+    T.eq(abel.presenceDot.points[1][1], "RIGHT", "the dot anchors to the name's left edge")
+    T.eq(abel.presenceDot.points[1][2], abel.nameText, "the dot anchors to the name text")
+    T.eq(abel.presenceDot.points[1][3], "LEFT", "the dot's right edge meets the name")
+    T.eq(abel.presenceDot.points[1][4], -6, "six pixels of gap between dot and name")
+    T.eq(abel.presenceDot.points[1][5], 0, "the dot centers on the name line")
+
+    -- The block columns align: the name and the zone share the left edge
+    -- past the dot.
+    T.eq(abel.nameText.points[1][4], 37, "the name starts past the 19px dot")
+    T.eq(abel.zoneText.points[1][4], 37, "the zone aligns with the name")
+    T.eq(abel.zoneText.width, 94, "the zone column stops before the rating icon")
+
+    -- The note box centers on the two-line content block, not the row.
+    T.eq(abel.noteEdit.points[1][5], -5, "the note box centers on the content block")
+
+    -- The per-block hairline: shown between blocks, hidden after the last.
+    T.ok(abel.divider, "the block carries a divider handle")
+    T.eq(abel.divider.width, 1228, "the block divider spans the content width")
+    T.eq(abel.divider.points[1][5], -42, "the divider sits at the block's bottom edge")
+    T.eq(abel.divider.colorTexture[4], 0.25, "the divider uses the hairline treatment")
+    T.ok(abel.divider.shown, "the first block divides from the second")
+    T.ok(kara.divider.shown, "the middle block divides from the last")
+    T.ok(not ui.favRows[3].divider.shown, "the last block carries no divider")
+
+    -- The offline circle is the red DND state, shared with the Find status.
+    T.eq(client.env.Muber.Constants.PresenceDots.Offline, "friends-status-busy",
+        "the offline atlas is the red DND circle")
+    T.eq(kara.presenceDot.atlas, client.env.Muber.Constants.PresenceDots.Offline,
+        "the offline row draws the shared red circle")
     T.clean(world)
 end)

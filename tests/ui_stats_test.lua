@@ -74,13 +74,13 @@ T.test("the stats tab renders provider and rider tables from the counters (MUB-3
     T.eq(ui.statsHeaders.provider.points[1][4], 34, "the provider header aligns with its rows")
     T.eq(ui.statsHeaders.provider.textColor[1], 1, "the provider header is gold")
     T.eq(ui.statsHeaderDividers.provider.width, 600, "the provider divider spans its column")
-    T.eq(ui.statsHeaderDividers.provider.points[1][5], -26, "the divider sits below the headers")
+    T.eq(ui.statsHeaderDividers.provider.points[1][5], -30, "the divider sits below the headers")
     T.eq(ui.statsHeaderDividers.provider.colorTexture[4], 0.25, "the divider uses the hairline treatment")
     T.eq(ui.statsHeaderDividers.rider.points[1][4], 640, "the rider divider starts at the rider column")
 
     -- The row pools start below the dividers and keep the 22px pitch.
-    T.eq(ui.statsLines.provider[1].points[1][5], -32, "the provider rows start below the divider")
-    T.eq(ui.statsLines.provider[2].points[1][5], -32 - 22, "the rows keep the 22px pitch")
+    T.eq(ui.statsLines.provider[1].points[1][5], -37, "the provider rows start below the divider")
+    T.eq(ui.statsLines.provider[2].points[1][5], -37 - 22, "the rows keep the 22px pitch")
     T.eq(ui.statsLines.provider[1].points[1][4], 34, "the provider rows indent past the coin margin")
 
     -- Collect the rendered rows from each column pool.
@@ -94,25 +94,32 @@ T.test("the stats tab renders provider and rider tables from the counters (MUB-3
 
     local providerText = statsText("provider")
     T.ok(providerText:find("Accepted portals: 3", 1, true), providerText)
-    T.ok(providerText:find("Gold earned: 2.50g", 1, true), providerText)
+    T.ok(providerText:find("Gold earned: " .. client.env.Muber.Constants.GoldCode .. "2.50g", 1, true),
+        "the earned amount rides in the shared gold: " .. providerText)
     T.ok(providerText:find("Reviews received: 2 (avg 3.5/5)", 1, true), providerText)
     T.ok(providerText:find("Muber Eats provided: 1", 1, true), providerText)
     T.ok(providerText:find("Per city:", 1, true), providerText)
-    T.ok(providerText:find("Stormwind: 2 portals, 2g", 1, true), providerText)
-    T.ok(providerText:find("Ironforge: 1 portal, 0.50g", 1, true), providerText)
+    T.ok(providerText:find("Stormwind: 2 portals, " .. client.env.Muber.Constants.GoldCode .. "2g", 1, true),
+        "the per-city gold tail rides in the shared gold")
+    T.ok(providerText:find("Ironforge: 1 portal, " .. client.env.Muber.Constants.GoldCode .. "0.50g", 1, true),
+        providerText)
     -- MUB-56 v2: the city table lists every own-faction city, always, so a
     -- city without data still shows its zero row.
-    T.ok(providerText:find("Darnassus: 0 portals, 0g", 1, true), providerText)
+    T.ok(providerText:find("Darnassus: 0 portals, " .. client.env.Muber.Constants.GoldCode .. "0g", 1, true),
+        providerText)
     T.ok(not providerText:find("As a Driver", 1, true), "the side title is no longer a pool row")
 
     local riderText = statsText("rider")
     T.ok(riderText:find("Requests sent: 5", 1, true), riderText)
     T.ok(riderText:find("Accepted: 3", 1, true), riderText)
-    T.ok(riderText:find("Gold spent: 4g", 1, true), riderText)
+    T.ok(riderText:find("Gold spent: " .. client.env.Muber.Constants.GoldCode .. "4g", 1, true),
+        "the spent amount rides in the shared gold: " .. riderText)
     T.ok(riderText:find("Muber Eats requested: 2", 1, true), riderText)
     T.ok(riderText:find("Per city:", 1, true), riderText)
-    T.ok(riderText:find("Stormwind: 4 requests, 2 accepted, 3g", 1, true), riderText)
-    T.ok(riderText:find("Ironforge: 0 requests, 0 accepted, 0g", 1, true), riderText)
+    T.ok(riderText:find("Stormwind: 4 requests, 2 accepted, " .. client.env.Muber.Constants.GoldCode .. "3g", 1, true),
+        riderText)
+    T.ok(riderText:find("Ironforge: 0 requests, 0 accepted, " .. client.env.Muber.Constants.GoldCode .. "0g", 1, true),
+        riderText)
     T.ok(not riderText:find("As a Rider", 1, true), "the rider title is no longer a pool row")
 
     -- MUB-56 v2: every stat row carries its own icon; the per-city
@@ -173,20 +180,66 @@ T.test("MUB-56 v2: the city table is faction-specific", function()
     end
 
     local providerText = statsText("provider")
-    T.ok(providerText:find("Orgrimmar: 2 portals, 2g", 1, true), providerText)
-    T.ok(providerText:find("Undercity: 0 portals, 0g", 1, true), providerText)
-    T.ok(providerText:find("Thunder Bluff: 0 portals, 0g", 1, true), providerText)
+    local gold = client.env.Muber.Constants.GoldCode
+    T.ok(providerText:find("Orgrimmar: 2 portals, " .. gold .. "2g", 1, true), providerText)
+    T.ok(providerText:find("Undercity: 0 portals, " .. gold .. "0g", 1, true), providerText)
+    T.ok(providerText:find("Thunder Bluff: 0 portals, " .. gold .. "0g", 1, true), providerText)
     T.ok(not providerText:find("Stormwind", 1, true),
         "a stray Alliance per-city record never renders on a Horde client")
     T.ok(not providerText:find("Ironforge", 1, true), "no Alliance city rows on a Horde client")
     T.ok(not providerText:find("Darnassus", 1, true), "no Alliance city rows on a Horde client")
 
     local riderText = statsText("rider")
-    T.ok(riderText:find("Orgrimmar: 0 requests, 0 accepted, 0g", 1, true), riderText)
+    T.ok(riderText:find("Orgrimmar: 0 requests, 0 accepted, " .. gold .. "0g", 1, true), riderText)
     T.ok(not riderText:find("Darnassus", 1, true),
         "a stray Alliance rider record never renders on a Horde client")
 
     -- The Horde client's portal atlas fronts the accepted-portals row.
     T.eq(ui.statsIcons.provider[1].atlas, "mageportalhorde", "the Horde portal atlas fronts the row")
+    T.clean(world)
+end)
+
+T.test("MUB-56 v3: the city rows align with the icons and the subheader shares the margin", function()
+    -- Beta.7 playtest: the city rows carried a hand-computed two-space
+    -- indent that pushed their text off the icon column, the icon hung
+    -- above the text baseline, and the "Per city:" subheader started at
+    -- the text column instead of the icon column. The city text now starts
+    -- on the column like every other row, each icon centers vertically on
+    -- its label line through its anchor, and the subheader left-aligns
+    -- with the icon column.
+    local world = T.newWorld()
+    local client = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS, db = {
+        stats = {
+            provider = { perCity = { SW = { portals = 2, gold = 2 } } },
+            rider = { perCity = { SW = { requests = 4, accepted = 2, gold = 3 } } },
+        },
+    } })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("stats")
+
+    -- The city rows carry no indent: the text starts on the city name.
+    T.eq(ui.statsLines.provider[6].text:sub(1, 9), "Stormwind",
+        "the provider city row starts on the city name: " .. tostring(ui.statsLines.provider[6].text))
+    T.eq(ui.statsLines.rider[6].text:sub(1, 9), "Stormwind",
+        "the rider city row starts on the city name: " .. tostring(ui.statsLines.rider[6].text))
+
+    -- The stat rows stay on the text column past the icon margin.
+    T.eq(ui.statsLines.provider[1].points[1][4], 34, "the stat rows keep the text column")
+    T.eq(ui.statsLines.rider[1].points[1][4], 662, "the rider stat rows keep the text column")
+
+    -- The icon-less subheader left-aligns with the icon column instead.
+    T.eq(ui.statsLines.provider[5].points[1][4], 12, "the provider subheader shares the icon margin")
+    T.eq(ui.statsLines.rider[5].points[1][4], 640, "the rider subheader shares the icon margin")
+
+    -- The icon centers vertically on the label line through its anchor:
+    -- CENTER-to-LEFT of the label, its center 14px left of the label's
+    -- left edge (the 16px icon then starts on the coin margin).
+    local icon = ui.statsIcons.provider[2]
+    T.eq(icon.points[1][1], "CENTER", "the icon centers on the label line")
+    T.eq(icon.points[1][2], ui.statsLines.provider[2], "the icon anchors to its label")
+    T.eq(icon.points[1][3], "LEFT", "the icon sits left of the label text")
+    T.eq(icon.points[1][4], -14, "the icon center clears the label by its half-width")
+    T.eq(icon.points[1][5], 0, "the icon shares the label's vertical centre")
     T.clean(world)
 end)

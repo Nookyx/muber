@@ -188,12 +188,13 @@ T.test("combat lockdown blocks tab switches silently", function()
     T.clean(world)
 end)
 
-T.test("MUB-29: Network tab toggle leaves and rejoins MuberNet", function()
+T.test("MUB-29: the Find status row toggle leaves and rejoins MuberNet", function()
     -- Beta.8 playtest: leaving and re-joining the network was slash-command
-    -- only. The Network tab gets one toggle button mirroring /muber disconnect
-    -- and /muber connect: leave goes silent and stops offering, rejoin
-    -- restores presence but not offering (the My Portals toggle owns that).
-    -- Before the fix ui.networkButton does not exist.
+    -- only, and the beta.7 toggle lived on the Network tab. The toggle now
+    -- sits on the Find status row (MUB-63) as Connect/Disconnect, mirroring
+    -- /muber disconnect and /muber connect: leave goes silent and stops
+    -- offering, rejoin restores presence but not offering (the My Portals
+    -- toggle owns that). The Network tab keeps the self-test and help only.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -202,31 +203,143 @@ T.test("MUB-29: Network tab toggle leaves and rejoins MuberNet", function()
     T.eq(client.env.MuberDB.online, true, "the mage starts offering")
 
     local ui = openWindow(client)
-    ui.tabs.network.button:RunScript("OnClick")
-    local button = ui.networkButton
-    T.ok(button, "the Network tab has a network toggle button")
-    T.eq(button.text, "Leave MuberNet", "on the network the button offers to leave")
+    local button = ui.connectButton
+    T.ok(button, "the Find tab has the network toggle")
+    T.eq(button.text, "Disconnect", "on the network the toggle offers to disconnect")
+    T.ok(not ui.networkButton, "the Network tab no longer carries the toggle")
+    T.eq(ui.networkTestButton.points[1][4], 12, "Network Test moves into the toggle's place")
+
     button:RunScript("OnEnter")
     local tip = client.env.GameTooltip.text or ""
-    T.ok(tip:find("Leave MuberNet", 1, true), "the connected tooltip explains leaving")
+    T.ok(tip:find("Disconnect", 1, true), "the connected tooltip explains disconnecting")
     T.ok(tip:find("offering", 1, true), "the tooltip explains the offering split")
 
     button:RunScript("OnClick")
-    T.ok(not NS.Transport.OnNetwork(), "the button leaves MuberNet")
+    T.ok(not NS.Transport.OnNetwork(), "the toggle leaves MuberNet")
     T.eq(client.env.MuberDB.online, false, "leaving stops portal offering")
-    T.eq(button.text, "Rejoin MuberNet", "off the network the button offers to rejoin")
+    T.eq(button.text, "Connect", "off the network the toggle offers to connect")
     button:RunScript("OnEnter")
     tip = client.env.GameTooltip.text or ""
-    T.ok(tip:find("Rejoin MuberNet", 1, true), "the disconnected tooltip explains rejoining")
+    T.ok(tip:find("Connect", 1, true), "the disconnected tooltip explains connecting")
 
     -- The 5s maintenance ticker must not silently re-join while disconnected.
     T.settle(world)
-    T.ok(not NS.Transport.OnNetwork(), "the ticker does not re-join after the button leave")
+    T.ok(not NS.Transport.OnNetwork(), "the ticker does not re-join after the toggle leave")
 
     button:RunScript("OnClick")
-    T.ok(NS.Transport.OnNetwork(), "the button rejoins MuberNet")
-    T.eq(button.text, "Leave MuberNet", "the label flips back after rejoining")
+    T.ok(NS.Transport.OnNetwork(), "the toggle rejoins MuberNet")
+    T.eq(button.text, "Disconnect", "the label flips back after rejoining")
     T.eq(client.env.MuberDB.online, false, "rejoining does not restart offering; that stays on My Portals")
+    T.clean(world)
+end)
+
+T.test("MUB-62: table headers carry the status font size and the shared gold", function()
+    -- Beta.8 playtest: the table headers rendered one step smaller than the
+    -- golden "Portal Service:" status text, and the selection gold triple was
+    -- inlined at every call site. Every header now uses the status label's
+    -- GameFontNormal size, and the gold rides one shared constant that the
+    -- headers, the selection borders and the tab underline all read.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local NS = client.env.Muber
+    local ui = openWindow(client)
+
+    T.ok(NS.Constants.GoldColor, "the shared gold constant exists")
+    T.eq(NS.Constants.GoldColor[1], 1, "the gold constant is full red")
+    T.eq(NS.Constants.GoldColor[2], 0.82, "the gold constant keeps the selection green")
+    T.eq(NS.Constants.GoldColor[3], 0, "the gold constant is blue-free")
+    T.eq(NS.Constants.GoldCode, "|cffffd100", "the inline gold code matches the constant")
+
+    local headers = {
+        { ui.findHeaders[1], "find" },
+        { ui.portalHeaders[1], "portals" },
+        { ui.favHeaders[1], "favorites" },
+        { ui.statsHeaders.provider, "stats" },
+    }
+    for _, pair in ipairs(headers) do
+        local header, tab = pair[1], pair[2]
+        T.eq(header.fontObject, "GameFontNormal", tab .. " headers use the status font size")
+        T.eq(header.textColor[1], 1, tab .. " headers are gold")
+        T.eq(header.textColor[2], 0.82, tab .. " headers keep the selection gold")
+        T.eq(header.textColor[3], 0, tab .. " headers are blue-free")
+    end
+    T.clean(world)
+end)
+
+T.test("MUB-62: every table divider leaves a 6px gap before the first data row", function()
+    -- Beta.8 playtest: the four table dividers sat 1-5px above the first
+    -- data row; the rule is now a 6px gap on every tab. Measured as the
+    -- distance from the divider's bottom edge (its 1px texture) to the first
+    -- row's top edge.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
+    ui:Refresh()
+
+    local findDivider = ui.findHeaderDivider.points[1][5]
+    T.eq((findDivider - 1) - ui.mageScroll.points[1][5], 6,
+        "the Find divider leaves 6px before the mage list")
+
+    local favDivider = ui.favHeaderDivider.points[1][5]
+    T.eq((favDivider - 1) - ui.favScroll.points[1][5], 6,
+        "the Favorites divider leaves 6px before the list")
+
+    local statsDivider = ui.statsHeaderDividers.provider.points[1][5]
+    T.eq((statsDivider - 1) - ui.statsLines.provider[1].points[1][5], 6,
+        "the Stats divider leaves 6px before the first stat row")
+
+    local portalDivider = ui.portalHeaderDivider.points[1][5]
+    T.eq((portalDivider - 1) - ui.portalRows[1].holder.points[1][5], 6,
+        "the My Portals divider leaves 6px before the first portal row")
+
+    T.clean(world)
+end)
+
+T.test("MUB-62: selectable data rows light up under the mouse", function()
+    -- Beta.8 playtest: the Find mage rows carried the hover highlight; the
+    -- My Portals request rows and the Favorites rows are data rows too and
+    -- join the same pattern (the Find row's white 0.12-alpha HIGHLIGHT
+    -- texture, shown on enter, hidden on leave).
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local NS = client.env.Muber
+    local ui = openWindow(client)
+
+    injectListings(client, { { name = "Thankfulday", prices = { SW = 0, IF = 20, DN = 50 } } })
+    ui:Refresh()
+    local row = ui.mageRows[1]
+    T.ok(row.highlightTex, "the mage row carries a hover highlight")
+    row:RunScript("OnEnter")
+    T.ok(row.highlightTex.shown, "the mage row lights up on hover")
+    row:RunScript("OnLeave")
+    T.ok(not row.highlightTex.shown, "the mage row highlight hides on leave")
+
+    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
+    ui:Refresh()
+    local requestRow = ui.requestRows[1]
+    T.ok(requestRow.mouseEnabled, "the request row takes the mouse")
+    T.ok(requestRow.highlightTex, "the request row carries a hover highlight")
+    T.eq(requestRow.highlightTex.colorTexture[4], 0.12, "the request highlight matches the Find alpha")
+    requestRow:RunScript("OnEnter")
+    T.ok(requestRow.highlightTex.shown, "the request row lights up on hover")
+    requestRow:RunScript("OnLeave")
+    T.ok(not requestRow.highlightTex.shown, "the request row highlight hides on leave")
+
+    NS.Services.ToggleFavorite("Thankfulday")
+    ui.tabs.favorites.button:RunScript("OnClick")
+    ui:Refresh()
+    local favRow = ui.favRows[1]
+    T.ok(favRow.mouseEnabled, "the favorites row takes the mouse")
+    T.ok(favRow.highlightTex, "the favorites row carries a hover highlight")
+    favRow:RunScript("OnEnter")
+    T.ok(favRow.highlightTex.shown, "the favorites row lights up on hover")
+    favRow:RunScript("OnLeave")
+    T.ok(not favRow.highlightTex.shown, "the favorites row highlight hides on leave")
+
     T.clean(world)
 end)
 
@@ -293,15 +406,16 @@ T.test("the window content spans the full width", function()
     T.eq(scan.width, 76, "Scan width")
     T.eq(scan.points[1][4] + scan.width, 1240, "Scan's right edge reaches the right margin")
 
-    -- Status row (MUB batch task 5): the dot is drawn at the atlas's native
-    -- 19x19 and the text uses GameFontNormal at the My Portals label's y,
-    -- spanning from after the dot to the x=1240 right margin (37 + 1203).
+    -- Status row (MUB-63): the golden "MuberNet Status:" label, the value
+    -- text right of it, the 19px dot anchored to the label, and the
+    -- Connect/Disconnect toggle right of the value.
+    T.eq(ui.muberNetLabel.width, 150, "the status label keeps a fixed column")
     T.eq(ui.statusDot.width, 19, "the status dot is the native 19px circle")
     T.eq(ui.statusDot.height, 19, "the status dot is square")
-    T.eq(ui.statusText.width, 1203, "the status text spans to the right margin")
-    T.eq(ui.statusText.points[1][4] + ui.statusText.width, 1240, "the status text reaches the right margin")
-    T.eq(ui.statusText.points[1][5], -6, "the status text shares the My Portals label's row")
-    T.eq(ui.statusText.fontObject, "GameFontNormal", "the status text uses the larger font")
+    T.eq(ui.statusText.width, 240, "the status value keeps a fixed column")
+    T.eq(ui.statusText.points[1][5], 0, "the value centers on the label line")
+    T.eq(ui.statusText.fontObject, "GameFontNormal", "the status value uses the larger font")
+    T.ok(ui.connectButton, "the status row carries the connect toggle")
 
     -- Find list: the scroll area, the rows and the columns reach the margin.
     T.eq(ui.mageScroll.width, 1228, "the mage list spans the content width")

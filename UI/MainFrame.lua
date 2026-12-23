@@ -74,7 +74,7 @@ local function CreateTabButton(parent, id, label, iconSpec, x)
     local selectedBar = button:CreateTexture(nil, "ARTWORK")
     selectedBar:SetSize(TAB_WIDTH, 2)
     selectedBar:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT")
-    selectedBar:SetColorTexture(1, 0.82, 0, 1)
+    selectedBar:SetColorTexture(unpack(ConstantsMod.GoldColor), 1)
     selectedBar:Hide()
 
     button:SetScript("OnClick", SafeClick(function() UI:SelectTab(id) end))

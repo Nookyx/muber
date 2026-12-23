@@ -93,10 +93,12 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
 end
 
 -- Yellow column header for a table-like layout: the selection-border gold
--- (#ffd100). The caller draws the hairline divider below the header row.
+-- (#ffd100) at the font size of the "Portal Service:" status label, so a
+-- header reads at the size of the status line. The caller draws the hairline
+-- divider below the header row, 6px clear of the first data row.
 function Widgets.AddHeader(parent, text, x, y, width)
-    local label = Widgets.CreateLabel(parent, text, x, y, width, "GameFontDisableSmall")
-    label:SetTextColor(1, 0.82, 0)
+    local label = Widgets.CreateLabel(parent, text, x, y, width, "GameFontNormal")
+    label:SetTextColor(unpack(ConstantsMod.GoldColor))
     return label
 end
 
@@ -109,7 +111,7 @@ function Widgets.AddSelectionBorder(control, width, height)
         local tex = control:CreateTexture(nil, "BORDER")
         tex:SetSize(w, h)
         tex:SetPoint(point, control, relPoint or point, x or 0, y or 0)
-        tex:SetColorTexture(1, 0.82, 0, 1)
+        tex:SetColorTexture(unpack(ConstantsMod.GoldColor), 1)
         tex:Hide()
         parts[#parts + 1] = tex
     end
@@ -119,6 +121,24 @@ function Widgets.AddSelectionBorder(control, width, height)
     strip(1, height, "TOPRIGHT", "TOPRIGHT")
     return { parts = parts, Show = function() for _, tex in ipairs(parts) do tex:Show() end end,
         Hide = function() for _, tex in ipairs(parts) do tex:Hide() end end }
+end
+
+-- Hover highlight for a data row: the Find-tab mage-row pattern, a white
+-- 0.12-alpha HIGHLIGHT texture shown while the mouse is over the row and
+-- hidden when it leaves. Every selectable data row carries it so the lists
+-- read the same way; the row keeps its own name for the texture
+-- (row.highlightTex). The caller sizes the row first, and the row must take
+-- the mouse (EnableMouse) for the scripts to fire.
+function Widgets.AddRowHover(row)
+    local highlight = row:CreateTexture(nil, "HIGHLIGHT")
+    highlight:SetSize(row:GetWidth(), row:GetHeight())
+    highlight:SetPoint("TOPLEFT", row, "TOPLEFT")
+    highlight:SetColorTexture(1, 1, 1, 0.12)
+    highlight:Hide()
+    row.highlightTex = highlight
+    row:SetScript("OnEnter", function(self) self.highlightTex:Show() end)
+    row:SetScript("OnLeave", function(self) self.highlightTex:Hide() end)
+    return highlight
 end
 
 -- Border-only panel box: four 1px border strips in the given color

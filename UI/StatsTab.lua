@@ -66,26 +66,35 @@ function UI:BuildStatsTab(addTab)
     for _, key in ipairs({ "provider", "rider" }) do
         local divider = stats:CreateTexture(nil, "ARTWORK")
         divider:SetSize(600, 1)
-        divider:SetPoint("TOPLEFT", stats, "TOPLEFT", STATS_COIN_X[key], -26)
+        -- The divider sits 16px below the header top edge (4px of clearance
+        -- under the taller GameFontNormal header box), and the first data
+        -- row starts 6px below the divider: the standard table gap.
+        divider:SetPoint("TOPLEFT", stats, "TOPLEFT", STATS_COIN_X[key], -30)
         divider:SetColorTexture(1, 1, 1, 0.25)
         self.statsHeaderDividers[key] = divider
     end
 
     self.statsLines = { provider = {}, rider = {} }
     self.statsIcons = { provider = {}, rider = {} }
+    self.statsLineY = { provider = {}, rider = {} }
     for _, key in ipairs({ "provider", "rider" }) do
         for index = 1, STATS_LABELS_PER_COLUMN do
-            local label = CreateLabel(stats, "", STATS_COLUMN_X[key], -32 - (index - 1) * STATS_LINE_PITCH,
+            local y = -37 - (index - 1) * STATS_LINE_PITCH
+            local label = CreateLabel(stats, "", STATS_COLUMN_X[key], y,
                 STATS_LABEL_WIDTH, "GameFontHighlightSmall")
             label:Hide()
             self.statsLines[key][index] = label
+            self.statsLineY[key][index] = y
             -- The row icon rides the label's left margin (MUB-56 v2): one
             -- icon per stat row, texture path or atlas name, set by
             -- RefreshStats. Hidden when the row is not a stat (the per-city
-            -- subheader) or the pool slot is spare.
+            -- subheader) or the pool slot is spare. The icon anchors
+            -- CENTER-to-LEFT of the label so it centers vertically on the
+            -- text line at any font height (a TOPLEFT offset assumed a
+            -- taller line than GameFontHighlightSmall has).
             local icon = stats:CreateTexture(nil, "ARTWORK")
             icon:SetSize(16, 16)
-            icon:SetPoint("TOPLEFT", label, "TOPLEFT", -22, -2)
+            icon:SetPoint("CENTER", label, "LEFT", -14, 0)
             icon:Hide()
             self.statsIcons[key][index] = icon
         end
@@ -108,7 +117,8 @@ function UI:RefreshStats()
     -- bundled star for reviews, the conjured-food icon for Muber Eats.
     local providerLines = {
         { text = "Accepted portals: " .. StatsCount(provider.portals), atlas = factionAtlas },
-        { text = "Gold earned: " .. UtilMod.FormatGold(provider.gold) .. "g", icon = ConstantsMod.CoinIcon },
+        { text = "Gold earned: " .. ConstantsMod.GoldCode .. UtilMod.FormatGold(provider.gold) .. "g|r",
+            icon = ConstantsMod.CoinIcon },
     }
     local reviews = tonumber(provider.reviewsReceived) or 0
     if reviews > 0 then
@@ -129,9 +139,9 @@ function UI:RefreshStats()
                 local row = provider.perCity and provider.perCity[portal.code]
                 local portals = tonumber(row and row.portals) or 0
                 providerLines[#providerLines + 1] = {
-                    text = "  " .. portal.name .. ": " ..
+                    text = portal.name .. ": " ..
                         StatsCount(portals) .. " " .. Plural(portals, "portal") ..
-                        ", " .. UtilMod.FormatGold((row and row.gold) or 0) .. "g",
+                        ", " .. ConstantsMod.GoldCode .. UtilMod.FormatGold((row and row.gold) or 0) .. "g|r",
                     icon = portal.icon,
                 }
             end
@@ -144,7 +154,8 @@ function UI:RefreshStats()
     local riderLines = {
         { text = "Requests sent: " .. StatsCount(rider.requests), icon = ConstantsMod.NoteIcon },
         { text = "Accepted: " .. StatsCount(rider.accepted), atlas = ConstantsMod.PresenceDots.Online },
-        { text = "Gold spent: " .. UtilMod.FormatGold(rider.gold) .. "g", icon = ConstantsMod.CoinIcon },
+        { text = "Gold spent: " .. ConstantsMod.GoldCode .. UtilMod.FormatGold(rider.gold) .. "g|r",
+            icon = ConstantsMod.CoinIcon },
         { text = "Muber Eats requested: " .. StatsCount(rider.muberEatsRequested),
             icon = ConstantsMod.MuberEatsIcons.Food },
     }
@@ -154,11 +165,11 @@ function UI:RefreshStats()
             if portal.faction == faction then
                 local row = rider.perCity and rider.perCity[portal.code]
                 riderLines[#riderLines + 1] = {
-                    text = "  " .. portal.name .. ": " ..
+                    text = portal.name .. ": " ..
                         StatsCount(row and row.requests) .. " " ..
                         Plural(tonumber(row and row.requests) or 0, "request") ..
                         ", " .. StatsCount(row and row.accepted) .. " accepted, " ..
-                        UtilMod.FormatGold((row and row.gold) or 0) .. "g",
+                        ConstantsMod.GoldCode .. UtilMod.FormatGold((row and row.gold) or 0) .. "g|r",
                     icon = portal.icon,
                 }
             end
@@ -166,14 +177,20 @@ function UI:RefreshStats()
     end
 
     -- Paint both columns from the pool: label text plus the row icon (a
-    -- texture path or an atlas name; neither hides the margin).
+    -- texture path or an atlas name; neither hides the margin). Stat rows
+    -- sit on the text column past the icon margin; the icon-less per-city
+    -- subheader left-aligns with the icon column itself.
     for _, column in ipairs({ { key = "provider", lines = providerLines }, { key = "rider", lines = riderLines } }) do
         local pool = self.statsLines and self.statsLines[column.key]
         local icons = self.statsIcons and self.statsIcons[column.key]
+        local ys = self.statsLineY and self.statsLineY[column.key]
         if pool then
             for index = 1, #pool do
                 local line = column.lines[index]
                 if line then
+                    local x = (line.icon or line.atlas) and STATS_COLUMN_X[column.key] or STATS_COIN_X[column.key]
+                    pool[index]:ClearAllPoints()
+                    pool[index]:SetPoint("TOPLEFT", pool[index]:GetParent(), "TOPLEFT", x, ys[index])
                     pool[index]:SetText(line.text)
                     pool[index]:Show()
                     if icons then

@@ -18,6 +18,7 @@ local ServicesMod = NS.Mod("Services.PortalServices")
 local WidgetsMod = NS.Mod("UI.Widgets")
 local AddHeader = WidgetsMod.AddHeader
 local SafeClick = WidgetsMod.SafeClick
+local AddRowHover = WidgetsMod.AddRowHover
 local UI = NS.UI
 
 -- Row geometry (MUB-55 v2): every row carries two text lines, so the pitch
@@ -41,13 +42,16 @@ local FAV_NOTE_WIDTH = 940
 
 -- Two-line row internals: line 1 is the identity (dot, name, status
 -- label), line 2 the live state (location, rating, offering indicator).
--- The sub-positions are local so the row reads on its own.
-local FAV_DOT_X, FAV_DOT_Y, FAV_DOT_SIZE = 12, -4, 12
+-- The presence dot is the native 19px circle and carries no hand-computed
+-- offset: it anchors RIGHT-to-LEFT on the name and centers on the name
+-- line at any font height (the Find status circle's pattern). The sub-
+-- positions are local so the row reads on its own.
+local FAV_DOT_SIZE = 19
 local FAV_LINE1_Y = -3
-local FAV_NAME_TEXT_X, FAV_NAME_TEXT_WIDTH = 27, 116
+local FAV_NAME_TEXT_X, FAV_NAME_TEXT_WIDTH = 37, 104
 local FAV_STATUS_X, FAV_STATUS_WIDTH = 147, 60
 local FAV_LINE2_Y = -21
-local FAV_ZONE_X, FAV_ZONE_WIDTH = 27, 104
+local FAV_ZONE_X, FAV_ZONE_WIDTH = 37, 94
 local FAV_RATING_ICON_X, FAV_RATING_ICON_SIZE = 137, 12
 local FAV_RATING_TEXT_X, FAV_RATING_TEXT_WIDTH = 151, 26
 local FAV_OFFERING_X, FAV_OFFERING_WIDTH = 183, 52
@@ -66,17 +70,23 @@ local function CreateFavoriteRow(scrollChild, index)
     local row = CreateFrame("Frame", nil, scrollChild)
     row:SetSize(FAV_LIST_WIDTH, FAV_ROW_HEIGHT)
     row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, -((index - 1) * FAV_ROW_PITCH))
+    -- The favorites rows are data rows like the Find listing and the request
+    -- rows: they take the mouse and carry the shared hover highlight (the
+    -- note box and the remove button still own their own interaction).
+    row:EnableMouse(true)
+    AddRowHover(row)
 
-    -- Line 1: the presence circle (the same friends-status atlas the Find
-    -- status line uses), the name in mage blue, the status label.
-    row.presenceDot = row:CreateTexture(nil, "ARTWORK")
-    row.presenceDot:SetSize(FAV_DOT_SIZE, FAV_DOT_SIZE)
-    row.presenceDot:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_DOT_X, FAV_DOT_Y)
-
+    -- Line 1: the name in mage blue, the presence circle (the same
+    -- friends-status atlas the Find status line uses) centered on the name
+    -- line through its anchor, and the status label.
     row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     row.nameText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NAME_TEXT_X, FAV_LINE1_Y)
     row.nameText:SetWidth(FAV_NAME_TEXT_WIDTH)
     row.nameText:SetJustifyH("LEFT")
+
+    row.presenceDot = row:CreateTexture(nil, "ARTWORK")
+    row.presenceDot:SetSize(FAV_DOT_SIZE, FAV_DOT_SIZE)
+    row.presenceDot:SetPoint("RIGHT", row.nameText, "LEFT", -6, 0)
 
     row.statusText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     row.statusText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_STATUS_X, FAV_LINE1_Y)
@@ -112,8 +122,10 @@ local function CreateFavoriteRow(scrollChild, index)
                 self.lastText = text
             end
         end)
-    -- Centered in the two-line row (24px box in a 42px row).
-    row.noteEdit:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NOTE_X, -9)
+    -- Centered on the two-line content block: the lines span -3..-31, so
+    -- the 24px box centers on their midpoint rather than hanging low in
+    -- the taller row.
+    row.noteEdit:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NOTE_X, -5)
 
     -- The remove icon: a 20x20 button on the row's right edge, centered
     -- in the taller row. The child button consumes the click, so removing
@@ -129,6 +141,14 @@ local function CreateFavoriteRow(scrollChild, index)
     row.removeButton:SetScript("OnClick", SafeClick(function(self)
         if self.driverName then ServicesMod.ToggleFavorite(self.driverName) end
     end))
+
+    -- The hairline that divides this block from the block below it, at the
+    -- block's bottom edge; the last block's divider hides in
+    -- RefreshFavorites. It hides with the row when the row is spare.
+    row.divider = row:CreateTexture(nil, "ARTWORK")
+    row.divider:SetSize(FAV_LIST_WIDTH, 1)
+    row.divider:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -FAV_ROW_HEIGHT)
+    row.divider:SetColorTexture(1, 1, 1, 0.25)
     return row
 end
 
@@ -149,13 +169,16 @@ function UI:BuildFavoritesTab(addTab)
     }
     local favHeaderDivider = favorites:CreateTexture(nil, "ARTWORK")
     favHeaderDivider:SetSize(FAV_LIST_WIDTH, 1)
-    favHeaderDivider:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -26)
+    -- The divider sits 16px below the header top edge (4px of clearance
+    -- under the taller GameFontNormal header box), and the list starts 6px
+    -- below the divider: the standard table gap.
+    favHeaderDivider:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -30)
     favHeaderDivider:SetColorTexture(1, 1, 1, 0.25)
     self.favHeaderDivider = favHeaderDivider
 
     local favScroll = CreateFrame("ScrollFrame", nil, favorites, "UIPanelScrollFrameTemplate")
     favScroll:SetSize(FAV_LIST_WIDTH, FAV_VIEWPORT)
-    favScroll:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -28)
+    favScroll:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -37)
     favScroll:EnableMouseWheel(true)
     local favScrollChild = CreateFrame("Frame", nil, favScroll)
     favScroll:SetScrollChild(favScrollChild)
@@ -231,6 +254,11 @@ function UI:RefreshFavorites()
         end
 
         WidgetsMod.SetControlTooltip(row.removeButton, "Remove " .. record.name .. " from your favorites.")
+        -- The hairline divides this block from the block below it; the last
+        -- block carries none.
+        if row.divider then
+            row.divider:SetShown(index < #list)
+        end
         -- Typing guard, the same one the portal and note boxes use: a
         -- network or service refresh must never eat an in-progress edit, so
         -- resync only when the box still holds the last synced text.

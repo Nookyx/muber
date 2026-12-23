@@ -1,8 +1,8 @@
--- Network tab: the MuberNet status lines, the connect/leave toggle, the
--- network self-test and the help footer. Split out of UI/MainFrame.lua so
--- each tab owns its build and refresh in one file; the methods live on the
--- UI table (NS.UI) so the Refresh dispatch and the tests see them like
--- every other tab's methods.
+-- Network tab: the MuberNet status lines, the network self-test and the
+-- help footer. Split out of UI/MainFrame.lua so each tab owns its build and
+-- refresh in one file; the methods live on the UI table (NS.UI) so the
+-- Refresh dispatch and the tests see them like every other tab's methods.
+-- The connect/leave toggle lives on the Find status row (MUB-63).
 
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
@@ -18,7 +18,6 @@ local WidgetsMod = NS.Mod("UI.Widgets")
 local UI = NS.UI
 local CreateLabel = WidgetsMod.CreateLabel
 local CreateButton = WidgetsMod.CreateButton
-local SetControlTooltip = WidgetsMod.SetControlTooltip
 
 -- Status line and footer width: the content width minus the 12px side
 -- margins, the same rule as the Find list. Kept local like the other tab
@@ -36,21 +35,14 @@ function UI:BuildNetworkTab(addTab)
     for index = 1, 3 do
         self.networkLines[index] = CreateLabel(network, "", 12, -12 - (index - 1) * 24, NETWORK_WIDTH, "GameFontHighlightSmall")
     end
-    -- The network toggle is the primary control on this tab, so
-    -- it sits first; Network Test and Help follow. The label and tooltip
-    -- flip with the channel state in RefreshNetwork().
-    self.networkButton = CreateButton(network, "Leave MuberNet", 12, -92, 150, 26, function()
-        if TransportMod.OnNetwork() then
-            NS.Mod("Core.Commands").Disconnect()
-        else
-            NS.Mod("Core.Commands").Connect()
-        end
-    end, "Leave MuberNet: stop all Muber traffic and stop offering portals. Rejoin with this button; offering restarts only from My Portals.")
-    CreateButton(network, "Network Test", 170, -92, 110, 26, function() DiagnosticsMod.Run() end,
+    -- The connect/leave toggle moved to the Find status row (MUB-63), next
+    -- to the state it flips; this tab keeps the self-test and the help. The
+    -- toggle's old place at the left margin goes to Network Test.
+    self.networkTestButton = CreateButton(network, "Network Test", 12, -92, 110, 26, function() DiagnosticsMod.Run() end,
         "Run the local network self-test.")
     -- MUB-54: the Help button's default tooltip ("Click to Help.") said
     -- nothing about what the help looks like; name the payload instead.
-    self.networkHelpButton = CreateButton(network, "Help", 288, -92, 80, 26, function() NS.Mod("Core.Commands").Help() end,
+    self.networkHelpButton = CreateButton(network, "Help", 130, -92, 80, 26, function() NS.Mod("Core.Commands").Help() end,
         "Show the slash-command help in chat: window, connect, pricing, scan, peers and status commands.")
 
     -- The old footer paragraph, moved here as wrapped grey help text.
@@ -69,16 +61,4 @@ function UI:RefreshNetwork()
     self.networkLines[1]:SetText(PresenceMod.StatusText())
     self.networkLines[2]:SetText(TransportMod.StatusText())
     self.networkLines[3]:SetText(DiscoveryMod.StatusText())
-    -- The toggle mirrors the channel state. The tooltip explains the
-    -- action and why network presence and portal offering are separate
-    -- controls (short and precise).
-    if TransportMod.OnNetwork() then
-        self.networkButton:SetText("Leave MuberNet")
-        SetControlTooltip(self.networkButton,
-            "Leave MuberNet: stop all Muber traffic and stop offering portals. Rejoin with this button; offering restarts only from My Portals.")
-    else
-        self.networkButton:SetText("Rejoin MuberNet")
-        SetControlTooltip(self.networkButton,
-            "Rejoin MuberNet: resume presence and discovery traffic. Offering stays off until you restart it on My Portals.")
-    end
 end

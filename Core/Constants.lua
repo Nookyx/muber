@@ -205,17 +205,25 @@ NS.PresenceTTL = 15 * 60
 
 -- The presence state circles: the Blizzard friends-status atlases the Find
 -- tab's status line uses; the Favorites rows draw the same pair so both
--- lists read online/offline the same way. UI-only art, the wire never reads
--- it.
+-- lists read online/offline the same way. The offline circle is the red DND
+-- state, not the grey away state: an offline driver reads as an alert, the
+-- same way the offline text reads red. UI-only art, the wire never reads it.
 NS.PresenceDots = {
     Online = "friends-status-online",
-    Offline = "friends-status-offline",
+    Offline = "friends-status-busy",
 }
 
 -- Mage blue: the mage class color (#3FC7EB) that every list carries for
 -- driver and customer names, so a mage name reads the same wherever one
 -- identifies a person. UI-only; the wire never reads it.
 NS.MageNameColor = "|cff3FC7EB"
+
+-- The selection gold (#ffd100): the table headers, the selection borders and
+-- the tab underline all carry it, and every gold amount in the UI renders in
+-- it. GoldColor is the RGB triple for SetTextColor; GoldCode is the same
+-- color as an inline text prefix. UI-only; the wire never reads it.
+NS.GoldColor = { 1, 0.82, 0 }
+NS.GoldCode = "|cffffd100"
 
 NS.PortalByCode = {}
 NS.PortalByName = {}
@@ -330,3 +338,5 @@ Constants.RemoveIcon = NS.RemoveIcon
 Constants.PresenceTTL = NS.PresenceTTL
 Constants.PresenceDots = NS.PresenceDots
 Constants.MageNameColor = NS.MageNameColor
+Constants.GoldColor = NS.GoldColor
+Constants.GoldCode = NS.GoldCode

@@ -265,7 +265,7 @@ T.test("the status line reports the network state and listing count", function()
 
     local connected = client.env.Muber.Transport.OnNetwork()
     if connected then
-        T.ok(ui.statusText.text:find("Connected to MuberNet", 1, true),
+        T.ok(ui.statusText.text:find("Connected - ", 1, true),
             "connected status shown: " .. tostring(ui.statusText.text))
         T.ok(ui.statusText.text:find("0 Drivers offering", 1, true), "listing count starts at zero")
         -- The online text carries the same green the My Portals offering
@@ -276,13 +276,15 @@ T.test("the status line reports the network state and listing count", function()
         ui:Refresh()
         T.ok(ui.statusText.text:find("1 Drivers offering", 1, true), "listing count follows the list")
     else
-        T.ok(ui.statusText.text:find("Not connected", 1, true), "disconnected status shown")
+        T.ok(ui.statusText.text:find("Disconnected", 1, true), "disconnected status shown")
     end
     -- MUB-21, beta.4 playtest: the indicator was a neon SetColorTexture
     -- square; it is now Blizzard's own presence circle from the friends
     -- frame, used untinted (the soft colors are baked into the art), same
     -- as Blizzard_SocialUIShared/SocialUIUtil.lua's presence map.
-    local expectedAtlas = connected and "friends-status-online" or "friends-status-offline"
+    local expectedAtlas = connected
+        and client.env.Muber.Constants.PresenceDots.Online
+        or client.env.Muber.Constants.PresenceDots.Offline
     T.eq(ui.statusDot.atlas, expectedAtlas, "the indicator is the Blizzard presence circle")
     T.ok(not ui.statusDot.colorTexture, "the indicator is not tinted with a raw color")
 
@@ -296,17 +298,17 @@ T.test("the status line reports the network state and listing count", function()
     T.ok(ui.statusText.text:find("cc7777", 1, true),
         "the offline text uses the dusty rose: " .. tostring(ui.statusText.text))
     T.ok(not ui.statusText.text:find("ff5555", 1, true), "the offline text is not neon")
-    T.eq(ui.statusDot.atlas, "friends-status-offline", "the offline indicator is the presence circle")
+    T.eq(ui.statusDot.atlas, client.env.Muber.Constants.PresenceDots.Offline,
+        "the offline indicator is the shared red circle")
     T.clean(world)
 end)
 
-T.test("the status dot is vertically centred on the status text", function()
+T.test("the status dot is vertically centred on the status label", function()
     -- The 19px circle anchored TOPLEFT at a hand-computed offset read low
     -- against GameFontNormal in game: the offset assumed a taller line than
-    -- the font has. Anchoring the dot's RIGHT edge to the text's LEFT edge
-    -- midpoint (the label's vertical centre) keeps the circle centred on the
-    -- text at any font height, and keeps the old horizontal span: the dot's
-    -- right edge sits 6px left of the text.
+    -- the font has. Anchoring the dot's RIGHT edge to the label's LEFT edge
+    -- midpoint (the label's vertical centre) keeps the circle centred on
+    -- the text at any font height.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -314,11 +316,95 @@ T.test("the status dot is vertically centred on the status text", function()
 
     local point = ui.statusDot.points[1]
     T.eq(point[1], "RIGHT", "the dot anchors by its right edge")
-    T.eq(point[2], ui.statusText, "the dot anchors to the status text itself")
-    T.eq(point[3], "LEFT", "the text's LEFT edge midpoint is the label's vertical centre")
-    T.eq(point[4], -6, "the dot keeps its 6px gap to the text")
-    T.eq(point[5], 0, "the dot shares the text's vertical centre")
+    T.eq(point[2], ui.muberNetLabel, "the dot anchors to the status label itself")
+    T.eq(point[3], "LEFT", "the label's LEFT edge midpoint is the label's vertical centre")
+    T.eq(point[4], -6, "the dot keeps its 6px gap to the label")
+    T.eq(point[5], 0, "the dot shares the label's vertical centre")
     T.eq(ui.statusDot:GetNumPoints(), 1, "the dot carries exactly one anchor")
+    T.clean(world)
+end)
+
+T.test("MUB-63: the Find status area reads as one labelled row with the toggle", function()
+    -- Beta.7 playtest: the connection line was a bare sentence with no
+    -- label, and the leave/rejoin toggle lived on the Network tab far from
+    -- the state it flips. The row now reads "MuberNet Status:" in the
+    -- golden status font, then the state value, then the Connect/
+    -- Disconnect toggle right of the indicator; the offline circle is the
+    -- shared red state.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local NS = client.env.Muber
+    local ui = openWindow(client)
+
+    -- The golden label: the status font size, the shared gold.
+    T.eq(ui.muberNetLabel.text, "MuberNet Status:", "the label names the row")
+    T.eq(ui.muberNetLabel.fontObject, "GameFontNormal", "the label uses the status font size")
+    T.eq(ui.muberNetLabel.textColor[1], 1, "the label is gold")
+    T.eq(ui.muberNetLabel.textColor[2], 0.82, "the label keeps the selection gold")
+    T.eq(ui.muberNetLabel.points[1][5], -6, "the label shares the status row")
+
+    -- The value text rides right of the label on the same line.
+    T.eq(ui.statusText.points[1][1], "LEFT", "the value anchors right of the label")
+    T.eq(ui.statusText.points[1][2], ui.muberNetLabel, "the value anchors to the label")
+    T.eq(ui.statusText.points[1][3], "RIGHT", "the value meets the label's right edge")
+    T.eq(ui.statusText.fontObject, "GameFontNormal", "the value uses the status font size")
+
+    -- The toggle: right of the status value, vertically centred on the
+    -- row, mirroring the channel state.
+    local button = ui.connectButton
+    T.ok(button, "the Find tab carries the connect toggle")
+    T.eq(button.points[1][1], "LEFT", "the toggle anchors right of the value")
+    T.eq(button.points[1][2], ui.statusText, "the toggle anchors to the status value")
+    T.eq(button.points[1][3], "RIGHT", "the toggle meets the value's right edge")
+    T.eq(button.text, "Disconnect", "on the network the toggle offers to disconnect")
+    T.ok(client.env.Muber.Transport.OnNetwork(), "the harness client starts joined")
+
+    button:RunScript("OnClick")
+    T.ok(not NS.Transport.OnNetwork(), "the toggle leaves MuberNet")
+    T.eq(button.text, "Connect", "off the network the toggle offers to connect")
+    ui:Refresh()
+    T.eq(ui.statusDot.atlas, NS.Constants.PresenceDots.Offline, "the offline circle is the red state")
+    T.ok(ui.statusText.text:find("Disconnected", 1, true),
+        "the value reads Disconnected: " .. tostring(ui.statusText.text))
+
+    button:RunScript("OnClick")
+    T.ok(NS.Transport.OnNetwork(), "the toggle rejoins MuberNet")
+    T.eq(button.text, "Disconnect", "the label flips back after rejoining")
+    T.clean(world)
+end)
+
+T.test("MUB-63: the Find row centers its text and the favorite column carries a header", function()
+    -- Beta.7 playtest: the row name and zone text hung at a hand-computed
+    -- y-offset inside the 26px row, and the favorite toggle column had no
+    -- header to name it. The texts now anchor LEFT-to-ROW, which centers
+    -- them on the row at any font height, and the gold header row carries
+    -- the Favorite column over the toggle's x.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+    injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
+    ui:Refresh()
+
+    local row = ui.mageRows[1]
+    T.eq(row.nameText.points[1][1], "LEFT", "the name centers on the row")
+    T.eq(row.nameText.points[1][2], row, "the name anchors to the row")
+    T.eq(row.nameText.points[1][4], 6, "the name keeps the column x")
+    T.eq(row.nameText.points[1][5], 0, "the name shares the row's vertical centre")
+    T.eq(row.zoneText.points[1][1], "LEFT", "the zone centers on the row")
+    T.eq(row.zoneText.points[1][2], row, "the zone anchors to the row")
+    T.eq(row.zoneText.points[1][4], 306, "the zone keeps the column x")
+    T.eq(row.zoneText.points[1][5], 0, "the zone shares the row's vertical centre")
+
+    -- The Favorite header sits over the toggle column, right of the Portals
+    -- header, on the same header row.
+    local favHeader = ui.findHeaders[4]
+    T.ok(favHeader, "the Find header row carries the Favorite column")
+    T.eq(favHeader.text, "Favorite", "the header names the column")
+    T.eq(favHeader.points[1][5], -66, "the header shares the header row")
+    T.eq(favHeader.points[1][4] + favHeader.width, 1240, "the header reaches the right margin")
+
     T.clean(world)
 end)
 
@@ -740,6 +826,6 @@ T.test("MUB-54: the Find tab bottom carries the manual sentence", function()
     T.ok(ui.manualNote.text:find("Portal casting, grouping, and payment remain manual.", 1, true),
         "the note carries the moved sentence")
     T.eq(ui.manualNote.points[1][4], 12, "the note sits on the content's left margin")
-    T.eq(ui.manualNote.points[1][5], -630, "the note sits below the rate row, inside the content")
+    T.eq(ui.manualNote.points[1][5], -633, "the note sits below the request box, inside the content")
     T.clean(world)
 end)
