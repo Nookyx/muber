@@ -68,8 +68,10 @@ local function CreateTabButton(parent, id, label, iconSpec, x)
     text:SetJustifyH("LEFT")
     text:SetText(label)
     -- The label rides on the button so tests (and any future reader)
-    -- can pin the visible tab text without touching the FontString.
+    -- can pin the visible tab text without touching the FontString; the
+    -- FontString itself anchors the My Portals pending counter (MUB-9).
     button.label = label
+    button.labelText = text
 
     local selectedBar = button:CreateTexture(nil, "ARTWORK")
     selectedBar:SetSize(TAB_WIDTH, 2)
@@ -107,23 +109,24 @@ function UI:SelectTab(id)
     self:Refresh()
 end
 
--- Red count badge on the My Portals tab: the number of pending
--- incoming requests. Updated on every refresh; the only hint that a Mage has
--- work to do, since the window always opens on Find.
+-- Gold "(N)" counter beside the My Portals tab label: the number of
+-- pending incoming requests (MUB-9, replacing the red corner badge, which
+-- read as an error state). Updated on every refresh; the only hint that a
+-- Mage has work to do, since the window always opens on Find.
 function UI:RefreshBadge()
     local tab = self.tabs and self.tabs.portals
-    if not tab or not tab.badge then return end
+    if not tab or not tab.countLabel then return end
     local count = #ServicesMod.PendingIncoming()
     if count > 0 then
-        tab.badge:SetText(count)
-        tab.badge:Show()
+        tab.countLabel:SetText("(" .. count .. ")")
+        tab.countLabel:Show()
     else
-        tab.badge:Hide()
+        tab.countLabel:Hide()
     end
 end
 
 -- The tab dispatch: the display name for diagnostics plus the refresh method
--- each tab file owns. MUB-59: Refresh() runs the badge and the tab refresh
+-- each tab file owns. MUB-59: Refresh() runs the tab counter and the tab refresh
 -- under separate pcalls, so one widget's failure can never abort the panel or
 -- surface from the control the user happened to click; the diagnostic names
 -- the tab that failed.
@@ -148,7 +151,7 @@ function UI:Refresh()
 
     local ok, err = pcall(self.RefreshBadge, self)
     if not ok then
-        UtilMod.Print("Muber's badge refresh failed: " .. tostring(err))
+        UtilMod.Print("Muber's tab counter refresh failed: " .. tostring(err))
     end
     local tab = TAB_REFRESH[self.activeTab]
     if tab then
@@ -280,7 +283,7 @@ function UI:Show()
     self.frame:Show()
     -- The window always opens on Find: the last
     -- tab is not remembered and pending requests do not switch a Mage to
-    -- My Portals; the badge is the only hint. Under lockdown the tab switch
+    -- My Portals; the tab counter is the only hint. Under lockdown the tab switch
     -- is skipped silently and only the text refresh runs.
     if UtilMod.CanMutateUI() then
         self:SelectTab("find")

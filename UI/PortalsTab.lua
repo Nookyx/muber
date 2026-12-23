@@ -80,12 +80,14 @@ function UI:BuildPortalsTab(addTab)
     if UtilMod.IsMage() then
         local portals = addTab("portals", "My Portals", tabIcons.MyPortals)
 
-        -- Red count badge: pending incoming requests.
-        local badge = self.tabs.portals.button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        badge:SetPoint("TOPRIGHT", self.tabs.portals.button, "TOPRIGHT", -4, -2)
-        badge:SetTextColor(1, 0.2, 0.2)
-        badge:Hide()
-        self.tabs.portals.badge = badge
+        -- Gold "(N)" pending-request counter (MUB-9), beside the tab label:
+        -- the red corner badge read as an error state. RefreshBadge (the
+        -- shell's, pcall-guarded like the tab refreshes) fills and shows it.
+        local counter = self.tabs.portals.button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        counter:SetPoint("LEFT", self.tabs.portals.button.labelText, "RIGHT", 8, 0)
+        counter:SetTextColor(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
+        counter:Hide()
+        self.tabs.portals.countLabel = counter
 
         self.portalStateLabel = CreateLabel(portals, "Portal service: NOT OFFERING", 12, -6, 400, "GameFontNormal")
         self.onlineButton = CreateButton(portals, "Start offering", 12, -26, 130, 24, function()
@@ -98,18 +100,25 @@ function UI:BuildPortalsTab(addTab)
             ServicesMod.SetOnline(not MuberDB.online)
         end, "Offer or stop offering portal services. Network presence is unaffected.")
 
-        -- Rune of Portals count, top-right of the header band: the item's
-        -- own icon beside the bag count. The count label auto-sizes with its
-        -- right edge pinned to the list's right margin, and the icon tracks
-        -- the label's left edge, so the [icon][count] block stays right-
-        -- aligned at any count. RefreshPortals fills the text and the icon
-        -- texture (the icon hides when the item art cannot be resolved).
+        -- Rune of Portals count, top-right of the header band (MUB-65): the
+        -- item's own icon, a "Rune of Portals" name label and the bag count.
+        -- The count auto-sizes with its right edge pinned to the list's
+        -- right margin; the name label and the icon track the count's left
+        -- edge, so the [icon][name][count] block stays right-aligned at any
+        -- count. The name and a non-zero count read white; the count drops
+        -- to the dusty-rose disconnect red at zero (RefreshPortals). The
+        -- icon hides when the item art cannot be resolved.
         self.runeCountLabel = portals:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         self.runeCountLabel:SetPoint("TOPRIGHT", portals, "TOPRIGHT", -12, -7)
         self.runeCountLabel:SetText("0")
+        self.runeCountLabel:SetTextColor(1, 1, 1)
+        self.runeNameLabel = portals:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        self.runeNameLabel:SetPoint("TOPRIGHT", self.runeCountLabel, "TOPLEFT", -6, 0)
+        self.runeNameLabel:SetText("Rune of Portals")
+        self.runeNameLabel:SetTextColor(1, 1, 1)
         self.runeIcon = portals:CreateTexture(nil, "ARTWORK")
         self.runeIcon:SetSize(18, 18)
-        self.runeIcon:SetPoint("TOPRIGHT", self.runeCountLabel, "TOPLEFT", -4, 3)
+        self.runeIcon:SetPoint("TOPRIGHT", self.runeNameLabel, "TOPLEFT", -4, 3)
         self.runeIcon:Hide()
 
         -- The portal table's column headers, yellow, with a hairline
@@ -364,15 +373,21 @@ function UI:BuildPortalsTab(addTab)
             -- hover highlight (the child buttons still own their clicks).
             rowHolder:EnableMouse(true)
             AddRowHover(rowHolder)
-            rowHolder.label = CreateLabel(rowHolder, "", 0, 0, 1052, "GameFontHighlight")
+            -- The label auto-sizes to its text (MUB-9): the fixed 1052px
+            -- box left the buttons floating far past the end of a short
+            -- request. Accept and Decline anchor to the label's right edge
+            -- and travel with it, so the controls sit beside the text at
+            -- any request length.
+            rowHolder.label = CreateLabel(rowHolder, "", 0, 0, nil, "GameFontHighlight")
             -- RefreshPortals() wires per-item Accept/Decline handlers
             -- before showing a row; the creation-time handlers are no-ops
             -- so a stale row index can never fire ReplyToRequest.
-            -- The label widens with the row and the answer
-            -- buttons shift right to keep the row spanning the content;
-            -- Decline ends at x=1222, inside the 1228px row.
-            rowHolder.accept = CreateButton(rowHolder, "Accept", 1060, 0, 72, 22, function() end)
-            rowHolder.decline = CreateButton(rowHolder, "Decline", 1138, 0, 84, 22, function() end)
+            rowHolder.accept = CreateButton(rowHolder, "Accept", 0, 0, 72, 22, function() end)
+            rowHolder.accept:ClearAllPoints()
+            rowHolder.accept:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
+            rowHolder.decline = CreateButton(rowHolder, "Decline", 0, 0, 84, 22, function() end)
+            rowHolder.decline:ClearAllPoints()
+            rowHolder.decline:SetPoint("LEFT", rowHolder.accept, "RIGHT", 8, 0)
             self.requestRows[index] = rowHolder
         end
     end
@@ -396,12 +411,19 @@ function UI:RefreshPortals()
     local canOffer = MuberDB.online or learned > 0
     if UtilMod.CanMutateUI() then self.onlineButton:SetEnabled(canOffer) end
 
-    -- The Rune of Portals count in the header: bag count beside the item's
-    -- own icon, both read guarded (RuneInfo). A failed read shows 0 with no
-    -- icon. Text and texture updates on the tab's own widgets, the same
-    -- surface the portal rows already refresh on.
+    -- The Rune of Portals count in the header: bag count between the item's
+    -- own icon and its name label, both read guarded (RuneInfo). A failed
+    -- read shows 0 with no icon. The count reads white, or the dusty-rose
+    -- disconnect red (cc7777) at zero (MUB-65), so an empty bag stands out
+    -- without another word. Text and texture updates on the tab's own
+    -- widgets, the same surface the portal rows already refresh on.
     local runeCount, runeIcon = RuneInfo()
     self.runeCountLabel:SetText(tostring(runeCount))
+    if runeCount > 0 then
+        self.runeCountLabel:SetTextColor(1, 1, 1)
+    else
+        self.runeCountLabel:SetTextColor(0.8, 0.46666666666667, 0.46666666666667)
+    end
     if runeIcon ~= nil then
         self.runeIcon:SetTexture(runeIcon)
         self.runeIcon:Show()

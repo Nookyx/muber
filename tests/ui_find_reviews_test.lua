@@ -109,6 +109,33 @@ T.test("MUB-35: the rate row follows the reviewable state of the outgoing rides"
     T.clean(world)
 end)
 
+T.test("MUB-35: a pending ride never shows the rating stars (beta.14 regression)", function()
+    -- Beta.14 feedback: a seeded ride showed stars and the reporter read
+    -- them as ungated. The gate only opens for an Accepted, unreviewed
+    -- outgoing ride (the same predicate SendReview scans with); a ride that
+    -- still pends the driver's answer shows neither stars nor a rated
+    -- label, and SendReview refuses it.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    client.env.MuberDB.outgoing[1] = { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",
+        price = 1, status = "Pending", created = 0 }
+    ui:Refresh()
+    T.ok(not ui.rateLabel.shown, "no rate row for a pending ride")
+    for _, star in ipairs(ui.rateStars) do T.ok(not star.shown, "star hidden for a pending ride") end
+    T.ok(not ui.rateRatedLabel.shown, "no rated label for a pending ride")
+    T.eq(client.env.Muber.Services.SendReview(5), false, "SendReview refuses a pending ride")
+
+    -- The same ride flips to stars the moment the driver accepts it.
+    client.env.MuberDB.outgoing[1].status = "Accepted"
+    ui:Refresh()
+    T.ok(ui.rateLabel.shown, "the rate row appears once the ride is accepted")
+    T.ok(ui.rateStars[5].shown, "the stars appear once the ride is accepted")
+    T.clean(world)
+end)
+
 T.test("MUB-47: stars are dim by default and hover colors stars 1..N", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -168,7 +195,7 @@ T.test("MUB-59: a tab refresh failure cannot surface from an unrelated control",
     -- remove icon worked. The star path is fully guarded, so the error had
     -- to come from a tab refresh surfacing through whatever control called
     -- UI:Refresh() (the star click is one of the few synchronous ones).
-    -- Refresh() now pcall-guards the badge and the active tab's refresh and
+    -- Refresh() now pcall-guards the tab counter and the active tab's refresh and
     -- attributes any failure to the tab; this test pins both halves.
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -199,20 +226,20 @@ T.test("MUB-59: a tab refresh failure cannot surface from an unrelated control",
     T.ok(not actionFailed, "no generic action-failed line surfaces from the star click")
     ui.RefreshFind = originalFind
 
-    -- A badge failure must not abort the tab refresh either.
-    ui.RefreshBadge = function() error("simulated badge failure") end
+    -- A counter failure must not abort the tab refresh either.
+    ui.RefreshBadge = function() error("simulated counter failure") end
     local refreshes = 0
     ui.RefreshFind = function(self)
         refreshes = refreshes + 1
         return originalFind(self)
     end
     ui:Refresh()
-    T.ok(refreshes == 1, "the tab refresh still runs after a badge failure")
-    local badgeDiagnostic = false
+    T.ok(refreshes == 1, "the tab refresh still runs after a counter failure")
+    local counterDiagnostic = false
     for _, text in ipairs(client.chatTexts) do
-        if text:find("badge refresh failed", 1, true) then badgeDiagnostic = true end
+        if text:find("tab counter refresh failed", 1, true) then counterDiagnostic = true end
     end
-    T.ok(badgeDiagnostic, "the badge failure prints its own diagnostic")
+    T.ok(counterDiagnostic, "the counter failure prints its own diagnostic")
     T.clean(world)
 end)
 

@@ -25,6 +25,10 @@ T.test("the My Portals header shows the Rune of Portals bag count and icon", fun
     ui:SelectTab("portals")
 
     T.eq(ui.runeCountLabel.text, "3", "the header shows the bag count")
+    T.eq(ui.runeNameLabel.text, "Rune of Portals", "the count carries its own name label (MUB-65)")
+    T.ok(ui.runeNameLabel.textColor[1] == 1 and ui.runeNameLabel.textColor[2] == 1,
+        "the name label reads white")
+    T.ok(ui.runeCountLabel.textColor[1] == 1, "a non-zero count reads white")
     T.ok(ui.runeIcon.shown, "the rune icon shows")
     T.eq(ui.runeIcon.texture, RUNE_ICON, "the icon is the item's own art")
     T.clean(world)
@@ -38,6 +42,8 @@ T.test("the rune count reads zero when the mage carries none", function()
     ui:SelectTab("portals")
 
     T.eq(ui.runeCountLabel.text, "0", "no runes reads 0")
+    -- MUB-65: the empty bag reads in the dusty-rose disconnect red.
+    T.eq(ui.runeCountLabel.textColor[1], 0.8, "a zero count reads cc7777 red")
     T.ok(ui.runeIcon.shown, "the icon still shows at a zero count")
     T.clean(world)
 end)

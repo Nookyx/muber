@@ -1,5 +1,5 @@
 -- Main window shell tests: the tab strip and its dispatch, window
--- geometry, combat gating, the pending badge and the build smoke. Each
+-- geometry, combat gating, the pending counter and the build smoke. Each
 -- tab's own tests live beside it: ui_find_test.lua, ui_portals_test.lua,
 -- ui_favorites_test.lua, ui_stats_test.lua, ui_minimap_test.lua.
 
@@ -440,12 +440,15 @@ T.test("the window content spans the full width", function()
     -- the row.
     injectRequest(mage.env.MuberDB, "Test B", "SW", 5)
     ui:Refresh()
+    -- MUB-9: the request label auto-sizes and the answer buttons anchor to
+    -- its right edge, so they travel with the text instead of pinning to the
+    -- row's right margin.
     local requestRow = ui.requestRows[1]
-    T.eq(requestRow.label.width, 1052, "the request label widens with the row")
-    T.eq(requestRow.accept.points[1][4], 1060, "Accept shifted right")
-    T.eq(requestRow.decline.points[1][4], 1138, "Decline shifted right")
-    T.eq(requestRow.decline.points[1][4] + requestRow.decline.width, 1222,
-        "Decline stays inside the row")
+    T.eq(requestRow.label.width, nil, "the request label auto-sizes to its text")
+    T.eq(requestRow.accept.points[1][1], "LEFT", "Accept anchors to the label")
+    T.eq(requestRow.accept.points[1][2], requestRow.label, "Accept anchors to the request label")
+    T.eq(requestRow.decline.points[1][1], "LEFT", "Decline anchors to the label row")
+    T.eq(requestRow.decline.points[1][2], requestRow.accept, "Decline anchors to Accept")
 
     -- Network: the status lines span the content width.
     T.eq(ui.networkLines[1].width, 1228, "the network status lines span the content width")
@@ -453,23 +456,25 @@ T.test("the window content spans the full width", function()
     T.clean(world)
 end)
 
-T.test("the My Portals tab carries a red badge with the pending request count", function()
+T.test("the My Portals tab carries a gold (N) counter with the pending request count", function()
+    -- MUB-9, beta.14 feedback: the red corner badge read as an error state;
+    -- the count now reads as a gold "(N)" beside the tab label instead.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = openWindow(client)
-    local badge = ui.tabs.portals.badge
-    T.ok(badge, "the badge exists")
-    T.ok(not badge.shown, "no badge with zero pending requests")
+    local counter = ui.tabs.portals.countLabel
+    T.ok(counter, "the counter exists")
+    T.ok(not counter.shown, "no counter with zero pending requests")
 
     injectRequest(client.env.MuberDB, "Test B", "SW", 5)
     ui:Refresh()
-    T.ok(badge.shown, "badge appears with a pending request")
-    T.eq(tostring(badge.text), "1", "badge counts one pending request")
+    T.ok(counter.shown, "counter appears with a pending request")
+    T.eq(tostring(counter.text), "(1)", "counter counts one pending request")
 
     injectRequest(client.env.MuberDB, "Test C", "IF", 0)
     ui:Refresh()
-    T.eq(tostring(badge.text), "2", "badge counts two pending requests")
+    T.eq(tostring(counter.text), "(2)", "counter counts two pending requests")
 
     -- Answering one drops the count back. (The accept flow itself is
     -- covered end-to-end by the two-client round-trip test; here we only
@@ -477,7 +482,7 @@ T.test("the My Portals tab carries a red badge with the pending request count", 
     local pending = client.env.Muber.Services.PendingIncoming()
     pending[1].status = "Accepted"
     ui:Refresh()
-    T.eq(tostring(badge.text), "1", "badge drops after one request is answered")
+    T.eq(tostring(counter.text), "(1)", "counter drops after one request is answered")
     T.clean(world)
 end)
 

@@ -469,7 +469,7 @@ T.test("mage rows list peers and a request round-trips through the window", func
 
     -- The mage opens the window: the request waits on the My Portals tab.
     local mageUI = openWindow(mage)
-    T.ok(mageUI.tabs.portals.badge.shown, "the badge hints at the pending request")
+    T.ok(mageUI.tabs.portals.countLabel.shown, "the tab counter hints at the pending request")
     mageUI:SelectTab("portals")
     local requestRow = mageUI.requestRows[1]
     T.ok(requestRow.shown, "request row visible")
