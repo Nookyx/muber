@@ -588,6 +588,12 @@ local function NewClient(world, name, opts)
         client.sounds = client.sounds or {}
         client.sounds[#client.sounds + 1] = id
     end
+    -- Party invite (MUB-69): the legacy global the production invite falls
+    -- back to when C_PartyInfo is absent; records the invited name.
+    function env.InviteUnit(name)
+        client.invites = client.invites or {}
+        client.invites[#client.invites + 1] = name
+    end
     function env.UIErrorsFrame_AddMessageEventFilter(...) end
 
     return client

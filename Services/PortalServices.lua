@@ -140,6 +140,18 @@ function Services.PlayRequestSound()
     return true
 end
 
+-- MUB-69: the auto-invite on accept. C_PartyInfo.InviteUnit is the published
+-- entry point; the legacy global is the fallback where the namespace is
+-- missing. Wrapped in pcall (the client refuses invites in some contexts)
+-- and the accept whisper and Print never depend on its outcome.
+local function InvitePlayer(name)
+    local api = C_PartyInfo and type(C_PartyInfo.InviteUnit) == "function" and C_PartyInfo.InviteUnit or nil
+    if not api and type(InviteUnit) == "function" then api = InviteUnit end
+    if not api or type(name) ~= "string" or name == "" then return false end
+    local ok, result = pcall(api, name)
+    return ok and result ~= false
+end
+
 local function ChatWhisper(target, text)
     if type(target) ~= "string" or target == "" then return end
     if type(text) ~= "string" or text == "" then return end
@@ -715,12 +727,15 @@ function Services.ReplyToRequest(requestOrIndex, accept)
         -- A booking that carried a Muber Eats request also counts
         -- as a Muber Eats served; a plain booking counts as the portal only.
         if request.muberEats then BumpStats("provider", "muberEats", request.portalCode) end
-        UtilMod.Print("Accepted " .. UtilMod.ShortName(request.customer) .. ". Invite them or join their party manually before casting.")
+        UtilMod.Print("Accepted " .. UtilMod.ShortName(request.customer) .. " and invited them; casting remains manual.")
         -- A short friendly reply with the destination and the price
         -- the requester pays. Plain chat, never the booking path.
         local portal = ConstantsMod.PortalByCode[request.portalCode]
         ChatWhisper(request.customer, "Sure! Portal to " .. (portal and portal.name or request.portalCode) ..
             " for " .. UtilMod.FormatGold(request.price or 0) .. "g.")
+        -- MUB-69: the invite rides with the accept, after the confirmation
+        -- whisper, so the rider gets the invite and the terms together.
+        InvitePlayer(request.customer)
     else
         UtilMod.Print("Declined " .. UtilMod.ShortName(request.customer) .. "'s request.")
     end

@@ -1,6 +1,6 @@
--- Settings-tab behavior tests (MUB-68): the request chime, the
--- auto-join switch and the minimap switch. Everything runs through the
--- module boundary or the widget scripts.
+-- Settings-tab behavior tests (MUB-68/69): the request chime, the
+-- auto-join switch, the minimap switch and the auto-invite on accept.
+-- Everything runs through the module boundary or the widget scripts.
 
 local T = ...
 
@@ -10,6 +10,35 @@ local function openWindow(client)
     client.env.SlashCmdList.MUBER("")
     return client.env.Muber.UI
 end
+
+-- ---------------------------------------------------------------------------
+-- MUB-69: the auto-invite rides with the accept.
+
+T.test("MUB-69: accepting a request invites the requester", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.settle(world)
+
+    -- Accept: the invite carries the requester's full name.
+    T.ok(mage.env.Muber.Services.ReplyToRequest(1, true))
+    T.settle(world)
+    T.eq(#mage.invites, 1, "the accept invited once")
+    T.eq(mage.invites[1], "Test B", "the invite names the requester")
+
+    -- Decline sends no invite.
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "IF"))
+    T.settle(world)
+    T.ok(mage.env.Muber.Services.ReplyToRequest(1, false))
+    T.settle(world)
+    T.eq(#mage.invites, 1, "the decline invited nobody")
+    T.clean(world)
+end)
 
 -- ---------------------------------------------------------------------------
 -- MUB-68: the request chime.
