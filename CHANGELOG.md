@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0-beta.13
+
+- MUB-61: fixed the "Couldn't open .../Media/Star.tga" login error. The TOC no longer lists the bundled media (the Forever client's TOC loader cannot open a non-Lua entry); the star and remove icons ship through the release packager and still render. No wire or schema change.
+
 ## 0.15.0-beta.12
 
 - MUB-64: the Find rating column rework. An unrated driver's row shows the rating star dimmed grey beside a "(no rating)" label instead of rendering nothing, so the column never has a blank cell mid-list; rated rows are unchanged (gold star + one-decimal average). UI-only, no wire or schema change.
