@@ -280,16 +280,16 @@ T.test("the default price box commits the new default on focus loss", function()
     ui:SelectTab("portals")
 
     T.eq(client.env.MuberDB.defaultPrice, 1, "default price starts at 1")
-    ui.defaultPriceEdit:SetText("25")
+    ui.defaultPriceEdit:SetText("2")
     ui.defaultPriceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.defaultPrice, 25, "the default price box commits")
+    T.eq(client.env.MuberDB.defaultPrice, 2, "the default price box commits")
 
     -- A portal with its own price ignores the new default.
-    client.env.Muber.Services.SetPrice("SW", 7)
-    ui.defaultPriceEdit:SetText("40")
+    client.env.Muber.Services.SetPrice("SW", 5)
+    ui.defaultPriceEdit:SetText("3")
     ui.defaultPriceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.Muber.Services.PortalPrice("SW"), 7, "the own price wins over the default")
-    T.eq(client.env.Muber.Services.PortalPrice("IF"), 40, "other portals follow the new default")
+    T.eq(client.env.Muber.Services.PortalPrice("SW"), 5, "the own price wins over the default")
+    T.eq(client.env.Muber.Services.PortalPrice("IF"), 3, "other portals follow the new default")
     T.clean(world)
 end)
 
@@ -311,16 +311,16 @@ T.test("MUB-43: the Set default button is gone and focus loss still commits", fu
 
     -- The box still commits on focus loss (Enter clears focus, which fires
     -- the same handler).
-    ui.defaultPriceEdit:SetText("30")
+    ui.defaultPriceEdit:SetText("2")
     ui.defaultPriceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.defaultPrice, 30, "focus loss still commits")
-    T.eq(ui.defaultPriceEdit.lastText, "30", "lastText follows the committed text")
+    T.eq(client.env.MuberDB.defaultPrice, 2, "focus loss still commits")
+    T.eq(ui.defaultPriceEdit.lastText, "2", "lastText follows the committed text")
 
-    -- An invalid amount is refused and lastText stays put.
+    -- An over-cap amount is refused and lastText stays put.
     ui.defaultPriceEdit:SetText("9999999")
     ui.defaultPriceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.defaultPrice, 30, "an invalid amount is refused")
-    T.eq(ui.defaultPriceEdit.lastText, "30", "lastText survives a refused commit")
+    T.eq(client.env.MuberDB.defaultPrice, 2, "an over-cap amount is refused")
+    T.eq(ui.defaultPriceEdit.lastText, "2", "lastText survives a refused commit")
     T.clean(world)
 end)
 

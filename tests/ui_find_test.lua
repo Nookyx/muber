@@ -112,7 +112,7 @@ T.test("listing rows show name, zone, portal icons and prices", function()
 end)
 
 T.test("listing rows show the driver's average rating", function()
-    -- The rating rides beacon field 12 and is stored on every listing, so
+    -- The rating rides beacon field 11 and is stored on every listing, so
     -- every user sees every driver's score while browsing - not only the
     -- favorites they track. A driver with no reviews yet shows no star.
     local world = T.newWorld()

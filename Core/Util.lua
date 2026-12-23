@@ -239,7 +239,7 @@ end
 function Util.ZoneName()
     if type(GetZoneText) ~= "function" then return "Unknown" end
     local ok, zone = pcall(GetZoneText)
-    return (ok and Util.Str(zone, 60)) or "Unknown"
+    return (ok and Util.Str(zone, ConstantsMod.ZoneMaxChars)) or "Unknown"
 end
 
 -- Combat-lockdown gate for UI mutations (frames, buttons, minimap toggles).
@@ -256,13 +256,13 @@ end
 
 -- Decimal-aware gold clamp. Prices may carry sub-gold fractions
 -- (0.50g), so the value rounds to two decimals instead of flooring, then
--- clamps into [0, 1000000]. Non-numbers fall back (defaulting to 0).
+-- clamps into [0, PriceMaxGold]. Non-numbers fall back (defaulting to 0).
 function Util.ClampGold(value, fallback)
     local number = tonumber(value)
     if not number then number = fallback or 0 end
     number = math.floor(number * 100 + 0.5) / 100
     if number < 0 then number = 0 end
-    if number > 1000000 then number = 1000000 end
+    if number > ConstantsMod.PriceMaxGold then number = ConstantsMod.PriceMaxGold end
     return number
 end
 
@@ -296,7 +296,7 @@ end
 -- The price edit-box input filter. SetNumeric(true) blocks "." and
 -- "," on Forever, so the boxes are plain edit boxes and this keeps the text
 -- a gold amount while typing: digits plus at most one "." (a "," normalizes
--- to "."), at most two decimals, at most seven characters. A trailing dot
+-- to "."), at most two decimals, at most five characters. A trailing dot
 -- survives ("0." is a valid intermediate state); SetPrice rejects anything
 -- that is not a number at commit time.
 function Util.SanitizeGoldText(text)
@@ -309,7 +309,7 @@ function Util.SanitizeGoldText(text)
         local fracPart = text:sub(firstDot + 1):gsub("%.", "")
         text = intPart .. "." .. fracPart:sub(1, 2)
     end
-    if #text > 7 then text = text:sub(1, 7) end
+    if #text > 5 then text = text:sub(1, 5) end
     return text
 end
 

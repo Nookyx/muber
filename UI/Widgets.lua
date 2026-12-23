@@ -182,7 +182,7 @@ function Widgets.CreateNumericEditBox(parent, width, initialValue, tooltip, onCo
     local edit = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
     edit:SetSize(width, 24)
     edit:SetAutoFocus(false)
-    edit:SetMaxLetters(7)
+    edit:SetMaxLetters(5)
     edit:SetText(tostring(initialValue or 0))
     edit.lastText = tostring(initialValue or 0)
     edit:SetScript("OnTextChanged", function(self, userInput)

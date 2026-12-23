@@ -66,41 +66,41 @@ function Beacons.BuildBeacon()
     if summary == "" then return nil end
     local fields = {
         "D", ProtocolModVersion, UtilMod.FactionCode(), NS.Version,
-        ChannelFlag(), UtilMod.RealmName() or "", UtilMod.ZoneName(), summary,
+        ChannelFlag(), UtilMod.ZoneName(), summary,
     }
-    -- The additive Muber Eats tail. Field 9 is food, field 10
+    -- The additive Muber Eats tail. Field 8 is food, field 9
     -- water: "" when the driver offers nothing, "0" when offered free,
     -- else the provider's price string. Both fields ride together once
     -- either offer stands, so the tail shape stays stable; with neither
-    -- offered the beacon keeps exactly eight fields.
+    -- offered the beacon keeps exactly seven fields.
     --
-    -- Field 11 is the single global driver note ("" never rides:
+    -- Field 10 is the single global driver note ("" never rides:
     -- empty means no note). When the note rides without Muber Eats offers,
-    -- fields 9/10 ride as "" placeholders so the tail slots stay contiguous
-    -- (no nil holes before field 11); with nothing configured at all the
-    -- beacon stays at eight fields, exactly as before.
+    -- fields 8/9 ride as "" placeholders so the tail slots stay contiguous
+    -- (no nil holes before field 10); with nothing configured at all the
+    -- beacon stays at seven fields, exactly as before.
     local offerFood = MuberDB and MuberDB.offerFood
     local offerWater = MuberDB and MuberDB.offerWater
     local note = MuberDB and MuberDB.note
     if type(note) ~= "string" or note == "" then note = nil end
     if offerFood or offerWater then
-        fields[9] = offerFood and MuberEatsWirePrice("foodPrice") or ""
-        fields[10] = offerWater and MuberEatsWirePrice("waterPrice") or ""
+        fields[8] = offerFood and MuberEatsWirePrice("foodPrice") or ""
+        fields[9] = offerWater and MuberEatsWirePrice("waterPrice") or ""
     elseif note then
+        fields[8] = ""
         fields[9] = ""
-        fields[10] = ""
     end
-    if note then fields[11] = note end
-    -- Field 12 is the driver's average rating ("" never rides: no reviews
+    if note then fields[10] = note end
+    -- Field 11 is the driver's average rating ("" never rides: no reviews
     -- means the field is simply absent). When it rides without the offers or
     -- note, the earlier tail slots ride as "" placeholders so the tail stays
-    -- contiguous (no nil holes before field 12).
+    -- contiguous (no nil holes before field 11).
     local rating = RatingWire()
     if rating then
+        if not fields[8] then fields[8] = "" end
         if not fields[9] then fields[9] = "" end
         if not fields[10] then fields[10] = "" end
-        if not fields[11] then fields[11] = "" end
-        fields[12] = rating
+        fields[11] = rating
     end
     return fields
 end
@@ -154,7 +154,7 @@ end
 
 function Beacons.SendOffline()
     if TransportMod and TransportMod.CancelQueuedPrefix then TransportMod.CancelQueuedPrefix("channel:D") end
-    local fields = { "X", ProtocolModVersion, UtilMod.FactionCode(), UtilMod.RealmName() or "" }
+    local fields = { "X", ProtocolModVersion, UtilMod.FactionCode() }
     local channelOK = TransportMod.SendChannel(fields, "channel:X")
     local whisperCount = SendToRiders(fields, 24)
     lastBeaconSignature = nil
@@ -167,12 +167,12 @@ function Beacons.PingChannel(force)
     local now = Now()
     if not force and now - lastChannelQueryAt < ConstantsMod.Network.QueryQuiet then return false end
     lastChannelQueryAt = now
-    local fields = { "Q", ProtocolModVersion, UtilMod.FactionCode(), UtilMod.RealmName() or "" }
+    local fields = { "Q", ProtocolModVersion, UtilMod.FactionCode() }
     return TransportMod.SendChannel(fields, "channel:Q")
 end
 
 function Beacons.SendWhisperQuery(target)
-    local fields = { "Q", ProtocolModVersion, UtilMod.FactionCode(), UtilMod.RealmName() or "" }
+    local fields = { "Q", ProtocolModVersion, UtilMod.FactionCode() }
     return TransportMod.SendWhisper(target, fields, "query:" .. string.lower(target))
 end
 

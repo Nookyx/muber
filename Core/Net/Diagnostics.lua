@@ -27,11 +27,11 @@ end
 local function LocalProtocolTest()
     local packet = ProtocolMod.Pack({
         "H", ProtocolModVersion, UtilMod.Faction() == "Alliance" and "A" or "H",
-        UtilMod.RealmName() or "", UtilMod.ZoneName(), UtilMod.PlayerClassToken() or "UNKNOWN", "37", "1",
+        UtilMod.ZoneName(), UtilMod.PlayerClassToken() or "UNKNOWN", "37", "1",
     })
     if not packet then return false end
     local fields = ProtocolMod.Unpack(packet)
-    return fields ~= nil and fields[1] == "H" and fields[2] == ProtocolModVersion and fields[8] == "1"
+    return fields ~= nil and fields[1] == "H" and fields[2] == ProtocolModVersion and fields[7] == "1"
 end
 
 local function Age(at)

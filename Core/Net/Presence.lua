@@ -28,7 +28,7 @@ local function BuildHello(active)
         if ok then level = UtilMod.Num(value, 0, 100) or 0 end
     end
     return {
-        "H", ConstantsMod.ProtocolVersion, UtilMod.FactionCode(), UtilMod.RealmName() or "",
+        "H", ConstantsMod.ProtocolVersion, UtilMod.FactionCode(),
         UtilMod.ZoneName(), UtilMod.PlayerClassToken() or "UNKNOWN",
         tostring(level or 0), active and "1" or "0",
     }
@@ -62,7 +62,7 @@ end
 
 function Presence.SendGoodbye()
     if not MuberDB or not MuberDB.network then return false end
-    local fields = { "G", ConstantsMod.ProtocolVersion, UtilMod.FactionCode(), UtilMod.RealmName() or "" }
+    local fields = { "G", ConstantsMod.ProtocolVersion, UtilMod.FactionCode() }
     local sent = 0
     if TransportMod.OnNetwork() and TransportMod.SendChannel(fields, "channel:G") then sent = sent + 1 end
 
@@ -103,7 +103,7 @@ end
 
 function Presence.Receive(sender, fields, distribution)
     if fields[3] ~= UtilMod.FactionCode() then return false end
-    local active = fields[8] ~= "0"
+    local active = fields[7] ~= "0"
     if not active then
         if NS.State and NS.State.presence then NS.State.presence[UtilMod.NameKey(sender)] = nil end
         NS.Mod("Core.Net.Discovery").ForgetDirect(sender)
@@ -114,10 +114,9 @@ function Presence.Receive(sender, fields, distribution)
     local entry = {
         name = sender,
         faction = fields[3],
-        realm = fields[4] or "",
-        zone = fields[5] or "Unknown",
-        class = fields[6] or "UNKNOWN",
-        level = tonumber(fields[7]) or 0,
+        zone = fields[4] or "Unknown",
+        class = fields[5] or "UNKNOWN",
+        level = tonumber(fields[6]) or 0,
         seen = Now(),
         via = distribution,
     }

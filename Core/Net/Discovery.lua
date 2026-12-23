@@ -419,7 +419,7 @@ function Discovery.Probe(name, force, address, source)
     if now - (record.lastQueryAt or 0) < gap then return false end
 
     local faction = UtilMod.Faction() == "Alliance" and "A" or "H"
-    local fields = { "Q", ConstantsMod.ProtocolVersion, faction, UtilMod.RealmName() or "" }
+    local fields = { "Q", ConstantsMod.ProtocolVersion, faction }
     local ok = TransportMod.SendWhisper(record.address or record.whisperAddress or addr, fields, "query:" .. key)
     if ok then
         record.lastQueryAt = now

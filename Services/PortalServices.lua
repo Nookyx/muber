@@ -199,10 +199,10 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
     -- the price stays wire-compatible for one release cycle.
     local portalCode, price = fields[3], UtilMod.ClampGold(fields[4], 0)
     local requesterFaction = fields[5]
-    -- Field 7 carries the rider's Muber Eats request ("F", "W" or
+    -- Field 6 carries the rider's Muber Eats request ("F", "W" or
     -- "FW"); anything else (absent, empty, malformed) means nothing requested,
     -- so a bad flag can never sink the request itself.
-    local muberEats = fields[7]
+    local muberEats = fields[6]
     if muberEats ~= "F" and muberEats ~= "W" and muberEats ~= "FW" then muberEats = nil end
     local portal = ConstantsMod.PortalByCode[portalCode]
     if requesterFaction ~= UtilMod.FactionCode() then
@@ -327,31 +327,31 @@ end
 
 function Services.ReceiveBeacon(sender, fields, distribution)
     local faction, version, channelFlag = fields[3], fields[4], fields[5]
-    local realm, zone, summary = fields[6], fields[7], fields[8]
+    local zone, summary = fields[6], fields[7]
     if faction ~= UtilMod.FactionCode() then return end
     local prices = ParsePortalSummary(summary)
     if next(prices) == nil then return end
 
     local identity = UtilMod.PlayerIdentity(sender)
     if not identity then return end
-    -- The additive Muber Eats tail. Field 9 is food, field 10
+    -- The additive Muber Eats tail. Field 8 is food, field 9
     -- water: "" (or absent) means the driver offers nothing, "0" means free.
-    -- Field 11 is the driver's single global note: "" (or absent)
-    -- means no note. Field 12 is the driver's average rating (absent with no
+    -- Field 10 is the driver's single global note: "" (or absent)
+    -- means no note. Field 11 is the driver's average rating (absent with no
     -- reviews): the Favorites rows show it while the listing stands. The
     -- listing table is replaced wholesale, so a withdrawn offer or note
     -- simply disappears from the listing on the next beacon.
-    local food, water, note = fields[9], fields[10], fields[11]
+    local food, water, note = fields[8], fields[9], fields[10]
     NS.State.listings[identity.canonicalKey] = {
         name = identity.displayName, canonicalKey = identity.canonicalKey,
         whisperAddress = identity.whisperAddress,
-        faction = faction, version = version or "?", realm = realm or "",
+        faction = faction, version = version or "?",
         zone = zone or "Unknown", prices = prices, seen = UtilMod.Now(),
         via = distribution, channelFlag = channelFlag == "1",
         food = (type(food) == "string" and food ~= "") and food or nil,
         water = (type(water) == "string" and water ~= "") and water or nil,
         note = (type(note) == "string" and note ~= "") and note or nil,
-        rating = tonumber(fields[12]),
+        rating = tonumber(fields[11]),
     }
     DiscoveryMod.RememberMage(sender, distribution, sender)
     NS.Mod("UI.MainFrame"):Refresh()
@@ -463,8 +463,9 @@ end
 
 function Services.SetPrice(portalCode, amount)
     local price = tonumber(amount)
-    if not price or price < 0 or price > 1000000 then
-        UtilMod.Print("Enter a gold price from 0 to 1,000,000 (up to two decimals, e.g. 0.50).")
+    if not price or price < 0 or price > ConstantsMod.PriceMaxGold then
+        UtilMod.Print("Enter a gold price from 0 to " .. UtilMod.FormatGold(ConstantsMod.PriceMaxGold) ..
+            " (up to two decimals, e.g. 0.50).")
         return false
     end
     -- Prices may carry sub-gold fractions; round to two decimals
@@ -644,8 +645,8 @@ function Services.RequestPortal(mage, portalCode, muberEats)
     -- never sink the portal request itself.
     if muberEats ~= "F" and muberEats ~= "W" and muberEats ~= "FW" then muberEats = nil end
     local price = UtilMod.ClampGold(listing.prices[portalCode])
-    local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(price), UtilMod.FactionCode(), UtilMod.RealmName() or "" }
-    if muberEats then fields[7] = muberEats end
+    local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(price), UtilMod.FactionCode() }
+    if muberEats then fields[6] = muberEats end
     local target = listing.whisperAddress or listing.name
     local sent, transport = SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R"), "ADDON"
     if not sent then
@@ -728,7 +729,7 @@ function Services.SendReview(rating)
         if candidate.status == "Accepted" and not candidate.reviewed then request = candidate; break end
     end
     if not request then return false end
-    local fields = { "S", ConstantsMod.ProtocolVersion, tostring(rating), UtilMod.FactionCode(), UtilMod.RealmName() or "" }
+    local fields = { "S", ConstantsMod.ProtocolVersion, tostring(rating), UtilMod.FactionCode() }
     local target = request.whisperAddress or request.mage
     local sent = SendWhisper(target, fields, "review:" .. UtilMod.NameKey(target))
     if not sent then

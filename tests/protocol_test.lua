@@ -10,16 +10,15 @@ T.test("encode and unpack round-trip", function()
     local client = world:addClient("Alice")
     local P = protocol(client)
 
-    local text, err = P.Encode("D", "A", "0.10.1", "1", "Testrealm", "Stormwind City", "SW:1,IF:1,DN:1")
+    local text, err = P.Encode("D", "A", "0.10.1", "1", "Stormwind City", "SW:1,IF:1,DN:1")
     T.ok(text, "encode succeeded: " .. tostring(err))
     local fields = P.Unpack(text)
     T.ok(fields, "unpack succeeded")
     T.eq(fields[1], "D")
-    T.eq(fields[2], "1") -- Encode prepends the kind and the protocol version
+    T.eq(fields[2], "2") -- Encode prepends the kind and the protocol version
     T.eq(fields[3], "A")
-    T.eq(fields[6], "Testrealm")
-    T.eq(fields[7], "Stormwind City")
-    T.eq(fields[8], "SW:1,IF:1,DN:1")
+    T.eq(fields[6], "Stormwind City")
+    T.eq(fields[7], "SW:1,IF:1,DN:1")
     T.clean(world)
 end)
 
@@ -51,7 +50,7 @@ T.test("unpack rejects malformed packets", function()
     T.eq(P.Unpack("d~1~x"), nil)         -- kind must be uppercase A-Z
     T.eq(P.Unpack("DD~1~x"), nil)        -- kind longer than one character
     T.eq(P.Unpack("D~x~y"), nil)         -- version must be numeric
-    T.eq(P.Unpack("D~2~x"), nil)         -- future protocol version
+    T.eq(P.Unpack("D~3~x"), nil)         -- future protocol version (current is 2)
     T.eq(P.Unpack(""), nil)
     T.eq(P.Unpack(nil), nil)
     T.clean(world)
