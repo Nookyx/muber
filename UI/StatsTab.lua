@@ -19,10 +19,13 @@ local AddHeader = WidgetsMod.AddHeader
 -- texture surface and text is the proven surface), each with a gold header
 -- over a hairline divider (MUB-56). Left: the driver side (accepted
 -- portals, confirmed earnings, reviews, muberEats). Right: the rider side
--- (requests, acceptances, spend, muberEats). Rows stating a gold amount
--- carry the coin icon in the column's left margin; per-city rows follow
--- the Constants portal order and only appear once the city has a row;
--- unused pool labels and coins hide.
+-- (requests, acceptances, spend, muberEats). Every stat row carries its own
+-- icon in the column's left margin (MUB-56 v2): the coin for gold amounts,
+-- the bundled star for reviews, the portal art for portal counts, the note
+-- for requests - and the per-city rows carry the city portal icons. The
+-- city table lists every city of the player's own faction, always, so a
+-- Horde client never sees an Alliance city row and vice versa; unused pool
+-- labels and icons hide.
 local STATS_LABELS_PER_COLUMN = 12
 -- Label columns sit past the coin margin: the coins own x=12 / x=640, the
 -- labels and headers align at +22. The dividers span the full column.
@@ -69,22 +72,22 @@ function UI:BuildStatsTab(addTab)
     end
 
     self.statsLines = { provider = {}, rider = {} }
-    self.statsCoins = { provider = {}, rider = {} }
+    self.statsIcons = { provider = {}, rider = {} }
     for _, key in ipairs({ "provider", "rider" }) do
         for index = 1, STATS_LABELS_PER_COLUMN do
             local label = CreateLabel(stats, "", STATS_COLUMN_X[key], -32 - (index - 1) * STATS_LINE_PITCH,
                 STATS_LABEL_WIDTH, "GameFontHighlightSmall")
             label:Hide()
             self.statsLines[key][index] = label
-            -- The coin rides the label's left margin (MUB-56): the same
-            -- native coin art as the My Portals price row. Hidden unless
-            -- the row states a gold amount.
-            local coin = stats:CreateTexture(nil, "ARTWORK")
-            coin:SetSize(16, 16)
-            coin:SetPoint("TOPLEFT", label, "TOPLEFT", -22, -2)
-            coin:SetTexture(ConstantsMod.CoinIcon)
-            coin:Hide()
-            self.statsCoins[key][index] = coin
+            -- The row icon rides the label's left margin (MUB-56 v2): one
+            -- icon per stat row, texture path or atlas name, set by
+            -- RefreshStats. Hidden when the row is not a stat (the per-city
+            -- subheader) or the pool slot is spare.
+            local icon = stats:CreateTexture(nil, "ARTWORK")
+            icon:SetSize(16, 16)
+            icon:SetPoint("TOPLEFT", label, "TOPLEFT", -22, -2)
+            icon:Hide()
+            self.statsIcons[key][index] = icon
         end
     end
 end
@@ -93,82 +96,101 @@ function UI:RefreshStats()
     local stats = (type(MuberDB) == "table" and MuberDB.stats) or {}
     local provider = stats.provider or {}
     local rider = stats.rider or {}
+    local faction = UtilMod.Faction()
+    -- The faction portal atlas fronts the driver's "Accepted portals" row:
+    -- the same art as the My Portals tab icon, resolved per faction like
+    -- the minimap button. nil when the faction is unknown, and the icon
+    -- simply hides.
+    local factionAtlas = faction and ConstantsMod.MinimapIcons[faction]
 
-    -- Driver column rows. A row flagged gold = true carries the coin icon
-    -- (MUB-56): the earnings total and every per-city row states a gold
-    -- amount. The side title lives in the column header now.
+    -- Driver column rows. Every stat row carries its own icon (MUB-56 v2):
+    -- the faction portal atlas for portal counts, the coin for gold, the
+    -- bundled star for reviews, the conjured-food icon for Muber Eats.
     local providerLines = {
-        { text = "Accepted portals: " .. StatsCount(provider.portals) },
-        { text = "Gold earned: " .. UtilMod.FormatGold(provider.gold) .. "g", gold = true },
+        { text = "Accepted portals: " .. StatsCount(provider.portals), atlas = factionAtlas },
+        { text = "Gold earned: " .. UtilMod.FormatGold(provider.gold) .. "g", icon = ConstantsMod.CoinIcon },
     }
     local reviews = tonumber(provider.reviewsReceived) or 0
     if reviews > 0 then
         local average = (tonumber(provider.reviewPoints) or 0) / reviews
         providerLines[#providerLines + 1] = { text = "Reviews received: " .. reviews ..
-            " (avg " .. string.format("%.1f", average) .. "/5)" }
+            " (avg " .. string.format("%.1f", average) .. "/5)", icon = ConstantsMod.StarIcon }
     else
-        providerLines[#providerLines + 1] = { text = "Reviews received: 0" }
+        providerLines[#providerLines + 1] = { text = "Reviews received: 0", icon = ConstantsMod.StarIcon }
     end
-    providerLines[#providerLines + 1] = { text = "Muber Eats provided: " .. StatsCount(provider.muberEats) }
-    local providerCities = 0
-    for _, portal in ipairs(ConstantsMod.Portals) do
-        local row = provider.perCity and provider.perCity[portal.code]
-        if row then
-            local portals = tonumber(row.portals) or 0
-            providerLines[#providerLines + 1] = {
-                text = "  " .. portal.name .. ": " ..
-                    StatsCount(portals) .. " " .. Plural(portals, "portal") ..
-                    ", " .. UtilMod.FormatGold(row.gold) .. "g",
-                gold = true,
-            }
-            providerCities = providerCities + 1
-        end
-    end
-    if providerCities > 0 then
+    providerLines[#providerLines + 1] = { text = "Muber Eats provided: " .. StatsCount(provider.muberEats),
+        icon = ConstantsMod.MuberEatsIcons.Food }
+    -- The per-city table: every city of the player's own faction, always
+    -- shown (a zero row is a stat too), each with the city portal icon.
+    if faction then
         table.insert(providerLines, 5, { text = "Per city:" }) -- under the totals, above the rows
-    end
-
-    -- Rider column rows.
-    local riderLines = {
-        { text = "Requests sent: " .. StatsCount(rider.requests) },
-        { text = "Accepted: " .. StatsCount(rider.accepted) },
-        { text = "Gold spent: " .. UtilMod.FormatGold(rider.gold) .. "g", gold = true },
-        { text = "Muber Eats requested: " .. StatsCount(rider.muberEatsRequested) },
-    }
-    local riderCities = 0
-    for _, portal in ipairs(ConstantsMod.Portals) do
-        local row = rider.perCity and rider.perCity[portal.code]
-        if row then
-            riderLines[#riderLines + 1] = {
-                text = "  " .. portal.name .. ": " ..
-                    StatsCount(row.requests) .. " " .. Plural(tonumber(row.requests) or 0, "request") ..
-                    ", " .. StatsCount(row.accepted) .. " accepted, " ..
-                    UtilMod.FormatGold(row.gold) .. "g",
-                gold = true,
-            }
-            riderCities = riderCities + 1
+        for _, portal in ipairs(ConstantsMod.Portals) do
+            if portal.faction == faction then
+                local row = provider.perCity and provider.perCity[portal.code]
+                local portals = tonumber(row and row.portals) or 0
+                providerLines[#providerLines + 1] = {
+                    text = "  " .. portal.name .. ": " ..
+                        StatsCount(portals) .. " " .. Plural(portals, "portal") ..
+                        ", " .. UtilMod.FormatGold((row and row.gold) or 0) .. "g",
+                    icon = portal.icon,
+                }
+            end
         end
     end
-    if riderCities > 0 then
+
+    -- Rider column rows. Requests ride the note icon, acceptances the green
+    -- status circle (the same art as the presence dots: approved), gold the
+    -- coin, Muber Eats the conjured-food icon.
+    local riderLines = {
+        { text = "Requests sent: " .. StatsCount(rider.requests), icon = ConstantsMod.NoteIcon },
+        { text = "Accepted: " .. StatsCount(rider.accepted), atlas = ConstantsMod.PresenceDots.Online },
+        { text = "Gold spent: " .. UtilMod.FormatGold(rider.gold) .. "g", icon = ConstantsMod.CoinIcon },
+        { text = "Muber Eats requested: " .. StatsCount(rider.muberEatsRequested),
+            icon = ConstantsMod.MuberEatsIcons.Food },
+    }
+    if faction then
         table.insert(riderLines, 5, { text = "Per city:" })
+        for _, portal in ipairs(ConstantsMod.Portals) do
+            if portal.faction == faction then
+                local row = rider.perCity and rider.perCity[portal.code]
+                riderLines[#riderLines + 1] = {
+                    text = "  " .. portal.name .. ": " ..
+                        StatsCount(row and row.requests) .. " " ..
+                        Plural(tonumber(row and row.requests) or 0, "request") ..
+                        ", " .. StatsCount(row and row.accepted) .. " accepted, " ..
+                        UtilMod.FormatGold((row and row.gold) or 0) .. "g",
+                    icon = portal.icon,
+                }
+            end
+        end
     end
 
-    -- Paint both columns from the pool: label text plus the coin flag.
+    -- Paint both columns from the pool: label text plus the row icon (a
+    -- texture path or an atlas name; neither hides the margin).
     for _, column in ipairs({ { key = "provider", lines = providerLines }, { key = "rider", lines = riderLines } }) do
         local pool = self.statsLines and self.statsLines[column.key]
-        local coins = self.statsCoins and self.statsCoins[column.key]
+        local icons = self.statsIcons and self.statsIcons[column.key]
         if pool then
             for index = 1, #pool do
                 local line = column.lines[index]
                 if line then
                     pool[index]:SetText(line.text)
                     pool[index]:Show()
-                    if coins then
-                        if line.gold then coins[index]:Show() else coins[index]:Hide() end
+                    if icons then
+                        local icon = icons[index]
+                        if line.icon then
+                            icon:SetTexture(line.icon)
+                            icon:Show()
+                        elseif line.atlas then
+                            icon:SetAtlas(line.atlas)
+                            icon:Show()
+                        else
+                            icon:Hide()
+                        end
                     end
                 else
                     pool[index]:Hide()
-                    if coins then coins[index]:Hide() end
+                    if icons then icons[index]:Hide() end
                 end
             end
         end
