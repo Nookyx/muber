@@ -64,11 +64,21 @@ function Database.Initialize()
     -- Settings switches (schema 18). Every switch coerces to a boolean; a
     -- missing or corrupt value falls back to its on-by-default true, so an
     -- old save keeps the behaviour it had before the switches existed. Runs
-    -- on every Initialize, old saves included.
+    -- on every Initialize, old saves included. The request sound kit
+    -- (schema 19) must be one of the grounded Constants.RequestSounds kits;
+    -- a missing, corrupt or unknown choice falls back to the default invite
+    -- chime so a bad save can never silence the request sound.
     local settings = EnsureTable(MuberDB, "settings")
     for _, field in ipairs({ "requestSound", "autoJoin", "showMinimap" }) do
         settings[field] = (settings[field] == nil) and true or not not settings[field]
     end
+    local knownKit = false
+    if type(settings.requestSoundKit) == "string" then
+        for _, entry in ipairs(ConstantsMod.RequestSounds or {}) do
+            if entry.kit == settings.requestSoundKit then knownKit = true; break end
+        end
+    end
+    if not knownKit then settings.requestSoundKit = ConstantsMod.DefaultRequestSoundKit end
 
     -- Minimap button position (schema 12): sanitize the saved angle so a
     -- corrupt or out-of-range value can never break placement; fall back to

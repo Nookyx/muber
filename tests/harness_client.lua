@@ -575,12 +575,39 @@ local function NewClient(world, name, opts)
     function env.ClearCursor() end
     function env.GetCursorInfo() return nil end
     -- Sound kit ids are opaque; the client only needs the table to exist.
-    -- MUB-68 plays SOUNDKIT.IG_PLAYER_INVITE for a new request.
+    -- MUB-68 picks the request chime from Constants.RequestSounds, so the
+    -- fake carries every grounded kit (names must match the production
+    -- list; tests compare symbolically against these ids).
     env.SOUNDKIT = {
         IG_PLAYER_INVITE = 101,
-        MAP_PING = 102,
-        READY_CHECK = 103,
-        RAID_WARNING = 104,
+        READY_CHECK = 102,
+        LFG_ROLE_CHECK = 103,
+        MAP_PING = 104,
+        RAID_WARNING = 105,
+        RAID_BOSS_EMOTE_WARNING = 106,
+        LFG_REWARDS = 107,
+        QUEST_SESSION_READY_CHECK = 108,
+        QUEST_SESSION_INDIVIDUAL_ACCEPT = 109,
+        QUEST_SESSION_ACTIVATE = 110,
+        ALARM_CLOCK_WARNING_1 = 111,
+        ALARM_CLOCK_WARNING_2 = 112,
+        ALARM_CLOCK_WARNING_3 = 113,
+        UI_RAID_BOSS_DEFEATED = 114,
+        UI_PERSONAL_LOOT_BANNER = 115,
+        UI_EPICLOOT_TOAST = 116,
+        UI_LEGENDARY_LOOT_TOAST = 117,
+        UI_WARFORGED_ITEM_LOOT_TOAST = 118,
+        UI_RAID_LOOT_TOAST_LESSER_ITEM_WON = 119,
+        UI_PROFESSIONS_NEW_RECIPE_LEARNED_TOAST = 120,
+        UI_WORLDQUEST_COMPLETE = 121,
+        UI_SCENARIO_ENDING = 122,
+        UI_DIG_SITE_COMPLETION_TOAST = 123,
+        UI_GARRISON_TOAST_BUILDING_COMPLETE = 124,
+        UI_GARRISON_TOAST_MISSION_COMPLETE = 125,
+        UI_GARRISON_TOAST_FOLLOWER_GAINED = 126,
+        UI_ORDERHALL_TALENT_READY_TOAST = 127,
+        UI_NEED_ROLL_ONE_HUNDRED = 128,
+        UI_COUNTDOWN_FINISHED = 129,
     }
     -- PlaySound records the kit id so tests can prove the request sound
     -- fires (and, via the setting, that it stays silent when disabled).

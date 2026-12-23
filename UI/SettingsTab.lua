@@ -10,8 +10,9 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.SettingsTab", { "Core.Constants", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Diagnostics", "UI.Widgets", "UI.MainFrame" }, { "Core.Commands" })
+NS.Module("UI.SettingsTab", { "Core.Constants", "Services.PortalServices", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Diagnostics", "UI.Widgets", "UI.MainFrame" }, { "Core.Commands" })
 local ConstantsMod = NS.Mod("Core.Constants")
+local ServicesMod = NS.Mod("Services.PortalServices")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local PresenceMod = NS.Mod("Core.Net.Presence")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
@@ -29,13 +30,21 @@ local UtilMod = NS.Mod("Core.Util")
 -- geometry.
 local SETTINGS_WIDTH = 1228
 
+-- Sound picker geometry (MUB-68): the kit popup lists every grounded kit
+-- two per row in 160x20 items on a 22px vertical / 164px horizontal pitch,
+-- with 4px padding inside the popup box.
+local SOUND_ITEM_W, SOUND_ITEM_H, SOUND_ITEM_PAD = 160, 20, 4
+local SOUND_COL_PITCH = SOUND_ITEM_W + SOUND_ITEM_PAD
+local SOUND_ROW_PITCH = SOUND_ITEM_H + 2
+local SOUND_COLS = 2
+
 -- The settings switches (schema 18) persist per character in
 -- MuberDB.settings; Database.Initialize coerces every value to a
 -- boolean, so the refresh reads them with a plain ~= false test. The
--- checkbox rows are 28px apart; the sound row is a driver-only
--- affordance, so a non-mage never reserves its space and the remaining
--- rows move up (the class cannot change during a session, the same
--- precedent as the My Portals tab).
+-- rows are 28px apart; the sound switch and its kit picker (MUB-68) are
+-- driver-only affordances, so a non-mage never reserves their space and
+-- the remaining rows move up (the class cannot change during a session,
+-- the same precedent as the My Portals tab).
 local SETTINGS_CHECK_SIZE = 24
 local SETTINGS_ROW_PITCH = 28
 
@@ -68,10 +77,22 @@ function UI:BuildSettingsTab(addTab)
             MuberDB.settings.requestSound = not MuberDB.settings.requestSound
             if NS.UI then NS.UI:Refresh() end
         end))
-        SetControlTooltip(self.requestSoundCheck, "Play the party-invite chime whenever a new portal request arrives. Drivers only; the sound plays through your own client.")
+        SetControlTooltip(self.requestSoundCheck, "Play a chime whenever a new portal request arrives, using the sound chosen below. Drivers only; the sound plays through your own client.")
         local label = CreateLabel(settings, "Play a sound whenever there is a new request", 42, y + 2, 560, "GameFontHighlight")
         label:ClearAllPoints()
         label:SetPoint("LEFT", self.requestSoundCheck, "RIGHT", 4, 0)
+        y = y - SETTINGS_ROW_PITCH
+
+        -- The kit picker (MUB-68): the menu button reads the saved kit's
+        -- label and toggles the popup below it; Play auditions the saved
+        -- kit. Both sit on their own row, indented to the switch label,
+        -- and push the remaining rows down for the mage only.
+        self.soundMenuButton = CreateButton(settings, "", 42, y, 200, 24, function()
+            UI:ToggleSoundPopup()
+        end, "Choose the chime that plays for a new portal request.")
+        self.soundPlayButton = CreateButton(settings, "Play", 250, y, 70, 24, function()
+            ServicesMod.PlaySoundTest()
+        end, "Play the chosen chime now.")
         y = y - SETTINGS_ROW_PITCH
     end
 
@@ -122,6 +143,101 @@ function UI:BuildSettingsTab(addTab)
         12, y - 48, SETTINGS_WIDTH, "GameFontDisable")
     footer:SetWordWrap(true)
     self.networkFooter = footer
+
+    -- The kit popup is built last so it stacks above every sibling (the
+    -- network test buttons sit inside its footprint), and only for a mage,
+    -- the class that owns the sound row. The sync seeds the menu label.
+    if UtilMod.IsMage() then
+        self:BuildSoundPopup(settings)
+        self:UpdateSoundPopup()
+    end
+end
+
+-- The kit popup (MUB-68): a black 0.75 fill with a hairline border,
+-- anchored below the menu button. One 160x20 item per grounded kit, two
+-- per row in Constants order; the saved kit wears the gold selection
+-- border. The popup is a child of the tab content, so it hides with the
+-- tab when another tab is selected: no stale open state outlives the tab.
+function UI:BuildSoundPopup(settings)
+    local sounds = ConstantsMod.RequestSounds
+    local rows = math.ceil(#sounds / SOUND_COLS)
+    local width = SOUND_COLS * SOUND_ITEM_W + (SOUND_COLS + 1) * SOUND_ITEM_PAD
+    local height = rows * SOUND_ROW_PITCH + SOUND_ITEM_PAD
+    local popup = CreateFrame("Frame", nil, settings)
+    popup:SetSize(width, height)
+    popup:SetPoint("TOPLEFT", self.soundMenuButton, "BOTTOMLEFT", 0, -4)
+
+    local fill = popup:CreateTexture(nil, "BACKGROUND")
+    fill:SetSize(width, height)
+    fill:SetPoint("TOPLEFT", popup, "TOPLEFT")
+    fill:SetColorTexture(0, 0, 0, 0.75)
+    WidgetsMod.CreateBoxedPanel(popup, 0, 0, width, height, { 1, 1, 1, 0.25 })
+
+    self.soundItems = {}
+    for index, entry in ipairs(sounds) do
+        local col = ((index - 1) % SOUND_COLS) + 1
+        local row = math.floor((index - 1) / SOUND_COLS) + 1
+        local item = CreateFrame("Button", nil, popup)
+        item:SetSize(SOUND_ITEM_W, SOUND_ITEM_H)
+        item:SetPoint("TOPLEFT", popup, "TOPLEFT",
+            SOUND_ITEM_PAD + (col - 1) * SOUND_COL_PITCH,
+            -(SOUND_ITEM_PAD + (row - 1) * SOUND_ROW_PITCH))
+        item:RegisterForClicks("LeftButtonUp")
+
+        local itemFill = item:CreateTexture(nil, "BACKGROUND")
+        itemFill:SetSize(SOUND_ITEM_W, SOUND_ITEM_H)
+        itemFill:SetPoint("TOPLEFT", item, "TOPLEFT")
+        itemFill:SetColorTexture(0, 0, 0, 0.75)
+        local text = item:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        text:SetPoint("LEFT", item, "LEFT", 6, 0)
+        text:SetJustifyH("LEFT")
+        text:SetText(entry.label)
+        item.label = text
+        item.kit = entry.kit
+        item.goldBorder = WidgetsMod.AddSelectionBorder(item, SOUND_ITEM_W, SOUND_ITEM_H)
+        item:SetScript("OnClick", SafeClick(function()
+            MuberDB.settings.requestSoundKit = entry.kit
+            -- Audition on pick: hearing the chime is how the choice lands.
+            ServicesMod.PlaySoundTest(entry.kit)
+            UI:HideSoundPopup()
+            if NS.UI then NS.UI:Refresh() end
+        end))
+        self.soundItems[index] = item
+    end
+    popup:SetShown(false)
+    self.soundPopup = popup
+end
+
+-- The menu button toggles the popup; opening re-syncs the selection so a
+-- kit chosen on another session (or a sanitized fallback) shows correctly.
+function UI:ToggleSoundPopup()
+    if not self.soundPopup then return end
+    if self.soundPopup.shown then
+        self.soundPopup:Hide()
+    else
+        self:UpdateSoundPopup()
+        self.soundPopup:Show()
+    end
+end
+
+function UI:HideSoundPopup()
+    if self.soundPopup then self.soundPopup:Hide() end
+end
+
+-- Sync the picker to the saved kit: the menu button reads the resolved
+-- kit's label and the chosen item wears the gold border. Runs on every
+-- settings refresh and before the popup opens.
+function UI:UpdateSoundPopup()
+    if not self.soundMenuButton then return end
+    local kit = ServicesMod.ResolveRequestSoundKit()
+    local label = ""
+    for _, entry in ipairs(ConstantsMod.RequestSounds) do
+        if entry.kit == kit then label = entry.label; break end
+    end
+    self.soundMenuButton:SetText(label)
+    for _, item in ipairs(self.soundItems or {}) do
+        if item.kit == kit then item.goldBorder:Show() else item.goldBorder:Hide() end
+    end
 end
 
 function UI:RefreshSettings()
@@ -134,6 +250,9 @@ function UI:RefreshSettings()
     local settings = MuberDB and MuberDB.settings
     if self.requestSoundCheck then
         self.requestSoundCheck:SetChecked(not settings or settings.requestSound ~= false)
+        -- The picker follows the same saved state: the menu label and the
+        -- gold border move with the chosen kit.
+        self:UpdateSoundPopup()
     end
     self.autoJoinCheck:SetChecked(not settings or settings.autoJoin ~= false)
     self.showMinimapCheck:SetChecked(not settings or settings.showMinimap ~= false)

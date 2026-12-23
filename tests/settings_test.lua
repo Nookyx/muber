@@ -66,12 +66,57 @@ T.test("MUB-68: a new request chimes for the driver and the switch silences it",
     T.clean(world)
 end)
 
-T.test("MUB-68: the chime never plays for a non-mage", function()
+T.test("MUB-68: the saved kit chimes and an unknown kit falls back to the default", function()
     local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+
+    -- The picked kit chimes instead of the default invite.
+    mage.env.MuberDB.settings.requestSoundKit = "READY_CHECK"
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.settle(world)
+    T.eq(mage.sounds[#mage.sounds], mage.env.SOUNDKIT.READY_CHECK,
+        "the picked kit chimes for the new request")
+
+    -- A kit missing from the client (or a corrupt choice) falls back to the
+    -- default invite chime rather than silencing the request.
+    mage.env.MuberDB.settings.requestSoundKit = "NOT_A_KIT"
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "IF"))
+    T.settle(world)
+    T.eq(mage.sounds[#mage.sounds], mage.env.SOUNDKIT.IG_PLAYER_INVITE,
+        "an unknown kit falls back to the default invite chime")
+    T.clean(world)
+end)
+
+T.test("MUB-68: the Play audition ignores the switch and the non-mage refusal holds", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+
+    -- The audition plays even with the request sound switched off: hearing
+    -- a candidate is how the player chooses it.
+    mage.env.MuberDB.settings.requestSound = false
+    T.ok(mage.env.Muber.Services.PlaySoundTest("MAP_PING"),
+        "the audition plays with the switch off")
+    T.eq(mage.sounds[#mage.sounds], mage.env.SOUNDKIT.MAP_PING,
+        "the auditioned kit played")
+
+    -- With no explicit kit the audition plays the resolved saved kit.
+    T.ok(mage.env.Muber.Services.PlaySoundTest(),
+        "the audition plays the saved kit")
+    T.eq(mage.sounds[#mage.sounds], mage.env.SOUNDKIT.IG_PLAYER_INVITE,
+        "the saved default kit played")
+
+    -- The non-mage refusals cover the audition too.
     local warrior = world:addClient("W", { class = "Warrior" })
     T.settle(world)
     T.eq(warrior.env.Muber.Services.PlayRequestSound(), false,
         "PlayRequestSound refuses for a non-mage")
+    T.eq(warrior.env.Muber.Services.PlaySoundTest("READY_CHECK"), false,
+        "PlaySoundTest refuses for a non-mage")
     T.eq(warrior.sounds, nil, "no sound was played")
     T.clean(world)
 end)
@@ -150,6 +195,8 @@ T.test("MUB-68: settings default on and keep an explicit off", function()
     T.eq(settings.requestSound, true, "requestSound defaults on")
     T.eq(settings.autoJoin, true, "autoJoin defaults on")
     T.eq(settings.showMinimap, true, "showMinimap defaults on")
+    T.eq(settings.requestSoundKit, "IG_PLAYER_INVITE",
+        "requestSoundKit defaults to the invite chime")
     T.clean(world)
 
     local world2 = T.newWorld()
@@ -159,7 +206,33 @@ T.test("MUB-68: settings default on and keep an explicit off", function()
     T.eq(settings2.autoJoin, false, "an explicit off survives Initialize")
     T.eq(settings2.requestSound, true, "a missing switch falls back to on")
     T.eq(settings2.showMinimap, true, "a missing switch falls back to on")
+    T.eq(settings2.requestSoundKit, "IG_PLAYER_INVITE",
+        "a missing kit falls back to the default")
     T.clean(world2)
+
+    -- A saved kit survives Initialize only when it is one of the grounded
+    -- Constants.RequestSounds kits; a corrupt or unknown choice falls back
+    -- to the default so a bad save can never silence the request chime.
+    local world3 = T.newWorld()
+    local kit = world3:addClient("Kit", { db = { settings = { requestSoundKit = "MAP_PING" } } })
+    T.settle(world3)
+    T.eq(kit.env.MuberDB.settings.requestSoundKit, "MAP_PING",
+        "a grounded kit survives Initialize")
+
+    local world4 = T.newWorld()
+    local corrupt = world4:addClient("Corrupt", { db = { settings = { requestSoundKit = "NOT_A_KIT" } } })
+    T.settle(world4)
+    T.eq(corrupt.env.MuberDB.settings.requestSoundKit, "IG_PLAYER_INVITE",
+        "an unknown kit falls back to the default")
+
+    local world5 = T.newWorld()
+    local nonString = world5:addClient("NonString", { db = { settings = { requestSoundKit = 42 } } })
+    T.settle(world5)
+    T.eq(nonString.env.MuberDB.settings.requestSoundKit, "IG_PLAYER_INVITE",
+        "a non-string kit falls back to the default")
+    T.clean(world3)
+    T.clean(world4)
+    T.clean(world5)
 end)
 
 -- ---------------------------------------------------------------------------
@@ -194,6 +267,69 @@ T.test("MUB-68: the Settings tab carries the three switches", function()
     T.clean(world)
 end)
 
+T.test("MUB-68: the sound picker offers the kit menu, the popup and the Play audition", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("settings")
+
+    -- The picker row: the menu button reads the saved kit's label, the Play
+    -- button auditions it, and the popup starts hidden.
+    T.ok(ui.soundMenuButton, "the sound menu button exists for a mage")
+    T.eq(ui.soundMenuButton.text, "Party Invite",
+        "the menu button reads the default kit's label")
+    T.ok(ui.soundPlayButton, "the Play audition button exists")
+    T.ok(ui.soundPopup, "the kit popup is built")
+    T.eq(ui.soundPopup.shown, false, "the popup starts hidden")
+
+    -- The menu button toggles the popup.
+    ui.soundMenuButton:GetScript("OnClick")(ui.soundMenuButton)
+    T.eq(ui.soundPopup.shown, true, "the menu button opens the popup")
+    ui.soundMenuButton:GetScript("OnClick")(ui.soundMenuButton)
+    T.eq(ui.soundPopup.shown, false, "a second click closes it")
+
+    -- The popup carries every grounded kit, two per row in Constants order.
+    local kits = client.env.Muber.Constants.RequestSounds
+    T.eq(#ui.soundItems, #kits, "the popup lists every grounded kit")
+    T.eq(ui.soundItems[1].label.text, "Party Invite", "the first item is the default kit")
+    T.eq(ui.soundItems[1].width, 160, "the item is 160px wide")
+    T.eq(ui.soundItems[1].height, 20, "the item is 20px tall")
+    T.eq(ui.soundItems[2].points[1][4], 4 + 164, "the second column sits one pitch right")
+    T.eq(ui.soundItems[2].points[1][5], -4, "the second column shares the first row")
+    T.eq(ui.soundItems[3].points[1][4], 4, "the third item starts the second row")
+    T.eq(ui.soundItems[3].points[1][5], -(4 + 22), "the second row sits one pitch down")
+
+    -- Clicking an item selects it, auditions it, hides the popup and moves
+    -- the menu button label; the selected item wears the gold border.
+    ui.soundMenuButton:GetScript("OnClick")(ui.soundMenuButton)
+    local readyItem
+    for _, item in ipairs(ui.soundItems) do
+        if item.kit == "READY_CHECK" then readyItem = item end
+    end
+    T.ok(readyItem, "the popup carries the Ready Check kit")
+    readyItem:GetScript("OnClick")(readyItem)
+    T.eq(client.env.MuberDB.settings.requestSoundKit, "READY_CHECK",
+        "the item click persisted the kit")
+    T.eq(client.sounds[#client.sounds], client.env.SOUNDKIT.READY_CHECK,
+        "the click auditioned the picked kit")
+    T.eq(ui.soundPopup.shown, false, "the popup hides after the pick")
+    T.eq(ui.soundMenuButton.text, "Ready Check",
+        "the menu button reads the new kit")
+    T.ok(readyItem.goldBorder.parts[1].shown, "the picked item wears the gold border")
+    T.ok(not ui.soundItems[1].goldBorder.parts[1].shown,
+        "the former pick lost its border")
+
+    -- The Play button auditions the saved kit even with the switch off.
+    client.sounds = {}
+    client.env.MuberDB.settings.requestSound = false
+    ui.soundPlayButton:GetScript("OnClick")(ui.soundPlayButton)
+    T.eq(#client.sounds, 1, "Play auditioned exactly one kit")
+    T.eq(client.sounds[1], client.env.SOUNDKIT.READY_CHECK,
+        "Play played the saved kit")
+    T.clean(world)
+end)
+
 T.test("MUB-68: the request-sound row is not built for a non-mage", function()
     local world = T.newWorld()
     local client = world:addClient("W", { class = "Warrior" })
@@ -201,6 +337,9 @@ T.test("MUB-68: the request-sound row is not built for a non-mage", function()
     local ui = openWindow(client)
     ui:SelectTab("settings")
     T.eq(ui.requestSoundCheck, nil, "no sound row, no reserved space")
+    T.eq(ui.soundMenuButton, nil, "no sound picker for a non-mage")
+    T.eq(ui.soundPlayButton, nil, "no Play button for a non-mage")
+    T.eq(ui.soundPopup, nil, "no sound popup for a non-mage")
     T.ok(ui.autoJoinCheck, "the auto-join row still exists")
     T.ok(ui.showMinimapCheck, "the minimap row still exists")
     T.clean(world)

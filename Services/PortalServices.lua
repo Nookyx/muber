@@ -128,16 +128,47 @@ local function ChatMessagingLocked()
 end
 
 -- MUB-68: the driver-side chime for a new portal request. The Settings tab
--- only builds the switch for Mages, and the switch persists per character;
--- the sound APIs are guarded like every optional client surface, so a client
--- without SOUNDKIT simply stays silent.
+-- only builds the switch and the kit picker for Mages, and both persist per
+-- character; the sound APIs are guarded like every optional client surface,
+-- so a client without SOUNDKIT simply stays silent.
+
+-- The saved kit resolved against the grounded Constants.RequestSounds list:
+-- a missing, corrupt or unknown choice falls back to the default invite
+-- chime, so a bad save can never silence the request sound.
+function Services.ResolveRequestSoundKit()
+    local settings = MuberDB and MuberDB.settings
+    local kit = settings and settings.requestSoundKit
+    if type(kit) == "string" then
+        for _, entry in ipairs(ConstantsMod.RequestSounds or {}) do
+            if entry.kit == kit then return kit end
+        end
+    end
+    return ConstantsMod.DefaultRequestSoundKit
+end
+
+-- Play one kit by SOUNDKIT name; guarded like the client's sound surface,
+-- so a client without PlaySound or without the kit stays silent.
+local function PlaySoundKit(kit)
+    if type(PlaySound) ~= "function" or type(SOUNDKIT) ~= "table" then return false end
+    local id = SOUNDKIT[kit]
+    if not id then return false end
+    pcall(PlaySound, id)
+    return true
+end
+
 function Services.PlayRequestSound()
     if not UtilMod.IsMage() then return false end
     local settings = MuberDB and MuberDB.settings
     if not settings or not settings.requestSound then return false end
-    if type(PlaySound) ~= "function" or type(SOUNDKIT) ~= "table" or not SOUNDKIT.IG_PLAYER_INVITE then return false end
-    pcall(PlaySound, SOUNDKIT.IG_PLAYER_INVITE)
-    return true
+    return PlaySoundKit(Services.ResolveRequestSoundKit())
+end
+
+-- Audition for the Settings Play button: plays the given kit, or the
+-- resolved saved kit with none, regardless of the on/off switch, so the
+-- player can hear a candidate before choosing it.
+function Services.PlaySoundTest(kit)
+    if not UtilMod.IsMage() then return false end
+    return PlaySoundKit(type(kit) == "string" and kit or Services.ResolveRequestSoundKit())
 end
 
 -- MUB-69: the auto-invite on accept. C_PartyInfo.InviteUnit is the published
