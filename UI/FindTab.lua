@@ -95,13 +95,13 @@ local function CreateMageRow(scrollChild, index)
 
     -- The texts anchor LEFT-to-ROW so they center vertically on the 26px
     -- row at any font height; the old TOPLEFT y-offset assumed a taller
-    -- line than GameFontHighlightSmall has and read low in game.
-    row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    -- line than GameFontHighlight has and read low in game.
+    row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.nameText:SetPoint("LEFT", row, "LEFT", NAME_COL_X, 0)
     row.nameText:SetWidth(NAME_COL_WIDTH)
     row.nameText:SetJustifyH("LEFT")
 
-    row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.zoneText:SetPoint("LEFT", row, "LEFT", ZONE_COL_X, 0)
     row.zoneText:SetWidth(ZONE_COL_WIDTH)
     row.zoneText:SetJustifyH("LEFT")
@@ -112,7 +112,7 @@ local function CreateMageRow(scrollChild, index)
         icon:SetSize(PORTAL_ICON_SIZE, PORTAL_ICON_SIZE)
         icon:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -3)
         icon:Hide()
-        local price = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        local price = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
         price:SetPoint("LEFT", icon, "RIGHT", 4, 0)
         price:SetJustifyH("LEFT")
         price:Hide()
@@ -130,7 +130,7 @@ local function CreateMageRow(scrollChild, index)
     row.ratingIcon:SetPoint("TOPLEFT", row, "TOPLEFT", RATING_COL_X, -(ROW_HEIGHT - RATING_ICON_SIZE) / 2)
     row.ratingIcon:SetTexture(ConstantsMod.StarIcon)
     row.ratingIcon:Hide()
-    row.ratingText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.ratingText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.ratingText:SetPoint("LEFT", row.ratingIcon, "RIGHT", 4, 0)
     row.ratingText:SetJustifyH("LEFT")
     row.ratingText:Hide()
@@ -300,7 +300,7 @@ function UI:BuildFindTab(addTab)
     -- The selected driver's note line, in the band between the list and
     -- the request box (list ends -429, box starts -454). Hidden unless
     -- the selected listing carries a note (RefreshFind).
-    self.noteText = CreateLabel(find, "", 12, -437, LIST_WIDTH, "GameFontHighlightSmall")
+    self.noteText = CreateLabel(find, "", 12, -437, LIST_WIDTH, "GameFontHighlight")
     self.noteText:SetShown(false)
 
     -- The request box (MUB-51/MUB-54): the hairline border around the whole
@@ -330,7 +330,7 @@ function UI:BuildFindTab(addTab)
             UI:Refresh()
         end))
         button:Hide()
-        local price = CreateLabel(find, "", x - 6, -520, DEST_SIZE + 12, "GameFontDisableSmall")
+        local price = CreateLabel(find, "", x - 6, -520, DEST_SIZE + 12, "GameFontDisable")
         price:SetJustifyH("CENTER")
         price:Hide()
         self.destButtons[#self.destButtons + 1] = {
@@ -383,7 +383,7 @@ function UI:BuildFindTab(addTab)
     self.findFoodIcon:SetSize(18, 18)
     self.findFoodIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 54, -539)
     self.findFoodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
-    self.findFoodLabel = CreateLabel(find, "", 76, -542, 84, "GameFontHighlightSmall")
+    self.findFoodLabel = CreateLabel(find, "", 76, -542, 84, "GameFontHighlight")
     self.waterCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
     self.waterCheck:SetSize(24, 24)
     self.waterCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 168, -536)
@@ -396,7 +396,7 @@ function UI:BuildFindTab(addTab)
     self.findWaterIcon:SetSize(18, 18)
     self.findWaterIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 198, -539)
     self.findWaterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
-    self.findWaterLabel = CreateLabel(find, "", 220, -542, 84, "GameFontHighlightSmall")
+    self.findWaterLabel = CreateLabel(find, "", 220, -542, 84, "GameFontHighlight")
     self.foodCheck:Hide()
     self.findFoodIcon:Hide()
     self.findFoodLabel:Hide()
@@ -404,7 +404,7 @@ function UI:BuildFindTab(addTab)
     self.findWaterIcon:Hide()
     self.findWaterLabel:Hide()
 
-    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, -568, LIST_WIDTH, "GameFontHighlightSmall")
+    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, -568, LIST_WIDTH, "GameFontHighlight")
 
     -- The rate-driver row. Five star buttons appear while any
     -- outgoing ride is Accepted and unreviewed (the same predicate
@@ -413,7 +413,7 @@ function UI:BuildFindTab(addTab)
     -- stale row. The rate row sits inside the request box (box bottom
     -- -629), inset 12px from the border like every other control in the
     -- box; the stars at y=-605 end well above the content bottom.
-    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, -608, 104, "GameFontHighlightSmall")
+    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, -608, 104, "GameFontHighlight")
     self.rateStars = {}
     -- MUB-47: the stars start dim and hovering star N colors stars
     -- 1..N back to natural. The dim is a vertex color, not alpha: the
@@ -461,7 +461,7 @@ function UI:BuildFindTab(addTab)
         self.rateStars[rating] = star
         star:Hide()
     end
-    self.rateRatedLabel = CreateLabel(find, "", 132, -608, 300, "GameFontHighlightSmall")
+    self.rateRatedLabel = CreateLabel(find, "", 132, -608, 300, "GameFontHighlight")
     self.rateLabel:Hide()
     self.rateRatedLabel:Hide()
 
@@ -471,7 +471,7 @@ function UI:BuildFindTab(addTab)
     -- content's left margin, inside the content bottom (-644).
     self.manualNote = CreateLabel(find,
         "Portal casting, grouping, and payment remain manual.",
-        12, -633, LIST_WIDTH, "GameFontDisableSmall")
+        12, -633, LIST_WIDTH, "GameFontDisable")
 end
 
 function UI:RefreshFind()

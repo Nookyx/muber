@@ -81,7 +81,7 @@ function UI:BuildStatsTab(addTab)
         for index = 1, STATS_LABELS_PER_COLUMN do
             local y = -37 - (index - 1) * STATS_LINE_PITCH
             local label = CreateLabel(stats, "", STATS_COLUMN_X[key], y,
-                STATS_LABEL_WIDTH, "GameFontHighlightSmall")
+                STATS_LABEL_WIDTH, "GameFontHighlight")
             label:Hide()
             self.statsLines[key][index] = label
             self.statsLineY[key][index] = y
@@ -91,7 +91,7 @@ function UI:BuildStatsTab(addTab)
             -- subheader) or the pool slot is spare. The icon anchors
             -- CENTER-to-LEFT of the label so it centers vertically on the
             -- text line at any font height (a TOPLEFT offset assumed a
-            -- taller line than GameFontHighlightSmall has).
+            -- taller line than GameFontHighlight has).
             local icon = stats:CreateTexture(nil, "ARTWORK")
             icon:SetSize(16, 16)
             icon:SetPoint("CENTER", label, "LEFT", -14, 0)

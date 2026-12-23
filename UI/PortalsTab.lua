@@ -148,10 +148,10 @@ function UI:BuildPortalsTab(addTab)
                 -- check, visible always and disabled while unlearned>.
                 -- The name label takes the mouse so it can carry the
                 -- hover explanation.
-                local nameLabel = CreateLabel(holder, portal.name, 40, -6, 104, "GameFontHighlightSmall")
+                local nameLabel = CreateLabel(holder, portal.name, 40, -6, 104, "GameFontHighlight")
                 nameLabel:EnableMouse(true)
 
-                local unlearnedLabel = CreateLabel(holder, "(unlearned)", 148, -6, 80, "GameFontDisableSmall")
+                local unlearnedLabel = CreateLabel(holder, "(unlearned)", 148, -6, 80, "GameFontDisable")
                 unlearnedLabel:SetTextColor(0.55, 0.55, 0.55)
                 unlearnedLabel:Hide()
 
@@ -193,9 +193,9 @@ function UI:BuildPortalsTab(addTab)
                     end)
                 priceEdit:SetPoint("TOPLEFT", holder, "TOPLEFT", 266, -4)
 
-                local gLabel = CreateLabel(holder, "g", 310, -6, 12, "GameFontHighlightSmall")
-                local defaultLabel = CreateLabel(holder, "default", 324, -6, 50, "GameFontDisableSmall")
-                local freeLabel = CreateLabel(holder, "|cff78c778FREE|r", 266, -6, 50, "GameFontHighlightSmall")
+                local gLabel = CreateLabel(holder, "g", 310, -6, 12, "GameFontHighlight")
+                local defaultLabel = CreateLabel(holder, "default", 324, -6, 50, "GameFontDisable")
+                local freeLabel = CreateLabel(holder, "|cff78c778FREE|r", 266, -6, 50, "GameFontHighlight")
                 freeLabel:Hide()
 
                 self.portalRows[#self.portalRows + 1] = {
@@ -219,14 +219,14 @@ function UI:BuildPortalsTab(addTab)
         self.defaultPriceCoin:SetSize(14, 14)
         self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -186)
         self.defaultPriceCoin:SetTexture(ConstantsMod.CoinIcon)
-        self.defaultPriceLabel = CreateLabel(portals, "Default price", 34, -188, 90, "GameFontNormalSmall")
+        self.defaultPriceLabel = CreateLabel(portals, "Default price", 34, -188, 90, "GameFontNormal")
         self.defaultPriceEdit = CreateNumericEditBox(portals, 40, MuberDB.defaultPrice,
             "Enter the default advertised price in gold, up to two decimals. 0 means free. A portal with its own price ignores the default.",
             function(self, text)
                 if ServicesMod.SetPrice(nil, text) then self.lastText = text end
             end)
         self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 128, -185)
-        self.defaultPriceGLabel = CreateLabel(portals, "g", 172, -188, 12, "GameFontHighlightSmall")
+        self.defaultPriceGLabel = CreateLabel(portals, "g", 172, -188, 12, "GameFontHighlight")
 
         self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.freeCheck:SetSize(24, 24)
@@ -237,7 +237,7 @@ function UI:BuildPortalsTab(addTab)
         SetControlTooltip(self.freeCheck, "List every enabled portal at 0 gold. Unchecking restores your saved prices.")
         -- Anchor the label LEFT to the checkbox's RIGHT edge so
         -- its vertical center matches the 24px checkbox.
-        self.freePortalsLabel = CreateLabel(portals, "Free portals (all prices 0)", 228, -181, 240, "GameFontHighlightSmall")
+        self.freePortalsLabel = CreateLabel(portals, "Free portals (all prices 0)", 228, -181, 240, "GameFontHighlight")
         self.freePortalsLabel:ClearAllPoints()
         self.freePortalsLabel:SetPoint("LEFT", self.freeCheck, "RIGHT", 4, 0)
 
@@ -274,7 +274,7 @@ function UI:BuildPortalsTab(addTab)
         self.foodIcon:SetSize(18, 18)
         self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -78)
         self.foodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
-        self.foodLabel = CreateLabel(portals, "Food", 658, -81, 44, "GameFontHighlightSmall")
+        self.foodLabel = CreateLabel(portals, "Food", 658, -81, 44, "GameFontHighlight")
         self.offerFoodCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.offerFoodCheck:SetSize(24, 24)
         self.offerFoodCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 706, -75)
@@ -288,18 +288,18 @@ function UI:BuildPortalsTab(addTab)
                 if ServicesMod.SetMuberEatsPrice("food", text) then self.lastText = text end
             end)
         self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 736, -77)
-        self.foodGLabel = CreateLabel(portals, "g", 780, -79, 12, "GameFontHighlightSmall")
+        self.foodGLabel = CreateLabel(portals, "g", 780, -79, 12, "GameFontHighlight")
         -- The green FREE marker sits in the "g" suffix's place; the
         -- Refresh swaps the two while a free offer stands. Hidden at
         -- build like the portal rows' free labels.
-        self.foodFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 780, -79, 50, "GameFontHighlightSmall")
+        self.foodFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 780, -79, 50, "GameFontHighlight")
         self.foodFreeLabel:Hide()
 
         self.waterIcon = portals:CreateTexture(nil, "ARTWORK")
         self.waterIcon:SetSize(18, 18)
         self.waterIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -112)
         self.waterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
-        self.waterLabel = CreateLabel(portals, "Water", 658, -115, 44, "GameFontHighlightSmall")
+        self.waterLabel = CreateLabel(portals, "Water", 658, -115, 44, "GameFontHighlight")
         self.offerWaterCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.offerWaterCheck:SetSize(24, 24)
         self.offerWaterCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 706, -109)
@@ -313,8 +313,8 @@ function UI:BuildPortalsTab(addTab)
                 if ServicesMod.SetMuberEatsPrice("water", text) then self.lastText = text end
             end)
         self.waterEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 736, -111)
-        self.waterGLabel = CreateLabel(portals, "g", 780, -113, 12, "GameFontHighlightSmall")
-        self.waterFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 780, -113, 50, "GameFontHighlightSmall")
+        self.waterGLabel = CreateLabel(portals, "g", 780, -113, 12, "GameFontHighlight")
+        self.waterFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 780, -113, 50, "GameFontHighlight")
         self.waterFreeLabel:Hide()
 
         -- The single global driver note. The row spans the full
@@ -336,7 +336,7 @@ function UI:BuildPortalsTab(addTab)
                 if ServicesMod.SetNote(text) then self.lastText = text end
             end)
         self.noteEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 118, -211)
-        self.noteLabel = CreateLabel(portals, "Driver note", 12, -324, 80, "GameFontNormalSmall")
+        self.noteLabel = CreateLabel(portals, "Driver note", 12, -324, 80, "GameFontNormal")
         self.noteLabel:ClearAllPoints()
         self.noteLabel:SetPoint("RIGHT", self.noteEdit, "LEFT", -4, 0)
 
@@ -364,7 +364,7 @@ function UI:BuildPortalsTab(addTab)
             -- hover highlight (the child buttons still own their clicks).
             rowHolder:EnableMouse(true)
             AddRowHover(rowHolder)
-            rowHolder.label = CreateLabel(rowHolder, "", 0, 0, 1052, "GameFontHighlightSmall")
+            rowHolder.label = CreateLabel(rowHolder, "", 0, 0, 1052, "GameFontHighlight")
             -- RefreshPortals() wires per-item Accept/Decline handlers
             -- before showing a row; the creation-time handlers are no-ops
             -- so a stale row index can never fire ReplyToRequest.

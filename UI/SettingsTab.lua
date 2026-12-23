@@ -48,7 +48,7 @@ function UI:BuildSettingsTab(addTab)
     local settings = addTab("settings", "Settings", tabIcons.Network)
     self.networkLines = {}
     for index = 1, 3 do
-        self.networkLines[index] = CreateLabel(settings, "", 12, -12 - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlightSmall")
+        self.networkLines[index] = CreateLabel(settings, "", 12, -12 - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlight")
     end
 
     -- The settings switches. Each row is a checkbox with its label
@@ -69,7 +69,7 @@ function UI:BuildSettingsTab(addTab)
             if NS.UI then NS.UI:Refresh() end
         end))
         SetControlTooltip(self.requestSoundCheck, "Play the party-invite chime whenever a new portal request arrives. Drivers only; the sound plays through your own client.")
-        local label = CreateLabel(settings, "Play a sound whenever there is a new request", 42, y + 2, 560, "GameFontHighlightSmall")
+        local label = CreateLabel(settings, "Play a sound whenever there is a new request", 42, y + 2, 560, "GameFontHighlight")
         label:ClearAllPoints()
         label:SetPoint("LEFT", self.requestSoundCheck, "RIGHT", 4, 0)
         y = y - SETTINGS_ROW_PITCH
@@ -86,7 +86,7 @@ function UI:BuildSettingsTab(addTab)
         if NS.UI then NS.UI:Refresh() end
     end))
     SetControlTooltip(self.autoJoinCheck, "Join MuberNet automatically when you log in. With this off, use the Connect button on the Find tab (or /muber connect) to join yourself.")
-    local autoJoinLabel = CreateLabel(settings, "Automatically join MuberNet on login", 42, y + 2, 560, "GameFontHighlightSmall")
+    local autoJoinLabel = CreateLabel(settings, "Automatically join MuberNet on login", 42, y + 2, 560, "GameFontHighlight")
     autoJoinLabel:ClearAllPoints()
     autoJoinLabel:SetPoint("LEFT", self.autoJoinCheck, "RIGHT", 4, 0)
     y = y - SETTINGS_ROW_PITCH
@@ -100,7 +100,7 @@ function UI:BuildSettingsTab(addTab)
         if NS.UI then NS.UI:Refresh() end
     end))
     SetControlTooltip(self.showMinimapCheck, "Show the minimap button that opens this window. Hiding it keeps your saved drag position for when you show it again.")
-    local minimapLabel = CreateLabel(settings, "Show Minimap Button", 42, y + 2, 560, "GameFontHighlightSmall")
+    local minimapLabel = CreateLabel(settings, "Show Minimap Button", 42, y + 2, 560, "GameFontHighlight")
     minimapLabel:ClearAllPoints()
     minimapLabel:SetPoint("LEFT", self.showMinimapCheck, "RIGHT", 4, 0)
 
@@ -119,7 +119,7 @@ function UI:BuildSettingsTab(addTab)
     -- it right after the request flow.
     local footer = CreateLabel(settings,
         "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery.",
-        12, y - 48, SETTINGS_WIDTH, "GameFontDisableSmall")
+        12, y - 48, SETTINGS_WIDTH, "GameFontDisable")
     footer:SetWordWrap(true)
     self.networkFooter = footer
 end

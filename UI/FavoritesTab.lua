@@ -79,7 +79,7 @@ local function CreateFavoriteRow(scrollChild, index)
     -- Line 1: the name in mage blue, the presence circle (the same
     -- friends-status atlas the Find status line uses) centered on the name
     -- line through its anchor, and the status label.
-    row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.nameText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NAME_TEXT_X, FAV_LINE1_Y)
     row.nameText:SetWidth(FAV_NAME_TEXT_WIDTH)
     row.nameText:SetJustifyH("LEFT")
@@ -88,14 +88,14 @@ local function CreateFavoriteRow(scrollChild, index)
     row.presenceDot:SetSize(FAV_DOT_SIZE, FAV_DOT_SIZE)
     row.presenceDot:SetPoint("RIGHT", row.nameText, "LEFT", -6, 0)
 
-    row.statusText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.statusText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.statusText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_STATUS_X, FAV_LINE1_Y)
     row.statusText:SetWidth(FAV_STATUS_WIDTH)
     row.statusText:SetJustifyH("LEFT")
 
     -- Line 2: the location, then the rating (bundled star plus the number)
     -- and the offering indicator. All three hide when the state is unknown.
-    row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.zoneText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_ZONE_X, FAV_LINE2_Y)
     row.zoneText:SetWidth(FAV_ZONE_WIDTH)
     row.zoneText:SetJustifyH("LEFT")
@@ -105,12 +105,12 @@ local function CreateFavoriteRow(scrollChild, index)
     row.ratingIcon:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RATING_ICON_X, FAV_LINE2_Y - 1)
     row.ratingIcon:SetTexture(ConstantsMod.StarIcon)
 
-    row.ratingText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.ratingText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.ratingText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RATING_TEXT_X, FAV_LINE2_Y)
     row.ratingText:SetWidth(FAV_RATING_TEXT_WIDTH)
     row.ratingText:SetJustifyH("LEFT")
 
-    row.offeringText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.offeringText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.offeringText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_OFFERING_X, FAV_LINE2_Y)
     row.offeringText:SetWidth(FAV_OFFERING_WIDTH)
     row.offeringText:SetJustifyH("LEFT")
@@ -188,7 +188,7 @@ function UI:BuildFavoritesTab(addTab)
     self.favRows = {}
     self.favEmpty = WidgetsMod.CreateLabel(favorites,
         "No favorite drivers yet. Use the chocolate box icon on a Find a Portal row.",
-        12, -135, FAV_LIST_WIDTH, "GameFontHighlightSmall")
+        12, -135, FAV_LIST_WIDTH, "GameFontHighlight")
     self.favEmpty:SetJustifyH("CENTER")
     self.favEmpty:SetShown(false)
 end
