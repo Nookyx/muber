@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0-beta.7
+- MUB-55: favorites rows become two rows - presence circle, mage-blue name and green/red Online/Offline label on line one; current location, star rating and a green Offering indicator on line two (each hidden when unknown) - and the note column moves closer to the name. Wire: the driver beacon carries the average rating as additive field 12; older clients ignore it and newer clients hide the rating against them. No schema change.
+- MUB-56: every Statistics row carries its own icon (faction portal atlas, coin, star, conjured food, note, green status circle; city rows the city portal icons), and the per-city tables always list every city of your own faction, zero rows included - a Horde client never sees an Alliance city. No wire or schema change.
+- MUB-59: a tab refresh failure is contained and attributed: a failing badge or tab refresh prints one diagnostic naming the tab instead of surfacing from the control you clicked (the beta.6 star-click error was not reproducible in the shipped code; this contains and attributes any residual failure). No wire or schema change.
+- MUB-60: mage names render in mage blue (#3FC7EB) in every list: Find rows, the selection label, the latest-request line, My Portals request rows and Favorites rows. No wire or schema change.
+
 ## 0.15.0-beta.6
 - MUB-54: seven playtest tweaks: My Portals rows gain a 4px gap (36px pitch, the lower bands shift down with them), the request box loses its dark fill and takes the hairline border color with its content inset 12px, the Request Portal button hides entirely while no mage and portal are selected, the Find empty-state message uses the larger highlight font, the Network Help button's tooltip names the command help, and "Portal casting, grouping, and payment remain manual." moves from the Network footer to the bottom of Find a Portal. No wire or schema change.
 - MUB-55: the Favorites tab becomes a table: gold "Mage" / "Note" column headers over a hairline divider, aligned columns, and a right-edge remove icon (new bundled `Media/Remove.tga`) replaces the plain text button (revises MUB-50). No wire or schema change.
