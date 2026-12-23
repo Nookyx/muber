@@ -595,3 +595,53 @@ Cleanup after the round (then relog; Initialize restores the defaults):
     /run MuberDB.outgoing={}
     /run MuberDB.incoming={}
     /run MuberDB.stats={provider={portals=0,gold=0,reviewsReceived=0,reviewPoints=0,muberEats=0,perCity={}},rider={requests=0,accepted=0,gold=0,muberEatsRequested=0,perCity={}}}
+## 19. Beta.9 round (MUB-64 rating column, MUB-65 Rune of Portals count)
+
+Beta.9 carries the post-beta.8 requests and is UI-only: no wire or schema
+change (the 250-byte budget analysis found the worst-case D beacon at
+201/250 bytes on Forever, so no packet change was needed). MUB-64 adds a
+Rating column to the Find listing rows: each driver's average (star +
+one-decimal) already rides beacon field 12 and is stored on every listing, so
+the Find rows now render it for every user, not only the favorites they
+track. MUB-65 adds the Rune of Portals bag count to the My Portals header:
+the count reads live (C_Item.GetItemCount) and the item's own icon
+(C_Item.GetItemInfoInstant) draws at the header top-right; a failed read
+degrades to 0 with no icon. Client constraints as before: A is a level 38
+Horde Mage with no portal spells learned; B is a trial whose sends never
+reach A. Everything below is single-client; the listings are seeded locally.
+
+1. MUB-64 rating column: open the Find tab. The rated listing (Zed, seeded
+   with rating 4.5) shows a gold star and "4.5" in the Rating column between
+   the Portals and Favorite columns; the unrated listing (Kara) shows no star
+   and no score. The gold "Rating" column header sits above the column.
+2. MUB-64 rating column fit: the star and score sit between the last portal
+   price and the Favorite toggle with no overlap or clipping, and the row
+   still highlights white on hover.
+3. MUB-65 rune count: open the My Portals tab. The header top-right shows the
+   Rune of Portals icon and the bag count. The count matches the number of
+   Rune of Portals in the bags (a character carrying none shows 0), and the
+   icon is the item's own rune art, not a placeholder or a blank.
+4. MUB-65 rune count fit: the [icon][count] block is right-aligned at the
+   header right edge, does not overlap the "Portal service:" state label or
+   the column headers below it, and the icon and count center on one vertical
+   line.
+5. MUB-61 carry-over: this beta.9 install is a fresh folder copy (delete then
+   copy, per the playtest skill). Log in and watch for the "Couldn't open
+   .../Media/Star.tga" error. A clean login (no error, the star still renders
+   on the rate row) closes MUB-61.
+
+### Beta.9 seeds (Horde only, 255-char safe)
+
+Client A is Horde, so every portal code below is a Horde destination. Each
+`/run` line stays at or below the 255-character chat cap (KNOWLEDGE.md). Run
+the line in chat, then open the Muber window and switch to the Find tab.
+
+The two Find listings for the MUB-64 rating column: one rated (Zed, to prove
+the star and average render) and one unrated (Kara, to prove an unrated driver
+shows no star). The listing is runtime state: it expires with its TTL and is
+gone after a reload or relog, so it needs no cleanup. The rune count (MUB-65)
+reads the character's real bags and cannot be seeded with `/run`; a character
+carrying no Rune of Portals shows 0, so a positive count needs the mage to
+carry the consumable.
+
+    /run Muber.State.listings={zedarcher={name="Zed Archer",zone="Orgrimmar",prices={ORG=2},seen=time(),rating=4.5},karavane={name="Kara Vane",zone="Thunder Bluff",prices={ORG=3},seen=time()}}

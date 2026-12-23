@@ -6,7 +6,7 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-64
+Next ticket id: MUB-66
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -36,3 +36,5 @@ Next ticket id: MUB-64
 | MUB-62 | feature | Global table batch: header gap, header size, gold text, row hover | awaiting confirmation | - | Shipped (beta.8): every header at the golden status font (GameFontNormal, #ffd100) with a 6px divider-to-row gap on all tabs; every gold/price amount in the shared selection gold; the white hover highlight on Find listings, My Portals requests and Favorites rows. Proof: VERIFICATION.md section 18. |
 | MUB-63 | feature | Find tab status area: gold label, Connect/Disconnect, row polish | awaiting confirmation | - | Shipped (beta.8): golden "MuberNet Status:" label, the state value and the Connect/Disconnect toggle (moved from the Network tab) right of the indicator; "Connected - N Drivers offering" / "Disconnected"; red offline dot; Favorite column header; row text vertically centred; gold prices; the rate row inside the request box. Proof: VERIFICATION.md section 18. |
 | MUB-60 | feature | mage-blue driver names in every list | awaiting confirmation | - | Filed from the 2026-12-23 beta.6 playtest. Shipped (9771812): #3FC7EB on all five name renders (Find rows, selection label, latest-request line, My Portals request rows, Favorites rows). Proof: VERIFICATION.md section 17 item 3. |
+| MUB-64 | feature | Find listing rows show each driver's average rating | awaiting confirmation | - | Filed from the 2026-12-23 post-beta.8 request. Shipped (da6b432): a Rating column (star + one-decimal average) on every Find listing row, sourced from the rating that already rides beacon field 12 and is stored on every listing, so all users see all drivers' scores while browsing; a driver with no reviews shows no star. The driver's own rating stays in Statistics. UI-only, wire-compatible. Outstanding: a seeded listing with a rating visible to A; VERIFICATION.md section 19. |
+| MUB-65 | feature | My Portals header: Rune of Portals bag count with the item's icon | awaiting confirmation | - | Filed from the 2026-12-23 post-beta.8 request. Shipped (da6b432): the Rune of Portals (item 17032) bag count with the item's own icon at the My Portals header top-right, read live through guarded C_Item.GetItemCount / C_Item.GetItemInfoInstant calls; a failed read degrades to 0 with no icon. UI-only. Outstanding: a My Portals login showing the count and the rune art; VERIFICATION.md section 19. |
