@@ -17,56 +17,44 @@ entry carries:
 - **Why:** the grounding that decided it.
 - **Revisit:** how the user can change or undo it later.
 
-## 2026-12-22 - beta.6 star asset: original bundled art, user-replaceable
-- Decision: bundle an original Muber-drawn golden star at `Media/Star.tga` (128x128 32-bit TGA, point-up, warm-gold gradient, transparent background) instead of copying FDJ's `FavouriteStar.tga`; the user may replace it later by dropping a conforming file at the same path.
-- Alternatives: copy FDJ's texture (1/10: unlicensed, violates the no-copied-assets rule); keep `Spell_priest_divinestar_holy` (3/10: the user explicitly asked for the FDJ-style star); wait for a user-drawn icon before shipping (4/10: blocks beta.6 on an external dependency).
-- Why: the user asked for the FDJ look but FDJ's art carries no license, so Muber draws its own; ImageMagick produced a verified point-up stopgap (the TGA writer flips vertically, so the source was pre-flipped); the spec sheet is handed to the user for a future hand-drawn replacement, and the swap is a pure file drop because the art never rides the wire.
-- Revisit: replace `Media/Star.tga` with any conforming TGA; no code change needed.
+## 2026-12-23 - MUB-59 verdict: containment and attribution, not a root-cause fix
+- Decision: the star-click audit found no reachable Lua error in the beta.6 shipped path (every step provably guarded, the TGA byte-verified, seeds well-formed), so beta.7 hardens `UI:Refresh()` instead: the badge and the active-tab refresh each run under their own pcall, and a failure prints one tab-attributed diagnostic ("Muber's <Tab> tab refresh failed: <err>") instead of surfacing from the clicked control. A regression test pins both halves. The exact error text stays a pending user item: if the error recurs, the diagnostic plus `/muber debug` identifies it in one report.
+- Alternatives: keep hunting a root cause that is not reachable offline (3/10: the path is provably guarded; more reading adds nothing); revert the stars to Muber-drawn art (2/10: the asset is byte-verified innocent and the revert loses the art the user asked for); ship the containment silently without the diagnostic (4/10: attribution is the whole value if the error was real).
+- Why: the star click is one of the few synchronous `UI:Refresh()` callers, so a tab-refresh failure surfaces from it - the only mechanism the audit could ground; the full audit lives in `docs/specs/MUB-59-star-click-lua-error.md`.
+- Revisit: if the user reports the diagnostic text, the named tab is the failing refresh; fix that shape directly.
 
-## 2026-12-22 - beta.6 non-Lua TOC entries skip the Lua tooling
-- Decision: `tools/check.lua` and `tests/harness_methods.lua` skip non-`.lua` TOC entries for the parse/module/size checks, `Media` joins `RUNTIME_TOP` and the .pkgmeta ignore-guard loop, and the packager needs no change because TOC entries flow into the zip.
-- Alternatives: keep binary art out of the TOC and hardcode the path (3/10: the TOC is the single load-order source of truth); a separate asset loader (2/10: extra machinery for one file).
-- Why: the TOC must list the art for the client to load it, so the tooling that assumes every TOC line is Lua has to learn the exception; a `false` placeholder keeps check.lua's chunk alignment intact.
-- Revisit: none needed; internal tooling only.
+## 2026-12-23 - MUB-55: the driver rating rides the D beacon as field 12
+- Decision: a per-mage rating does not exist locally, so the driver's average rating (one decimal, absent with no reviews) rides the D beacon as additive field 12; old clients ignore the trailing field, new clients read nil from old beacons and hide the rating in the Favorites row. The tail slots stay contiguous with "" placeholders, matching the Muber Eats/note tail discipline.
+- Alternatives: a separate rating packet type (4/10: more traffic, pacing and code for one number); hide the rating entirely (5/10: the user asked for ratings in the Favorites rows; absence is a valid fallback but loses the data); a local-only "your rating of this driver" (2/10: that is not what was asked).
+- Why: the beacon tail is already additive (fields 9-11) and the worst-case pack stays inside the 250B cap (~220B); rule 13 keeps the wire compatible for one cycle, and trailing-field addition is the established pattern.
+- Revisit: if the wire budget ever tightens, field 12 is the first to drop - it is the newest and carries no booking data.
 
-## 2026-12-22 - beta.6 Favorites redesign supersedes the plain Remove button
-- Decision: rebuild the Favorites tab as a table (yellow headers, hairline divider, aligned columns) with a right-edge remove icon per row; MUB-50 stays open with a supersession note pointing at MUB-55.
-- Alternatives: keep the plain button and only realign the columns (3/10: the user called the button odd and asked for icon-based removal); delete the MUB-50 row (2/10: the muber-issues rule forbids deleting an unconfirmed row).
-- Why: the beta.5 feedback ("looks really boring", the left button "looks odd") reverses the D4 plain-button decision; the tracker rule keeps unconfirmed rows alive with a pointer instead of folding them.
-- Revisit: the remove control is one widget; reverting to a text button is a local edit plus a test update.
+## 2026-12-23 - MUB-55: FavoriteState reads the live tables; presence alone counts online
+- Decision: the new `Services.FavoriteState(name)` returns {online, offering, zone, rating}: online = fresh listing OR fresh presence (the 15-minute window via a new `NS.PresenceTTL` constant matching the Presence sweep), offering = fresh listing only, zone = the listing zone else the presence zone, rating = the listing rating only. The Favorites rows render from this single read and hide what it cannot ground.
+- Alternatives: inline the same logic in FavoritesTab (4/10: duplicates the TTL rules outside Services); require a listing for online (6/10: the user asked for presence info - online without an offer should still read online); a presence-table rewrite carrying the rating (3/10: rating belongs to the offer, and presence rides a different packet).
+- Why: the Find tab's freshness rules (ListingTTL/WhisperListingTTL) are the addon's existing definition of "offering right now"; FavoriteState reuses them so both lists agree.
+- Revisit: if presence-only-online reads stale in game, tighten `NS.PresenceTTL`; it is one constant and only new code reads it.
 
-## 2026-12-22 - beta.6 Statistics redesign: two-column table with coin icons
-- Decision: rebuild the Statistics tab as a two-column table ("As a driver" / "As a rider" headers plus a divider row) with the native `inv_misc_coin_01` icon prefixing gold values; the per-city indented sub-rows stay.
-- Alternatives: keep the current stacked lines (3/10: the user asked for the available width to be used); draw a coin icon (4/10: the native icon reads at row size and needs no new art).
-- Why: the tab had unused width and no table structure while every other tab carries headers and a divider; the coin icon matches the user's "suitable small icons (e.g. gold coin)" ask with stock art.
-- Revisit: layout constants live in StatsTab; a revert is local.
+## 2026-12-23 - MUB-55 v2: the two-row favorites geometry, agent's call on the extra fields
+- Decision: 46px row pitch (42px rows); the name column becomes a two-row driver block - line 1 the 12px presence circle, the mage-blue name (width 116) and the green/red online-offline label; line 2 the dimmed zone (online only), the 12px star plus the one-decimal rating and the green "Offering" indicator; the note column moves to x=252 (width 940), tightening the name-to-note gap as asked; the remove icon re-centers at -8,-11.
+- Alternatives: three-line rows (4/10: too tall - the viewport shows ~13 rows); single rows with the state in a tooltip (3/10: the user rejected the beta.6 single-row table as "still boring"); a wider name column with the status wrapped inside (5/10: the separate label column keeps the Online/Offline read scannable).
+- Why: the user's directive ("name first row, location second row") plus "make up your own conclusion of a good layout for the other fields"; the Find tab's 1228px list width stays so the two lists read alike.
+- Revisit: every geometry constant is local at the top of `UI/FavoritesTab.lua`; the row test pins the numbers.
 
-## 2026-12-22 - beta.6 tweak batch: one ticket MUB-54 for the seven tweaks
-- Decision: file the seven Part 1 tweaks as a single ticket MUB-54; close MUB-51 (confirmed as built in beta.5; its appearance amendments fold into MUB-54).
-- Alternatives: one ticket per tweak (4/10: seven tracker rows for cosmetic one-liners); folding everything into MUB-51 (3/10: MUB-51 is about the request box only).
-- Why: the user left the filing choice open ("File only one issue for all of that or update existing ones"); the tweaks share one playtest source and one proof section.
-- Revisit: split into per-tweak tickets if the user wants separate rows.
+## 2026-12-23 - MUB-56 v2: one icon per stat row, proven-render art only
+- Decision: every stat row carries an icon in the column margin, drawn only from art already proven to render on this client (the KNOWLEDGE.md rule): the faction portal atlas on Accepted portals, CoinIcon on both gold rows, StarIcon on Reviews, MuberEatsIcons.Food on both Muber Eats rows, NoteIcon on Requests sent, the friends-status-online atlas on the rider Accepted row, `portal.icon` on the city rows. The "Per city:" subheader carries no icon.
+- Alternatives: hunt a dedicated checkmark/envelope for Accepted (5/10: KNOWLEDGE says index presence does not imply render, and no clean match turned up); no icons, text only (3/10: the user asked for an icon on every stat); one icon per column (4/10: the ask was per row, not per column).
+- Why: the statusDot atlas is already proven in production FindTab, and the coin/star/food/portal icons are proven in My Portals and Find rows; new art is the only render risk and the ask does not need it.
+- Revisit: the icon map is the per-row table inside RefreshStats; swap any entry by editing one line.
 
-## 2026-12-22 - beta.6 request box: no fill, hairline border, hidden button
-- Decision: the request box drops its background fill, its border takes the divider hairline color (white @0.25), its text gains a 12px inner inset, and the Request Portal button hides (not disables) while no mage is selected; this revises D7's filled draft-A box and the MUB-27-era disabled-button behavior.
-- Alternatives: keep the fill and only recolor the border (4/10: the user asked for "no background color"); keep the disabled button (3/10: the user asked to "hide ... entirely").
-- Why: direct beta.5 feedback on the shipped box; hiding is the user's explicit ask, and the OnClick guard stays as the safety net.
-- Revisit: `CreateBoxedPanel` takes the fill and border color as arguments; the shown/hidden swap is one call pair, and the tests pin both states.
+## 2026-12-23 - MUB-56 v2: the city table is faction-specific and always complete
+- Decision: both columns list all three cities of the player's own faction, always - a zero row is a stat too - filtered at render time by `Util.Faction()` vs `portal.faction`, so a stray opposite-faction per-city record never renders. The 12-per-column pool still fits (8 rows plus spare).
+- Alternatives: show only cities with data, the beta.6 behavior (5/10: the ask implies a stable faction-specific table, and zero rows are honest stats); show all six cities with the other faction's dimmed (3/10: contradicts "a Horde client must not show Alliance city stats").
+- Why: the user's ask is faction-specificity; a fixed table also keeps the icon rows reading consistently down each column.
+- Revisit: the filter is one `if portal.faction == faction` in each half of RefreshStats.
 
-## 2026-12-22 - beta.6 tab order: Favorites after My Portals
-- Decision: swap the build order so the strip reads Find a Portal, My Portals, Favorites, Statistics, Network.
-- Alternatives: an explicit tab-order table (5/10: more machinery than the ask); leave the order as-is (2/10: direct user request).
-- Why: the user asked for the swap; the build order is the tab order, so moving the `BuildFavoritesTab` call is the whole change.
-- Revisit: move the call back; a test pins the order.
-
-## 2026-12-22 - beta.6 test seeds: 255-char cap, Horde-only
-- Decision: every `/run` injection line stays at or below 255 characters and targets Horde only (ORG/UC/TB prices, Horde zones); state that cannot fit gets exact SavedVariables-edit steps instead.
-- Alternatives: longer injections via clipboard paste (4/10: the user runs them from chat); multi-line chunks (3/10: each chat line is capped independently).
-- Why: the beta.5 session proved the 255-char chat cap truncates and throws; the fact is recorded in KNOWLEDGE.md under the Forever platform facts.
-- Revisit: none needed; process choice for the seed writeup.
-
-## 2026-12-22 - beta.6 remove icon: bundled original art; stats coin reuses the price coin
-- Decision: the Favorites remove control bundles an original Muber-drawn X at `Media/Remove.tga` (64x64 32-bit TGA, dusty rose #CC7777 on transparent, mirroring the star's swap-by-file-drop pattern), and the Statistics gold-row coins reuse the existing `NS.CoinIcon` (the My Portals default-price coin) instead of adding a second coin constant.
-- Alternatives: a native remove glyph (2/10: icon searches for remove/minus/cross/cancel/delete returned only unrelated art); reusing the chocolate-box icon for removal (3/10: it means "favorite", the exact confusion MUB-50 fixed); a new `inv_misc_coin_01` constant for Stats (4/10: two coin constants for one icon family invites drift, and the price coin is already the addon's gold-amount icon).
-- Why: no clean native remove glyph exists in the Forever interface files, so the remove control follows the star precedent and ships original art; the Stats coin decision refines the earlier "inv_misc_coin_01" note in the Statistics redesign entry to what the implementation actually needs - one constant, consistent with My Portals.
-- Revisit: replace `Media/Remove.tga` with any conforming TGA; the coin is one constant, change it in `Core/Constants.lua` if a different native coin is wanted.
+## 2026-12-23 - MUB-60: mage blue on every name render, the broadest reading
+- Decision: `NS.MageNameColor` (#3FC7EB, the mage class color) prefixes every site where a list identifies a mage: the Find row names, the "Request a portal from ..." selection label, the "Latest request:" line, the My Portals request-row customer name and the Favorites row names. Inline `|cff...|r` codes match the existing status-color style.
+- Alternatives: list rows only, leaving the two info lines plain (6/10: a narrower reading of "every list ... ,"; both info lines also identify a mage); class colors for all classes (2/10: the addon is mage-only and the user named mage blue).
+- Why: the user's phrasing ("Mage names in EVERY list") plus the class color's purpose - marking a person wherever a list identifies one; the constant landed with the MUB-55 v2 commit because the Favorites row was already blue there.
+- Revisit: dropping the prefix at any site is deleting one concatenation; a test pins each site.

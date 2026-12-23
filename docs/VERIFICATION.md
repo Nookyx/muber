@@ -411,3 +411,101 @@ Cleanup after the round (then relog; Initialize restores the defaults):
     /run MuberDB.favorites={}
     /run MuberDB.outgoing={}
     /run MuberDB.stats={provider={portals=0,gold=0,reviewsReceived=0,reviewPoints=0,muberEats=0,perCity={}},rider={requests=0,accepted=0,gold=0,muberEatsRequested=0,perCity={}}}
+
+## 17. Beta.7 round (MUB-55 v2, MUB-56 v2, MUB-59, MUB-60 proof)
+
+Beta.7 carries the 2026-12-23 playtest follow-ups: the MUB-59 tab-refresh
+containment (a widget failure can no longer surface from an unrelated
+control; any failure prints a tab-attributed diagnostic), the MUB-55 v2
+two-row favorites rows (presence circle, online/offline label, location,
+rating, offering indicator), the MUB-56 v2 statistics icons (every stat
+row carries its own icon, the city table is faction-specific and always
+shows the own-faction cities), and MUB-60 (mage-blue #3FC7EB names in
+every list). Section 16 items 2 and 3 (the beta.6 single-row tables) are
+superseded by the v2 items below. Client constraints as before: A is a
+level 38 Horde Mage with no portal spells learned; B is a trial account
+whose sends never reach A. The rating field rides the beacon, but the wire
+legs stay blocked, so the rating is seeded locally instead. Everything
+below is single-client.
+
+1. MUB-55 v2 favorites rows (Favorites tab; seed the three favorites,
+   then the listing and presence lines):
+     a. Zed Archer's row reads live: green presence circle, blue name,
+        green "Online", zone "Orgrimmar" under the name, the golden star
+        with "4.5", and a green "Offering" indicator - all on the second
+        row of the two-row block.
+     b. Abel Stone's row reads online from presence alone: green circle,
+        "Online", zone "Thunder Bluff", but no rating and no Offering
+        indicator.
+     c. Kara Vane's row reads offline: red circle, red "Offline", and no
+        second-row fields at all.
+     d. The name-to-note gap is tighter than beta.6 (the note column
+        starts right past the driver block), the note box still commits
+        on Enter, and the right-edge remove icon still removes.
+2. MUB-56 v2 statistics (Statistics tab; seed both stat lines):
+     a. Every stat row carries an icon: the faction portal atlas on
+        Accepted portals, the coin on both gold rows, the golden star on
+        Reviews, the conjured-food icon on both Muber Eats rows, the note
+        icon on Requests sent, the green circle on Accepted (rider side).
+        The "Per city:" subheader carries no icon.
+     b. Both columns list all three Horde cities (Orgrimmar, Undercity,
+        Thunder Bluff) even where the counters are zero.
+     c. The stray Alliance records in the seeds (SW portals, DN requests)
+        never render on this Horde client.
+3. MUB-60 mage-blue names: the Find row names, the "Request a portal
+   from ..." selection label (select the seeded Zed Archer row), the
+   "Latest request:" line, the My Portals request row customer name
+   (Seed Rider) and the Favorites row names all render in mage blue.
+4. MUB-59 star click (Find tab; seed the accepted ride): the rate row
+   shows the stars; clicking one rates the ride and no Lua error fires.
+   If the beta.6 error recurs, a chat line "Muber's Find a Portal tab
+   refresh failed: ..." (or another tab's name) prints instead of the
+   bare error - report that exact text, plus `/muber debug` output, and
+   the ticket can be grounded.
+5. Regression sweep: no Lua errors on load or tab switching; both gates
+   green before install.
+
+### Beta.7 seeds (Horde only, 255-char safe)
+
+Client A is Horde, so every portal code below is a Horde destination.
+Each `/run` line stays at or below the 255-character chat cap
+(KNOWLEDGE.md). Run the lines in chat, then open the Muber window and
+switch to each tab (every tab refreshes on show). The listing and
+presence lines live in runtime state: they expire with their TTLs and
+are gone after a reload or relog, so they need no cleanup.
+
+The three favorites for the MUB-55 v2 rows (one with a live listing and
+rating, one with presence only, one nothing known):
+
+    /run MuberDB.favorites={abel={name="Abel Stone",note="trusted"},kara={name="Kara Vane",note=""},zed={name="Zed Archer",note="fast rides"}}
+
+Zed's live listing, with the beacon rating field the v2 rows render:
+
+    /run Muber.State.listings={zedarcher={name="Zed Archer",zone="Orgrimmar",prices={ORG=2},seen=time(),rating=4.5}}
+
+Abel's presence entry (online without an offer):
+
+    /run Muber.State.presence={abelstone={name="Abel Stone",zone="Thunder Bluff",seen=time()}}
+
+Statistics for the MUB-56 v2 rows, with a stray Alliance city record in
+each column to prove the faction filter (two lines, Horde cities):
+
+    /run MuberDB.stats={provider={portals=5,gold=12.5,reviewsReceived=3,reviewPoints=11,muberEats=2,perCity={ORG={portals=3,gold=7},TB={portals=2,gold=5.5},SW={portals=9,gold=99}}}}
+    /run MuberDB.stats.rider={requests=4,accepted=2,gold=6,muberEatsRequested=1,perCity={ORG={requests=2,accepted=1,gold=3},UC={requests=2,accepted=1,gold=3},DN={requests=5,accepted=5,gold=50}}}}
+
+One accepted, unreviewed ride so the MUB-59 rate row shows its stars and
+the MUB-60 latest-request line has a name to carry:
+
+    /run MuberDB.outgoing={ {mage="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Accepted",created=time()} }
+
+One incoming request so the My Portals request row carries the MUB-60
+blue customer name:
+
+    /run MuberDB.incoming={ {customer="Seed Rider",portalCode="ORG",price=2,status="New",created=time()} }
+
+Cleanup after the round (then relog; Initialize restores the defaults):
+
+    /run MuberDB.favorites={}
+    /run MuberDB.outgoing={}
+    /run MuberDB.incoming={}
+    /run MuberDB.stats={provider={portals=0,gold=0,reviewsReceived=0,reviewPoints=0,muberEats=0,perCity={}},rider={requests=0,accepted=0,gold=0,muberEatsRequested=0,perCity={}}}

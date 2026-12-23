@@ -6,7 +6,7 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-59
+Next ticket id: MUB-61
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -29,7 +29,9 @@ Next ticket id: MUB-59
 | MUB-49 | design | Favorites tab overflow handling | awaiting confirmation | - | Answered: the favorites list is already a ScrollFrame; the resize grows the viewport and a regression test pins the scroll (f9ac5b6). Outstanding: in-game confirmation needs 20+ favorites saved; VERIFICATION.md section 15. |
 | MUB-50 | feature | Plain "Remove" button per favorites row | awaiting confirmation | - | Implemented (f9ac5b6): a plain Remove button replaces the row icon. Superseded by MUB-55 (the Favorites redesign replaces it with a right-edge remove icon); confirmation deferred to MUB-55. Proof: VERIFICATION.md section 16. |
 | MUB-54 | feature | Find/Network UI tweak batch (seven Part 1 tweaks) | open | - | Filed from the 2026-12-22 beta.5 playtest (Part 1 confirmed); seven cosmetic/UX tweaks for beta.6. Proof: VERIFICATION.md section 16. |
-| MUB-55 | feature | Favorites tab redesign: table layout + right-edge remove icon | open | - | Filed from the beta.5 playtest; supersedes MUB-50's plain Remove button. Proof: VERIFICATION.md section 16. |
-| MUB-56 | feature | Statistics tab redesign: two-column table + coin icons | open | - | Filed from the beta.5 playtest. Proof: VERIFICATION.md section 16. |
-| MUB-57 | feature | Tab order: Favorites moves after My Portals | open | - | Filed from the beta.5 playtest; new order Find, My Portals, Favorites, Statistics, Network. Proof: VERIFICATION.md section 16. |
-| MUB-58 | feature | Rating stars: original bundled golden star | open | - | Filed from the beta.5 playtest; original Muber-drawn art, not a copy of FDJ's (unlicensed). Proof: VERIFICATION.md section 16. |
+| MUB-55 | feature | Favorites tab: two-row presence rows (dot, label, zone, rating, offering) | awaiting confirmation | - | beta.6 table rejected as "still boring" (2026-12-23); v2 shipped (1c996c8): two-row driver block (presence circle, blue name, online/offline label, zone, star + rating, offering indicator) driven by Services.FavoriteState; the rating rides beacon field 12 (additive, old clients ignore it). Wire legs still blocked; the rating seeds locally. Proof: VERIFICATION.md section 17 item 1. |
+| MUB-56 | feature | Statistics tab: per-row icons + faction-specific city table | awaiting confirmation | - | beta.6 two-column table rejected as "still boring" (2026-12-23); v2 shipped (64859bb): every stat row carries its own icon (proven-render art only), both columns list all own-faction cities always, faction-filtered at render. Proof: VERIFICATION.md section 17 item 2. |
+| MUB-57 | feature | Tab order: Favorites moves after My Portals | open | - | Filed from the beta.5 playtest; new order Find, My Portals, Favorites, Statistics, Network. The 2026-12-23 playtest did not mention it; unconfirmed. Proof: VERIFICATION.md section 16. |
+| MUB-58 | feature | Rating stars: original bundled golden star | open | - | Filed from the beta.5 playtest; original Muber-drawn art, not a copy of FDJ's (unlicensed). The 2026-12-23 playtest reports the star throws a Lua error on click (the bundled asset is byte-verified innocent); the error itself is tracked as MUB-59. Proof: VERIFICATION.md section 17. |
+| MUB-59 | bug | rating stars throw a Lua error on click | awaiting confirmation | MUB-59-star-click-lua-error.md | Filed from the 2026-12-23 beta.6 playtest (the remove icon works, the star throws). The audit found no reachable error in the shipped star path; containment shipped (35d54be): Refresh() pcall-guards the badge and the active tab and prints a tab-attributed diagnostic, regression test pins both halves. If it recurs, report the diagnostic text plus `/muber debug` - that grounds it in one report. Proof: VERIFICATION.md section 17 item 4. |
+| MUB-60 | feature | mage-blue driver names in every list | awaiting confirmation | - | Filed from the 2026-12-23 beta.6 playtest. Shipped (9771812): #3FC7EB on all five name renders (Find rows, selection label, latest-request line, My Portals request rows, Favorites rows). Proof: VERIFICATION.md section 17 item 3. |
