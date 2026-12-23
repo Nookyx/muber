@@ -75,6 +75,13 @@ House rules for this file:
   alone is the display name and the second value is NOT a realm. The full
   display name is firstname .. " " .. surname. (MUB-2, field probe
   2026-12-18)
+- Forever's character creation caps each name field at 12 letters
+  (`letters="12"` on BOTH the first-name and surname edit boxes in the
+  client's own Blizzard_CharacterCreate Camelot XML), so the longest
+  display name is 12 + 1 space + 12 = 25 chars. Any UI column sized for
+  names must fit 25 chars; a shorter assumed cap truncates real players
+  (the beta.2 name column at 12 chars cut the user's own 14-char name).
+  (MUB-36, grounded 2026-12-23)
 - Forever has no realm data: `GetRealmName` and `GetNormalizedRealmName`
   return empty strings and `GetRealmID` returns 0. Reading
   `UnitFullName[2]` as a realm yields the player's surname - that is
@@ -157,6 +164,16 @@ House rules for this file:
   ..." with the tab named instead of a bare error; that diagnostic plus
   `/muber debug` grounds any future refresh error in one report.
   (MUB-59, closed)
+- SOUNDKIT availability is not the fit criterion on Forever: modern kits
+  (MoP and later) play fine on the Forever client - the user's criteria
+  are era of origin and notification theme, never availability. For kit
+  names, the era-partitioned Vanilla/TBC/Wrath SoundKitConstants.lua
+  files in the UI source are contaminated (a shared repo across
+  expansions) and are NOT an era oracle; the Forever mainline
+  `Blizzard_SharedXML/Mainline/SoundKitConstants.lua` table is the only
+  reliable name oracle, and a wrong name fails silently in game
+  (`SOUNDKIT[kit]` nil, PlaySoundKit returns false), so every kit name
+  must be grounded against that table. (MUB-68, grounded 2026-12-23)
 
 ## MUB-1: the "never visible" not-found goal (beta.14: clock-origin fix)
 

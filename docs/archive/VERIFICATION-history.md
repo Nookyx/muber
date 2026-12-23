@@ -685,3 +685,49 @@ file; the confirmations belong to the dated results-table row for the
       (section 21 item 3); ticket closed.
 - [x] Section 18 item 1 (MUB-61 clean login): confirmed on the beta.13 session
       (no TOC media error); ticket closed.
+
+## 2026-12-23 archive: sections 14, 16, 17, 18, 20 and 22 (the beta.2 round)
+
+The 2026-12-23 0.16.0-beta.2 session plus the user's backlog review closed
+the tickets these six sections carried, and they joined the archive the same
+day. Two beta.2 items did not close and left open retests: MUB-36 (section
+22 item 3 failed - the name column truncates real Forever names; the 12-char
+cap assumption was wrong, the real cap is 25 chars per the client's own
+character-creation XML) and MUB-68 (section 22 item 6 confirmed the picker
+behaviourally, but the 29-kit list was reworked to 19 curated classic-era
+notification kits on the user's criteria). Both fixes ship in 0.16.0-beta.3
+and their retests live in live section 23.
+
+Confirmed in the beta.2 session (section 22):
+
+- MUB-8 (item 1): the filter row left-aligns with the table headers, the
+  All/city buttons carry the 6px gaps and the row centres on the 24px band.
+- MUB-63 (item 2): the Connect/Disconnect toggle keeps its connected-state
+  position while the status reads "Disconnected" (the rescoped leg; the
+  original beta.8 scope, section 18 items 5-7, had no recorded run and
+  closed on the user's confirmation).
+- MUB-9 (item 4): the request row centres on the 22px line and the
+  Accept/Decline buttons sit inside the hover highlight.
+- MUB-70 (item 5): the gold "Remove" header sits over the remove-icon
+  column. Item 7 (the Rune of Portals colon) was confirmed done; the tweak
+  was waived ticket-filing per the user.
+
+Closed on the user's 2026-12-23 backlog confirmation (no new in-game run):
+
+- MUB-48 (section 14): 6a/6b/6d confirmed on the 2026-12-22 beta.1 session;
+  6c (header yellow against the selected driver row's gold box) closed
+  without a recorded seed run.
+- MUB-54 (section 16 item 1) and MUB-57 (section 16 item 4).
+- MUB-55 v3 (section 18 item 8) and MUB-56 v3 (section 18 item 9); the
+  MUB-55/56 v1 and v2 rows (section 16 items 2-3, section 17 items 1-2)
+  were superseded and had already moved to the archive with their outcomes.
+- MUB-60 (section 17 item 3, re-checked in section 18 item 10).
+- MUB-66 (section 20): the wire tightening (realm dropped, caps right-sized,
+  ProtocolVersion 2) closed with its two-client wire proof still blocked by
+  the client constraints (A has no portal spells, B is a trial whose sends
+  never reach A); the beta.10/beta.11 rounds were never run as sessions.
+
+Also moot in these sections: MUB-49 (favorites overflow) closed in the
+beta.1 session and MUB-50 was superseded by the MUB-55 redesign; section 16
+item 11 (the MUB-54/57/49 carry-over) and section 18's already-pruned
+MUB-61/MUB-62 rows belong to the earlier 2026-12-23 proof records above.
