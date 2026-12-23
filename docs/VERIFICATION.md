@@ -646,20 +646,22 @@ carry the consumable.
 
     /run Muber.State.listings={zedarcher={name="Zed Archer",zone="Orgrimmar",prices={ORG=2},seen=time(),rating=4.5},karavane={name="Kara Vane",zone="Thunder Bluff",prices={ORG=3},seen=time()}}
 
-## 20. Beta.10 round (MUB-66 wire tightening)
+## 20. Beta.10/beta.11 round (MUB-66 wire tightening)
 
 Beta.10 tightens the wire: the realm field is dropped from every packet
 build, the zone/note/price caps are right-sized, and the protocol version
-bumps to 2. This is a breaking wire change - a beta.9 or earlier client
-cannot exchange packets with beta.10 - and the user waived compatibility for
-it. The two-client proof (a beta.10 beacon or hello landing on another
-beta.10 client, which would exercise the re-indexed consumers) stays blocked
-by the usual constraints: A is a level 38 Horde Mage with no portal spells
-learned, B is a trial whose sends never reach A. Everything below is
-single-client.
+bumps to 2. Beta.11 is a text-only correction to beta.10 (two tooltips said
+"max 64" while the cap is 48, and stale wire comments were refreshed); the
+checklist below applies to beta.11 unchanged. This is a breaking wire change
+- a beta.9 or earlier client cannot exchange packets with beta.10 or
+beta.11 - and the user waived compatibility for it. The two-client proof (a
+beta.10 or beta.11 beacon or hello landing on another beta.11 client, which
+would exercise the re-indexed consumers) stays blocked by the usual
+constraints: A is a level 38 Horde Mage with no portal spells learned, B is
+a trial whose sends never reach A. Everything below is single-client.
 
 1. Version print: open the Muber window or run the version line; it shows
-   0.15.0-beta.10.
+   0.15.0-beta.11.
 2. Price ceiling: open My Portals and type 25 into the default price box,
    then click away. The commit is refused with the "from 0 to 9.99" message
    and the box keeps its previous value. A value like 7 or 0.50 still
