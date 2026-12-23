@@ -242,41 +242,35 @@ for _, portal in ipairs(NS.Portals) do
 end
 
 -- Request chime options (MUB-68): the player-selectable sounds for the
--- new-request chime, as { label, kit } pairs in Settings-popup order. Every
--- kit is grounded in the Forever client's shipped UI source; the list
--- deliberately excludes negatively connotated sounds (LFG denial, quest
--- decline, loss of control, medal expiry). Database sanitizes the saved
--- choice against this list; the Services chime plays the resolved kit.
+-- new-request chime, as { label, kit } pairs in Settings-popup order. The
+-- pool is the vanilla-to-Cata notification family: every kit originates in
+-- the classic era (no MoP/Legion-and-later additions), fits the
+-- something-happened/pay-attention theme, and no pure menu or click
+-- sounds. Every name is grounded in the Forever client's shipped SOUNDKIT
+-- table (Blizzard_SharedXML/Mainline/SoundKitConstants.lua); a wrong name
+-- fails silently in game, so never add one without checking that table.
+-- Database sanitizes the saved choice against this list; the Services
+-- chime plays the resolved kit.
 NS.RequestSounds = {
     { label = "Party Invite", kit = "IG_PLAYER_INVITE" },
     { label = "Ready Check", kit = "READY_CHECK" },
-    { label = "Role Check", kit = "LFG_ROLE_CHECK" },
-    { label = "Map Ping", kit = "MAP_PING" },
     { label = "Raid Warning", kit = "RAID_WARNING" },
     { label = "Boss Warning", kit = "RAID_BOSS_EMOTE_WARNING" },
-    { label = "LFG Rewards", kit = "LFG_REWARDS" },
-    { label = "Session Ready", kit = "QUEST_SESSION_READY_CHECK" },
-    { label = "Session Accept", kit = "QUEST_SESSION_INDIVIDUAL_ACCEPT" },
-    { label = "Session Start", kit = "QUEST_SESSION_ACTIVATE" },
+    { label = "Boss Whisper", kit = "UI_RAID_BOSS_WHISPER_WARNING" },
+    { label = "Whisper", kit = "TELL_MESSAGE" },
+    { label = "PvP Update", kit = "IG_PVP_UPDATE" },
+    { label = "PvP Queue", kit = "PVP_ENTER_QUEUE" },
+    { label = "Queue Pop", kit = "PVP_THROUGH_QUEUE" },
+    { label = "Quest Complete", kit = "IG_QUEST_LIST_COMPLETE" },
+    { label = "Role Check", kit = "LFG_ROLE_CHECK" },
     { label = "Alarm 1", kit = "ALARM_CLOCK_WARNING_1" },
     { label = "Alarm 2", kit = "ALARM_CLOCK_WARNING_2" },
     { label = "Alarm 3", kit = "ALARM_CLOCK_WARNING_3" },
-    { label = "Boss Defeated", kit = "UI_RAID_BOSS_DEFEATED" },
-    { label = "Personal Loot", kit = "UI_PERSONAL_LOOT_BANNER" },
-    { label = "Epic Loot", kit = "UI_EPICLOOT_TOAST" },
-    { label = "Legendary Loot", kit = "UI_LEGENDARY_LOOT_TOAST" },
-    { label = "Warforged Loot", kit = "UI_WARFORGED_ITEM_LOOT_TOAST" },
-    { label = "Raid Loot", kit = "UI_RAID_LOOT_TOAST_LESSER_ITEM_WON" },
-    { label = "New Recipe", kit = "UI_PROFESSIONS_NEW_RECIPE_LEARNED_TOAST" },
-    { label = "World Quest", kit = "UI_WORLDQUEST_COMPLETE" },
-    { label = "Scenario Complete", kit = "UI_SCENARIO_ENDING" },
-    { label = "Dig Complete", kit = "UI_DIG_SITE_COMPLETION_TOAST" },
-    { label = "Building Complete", kit = "UI_GARRISON_TOAST_BUILDING_COMPLETE" },
-    { label = "Mission Complete", kit = "UI_GARRISON_TOAST_MISSION_COMPLETE" },
-    { label = "Follower Gained", kit = "UI_GARRISON_TOAST_FOLLOWER_GAINED" },
-    { label = "Talent Ready", kit = "UI_ORDERHALL_TALENT_READY_TOAST" },
-    { label = "Need Roll", kit = "UI_NEED_ROLL_ONE_HUNDRED" },
-    { label = "Countdown Finished", kit = "UI_COUNTDOWN_FINISHED" },
+    { label = "Map Ping", kit = "MAP_PING" },
+    { label = "New Message", kit = "IG_CHAT_SCROLL_DOWN" },
+    { label = "Repair", kit = "ITEM_REPAIR" },
+    { label = "Craft Done", kit = "JEWEL_CRAFTING_FINALIZE" },
+    { label = "Fishing", kit = "FISHING_REEL_IN" },
 }
 NS.DefaultRequestSoundKit = "IG_PLAYER_INVITE"
 

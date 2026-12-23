@@ -236,6 +236,61 @@ T.test("MUB-68: settings default on and keep an explicit off", function()
 end)
 
 -- ---------------------------------------------------------------------------
+-- MUB-68: the curated request-sound list. The chime pool is the
+-- vanilla-to-Cata notification family: nothing from later expansions, no
+-- pure menu or click sounds, default first.
+
+T.test("MUB-68: the sound list is the curated era-appropriate notification set", function()
+    local world = T.newWorld()
+    local client = world:addClient("A")
+    T.settle(world)
+    local kits = client.env.Muber.Constants.RequestSounds
+
+    -- The exact curated list, in popup order, default first.
+    local expected = {
+        "IG_PLAYER_INVITE", "READY_CHECK", "RAID_WARNING",
+        "RAID_BOSS_EMOTE_WARNING", "UI_RAID_BOSS_WHISPER_WARNING",
+        "TELL_MESSAGE", "IG_PVP_UPDATE", "PVP_ENTER_QUEUE",
+        "PVP_THROUGH_QUEUE", "IG_QUEST_LIST_COMPLETE", "LFG_ROLE_CHECK",
+        "ALARM_CLOCK_WARNING_1", "ALARM_CLOCK_WARNING_2",
+        "ALARM_CLOCK_WARNING_3", "MAP_PING", "IG_CHAT_SCROLL_DOWN",
+        "ITEM_REPAIR", "JEWEL_CRAFTING_FINALIZE", "FISHING_REEL_IN",
+    }
+    T.eq(#kits, #expected, "the list carries exactly the curated kits")
+    for i, kit in ipairs(expected) do
+        T.eq(kits[i].kit, kit, "kit " .. i .. " is " .. kit)
+    end
+
+    -- Later-expansion kits stay out of the pool.
+    local dropped = {
+        "LFG_REWARDS", "QUEST_SESSION_READY_CHECK",
+        "QUEST_SESSION_INDIVIDUAL_ACCEPT", "QUEST_SESSION_ACTIVATE",
+        "UI_RAID_BOSS_DEFEATED", "UI_PERSONAL_LOOT_BANNER",
+        "UI_EPICLOOT_TOAST", "UI_LEGENDARY_LOOT_TOAST",
+        "UI_WARFORGED_ITEM_LOOT_TOAST", "UI_RAID_LOOT_TOAST_LESSER_ITEM_WON",
+        "UI_PROFESSIONS_NEW_RECIPE_LEARNED_TOAST", "UI_WORLDQUEST_COMPLETE",
+        "UI_SCENARIO_ENDING", "UI_DIG_SITE_COMPLETION_TOAST",
+        "UI_GARRISON_TOAST_BUILDING_COMPLETE",
+        "UI_GARRISON_TOAST_MISSION_COMPLETE",
+        "UI_GARRISON_TOAST_FOLLOWER_GAINED",
+        "UI_ORDERHALL_TALENT_READY_TOAST", "UI_NEED_ROLL_ONE_HUNDRED",
+        "UI_COUNTDOWN_FINISHED",
+    }
+    local present = {}
+    for _, entry in ipairs(kits) do present[entry.kit] = true end
+    for _, kit in ipairs(dropped) do
+        T.ok(not present[kit], "the dropped kit is absent: " .. kit)
+    end
+
+    -- The default stays the first entry and remains in the list.
+    T.eq(client.env.Muber.Constants.DefaultRequestSoundKit, "IG_PLAYER_INVITE",
+        "the default kit is the party invite")
+    T.eq(kits[1].kit, client.env.Muber.Constants.DefaultRequestSoundKit,
+        "the default sits first in the popup order")
+    T.clean(world)
+end)
+
+-- ---------------------------------------------------------------------------
 -- MUB-68: the Settings tab itself.
 
 T.test("MUB-68: the Settings tab carries the three switches", function()
