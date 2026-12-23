@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0-beta.9
+- Find listings now carry a Rating column: each driver's average score (star + one-decimal average) rides in the listing row for every user, not only the favorites they track. A driver with no reviews yet shows no star. No wire or schema change (the rating already rides beacon field 12).
+- My Portals header shows the Rune of Portals bag count with the item's own icon at the top-right, read live and guarded (a failed read degrades to 0 with no icon). No wire or schema change.
+
 ## 0.15.0-beta.8
 - MUB-62: every table header in every tab renders at the golden status font size (#ffd100, GameFontNormal) with a 6px gap between the header divider and the first data row (the My Portals table and its free/default, note and request bands shift down with it); every gold/price amount renders in the shared selection gold; selectable data rows (Find listings, My Portals requests, Favorites) share the white hover highlight; offline presence draws Blizzard's red DND circle instead of grey. No wire or schema change.
 - MUB-63: the Find status row reads as a golden "MuberNet Status:" label, the state value ("Connected - N Drivers offering" / "Disconnected") and a Connect/Disconnect toggle moved from the Network tab to sit right of the indicator; the Find list gains a Favorite column header, row text centres vertically on each row, and the "Rate the ride" row moves inside the bordered request box, which grows to contain it. No wire or schema change.
