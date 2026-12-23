@@ -29,10 +29,11 @@ local function injectListings(client, listings)
     end
 end
 
-T.test("filter buttons never overlap: the Filter label, All at x=70 and the first city at x=116", function()
-    -- The gold Filter label sits left of All (CENTER-to-CENTER on the
-    -- button row); each city anchors to the content at 116 + (slot - 1) *
-    -- 30, clearing All's right edge at x=110.
+T.test("the Filter row left-aligns with the table headers (MUB-8)", function()
+    -- The gold Filter label starts at the Mage header x=12 (no indent),
+    -- its text vertically centred on the 24px button row; All chains 6px
+    -- right of the label and every city chains 6px right of the previous
+    -- button, so the whole row reads from the header margin.
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -43,21 +44,31 @@ T.test("filter buttons never overlap: the Filter label, All at x=70 and the firs
         if portal.faction == NS.Util.Faction() then factionCount = factionCount + 1 end
     end
 
-    local all = ui.filterButtons[1]
-    T.eq(all.button.points[1][1], "TOPLEFT", "All anchors to the content top-left")
-    T.eq(all.button.points[1][2], ui.tabs.find.content, "All anchors to the Find content")
-    T.eq(all.button.points[1][4], 70, "All x offset")
     T.ok(ui.filterLabel, "the Filter label exists")
+    T.eq(ui.filterLabel.points[1][1], "TOPLEFT", "the label anchors to the content top-left")
+    T.eq(ui.filterLabel.points[1][2], ui.tabs.find.content, "anchored to the Find content")
+    T.eq(ui.filterLabel.points[1][4], 12, "the label left edge sits at the header x=12 (MUB-8)")
+    T.eq(ui.filterLabel.points[1][5], -42, "the label text centres on the 24px button row")
+
+    local all = ui.filterButtons[1]
     T.eq(all.button.width, 40, "All is 40px wide")
+    T.eq(all.button.points[1][1], "LEFT", "All anchors LEFT to the Filter label")
+    T.eq(all.button.points[1][2], ui.filterLabel, "chaining off the label")
+    T.eq(all.button.points[1][3], "RIGHT", "from the label's right edge")
+    T.eq(all.button.points[1][4], 6, "with a 6px gap")
+    T.eq(all.button.points[2][1], "TOP", "All's row height is pinned separately")
+    T.eq(all.button.points[2][2], ui.tabs.find.content, "to the Find content")
+    T.eq(all.button.points[2][5], -36, "on the button row")
     T.eq(#ui.filterButtons, 1 + factionCount, "All plus the faction portals")
     for index = 2, #ui.filterButtons do
         local f = ui.filterButtons[index]
-        T.eq(f.button.points[1][1], "TOPLEFT", "city filters anchor to the content")
-        T.eq(f.button.points[1][2], ui.tabs.find.content, "anchored to the Find content")
-        T.eq(f.button.points[1][4], 116 + (index - 2) * 30, "city " .. (index - 1) .. " x offset")
+        local prev = ui.filterButtons[index - 1].button
+        T.eq(f.button.points[1][1], "LEFT", "city " .. (index - 1) .. " chains LEFT")
+        T.eq(f.button.points[1][2], prev, "off the previous filter button")
+        T.eq(f.button.points[1][3], "RIGHT", "from its right edge")
+        T.eq(f.button.points[1][4], 6, "with the same 6px gap")
+        T.eq(f.button.points[2][5], -36, "on the same button row")
     end
-    T.ok(ui.filterButtons[2].button.points[1][4] >= all.button.points[1][4] + all.button.width,
-        "the first city clears the All button")
 end)
 
 -- ---------------------------------------------------------------------------

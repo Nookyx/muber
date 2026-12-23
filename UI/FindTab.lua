@@ -236,31 +236,33 @@ function UI:BuildFindTab(addTab)
     -- Destination filter: "All" plus one city icon button per own-faction
     -- portal. Exactly one is selected (gold border); the choice is not
     -- saved and the window always opens on "All". The gold "Filter" label
-    -- names the row (MUB-8): it sits left of the All button, centered on
-    -- the button row via a CENTER-to-CENTER anchor (robust at any font
-    -- height, the same principle as the status dot), and the buttons shift
-    -- right to make room for it.
+    -- names the row and left-aligns with the table headers at x=12 (the
+    -- Mage column), so the row starts at the header margin with no indent
+    -- (MUB-8). The label text centres on the 24px button row (its top edge
+    -- sits 6px above the row centre for the GameFontNormal height), and the
+    -- buttons chain right of it: All 6px off the label, every city 6px off
+    -- the previous button, so the row keeps its pitch at any label width.
+    -- The separate TOP anchor holds every button on the row's top edge.
     self.findFilter = nil
     self.filterButtons = {}
-    local allButton = CreateButton(find, "All", 70, -36, 40, 24, function()
+    self.filterLabel = AddHeader(find, "Filter", 12, -42, nil)
+    local allButton = CreateButton(find, "All", 0, 0, 40, 24, function()
         UI.findFilter = nil
         UI:Refresh()
     end, "Show every Driver, regardless of destination.")
-    self.filterLabel = AddHeader(find, "Filter", 0, 0, nil)
-    self.filterLabel:ClearAllPoints()
-    self.filterLabel:SetPoint("CENTER", allButton, "CENTER", -43, 0)
+    allButton:ClearAllPoints()
+    allButton:SetPoint("LEFT", self.filterLabel, "RIGHT", 6, 0)
+    allButton:SetPoint("TOP", find, "TOP", 0, -36)
     self.filterButtons[#self.filterButtons + 1] = {
         code = nil, button = allButton, border = AddSelectionBorder(allButton, 40, 24),
     }
     for _, portal in ipairs(ConstantsMod.Portals) do
         if portal.faction == UtilMod.Faction() then
-            -- Slot after "All": All is already in the table, so the first
-            -- city is slot 2. The row starts at x=116 to clear the Filter
-            -- label and the 40px-wide "All" button at x=70.
-            local index = #self.filterButtons + 1
             local button = CreateFrame("Button", nil, find)
             button:SetSize(24, 24)
-            button:SetPoint("TOPLEFT", find, "TOPLEFT", 116 + (index - 2) * 30, -36)
+            local prev = self.filterButtons[#self.filterButtons].button
+            button:SetPoint("LEFT", prev, "RIGHT", 6, 0)
+            button:SetPoint("TOP", find, "TOP", 0, -36)
             button:RegisterForClicks("LeftButtonUp")
             local icon = button:CreateTexture(nil, "ARTWORK")
             icon:SetSize(16, 16)

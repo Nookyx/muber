@@ -407,7 +407,7 @@ T.test("the window content spans the full width", function()
     T.eq(scan.points[1][1], "TOPLEFT", "Scan anchors to the content")
     T.eq(scan.points[1][2], ui.tabs.find.content, "Scan anchors to the Find content")
     T.eq(scan.points[1][5], -36, "Scan sits on the filter row")
-    T.eq(scan.points[1][5], all.button.points[1][5], "Scan shares the All button's row")
+    T.eq(scan.points[1][5], all.button.points[2][5], "Scan shares the All button's row")
     T.eq(scan.width, 76, "Scan width")
     T.eq(scan.points[1][4] + scan.width, 1240, "Scan's right edge reaches the right margin")
 
