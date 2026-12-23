@@ -354,3 +354,43 @@ Refresh clears the rendered rows; a relog then restores the defaults):
 
     /run Muber.State.listings={}; Muber.UI:Refresh()
 
+## 24. 0.16.0-beta.4 round (MUB-71 instance pause, MUB-36/68 re-tests)
+
+Version under test: 0.16.0-beta.4. Install is a fresh folder copy (delete the
+old Muber folder, copy the unzipped one in) and then a FULL client restart.
+Client constraints as before: A is a level 38 Horde Mage with no portal
+spells learned; B is a trial whose sends never reach A. The MUB-71 items
+need no portal spells and no second client, so they are the closable leg of
+this round; items 2 and 3 are the section 23 re-tests (beta.4 carries the
+beta.3 changes) and are optional fold-ins.
+
+1. MUB-71 pause engages inside an instance. Before entering, open Find a
+   Portal and note the status line (the normal Connected/Disconnected
+   reading) and the `sent=` number in `/muber debug`. Enter any dungeon or
+   battleground available at your level (every kind - party dungeon, raid,
+   battleground - shows the same line). Inside, the status line flips to
+   the yellow away dot plus "Paused - Disabled in Instances" in yellow,
+   with no chat print on entry (by design), and the Connect/Disconnect
+   toggle still reads "Disconnect" because the client stays joined.
+2. MUB-71 silence while paused. Stay inside past the 60s heartbeat and the
+   discovery round (a couple of minutes is enough). No Muber whispers or
+   channel messages appear in chat while inside. Run `/muber debug` again:
+   the `sent=` number (and both the channel and whisper sub-counters) is
+   unchanged from the pre-entry value.
+3. MUB-71 resume on leaving. Leave the instance. The status line returns
+   to the normal reading and traffic resumes: a fresh `/muber debug` shows
+   `sent=` climbing again (heartbeat/discovery), and the listing re-appears
+   to peers once one is broadcast (the re-list leg needs a learned portal
+   or a seeded listing, so on client A alone verify the status flip and
+   the counter restart only).
+4. MUB-71 manual disconnect wins over auto-resume. `/muber disconnect`,
+   enter an instance (the status line shows Paused even while manually
+   disconnected), then leave: the status returns to "Disconnected", not
+   "Connected" - the pause never overrides the manual disconnect.
+5. MUB-36 name column re-test: section 23 item 1, unchanged (the seed and
+   the 25-char name are still valid).
+6. MUB-68 request-sound list re-test: section 23 item 2, unchanged (the
+   19-kit picker; the chime's real trigger stays blocked).
+7. Regression sweep: no Lua errors on load or tab switching; all five tabs
+   render; the Find status row and toggle behave as in the beta.2/3 rounds.
+
