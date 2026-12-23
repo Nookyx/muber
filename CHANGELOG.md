@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0-beta.8
+- MUB-62: every table header in every tab renders at the golden status font size (#ffd100, GameFontNormal) with a 6px gap between the header divider and the first data row (the My Portals table and its free/default, note and request bands shift down with it); every gold/price amount renders in the shared selection gold; selectable data rows (Find listings, My Portals requests, Favorites) share the white hover highlight; offline presence draws Blizzard's red DND circle instead of grey. No wire or schema change.
+- MUB-63: the Find status row reads as a golden "MuberNet Status:" label, the state value ("Connected - N Drivers offering" / "Disconnected") and a Connect/Disconnect toggle moved from the Network tab to sit right of the indicator; the Find list gains a Favorite column header, row text centres vertically on each row, and the "Rate the ride" row moves inside the bordered request box, which grows to contain it. No wire or schema change.
+- MUB-55: the Favorites rows carry a 19px presence circle at the Find status-dot size, a hairline divider between each driver's two-row block and a red offline indicator; the note box aligns with the two-row block. No wire or schema change.
+- MUB-56: the Statistics city rows align with the icon column (the hand-computed indent is gone), each row icon centres vertically on its label, and the "Per city:" subheader left-aligns with the icon margin. No wire or schema change.
+
 ## 0.15.0-beta.7
 - MUB-55: favorites rows become two rows - presence circle, mage-blue name and green/red Online/Offline label on line one; current location, star rating and a green Offering indicator on line two (each hidden when unknown) - and the note column moves closer to the name. Wire: the driver beacon carries the average rating as additive field 12; older clients ignore it and newer clients hide the rating against them. No schema change.
 - MUB-56: every Statistics row carries its own icon (faction portal atlas, coin, star, conjured food, note, green status circle; city rows the city portal icons), and the per-city tables always list every city of your own faction, zero rows included - a Horde client never sees an Alliance city. No wire or schema change.
