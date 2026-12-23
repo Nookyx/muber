@@ -17,7 +17,9 @@ bottom still references the original section numbers; those references
 resolve into the archive.
 Sections 1 and 10 joined the archive on 2026-12-22 (every item confirmed,
 every referenced ticket closed). Section 15 joined the same day (its
-confirmed resize-batch items archived; MUB-49 and MUB-50 stay open). Live
+confirmed resize-batch items archived; MUB-49 and MUB-50 stay open).
+Sections 8 and 9 joined the archive on 2026-12-23 (every item confirmed on
+the 2026-12-19 session; no open ticket references them). Live
 section numbers are stable: the gaps are intentional, and results-table
 references to archived sections resolve into the archive as well.
 
@@ -34,16 +36,26 @@ Recommended setup:
 
 ## 2. Join, presence, and identity
 
-- [ ] After load, `/muber status` shows the addon is on the MuberNet channel.
-- [ ] `/muber peers` lists self only (no bogus entries).
+Items 3 and 4 need two clients that see each other's traffic; B's trial
+restriction (its sends never reach A) blocks them.
+
+- [x] After load, `/muber status` shows the addon is on the MuberNet channel.
+      (2026-12-19 beta.1: confirmed.)
+- [x] `/muber peers` lists self only (no bogus entries).
+      (2026-12-19 beta.1: confirmed.)
 - [ ] With client B also loaded, within one heartbeat each client sees the other
       listed as a **direct client** (whisper-verified), not just a suggestion.
 - [ ] A third client joining later appears for existing clients without a
       `/reload` on either side.
-- [ ] `/muber disconnect` removes the client from the network (others drop it
+- [x] `/muber disconnect` removes the client from the network (others drop it
       from peers after the presence timeout); `/muber on` rejoins cleanly.
+      (2026-12-19 beta.1: confirmed; re-confirmed on beta.8 with MUB-21.)
 
 ## 3. Offer/price lifecycle (single client, My Portals tab)
+
+Blocked: A is a level 38 Mage with no portal spells learned (portals become
+learnable at 40), so every item below needs a learned portal except item 1's
+unlearned-row rendering, which the 2026-12-22 beta.1 session confirmed.
 
 - [ ] The My Portals tab shows one row per learned own-faction portal with an
       offer check, a price box, and the service state label at the top.
@@ -113,6 +125,10 @@ Recommended setup:
 
 ## 6. Message limits and pacing
 
+Item 1 runs single-client (spam `/muber scan` and watch for chat errors).
+Items 2-4 need several peers or a channel rejection, which the test setup
+blocks.
+
 - [ ] Send many messages rapidly (spam `/muber scan` / price toggles, or have
       many peers trigger beacons): no chat spam errors, no "message too long"
       failures - the 250-byte limit plus coalescing must keep every send
@@ -130,33 +146,18 @@ Recommended setup:
 
 ## 7. Combat and lockdown behavior
 
-- [ ] Enter combat (or a BG/arena) as a client that is connected. No Lua errors
-      from Muber during combat.
-- [ ] While in combat, `/muber status` and `/muber peers` still work and report
-      the connection as alive.
+- [x] Enter combat (or a BG/arena) as a client that is connected. No Lua errors
+      from Muber during combat. (2026-12-19 beta.1: confirmed.)
+- [x] While in combat, `/muber status` and `/muber peers` still work and report
+      the connection as alive. (2026-12-19 beta.1: confirmed.)
 - [ ] A portal **request** while the requester is in combat is deferred or
       cleanly refused (no protected-frame error spam); verify the exact
-      behavior matches Transport.lua's lockdown handling.
-- [ ] After combat ends, the client is still on MuberNet without relogging.
-
-## 8. Persistence and recovery
-
-- [ ] Set a price and destination, then `/reload`: values persist (MuberDB
-      saved variables).
-- [ ] Disable and re-enable the addon (or `/reload`): rejoining happens
-      automatically; peers reappear on other clients.
-- [ ] Simulate a channel drop: `/muber disconnect` then `/muber on` - join
-      succeeds, prefix re-registers, status clean.
-
-## 9. WoW Forever client compatibility
-
-- [ ] All of the above runs on the **WoW Forever** client (Interface 16001),
-      not just a retail/era test client.
-- [ ] Portal destinations resolve to Classic-era cities on Forever (no missing
-      spell/tooltip errors for Classic portal spells).
-- [ ] `C_UnitAuras`-style modern API availability: any aura-dependent code path
-      (currently none in Muber core) must be availability-checked before use if
-      added later - re-verify this checklist item if aura logic is introduced.
+      behavior matches Transport.lua's lockdown handling. (Blocked on the
+      2026-12-19 session: the request needs a provider. A seeded listing
+      reaches the flow, but its send fails on the fake target, so only the
+      no-error-spam leg is observable.)
+- [x] After combat ends, the client is still on MuberNet without relogging.
+      (2026-12-19 beta.1: confirmed.)
 
 ## 11. Network features and prices (MUB-23, MUB-25/26)
 
@@ -201,18 +202,23 @@ cap) still run fully on A.
       from under the Muber Eats column); no overlap anywhere on the tab
       (this also fixes the beta.2-era collision where the Requests
       section sat on the MUB-34 refreshment rows - check the food/water
-      rows are clear too).
+      rows are clear too). (2026-12-21 beta.3 / 2026-12-22 beta.4: the
+      note editor read good.)
    b. Type a note, press Enter or click away: the print says "Driver note
       saved."; the box keeps the text. Press Escape after editing: the box
-      restores the last saved text.
-   c. Type more than 64 characters: the box refuses the excess
-      (`SetMaxLetters`); paste a long string and confirm it is capped.
+      restores the last saved text. (confirmed, same sessions.)
+   c. Superseded: the cap tightened from 64 to 48 characters in beta.10;
+      the re-check lives in section 20 item 4 (the box accepts at most 48
+      characters and trims the excess, not rejects it).
    d. Clear the box and commit: the print says "Driver note cleared." and
-      `/muber status` shows no note.
+      `/muber status` shows no note. (confirmed, same sessions.)
 2. MUB-36 note line (needs two visible clients): with B seeing A's listing,
    B opens the Find tab, selects A's row, and the note line under the list
    reads "Note: <the note>". Deselect (or select a driver without a note):
    the line hides. With A offline or the listing expired, the line is gone.
+   (Blocked on the wire leg - the B-to-A beacon needs a sending client. The
+   rendering leg is seed-testable on A alone: a seeded listing carrying a
+   note shows the line under the list.)
 3. MUB-34 refreshments (single client): My Portals shows the "Muber Eats"
    label (the MUB-39 rename) with food and water offer checks and price
    boxes, in the right column beside the portal rows (the MUB-40 layout);
@@ -242,7 +248,7 @@ Walk the renamed copy and the amended My Portals layout on the current beta
 A is a level 38 Mage with no portal spells learned (the unlearned portal
 rows stay greyed, so their checks cannot be ticked and show no tooltip on
 Forever); B is a trial account whose sends never reach A. The wire rename
-(request field 7 codes "W"/"FW") cannot be exercised on the test clients -
+(request field 6 codes "W"/"FW") cannot be exercised on the test clients -
 B's sends never reach A - so it rides on the code and the offline tests;
 everything below runs single-client on A. The beta.5-confirmed items
 (MUB-41/42/43) are closed, and the MUB-40 amendment (old item 2, with the
@@ -257,10 +263,13 @@ keeps only MUB-39's outstanding item.
    b. The Statistics tab lines read "Muber Eats provided:" and
        "Muber Eats requested:" (counters still zero on a fresh profile).
        (2026-12-22 beta.5: confirmed.)
-   c. Blocked on A (needs a learned portal): the water offer tooltip, the
-       Find-tab "Water (<price>)" check label and its tooltip, and the
-       "Water will be offered with the portal service." print - all need a
-       tickable offer check or a listing that offers water.
+   c. The Find-tab "Water (<price>)" label and the offered food/water gold
+       amounts are seed-testable: a seeded listing offering water (the
+       beta.8 seed carries food=2, water=1) renders them on selection. The
+       My Portals offer-side legs stay blocked on A: the water offer check
+       is disabled without a learned portal (MUB-44), so its offer tooltip
+       and the "Water will be offered with the portal service." print need
+       a tickable check.
 
 ---
 
@@ -273,7 +282,9 @@ archived at close, so the item numbers below keep their originals with
 gaps. Client constraints as before: A is a level 38 Mage with no portal
 spells learned; B is a trial account whose sends never reach A. The
 favorites flow and the driver-row comparisons need a driver listing
-visible to A, which no test client currently has.
+visible to A; the beta.6/7/8 seed blocks provide one (a seeded listing
+with a rating and offered food/water), so these checks are runnable
+single-client.
 
 2. MUB-45 favorites (single client; any class sees the Favorites tab;
    2026-12-22 beta.1 confirmed 2a and the empty-state line of 2c - the
@@ -281,6 +292,10 @@ visible to A, which no test client currently has.
    a. The tab strip reads Find a Portal, Favorites, My Portals, Statistics,
       Network (non-mages: Find, Favorites, Statistics, Network), and the
       Favorites tab icon is the chocolate box `Inv_valentinesboxofchocolates02`.
+      (2026-12-22 beta.1: confirmed for the icon and the tab's presence.
+      The order listed here predates MUB-57, shipped in beta.6: the strip
+      now reads Find a Portal, My Portals, Favorites, Statistics, Network;
+      the re-test lives in section 16 item 4.)
    b. With a driver listed, the Find row's right edge shows the chocolate
       box, dim while the driver is not a favorite; clicking it brightens
       the icon and does NOT select the driver.
@@ -289,13 +304,16 @@ visible to A, which no test client currently has.
       Typing a note and pressing Enter (or clicking away) saves it; the
       note survives a window close/reopen. Escape restores the last saved
       text.
-   d. The plain "Remove" button on a Favorites row removes the driver (the
-      20x20 chocolate-box icon became a text button in 0.15.0-beta.3,
-      MUB-50); the empty line returns when the last one is removed.
+   d. Superseded by MUB-55: the plain "Remove" button (MUB-50, beta.3)
+      became a right-edge remove icon in the beta.6 Favorites table; the
+      beta.6 session saw the icon render and remove the driver, and the
+      current re-test lives in section 18 item 8. The empty-state line
+      returns when the last favorite is removed (seed-testable).
    e. Reload the client once: favorites and their notes persist (saved
       variables, local-only; nothing rides the wire).
 4. MUB-47 star hover (single client; needs an accepted, unreviewed ride so
-   the rate row shows):
+   the rate row shows - the beta.6/7/8 seed blocks carry one, so this is
+   runnable single-client):
    a. The five stars appear dim grey, fully opaque (no transparency), not
       bright gold.
    b. Hovering star 3 turns stars 1, 2 and 3 gold and leaves 4 and 5 dim;
@@ -313,7 +331,8 @@ visible to A, which no test client currently has.
       label sits at the same height on the right, and a faint line runs
       under the whole band.
    c. The header yellow matches the gold of the selected driver row's
-      bordered box on the Find tab. (Blocked: needs a driver row visible.)
+      bordered box on the Find tab. (Seed-testable: the seeded Zed listing
+      gives the driver row; select it and compare.)
    d. Nothing collides: no header text overlaps the offer/price columns or
       the Muber Eats column, the third portal row clears the Default price
       / Free portals line, and the note row and Requests section are
@@ -340,7 +359,8 @@ The 2026-12-22 beta.5 session confirmed MUB-51 (old section 15 item 2),
 MUB-52 (old item 1) and MUB-53 (old item 5); those rows closed and moved
 to `docs/archive/VERIFICATION-history.md`. MUB-50 (old item 3) stays
 open, superseded by the MUB-55 redesign; MUB-49 (old item 4) stays open
-and needs 20+ favorites saved to test. Client constraints as before: A is
+and needs 20+ favorites saved to test (the beta.6 seed block carries a
+25-row favorites seed for it). Client constraints as before: A is
 a level 38 Mage with no portal spells learned; B is a trial account whose
 sends never reach A. Everything below is single-client; the beta.5 wire
 legs remain blocked.
@@ -362,12 +382,10 @@ legs remain blocked.
        wording; the Network footer no longer carries the manual sentence;
        the Find tab bottom shows "Portal casting, grouping, and payment
        remain manual."
-2. MUB-55 Favorites tab: table column headers with the divider row under
-   them, aligned columns, and a right-edge remove icon per row (no plain
-   button). Remove still works and the row disappears.
-3. MUB-56 Statistics tab: two-column table layout with headers and a
-   divider, gold values prefixed with the coin icon, readable at
-   1280x720.
+2-3. Superseded: the beta.6 single-row Favorites and Statistics tables
+   were rejected in the beta.6 session as "still boring" and reworked;
+   the v2 re-test (section 17 items 1 and 2) was rejected again, and
+   the current v3 re-tests live in section 18 items 8 and 9.
 4. MUB-57 tab order: the strip reads Find a Portal, My Portals,
    Favorites, Statistics, Network; switching tabs still works and the
    selected tab highlight follows.
@@ -601,7 +619,7 @@ Beta.9 carries the post-beta.8 requests and is UI-only: no wire or schema
 change (the 250-byte budget analysis found the worst-case D beacon at
 201/250 bytes on Forever, so no packet change was needed). MUB-64 adds a
 Rating column to the Find listing rows: each driver's average (star +
-one-decimal) already rides beacon field 12 and is stored on every listing, so
+one-decimal) already rides beacon field 11 and is stored on every listing, so
 the Find rows now render it for every user, not only the favorites they
 track. MUB-65 adds the Rune of Portals bag count to the My Portals header:
 the count reads live (C_Item.GetItemCount) and the item's own icon

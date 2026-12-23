@@ -433,3 +433,35 @@ filed the global table batch (MUB-62) and the Find status-area batch
       transient TOC "Couldn't open Media/Star.tga" error, filed as
       MUB-61; no other errors were reported. The clean-login re-test
       lives in section 18.
+
+## 2026-12-23 archive: sections 8 and 9 (confirmed 2026-12-19)
+
+Sections 8 and 9 joined the archive on 2026-12-23: every item was confirmed
+on the 2026-12-19 beta.1 session (the results-table row records "Section 8:
+persistence and rejoin pass. Section 9: passes on Forever.") and no open
+ticket references them. The one blocked leg of the old section 7 (the
+in-combat portal request) stays in the live file. The aura guard (section 9
+item 3) lives on as agent rule 7 in AGENTS.md, so archiving loses nothing.
+
+## 8. Persistence and recovery (archived 2026-12-23)
+
+- [x] Set a price and destination, then `/reload`: values persist (MuberDB
+      saved variables). (2026-12-19 beta.1: confirmed.)
+- [x] Disable and re-enable the addon (or `/reload`): rejoining happens
+      automatically; peers reappear on other clients. (2026-12-19 beta.1:
+      confirmed.)
+- [x] Simulate a channel drop: `/muber disconnect` then `/muber on` - join
+      succeeds, prefix re-registers, status clean. (2026-12-19 beta.1:
+      confirmed.)
+
+## 9. WoW Forever client compatibility (archived 2026-12-23)
+
+- [x] All of the above runs on the **WoW Forever** client (Interface 16001),
+      not just a retail/era test client. (2026-12-19 beta.1: confirmed.)
+- [x] Portal destinations resolve to Classic-era cities on Forever (no missing
+      spell/tooltip errors for Classic portal spells). (2026-12-19 beta.1:
+      confirmed.)
+- [x] `C_UnitAuras`-style modern API availability: any aura-dependent code path
+      (currently none in Muber core) must be availability-checked before use if
+      added later - re-verify this checklist item if aura logic is introduced.
+      (Standing guard, not a session item; lives on as agent rule 7.)

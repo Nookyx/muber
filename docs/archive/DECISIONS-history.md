@@ -1275,3 +1275,17 @@ preserved, so supersession chains still read top to bottom.
 - Alternatives: keep the old hand-computed TOPLEFT dot offset (4/10: it assumed a taller line than GameFontNormal has and read low in game); leave the toggle on the Network tab (3/10: the user asked to move it right of the status indicator).
 - Why: the user's ask (the golden label, the reworded status, the moved and renamed toggle); anchoring the dot and the value to the label keeps the whole row vertically consistent at the new font height, and the single leave/rejoin path stays shared with /muber connect and /muber disconnect.
 - Revisit: the anchors are the SetPoint calls in the Find status build; the wording is two literals in RefreshFind, and the ui tests pin the label, the dot anchor, the toggle and the wording.
+## 2026-12-23 - The 250-byte wire budget: analysis only, no wire change (post-beta.8 request)
+
+Superseded 2026-12-23 by MUB-66: the user ordered the wire change this
+entry deferred - the realm field dropped from every packet, the zone and
+note caps right-sized, the protocol version bumped to 2 - shipped as
+0.15.0-beta.10 (beta.11 carrying the text corrections); the re-index and
+the caps are covered by VERIFICATION.md section 20. Kept as the record of
+the pre-tightening measurements; the "analysis only" stance below no
+longer reflects the wire.
+
+- Decision: the 250-byte wire cap analysis stays analysis-only this cycle: no packet shape changes and no field-cap changes. Measured on Forever, the worst case is the D beacon at 201/250 bytes (80%), leaving about 49 bytes of headroom; the realm field (cap 64, always "" on Forever because the client carries no realm data) is the only latent over-cap risk (it would reach about 265 bytes if realm data ever appeared). The note (64) and zone (60) fields are the largest user-controlled fields if shortening is ever needed.
+- Alternatives: shrink the realm/zone/note caps now to buy headroom (4/10: rule 13 keeps the wire compatible for one cycle and no cap is exceeded on Forever today); add a compression scheme (2/10: the codec's additive-tail discipline is established and compression adds risk for headroom that is not needed).
+- Why: the user asked for analysis only ("no code changes"); the numbers are grounded in the `Core/Protocol.lua` CleanField/Pack caps and the `Core/Net/Beacons.lua` field layout, and match the ~198B pre-rating math recorded in `docs/specs/MUB-36.md`.
+- Revisit: if Forever ever adds realm data or the beacon grows, the realm field is the first over-cap risk; shorten that cap or drop field 12 (the newest, carrying no booking data).

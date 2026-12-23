@@ -17,16 +17,10 @@ entry carries:
 - **Why:** the grounding that decided it.
 - **Revisit:** how the user can change or undo it later.
 
-## 2026-12-23 - The 250-byte wire budget: analysis only, no wire change (post-beta.8 request)
-- Decision: the 250-byte wire cap analysis stays analysis-only this cycle: no packet shape changes and no field-cap changes. Measured on Forever, the worst case is the D beacon at 201/250 bytes (80%), leaving about 49 bytes of headroom; the realm field (cap 64, always "" on Forever because the client carries no realm data) is the only latent over-cap risk (it would reach about 265 bytes if realm data ever appeared). The note (64) and zone (60) fields are the largest user-controlled fields if shortening is ever needed.
-- Alternatives: shrink the realm/zone/note caps now to buy headroom (4/10: rule 13 keeps the wire compatible for one cycle and no cap is exceeded on Forever today); add a compression scheme (2/10: the codec's additive-tail discipline is established and compression adds risk for headroom that is not needed).
-- Why: the user asked for analysis only ("no code changes"); the numbers are grounded in the `Core/Protocol.lua` CleanField/Pack caps and the `Core/Net/Beacons.lua` field layout, and match the ~198B pre-rating math recorded in `docs/specs/MUB-36.md`.
-- Revisit: if Forever ever adds realm data or the beacon grows, the realm field is the first over-cap risk; shorten that cap or drop field 12 (the newest, carrying no booking data).
-
 ## 2026-12-23 - MUB-64: the rating propagates to every user through the Find rows
-- Decision: "propagate driver ratings so all Muber users see them" lands by rendering each listing's rating in the Find-tab row for every driver (a star plus the one-decimal average). The rating already rides beacon field 12 and is stored on every listing, so this is UI-only rendering of data already on the wire. The driver's own rating stays in Statistics ("Reviews received: N (avg X/5)"); a driver with no reviews shows no star.
-- Alternatives: a new rating broadcast packet (3/10: field 12 already carries the rating, and a new packet adds traffic and pacing for no new data); rating only in Favorites (5/10: that is the status quo and the user asked for all users to see all drivers).
-- Why: the data is already stored on every listing (`Services/PortalServices.lua` ReceiveBeacon reads field 12); the Find row is the browsing surface where a rider evaluates a driver, and the FavoritesTab star-plus-average pair is the established display pattern to mirror.
+- Decision: "propagate driver ratings so all Muber users see them" lands by rendering each listing's rating in the Find-tab row for every driver (a star plus the one-decimal average). The rating already rides beacon field 11 and is stored on every listing, so this is UI-only rendering of data already on the wire. The driver's own rating stays in Statistics ("Reviews received: N (avg X/5)"); a driver with no reviews shows no star.
+- Alternatives: a new rating broadcast packet (3/10: field 11 already carries the rating, and a new packet adds traffic and pacing for no new data); rating only in Favorites (5/10: that is the status quo and the user asked for all users to see all drivers).
+- Why: the data is already stored on every listing (`Services/PortalServices.lua` ReceiveBeacon reads field 11); the Find row is the browsing surface where a rider evaluates a driver, and the FavoritesTab star-plus-average pair is the established display pattern to mirror.
 - Revisit: the Rating column is `RATING_COL_X` and the row ratingIcon/ratingText in `UI/FindTab.lua`; removing it deletes the header plus the row widgets, and a test pins the column.
 
 ## 2026-12-23 - MUB-65: the rune icon is read from the item at runtime, not hardcoded
