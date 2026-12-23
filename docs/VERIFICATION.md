@@ -482,3 +482,116 @@ Cleanup after the round (then relog; Initialize restores the defaults):
     /run MuberDB.outgoing={}
     /run MuberDB.incoming={}
     /run MuberDB.stats={provider={portals=0,gold=0,reviewsReceived=0,reviewPoints=0,muberEats=0,perCity={}},rider={requests=0,accepted=0,gold=0,muberEatsRequested=0,perCity={}}}
+
+## 18. Beta.8 round (MUB-62, MUB-63, MUB-55 v3, MUB-56 v3, MUB-60 re-check, MUB-61 clean login)
+
+Beta.8 carries the 2026-12-23 beta.7 feedback. MUB-62 is the global table
+batch: every table header renders at the golden status font (GameFontNormal,
+#ffd100) with a 6px gap between the header divider and the first data row on
+every tab, every gold/price amount renders in the shared selection gold, and
+the Find-tab white hover highlight lands on the selectable data rows. MUB-63
+is the Find status-area batch: a golden "MuberNet Status:" label, the state
+value and the Connect/Disconnect toggle moved from the Network tab to sit
+right of the indicator, the reworded status, the red offline dot, the
+Favorite column header, the vertically-centred row text, the gold prices and
+the rate row moved inside the bordered request box. MUB-55 v3 aligns the
+favorites two-row block, adds a hairline divider per driver block, the 19px
+presence dot and the red offline indicator. MUB-56 v3 un-indents the per-city
+text, puts the "Per city:" label on the icon column and centres each row icon
+on its label. MUB-60 re-checks the mage-blue names. MUB-61 re-checks a clean
+login after the fresh-folder install. Client constraints as before: A is a
+level 38 Horde Mage with no portal spells learned; B is a trial whose sends
+never reach A. Everything below is single-client; the listing, presence,
+stats and request rows are seeded locally.
+
+1. MUB-61 clean login: install the fresh folder copy (delete the old Muber
+   folder, then copy beta.8 in, per the playtest skill), log in, and watch
+   for the "Couldn't open .../Media/Star.tga" error. A clean login (no
+   error, the star still renders on the rate row) closes MUB-61.
+2. MUB-62 header band: on every table tab (Find, My Portals, Favorites,
+   Statistics) the column headers render in the golden status font
+   (GameFontNormal, #ffd100), and a 6px gap sits between each header divider
+   and the first data row. On My Portals the whole table (portal rows, the
+   free/default line, the Muber Eats rows, the note row and the request
+   band) sits lower than beta.7.
+3. MUB-62 gold text: the Find mage-cell and request-panel prices (seed
+   Zed), the Find food/water offered amounts (seed Zed's food/water), the
+   Statistics gold earned/spent and per-city tails (seed stats) and the My
+   Portals request-row amount (seed the incoming request) all render
+   golden; the green FREE markers, the "g"/"default" suffixes and the
+   numeric edit boxes stay plain.
+4. MUB-62 hover: the white hover highlight shows on the Find mage listings
+   (hover Zed), the My Portals request rows (hover the request) and the
+   Favorites rows (hover a favorite); the Statistics rows do not highlight.
+5. MUB-63 Find status area: the golden "MuberNet Status:" label, the
+   presence circle, the state value ("Connected - N Drivers offering" /
+   "Disconnected") and the Connect/Disconnect button right of the value;
+   clicking it leaves/rejoins MuberNet and flips the value and the button
+   text. The Network tab no longer carries the toggle; its Network Test and
+   Help buttons sit at the left margin.
+6. MUB-63 Find list: the "Favorite" column header over the toggle column,
+   the row name/zone text vertically centred on each row, the prices gold.
+7. MUB-63 rate row: with the seeded accepted ride, the "Rate the ride:" row
+   and its stars sit inside the bordered request box (the box grew to
+   contain them); the "Portal casting, grouping, and payment remain manual."
+   sentence sits below the box.
+8. MUB-55 v3 favorites: the two-row block aligned (presence circle, name and
+   status on top; zone, rating, offering and the note box below), a hairline
+   divider between each driver block, the 19px presence circle, and the red
+   offline circle for the driver with nothing known (Kara). Wire legs stay
+   blocked; the rating seeds locally.
+9. MUB-56 v3 stats: the per-city text left-aligned with the city icons (no
+   indent), the "Per city:" label on the icon column, and each row icon
+   centred vertically on its label.
+10. MUB-60 re-check: the mage-blue names render on the seeded rows (the
+    Find row, the selection label, the latest-request line, the My Portals
+    request customer and the Favorites names).
+11. MUB-54/57/49 carry-over: note whether the beta.6 tweaks (MUB-54), the
+    tab order (MUB-57) and the favorites overflow (MUB-49) read clean now;
+    none were mentioned in the beta.7 session.
+
+### Beta.8 seeds (Horde only, 255-char safe)
+
+Client A is Horde, so every portal code below is a Horde destination. Each
+`/run` line stays at or below the 255-character chat cap (KNOWLEDGE.md). Run
+the lines in chat, then open the Muber window and switch to each tab. The
+listing and presence lines live in runtime state: they expire with their
+TTLs and are gone after a reload or relog, so they need no cleanup.
+
+The three favorites for the MUB-55 v3 rows and the MUB-62/60 checks (one
+with a live listing and rating, one with presence only, one nothing known):
+
+    /run MuberDB.favorites={abel={name="Abel Stone",note="trusted"},kara={name="Kara Vane",note=""},zed={name="Zed Archer",note="fast rides"}}
+
+Zed's live listing, with the beacon rating field and the offered food/water
+the Find food/water gold wrap renders (beta.8 adds food/water to the beta.7
+seed):
+
+    /run Muber.State.listings={zedarcher={name="Zed Archer",zone="Orgrimmar",prices={ORG=2},seen=time(),rating=4.5,food=2,water=1}}
+
+Abel's presence entry (online without an offer):
+
+    /run Muber.State.presence={abelstone={name="Abel Stone",zone="Thunder Bluff",seen=time()}}
+
+Statistics for the MUB-56 v3 rows, with a stray Alliance city record in each
+column to prove the faction filter (two lines, Horde cities):
+
+    /run MuberDB.stats={provider={portals=5,gold=12.5,reviewsReceived=3,reviewPoints=11,muberEats=2,perCity={ORG={portals=3,gold=7},TB={portals=2,gold=5.5},SW={portals=9,gold=99}}}}
+    /run MuberDB.stats.rider={requests=4,accepted=2,gold=6,muberEatsRequested=1,perCity={ORG={requests=2,accepted=1,gold=3},UC={requests=2,accepted=1,gold=3},DN={requests=5,accepted=5,gold=50}}}
+
+One accepted, unreviewed ride so the MUB-63 rate row shows its stars inside
+the request box and the MUB-60 latest-request line has a name to carry:
+
+    /run MuberDB.outgoing={ {mage="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Accepted",created=time()} }
+
+One incoming request so the My Portals request row carries the MUB-60 blue
+customer name and the gold request amount:
+
+    /run MuberDB.incoming={ {customer="Seed Rider",portalCode="ORG",price=2,status="New",created=time()} }
+
+Cleanup after the round (then relog; Initialize restores the defaults):
+
+    /run MuberDB.favorites={}
+    /run MuberDB.outgoing={}
+    /run MuberDB.incoming={}
+    /run MuberDB.stats={provider={portals=0,gold=0,reviewsReceived=0,reviewPoints=0,muberEats=0,perCity={}},rider={requests=0,accepted=0,gold=0,muberEatsRequested=0,perCity={}}}
