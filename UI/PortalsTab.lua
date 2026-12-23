@@ -101,7 +101,9 @@ function UI:BuildPortalsTab(addTab)
         end, "Offer or stop offering portal services. Network presence is unaffected.")
 
         -- Rune of Portals count, top-right of the header band (MUB-65): the
-        -- item's own icon, a "Rune of Portals" name label and the bag count.
+        -- item's own icon, a "Rune of Portals:" name label and the bag
+        -- count. The colon follows the addon's label-value convention
+        -- ("Portal service:", "MuberNet Status:").
         -- The count auto-sizes with its right edge pinned to the list's
         -- right margin; the name label and the icon track the count's left
         -- edge, so the [icon][name][count] block stays right-aligned at any
@@ -114,7 +116,7 @@ function UI:BuildPortalsTab(addTab)
         self.runeCountLabel:SetTextColor(1, 1, 1)
         self.runeNameLabel = portals:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         self.runeNameLabel:SetPoint("TOPRIGHT", self.runeCountLabel, "TOPLEFT", -6, 0)
-        self.runeNameLabel:SetText("Rune of Portals")
+        self.runeNameLabel:SetText("Rune of Portals:")
         self.runeNameLabel:SetTextColor(1, 1, 1)
         self.runeIcon = portals:CreateTexture(nil, "ARTWORK")
         self.runeIcon:SetSize(18, 18)

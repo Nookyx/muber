@@ -25,7 +25,7 @@ T.test("the My Portals header shows the Rune of Portals bag count and icon", fun
     ui:SelectTab("portals")
 
     T.eq(ui.runeCountLabel.text, "3", "the header shows the bag count")
-    T.eq(ui.runeNameLabel.text, "Rune of Portals", "the count carries its own name label (MUB-65)")
+    T.eq(ui.runeNameLabel.text, "Rune of Portals:", "the count carries its coloned name label, the addon's label-value convention (MUB-65)")
     T.ok(ui.runeNameLabel.textColor[1] == 1 and ui.runeNameLabel.textColor[2] == 1,
         "the name label reads white")
     T.ok(ui.runeCountLabel.textColor[1] == 1, "a non-zero count reads white")
