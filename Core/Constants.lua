@@ -242,7 +242,7 @@ for _, portal in ipairs(NS.Portals) do
 end
 
 NS.Defaults = {
-    schemaVersion = 17,
+    schemaVersion = 18,
     online = false,
     free = false,
     defaultPrice = 1,
@@ -303,6 +303,16 @@ NS.Defaults = {
     -- every Initialize and login scan; Database.Initialize drops corrupt
     -- records. Added with a schemaVersion bump because it is a new root key.
     versionNotified = {},
+    -- Settings switches (schema 18), persisted per character and shown on
+    -- the Settings tab. requestSound chimes when a new portal request
+    -- lands (a driver-only affordance); autoJoin gates the automatic
+    -- MuberNet join attempts (the manual Connect/Disconnect always work);
+    -- showMinimap hides the minimap button while off.
+    settings = {
+        requestSound = true,
+        autoJoin = true,
+        showMinimap = true,
+    },
     network = {
         enabled = true,     -- Network presence is independent of portal-service availability.
         peers = {},       -- Direct Muber whisper contacts, saved between sessions.

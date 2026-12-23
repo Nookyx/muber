@@ -25,7 +25,9 @@ local function StartMaintenance()
             -- Idempotent: retries only if the ADDON_LOADED install failed or
             -- the filter API was not available yet on this client build.
             NS.Transport.InstallFilters()
-            NS.Transport.CheckChannel(true)
+            -- MUB-68: the maintenance ticker is an automatic join attempt;
+            -- the settings switch gates it like the login refresh does.
+            NS.Transport.CheckChannel(NS.Transport.AutoJoinEnabled())
             NS.Net.Discovery.Maintain()
             NS.Net.Beacons.Tick()
             NS.Net.Presence.Tick()
@@ -40,7 +42,9 @@ local function RefreshAfterLogin()
     NS.Services.InitializeLearnedPortals()
     NS.Services.WatchMoneyReset()
     NS.Transport.RegisterPrefix()
-    NS.Transport.CheckChannel(true)
+    -- MUB-68: the login refresh is the automatic join the settings switch
+    -- gates; an explicit Connect (Transport.Reconnect) is never gated.
+    NS.Transport.CheckChannel(NS.Transport.AutoJoinEnabled())
     NS.Net.Discovery.RemoveSelfEntries()
     NS.Net.Discovery.WhisperRound("full", false)
     if NS.UI then NS.UI:Refresh() end
@@ -58,7 +62,7 @@ local function HandleEvent(event, ...)
         if not NS.Util.IsMage() then
             NS.Util.Print("This character is not a Mage. You can find portal drivers, but cannot advertise services.")
         end
-        NS.Util.Print("Muber automatically joins MuberNet and announces network presence. Portal advertising is separate and requires learned Portal spells.")
+        NS.Util.Print("Muber joins MuberNet and announces network presence; the Settings tab controls auto-join, the request sound and the minimap button. Portal advertising is separate and requires learned Portal spells.")
 
     elseif event == "PLAYER_LOGIN" then
         StartMaintenance()
@@ -67,7 +71,9 @@ local function HandleEvent(event, ...)
             NS.Net.Bootstrap.Initialize()
         end
         RefreshAfterLogin()
-        if NS.MinimapButton then NS.MinimapButton:Ensure() end
+        -- MUB-68: the settings switch decides whether the login creates
+        -- the minimap button at all (UpdateVisibility handles both).
+        if NS.MinimapButton then NS.MinimapButton:UpdateVisibility() end
         NS.Util.After(8, function() NS.Net.Discovery.WhisperRound("full", false) end, "initial discovery round")
         -- Baseline the group roster now, then run the version scan
         -- (prune + re-warn + broadcast) a few seconds after login.

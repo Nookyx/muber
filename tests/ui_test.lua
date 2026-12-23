@@ -49,8 +49,8 @@ T.test("mages get five tabs and non-mages get four, with no offering side", func
     local mageUI = openWindow(mage)
     T.eq(#mageUI.tabOrder, 5, "mage tab strip has five tabs")
     T.ok(mageUI.tabs.find and mageUI.tabs.favorites and mageUI.tabs.portals
-        and mageUI.tabs.network and mageUI.tabs.stats,
-        "find, favorites, portals, network and stats tabs all exist")
+        and mageUI.tabs.settings and mageUI.tabs.stats,
+        "find, favorites, portals, settings and stats tabs all exist")
     T.ok(mageUI.onlineButton, "the offering toggle lives on the My Portals tab")
 
     local gruntUI = openWindow(grunt)
@@ -91,13 +91,13 @@ T.test("MUB-38: the strip orders Statistics before Network and the tab is rename
     -- The swap (user request 2026-12-21): Statistics takes the slot
     -- Network used to hold and Network moves to the end. MUB-57 then moved
     -- Favorites after My Portals, so the mage strip reads find, portals,
-    -- favorites, stats, network; Statistics still sits immediately before
+    -- favorites, stats, settings; Statistics still sits immediately before
     -- Network.
     T.eq(ui.tabOrder[1], "find", "Find stays first")
     T.eq(ui.tabOrder[2], "portals", "My Portals sits second (MUB-57)")
     T.eq(ui.tabOrder[3], "favorites", "Favorites sits after My Portals (MUB-57)")
     T.eq(ui.tabOrder[4], "stats", "Statistics sits before Network")
-    T.eq(ui.tabOrder[5], "network", "Network sits last")
+    T.eq(ui.tabOrder[5], "settings", "Settings sits last")
     T.eq(ui.tabs.stats.button.label, "Statistics", "the tab reads Statistics, not Stats")
 
     -- The tab id stays "stats": selection and refresh dispatch are id-based,
@@ -149,7 +149,7 @@ T.test("clicking a tab shows its content and hides the others", function()
     T.eq(ui.activeTab, "find", "the window opens on the Find tab")
     T.ok(ui.tabs.find.content.shown, "Find content visible")
     T.ok(not ui.tabs.portals.content.shown, "My Portals content hidden")
-    T.ok(not ui.tabs.network.content.shown, "Network content hidden")
+    T.ok(not ui.tabs.settings.content.shown, "Network content hidden")
     T.ok(ui.tabs.find.selectedBar.shown, "Find tab shows its selected bar")
     -- MUB-67: the selection underline carries the full gold triple. An
     -- unpack(GoldColor) in a non-tail position truncated it to two components
@@ -157,12 +157,12 @@ T.test("clicking a tab shows its content and hides the others", function()
     T.eq(ui.tabs.find.selectedBar.colorTexture[3], 0, "the selection underline is gold (blue-free)")
     T.eq(ui.tabs.find.selectedBar.colorTexture[4], 1, "the selection underline is full alpha")
 
-    ui.tabs.network.button:RunScript("OnClick")
-    T.eq(ui.activeTab, "network", "click selects the Network tab")
-    T.ok(ui.tabs.network.content.shown, "Network content visible")
+    ui.tabs.settings.button:RunScript("OnClick")
+    T.eq(ui.activeTab, "settings", "click selects the Settings tab")
+    T.ok(ui.tabs.settings.content.shown, "Network content visible")
     T.ok(not ui.tabs.find.content.shown, "Find content hidden")
     T.ok(not ui.tabs.find.selectedBar.shown, "Find selected bar hidden")
-    T.ok(ui.tabs.network.selectedBar.shown, "Network selected bar shown")
+    T.ok(ui.tabs.settings.selectedBar.shown, "Network selected bar shown")
 
     ui.tabs.portals.button:RunScript("OnClick")
     T.eq(ui.activeTab, "portals", "click selects the My Portals tab")
@@ -182,14 +182,14 @@ T.test("combat lockdown blocks tab switches silently", function()
     local ui = openWindow(client)
 
     client.env.SetInCombatLockdownForTests(true)
-    ui.tabs.network.button:RunScript("OnClick")
+    ui.tabs.settings.button:RunScript("OnClick")
     T.eq(ui.activeTab, "find", "tab switch blocked during lockdown")
     T.ok(ui.tabs.find.content.shown, "Find content stays visible")
-    T.ok(not ui.tabs.network.content.shown, "Network content stays hidden")
+    T.ok(not ui.tabs.settings.content.shown, "Network content stays hidden")
 
     client.env.SetInCombatLockdownForTests(false)
-    ui.tabs.network.button:RunScript("OnClick")
-    T.eq(ui.activeTab, "network", "tab switch resumes out of combat")
+    ui.tabs.settings.button:RunScript("OnClick")
+    T.eq(ui.activeTab, "settings", "tab switch resumes out of combat")
     T.clean(world)
 end)
 
@@ -570,7 +570,7 @@ T.test("MUB-15: opening the window builds every tab including Network", function
     T.ok(ui.frame and ui.frame.shown, "the window is shown")
     T.ok(ui.tabs and ui.tabs.find, "the Find tab is built")
     T.ok(ui.tabs and ui.tabs.portals, "the My Portals tab is built")
-    T.ok(ui.tabs and ui.tabs.network, "the Network tab is built (build not aborted midway)")
+    T.ok(ui.tabs and ui.tabs.settings, "the Settings tab is built (build not aborted midway)")
     T.ok(#ui.portalRows > 0, "the portal rows are built")
     T.clean(world)
 end)

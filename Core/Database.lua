@@ -61,6 +61,15 @@ function Database.Initialize()
     EnsureTable(network, "bounces")
     EnsureTable(network, "seenMages")
 
+    -- Settings switches (schema 18). Every switch coerces to a boolean; a
+    -- missing or corrupt value falls back to its on-by-default true, so an
+    -- old save keeps the behaviour it had before the switches existed. Runs
+    -- on every Initialize, old saves included.
+    local settings = EnsureTable(MuberDB, "settings")
+    for _, field in ipairs({ "requestSound", "autoJoin", "showMinimap" }) do
+        settings[field] = (settings[field] == nil) and true or not not settings[field]
+    end
+
     -- Minimap button position (schema 12): sanitize the saved angle so a
     -- corrupt or out-of-range value can never break placement; fall back to
     -- the default. Normalize into [0, 360).

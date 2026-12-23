@@ -29,7 +29,7 @@ UI/FindTab.lua
 UI/FavoritesTab.lua
 UI/PortalsTab.lua
 UI/StatsTab.lua
-UI/NetworkTab.lua
+UI/SettingsTab.lua
 UI/MinimapButton.lua
 Core/Commands.lua
 Muber.lua

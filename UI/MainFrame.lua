@@ -2,7 +2,7 @@
 -- strip and its full-width layout pass, the tab dispatch (SelectTab,
 -- Refresh, RefreshBadge) and the minimap wiring. Each tab's build and
 -- refresh live in its own file (UI/FindTab.lua, UI/FavoritesTab.lua,
--- UI/PortalsTab.lua, UI/StatsTab.lua, UI/NetworkTab.lua) with methods on
+-- UI/PortalsTab.lua, UI/StatsTab.lua, UI/SettingsTab.lua) with methods on
 -- this UI table; the shared widget factories live in UI/Widgets.lua. UI
 -- callbacks delegate to Services/Transport; no business logic lives here.
 
@@ -132,7 +132,7 @@ local TAB_REFRESH = {
     portals = { name = "My Portals", method = "RefreshPortals" },
     favorites = { name = "Favorites", method = "RefreshFavorites" },
     stats = { name = "Statistics", method = "RefreshStats" },
-    network = { name = "Network", method = "RefreshNetwork" },
+    settings = { name = "Settings", method = "RefreshSettings" },
 }
 
 function UI:Refresh()
@@ -234,21 +234,21 @@ function UI:Show()
         -- mage may favorite other drivers too). Built in
         -- UI/FavoritesTab.lua; local-only, the list never rides the wire.
         -- MUB-57 moved it after My Portals, so the strip reads find,
-        -- portals, favorites, stats, network. -----
+        -- portals, favorites, stats, settings. -----
         self:BuildFavoritesTab(AddTab)
 
         -- ----- Statistics tab -----
         -- Built in UI/StatsTab.lua: the driver and rider counter rows. -----
         self:BuildStatsTab(AddTab)
 
-        -- ----- Network tab -----
-        -- Built in UI/NetworkTab.lua: the status lines, the toggle and the
-        -- self-test and help buttons. -----
-        self:BuildNetworkTab(AddTab)
+        -- ----- Settings tab -----
+        -- Built in UI/SettingsTab.lua: the status lines, the settings
+        -- switches and the self-test and help buttons. -----
+        self:BuildSettingsTab(AddTab)
 
         -- Full-width tab strip (MUB-46): every tab shares the content width
         -- evenly, so the strip always spans CONTENT_WIDTH whether there are
-        -- four tabs (non-mage: Find, Favorites, Statistics, Network) or five
+        -- four tabs (non-mage: Find, Favorites, Statistics, Settings) or five
         -- (mage adds My Portals). The count is only final after the last
         -- AddTab, so this runs once here: each button is resized and
         -- repositioned to an equal share, left-aligned from CONTENT_LEFT.

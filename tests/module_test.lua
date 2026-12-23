@@ -17,7 +17,7 @@ T.test("all TOC modules register", function()
         "Core.Net.VersionCheck", "Core.Net.Inbox", "Core.Net.Diagnostics",
         "Services.PortalServices",
         "UI.Widgets", "UI.MainFrame", "UI.FindTab", "UI.FavoritesTab",
-        "UI.PortalsTab", "UI.StatsTab", "UI.NetworkTab", "UI.MinimapButton",
+        "UI.PortalsTab", "UI.StatsTab", "UI.SettingsTab", "UI.MinimapButton",
         "Core.Commands",
     }) do
         T.ok(NS.Modules[name], "module registered: " .. name)
@@ -31,7 +31,7 @@ T.test("MuberDB initialized with defaults on ADDON_LOADED", function()
     T.settle(world)
     local db = client.env.MuberDB
     T.ok(type(db) == "table", "MuberDB is a table")
-    T.eq(db.schemaVersion, 17)
+    T.eq(db.schemaVersion, 18)
     T.eq(db.online, false)
     T.eq(db.free, false)
     T.eq(db.defaultPrice, 1)

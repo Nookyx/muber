@@ -129,6 +129,23 @@ function MinimapButton:ResetPosition()
     end
 end
 
+-- MUB-68: the Show Minimap Button switch. Creates the button when the
+-- switch is on (the login refresh and the Settings-tab toggle both call
+-- this), hides it when off. The button frame is not combat-protected, but
+-- the mutation still goes through the shared lockdown gate like every
+-- other UI change here. Hiding never destroys the frame: the saved drag
+-- angle survives, and showing again restores the button as it was.
+function MinimapButton:UpdateVisibility()
+    local settings = MuberDB and MuberDB.settings
+    local show = not settings or settings.showMinimap ~= false
+    if not show then
+        if self.button and UtilMod.CanMutateUI() then self.button:Hide() end
+        return
+    end
+    if not self.button and UtilMod.CanMutateUI() then self:Ensure() end
+    if self.button then self.button:Show() end
+end
+
 function MinimapButton:Ensure()
     if self.button then return self.button end
     -- The Minimap global only exists in-game; never assume it.

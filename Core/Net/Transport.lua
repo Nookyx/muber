@@ -184,6 +184,17 @@ local function OnJoined()
     NS.Mod("UI.MainFrame"):Refresh()
 end
 
+-- MUB-68: the auto-join switch lives in the settings root (schema 18).
+-- Every automatic join attempt (the login refresh, the maintenance ticker
+-- and the send-time retry below) asks this first; the explicit Reconnect
+-- path - the Connect command - is the user asking for it now and never
+-- goes through the gate. Missing or corrupt settings default to on, the
+-- same coercion Database.Initialize applies.
+function Transport.AutoJoinEnabled()
+    local settings = MuberDB and MuberDB.settings
+    return not settings or settings.autoJoin ~= false
+end
+
 function Transport.CheckChannel(tryJoin)
     local id = ResolveChannel()
     Transport.channelID = id
@@ -550,7 +561,7 @@ end
 function Transport.SendChannel(fields, key)
     local payload, reason = ProtocolMod.Pack(fields)
     if not payload then return false, reason end
-    if not ResolveChannel() then Transport.CheckChannel(true) end
+    if not ResolveChannel() then Transport.CheckChannel(Transport.AutoJoinEnabled()) end
     if not ResolveChannel() then return false, "not joined to MuberNet" end
     return Enqueue("CHANNEL", nil, payload, key, fields[1])
 end

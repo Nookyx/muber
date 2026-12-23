@@ -127,6 +127,19 @@ local function ChatMessagingLocked()
     return false
 end
 
+-- MUB-68: the driver-side chime for a new portal request. The Settings tab
+-- only builds the switch for Mages, and the switch persists per character;
+-- the sound APIs are guarded like every optional client surface, so a client
+-- without SOUNDKIT simply stays silent.
+function Services.PlayRequestSound()
+    if not UtilMod.IsMage() then return false end
+    local settings = MuberDB and MuberDB.settings
+    if not settings or not settings.requestSound then return false end
+    if type(PlaySound) ~= "function" or type(SOUNDKIT) ~= "table" or not SOUNDKIT.IG_PLAYER_INVITE then return false end
+    pcall(PlaySound, SOUNDKIT.IG_PLAYER_INVITE)
+    return true
+end
+
 local function ChatWhisper(target, text)
     if type(target) ~= "string" or target == "" then return end
     if type(text) ~= "string" or text == "" then return end
@@ -231,6 +244,7 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
     })
     TrimRequests()
     UtilMod.Print("Portal request: " .. UtilMod.ShortName(sender) .. " → " .. portal.name .. " (pays " .. UtilMod.FormatGold(price) .. "g).")
+    Services.PlayRequestSound()
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end

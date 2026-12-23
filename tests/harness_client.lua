@@ -574,7 +574,20 @@ local function NewClient(world, name, opts)
     function env.PickupContainerItem() end
     function env.ClearCursor() end
     function env.GetCursorInfo() return nil end
-    function env.PlaySound(...) end
+    -- Sound kit ids are opaque; the client only needs the table to exist.
+    -- MUB-68 plays SOUNDKIT.IG_PLAYER_INVITE for a new request.
+    env.SOUNDKIT = {
+        IG_PLAYER_INVITE = 101,
+        MAP_PING = 102,
+        READY_CHECK = 103,
+        RAID_WARNING = 104,
+    }
+    -- PlaySound records the kit id so tests can prove the request sound
+    -- fires (and, via the setting, that it stays silent when disabled).
+    function env.PlaySound(id)
+        client.sounds = client.sounds or {}
+        client.sounds[#client.sounds + 1] = id
+    end
     function env.UIErrorsFrame_AddMessageEventFilter(...) end
 
     return client
