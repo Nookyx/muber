@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.0-beta.10
+- MUB-66: the wire tightens. The realm field is dropped from every packet (beacons, hello/goodbye, discovery queries, offline pings, portal bookings and ratings); zone names cap at 48 characters, the driver note at 48 (was 64), and gold prices at 9.99 (was 1,000,000), with the price and note input boxes shrunk to match. Wire impact: breaking - the protocol version bumps to 2, so a beta.9 or earlier client cannot exchange packets with beta.10.
+
 ## 0.15.0-beta.9
 - Find listings now carry a Rating column: each driver's average score (star + one-decimal average) rides in the listing row for every user, not only the favorites they track. A driver with no reviews yet shows no star. No wire or schema change (the rating already rides beacon field 12).
 - My Portals header shows the Rune of Portals bag count with the item's own icon at the top-right, read live and guarded (a failed read degrades to 0 with no icon). No wire or schema change.

@@ -645,3 +645,41 @@ carrying no Rune of Portals shows 0, so a positive count needs the mage to
 carry the consumable.
 
     /run Muber.State.listings={zedarcher={name="Zed Archer",zone="Orgrimmar",prices={ORG=2},seen=time(),rating=4.5},karavane={name="Kara Vane",zone="Thunder Bluff",prices={ORG=3},seen=time()}}
+
+## 20. Beta.10 round (MUB-66 wire tightening)
+
+Beta.10 tightens the wire: the realm field is dropped from every packet
+build, the zone/note/price caps are right-sized, and the protocol version
+bumps to 2. This is a breaking wire change - a beta.9 or earlier client
+cannot exchange packets with beta.10 - and the user waived compatibility for
+it. The two-client proof (a beta.10 beacon or hello landing on another
+beta.10 client, which would exercise the re-indexed consumers) stays blocked
+by the usual constraints: A is a level 38 Horde Mage with no portal spells
+learned, B is a trial whose sends never reach A. Everything below is
+single-client.
+
+1. Version print: open the Muber window or run the version line; it shows
+   0.15.0-beta.10.
+2. Price ceiling: open My Portals and type 25 into the default price box,
+   then click away. The commit is refused with the "from 0 to 9.99" message
+   and the box keeps its previous value. A value like 7 or 0.50 still
+   commits. The same ceiling applies to a per-portal price box.
+3. Price box width: the price boxes are narrow (5 characters); a long number
+   cannot be typed past the cap.
+4. Note cap: type a note longer than 48 characters into the driver note box.
+   The box accepts at most 48 characters (SetMaxLetters) and the stored note
+   caps at 48 (SanitizeNote), so an overlong note is trimmed, not rejected.
+5. Diagnostic: run /muber test. The local protocol test (the realm-free H
+   packet Pack/Unpack round-trip) passes and the diagnostic prints no error.
+6. No regression: the Find tab, the My Portals tab and a fresh login all
+   render without errors after the wire re-index; the seeded listings still
+   show (the re-indexed beacon consumer reads zone/summary/food/water/note/
+   rating from the shifted slots).
+
+### Beta.10 seeds
+
+The listing seed from section 19 still applies for item 6 (it proves the
+re-indexed listing render). The caps in items 2-4 are typed by hand and need
+no seed. The zone truncation (a >48-character zone) cannot be produced on a
+live client - real zone names are far shorter - so it is proven offline by
+the util_test regression instead.

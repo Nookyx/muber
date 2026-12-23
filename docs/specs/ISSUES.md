@@ -6,7 +6,7 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-66
+Next ticket id: MUB-67
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -38,3 +38,4 @@ Next ticket id: MUB-66
 | MUB-60 | feature | mage-blue driver names in every list | awaiting confirmation | - | Filed from the 2026-12-23 beta.6 playtest. Shipped (9771812): #3FC7EB on all five name renders (Find rows, selection label, latest-request line, My Portals request rows, Favorites rows). Proof: VERIFICATION.md section 17 item 3. |
 | MUB-64 | feature | Find listing rows show each driver's average rating | awaiting confirmation | - | Filed from the 2026-12-23 post-beta.8 request. Shipped (da6b432): a Rating column (star + one-decimal average) on every Find listing row, sourced from the rating that already rides beacon field 12 and is stored on every listing, so all users see all drivers' scores while browsing; a driver with no reviews shows no star. The driver's own rating stays in Statistics. UI-only, wire-compatible. Outstanding: a seeded listing with a rating visible to A; VERIFICATION.md section 19. |
 | MUB-65 | feature | My Portals header: Rune of Portals bag count with the item's icon | awaiting confirmation | - | Filed from the 2026-12-23 post-beta.8 request. Shipped (da6b432): the Rune of Portals (item 17032) bag count with the item's own icon at the My Portals header top-right, read live through guarded C_Item.GetItemCount / C_Item.GetItemInfoInstant calls; a failed read degrades to 0 with no icon. UI-only. Outstanding: a My Portals login showing the count and the rune art; VERIFICATION.md section 19. |
+| MUB-66 | feature | wire tightening: drop realm, right-size the caps | awaiting confirmation | - | Shipped (08ec162): the realm field is dropped from every packet build and the three consumers that read past it re-index; zone names cap at 48, the driver note at 48 (was 64), gold prices at 9.99 (was 1,000,000), and the price/note input boxes shrink to match. ProtocolVersion bumps to 2, so beta.9 and beta.10 clients never exchange packets - a breaking wire change the user waived compatibility for. Outstanding: a beta.10 two-client session (still blocked by the trial/rider client constraints); VERIFICATION.md section 20. |
