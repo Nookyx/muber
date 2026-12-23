@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.0-beta.11
+- MUB-66: a text correction to beta.10. The driver-note and favorite-note tooltips said 64 characters but the cap is 48; they now say 48, and the wire comments left stale by the realm drop and the note-cap change are refreshed to match. No behavior change - the caps were already correct in beta.10; this fixes the text and comments.
+
 ## 0.15.0-beta.10
 - MUB-66: the wire tightens. The realm field is dropped from every packet (beacons, hello/goodbye, discovery queries, offline pings, portal bookings and ratings); zone names cap at 48 characters, the driver note at 48 (was 64), and gold prices at 9.99 (was 1,000,000), with the price and note input boxes shrunk to match. Wire impact: breaking - the protocol version bumps to 2, so a beta.9 or earlier client cannot exchange packets with beta.10.
 
