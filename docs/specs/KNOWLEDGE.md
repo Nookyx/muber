@@ -137,6 +137,13 @@ House rules for this file:
   (CurseForge's .pkgmeta ships it independently), and check.lua fails any
   non-Lua TOC entry. (MUB-61, 2026-12-23; the earlier "load race" reading
   was wrong)
+- Lua truncates a function call that is not the last argument to a single
+  value: SetColorTexture(unpack(gold), 1) passes only (gold[1], 1), and the
+  Forever client rejects the two-component call with "bad argument #1 to
+  SetColorTexture". Color components must be indexed explicitly
+  (GoldColor[1], GoldColor[2], GoldColor[3]), never unpacked in a non-tail
+  position; the harness SetColorTexture fake now requires colorR/G/B so this
+  class of bug fails tests offline. (MUB-67, 2026-12-23)
 - The star-click path was audited and found clean (no reachable Lua
   error) and confirmed in game (beta.7 session): stars render, clicking
   rates, no error. UI:Refresh() pcall-guards the badge and the active
