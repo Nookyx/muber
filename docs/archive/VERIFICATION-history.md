@@ -399,3 +399,37 @@ items below keep their section-15 scope with outcomes.
       alignment fix (anchored RIGHT-to-LEFT on the status text) confirmed
       centred in both the connected and not-connected states at the
       2026-12-22 beta.5 session; no ticket, per the user's instruction.
+
+## 2026-12-23 proof (MUB-58, MUB-59 confirmed on 0.15.0-beta.7)
+
+The late 2026-12-23 beta.7 session confirmed the bundled golden star end
+to end: the stars render on the rate row and the review rows, clicking a
+star rates the ride, and no Lua error fires (the MUB-59 containment
+diagnostic never printed). Both tickets closed. The same session rejected
+the MUB-55 v2 and MUB-56 v2 geometries (both reopen with v3 scope) and
+filed the global table batch (MUB-62) and the Find status-area batch
+(MUB-63); the v3 re-tests live in live section 18.
+
+- [x] Section 16 item 5 (MUB-58 rating stars): the rate row and the
+      review stars render the bundled golden star (Media/Star.tga) with
+      the hover/click behaviour unchanged, at the 2026-12-23 beta.7
+      session; ticket closed.
+- [x] Section 17 item 4 (MUB-59 star click): confirmed clean at the same
+      session - the rate row showed its stars, clicking rated the ride
+      and no Lua error (bare or contained diagnostic) fired; ticket
+      closed. The audit and the containment record stay in git history.
+- [ ] Section 17 item 1 (MUB-55 v2 favorites rows): rejected by the user
+      the same session - the two-row block reads misaligned (the
+      indicator and the name on top, the status on top, the note box at
+      the bottom reads off). Reopens with v3 scope (block alignment,
+      per-block hairline dividers, 19px presence dot, red offline); the
+      re-test lives in section 18.
+- [ ] Section 17 item 2 (MUB-56 v2 statistics): rejected by the user the
+      same session - the per-city text is indented away from the icons
+      and the icon/text rows do not align. Reopens with v3 scope (city
+      text un-indented, icon/text vertical centering); the re-test lives
+      in section 18.
+- [ ] Section 17 item 5 (regression sweep): failed at login with the
+      transient TOC "Couldn't open Media/Star.tga" error, filed as
+      MUB-61; no other errors were reported. The clean-login re-test
+      lives in section 18.

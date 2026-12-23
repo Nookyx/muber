@@ -332,6 +332,7 @@ Record results below when run:
 | 2026-12-22 | WoW Forever (Interface 16001), Muber 0.15.0-beta.1. Client A: level 38 Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 14: MUB-44 confirmed (unlearned offer checks show disabled with the name tooltip kept and clicks inert) and MUB-46 confirmed (the tab strip spans the content width and the selection bars follow); both tickets closed and their rows archived. MUB-48 confirmed 6a/6b/6d (yellow headers and hairline dividers on both tabs, nothing collides); 6c (header yellow against the selected driver row's gold box) still needs a driver row visible, so MUB-48 stays open. MUB-45 partial: the Favorites tab presence, the chocolate-box tab icon and the empty-state line confirmed; the favoriting flow (row toggle, note box, removal, reload persistence) still needs a driver listing visible to A. Section 13: the MUB-40 amendment re-test confirmed (the left-column free/default line and the green FREE markers); ticket closed, its rows archived; MUB-39's water item stays blocked on a learned portal. Status line: the larger circle, the green/rose text and the shared row height confirmed, but the circle's vertical alignment with the text failed (it read low against GameFontNormal); fixed by anchoring the circle RIGHT-to-LEFT on the status text, shipping in 0.15.0-beta.2 for re-test (no ticket, per the user's instruction). Regression sweep clean; no new Lua errors. Client constraints unchanged. |
 | 2026-12-22 | WoW Forever (Interface 16001), Muber 0.15.0-beta.5. Client A: level 38 Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 15 (resize batch): MUB-52 (the 1280x720 window and the per-tab realignment) confirmed on every tab; MUB-51 (the bordered request box) confirmed rendering with no driver selected; MUB-53 (the DIALOG/HIGH strata) confirmed against the installed addon set; all three tickets closed and their rows archived. MUB-50 (the plain Remove button): the user called the left-edge plain button odd and asked for icon-based removal as part of a Favorites redesign; the ticket stays open, superseded by MUB-55. MUB-49 (favorites overflow): not testable this session, it needs 20+ favorites saved; stays open. Section 14 item 5 (status line): the circle's vertical-alignment fix confirmed centred in both states; row archived. Seven minor UI tweaks requested, filed as MUB-54: the My Portals city rows read clamped (a small gap wanted); the Find request box wants no background fill, its border matched to the divider hairline and left padding for its text; the Request Portal button should be hidden (not disabled) while no mage is selected; the Find empty-state message wants a larger text size; the Network Help button wants clearer tooltip wording; and the "Portal casting, grouping, and payment remain manual." sentence should move from the Network tab to the bottom of Find a Portal. Four UI redesign requests filed: MUB-55 (Favorites tab: table headers + divider + aligned columns and a right-edge remove icon, revising the MUB-50 plain-button decision), MUB-56 (Statistics tab: a table layout using the available width with suitable icons such as a gold coin), MUB-57 (swap the Favorites and My Portals tab positions) and MUB-58 (rating stars: an FDJ-style golden star instead of Spell_priest_divinestar_holy, drawn as original Muber art because FDJ's texture is unlicensed). The beta.5 test-injection snippets all exceeded the 255-character chat-input cap, truncated and threw, so no wire legs ran; the cap is recorded in KNOWLEDGE.md. Client constraints unchanged: A is level 38 with no portal spell (provider/offer legs blocked), B's trial sends never reach A. |
 | 2026-12-23 | WoW Forever (Interface 16001), Muber 0.15.0-beta.6. Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 16: MUB-58 partially confirmed - the bundled golden stars render on the rate row (the remove icon also renders and removes), but clicking a star throws a Lua error; the error is filed as MUB-59 (the audit of the shipped click path finds no reachable error; beta.7 ships containment with a tab-attributed diagnostic). The MUB-55 and MUB-56 tables render but are rejected as "still boring"; both tickets reopen with v2 scope (MUB-55: two-row presence rows with dot, label, zone, rating and offering indicator; MUB-56: an icon on every stat row and a faction-specific city table), shipping in beta.7. MUB-54 tweaks and the MUB-57 tab order: not mentioned this session, still unconfirmed. New request filed: MUB-60 (mage-blue #3FC7EB names in every list), shipping in beta.7. The regression sweep is not clean because of the star error. Wire legs stay blocked (no learned portal; B's sends never reach A); client constraints unchanged. |
+| 2026-12-23 | WoW Forever (Interface 16001), Muber 0.15.0-beta.7 (late session). Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 17: MUB-58 and MUB-59 confirmed - the bundled golden stars render on the rate row, clicking a star rates the ride and no Lua error fires (the MUB-59 containment diagnostic never printed); both tickets closed and their proof rows archived. MUB-55 v2 and MUB-56 v2 rejected: the favorites two-row block reads misaligned (the indicator/name and the status on top, the note box at the bottom reads off) and the statistics per-city text is indented away from its icons; both reopen with v3 scope (MUB-55: block alignment, per-block hairline dividers, 19px presence dot, red offline; MUB-56: city text un-indented, icon/text vertical centering), shipping in beta.8. MUB-60 not mentioned this session; it stays awaiting confirmation. Section 17 item 5 failed at login: "Muber.toc:36 Couldn't open Interface/AddOns/Muber/Media/Star.tga" (Count 1) - grounded as a transient load race during the addon folder copy (the file is a valid 128x128 RGBA TGA, byte-identical in repo, zip and install); filed as MUB-61, the mitigation is the fresh-copy install step now in the playtest skill. The session filed two more batches: MUB-62 (the global table batch: a 6px gap between every header divider and the first data row, header text sized like the "Portal Service:" status text, gold text golden everywhere, hover highlight on selectable rows) and MUB-63 (the Find status-area batch: a gold "MuberNet Status:" label, the Leave/Rejoin button moved to the Find tab renamed Connect/Disconnect, "Connected - x Drivers offering"/"Disconnected" wording, a red offline dot, the favorite column header, row alignment, gold prices, the rate row inside the request box); both ship in beta.8. One beta.7 seed had an extra closing brace (the rider stats line) and threw a parse error; fixed in place. MUB-54, MUB-57 and MUB-49 were not mentioned this session; they stay unconfirmed. Client constraints unchanged. |
 
 ## 16. Beta.6 round (MUB-54..58 proof)
 
@@ -370,9 +371,6 @@ legs remain blocked.
 4. MUB-57 tab order: the strip reads Find a Portal, My Portals,
    Favorites, Statistics, Network; switching tabs still works and the
    selected tab highlight follows.
-5. MUB-58 rating stars: the rate row and review stars render the bundled
-   golden star (Media/Star.tga); hover/click behaviour is unchanged from
-   the MUB-47 spec (dim -> gold on hover, click rates).
 6. Regression sweep: no Lua errors on load or tab switching; both gates
    green before install.
 
@@ -429,43 +427,17 @@ whose sends never reach A. The rating field rides the beacon, but the wire
 legs stay blocked, so the rating is seeded locally instead. Everything
 below is single-client.
 
-1. MUB-55 v2 favorites rows (Favorites tab; seed the three favorites,
-   then the listing and presence lines):
-     a. Zed Archer's row reads live: green presence circle, blue name,
-        green "Online", zone "Orgrimmar" under the name, the golden star
-        with "4.5", and a green "Offering" indicator - all on the second
-        row of the two-row block.
-     b. Abel Stone's row reads online from presence alone: green circle,
-        "Online", zone "Thunder Bluff", but no rating and no Offering
-        indicator.
-     c. Kara Vane's row reads offline: red circle, red "Offline", and no
-        second-row fields at all.
-     d. The name-to-note gap is tighter than beta.6 (the note column
-        starts right past the driver block), the note box still commits
-        on Enter, and the right-edge remove icon still removes.
-2. MUB-56 v2 statistics (Statistics tab; seed both stat lines):
-     a. Every stat row carries an icon: the faction portal atlas on
-        Accepted portals, the coin on both gold rows, the golden star on
-        Reviews, the conjured-food icon on both Muber Eats rows, the note
-        icon on Requests sent, the green circle on Accepted (rider side).
-        The "Per city:" subheader carries no icon.
-     b. Both columns list all three Horde cities (Orgrimmar, Undercity,
-        Thunder Bluff) even where the counters are zero.
-     c. The stray Alliance records in the seeds (SW portals, DN requests)
-        never render on this Horde client.
+The late 2026-12-23 session ran this checklist. Items 1, 2, 4 and 5
+moved to the archive with their outcomes: items 1 and 2 were rejected
+and reopen with v3 scope (MUB-55/MUB-56, re-tested in section 18), item
+4 confirmed MUB-59 clean, and item 5 failed at login with the transient
+Star.tga load error filed as MUB-61. Item 3 stays live until MUB-60
+confirms.
+
 3. MUB-60 mage-blue names: the Find row names, the "Request a portal
    from ..." selection label (select the seeded Zed Archer row), the
    "Latest request:" line, the My Portals request row customer name
    (Seed Rider) and the Favorites row names all render in mage blue.
-4. MUB-59 star click (Find tab; seed the accepted ride): the rate row
-   shows the stars; clicking one rates the ride and no Lua error fires.
-   If the beta.6 error recurs, a chat line "Muber's Find a Portal tab
-   refresh failed: ..." (or another tab's name) prints instead of the
-   bare error - report that exact text, plus `/muber debug` output, and
-   the ticket can be grounded.
-5. Regression sweep: no Lua errors on load or tab switching; both gates
-   green before install.
-
 ### Beta.7 seeds (Horde only, 255-char safe)
 
 Client A is Horde, so every portal code below is a Horde destination.
@@ -492,7 +464,7 @@ Statistics for the MUB-56 v2 rows, with a stray Alliance city record in
 each column to prove the faction filter (two lines, Horde cities):
 
     /run MuberDB.stats={provider={portals=5,gold=12.5,reviewsReceived=3,reviewPoints=11,muberEats=2,perCity={ORG={portals=3,gold=7},TB={portals=2,gold=5.5},SW={portals=9,gold=99}}}}
-    /run MuberDB.stats.rider={requests=4,accepted=2,gold=6,muberEatsRequested=1,perCity={ORG={requests=2,accepted=1,gold=3},UC={requests=2,accepted=1,gold=3},DN={requests=5,accepted=5,gold=50}}}}
+    /run MuberDB.stats.rider={requests=4,accepted=2,gold=6,muberEatsRequested=1,perCity={ORG={requests=2,accepted=1,gold=3},UC={requests=2,accepted=1,gold=3},DN={requests=5,accepted=5,gold=50}}}
 
 One accepted, unreviewed ride so the MUB-59 rate row shows its stars and
 the MUB-60 latest-request line has a name to carry:

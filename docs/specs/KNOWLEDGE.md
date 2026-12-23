@@ -127,6 +127,20 @@ House rules for this file:
   `/run` line at or below 255 chars or deliver state through SavedVariables
   edits instead. (2026-12-22 beta.5 playtest; the 2026-12-19
   `RequestCanLocalWhisperTarget` probe above hit the same truncation.)
+- Copying an addon folder over a previous install can raise a TOC asset
+  error at login: "Muber.toc:36 Couldn't open
+  Interface/AddOns/Muber/Media/Star.tga" (Count 1) fired once while the
+  file itself was a valid 128x128 RGBA TGA, byte-identical in repo, zip
+  and install. It is a load race during the folder copy, not a defect;
+  install a fresh copy (delete the folder, then copy) instead of
+  overwriting in place. (MUB-61, 2026-12-23 beta.7 session)
+- The star-click path was audited and found clean (no reachable Lua
+  error) and confirmed in game (beta.7 session): stars render, clicking
+  rates, no error. UI:Refresh() pcall-guards the badge and the active
+  tab, so any widget failure prints "Muber's <Tab> tab refresh failed:
+  ..." with the tab named instead of a bare error; that diagnostic plus
+  `/muber debug` grounds any future refresh error in one report.
+  (MUB-59, closed)
 
 ## MUB-1: the "never visible" not-found goal (beta.14: clock-origin fix)
 
