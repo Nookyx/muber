@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.0-beta.1
+
+- MUB-45: fixed the duplicate favorites bug. A save keyed favorites by display name while the toggle keys by name, so one driver could show two rows and the first could not be removed; on load the favorites now merge under the name key, keeping any note. Saved-variables impact: schema 18 (new `settings` table); no wire change.
+- MUB-68: the Network tab becomes Settings and carries three persisted switches: the party-invite chime on a new portal request (built for Mages only), automatic MuberNet join on login (the manual Connect still works) and the minimap button visibility. Saved-variables impact: schema 18; no wire change.
+- MUB-69: accepting a portal request now invites the requester after the confirmation whisper, so the rider gets the invite and the terms together. No wire or schema change.
+- MUB-62: all body text raises to the header font size; no text renders smaller than a table header anymore. UI-only.
+- MUB-8, MUB-63, MUB-36: the Find tab rework. A gold "Filter" label names the city filter row; the status label and value auto-size so the gaps read tight; the driver note moves into a Note column between Portals and Rating instead of the line above the request box. UI-only.
+- MUB-9, MUB-65: the My Portals rework. The pending-request count reads as a gold "(N)" beside the tab label instead of a red corner badge; the header names the rune ("Rune of Portals", count white or dusty-rose at zero); the request rows' Accept/Decline buttons travel with the request text instead of pinning to the right margin. UI-only.
+
 ## 0.15.0-beta.14
 
 - MUB-67: fixed the window-open crash (bad argument to SetColorTexture). The gold selection underline and the selection borders now index the gold color components explicitly instead of unpacking them in a non-tail position, which Lua truncates to a single value and the client rejected. The window opens and the gold underline and borders draw. No wire or schema change.
