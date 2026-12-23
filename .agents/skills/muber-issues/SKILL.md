@@ -48,15 +48,34 @@ The overview lives in `docs/specs/README.md`; the code rules live in
 
 ## 2. Analysis specs
 
-- An issue that needs analysis (a design question, or a bug whose root cause
-  is not yet grounded) gets a spec file: `docs/specs/MUB-<id>-<topic>.md`.
-- The spec is self-contained: requirement, grounded current behavior with
-  file and line references, root cause once confirmed, design (decided, or
-  options with a recommendation and a rate), test plan, gates. Implementation
-  must not require re-analyzing the project.
+- An issue needs analysis when ANY of these triggers applies. Never weigh an
+  issue as "simple" past a trigger:
+  1. A breaking wire or saved-variables change: a protocol version bump, a
+     dropped or renamed field, or a schema change that alters persisted
+     behavior.
+  2. A design question: the issue asks "which approach" rather than "fix
+     this", even when the eventual answer turns out to be short.
+  3. A bug whose root cause is not grounded in-session at filing time. A
+     cause grounded during the session and recorded in the tracker row needs
+     no spec.
+  4. A feature with more than one viable design where the choice affects
+     players, the wire or the schema. Cosmetic tweaks the user has already
+     fully specified are not this.
+- A triggered issue gets a spec file BEFORE implementation:
+  `docs/specs/MUB-<id>-<topic>.md`. The spec is self-contained: requirement,
+  grounded current behavior with file and line references, root cause once
+  confirmed, design (decided, or options with a recommendation and a rate),
+  test plan, gates. Implementation must not require re-analyzing the project.
 - Link the spec from the tracker row's Spec column.
-- Simple issues (a known small fix, a quick feature) need no spec file; the
-  tracker row carries what is needed.
+- Untriggered issues (a known small fix, a quick feature, a user-specified
+  cosmetic tweak) need no spec file; the tracker row carries the minimum
+  design facts needed to confirm the fix in game. That escape hatch applies
+  only when no trigger applies; it is never a home for a triggered issue's
+  analysis.
+- `KNOWLEDGE.md` and `docs/DECISIONS.md` are not spec substitutes: durable
+  facts move to KNOWLEDGE.md at close time (§3) and unattended decisions log
+  in DECISIONS.md, but a triggered issue still gets its spec as the analysis
+  record.
 
 ## 3. Resolution: the user-confirmed gate
 
