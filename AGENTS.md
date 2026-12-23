@@ -174,6 +174,17 @@ the local-file tools default to the first install found - retail - so pass
   git, `docs/specs/ISSUES.md`, `docs/DECISIONS.md` and `CHANGELOG.md`;
   keep them out of code comments so file reads stay lean.
 
+## UI layout rules
+
+- Every table header divider leaves a 6px gap before the first data row, on
+  every tab.
+- Icon-plus-text rows center the icon and the text on one vertical line: the
+  My Portals food/water, default price and driver note pattern.
+- Gold and price amounts render in the shared header gold (`NS.GoldColor`,
+  `Core/Constants.lua`) everywhere; never inline the gold triple.
+- Selectable data rows (a click selects or toggles something) carry the
+  Find-tab hover highlight, the mage-row pattern; plain display rows do not.
+
 ## Testing rules
 
 - Tests run under plain Lua 5.1 against `tests/harness.lua`, which fakes the

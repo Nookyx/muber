@@ -1,6 +1,6 @@
 ---
 name: "muber-playtest"
-description: "Use when the user asks what to verify or test in game (a 'what can I test now' writeup), reports playtest results, or confirms/closes issues after an in-game session: generating the writeup from the tracker and docs/VERIFICATION.md, honoring the standing client constraints, the confirm-and-close loop, and obsolete-row and section pruning."
+description: "Use when the user asks what to verify or test in game (a 'what can I test now' writeup), reports playtest results, or confirms/closes issues after an in-game session: generating the writeup from the tracker and docs/VERIFICATION.md, installing the beta under test into the local client, honoring the standing client constraints, the confirm-and-close loop, and obsolete-row and section pruning."
 ---
 
 # Muber playtest loop
@@ -23,7 +23,24 @@ them. Code rules live in `AGENTS.md`.
 - The released version: the writeup describes what the user can test on the
   latest published beta, not unreleased work.
 
-## 1. Standing client constraints
+## 1. Installing the beta under test
+
+Before writing the writeup, make sure the local client runs the build under
+test. The user authorized this copy step.
+
+1. Take the current beta's release asset (`Muber-<version>.zip` from the
+   GitHub release; the `muber-release` skill builds and publishes it).
+2. Unzip it to a temp folder, never straight over the install.
+3. Replace the installed folder wholesale: delete
+   `/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/Muber`,
+   then copy the unzipped `Muber` folder into its place. Delete-then-copy,
+   not overwrite-in-place: an in-place overwrite once left a stale asset
+   behind and raised a TOC error at the next login (MUB-61; KNOWLEDGE.md).
+4. Verify `Media/Star.tga` and the TOC's Lua files are present in the
+   installed folder, then tell the user to fully restart the client: files
+   added to the TOC need a restart, `/reload` is not enough.
+
+## 2. Standing client constraints
 
 The user's test setup (recorded in the docs/VERIFICATION.md results table; re-check
 with the user if a session suggests it changed):
@@ -40,7 +57,7 @@ with the user if a session suggests it changed):
 
 Never propose a step the constraints block without saying why it is blocked.
 
-## 2. Generating the writeup
+## 3. Generating the writeup
 
 When the user asks "what can I verify now":
 
@@ -60,7 +77,7 @@ When the user asks "what can I verify now":
 Deliver the writeup in the reply. Only write it into a file if the user
 asks for one.
 
-## 3. Taking results back
+## 4. Taking results back
 
 When the user reports what they saw:
 
@@ -74,9 +91,9 @@ When the user reports what they saw:
   changes (for example "portal learned", "non-trial second account
   available"). The table is append-only; never rewrite past rows.
 - Check the checklist rows the session exercised: tick what passed, and if
-  a row is now obsolete because its ticket closed, prune it per §4.
+  a row is now obsolete because its ticket closed, prune it per §5.
 
-## 4. Obsolete-row pruning
+## 5. Obsolete-row pruning
 
 After every round, remove what recent fixes superseded:
 
@@ -102,7 +119,7 @@ still awaiting confirmation, and anything still awaiting a session. The
 archive preserves closed proof; the live file holds only open items, and
 the results table is the history of what passed.
 
-## 5. After the round
+## 6. After the round
 
 - Tracker and checklist changes commit on their own (docs commit, no code).
 - Fixes found in the session follow `muber-addon-workflow` (failing test

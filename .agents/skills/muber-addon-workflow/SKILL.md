@@ -23,7 +23,9 @@ repository root.
 ## 2. Hard rules
 
 - The code rules live in `AGENTS.md` §Hard rules; read them there, this
-  skill does not restate them.
+  skill does not restate them. The UI layout rules (the header-to-first-row
+  gap, icon/text alignment, gold text, hover on selectable rows) live in
+  `AGENTS.md` §UI layout rules.
 - Measured client behavior behind the lockdown and secret-value rules:
   `references/taint-and-combat.md` and `references/secret-values.md`. The
   `references/` copies are external reading material, not additional rules.
