@@ -354,6 +354,7 @@ Record results below when run:
 | 2026-12-23 | WoW Forever (Interface 16001), Muber 0.15.0-beta.7 (late session). Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 17: MUB-58 and MUB-59 confirmed - the bundled golden stars render on the rate row, clicking a star rates the ride and no Lua error fires (the MUB-59 containment diagnostic never printed); both tickets closed and their proof rows archived. MUB-55 v2 and MUB-56 v2 rejected: the favorites two-row block reads misaligned (the indicator/name and the status on top, the note box at the bottom reads off) and the statistics per-city text is indented away from its icons; both reopen with v3 scope (MUB-55: block alignment, per-block hairline dividers, 19px presence dot, red offline; MUB-56: city text un-indented, icon/text vertical centering), shipping in beta.8. MUB-60 not mentioned this session; it stays awaiting confirmation. Section 17 item 5 failed at login: "Muber.toc:36 Couldn't open Interface/AddOns/Muber/Media/Star.tga" (Count 1) - grounded as a transient load race during the addon folder copy (the file is a valid 128x128 RGBA TGA, byte-identical in repo, zip and install); filed as MUB-61, the mitigation is the fresh-copy install step now in the playtest skill. The session filed two more batches: MUB-62 (the global table batch: a 6px gap between every header divider and the first data row, header text sized like the "Portal Service:" status text, gold text golden everywhere, hover highlight on selectable rows) and MUB-63 (the Find status-area batch: a gold "MuberNet Status:" label, the Leave/Rejoin button moved to the Find tab renamed Connect/Disconnect, "Connected - x Drivers offering"/"Disconnected" wording, a red offline dot, the favorite column header, row alignment, gold prices, the rate row inside the request box); both ship in beta.8. One beta.7 seed had an extra closing brace (the rider stats line) and threw a parse error; fixed in place. MUB-54, MUB-57 and MUB-49 were not mentioned this session; they stay unconfirmed. Client constraints unchanged. |
 | 2026-12-23 | WoW Forever (Interface 16001), Muber 0.15.0-beta.12. Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | MUB-61 root cause identified | The beta.12 fresh-copy install (delete then copy) logged in and immediately reproduced the MUB-61 error on both Star.tga and Remove.tga ("Muber.toc:36/37 Couldn't open ..."), disproving the earlier "transient load race" diagnosis. Root cause: Muber.toc listed Media/Star.tga and Media/Remove.tga, and the Forever client's TOC loader cannot open a non-Lua entry; the files are valid (byte-identical in repo, zip and install) and the runtime SetTexture renders the star and remove icon fine. Fix (53703a6, ships in beta.13): the media left the TOC and now ship through tools/package.lua's explicit list; check.lua fails any non-Lua TOC entry; package_test asserts the zip still carries both icons. The full beta.13 playtest round (the delivered writeup) is pending a clean login and re-run. Client constraints unchanged. |
 | 2026-12-23 | WoW Forever (Interface 16001), Muber 0.15.0-beta.13. Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | MUB-61 confirmed; new window-open crash filed | The beta.13 clean login showed no TOC media error (MUB-61's fix confirmed: the TOC is Lua-only and the icons still ship via the packager), but opening the window (minimap or /muber) crashed with a bad argument #1 to SetColorTexture error at MainFrame.lua:77. Root cause (MUB-67): the gold selection underline and the selection borders called SetColorTexture(unpack(GoldColor), 1); Lua truncates a non-tail function call to a single value, so only (gold[1], 1) reached the client, which rejects the two-component call. The unpack form shipped in beta.8 (4232c84); no session opened the window until beta.13. Fix: index the gold components explicitly at both sites; the harness SetColorTexture fake now requires colorR/G/B so the truncation fails tests. Ships in beta.14. MUB-64 (grey star) stays unconfirmed - the window never opened. Client constraints unchanged. |
+| 2026-12-23 | WoW Forever (Interface 16001), Muber 0.15.0-beta.14. Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | Feedback round; MUB-67 confirmed | The beta.14 window opened with no SetColorTexture error (MUB-67 confirmed and closed). One bug found: the favorites seed keyed a favorite by the raw display name while the toggle keys by NameKey, so one driver showed two rows and the first could not be removed (folded into MUB-45; Initialize now re-keys and merges). Ten feedback items shipped as 0.16.0-beta.1: two new tickets (MUB-68 the Settings tab with the request-sound, auto-join and minimap switches; MUB-69 the auto-invite on accept) and eight updated (MUB-8 Filter label, MUB-9 gold counter and request-row alignment, MUB-35 rating-gate audit, MUB-36 Note column, MUB-45 favorites merge, MUB-62 font raise, MUB-63 status auto-width, MUB-65 rune label). The beta.14 seeds showed rating stars because they seeded an Accepted ride; the audit confirms the gate already requires an Accepted, unreviewed ride (no behavior change, a regression test pins it and the new seeds label the state). Client constraints unchanged. |
 
 ## 16. Beta.6 round (MUB-54..58 proof)
 
@@ -707,3 +708,98 @@ re-indexed listing render). The caps in items 2-4 are typed by hand and need
 no seed. The zone truncation (a >48-character zone) cannot be produced on a
 live client - real zone names are far shorter - so it is proven offline by
 the util_test regression instead.
+## 21. 0.16.0-beta.1 round (the beta.14 feedback implementation)
+
+Version under test: 0.16.0-beta.1. Install is a fresh folder copy (delete the
+old Muber folder, copy the unzipped one in); a FULL client restart is required
+(TOC files changed: UI/NetworkTab.lua left, UI/SettingsTab.lua added).
+
+Closable now (client A alone, out of combat):
+
+1. MUB-68 Settings tab:
+   a. The tab strip's last tab reads "Settings" (was Network) and carries
+      three checkboxes: "Play a sound whenever there is a new request" (the
+      row exists because A is a Mage), "Automatically join MuberNet on
+      login" and "Show Minimap Button"; all three start checked.
+   b. Uncheck "Show Minimap Button": the minimap button disappears at once;
+      re-check it: it returns.
+   c. With the sound checkbox checked, run
+      `/run Muber.Services.PlayRequestSound()`: the party-invite chime plays.
+      (The real trigger - an incoming request - needs a second client; see
+      the blocked list.)
+   d. Uncheck "Automatically join MuberNet on login", `/reload`: the status
+      reads Disconnected (no automatic join). Re-check it, `/reload`: the
+      addon auto-joins again. Connect/Disconnect work in either state.
+   e. The checkboxes persist across a relog.
+2. MUB-45 favorites merge: run the favorites seed below (two records for one
+   driver, one keyed by the raw display name), then `/reload` and open the
+   Favorites tab: exactly ONE Zed row, note "fast rides", and its remove
+   icon removes it. (The merge runs on Initialize, hence the /reload.)
+3. MUB-8/36/62/63/64 Find tab: run the two listing seeds below, then open
+   Find a Portal:
+   a. A gold "Filter" label sits left of the All button, centered on the
+      button row (MUB-8).
+   b. The "MuberNet Status:" label and the state value auto-size to their
+      text; the gaps read tight, no dead space (MUB-63).
+   c. A Note column sits between Portals and Rating: Zed reads "fast
+      rides", Abel's long note truncates with "..." (MUB-36). The note line
+      above the request box is gone.
+   d. Ratings: Zed shows the gold star and 4.5; Abel (no rating) shows the
+      dimmed grey star beside "(no rating)" (MUB-64 carry-over).
+   e. No body text anywhere renders smaller than a table header (MUB-62).
+4. MUB-9/65 My Portals: run the incoming-request seed, then open My Portals:
+   a. The tab label carries a gold "(1)" (was a red corner badge); the
+      request row's label auto-sizes and Accept/Decline sit right beside the
+      text (MUB-9).
+   b. Accepting the seeded request prints "Accepted Seed Rider and invited
+      them; casting remains manual." with no Lua error (the whisper and the
+      invite to a non-existent player cannot deliver; see the blocked list).
+   c. The header top-right reads [icon] "Rune of Portals" + the bag count;
+      the count reads white, or the dusty-rose red at 0 (MUB-65). A at
+      level 38 likely carries no rune, so the red zero is the expected read.
+5. MUB-35/47 rating gate: run the pending-ride seed, then open Find: the
+   rate row shows NO stars while the ride pends. Then run the flip seed:
+   the five stars appear; hovering colors stars 1..N (MUB-47 carry-over).
+
+Optional (MUB-49): the 25-favorites seed below fills the Favorites tab past
+one viewport; the list scrolls and nothing overflows the window.
+
+Blocked (not homework): MUB-1/4/23/25/26/32/33/34 wire legs and MUB-66's
+two-client session need a non-trial second client (B's sends never reach A);
+MUB-69's invite delivery and the MUB-68 sound's real trigger need a real
+incoming request; MUB-35's review send needs a real completed ride (A has no
+portal spell).
+
+### 0.16.0-beta.1 seeds (Horde only, 255-char safe)
+
+Zed's listing (short note, rating 4.5) and Abel's (76-char note to prove the
+Note column truncation, no rating):
+
+    /run Muber.State.listings={zedarcher={name="Zed Archer",zone="Orgrimmar",prices={ORG=2},seen=time(),rating=4.5,note="fast rides"}}
+    /run Muber.State.listings.abelstone={name="Abel Stone",zone="Thunder Bluff",prices={ORG=5},seen=time(),note="Waits by the fire mast, whisper first and always happy to help new travelers"}
+
+The MUB-45 favorites seed: one driver, two records (raw-name key with an
+empty note, NameKey with "fast rides"); after /reload the merge must leave
+one row keeping "fast rides":
+
+    /run MuberDB.favorites={["Zed Archer"]={name="Zed Archer",note=""},zedarcher={name="Zed Archer",note="fast rides"}}
+
+One incoming request (the MUB-9 gold counter and the request row):
+
+    /run MuberDB.incoming={ {customer="Seed Rider",portalCode="ORG",price=2,status="New",created=time()} }
+
+One PENDING outgoing ride (the MUB-35 gate: no stars), then the flip:
+
+    /run MuberDB.outgoing={ {mage="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Pending",created=time()} }
+    /run MuberDB.outgoing[1].status="Accepted"
+
+Optional 25-row favorites seed (MUB-49):
+
+    /run for i=1,25 do MuberDB.favorites["seed"..i]={name="Seed Mage "..i,note="test note"} end
+
+Cleanup after the round (then relog; Initialize restores the defaults):
+
+    /run MuberDB.favorites={}
+    /run MuberDB.outgoing={}
+    /run MuberDB.incoming={}
+    /run Muber.State.listings={}
