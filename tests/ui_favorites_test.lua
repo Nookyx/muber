@@ -123,14 +123,22 @@ T.test("MUB-55: the Favorites tab is a table with a right-edge remove icon", fun
     ui:SelectTab("favorites")
 
     -- Table headers over a hairline divider.
-    T.eq(#ui.favHeaders, 2, "the favorites table carries two headers")
+    T.eq(#ui.favHeaders, 3, "the favorites table carries three headers")
     T.eq(ui.favHeaders[1].text, "Mage", "the name column header reads Mage")
     T.eq(ui.favHeaders[2].text, "Note", "the note column header reads Note")
-    for index = 1, 2 do
+    T.eq(ui.favHeaders[3].text, "Remove", "the remove column header reads Remove (MUB-70)")
+    for index = 1, 3 do
         T.eq(ui.favHeaders[index].points[1][5], -14, "header " .. index .. " sits on the header row")
         T.eq(ui.favHeaders[index].textColor[1], 1, "header " .. index .. " is gold")
         T.eq(ui.favHeaders[index].textColor[2], 0.82, "header " .. index .. " keeps the selection gold")
     end
+    -- The Remove header centres over the icon column: the icon sits at
+    -- row-local 1200..1220 (TOPRIGHT -8 on the 1228px row), the content
+    -- frame's 1212..1232 past the scroll frame's 12px offset, centre
+    -- 1222; the 60px header box at x=1192 centres its text on it.
+    T.eq(ui.favHeaders[3].justifyH, "CENTER", "the Remove header text centres over the icon")
+    T.eq(ui.favHeaders[3].width, 60, "the Remove header box is 60px wide")
+    T.eq(ui.favHeaders[3].points[1][4], 1192, "the box centres on the icon column at x=1222")
     T.eq(ui.favHeaderDivider.width, 1228, "the divider spans the content width")
     T.eq(ui.favHeaderDivider.points[1][5], -30, "the divider sits below the headers")
     T.eq(ui.favHeaderDivider.colorTexture[4], 0.25, "the divider uses the hairline treatment")

@@ -163,10 +163,18 @@ function UI:BuildFavoritesTab(addTab)
     -- Table headers (MUB-55): gold column headers over a hairline divider,
     -- the same treatment the Find and My Portals tables use. The Mage header
     -- fronts the two-line driver block; the Note header the note column.
+    -- The Remove header (MUB-70) names the remove-icon column: the icon
+    -- lives at row-local 1200..1220 (TOPRIGHT -8 on the 1228px row), the
+    -- content frame's 1212..1232 past the scroll frame's 12px offset. The
+    -- header box centres its text on that column's midpoint (x=1222)
+    -- rather than starting left of it like the wider columns, because the
+    -- icon column hugs the right margin.
     self.favHeaders = {
         AddHeader(favorites, "Mage", FAV_NAME_X, -14, FAV_NAME_WIDTH),
         AddHeader(favorites, "Note", FAV_NOTE_X, -14, 400),
+        AddHeader(favorites, "Remove", 1192, -14, 60),
     }
+    self.favHeaders[3]:SetJustifyH("CENTER")
     local favHeaderDivider = favorites:CreateTexture(nil, "ARTWORK")
     favHeaderDivider:SetSize(FAV_LIST_WIDTH, 1)
     -- The divider sits 16px below the header top edge (4px of clearance
