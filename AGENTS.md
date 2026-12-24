@@ -105,12 +105,17 @@ the local-file tools default to the first install found - retail - so pass
    `ChatFrameUtil`, Blizzard textures and atlases) is always allowed and
    preferred over rebuilding the same control by hand. When a Blizzard
    component exists for a job, use it; hand-roll only what Blizzard does
-   not offer (tab buttons, selection borders, row hovers) or what the
-   supported client has removed (the `UIDropDownMenu` API is gone on
-   WoW Forever; reproduce its layout from the surviving primitives -
-   `BackdropTemplate`, check textures, `FULLSCREEN_DIALOG` strata and
-   `UISpecialFrames` - the way the Forever-native Posty addon does, and
-   guard every such API with a type check per rule 5).
+   not offer (tab buttons, selection borders, row hovers) or what its
+   shipped form cannot do for the job. The classic `UIDropDownMenu`
+   API does exist on WoW Forever (Blizzard_SharedXML loads its Mainline
+   file), but its template is CharacterCreate glue art over three
+   shared single-column lists; the Muber dropdowns are therefore
+   hand-built on verified primitives (`BackdropTemplate`, radio-check
+   textures, `FULLSCREEN_DIALOG` strata and `UISpecialFrames`), and
+   every optional API is guarded with a type check per rule 5. Verify
+   templates and textures against the `wow` MCP Forever indexes
+   (template search, UI source, file search) before claiming one
+   exists or is gone; the API index misses shipped-UI globals.)
 4. Never call live WoW API during file load. Put live reads inside functions
    or guarded initialization. `tools/check.lua` fails on load-time access to
    known WoW globals (see its `FORBIDDEN` list).

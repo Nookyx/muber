@@ -33,12 +33,10 @@ local UtilMod = NS.Mod("Core.Util")
 local SETTINGS_WIDTH = 1228
 
 -- Sound picker geometry (MUB-68): the kit popup lists every grounded kit
--- two per row in 160x20 items on a 22px vertical / 164px horizontal pitch,
--- with 4px padding inside the popup box.
+-- one per row in 160x20 items on a 22px pitch, with 4px padding inside
+-- the popup box.
 local SOUND_ITEM_W, SOUND_ITEM_H, SOUND_ITEM_PAD = 160, 20, 4
-local SOUND_COL_PITCH = SOUND_ITEM_W + SOUND_ITEM_PAD
 local SOUND_ROW_PITCH = SOUND_ITEM_H + 2
-local SOUND_COLS = 2
 
 -- The settings switches (schema 18) persist per character in
 -- MuberDB.settings; Database.Initialize coerces every value to a
@@ -177,10 +175,11 @@ function UI:BuildSettingsTab(addTab)
     self:UpdateThemePopup()
 end
 
--- The theme popup: the shared Blizzard-layout dropdown, one row per
--- built-in theme with a checkmark on the saved theme. Picking one
--- saves MuberDB.settings.theme and rebuilds the window (UI:Rebuild),
--- because build-time colors cannot repaint through a plain refresh.
+-- The theme popup: the shared dropdown in UI/Widgets.lua, one row
+-- per built-in theme with a checkmark on the saved theme. Picking
+-- one saves MuberDB.settings.theme and rebuilds the window
+-- (UI:Rebuild), because build-time colors cannot repaint through a
+-- plain refresh.
 function UI:BuildThemePopup(settings, x, y)
     local options = {}
     for _, name in ipairs(ThemeMod.Names()) do
@@ -209,18 +208,18 @@ function UI:UpdateThemePopup()
     if self.themeDropdown then self.themeDropdown:refresh() end
 end
 
--- The kit popup (MUB-68): the shared Blizzard-layout dropdown, two
--- grounded kits per row, with a checkmark on the saved kit. Picking
--- one saves it and auditions it: hearing the chime is how the choice
--- lands. The popup draws at FULLSCREEN_DIALOG strata, so it may
--- overlay the rows below it; it closes on select, re-click,
--- click-away and ESC.
+-- The kit popup (MUB-68): the shared dropdown in UI/Widgets.lua,
+-- one grounded kit per row, with a checkmark on the saved kit.
+-- Picking one saves it and auditions it: hearing the chime is how
+-- the choice lands. The popup draws at FULLSCREEN_DIALOG strata,
+-- so it may overlay the rows below it; it closes on select,
+-- re-click, click-away and ESC.
 function UI:BuildSoundPopup(settings, x, y)
     local options = {}
     for _, entry in ipairs(ConstantsMod.RequestSounds) do
         options[#options + 1] = { key = entry.kit, label = entry.label, kit = entry.kit }
     end
-    local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, 0, options,
+    local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, SOUND_ITEM_W + 2 * SOUND_ITEM_PAD, options,
         function() return ServicesMod.ResolveRequestSoundKit() end,
         function(kit)
             MuberDB.settings.requestSoundKit = kit
@@ -228,8 +227,8 @@ function UI:BuildSoundPopup(settings, x, y)
             if NS.UI then NS.UI:Refresh() end
         end,
         "Choose the chime that plays for a new portal request.",
-        { columns = SOUND_COLS, itemWidth = SOUND_ITEM_W, itemHeight = SOUND_ITEM_H,
-          pitchX = SOUND_COL_PITCH, pitchY = SOUND_ROW_PITCH, pad = SOUND_ITEM_PAD,
+        { itemWidth = SOUND_ITEM_W, itemHeight = SOUND_ITEM_H,
+          pitchY = SOUND_ROW_PITCH, pad = SOUND_ITEM_PAD,
           position = { x, y } })
     self.soundDropdown = dropdown
     self.soundMenuButton = dropdown.button

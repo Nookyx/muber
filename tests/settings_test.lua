@@ -344,16 +344,16 @@ T.test("MUB-68: the sound picker offers the kit menu, the popup and the Play aud
     ui.soundMenuButton:GetScript("OnClick")(ui.soundMenuButton)
     T.eq(ui.soundPopup.shown, false, "a second click closes it")
 
-    -- The popup carries every grounded kit, two per row in Constants order.
+    -- The popup carries every grounded kit, one per row in Constants order.
     local kits = client.env.Muber.Constants.RequestSounds
     T.eq(#ui.soundItems, #kits, "the popup lists every grounded kit")
     T.eq(ui.soundItems[1].label.text, "Party Invite", "the first item is the default kit")
     T.eq(ui.soundItems[1].width, 160, "the item is 160px wide")
     T.eq(ui.soundItems[1].height, 20, "the item is 20px tall")
-    T.eq(ui.soundItems[2].points[1][4], 4 + 164, "the second column sits one pitch right")
-    T.eq(ui.soundItems[2].points[1][5], -4, "the second column shares the first row")
-    T.eq(ui.soundItems[3].points[1][4], 4, "the third item starts the second row")
-    T.eq(ui.soundItems[3].points[1][5], -(4 + 22), "the second row sits one pitch down")
+    T.eq(ui.soundItems[2].points[1][4], 4, "the second item stays in the single column")
+    T.eq(ui.soundItems[2].points[1][5], -(4 + 22), "the second item sits one pitch down")
+    T.eq(ui.soundItems[3].points[1][4], 4, "the third item stays in the single column")
+    T.eq(ui.soundItems[3].points[1][5], -(4 + 44), "the third item sits two pitches down")
 
     -- Clicking an item selects it, auditions it, hides the popup and moves
     -- the menu button label; the selected item wears the gold border.

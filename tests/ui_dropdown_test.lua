@@ -71,6 +71,27 @@ T.test("the Find price dropdown closes on click-away and re-syncs", function()
     T.clean(world)
 end)
 
+T.test("dropdown art is the shipped Forever textures, not invented paths", function()
+    -- Ground truth from the Forever UI source: the toggle button uses
+    -- Interface\ChatFrame\UI-ChatIcon-ScrollDown-Up and the list Check uses
+    -- Interface\Common\UI-DropDownRadioChecks, texcoords (0, 0.5, 0.5, 1.0).
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("settings")
+    T.eq(ui.themeDropdown.arrow.texture, [[Interface\ChatFrame\UI-ChatIcon-ScrollDown-Up]],
+        "the button arrow is the shipped scroll-down texture")
+    local check = ui.themeItems[1].check
+    T.eq(check.texture, [[Interface\Common\UI-DropDownRadioChecks]],
+        "the row check is the shipped radio-check sheet")
+    T.eq(check.texCoords[1], 0, "the check takes the left quadrant")
+    T.eq(check.texCoords[2], 0.5, "the check takes the left quadrant")
+    T.eq(check.texCoords[3], 0.5, "the check takes the bottom half")
+    T.eq(check.texCoords[4], 1, "the check takes the bottom half")
+    T.clean(world)
+end)
+
 T.test("the Find search box submits on Enter", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")

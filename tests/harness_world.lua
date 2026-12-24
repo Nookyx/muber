@@ -117,6 +117,7 @@ function frameMeta:SetColorTexture(...)
     self.colorTexture = { ... }
 end
 function frameMeta:SetTexture(path) self.texture = path end
+function frameMeta:SetTexCoord(...) self.texCoords = { ... } end
 function frameMeta:SetAtlas(atlas) self.atlas = atlas end
 function frameMeta:SetNormalAtlas(atlas) self.normalAtlas = atlas end
 function frameMeta:RegisterForClicks(...) self.clicksRegistered = { ... } end

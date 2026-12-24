@@ -109,11 +109,11 @@ local function FirstChoicePortal(listing)
     return choices[1] and choices[1].code or nil
 end
 
--- A filter dropdown: the shared Blizzard-layout dropdown in
--- UI/Widgets.lua (BackdropTemplate popup, checkmark rows, closes on
--- re-click, click-away and ESC). setKey writes the choice and
--- refreshes; RefreshFind re-syncs the button text and the checkmarks
--- through the returned refresh.
+-- A filter dropdown: the shared dropdown in UI/Widgets.lua
+-- (BackdropTemplate popup, radio-check rows, closes on re-click,
+-- click-away and ESC). setKey writes the choice and refreshes;
+-- RefreshFind re-syncs the button text and the checkmarks through
+-- the returned refresh.
 local function BuildFilterDropdown(parent, anchor, gap, y, width, options, getKey, setKey, tooltip)
     return WidgetsMod.CreateDropdown(parent, anchor, gap, y, width, options, getKey, setKey, tooltip)
 end
