@@ -81,25 +81,3 @@ T.test("F1: benchmark text builds without reading the FontString .text field", f
     T.ok((ui.selectedInfo._realText or ""):find("Usual price:", 1, true), "the benchmark still appends to the driver line")
     T.clean(world)
 end)
-
-T.test("W-16: arrow keys move the selection and Enter requests", function()
-    local world = T.newWorld()
-    local client = world:addClient("Solo")
-    T.settle(world)
-    local NS = client.env.Muber
-    local ui = setup(client)
-    NS.State.listings = {}
-    local function add(name)
-        NS.State.listings[NS.Util.NameKey(name)] = { name = name, zone = "Stormwind City", prices = { SW = 1 }, seen = NS.Util.Now() }
-    end
-    add("First Mage")
-    add("Second Mage")
-    ui:Refresh()
-    ui.mageScrollChild:RunScript("OnKeyDown", "DOWN")
-    T.eq(ui.selectedMage, ui.findVisible[1], "down selects the first visible driver")
-    ui.mageScrollChild:RunScript("OnKeyDown", "DOWN")
-    T.eq(ui.selectedMage, ui.findVisible[2], "down again selects the second driver")
-    ui.mageScrollChild:RunScript("OnKeyDown", "UP")
-    T.eq(ui.selectedMage, ui.findVisible[1], "up moves back")
-    T.clean(world)
-end)

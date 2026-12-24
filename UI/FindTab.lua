@@ -434,36 +434,11 @@ function UI:BuildFindTab(addTab)
     self.mageScroll = mageScroll
     self.mageScrollChild = mageScrollChild
     self.findSectionHeaders = {}
-    -- Keyboard navigation: up/down moves the selection through the
-    -- visible listings, Enter requests the selected portal.
-    if type(mageScrollChild.EnableKeyboard) == "function" then
-        pcall(mageScrollChild.EnableKeyboard, mageScrollChild, true)
-    end
-    mageScrollChild:SetScript("OnKeyDown", SafeClick(function(self, key)
-        local visible = UI.findVisible or {}
-        if key == "UP" or key == "DOWN" then
-            if #visible == 0 then return end
-            local index = UI.findSelectionIndex or 0
-            index = key == "UP" and math.max(1, index - 1) or math.min(#visible, index + 1)
-            if index ~= UI.findSelectionIndex then
-                UI.findSelectionIndex = index
-                UI.selectedMage = visible[index]
-                UI.selectedPortal = FirstChoicePortal(NS.State.listings[UtilMod.NameKey(visible[index])])
-                UI:Refresh()
-            end
-        elseif key == "RETURN" or key == "ENTER" then
-            if UI.requestButton then
-                local handler = UI.requestButton:GetScript("OnClick")
-                if handler then handler(UI.requestButton) end
-            end
-        end
-    end))
 
     -- Rows are children of the scroll child and are created on demand by
     -- RefreshFind() (CreateMageRow above), so the pool covers any count.
     self.mageRows = {}
     self.findVisible = {}
-    self.findSelectionIndex = nil
 
     -- Re-centered on the 340px viewport ((89 + 429) / 2 = 259). MUB-54:
     -- the empty message reads in the larger highlight font; the rest of the
@@ -833,7 +808,6 @@ function UI:RefreshFind()
         row.zoneText:SetText(listing.zone or "Unknown")
         local selected = (self.selectedMage == listing.name)
         if selected then row.border:Show() else row.border:Hide() end
-        if selected then self.findSelectionIndex = rowIndex end
 
         -- One icon plus price per offered portal, own faction only (beacons
         -- are same-faction anyway; the check keeps injected listings honest).
