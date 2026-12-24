@@ -124,34 +124,37 @@ T.test("the stats tab renders provider and rider tables from the counters (MUB-3
 
     -- MUB-56 v2: every stat row carries its own icon; the per-city
     -- subheader carries none. Provider rows: 1 portals (faction portal
-    -- atlas), 2 gold earned (coin), 3 reviews (bundled star), 4 Muber Eats
-    -- (conjured food), 5 subheader, 6-8 the city rows (city portal icons).
-    -- Rider rows: 1 requests (note), 2 accepted (green circle), 3 gold
-    -- spent (coin), 4 Muber Eats (conjured food), 5 subheader, 6-8 the
-    -- city rows.
+    -- atlas), 2 gold earned (coin), 3 average price earned (coin),
+    -- 4 reviews (bundled star), 5 Muber Eats (conjured food), 6
+    -- subheader, 7-9 the city rows (city portal icons).
+    -- Rider rows: 1 requests (note), 2 accepted (green circle), 3
+    -- acceptance rate (note), 4 gold spent (coin), 5 Muber Eats
+    -- (conjured food), 6 subheader, 7-9 the city rows.
     local Icons = client.env.Muber.Constants
     T.eq(ui.statsIcons.provider[1].atlas, "mageportalalliance",
         "the portals row carries the faction portal atlas")
     T.ok(ui.statsIcons.provider[1].shown, "the portals row icon shows")
     T.eq(ui.statsIcons.provider[2].texture, Icons.CoinIcon, "the gold-earned row carries the coin")
-    T.eq(ui.statsIcons.provider[3].texture, Icons.StarIcon, "the reviews row carries the bundled star")
-    T.eq(ui.statsIcons.provider[4].texture, Icons.MuberEatsIcons.Food,
+    T.eq(ui.statsIcons.provider[3].texture, Icons.CoinIcon, "the average-price row carries the coin")
+    T.eq(ui.statsIcons.provider[4].texture, Icons.StarIcon, "the reviews row carries the bundled star")
+    T.eq(ui.statsIcons.provider[5].texture, Icons.MuberEatsIcons.Food,
         "the Muber Eats row carries the conjured-food icon")
-    T.ok(not ui.statsIcons.provider[5].shown, "the per-city subheader carries no icon")
-    T.eq(ui.statsIcons.provider[6].texture, Icons.Portals[1].icon,
+    T.ok(not ui.statsIcons.provider[6].shown, "the per-city subheader carries no icon")
+    T.eq(ui.statsIcons.provider[7].texture, Icons.Portals[1].icon,
         "the Stormwind row carries the city portal icon")
-    T.eq(ui.statsIcons.provider[7].texture, Icons.Portals[2].icon,
+    T.eq(ui.statsIcons.provider[8].texture, Icons.Portals[2].icon,
         "the Ironforge row carries the city portal icon")
-    T.eq(ui.statsIcons.provider[8].texture, Icons.Portals[3].icon,
+    T.eq(ui.statsIcons.provider[9].texture, Icons.Portals[3].icon,
         "the Darnassus row carries the city portal icon")
     T.eq(ui.statsIcons.rider[1].texture, Icons.NoteIcon, "the requests row carries the note icon")
     T.eq(ui.statsIcons.rider[2].atlas, "friends-status-online",
         "the accepted row carries the green status circle")
-    T.eq(ui.statsIcons.rider[3].texture, Icons.CoinIcon, "the gold-spent row carries the coin")
-    T.eq(ui.statsIcons.rider[4].texture, Icons.MuberEatsIcons.Food,
+    T.eq(ui.statsIcons.rider[3].texture, Icons.NoteIcon, "the acceptance-rate row carries the note icon")
+    T.eq(ui.statsIcons.rider[4].texture, Icons.CoinIcon, "the gold-spent row carries the coin")
+    T.eq(ui.statsIcons.rider[5].texture, Icons.MuberEatsIcons.Food,
         "the rider Muber Eats row carries the conjured-food icon")
-    T.ok(not ui.statsIcons.rider[5].shown, "the rider subheader carries no icon")
-    T.eq(ui.statsIcons.rider[6].texture, Icons.Portals[1].icon,
+    T.ok(not ui.statsIcons.rider[6].shown, "the rider subheader carries no icon")
+    T.eq(ui.statsIcons.rider[7].texture, Icons.Portals[1].icon,
         "the rider city rows carry the city portal icons")
     T.clean(world)
 end)
@@ -260,7 +263,7 @@ T.test("F9: Stats shows acceptance rate and average price earned", function()
     for _, line in ipairs(ui.statsLines.rider) do texts[#texts + 1] = line.text end
     local joined = table.concat(texts, "\n")
     T.ok(joined:find("Average price earned:", 1, true), "driver column shows the average price earned")
-    T.ok(joined:find("2.5g", 1, true), "the average is gold over accepted portals")
+    T.ok(joined:find("2.50g", 1, true), "the average is gold over accepted portals")
     T.ok(joined:find("Acceptance rate: 75%", 1, true), "rider column shows the acceptance rate")
     T.clean(world)
 end)
