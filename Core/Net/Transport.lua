@@ -6,10 +6,11 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-local Transport = NS.Module("Core.Net.Transport", { "Core.Constants", "Core.Util", "Core.Protocol" }, { "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Beacons", "UI.MainFrame" })
+local Transport = NS.Module("Core.Net.Transport", { "Core.Constants", "Core.Util", "Core.Protocol", "Core.Net.Channel" }, { "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Beacons", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ProtocolMod = NS.Mod("Core.Protocol")
 local ConstantsMod = NS.Mod("Core.Constants")
+local ChannelMod = NS.Mod("Core.Net.Channel")
 Transport.channelName = ConstantsMod.NetworkChannel
 Transport.channelID = nil
 Transport.prefixRegistered = false
@@ -29,25 +30,37 @@ Transport.lastError = nil
 Transport.lastResult = nil
 Transport.lastRoute = nil
 Transport.recentWhispers = {}
+Transport.filtersInstalled = false
+Transport.filterInstallAttempts = 0
+Transport.filterInstallFailures = 0
+Transport.lastFilterError = nil
 NS.Transport = Transport
 
+-- Channel ownership lives in Core.Net.Channel (join, leave, slot
+-- ordering, instance pause, filters); Transport re-exports its
+-- public surface so existing callers keep using Transport.*.
+Transport.AutoJoinEnabled = function() return ChannelMod.AutoJoinEnabled() end
+Transport.CheckChannel = function(tryJoin) return ChannelMod.CheckChannel(tryJoin) end
+Transport.RefreshChannel = function() return ChannelMod.RefreshChannel() end
+Transport.Disconnect = function() return ChannelMod.Disconnect() end
+Transport.Reconnect = function() return ChannelMod.Reconnect() end
+Transport.EvaluateInstancePause = function() return ChannelMod.EvaluateInstancePause() end
+Transport.OnNetwork = function() return ChannelMod.OnNetwork() end
+Transport.IsOurChannelEvent = function(...) return ChannelMod.IsOurChannelEvent(...) end
+Transport.InstallFilters = function() return ChannelMod.InstallFilters() end
+Transport.OnChannelEvent = function() return ChannelMod.OnChannelEvent() end
+
 local queue, tokens, lastRefill = {}, 4, nil
+
+-- Drop every queued item. Channel calls this on instance pause;
+-- the queue itself stays Transport-local.
+function Transport.ClearQueue() queue = {} end
 local flushPending, flushWake = false, 0
 local QUEUE_MAX, RATE, BURST = 40, 1, 4
 local CANT_SEND_PROBE = 300
 local THROTTLED = { [3] = true, [8] = true }
 local CHAT_LOCKED = 11
 local holdUntil = 0
-local wasOn, waitSince, lastJoinTry = false, nil, -100
-local joinFails = 0
-local slotSwaps, moving = 0, false
-local defaultChannels = {
-    general = true, trade = true, services = true, lookingforgroup = true,
-    localdefense = true, worlddefense = true, guildrecruitment = true,
-    allgemeine = true, handel = true, dienste = true, suchegruppe = true,
-    lokaleverteidigung = true, weltverteidigung = true, gildenrekrutierung = true,
-}
-
 local function Now()
     if type(GetTime) == "function" then
         local ok, value = pcall(GetTime)
@@ -76,279 +89,6 @@ local function RestrictionFlag()
 end
 Transport.RestrictionFlag = RestrictionFlag
 
-local function ResolveChannel()
-    if type(GetChannelName) == "function" then
-        local ok, id = pcall(GetChannelName, Transport.channelName)
-        id = ok and UtilMod.Num(id, 1) or nil
-        if id and id > 0 then return id end
-    end
-    local api = C_ChatInfo and C_ChatInfo.GetChannelInfoFromIdentifier
-    if type(api) == "function" then
-        local ok, info = pcall(api, Transport.channelName)
-        if ok and type(info) == "table" then
-            local id = UtilMod.Num(info.localID or info.channelID or info.id, 1)
-            if id and id > 0 then return id end
-        end
-    end
-    return nil
-end
-
-local function HideChannel()
-    -- Hiding the channel mutates Blizzard chat frames, the same class as
-    -- the slot swaps in KeepAfterGameChannels. Defer while in combat
-    -- lockdown; the next CheckChannel after combat re-runs it anyway.
-    if not UtilMod.CanMutateUI() then
-        UtilMod.AfterCombat("hide-channel", HideChannel)
-        return
-    end
-    for index = 1, tonumber(NUM_CHAT_WINDOWS) or 10 do
-        local frame = _G["ChatFrame" .. index]
-        if frame then
-            if type(ChatFrame_RemoveChannel) == "function" then
-                pcall(ChatFrame_RemoveChannel, frame, Transport.channelName)
-            elseif type(ChatFrameUtil) == "table" and type(ChatFrameUtil.RemoveChannel) == "function" then
-                pcall(ChatFrameUtil.RemoveChannel, frame, Transport.channelName)
-            end
-        end
-    end
-end
-
-local function IsOurChannelName(name)
-    if type(name) ~= "string" then return false end
-    name = name:lower():gsub("^%d+%.%s*", "")
-    return name == string.lower(Transport.channelName)
-end
-
-local function GetOtherChannels()
-    local result = {}
-    if type(GetChannelList) ~= "function" then return result end
-    local values = { pcall(GetChannelList) }
-    if not values[1] then return result end
-    for index = 2, #values, 3 do
-        local id = UtilMod.Num(values[index], 1)
-        local name = values[index + 1]
-        if id and id > 0 and type(name) == "string" and not IsOurChannelName(name) then
-            local clean = name:lower():gsub("^%d+[%p%s]+", "")
-            local base = clean:match("^([%a]+)")
-            local isGame = base and defaultChannels[base] or false
-            local shortcut = C_ChatInfo and C_ChatInfo.GetChannelShortcut
-            if not isGame and type(shortcut) == "function" then
-                local ok, value = pcall(shortcut, id)
-                if ok and type(value) == "string" then isGame = defaultChannels[value:lower()] or false end
-            end
-            result[#result + 1] = { id = id, isGame = isGame }
-        end
-    end
-    return result
-end
-
-local function JoinReady()
-    if type(GetChannelList) ~= "function" then return true end
-    for _, channel in ipairs(GetOtherChannels()) do
-        if channel.isGame then waitSince = nil; return true end
-    end
-    waitSince = waitSince or Now()
-    return Now() - waitSince >= 60
-end
-
-local function KeepAfterGameChannels()
-    local swap = C_ChatInfo and C_ChatInfo.SwapChatChannelsByChannelIndex
-    -- Chat-channel reordering changes protected chat state on some clients.
-    -- Defer it while combat lockdown is active and try again on the next tick.
-    if type(InCombatLockdown) == "function" then
-        local ok, locked = pcall(InCombatLockdown)
-        if ok and locked then return end
-    end
-    if type(swap) ~= "function" or slotSwaps >= 40 or moving then return end
-    local ours = ResolveChannel()
-    if not ours then return end
-    moving = true
-    for _ = 1, 10 do
-        local lastGame, nextUp
-        for _, channel in ipairs(GetOtherChannels()) do
-            if channel.id > ours then
-                if channel.isGame and (not lastGame or channel.id > lastGame) then lastGame = channel.id end
-                if not nextUp or channel.id < nextUp then nextUp = channel.id end
-            end
-        end
-        if not lastGame or not nextUp or slotSwaps >= 40 then break end
-        slotSwaps = slotSwaps + 1
-        pcall(swap, ours, nextUp)
-        local moved = ResolveChannel()
-        if moved ~= nextUp then break end
-        ours = moved
-    end
-    moving = false
-end
-
-local function OnJoined()
-    Transport.joined = true
-    Transport.joinFails = 0
-    Transport.warned = false
-    NS.State.channelOthersAt = nil
-    NS.Mod("Core.Net.Beacons").OnChannelJoined()
-    NS.Mod("Core.Net.Presence").OnChannelJoined()
-    NS.Mod("Core.Net.Discovery").OnChannelJoined()
-    NS.Mod("UI.MainFrame"):Refresh()
-end
-
--- MUB-68: the auto-join switch lives in the settings root (schema 18).
--- Every automatic join attempt (the login refresh, the maintenance ticker
--- and the send-time retry below) asks this first; the explicit Reconnect
--- path - the Connect command - is the user asking for it now and never
--- goes through the gate. Missing or corrupt settings default to on, the
--- same coercion Database.Initialize applies.
-function Transport.AutoJoinEnabled()
-    local settings = MuberDB and MuberDB.settings
-    return not settings or settings.autoJoin ~= false
-end
-
-function Transport.CheckChannel(tryJoin)
-    local id = ResolveChannel()
-    Transport.channelID = id
-    if id then
-        HideChannel()
-        KeepAfterGameChannels()
-        if not wasOn then
-            wasOn = true
-            Transport.joined = true
-            joinFails = 0
-            OnJoined()
-        end
-        return true
-    end
-
-    Transport.joined = false
-    if wasOn then
-        wasOn = false
-        NS.Mod("UI.MainFrame"):Refresh()
-    end
-    -- An explicit disconnect keeps the client off MuberNet until the
-    -- user asks to re-join (Transport.Reconnect). Without this guard the
-    -- 5s maintenance ticker's CheckChannel(true), and SendChannel's join
-    -- retry, would silently re-join behind the user's back.
-    if Transport.disconnected then return false end
-    if not tryJoin or not JoinReady() then return false end
-    local gap = joinFails >= 2 and 60 or 10
-    if Now() - lastJoinTry < gap then return false end
-    lastJoinTry = Now()
-
-    local join = (type(JoinTemporaryChannel) == "function" and JoinTemporaryChannel) or
-        (type(JoinChannelByName) == "function" and JoinChannelByName)
-    if type(join) ~= "function" then
-        Transport.lastError = "chat channel join API unavailable"
-        return false
-    end
-    local ok, result = pcall(join, Transport.channelName)
-    if not ok or result == false then
-        joinFails = joinFails + 1
-        Transport.joinFails = joinFails
-        Transport.lastError = tostring(result)
-        return false
-    end
-    UtilMod.After(3, function()
-        if Transport.CheckChannel(false) then
-            joinFails = 0
-            Transport.joinFails = 0
-        else
-            joinFails = joinFails + 1
-            Transport.joinFails = joinFails
-            if joinFails >= 2 and not Transport.warned then
-                Transport.warned = true
-                UtilMod.Print("Couldn't join MuberNet. Whisper discovery remains available; channel visibility may be limited.")
-            end
-        end
-    end, "channel join check")
-    return true
-end
-
-function Transport.RefreshChannel()
-    return Transport.CheckChannel(false) and Transport.channelID or nil
-end
-
--- Leave MuberNet for real. Stopping only advertising and presence is not
--- enough: the client stays joined to the channel and the status indicator
--- keeps showing "Connected". The try-leave
--- covers both name shapes the client accepts (bare name and the "N. "
--- prefixed display name); the disconnected flag keeps CheckChannel from
--- re-joining until Transport.Reconnect() clears it.
-function Transport.Disconnect()
-    if type(LeaveChannelByName) == "function" then
-        local names = { Transport.channelName }
-        local ok, _, displayName = pcall(GetChannelName, Transport.channelName)
-        if ok and type(displayName) == "string" and displayName ~= Transport.channelName then
-            names[#names + 1] = displayName
-        end
-        for _, name in ipairs(names) do
-            pcall(LeaveChannelByName, name)
-            if not ResolveChannel() then break end
-        end
-    end
-    Transport.disconnected = true
-    Transport.joined = false
-    Transport.channelID = nil
-    wasOn = false
-    if NS.State then
-        NS.State.channelOthersAt = nil
-    end
-    NS.Mod("UI.MainFrame"):Refresh()
-end
-
-function Transport.Reconnect()
-    Transport.disconnected = false
-    -- An explicit reconnect is not subject to the automatic retry throttle:
-    -- the user asked for it now, so clear the join-fail gap and counter.
-    lastJoinTry = -100
-    joinFails = 0
-    waitSince = nil
-    Transport.joinFails = 0
-    return Transport.CheckChannel(true)
-end
-
--- The instance pause. Inside a party instance, raid or battleground
--- the portal service is meaningless and every packet is noise, so all
--- traffic is gated while the client stays joined to MuberNet. The flag is
--- runtime state: it never overwrites Transport.disconnected (manual) or
--- MuberDB.online (advertising), and resume only auto-rejoins when the user
--- has not manually disconnected. IsInInstance is type-checked because the
--- client may not expose it; unknown kinds do not pause, because the request
--- covers dungeons, raids and battlegrounds (party/raid/pvp) only.
-local INSTANCE_PAUSE_KINDS = { party = true, raid = true, pvp = true }
-
-function Transport.EvaluateInstancePause()
-    local inInstance, kind
-    if type(IsInInstance) == "function" then
-        local ok, result, instanceKind = pcall(IsInInstance)
-        if ok then inInstance, kind = result, instanceKind end
-    end
-    local shouldPause = inInstance == true and kind ~= nil and INSTANCE_PAUSE_KINDS[kind] == true
-    if shouldPause == Transport.instancePaused then return end
-
-    if shouldPause then
-        Transport.instancePaused = true
-        -- Drop anything already queued so it cannot leak out after the
-        -- pause. table.remove, not the Remove helper: that local is declared
-        -- below this function and would not be in its scope.
-        for index = #queue, 1, -1 do table.remove(queue, index) end
-    else
-        Transport.instancePaused = false
-        -- Resume: rejoin only when the user has not manually disconnected,
-        -- re-announce, and re-broadcast the listing, which expired on peers
-        -- (ListingTTL) while the pause was silent.
-        if not Transport.disconnected then
-            Transport.CheckChannel(Transport.AutoJoinEnabled())
-        end
-        NS.Mod("Core.Net.Presence").Announce(true)
-        if MuberDB and MuberDB.online then
-            NS.Mod("Services.PortalServices").BroadcastListing(true)
-        end
-        NS.Mod("UI.MainFrame"):Refresh()
-    end
-end
-
-function Transport.OnNetwork()
-    return ResolveChannel() ~= nil
-end
 
 function Transport.RegisterPrefix()
     local api = C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix
@@ -535,7 +275,7 @@ local function Transmit(item)
     local target = item.target
     if item.distribution == "CHANNEL" then
         Transport.CheckChannel(false)
-        target = ResolveChannel() -- channel number may change between enqueue and send
+        target = ChannelMod.ResolveChannel() -- channel number may change between enqueue and send
         if not target then
             Transport.dropped = Transport.dropped + 1
             return true, "not joined to MuberNet"
@@ -641,8 +381,8 @@ end
 function Transport.SendChannel(fields, key, onDone)
     local payload, reason = ProtocolMod.Pack(fields)
     if not payload then return false, reason end
-    if not ResolveChannel() then Transport.CheckChannel(Transport.AutoJoinEnabled()) end
-    if not ResolveChannel() then return false, "not joined to MuberNet" end
+    if not ChannelMod.ResolveChannel() then Transport.CheckChannel(Transport.AutoJoinEnabled()) end
+    if not ChannelMod.ResolveChannel() then return false, "not joined to MuberNet" end
     return Enqueue("CHANNEL", nil, payload, key, fields[1], onDone)
 end
 
@@ -688,91 +428,3 @@ function Transport.DebugText()
         tostring(Transport.lastResult), tostring(Transport.lastRoute), tostring(Transport.lastError))
 end
 
-function Transport.IsOurChannelEvent(target, localID, channelName)
-    local id = UtilMod.Num(localID, 1)
-    if id and id > 0 and Transport.channelID then return id == Transport.channelID end
-    if IsOurChannelName(channelName) then return true end
-    local fromTarget = type(target) == "string" and target:match("^%d+[%.%s]+(.+)$")
-    return IsOurChannelName(fromTarget)
-end
-
--- Chat filter installation state. Each filter is tracked on its own so a
--- partial failure retries only the missing side on the next maintenance tick;
--- the counters feed the diagnostics report so a playtest can tell whether
--- suppression was ever installed at all.
-local channelFilterInstalled = false
-local systemFilterInstalled = false
-Transport.filtersInstalled = false
-Transport.filterInstallAttempts = 0
-Transport.filterInstallFailures = 0
-Transport.lastFilterError = nil
-
--- The filter closures are created once and reused: the Forever registry
--- (ChatFrameUtil.AddMessageEventFilter) deduplicates by callback identity, so
--- a retry re-registers the same functions instead of stacking duplicates.
-local function ChannelFilter(frame, event, text, author, language, channelString, target, flags, zoneID, channelIndex, channelBase)
-    local ok, hide = pcall(function()
-        if IsOurChannelName(channelString) or IsOurChannelName(channelBase) then return true end
-        local id = UtilMod.Num(channelIndex, 1)
-        return id and Transport.channelID and id == Transport.channelID or false
-    end)
-    return ok and hide == true or false
-end
-local function AddonNotFoundFilter(frame, event, message, ...)
-    -- This callback is intentionally read-only: WoW may invoke a chat filter
-    -- once per chat frame. Only suppress a line matching a recent Muber
-    -- addon whisper; ordinary player-generated not-found messages stay visible.
-    local ok, hide = pcall(function()
-        local notFound = NS.Mod("Core.Net.NotFound")
-        return notFound and type(notFound.ShouldSuppressNotFoundMessage) == "function" and
-            notFound.ShouldSuppressNotFoundMessage(message) == true
-    end)
-    return ok and hide == true or false
-end
-
-function Transport.InstallFilters()
-    if channelFilterInstalled and systemFilterInstalled then return true end
-    Transport.filterInstallAttempts = Transport.filterInstallAttempts + 1
-    local add = type(ChatFrame_AddMessageEventFilter) == "function" and ChatFrame_AddMessageEventFilter
-    if not add and type(ChatFrameUtil) == "table" and type(ChatFrameUtil.AddMessageEventFilter) == "function" then
-        add = ChatFrameUtil.AddMessageEventFilter
-    end
-    if type(add) ~= "function" then
-        Transport.filterInstallFailures = Transport.filterInstallFailures + 1
-        Transport.lastFilterError = "no ChatFrame_AddMessageEventFilter on this client"
-        return false
-    end
-    local installed = true
-    if not channelFilterInstalled then
-        local ok, err = pcall(add, "CHAT_MSG_CHANNEL", ChannelFilter)
-        if ok then
-            channelFilterInstalled = true
-        else
-            installed = false
-            Transport.filterInstallFailures = Transport.filterInstallFailures + 1
-            Transport.lastFilterError = tostring(err)
-        end
-    end
-    if not systemFilterInstalled then
-        local ok, err = pcall(add, "CHAT_MSG_SYSTEM", AddonNotFoundFilter)
-        if ok then
-            systemFilterInstalled = true
-        else
-            installed = false
-            Transport.filterInstallFailures = Transport.filterInstallFailures + 1
-            Transport.lastFilterError = tostring(err)
-        end
-    end
-    Transport.filtersInstalled = channelFilterInstalled and systemFilterInstalled
-    return installed
-end
-
-function Transport.OnChannelEvent()
-    -- While paused the client stays joined, so a zone event must
-    -- not start join churn from inside an instance. Automatic joins
-    -- gate on the auto-join switch like every other automatic
-    -- attempt; explicit Reconnect is the ungated user path.
-    if Transport.instancePaused then return end
-    if not Transport.AutoJoinEnabled() then return end
-    Transport.CheckChannel(true)
-end
