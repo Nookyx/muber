@@ -149,10 +149,12 @@ T.test("MUB-55: the Favorites tab is a table with a remove icon column", functio
     ui:SelectTab("favorites")
 
     -- Table headers over a hairline divider. MUB-83 adds the Rating/Status
-    -- column between Mage and Note: the two-line driver block reads the
+    -- column between the name and Note: the two-line driver block reads the
     -- rating on line 1 and the offering status on line 2 under one header.
+    -- MUB-87 renames the name header Mage/Zone: the block carries name over
+    -- location, so the header names both lines.
     T.eq(#ui.favHeaders, 4, "the favorites table carries four headers")
-    T.eq(ui.favHeaders[1].text, "Mage", "the name column header reads Mage")
+    T.eq(ui.favHeaders[1].text, "Mage/Zone", "the name column header reads Mage/Zone (MUB-87)")
     T.eq(ui.favHeaders[2].text, "Rating/Status", "the status column header reads Rating/Status (MUB-83)")
     T.eq(ui.favHeaders[3].text, "Note", "the note column header reads Note")
     T.eq(ui.favHeaders[4].text, "Remove", "the remove column header reads Remove (MUB-70)")
@@ -317,24 +319,41 @@ T.test("MUB-55 v2: the two-line driver block shows presence, location, rating an
     T.eq(zed.ratingText.points[1][5], -3, "the rating sits on line 1 (MUB-83)")
     T.eq(zed.ratingText.text, "4.5", "the rating renders to one decimal")
     T.eq(zed.ratingIcon.texture, client.env.Muber.Constants.StarIcon, "the rating star is the bundled art")
+    T.eq(zed.ratingIcon.vertexColor[1], 1, "the rated star keeps the natural tint (MUB-87)")
+    T.eq(zed.ratingText.textColor[1], 1, "the rated text renders white (MUB-87)")
+    T.eq(zed.zoneText.textColor[1], 1, "the grounded zone renders white (MUB-87)")
     T.eq(zed.offeringText.points[1][5], -21, "the offering status sits on line 2 (MUB-83)")
     T.eq(zed.offeringText.text, "|cff78c778Offering|r", "the offering indicator reads green")
     T.ok(zed.offeringText.shown, "the offering indicator shows with a fresh listing")
 
-    -- Abel: online without an offer - zone from presence, no rating, and the
-    -- explicit "Not Offering" status (the dot still reads online).
+    -- Abel: online without an offer - zone from presence, and the rating row
+    -- never renders blank (MUB-87): the Find table's dimmed star beside
+    -- "(no rating)", with the explicit "Not Offering" status (the dot still
+    -- reads online).
     T.eq(abel.presenceDot.atlas, "friends-status-online", "Abel's dot reads online")
     T.eq(abel.zoneText.text, "Thunder Bluff", "the presence zone shows")
     T.ok(abel.zoneText.shown, "the zone shows while online")
-    T.ok(not abel.ratingIcon.shown, "no rating without a fresh listing")
-    T.ok(not abel.ratingText.shown, "no rating text without a fresh listing")
+    T.eq(abel.zoneText.textColor[1], 1, "the grounded zone renders white (MUB-87)")
+    T.ok(abel.ratingIcon.shown, "the no-rating row still shows the star (MUB-87)")
+    T.eq(abel.ratingIcon.vertexColor[1], 0.4, "the no-rating star dims grey (MUB-87)")
+    T.ok(abel.ratingText.shown, "the no-rating row still shows text (MUB-87)")
+    T.eq(abel.ratingText.text, "(no rating)", "the online row without a rating reads (no rating) (MUB-87)")
+    T.eq(abel.ratingText.textColor[1], 0.55, "the no-rating label uses the placeholder tone (MUB-87)")
     T.eq(abel.offeringText.text, "|cff8c8c8cNot Offering|r", "online without a listing reads Not Offering")
     T.ok(abel.offeringText.shown, "the offering status always shows (MUB-83)")
 
-    -- Kara: nothing known - offline, no zone, no rating, explicit Not Offering.
+    -- Kara: nothing known - offline, and both rows still render (MUB-87):
+    -- the zone and rating read "Unknown" in the placeholder tone beside the
+    -- dimmed star, with the explicit Not Offering status.
     T.eq(kara.presenceDot.atlas, "friends-status-busy", "Kara's dot reads offline in red")
-    T.ok(not kara.zoneText.shown, "no location while offline")
-    T.ok(not kara.ratingIcon.shown, "no rating while offline")
+    T.ok(kara.zoneText.shown, "the offline row still shows the zone line (MUB-87)")
+    T.eq(kara.zoneText.text, "Unknown", "the offline zone reads Unknown (MUB-87)")
+    T.eq(kara.zoneText.textColor[1], 0.55, "the Unknown zone uses the placeholder tone (MUB-87)")
+    T.ok(kara.ratingIcon.shown, "the offline row still shows the star (MUB-87)")
+    T.eq(kara.ratingIcon.vertexColor[1], 0.4, "the offline star dims grey (MUB-87)")
+    T.ok(kara.ratingText.shown, "the offline row still shows the rating line (MUB-87)")
+    T.eq(kara.ratingText.text, "Unknown", "the offline rating reads Unknown (MUB-87)")
+    T.eq(kara.ratingText.textColor[1], 0.55, "the Unknown rating uses the placeholder tone (MUB-87)")
     T.eq(kara.offeringText.text, "|cff8c8c8cNot Offering|r", "offline reads Not Offering (MUB-83)")
     T.ok(kara.offeringText.shown, "the offering status always shows (MUB-83)")
 

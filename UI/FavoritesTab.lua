@@ -117,7 +117,8 @@ local function CreateFavoriteRow(scrollChild, index)
     end))
 
     -- The rating (bundled star plus the number) on line 1, left-aligned at the
-    -- Rating/Status column. It hides when the state cannot ground a rating.
+    -- Rating/Status column. It always shows: the star dims beside a
+    -- placeholder when the state cannot ground a rating.
     row.ratingIcon = row:CreateTexture(nil, "ARTWORK")
     row.ratingIcon:SetSize(FAV_RATING_ICON_SIZE, FAV_RATING_ICON_SIZE)
     row.ratingIcon:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RS_X, FAV_LINE1_Y - 1)
@@ -129,8 +130,9 @@ local function CreateFavoriteRow(scrollChild, index)
     row.ratingText:SetJustifyH("LEFT")
 
     -- Line 2: the location and the offering status, the latter left-aligned
-    -- under the rating at the Rating/Status column. The zone hides while
-    -- offline; the offering status always shows ("Offering" / "Not Offering").
+    -- under the rating at the Rating/Status column. The zone line always
+    -- shows (the grounded zone, else the muted "Unknown"); the offering
+    -- status always shows ("Offering" / "Not Offering").
     row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.zoneText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_ZONE_X, FAV_LINE2_Y)
     row.zoneText:SetWidth(FAV_ZONE_WIDTH)
@@ -187,10 +189,11 @@ function UI:BuildFavoritesTab(addTab)
     local favorites = addTab("favorites", "Favorites", tabIcons.Favorites)
 
     -- Table headers: gold column headers over a hairline divider, the same
-    -- treatment the Find and My Portals tables use. The Mage header fronts
-    -- the two-line driver block (the presence dot starts the block at
-    -- row-local x=0, so its header sits on the 12px margin); the Rating/Status
-    -- header (MUB-83) the rating + offering column; the Note header the note
+    -- treatment the Find and My Portals tables use. The Mage/Zone header
+    -- fronts the two-line driver block (the name over the location; the
+    -- presence dot starts the block at row-local x=0, so its header sits on
+    -- the 12px margin); the Rating/Status header (MUB-83) the rating +
+    -- offering column; the Note header the note
     -- column; the Remove header (MUB-70) the remove-icon column.
     -- Each header anchors at the content frame's 12px margin plus the
     -- column's row-local x, so the header text starts at the same absolute x
@@ -198,7 +201,7 @@ function UI:BuildFavoritesTab(addTab)
     -- the content frame, and a header drawn on the content frame at the bare
     -- column x would sit 12px left of its cell.
     self.favHeaders = {
-        AddHeader(favorites, "Mage", FAV_NAME_X, -14, FAV_NAME_WIDTH),
+        AddHeader(favorites, "Mage/Zone", FAV_NAME_X, -14, FAV_NAME_WIDTH),
         AddHeader(favorites, "Rating/Status", 12 + FAV_RS_X, -14, 90),
         AddHeader(favorites, "Note", 12 + FAV_NOTE_X, -14, 400),
         AddHeader(favorites, "Remove", 12 + FAV_REMOVE_X, -14, 60),
@@ -257,28 +260,45 @@ function UI:RefreshFavorites()
 
         -- The two-line driver block, driven entirely by the live state: the
         -- presence circle always shows (it carries presence now that the
-        -- online/offline label is gone, MUB-83); the rating hides when the
-        -- state cannot ground one; the offering status always shows.
+        -- online/offline label is gone); the name and rating blocks never
+        -- render blank (they fall back to muted placeholders when the state
+        -- cannot ground a value); the offering status always shows.
         local state = ServicesMod.FavoriteState(record.name)
         row.presenceDot:SetAtlas(state.online and ConstantsMod.PresenceDots.Online
             or ConstantsMod.PresenceDots.Offline)
         row.nameText:SetText(ConstantsMod.MageNameColor .. UtilMod.ShortName(record.name) .. "|r")
         -- The name button whispers to the live listing's address, else the name.
         row.nameButton.whisperName = state.whisperAddress or record.name
-        if state.online and state.zone then
+        -- The zone line: a grounded zone in white, else the muted "Unknown"
+        -- placeholder (an offline driver has no fresh zone to show).
+        if state.zone then
             row.zoneText:SetText(state.zone)
-            row.zoneText:Show()
+            row.zoneText:SetTextColor(1, 1, 1)
         else
-            row.zoneText:Hide()
+            row.zoneText:SetText("Unknown")
+            row.zoneText:SetTextColor(0.55, 0.55, 0.55)
         end
-        if state.online and state.rating then
+        row.zoneText:Show()
+        -- The rating line: a grounded rating with the natural-tint star; an
+        -- online driver without a rating gets the dimmed star beside
+        -- "(no rating)" (the Find table's treatment); an offline driver gets
+        -- the dimmed star beside "Unknown". The star and text always show, so
+        -- the column never renders a blank cell.
+        if state.rating then
+            row.ratingIcon:SetVertexColor(1, 1, 1)
+            row.ratingText:SetTextColor(1, 1, 1)
             row.ratingText:SetText(string.format("%.1f", state.rating))
-            row.ratingIcon:Show()
-            row.ratingText:Show()
+        elseif state.online then
+            row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
+            row.ratingText:SetTextColor(0.55, 0.55, 0.55)
+            row.ratingText:SetText("(no rating)")
         else
-            row.ratingIcon:Hide()
-            row.ratingText:Hide()
+            row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
+            row.ratingText:SetTextColor(0.55, 0.55, 0.55)
+            row.ratingText:SetText("Unknown")
         end
+        row.ratingIcon:Show()
+        row.ratingText:Show()
         -- The offering status is explicit: green "Offering" with a fresh
         -- listing, grey "Not Offering" otherwise. The dot already reads
         -- presence, so this line only carries the offering state.
