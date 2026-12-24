@@ -109,9 +109,9 @@ function UI:BuildPortalsTab(addTab)
         -- The count auto-sizes with its right edge pinned to the list's
         -- right margin; the name label and the icon track the count's left
         -- edge, so the [icon][name][count] block stays right-aligned at any
-        -- count. The name and a non-zero count read white; the count drops
-        -- to the dusty-rose disconnect red at zero (RefreshPortals). The
-        -- icon hides when the item art cannot be resolved.
+        -- count. The name reads white; the count tiers by how many runes the
+        -- bag holds (RefreshPortals). The icon hides when the item art
+        -- cannot be resolved.
         self.runeCountLabel = portals:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         self.runeCountLabel:SetPoint("TOPRIGHT", portals, "TOPRIGHT", -12, -7)
         self.runeCountLabel:SetText("0")
@@ -451,14 +451,18 @@ function UI:RefreshPortals()
 
     -- The Rune of Portals count in the header: bag count between the item's
     -- own icon and its name label, both read guarded (RuneInfo). A failed
-    -- read shows 0 with no icon. The count reads white, or the dusty-rose
-    -- disconnect red (cc7777) at zero (MUB-65), so an empty bag stands out
-    -- without another word. Text and texture updates on the tab's own
+    -- read shows 0 with no icon. The count tiers by how many runes the bag
+    -- holds: the dusty-rose disconnect red (cc7777) at zero (MUB-65), so an
+    -- empty bag stands out without another word; the shared gold at 1-3;
+    -- white at 4+. Text and texture updates on the tab's own
     -- widgets, the same surface the portal rows already refresh on.
     local runeCount, runeIcon = RuneInfo()
     self.runeCountLabel:SetText(tostring(runeCount))
-    if runeCount > 0 then
+    if runeCount > 3 then
         self.runeCountLabel:SetTextColor(1, 1, 1)
+    elseif runeCount > 0 then
+        self.runeCountLabel:SetTextColor(
+            ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
     else
         self.runeCountLabel:SetTextColor(0.8, 0.46666666666667, 0.46666666666667)
     end

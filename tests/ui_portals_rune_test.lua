@@ -28,7 +28,12 @@ T.test("the My Portals header shows the Rune of Portals bag count and icon", fun
     T.eq(ui.runeNameLabel.text, "Rune of Portals:", "the count carries its coloned name label, the addon's label-value convention (MUB-65)")
     T.ok(ui.runeNameLabel.textColor[1] == 1 and ui.runeNameLabel.textColor[2] == 1,
         "the name label reads white")
-    T.ok(ui.runeCountLabel.textColor[1] == 1, "a non-zero count reads white")
+    -- MUB-90 tiers the count: 1-3 runes read in the shared gold, the
+    -- "plenty in reserve" band.
+    local gold = client.env.Muber.Constants.GoldColor
+    T.eq(ui.runeCountLabel.textColor[1], gold[1], "a 1-3 count reads the gold red (MUB-90)")
+    T.eq(ui.runeCountLabel.textColor[2], gold[2], "a 1-3 count reads the gold green (MUB-90)")
+    T.eq(ui.runeCountLabel.textColor[3], gold[3], "a 1-3 count reads the gold blue (MUB-90)")
     T.ok(ui.runeIcon.shown, "the rune icon shows")
     T.eq(ui.runeIcon.texture, RUNE_ICON, "the icon is the item's own art")
     T.clean(world)
@@ -60,6 +65,8 @@ T.test("the rune icon hides when the item art cannot be resolved", function()
     ui:SelectTab("portals")
 
     T.eq(ui.runeCountLabel.text, "5", "the count still reads with no icon")
+    -- MUB-90: 4+ runes read white, the abundant band.
+    T.eq(ui.runeCountLabel.textColor[1], 1, "a 4+ count reads white (MUB-90)")
     T.ok(not ui.runeIcon.shown, "the icon hides when the art is unresolvable")
     T.clean(world)
 end)
