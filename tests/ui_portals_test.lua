@@ -695,7 +695,7 @@ T.test("MUB-41: every gold price box is 40px wide and the portal row reflows", f
     T.clean(world)
 end)
 
-T.test("MUB-42: the driver note row spans the full width with its icon", function()
+T.test("MUB-42: the driver note row carries its icon and a cap-sized field", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -704,9 +704,9 @@ T.test("MUB-42: the driver note row spans the full width with its icon", functio
 
     -- The icon (user pick: inv_misc_note_04) fronts the row on the content's
     -- left margin; the label anchors RIGHT to the box's LEFT edge (the
-    -- free-portals label pattern) so it centers on the 24px box; the box
-    -- stretches to x=1220, just inside the 1240 right margin (the MUB-52
-    -- resize widened the band).
+    -- free-portals label pattern) so it centers on the box; the box is
+    -- sized to the 48-char wire cap with buffer, not the old full-width band
+    -- (MUB-76: the field ran ~1100px for a 48-char note).
     T.ok(ui.noteIcon, "the note row carries an icon")
     T.eq(ui.noteIcon.points[1][4], 12, "the note icon sits on the content's left margin")
     T.eq(ui.noteIcon.points[1][5], -214, "the note icon sits on the note row")
@@ -722,7 +722,7 @@ T.test("MUB-42: the driver note row spans the full width with its icon", functio
 
     T.eq(ui.noteEdit.points[1][4], 118, "the editor starts right of the icon and label")
     T.eq(ui.noteEdit.points[1][5], -211, "the editor sits on the note row")
-    T.eq(ui.noteEdit.width, 1102, "the editor stretches to x=1220, the resized full-width band")
+    T.eq(ui.noteEdit.width, 360, "the editor is sized to the 48-char cap with buffer")
     T.clean(world)
 end)
 

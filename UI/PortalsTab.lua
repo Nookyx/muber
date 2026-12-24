@@ -328,20 +328,21 @@ function UI:BuildPortalsTab(addTab)
         self.waterFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 780, -113, 50, "GameFontHighlight")
         self.waterFreeLabel:Hide()
 
-        -- The single global driver note. The row spans the full
-        -- width: the icon fronts it on the content's left margin, the
-        -- label anchors RIGHT to the box's LEFT edge (the
-        -- free-portals label pattern) so it centers on the 24px box,
-        -- and the box stretches to x=1220, just inside the 1240 right
-        -- margin. The note cap (NoteMaxChars) rides with
-        -- SetMaxLetters and Services.SetNote is the writer of record.
-        -- The note rides the beacon's field 10 and shows in the Find
-        -- tab for the selected listing.
+        -- The single global driver note. The icon fronts it on the
+        -- content's left margin, the label anchors RIGHT to the box's
+        -- LEFT edge (the free-portals label pattern) so it centers on
+        -- the box, and the box is sized to the 48-char wire cap with
+        -- buffer instead of stretching across the tab: a full-width
+        -- field for a 48-character note read as empty space (MUB-76).
+        -- The note cap (NoteMaxChars) rides with SetMaxLetters and
+        -- Services.SetNote is the writer of record. The note rides the
+        -- beacon's field 10 and shows in the Find tab for the selected
+        -- listing.
         self.noteIcon = portals:CreateTexture(nil, "ARTWORK")
         self.noteIcon:SetSize(18, 18)
         self.noteIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -214)
         self.noteIcon:SetTexture(ConstantsMod.NoteIcon)
-        self.noteEdit = CreateTextEditBox(portals, 1102, MuberDB.note,
+        self.noteEdit = CreateTextEditBox(portals, 360, MuberDB.note,
             "A note riders see when they select your listing (max 48 characters). Leave it empty for no note.",
             function(self, text)
                 if ServicesMod.SetNote(text) then self.lastText = text end
