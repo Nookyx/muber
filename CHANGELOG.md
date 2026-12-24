@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.17.0-beta.1
+
+- MUB-91 to MUB-93: combat lockdown hardening. Auto-invites defer until combat ends, channel hiding defers out of combat, and refreshes coalesce and defer their tab pass in combat. Behavior only.
+- MUB-94 to MUB-95: addon messaging reliability. Hard-fail counting uses a sliding 60-second window, TargetOffline never trips listen-only, and state and freshness advance only when a send is actually accepted. Behavior only.
+- MUB-96 to MUB-97: built-in color themes (Classic, Midnight, Warm Tavern, High Contrast) selectable in Settings, plus shared layout tokens with golden-geometry tests. UI-only; no wire change.
+- MUB-98 to MUB-101: the auto-join switch now gates every automatic join, rider heartbeats rotate past the first 24 names, incoming request bursts throttle per sender, and whisper listings stay requestable for the full whisper TTL. Behavior only.
+- MUB-102 to MUB-103: payment crediting only matches deltas within 50-150% of the agreed price, preferring the closest booking, and portal row state changes gate on combat. Behavior only.
+- MUB-106: the Find tab lands on the draft layout: 60px two-line driver cards grouped under "Here now" and "Elsewhere", name/zone search, a price filter, and arrow-key navigation. UI-only.
+- MUB-107: a market price benchmark in the request box, batch accept, ride history and an "on Muber now" directory in Statistics, distinct accept and request sounds, and a same-zone-only filter. Behavior only.
+- MUB-108: each customer's usual price is remembered and flagged when a request departs from it, plus favorites-first and rating filters in Find and a per-day Stats bucket. Saved variables gain `customerPrices` and `statsByDay` roots (no schema bump).
+- MUB-109: rating beacons now carry the review count as field 12, shown beside the average ("4.3 (12 rides)"). Additive wire change; older clients ignore field 12.
+- MUB-110: an Away-note preset swaps the driver note in one click, and the Find tab can request the latest ride again. Behavior only.
+- MUB-111: heartbeat jitter is drawn once per due time, presence only counts an explicit active flag, and malformed or over-long packets are rejected instead of truncated. Behavior only.
+
 ## 0.16.0-beta.7
 
 - MUB-86: the request box's golden "Select Portal and optional Services:" label now shows only while a driver is selected, instead of sitting above an empty choice area. UI-only.
