@@ -39,15 +39,16 @@ local ROW_WIDTH = LIST_WIDTH
 -- CharacterCreate XML - so the longest display name is 12 + 1 space +
 -- 12 = 25 chars) at ~9.2px per char, with word wrap off so the line stays
 -- one line even where the font metrics run wide. The zone column keeps a
--- compact width, the portal cell pitch carries a 20px icon plus a short
--- gold price with breathing room, the note column keeps the 48-char wire
+-- compact width, the portal cell pitch is the tightest that keeps the three
+-- cells disjoint when every price reads "FREE" (the widest price, ~38px: a
+-- 20px icon, a 4px gap and ~38px of price), the note column keeps the 48-char wire
 -- cap with room to spare, and the rating column keeps its place. The
 -- cells sit at the bare column x because the scroll frame places the rows
 -- 12px right of the tab frame: the headers anchor at the list margin plus
 -- the same x, so header and cell share one absolute x per column.
 local NAME_COL_X, NAME_COL_WIDTH = 0, 232
 local ZONE_COL_X, ZONE_COL_WIDTH = 240, 118
-local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 366, 20, 68
+local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 366, 20, 62
 -- The Note column (MUB-36) carries the driver's beacon note (field 10).
 -- The line that used to carry the selected driver's note above the
 -- request box is gone; every row shows its own note here instead.

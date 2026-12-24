@@ -124,6 +124,35 @@ T.test("listing rows show name, zone, portal icons and prices", function()
     T.clean(world)
 end)
 
+T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE prices still fit", function()
+    -- The beta.5 playtest found the 68px cell pitch still leaves too much
+    -- space between portal cells. The pitch tightens to 62px, the tightest
+    -- that keeps three cells disjoint when every price reads "FREE" (the
+    -- widest price, ~38px at GameFontHighlight): icon 20 + 4px gap + FREE 38
+    -- = 62. The column then ends ~552px, clear of the Note column at 566.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 0, DN = 0 } } })
+    ui:Refresh()
+    local row = ui.mageRows[1]
+
+    T.eq(row.cells[1].icon.points[1][4], 366, "the first portal cell starts at the portal column x")
+    T.eq(row.cells[2].icon.points[1][4], 428, "the second cell sits one 62px pitch right")
+    T.eq(row.cells[3].icon.points[1][4], 490, "the third cell sits two pitches right")
+
+    -- The tightened pitch still fits the widest price: the third cell's
+    -- icon (20px) + 4px gap + the ~38px "FREE" price ends before the Note
+    -- column, so three FREE cells never overlap.
+    local pitch = row.cells[2].icon.points[1][4] - row.cells[1].icon.points[1][4]
+    T.ok(pitch < 68, "the cell pitch tightened below the old 68px")
+    T.ok(row.cells[3].icon.points[1][4] + 20 + 4 + 38 < row.noteText.points[1][4],
+        "three FREE cells still fit before the Note column")
+    T.clean(world)
+end)
+
 T.test("listing rows show the driver's average rating", function()
     -- The rating rides beacon field 11 and is stored on every listing, so
     -- every user sees every driver's score while browsing - not only the
@@ -453,7 +482,7 @@ T.test("MUB-63: the Find row centers its text and the favorite column carries a 
     T.eq(row.zoneText.points[1][5], 0, "the zone shares the row's vertical centre")
     T.eq(row.zoneText.width, 118, "the zone column keeps a compact width")
     T.eq(row.cells[1].icon.points[1][4], 366, "the portal column starts at x=366")
-    T.eq(row.cells[3].icon.points[1][4], 366 + 2 * 68, "the cells keep the 68px pitch")
+    T.eq(row.cells[3].icon.points[1][4], 366 + 2 * 62, "the cells keep the 62px pitch")
     T.eq(row.noteText.points[1][4], 566, "the note column starts at x=566")
     T.eq(row.noteText.width, 430, "the note column still carries the 48-char wire cap")
     T.eq(row.ratingIcon.points[1][4], 1006, "the rating column tightens against the note column")
