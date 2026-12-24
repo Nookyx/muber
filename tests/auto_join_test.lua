@@ -1,0 +1,15 @@
+-- W-08: ordinary channel events must not bypass the auto-join switch.
+
+local T = ...
+
+T.test("W-08: OnChannelEvent respects autoJoin off, joins when on", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { db = { settings = { autoJoin = false } } })
+    T.settle(world)
+    client:fire("CHANNEL_UI_UPDATE")
+    T.ok(not client.env.Muber.Transport.OnNetwork(), "no automatic join while autoJoin is off")
+    client.env.MuberDB.settings.autoJoin = true
+    client:fire("CHANNEL_UI_UPDATE")
+    T.ok(client.env.Muber.Transport.OnNetwork(), "channel event joins when autoJoin is on")
+    T.clean(world)
+end)

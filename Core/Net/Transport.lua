@@ -769,7 +769,10 @@ end
 
 function Transport.OnChannelEvent()
     -- While paused the client stays joined, so a zone event must
-    -- not start join churn from inside an instance.
+    -- not start join churn from inside an instance. Automatic joins
+    -- gate on the auto-join switch like every other automatic
+    -- attempt; explicit Reconnect is the ungated user path.
     if Transport.instancePaused then return end
+    if not Transport.AutoJoinEnabled() then return end
     Transport.CheckChannel(true)
 end
