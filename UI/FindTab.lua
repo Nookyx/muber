@@ -398,12 +398,16 @@ function UI:BuildFindTab(addTab)
 
     -- Request panel inside the box, inset 12px from the border.
     self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 24, -462, 430, "GameFontHighlight")
+    -- The golden section label heads the portal and services choices below
+    -- the driver line. AddHeader gives it the shared header gold at the
+    -- header font size, the same treatment as the Filter and column labels.
+    self.selectPortalLabel = AddHeader(find, "Select Portal and optional Services:", 24, -478, 430)
     self.destButtons = {}
     for index = 1, DEST_MAX do
         local x = 24 + (index - 1) * DEST_PITCH
         local button = CreateFrame("Button", nil, find)
         button:SetSize(DEST_SIZE, DEST_SIZE)
-        button:SetPoint("TOPLEFT", find, "TOPLEFT", x, -484)
+        button:SetPoint("TOPLEFT", find, "TOPLEFT", x, -498)
         button:RegisterForClicks("LeftButtonUp")
         local icon = button:CreateTexture(nil, "ARTWORK")
         icon:SetSize(DEST_SIZE - 8, DEST_SIZE - 8)
@@ -414,7 +418,7 @@ function UI:BuildFindTab(addTab)
             UI:Refresh()
         end))
         button:Hide()
-        local price = CreateLabel(find, "", x - 6, -520, DEST_SIZE + 12, "GameFontDisable")
+        local price = CreateLabel(find, "", x - 6, -534, DEST_SIZE + 12, "GameFontDisable")
         price:SetJustifyH("CENTER")
         price:Hide()
         self.destButtons[#self.destButtons + 1] = {
@@ -430,7 +434,7 @@ function UI:BuildFindTab(addTab)
     -- dead weight inside the box); a hidden button cannot show a tooltip,
     -- so none shows in that state. The OnClick guard below stays as
     -- defense for every path a hidden button could still take.
-    self.requestButton = CreateButton(find, "Request Portal", 182, -487, 140, 26, function()
+    self.requestButton = CreateButton(find, "Request Portal", 182, -501, 140, 26, function()
         if UI.selectedMage and UI.selectedPortal then
             -- The ticked muberEats ride as the request flag.
             -- Only shown checks contribute (RefreshFind clears a hidden
@@ -451,7 +455,7 @@ function UI:BuildFindTab(addTab)
     -- the rider-side flag and re-syncs through RefreshFind.
     self.foodCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
     self.foodCheck:SetSize(24, 24)
-    self.foodCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 24, -536)
+    self.foodCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 24, -550)
     self.foodCheck:SetScript("OnClick", SafeClick(function()
         UI.findFood = not UI.findFood
         UI:Refresh()
@@ -465,12 +469,12 @@ function UI:BuildFindTab(addTab)
     -- selected - the missing-icons bug this naming prevents.
     self.findFoodIcon = find:CreateTexture(nil, "ARTWORK")
     self.findFoodIcon:SetSize(18, 18)
-    self.findFoodIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 54, -539)
+    self.findFoodIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 54, -553)
     self.findFoodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
-    self.findFoodLabel = CreateLabel(find, "", 76, -542, 84, "GameFontHighlight")
+    self.findFoodLabel = CreateLabel(find, "", 76, -556, 84, "GameFontHighlight")
     self.waterCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
     self.waterCheck:SetSize(24, 24)
-    self.waterCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 168, -536)
+    self.waterCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 168, -550)
     self.waterCheck:SetScript("OnClick", SafeClick(function()
         UI.findWater = not UI.findWater
         UI:Refresh()
@@ -478,9 +482,9 @@ function UI:BuildFindTab(addTab)
     SetControlTooltip(self.waterCheck, "Request conjured water with the portal.")
     self.findWaterIcon = find:CreateTexture(nil, "ARTWORK")
     self.findWaterIcon:SetSize(18, 18)
-    self.findWaterIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 198, -539)
+    self.findWaterIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 198, -553)
     self.findWaterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
-    self.findWaterLabel = CreateLabel(find, "", 220, -542, 84, "GameFontHighlight")
+    self.findWaterLabel = CreateLabel(find, "", 220, -556, 84, "GameFontHighlight")
     self.foodCheck:Hide()
     self.findFoodIcon:Hide()
     self.findFoodLabel:Hide()
@@ -488,7 +492,7 @@ function UI:BuildFindTab(addTab)
     self.findWaterIcon:Hide()
     self.findWaterLabel:Hide()
 
-    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, -568, LIST_WIDTH, "GameFontHighlight")
+    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, -582, LIST_WIDTH, "GameFontHighlight")
 
     -- The rate-driver row. Five star buttons appear while any
     -- outgoing ride is Accepted and unreviewed (the same predicate

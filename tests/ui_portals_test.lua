@@ -976,12 +976,13 @@ T.test("MUB-54: the request box is a hairline border with padded content", funct
     T.eq(ui.requestButton.points[1][4], 182, "the request button re-centers on the inset row")
     T.eq(ui.outgoingInfo.points[1][4], 24, "the latest-request line insets too")
 
-    -- The y layout: the header (-462) through the latest request (-568)
-    -- and the rate row (-608) all sit inside the box, which grows to
-    -- contain the rate row (bottom -629); the rate row insets from the
-    -- border like every other control in the box.
+    -- The y layout: the header (-462) through the latest request (-582,
+    -- shifted down by the golden Select Portal label row) and the rate row
+    -- (-608) all sit inside the box, which grows to contain the rate row
+    -- (bottom -629); the rate row insets from the border like every other
+    -- control in the box.
     T.eq(ui.selectedInfo.points[1][5], -462, "the header sits inside the box top")
-    T.eq(ui.outgoingInfo.points[1][5], -568, "the latest-request line sits inside the box")
+    T.eq(ui.outgoingInfo.points[1][5], -582, "the latest-request line sits inside the box")
     T.eq(ui.rateLabel.points[1][5], -608, "the rate row sits inside the box")
     T.eq(ui.rateLabel.points[1][4], 24, "the rate row insets from the border")
     T.clean(world)

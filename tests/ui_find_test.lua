@@ -1052,3 +1052,41 @@ T.test("MUB-54: the Find tab bottom carries the manual sentence", function()
     T.eq(ui.manualNote.points[1][5], -633, "the note sits below the request box, inside the content")
     T.clean(world)
 end)
+
+T.test("MUB-81: the request box carries a golden Select Portal label on row two", function()
+    -- The beta.5 playtest asked for a golden "Select Portal and optional
+    -- Services:" label as the second row of the request box, below the
+    -- "Request a portal from <name>" line. The box cannot grow down (the
+    -- manual note sits at the content floor) and the rate row already sits
+    -- just above the box bottom, so the new row's height is absorbed by the
+    -- slack between the outgoing line and the rate row: everything from the
+    -- destination row down to the outgoing line shifts down 14px, and the
+    -- rate row keeps its place.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    -- Row one is the driver line; row two is the golden section label.
+    T.eq(ui.selectedInfo.points[1][5], -462, "the driver line stays on row one")
+    T.ok(ui.selectPortalLabel, "the request box carries the golden section label")
+    T.ok(ui.selectPortalLabel.text:find("Select Portal and optional Services:", 1, true),
+        "the label reads Select Portal and optional Services:")
+    T.eq(ui.selectPortalLabel.points[1][4], 24, "the label sits on the box's left inset")
+    T.eq(ui.selectPortalLabel.points[1][5], -478, "the label is the second row, below the driver line")
+    T.eq(ui.selectPortalLabel.textColor[1], 1, "the label text is gold red")
+    T.eq(ui.selectPortalLabel.textColor[2], 0.82, "the label text is gold green")
+    T.eq(ui.selectPortalLabel.textColor[3], 0, "the label text is gold blue")
+
+    -- The destination row and the services shifted down to make room.
+    T.eq(ui.destButtons[1].button.points[1][5], -498, "the destination row shifted down")
+    T.eq(ui.requestButton.points[1][5], -501, "the request button shifted down with its row")
+    T.eq(ui.foodCheck.points[1][5], -550, "the food check shifted down")
+    T.eq(ui.outgoingInfo.points[1][5], -582, "the outgoing line shifted down")
+
+    -- The rate row keeps its place and still clears the box bottom (-629).
+    T.eq(ui.rateStars[1].points[1][5], -605, "the rate row did not move")
+    T.eq(ui.rateLabel.points[1][5], -608, "the rate label did not move")
+    T.ok(ui.rateStars[1].points[1][5] - 20 > -629, "the stars still clear the box bottom")
+    T.clean(world)
+end)
