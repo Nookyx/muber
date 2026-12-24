@@ -338,7 +338,7 @@ T.test("MUB-55 v2: the two-line driver block shows presence, location, rating an
     T.eq(abel.ratingIcon.vertexColor[1], 0.4, "the no-rating star dims grey (MUB-87)")
     T.ok(abel.ratingText.shown, "the no-rating row still shows text (MUB-87)")
     T.eq(abel.ratingText.text, "(no rating)", "the online row without a rating reads (no rating) (MUB-87)")
-    T.eq(abel.ratingText.textColor[1], 0.55, "the no-rating label uses the placeholder tone (MUB-87)")
+    T.eq(abel.ratingText.textColor[1], NS.Theme.DimRGB()[1], "the no-rating label uses the palette grey (MUB-87, F4)")
     T.eq(abel.offeringText.text, "|cff8c8c8cNot Offering|r", "online without a listing reads Not Offering")
     T.ok(abel.offeringText.shown, "the offering status always shows (MUB-83)")
 
@@ -348,7 +348,7 @@ T.test("MUB-55 v2: the two-line driver block shows presence, location, rating an
     T.eq(kara.presenceDot.atlas, "friends-status-busy", "Kara's dot reads offline in red")
     T.ok(kara.zoneText.shown, "the offline row still shows the zone line (MUB-87)")
     T.eq(kara.zoneText.text, "Unknown", "the offline zone reads Unknown (MUB-87)")
-    T.eq(kara.zoneText.textColor[1], 0.55, "the Unknown zone uses the placeholder tone (MUB-87)")
+    T.eq(kara.zoneText.textColor[1], NS.Theme.DimRGB()[1], "the Unknown zone uses the palette grey (MUB-87, F4)")
     T.ok(kara.ratingIcon.shown, "the offline row still shows the star (MUB-87)")
     T.eq(kara.ratingIcon.vertexColor[1], 0.4, "the offline star dims grey (MUB-87)")
     T.ok(kara.ratingText.shown, "the offline row still shows the rating line (MUB-87)")
