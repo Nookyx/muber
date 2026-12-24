@@ -68,6 +68,29 @@ T.test("MUB-45: SetFavoriteNote refuses a driver that is not a favorite", functi
     T.clean(world)
 end)
 
+T.test("MUB-74: a mutator Refresh repaints every tab, not just the active one", function()
+    -- The beta.3 playtest seeded favorites with the window open on another
+    -- tab: the mutator's trailing Refresh() repainted only the active tab,
+    -- so the favorite row only painted after a tab switch. Refresh() must
+    -- repaint every built tab, so a data change is current from any tab.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local Services = client.env.Muber.Services
+    local ui = openWindow(client)
+    ui:SelectTab("find")
+
+    -- The favorite mutator's internal Refresh() runs while Find is the
+    -- active tab; the Favorites tab must still paint its row.
+    Services.ToggleFavorite("Zed Archer")
+
+    T.ok(ui.favRows[1], "the Favorites tab paints its row from another tab")
+    T.eq(ui.favRows[1].driverName, "Zed Archer", "the row carries the seeded favorite")
+    T.eq(ui.favRows[1].shown, true, "the row is visible")
+
+    T.clean(world)
+end)
+
 T.test("MUB-49: the favorites list scrolls and clamps like the Find list", function()
     -- The favorites tab was reported as overflowing once the list grew. It
     -- already was a scroll frame; this test pins the behavior so a later

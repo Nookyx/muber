@@ -153,11 +153,20 @@ function UI:Refresh()
     if not ok then
         UtilMod.Print("Muber's tab counter refresh failed: " .. tostring(err))
     end
-    local tab = TAB_REFRESH[self.activeTab]
-    if tab then
-        ok, err = pcall(self[tab.method], self)
-        if not ok then
-            UtilMod.Print("Muber's " .. tab.name .. " tab refresh failed: " .. tostring(err))
+    -- Refresh EVERY built tab, not just the active one: a mutator event (or
+    -- a seed script's trailing Refresh) must leave every tab current, so a
+    -- data change is visible from whichever tab the user happens to be on
+    -- instead of waiting for a tab switch. Iterate tabOrder, the list of
+    -- tabs actually built (the My Portals tab exists for Mages only), so a
+    -- tab that was never built is never refreshed. The per-tab pcall keeps
+    -- one widget's failure from aborting the others.
+    for _, id in ipairs(self.tabOrder or {}) do
+        local tab = TAB_REFRESH[id]
+        if tab then
+            ok, err = pcall(self[tab.method], self)
+            if not ok then
+                UtilMod.Print("Muber's " .. tab.name .. " tab refresh failed: " .. tostring(err))
+            end
         end
     end
 end
