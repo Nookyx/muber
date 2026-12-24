@@ -108,13 +108,16 @@ T.test("MUB-49: the favorites list scrolls and clamps like the Find list", funct
     T.clean(world)
 end)
 
-T.test("MUB-55: the Favorites tab is a table with a right-edge remove icon", function()
+T.test("MUB-55: the Favorites tab is a table with a remove icon column", function()
     -- Beta.5 playtest: the favorites rows were plain stacked controls and
     -- the user called the MUB-50 left-edge Remove button odd. The tab
     -- becomes a table like the others: gold column headers over a hairline
-    -- divider, aligned name/note columns, and the remove control moves to
-    -- the row's right edge as an icon button (revises MUB-50; the Find-row
-    -- toggle keeps the chocolate box icon).
+    -- divider, aligned name/note columns, and the remove control becomes an
+    -- icon button (revises MUB-50; the Find-row toggle keeps the chocolate
+    -- box icon). The beta.3 round moves the icon off the row's right edge:
+    -- every cell left-aligns with its header (MUB-72) and the note field
+    -- shrinks to the 48-char cap with the remove column following it
+    -- (MUB-76).
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -132,13 +135,13 @@ T.test("MUB-55: the Favorites tab is a table with a right-edge remove icon", fun
         T.eq(ui.favHeaders[index].textColor[1], 1, "header " .. index .. " is gold")
         T.eq(ui.favHeaders[index].textColor[2], 0.82, "header " .. index .. " keeps the selection gold")
     end
-    -- The Remove header centres over the icon column: the icon sits at
-    -- row-local 1200..1220 (TOPRIGHT -8 on the 1228px row), the content
-    -- frame's 1212..1232 past the scroll frame's 12px offset, centre
-    -- 1222; the 60px header box at x=1192 centres its text on it.
-    T.eq(ui.favHeaders[3].justifyH, "CENTER", "the Remove header text centres over the icon")
+    -- The Remove header left-aligns with the icon column like every cell
+    -- (MUB-72): the icon sits at row-local 630..650, the content frame's
+    -- 642..662 past the scroll frame's 12px offset; the 60px header box
+    -- at x=642 starts its text on it.
+    T.eq(ui.favHeaders[3].justifyH, "LEFT", "the Remove header left-aligns with the icon")
     T.eq(ui.favHeaders[3].width, 60, "the Remove header box is 60px wide")
-    T.eq(ui.favHeaders[3].points[1][4], 1192, "the box centres on the icon column at x=1222")
+    T.eq(ui.favHeaders[3].points[1][4], 642, "the header starts at the icon column")
     T.eq(ui.favHeaderDivider.width, 1228, "the divider spans the content width")
     T.eq(ui.favHeaderDivider.points[1][5], -30, "the divider sits below the headers")
     T.eq(ui.favHeaderDivider.colorTexture[4], 0.25, "the divider uses the hairline treatment")
@@ -146,21 +149,32 @@ T.test("MUB-55: the Favorites tab is a table with a right-edge remove icon", fun
     -- The list starts below the divider and the columns align with the headers.
     T.eq(ui.favScroll.points[1][5], -37, "the list starts below the divider")
     local row = ui.favRows[1]
-    T.eq(row.nameText.points[1][4], 37, "the name sits past the presence dot")
+    T.eq(row.nameText.points[1][4], 25, "the name sits past the presence dot at the list margin")
     T.eq(row.nameText.width, 104, "the name column keeps a fixed width")
     T.eq(row.noteEdit.points[1][4], 252, "the note column aligns with the Note header")
-    T.eq(row.noteEdit.width, 940, "the note box stops short of the remove icon")
+    T.eq(row.noteEdit.width, 360, "the note box is sized to the 48-char cap with buffer")
 
-    -- The remove control is a right-edge icon button, not a text button.
+    -- The columns align with the headers (MUB-72): the scroll frame's 12px
+    -- offset puts a cell at row-local x twelve pixels right of the content
+    -- frame, so the header at 12 + colX shares the cell's absolute x.
+    T.eq(ui.favHeaders[2].points[1][4] - 12, row.noteEdit.points[1][4],
+        "the Note header and the note box share one x")
+    T.eq(row.nameText.points[1][4] + row.presenceDot.points[1][4] - row.presenceDot.width, 0,
+        "the presence dot starts the name column at the list margin")
+
+    -- The remove control is an icon button in its own column, not a text
+    -- button on the row's right edge.
     local remove = row.removeButton
     T.ok(remove, "the row keeps the removeButton handle")
     T.eq(remove.kind, "Button", "the remove control is a real button")
     T.eq(remove.width, 20, "the remove button is a 20px icon button")
     T.eq(remove.height, 20, "the remove button is 20px tall")
-    T.eq(remove.points[1][1], "TOPRIGHT", "the remove button anchors to the row's right edge")
+    T.eq(remove.points[1][1], "TOPLEFT", "the remove button anchors to its column")
     T.eq(remove.points[1][2], row, "relative to the row itself")
-    T.eq(remove.points[1][4], -8, "eight pixels in from the right edge")
+    T.eq(remove.points[1][4], 630, "eighteen pixels past the shortened note box")
     T.eq(remove.points[1][5], -11, "and centered in the two-line row")
+    T.eq(ui.favHeaders[3].points[1][4] - 12, remove.points[1][4],
+        "the Remove header and the icon share one x")
     T.eq(row.removeIcon.texture, client.env.Muber.Constants.RemoveIcon,
         "the icon is the bundled remove art")
 
@@ -328,9 +342,9 @@ T.test("MUB-55 v3: the driver block aligns, divides and reads offline in red", f
     T.eq(abel.presenceDot.points[1][5], 0, "the dot centers on the name line")
 
     -- The block columns align: the name and the zone share the left edge
-    -- past the dot.
-    T.eq(abel.nameText.points[1][4], 37, "the name starts past the 19px dot")
-    T.eq(abel.zoneText.points[1][4], 37, "the zone aligns with the name")
+    -- past the dot, at the content's left margin.
+    T.eq(abel.nameText.points[1][4], 25, "the name starts past the 19px dot at the margin")
+    T.eq(abel.zoneText.points[1][4], 25, "the zone aligns with the name")
     T.eq(abel.zoneText.width, 94, "the zone column stops before the rating icon")
 
     -- The note box centers on the two-line content block, not the row.

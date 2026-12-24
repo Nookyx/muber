@@ -31,41 +31,47 @@ local FAV_LIST_WIDTH = 1228
 local FAV_VIEWPORT = 604
 local FAV_ROW_PITCH, FAV_ROW_HEIGHT = 46, 42
 
--- Column layout (MUB-55 v2): the name column carries the two-line driver
--- block (name row over location row) plus the presence dot, the status
--- label, the rating and the offering indicator; the note box sits right
--- past the column and the remove icon owns the right edge of every row.
--- The note box stops 8px short of the icon.
+-- Column layout: the name column carries the two-line driver block (name
+-- row over location row) plus the presence dot, the status label, the
+-- rating and the offering indicator; the note box sits right past the
+-- column, sized to the 48-char wire cap with buffer, and the remove icon
+-- column follows the shortened field. The headers anchor at the content
+-- frame's 12px margin plus the column x, so header and cell share one
+-- absolute x: the scroll frame places the rows 12px right of the content
+-- frame, and the cells sit at the bare column x.
 local FAV_NAME_X, FAV_NAME_WIDTH = 12, 236
 local FAV_NOTE_X = 252
-local FAV_NOTE_WIDTH = 940
+local FAV_NOTE_WIDTH = 360
+local FAV_REMOVE_X = 630
 
 -- Two-line row internals: line 1 is the identity (dot, name, status
 -- label), line 2 the live state (location, rating, offering indicator).
 -- The presence dot is the native 19px circle and carries no hand-computed
 -- offset: it anchors RIGHT-to-LEFT on the name and centers on the name
--- line at any font height (the Find status circle's pattern). The sub-
--- positions are local so the row reads on its own.
+-- line at any font height (the Find status circle's pattern), starting
+-- the block at the column's left edge. The sub-positions are local so the
+-- row reads on its own.
 local FAV_DOT_SIZE = 19
 local FAV_LINE1_Y = -3
-local FAV_NAME_TEXT_X, FAV_NAME_TEXT_WIDTH = 37, 104
-local FAV_STATUS_X, FAV_STATUS_WIDTH = 147, 60
+local FAV_NAME_TEXT_X, FAV_NAME_TEXT_WIDTH = 25, 104
+local FAV_STATUS_X, FAV_STATUS_WIDTH = 135, 60
 local FAV_LINE2_Y = -21
-local FAV_ZONE_X, FAV_ZONE_WIDTH = 37, 94
-local FAV_RATING_ICON_X, FAV_RATING_ICON_SIZE = 137, 12
-local FAV_RATING_TEXT_X, FAV_RATING_TEXT_WIDTH = 151, 26
-local FAV_OFFERING_X, FAV_OFFERING_WIDTH = 183, 52
+local FAV_ZONE_X, FAV_ZONE_WIDTH = 25, 94
+local FAV_RATING_ICON_X, FAV_RATING_ICON_SIZE = 125, 12
+local FAV_RATING_TEXT_X, FAV_RATING_TEXT_WIDTH = 139, 26
+local FAV_OFFERING_X, FAV_OFFERING_WIDTH = 171, 52
 
 -- Favorite rows are children of the Favorites tab's scroll child, created
 -- on demand by RefreshFavorites() so the pool covers any favorite count.
--- Each row (MUB-55 v2): a two-line driver block - line 1 the presence dot,
--- the mage-blue name and the online/offline label; line 2 the current
+-- Each row: a two-line driver block - line 1 the presence dot, the
+-- mage-blue name and the online/offline label; line 2 the current
 -- location, the rating and the offering indicator - then the private note
 -- box with the same commit discipline as the driver note (Enter or focus
 -- loss commits, Escape restores, SanitizeNote is the writer of record), and
--- a right-edge icon button for removal. RefreshFavorites drives every block
--- field from Services.FavoriteState and hides what it cannot ground. The
--- Find row's favorite toggle keeps the chocolate box icon.
+-- an icon button for removal in its own column past the note field.
+-- RefreshFavorites drives every block field from Services.FavoriteState and
+-- hides what it cannot ground. The Find row's favorite toggle keeps the
+-- chocolate box icon.
 local function CreateFavoriteRow(scrollChild, index)
     local row = CreateFrame("Frame", nil, scrollChild)
     row:SetSize(FAV_LIST_WIDTH, FAV_ROW_HEIGHT)
@@ -127,12 +133,12 @@ local function CreateFavoriteRow(scrollChild, index)
     -- the taller row.
     row.noteEdit:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NOTE_X, -5)
 
-    -- The remove icon: a 20x20 button on the row's right edge, centered
-    -- in the taller row. The child button consumes the click, so removing
-    -- never touches the row itself.
+    -- The remove icon: a 20x20 button in the remove column, 18px past the
+    -- shortened note box, centered in the taller row. The child button
+    -- consumes the click, so removing never touches the row itself.
     row.removeButton = CreateFrame("Button", nil, row)
     row.removeButton:SetSize(20, 20)
-    row.removeButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -8, -11)
+    row.removeButton:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_REMOVE_X, -11)
     row.removeButton:RegisterForClicks("LeftButtonUp")
     row.removeIcon = row.removeButton:CreateTexture(nil, "ARTWORK")
     row.removeIcon:SetSize(20, 20)
@@ -160,21 +166,21 @@ function UI:BuildFavoritesTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
     local favorites = addTab("favorites", "Favorites", tabIcons.Favorites)
 
-    -- Table headers (MUB-55): gold column headers over a hairline divider,
-    -- the same treatment the Find and My Portals tables use. The Mage header
-    -- fronts the two-line driver block; the Note header the note column.
-    -- The Remove header (MUB-70) names the remove-icon column: the icon
-    -- lives at row-local 1200..1220 (TOPRIGHT -8 on the 1228px row), the
-    -- content frame's 1212..1232 past the scroll frame's 12px offset. The
-    -- header box centres its text on that column's midpoint (x=1222)
-    -- rather than starting left of it like the wider columns, because the
-    -- icon column hugs the right margin.
+    -- Table headers: gold column headers over a hairline divider, the same
+    -- treatment the Find and My Portals tables use. The Mage header fronts
+    -- the two-line driver block (the presence dot starts the block at
+    -- row-local x=0, so its header sits on the 12px margin); the Note header
+    -- the note column; the Remove header (MUB-70) the remove-icon column.
+    -- Each header anchors at the content frame's 12px margin plus the
+    -- column's row-local x, so the header text starts at the same absolute x
+    -- as the cell below it: the scroll frame places the rows 12px right of
+    -- the content frame, and a header drawn on the content frame at the bare
+    -- column x would sit 12px left of its cell.
     self.favHeaders = {
         AddHeader(favorites, "Mage", FAV_NAME_X, -14, FAV_NAME_WIDTH),
-        AddHeader(favorites, "Note", FAV_NOTE_X, -14, 400),
-        AddHeader(favorites, "Remove", 1192, -14, 60),
+        AddHeader(favorites, "Note", 12 + FAV_NOTE_X, -14, 400),
+        AddHeader(favorites, "Remove", 12 + FAV_REMOVE_X, -14, 60),
     }
-    self.favHeaders[3]:SetJustifyH("CENTER")
     local favHeaderDivider = favorites:CreateTexture(nil, "ARTWORK")
     favHeaderDivider:SetSize(FAV_LIST_WIDTH, 1)
     -- The divider sits 16px below the header top edge (4px of clearance
