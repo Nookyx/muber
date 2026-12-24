@@ -364,36 +364,51 @@ local function ReadMoney()
     return UtilMod.Plain(raw)
 end
 
--- Match received gold (copper) against the most recent accepted booking that
--- has not been paid yet, mark it, and whisper the rider a confirmation. An
--- unmatched delta is ignored on purpose: PLAYER_MONEY fires on every money
--- change (loot, vendors, mail), so acting without a booking would be noise
--- (docs/DECISIONS.md).
-local function RecordPaymentReceived(copper)
-    if type(MuberDB) ~= "table" then return end
-    for _, request in ipairs(MuberDB.incoming) do
-        if request.status == "Accepted" and not request.paidAt then
-            request.paidAt = UtilMod.Now()
-            local gold = copper / 10000
-            BumpStats("provider", "gold", request.portalCode, gold)
-            ChatWhisper(request.customer, "Payment of " .. UtilMod.FormatGold(gold) ..
-                "g received. Thank you! Have a good ride with Muber and safe travels!")
-            return
+-- Pick the unpaid Accepted booking whose agreed price the delta
+-- plausibly pays: within 50% to 150% of the price, preferring the
+-- closest match. Any other delta (loot, vendors, mail, tips) is
+-- ignored on purpose; PLAYER_MONEY fires on every money change, so
+-- crediting the first booking whatever the delta was fabricated
+-- payment confirmations.
+local function BestPaymentMatch(requests, copper)
+    local best, bestDistance
+    for _, request in ipairs(requests) do
+        local price = tonumber(request.price) or 0
+        if request.status == "Accepted" and not request.paidAt and price > 0 then
+            local ratio = copper / (price * 10000)
+            if ratio >= 0.5 and ratio <= 1.5 then
+                local distance = math.abs(ratio - 1)
+                if not bestDistance or distance < bestDistance then
+                    best, bestDistance = request, distance
+                end
+            end
         end
     end
+    return best
 end
 
--- Mark the rider's own spend against the most recent accepted booking they
--- have not paid for yet. Bookkeeping only; no wire traffic.
+-- Match received gold (copper) against a plausibly-paying accepted
+-- booking, mark it, and whisper the rider a confirmation.
+local function RecordPaymentReceived(copper)
+    if type(MuberDB) ~= "table" then return end
+    local request = BestPaymentMatch(MuberDB.incoming, copper)
+    if not request then return end
+    request.paidAt = UtilMod.Now()
+    local gold = copper / 10000
+    BumpStats("provider", "gold", request.portalCode, gold)
+    ChatWhisper(request.customer, "Payment of " .. UtilMod.FormatGold(gold) ..
+        "g received. Thank you! Have a good ride with Muber and safe travels!")
+end
+
+-- Mark the rider's own spend against the most plausibly-paying
+-- accepted booking they have not paid for yet. Bookkeeping only;
+-- no wire traffic.
 local function RecordPaymentSent(copper)
     if type(MuberDB) ~= "table" then return end
-    for _, request in ipairs(MuberDB.outgoing) do
-        if request.status == "Accepted" and not request.paidAt then
-            request.paidAt = UtilMod.Now()
-            BumpStats("rider", "gold", request.portalCode, copper / 10000)
-            return
-        end
-    end
+    local request = BestPaymentMatch(MuberDB.outgoing, copper)
+    if not request then return end
+    request.paidAt = UtilMod.Now()
+    BumpStats("rider", "gold", request.portalCode, copper / 10000)
 end
 
 -- Baseline the money cache once per session (login). Never diffs, so a
