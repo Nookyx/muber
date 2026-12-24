@@ -6,7 +6,7 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-91
+Next ticket id: MUB-113
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -25,4 +25,25 @@ Next ticket id: MUB-91
 | MUB-87 | feature | Favorites rows never render blank: offline Unknown, Mage/Zone header, no-rating style | awaiting confirmation | - | MUB-83 follow-up (beta.6 confirmed the redesign): an offline driver shows Zone and Rating as "Unknown"; the name header reads "Mage/Zone"; an online driver without a rating shows the Find-table greyed star beside "(no rating)". Implemented; outstanding: beta.7 playtest; section 27. |
 | MUB-88 | feature | My Portals icons re-harmonize to 24px with tightened spacing | awaiting confirmation | - | MUB-85 follow-up (beta.6 confirmed 28px; supersedes that geometry on the user's 24px preference): every My Portals icon 28->24px, row labels and chained controls pull 4px left, the note row and Requests band rise to hold the designed gaps. Implemented; outstanding: beta.7 playtest; section 27. |
 | MUB-89 | feature | Request-box Food/Water prices render the green FREE at 0 | awaiting confirmation | - | The Find request box showed a white "free" for a zero Food/Water price; it now renders the soft-green "FREE" (#78c778) the portal prices use, for consistency. Implemented; outstanding: beta.7 playtest; section 27. |
-| MUB-90 | feature | Rune of Portals count colour tiers: red 0, gold 1-3, white 4+ | awaiting confirmation | - | The My Portals rune count read white at any non-zero count; it now tiers: dusty-rose red at 0, the shared gold at 1-3, white at 4+. Implemented; outstanding: beta.7 playtest; section 27. |
+| MUB-90 | feature | Rune of Portals count colour tiers: red 0, gold 1-3, white 4+ | awaiting confirmation | - | The My Portals rune count read white at any non-zero count; it now tiers: dusty-rose red at 0, the shared gold at 1-3, white at 4+. Implemented; outstanding: beta.7 playtest; section 27. || MUB-91 | bug | auto-invite in combat: defer invite to PLAYER_REGEN_ENABLED | in progress | analysis3/07 W-01 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-92 | bug | HideChannel mutates Blizzard chat frames on every refresh; StatusText must be a pure read | in progress | analysis3/07 W-02 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-93 | bug | coalesced combat-aware UI refresh | in progress | analysis3/07 W-03 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-94 | bug | hard-fail window, result 12 exempt, cantSend drops only background traffic | in progress | analysis3/07 W-04 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-95 | bug | enqueue success treated as delivery: freshness and state only on send success | in progress | analysis3/07 W-05 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-96 | feature | theme token layer and selectable-themes dropdown | in progress | analysis3/04, 07 W-06 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-97 | feature | layout tokens and golden-geometry tests | in progress | analysis3/07 W-07 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-98 | bug | OnChannelEvent bypasses AutoJoinEnabled gate | in progress | analysis3/07 W-08 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-99 | bug | rider heartbeat cap starves alphabetically-late riders: rotate cursor | in progress | analysis3/07 W-09 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-100 | bug | incoming requests unthrottled and sender price trusted | in progress | analysis3/07 W-10 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-101 | bug | whisper listings expire for requests at 150s while visible for 660s | in progress | analysis3/07 W-11 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-102 | bug | payment heuristic credits any gold gain | in progress | analysis3/07 W-12 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-103 | bug | one-line lockdown consistency: Portals check SetEnabled, minimap Show | in progress | analysis3/07 W-13 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-104 | bug | combat lockdown proof session: join/leave, window open, tooltips | in progress | analysis3/08, 07 W-14 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-105 | refactor | split Transport into Channel and PortalServices into Bookings | in progress | analysis3/07 W-15 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-106 | feature | Find tab: implement draft layout 02-proposed-find.png | in progress | analysis3/03, 07 W-16 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-107 | feature | local feature batch: benchmark, batch accept, history, directory, sounds, same-zone filter | in progress | analysis3/07 W-17 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-108 | feature | trust batch: usual prices, favorites-first, rating filter, per-day stats | in progress | analysis3/07 W-18 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-109 | feature | ride count in rating beacon (field 12) | in progress | analysis3/07 W-19 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-110 | feature | away note preset and request-again | in progress | analysis3/07 W-20 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-111 | bug | hardening: jitter re-roll, dead condition, field counts, 250-byte Unpack, accept print | in progress | analysis3/07 W-21 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-112 | docs | process tiers in AGENTS.md: Tier 1 and Tier 2, no release skipping | in progress | analysis3/07 W-22 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
