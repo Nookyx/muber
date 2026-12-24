@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.0-beta.5
+
+- MUB-36: 25-character driver names now render on one line in Find. The name column widens to the real cap and word wrap is off, so max-length names no longer fold onto two lines. UI-only.
+- MUB-72: the Find and Favorites data cells left-align with their column headers; the rows used to sit right of the headers inside the scroll frame and the Favorites name block further off, and the Favorites favorite icon moves to its column's left edge. UI-only.
+- MUB-73: the Find portal cells tighten (pitch 76 to 68), removing the dead space between portals. UI-only.
+- MUB-74: a data change now repaints every tab instead of only the visible one, so no tab shows stale rows until you switch to it. UI-only.
+- MUB-75: the gold "g" price suffixes in My Portals render in the shared gold instead of white. UI-only.
+- MUB-76: the driver note and Favorites note fields size to the 48-character cap (360px) instead of running the full tab width; the Favorites Remove column shifts left with the shortened field. UI-only.
+- MUB-77: the My Portals icon sizes harmonize (portal rows 28px, every other icon 24px) and the Requests separator gains a 6px gap above and below. UI-only.
+
 ## 0.16.0-beta.4
 
 - MUB-71: Muber pauses all network traffic inside dungeons, raids and battlegrounds. While paused the client stays joined to MuberNet, the Find tab shows a yellow "Paused - Disabled in Instances" status line instead of the connection state, and traffic resumes automatically on leaving. No wire or schema change.
