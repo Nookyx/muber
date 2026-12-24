@@ -135,6 +135,16 @@ function UI:RefreshStats()
         { text = "Gold earned: " .. ConstantsMod.GoldCode .. UtilMod.FormatGold(provider.gold) .. "g|r",
             icon = ConstantsMod.CoinIcon },
     }
+    -- Average price earned: confirmed gold over accepted portals. A
+    -- driver with no accepted portals has no average to show.
+    local portalsDone = tonumber(provider.portals) or 0
+    if portalsDone > 0 then
+        providerLines[#providerLines + 1] = {
+            text = "Average price earned: " .. ConstantsMod.GoldCode ..
+                UtilMod.FormatGold((tonumber(provider.gold) or 0) / portalsDone) .. "g|r",
+            icon = ConstantsMod.CoinIcon,
+        }
+    end
     local reviews = tonumber(provider.reviewsReceived) or 0
     if reviews > 0 then
         local average = (tonumber(provider.reviewPoints) or 0) / reviews
@@ -148,7 +158,7 @@ function UI:RefreshStats()
     -- The per-city table: every city of the player's own faction, always
     -- shown (a zero row is a stat too), each with the city portal icon.
     if faction then
-        table.insert(providerLines, 5, { text = "Per city:" }) -- under the totals, above the rows
+        table.insert(providerLines, #providerLines + 1, { text = "Per city:" }) -- under the totals, above the rows
         for _, portal in ipairs(ConstantsMod.Portals) do
             if portal.faction == faction then
                 local row = provider.perCity and provider.perCity[portal.code]
@@ -166,6 +176,10 @@ function UI:RefreshStats()
     -- Rider column rows. Requests ride the note icon, acceptances the green
     -- status circle (the same art as the presence dots: approved), gold the
     -- coin, Muber Eats the conjured-food icon.
+    -- Acceptance rate: accepted requests over requests sent. No requests
+    -- yet means no rate to show.
+    local sent = tonumber(rider.requests) or 0
+    local accepted = tonumber(rider.accepted) or 0
     local riderLines = {
         { text = "Requests sent: " .. StatsCount(rider.requests), icon = ConstantsMod.NoteIcon },
         { text = "Accepted: " .. StatsCount(rider.accepted), atlas = ConstantsMod.PresenceDots.Online },
@@ -174,8 +188,13 @@ function UI:RefreshStats()
         { text = "Muber Eats requested: " .. StatsCount(rider.muberEatsRequested),
             icon = ConstantsMod.MuberEatsIcons.Food },
     }
+    if sent > 0 then
+        table.insert(riderLines, 3, { text = "Acceptance rate: " ..
+            string.format("%d%%", math.floor(accepted * 100 / sent + 0.5)),
+            icon = ConstantsMod.NoteIcon })
+    end
     if faction then
-        table.insert(riderLines, 5, { text = "Per city:" })
+        table.insert(riderLines, #riderLines + 1, { text = "Per city:" })
         for _, portal in ipairs(ConstantsMod.Portals) do
             if portal.faction == faction then
                 local row = rider.perCity and rider.perCity[portal.code]

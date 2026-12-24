@@ -243,3 +243,24 @@ T.test("MUB-56 v3: the city rows align with the icons and the subheader shares t
     T.eq(icon.points[1][5], 0, "the icon shares the label's vertical centre")
     T.clean(world)
 end)
+
+T.test("F9: Stats shows acceptance rate and average price earned", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local db = client.env.MuberDB
+    db.stats.provider.portals = 4
+    db.stats.provider.gold = 10
+    db.stats.rider.requests = 4
+    db.stats.rider.accepted = 3
+    local ui = openWindow(client)
+    ui:SelectTab("stats")
+    local texts = {}
+    for _, line in ipairs(ui.statsLines.provider) do texts[#texts + 1] = line.text end
+    for _, line in ipairs(ui.statsLines.rider) do texts[#texts + 1] = line.text end
+    local joined = table.concat(texts, "\n")
+    T.ok(joined:find("Average price earned:", 1, true), "driver column shows the average price earned")
+    T.ok(joined:find("2.5g", 1, true), "the average is gold over accepted portals")
+    T.ok(joined:find("Acceptance rate: 75%", 1, true), "rider column shows the acceptance rate")
+    T.clean(world)
+end)
