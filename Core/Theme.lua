@@ -98,6 +98,13 @@ function Theme.NegativeCode() return code(Theme.Current().Negative) end
 function Theme.WarningCode() return code(Theme.Current().Warning) end
 function Theme.DimCode() return code(Theme.Current().Dim) end
 function Theme.Dim2Code() return code(Theme.Current().Dim2) end
+-- The Dim token as {r, g, b} for SetTextColor calls: one grey for every
+-- muted label (Unknown zone, unrated rating, Not Offering), so the
+-- theme owns the grey instead of call sites hard-coding 0.55.
+local function hexRGB(hex)
+    return { tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255 }
+end
+function Theme.DimRGB() return hexRGB(Theme.Current().Dim) end
 function Theme.MageCode() return code(Theme.Current().Mage) end
 function Theme.Gold() return Theme.Current().Gold end
 function Theme.Hairline() return Theme.Current().Hairline end

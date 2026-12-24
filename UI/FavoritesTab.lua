@@ -68,7 +68,10 @@ local FAV_ZONE_X, FAV_ZONE_WIDTH = 25, 94
 -- past the star's left edge (the star is 12px, leaving a 2px gap).
 local FAV_RS_X = 263
 local FAV_RATING_ICON_SIZE = 12
-local FAV_RATING_TEXT_WIDTH = 26
+-- "(no rating)" is the widest placeholder: 26px wrapped it into the
+-- line below, so the column carries 90px (clear of the note box at 380)
+-- and word wrap off.
+local FAV_RATING_TEXT_WIDTH = 90
 local FAV_OFFERING_WIDTH = 90
 
 -- Favorite rows are children of the Favorites tab's scroll child, created
@@ -129,6 +132,7 @@ local function CreateFavoriteRow(scrollChild, index)
     row.ratingText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RS_X + 14, FAV_LINE1_Y)
     row.ratingText:SetWidth(FAV_RATING_TEXT_WIDTH)
     row.ratingText:SetJustifyH("LEFT")
+    row.ratingText:SetWordWrap(false)
 
     -- Line 2: the location and the offering status, the latter left-aligned
     -- under the rating at the Rating/Status column. The zone line always
@@ -277,7 +281,7 @@ function UI:RefreshFavorites()
             row.zoneText:SetTextColor(1, 1, 1)
         else
             row.zoneText:SetText("Unknown")
-            row.zoneText:SetTextColor(0.55, 0.55, 0.55)
+            row.zoneText:SetTextColor(unpack(ThemeMod.DimRGB()))
         end
         row.zoneText:Show()
         -- The rating line: a grounded rating with the natural-tint star; an
@@ -291,11 +295,11 @@ function UI:RefreshFavorites()
             row.ratingText:SetText(string.format("%.1f", state.rating))
         elseif state.online then
             row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
-            row.ratingText:SetTextColor(0.55, 0.55, 0.55)
+            row.ratingText:SetTextColor(unpack(ThemeMod.DimRGB()))
             row.ratingText:SetText("(no rating)")
         else
             row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
-            row.ratingText:SetTextColor(0.55, 0.55, 0.55)
+            row.ratingText:SetTextColor(unpack(ThemeMod.DimRGB()))
             row.ratingText:SetText("Unknown")
         end
         row.ratingIcon:Show()
@@ -306,7 +310,7 @@ function UI:RefreshFavorites()
         if state.offering then
             row.offeringText:SetText(ThemeMod.PositiveCode() .. "Offering|r")
         else
-            row.offeringText:SetText(ThemeMod.Dim2Code() .. "Not Offering|r")
+            row.offeringText:SetText(ThemeMod.DimCode() .. "Not Offering|r")
         end
         row.offeringText:Show()
 

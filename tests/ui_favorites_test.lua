@@ -454,3 +454,23 @@ T.test("MUB-80: clicking a favorite's name opens a whisper", function()
     T.eq(whispered, "Zed Archer", "a favorite without a listing falls back to the name")
     T.clean(world)
 end)
+
+T.test("F4: offline rating placeholders stay on line one in the palette grey", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local NS = client.env.Muber
+    client.env.Muber.Services.ToggleFavorite("Abel Stone") -- nothing known: offline
+    local ui = openWindow(client)
+    ui:SelectTab("favorites")
+    local row = ui.favRows[1]
+    T.eq(row.ratingText.width, 90, "the rating column fits '(no rating)' on one line")
+    T.eq(row.ratingText.wordWrap, false, "the rating text never wraps into line two")
+    T.eq(row.ratingText.text, "Unknown", "an offline driver reads Unknown")
+    T.eq(row.zoneText.text, "Unknown", "an offline driver reads Unknown for the zone")
+    local dim = NS.Theme.DimRGB()
+    T.eq(row.ratingText.textColor[1], dim[1], "the rating placeholder uses the palette grey")
+    T.eq(row.zoneText.textColor[2], dim[2], "the zone placeholder uses the palette grey")
+    T.ok(row.offeringText.text:find(NS.Theme.DimCode(), 1, true), "Not Offering uses the same palette grey")
+    T.clean(world)
+end)
