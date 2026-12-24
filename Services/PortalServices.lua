@@ -702,7 +702,7 @@ function Services.FavoriteState(name)
     if listing then
         -- The click-to-whisper target while a listing stands, fresh or not.
         state.whisperAddress = listing.whisperAddress
-        local ttl = listing.via == "WHISPER" and ConstantsMod.WhisperListingTTL or ConstantsMod.ListingTTL
+        local ttl = ConstantsMod.ListingTTLFor(listing)
         if now - (listing.seen or 0) <= ttl then
             state.online, state.offering = true, true
             state.zone = listing.zone
@@ -727,7 +727,7 @@ function Services.RequestPortal(mage, portalCode, muberEats)
     local portal = ConstantsMod.PortalByCode[portalCode]
     local mageKey = UtilMod.NameKey(mage)
     local listing = mageKey and NS.State.listings[mageKey]
-    if not mage or mage == "" or not portal or not listing or UtilMod.Now() - listing.seen > ConstantsMod.ListingTTL then
+    if not mage or mage == "" or not portal or not listing or UtilMod.Now() - listing.seen > ConstantsMod.ListingTTLFor(listing) then
         UtilMod.Print("Select a current Driver listing and destination first.")
         return false
     end
@@ -882,7 +882,7 @@ function Services.PruneListings()
     if not NS.State or not NS.State.listings then return end
     local now, changed = UtilMod.Now(), false
     for name, listing in pairs(NS.State.listings) do
-        local ttl = listing.via == "WHISPER" and ConstantsMod.WhisperListingTTL or ConstantsMod.ListingTTL
+        local ttl = ConstantsMod.ListingTTLFor(listing)
         if now - (listing.seen or 0) > ttl then NS.State.listings[name] = nil; changed = true end
     end
     if changed then NS.Mod("UI.MainFrame"):Refresh() end
@@ -891,7 +891,7 @@ end
 function Services.ListingsSorted()
     local result, now = {}, UtilMod.Now()
     for _, listing in pairs(NS.State.listings or {}) do
-        local ttl = listing.via == "WHISPER" and ConstantsMod.WhisperListingTTL or ConstantsMod.ListingTTL
+        local ttl = ConstantsMod.ListingTTLFor(listing)
         if now - (listing.seen or 0) <= ttl then result[#result + 1] = listing end
     end
     table.sort(result, function(a, b) return tostring(a.canonicalKey or UtilMod.NameKey(a.name) or "") < tostring(b.canonicalKey or UtilMod.NameKey(b.name) or "") end)
@@ -909,7 +909,7 @@ function Services.ListingsForFinder(filterCode)
     local result, now = {}, UtilMod.Now()
     local zone = UtilMod.ZoneName()
     for _, listing in pairs(NS.State.listings or {}) do
-        local ttl = listing.via == "WHISPER" and ConstantsMod.WhisperListingTTL or ConstantsMod.ListingTTL
+        local ttl = ConstantsMod.ListingTTLFor(listing)
         if now - (listing.seen or 0) <= ttl then
             local prices = listing.prices or {}
             if not filterCode or prices[filterCode] ~= nil then

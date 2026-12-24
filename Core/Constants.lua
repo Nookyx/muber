@@ -373,6 +373,13 @@ Constants.InterfaceVersion = NS.InterfaceVersion
 Constants.NetworkChannel = NS.NetworkChannel
 Constants.ListingTTL = NS.ListingTTL
 Constants.WhisperListingTTL = NS.WhisperListingTTL
+
+-- One TTL rule for every listing: whisper-acquired listings live
+-- longer than channel ones, because no channel heartbeat refreshes
+-- them. Every expiry check goes through this helper.
+function Constants.ListingTTLFor(listing)
+    return listing and listing.via == "WHISPER" and NS.WhisperListingTTL or NS.ListingTTL
+end
 Constants.HeartbeatSeconds = NS.HeartbeatSeconds
 Constants.BeaconJitterSeconds = NS.BeaconJitterSeconds
 Constants.ScanReplyCooldown = NS.ScanReplyCooldown

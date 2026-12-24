@@ -305,7 +305,7 @@ function Discovery.Providers()
     local _, _, _, _, providers = NetworkTables()
     local all, active, now = ListFromTable(providers, "PROVIDER"), {}, Now()
     for _, entry in ipairs(all) do
-        local ttl = entry.via == "WHISPER" and ConstantsMod.WhisperListingTTL or ConstantsMod.ListingTTL
+        local ttl = ConstantsMod.ListingTTLFor(entry)
         if entry.seenAt and now - entry.seenAt <= ttl then active[#active + 1] = entry end
     end
     return active
