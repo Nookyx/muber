@@ -61,6 +61,43 @@ T.test("W-02: HideChannel defers in combat and StatusText has no channel side ef
     T.clean(world)
 end)
 
+T.test("W-03: RequestRefresh coalesces a burst into one refresh", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { class = "MAGE", faction = "Horde" })
+    T.settle(world)
+    local ui = client.env.Muber.UI
+    client.env.SlashCmdList.MUBER("")
+    local runs = 0
+    local original = ui.RefreshFind
+    ui.RefreshFind = function(self) runs = runs + 1 return original(self) end
+    ui:RequestRefresh()
+    ui:RequestRefresh()
+    ui:RequestRefresh()
+    T.settle(world)
+    T.eq(runs, 1, "three RequestRefresh calls flush once")
+    ui.RefreshFind = original
+    T.clean(world)
+end)
+
+T.test("W-03: Refresh in combat defers the full tab refresh until combat ends", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { class = "MAGE", faction = "Horde" })
+    T.settle(world)
+    local ui = client.env.Muber.UI
+    client.env.SlashCmdList.MUBER("")
+    local runs = 0
+    local original = ui.RefreshFind
+    ui.RefreshFind = function(self) runs = runs + 1 return original(self) end
+    client.env.SetInCombatLockdownForTests(true)
+    ui:Refresh()
+    T.eq(runs, 0, "no tab refresh runs during combat lockdown")
+    client.env.SetInCombatLockdownForTests(false)
+    client:fire("PLAYER_REGEN_ENABLED")
+    T.ok(runs >= 1, "the deferred refresh runs after combat")
+    ui.RefreshFind = original
+    T.clean(world)
+end)
+
 T.test("W-01: repeated AfterCombat requests for one key collapse into one run", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { class = "MAGE", faction = "Horde" })

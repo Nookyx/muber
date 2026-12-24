@@ -112,19 +112,19 @@ local function HandleEvent(event, ...)
     elseif event == "CHANNEL_UI_UPDATE" or event == "CHAT_MSG_CHANNEL_NOTICE" or
         event == "CHAT_MSG_CHANNEL_NOTICE_USER" then
         NS.Transport.OnChannelEvent()
-        if NS.UI then NS.UI:Refresh() end
+        if NS.UI then NS.UI:RequestRefresh() end
 
     elseif event == "ZONE_CHANGED_NEW_AREA" then
         -- Re-evaluate the pause before the channel event, so the
         -- gated re-join check sees the fresh flag.
         NS.Transport.EvaluateInstancePause()
         NS.Transport.OnChannelEvent()
-        if NS.UI then NS.UI:Refresh() end
+        if NS.UI then NS.UI:RequestRefresh() end
 
     elseif event == "SPELLS_CHANGED" then
         NS.Services.InitializeLearnedPortals()
         if MuberDB.online then NS.Services.BroadcastListing(true) end
-        if NS.UI then NS.UI:Refresh() end
+        if NS.UI then NS.UI:RequestRefresh() end
 
     elseif event == "GROUP_ROSTER_UPDATE" then
         -- A growing group may hold outdated players; re-announce.

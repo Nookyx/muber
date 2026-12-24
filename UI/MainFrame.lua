@@ -138,7 +138,27 @@ local TAB_REFRESH = {
     settings = { name = "Settings", method = "RefreshSettings" },
 }
 
+-- Coalesced refresh entry for burst sources (channel events, packet
+-- handlers, the maintenance ticker): at most one flush per 0.2s window,
+-- however many requests arrive. Direct UI:Refresh() calls from user
+-- actions and Services mutators stay synchronous; RequestRefresh is
+-- the storm-proof front door, and the deferred flush keeps the
+-- every-built-tab semantics of Refresh().
+function UI:RequestRefresh()
+    if self.refreshScheduled then return end
+    self.refreshScheduled = true
+    local ok = UtilMod.After(0.2, function()
+        self.refreshScheduled = false
+        self:Refresh()
+    end, "refresh")
+    if not ok then
+        self.refreshScheduled = false
+        self:Refresh()
+    end
+end
+
 function UI:Refresh()
+    if self.refreshing then return end
     -- Refresh the minimap button before the frame-shown early return: every
     -- Services mutator calls Refresh() directly, so this is the single update
     -- chokepoint, and the icon must stay accurate while the frame is hidden.
@@ -148,6 +168,17 @@ function UI:Refresh()
         pcall(self.minimapButton.Refresh, self.minimapButton)
     end
     if not self.frame or not self.frame:IsShown() then return end
+    -- Tab refreshes create rows and re-anchor frames (Find, Stats), which
+    -- are structural mutations. In combat lockdown defer the whole pass
+    -- to PLAYER_REGEN_ENABLED; the after-combat queue collapses a burst
+    -- into one deferred refresh. Text-only updates wait with it: the
+    -- coalesced flush is the only position both the AGENTS lockdown rule
+    -- and the measured-behaviour reference support.
+    if not UtilMod.CanMutateUI() then
+        UtilMod.AfterCombat("ui-refresh", function() self:Refresh() end)
+        return
+    end
+    self.refreshing = true
 
     local ok, err = pcall(self.RefreshBadge, self)
     if not ok then
@@ -169,6 +200,7 @@ function UI:Refresh()
             end
         end
     end
+    self.refreshing = false
 end
 
 -- ---------------------------------------------------------------------------
