@@ -72,6 +72,17 @@ T.test("the offering toggle flips the service state and its label", function()
     T.clean(world)
 end)
 
+T.test("F7: the state line counts the enabled portals", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+    T.ok(ui.portalStateLabel.text:find("(3 portals)", 1, true),
+        "the state line counts the enabled portals: " .. ui.portalStateLabel.text)
+    T.clean(world)
+end)
+
 T.test("the state label hints at learned portals when none are known", function()
     local world = T.newWorld()
     local client = world:addClient("Solo") -- no portal spells at all
