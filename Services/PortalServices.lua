@@ -263,6 +263,13 @@ local function SendUnavailable(sender, portalCode, reason)
         "booking-unavailable:" .. string.lower(sender))
 end
 
+-- Per-sender request throttle, mirroring the query quiet: one
+-- request per sender per QueryQuiet window, so a spamming or
+-- broken client cannot flood the driver's request pool. The
+-- throttle drops silently (no decline whisper back, which
+-- would amplify the flood).
+local lastRequestAt = {}
+
 local function HandleIncomingRequest(sender, fields, requestTransport)
     -- Field 3 keeps its wire position but its meaning changed from
     -- the customer's voluntary tip to the listing's advertised price (the
@@ -293,12 +300,27 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
         return false
     end
     -- The advertised price is informational; payment is handled manually
-    -- in-game and must never be enforced by the addon.
+    -- in-game and must never be enforced by the addon. The claimed price
+    -- and the price actually advertised for this portal are both kept
+    -- so the request row can show a mismatch instead of trusting it.
+    local senderKey = UtilMod.NameKey(sender)
+    local now = UtilMod.Now()
+    if senderKey then
+        local window = lastRequestAt[senderKey]
+        if not window or now - window.at >= ConstantsMod.Network.QueryQuiet then
+            lastRequestAt[senderKey] = { at = now, count = 1 }
+        elseif window.count >= 3 then
+            return false
+        else
+            window.count = window.count + 1
+        end
+    end
     if FindIncoming(sender, portalCode) then return true end
 
     table.insert(MuberDB.incoming, 1, {
         customer = sender, portalCode = portalCode, price = price, muberEats = muberEats,
-        status = "New", transport = requestTransport or "ADDON", created = UtilMod.Now(),
+        advertisedPrice = Services.PortalPrice(portalCode),
+        status = "New", transport = requestTransport or "ADDON", created = now,
     })
     TrimRequests()
     UtilMod.Print("Portal request: " .. UtilMod.ShortName(sender) .. " → " .. portal.name .. " (pays " .. UtilMod.FormatGold(price) .. "g).")
