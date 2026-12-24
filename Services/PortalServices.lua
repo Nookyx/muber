@@ -52,6 +52,24 @@ function Services.EnabledPortals()
     return enabled
 end
 
+-- The market benchmark for a destination: the median advertised
+-- price across every current listing that offers it, with the
+-- driver count. A single listing is not a market, so callers
+-- show it only from two drivers up.
+function Services.BenchmarkPrice(portalCode)
+    local prices = {}
+    for _, listing in pairs(NS.State and NS.State.listings or {}) do
+        if listing and listing.prices and listing.prices[portalCode] ~= nil then
+            prices[#prices + 1] = tonumber(listing.prices[portalCode]) or 0
+        end
+    end
+    if #prices == 0 then return nil, 0 end
+    table.sort(prices)
+    local middle = math.floor((#prices + 1) / 2)
+    if #prices % 2 == 1 then return prices[middle], #prices end
+    return (prices[middle] + prices[middle + 1]) / 2, #prices
+end
+
 function Services.PortalPrice(portalCode)
     if MuberDB.free then return 0 end
     local price = MuberDB.prices[portalCode]
@@ -161,6 +179,16 @@ function Services.PlayRequestSound()
     local settings = MuberDB and MuberDB.settings
     if not settings or not settings.requestSound then return false end
     return PlaySoundKit(Services.ResolveRequestSoundKit())
+end
+
+-- Distinct accept chime (Quest Complete) so an accepted booking
+-- reads differently from the incoming-request chime. Same guards:
+-- driver-only, the request-sound switch, guarded sound APIs.
+function Services.PlayAcceptSound()
+    if not UtilMod.IsMage() then return false end
+    local settings = MuberDB and MuberDB.settings
+    if not settings or not settings.requestSound then return false end
+    return PlaySoundKit("IG_QUEST_LIST_COMPLETE")
 end
 
 -- Audition for the Settings Play button: plays the given kit, or the
@@ -409,6 +437,19 @@ local function RecordPaymentSent(copper)
     if not request then return end
     request.paidAt = UtilMod.Now()
     BumpStats("rider", "gold", request.portalCode, copper / 10000)
+end
+
+-- Accept every pending incoming request, one ReplyToRequest at a
+-- time (each delivery callback still marks its own request on
+-- send success). Stops when no pending request remains or the
+-- outbox refuses a reply.
+function Services.BatchAcceptRequests()
+    local accepted = 0
+    for _ = 1, 20 do
+        if not Services.ReplyToRequest(1, true) then break end
+        accepted = accepted + 1
+    end
+    return accepted
 end
 
 -- Baseline the money cache once per session (login). Never diffs, so a
@@ -808,6 +849,7 @@ function Services.ReplyToRequest(requestOrIndex, accept)
         request.status = accept and "Accepted" or "Declined"
         request.responseTransport, request.updated = "ADDON", UtilMod.Now()
         if accept then
+            Services.PlayAcceptSound()
             BumpStats("provider", "portals", portalCode)
             -- A booking that carried a Muber Eats request also counts
             -- as a Muber Eats served; a plain booking counts as the portal only.

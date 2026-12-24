@@ -386,6 +386,17 @@ function UI:BuildFindTab(addTab)
         }
     end
 
+    -- Same-zone-only toggle: hides the Elsewhere group entirely.
+    self.findHereOnlyCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+    self.findHereOnlyCheck:SetSize(24, 24)
+    self.findHereOnlyCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 580, -64)
+    self.findHereOnlyCheck:SetScript("OnClick", SafeClick(function()
+        UI.findHereOnly = not UI.findHereOnly
+        UI:Refresh()
+    end))
+    SetControlTooltip(self.findHereOnlyCheck, "Show only Drivers in your current zone.")
+    local hereOnlyLabel = CreateLabel(find, "Here only", 610, -66, 120, "GameFontHighlight")
+
     -- The section headers ("Here now" / "Elsewhere") render inside the
     -- scroll child above each group; a hairline divider separates the
     -- filter rows from the list, 6px above the first entry.
@@ -679,6 +690,14 @@ function UI:RefreshFind()
     -- locally, and the sorted result renders as two sections:
     -- "Here now" (the player's zone) then "Elsewhere".
     local mages = ServicesMod.ListingsForFinder(self.findFilter)
+    local playerZone = UtilMod.ZoneName()
+    if self.findHereOnly then
+        local kept = {}
+        for _, listing in ipairs(mages) do
+            if listing.zone == playerZone then kept[#kept + 1] = listing end
+        end
+        mages = kept
+    end
     -- Price filter: Any / Free / at most 1g / at most 2g. Against the
     -- filtered city when one is selected, else the cheapest offer.
     local priceFilter = (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any"
@@ -718,6 +737,8 @@ function UI:RefreshFind()
         if entry.key == priceFilter then entry.border:Show() else entry.border:Hide() end
     end
 
+    if self.findHereOnlyCheck then self.findHereOnlyCheck:SetChecked(not not self.findHereOnly) end
+
     -- Section headers pool (two groups at most).
     local function sectionHeader(index)
         local header = self.findSectionHeaders[index]
@@ -728,7 +749,6 @@ function UI:RefreshFind()
         end
         return header
     end
-    local playerZone = UtilMod.ZoneName()
     local hereCount, awayCount = 0, 0
     for _, listing in ipairs(mages) do
         if listing.zone == playerZone then hereCount = hereCount + 1 else awayCount = awayCount + 1 end
@@ -881,6 +901,11 @@ function UI:RefreshFind()
         self.selectPortalLabel:Show()
         if not self.selectedPortal or selected.prices[self.selectedPortal] == nil then
             self.selectedPortal = FirstChoicePortal(selected)
+        end
+        local benchmark, benchmarkCount = ServicesMod.BenchmarkPrice(self.selectedPortal)
+        if benchmark and benchmarkCount >= 2 then
+            self.selectedInfo:SetText(self.selectedInfo.text ..
+                " Usual price: " .. UtilMod.FormatGold(benchmark) .. "g (" .. benchmarkCount .. " drivers).")
         end
     else
         self.selectedInfo:SetText("Select a Driver above to request a portal.")

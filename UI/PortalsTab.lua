@@ -396,6 +396,10 @@ function UI:BuildPortalsTab(addTab)
         separator:SetColorTexture(1, 1, 1, 0.25)
         self.requestSeparator = separator
         self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -247, 300, "GameFontNormal")
+        self.acceptAllButton = CreateButton(portals, "Accept all", 220, -243, 96, 22, function()
+            ServicesMod.BatchAcceptRequests()
+        end, "Accept every pending request and invite each requester.")
+        self.acceptAllButton:Hide()
         for index = 1, ConstantsMod.MaxVisibleRequests do
             local y = -269 - ((index - 1) * REQUEST_ROW_PITCH)
             local rowHolder = CreateFrame("Frame", nil, portals)
@@ -590,6 +594,7 @@ function UI:RefreshPortals()
     local overflow = pendingCount > ConstantsMod.MaxVisibleRequests
     local realCount = overflow and (ConstantsMod.MaxVisibleRequests - 1) or pendingCount
     self.requestsTitle:SetText("Requests (" .. pendingCount .. ")")
+    if self.acceptAllButton then self.acceptAllButton:SetShown(pendingCount > 0) end
     for index, row in ipairs(self.requestRows) do
         if overflow and index == ConstantsMod.MaxVisibleRequests then
             local hidden = pendingCount - (ConstantsMod.MaxVisibleRequests - 1)

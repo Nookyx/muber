@@ -100,6 +100,20 @@ function UI:BuildStatsTab(addTab)
             self.statsIcons[key][index] = icon
         end
     end
+
+    -- Ride history (outgoing requests) and the "on Muber now"
+    -- directory (presence entries) below the two stat columns.
+    self.statsExtraHeader = AddHeader(stats, "Ride history and Muber directory", STATS_COLUMN_X.provider, -300, 600)
+    local extraDivider = stats:CreateTexture(nil, "ARTWORK")
+    extraDivider:SetSize(1228, 1)
+    extraDivider:SetPoint("TOPLEFT", stats, "TOPLEFT", 12, -316)
+    extraDivider:SetColorTexture(1, 1, 1, 0.25)
+    self.statsExtraLines = {}
+    for index = 1, 8 do
+        local label = CreateLabel(stats, "", STATS_COLUMN_X.provider, -323 - (index - 1) * STATS_LINE_PITCH, 1228, "GameFontHighlight")
+        label:Hide()
+        self.statsExtraLines[index] = label
+    end
 end
 
 function UI:RefreshStats()
@@ -211,6 +225,34 @@ function UI:RefreshStats()
                     if icons then icons[index]:Hide() end
                 end
             end
+        end
+    end
+
+    -- Ride history, newest first, then the presence directory.
+    local extraLines = {}
+    for _, request in ipairs((type(MuberDB) == "table" and MuberDB.outgoing) or {}) do
+        if #extraLines >= 4 then break end
+        local portal = ConstantsMod.PortalByCode[request.portalCode]
+        extraLines[#extraLines + 1] = "Ride: " .. tostring(request.mage or "?") .. " - " ..
+            (portal and portal.name or request.portalCode) .. " - " .. tostring(request.status or "?") ..
+            " (" .. UtilMod.FormatGold(request.price or 0) .. "g)"
+    end
+    local directory = {}
+    for _, entry in pairs((NS.State and NS.State.presence) or {}) do
+        if entry and entry.name then directory[#directory + 1] = entry end
+    end
+    table.sort(directory, function(a, b) return tostring(a.name) < tostring(b.name) end)
+    for _, entry in ipairs(directory) do
+        if #extraLines >= 8 then break end
+        extraLines[#extraLines + 1] = "On Muber: " .. tostring(entry.name) ..
+            " (" .. tostring(entry.zone or "Unknown") .. ", level " .. tostring(entry.level or 0) .. ")"
+    end
+    for index, label in ipairs(self.statsExtraLines or {}) do
+        if extraLines[index] then
+            label:SetText(extraLines[index])
+            label:Show()
+        else
+            label:Hide()
         end
     end
 end
