@@ -230,6 +230,15 @@ function UI:RefreshStats()
 
     -- Ride history, newest first, then the presence directory.
     local extraLines = {}
+    if type(MuberDB) == "table" and type(os) == "table" and type(os.date) == "function" then
+        local ok, today = pcall(os.date, "%Y-%m-%d")
+        local bucket = ok and MuberDB.statsByDay and MuberDB.statsByDay[today]
+        if bucket then
+            extraLines[#extraLines + 1] = "Today: " .. tostring(bucket["provider.portals"] or 0) ..
+                " portals, " .. tostring(bucket["provider.gold"] or 0) .. "g, " ..
+                tostring(bucket["rider.requests"] or 0) .. " requests sent"
+        end
+    end
     for _, request in ipairs((type(MuberDB) == "table" and MuberDB.outgoing) or {}) do
         if #extraLines >= 4 then break end
         local portal = ConstantsMod.PortalByCode[request.portalCode]

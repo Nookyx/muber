@@ -396,6 +396,20 @@ function UI:BuildFindTab(addTab)
     end))
     SetControlTooltip(self.findHereOnlyCheck, "Show only Drivers in your current zone.")
     local hereOnlyLabel = CreateLabel(find, "Here only", 610, -66, 120, "GameFontHighlight")
+    self.findFavFirstCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+    self.findFavFirstCheck:SetSize(24, 24)
+    self.findFavFirstCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 700, -64)
+    self.findFavFirstCheck:SetScript("OnClick", SafeClick(function()
+        UI.findFavoritesFirst = not UI.findFavoritesFirst
+        UI:Refresh()
+    end))
+    SetControlTooltip(self.findFavFirstCheck, "List favorite drivers before everyone else.")
+    local favFirstLabel = CreateLabel(find, "Favorites first", 730, -66, 130, "GameFontHighlight")
+    -- Rating filter cycles Any -> 4+ -> 3+ on click.
+    self.ratingFilterButton = CreateButton(find, "Rating: Any", 880, -64, 110, 24, function()
+        UI.findRatingFilter = UI.findRatingFilter == "Any" and "4" or (UI.findRatingFilter == "4" and "3" or "Any")
+        UI:Refresh()
+    end, "Filter drivers by average rating.")
 
     -- The section headers ("Here now" / "Elsewhere") render inside the
     -- scroll child above each group; a hairline divider separates the
@@ -698,6 +712,25 @@ function UI:RefreshFind()
         end
         mages = kept
     end
+    -- Rating filter: a minimum average; unrated drivers drop out.
+    if UI.findRatingFilter and UI.findRatingFilter ~= "Any" then
+        local threshold = tonumber(UI.findRatingFilter)
+        local kept = {}
+        for _, listing in ipairs(mages) do
+            if listing.rating and listing.rating >= threshold then kept[#kept + 1] = listing end
+        end
+        mages = kept
+    end
+    -- Favorites first: stable partition, preserving the zone/price order
+    -- inside each group.
+    if self.findFavoritesFirst then
+        local favs, others = {}, {}
+        for _, listing in ipairs(mages) do
+            if ServicesMod.IsFavorite(listing.name) then favs[#favs + 1] = listing else others[#others + 1] = listing end
+        end
+        mages = favs
+        for _, listing in ipairs(others) do mages[#mages + 1] = listing end
+    end
     -- Price filter: Any / Free / at most 1g / at most 2g. Against the
     -- filtered city when one is selected, else the cheapest offer.
     local priceFilter = (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any"
@@ -738,6 +771,10 @@ function UI:RefreshFind()
     end
 
     if self.findHereOnlyCheck then self.findHereOnlyCheck:SetChecked(not not self.findHereOnly) end
+    if self.findFavFirstCheck then self.findFavFirstCheck:SetChecked(not not self.findFavoritesFirst) end
+    if self.ratingFilterButton then
+        self.ratingFilterButton:SetText("Rating: " .. (UI.findRatingFilter == "4" and "4+" or (UI.findRatingFilter == "3" and "3+" or "Any")))
+    end
 
     -- Section headers pool (two groups at most).
     local function sectionHeader(index)

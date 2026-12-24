@@ -121,6 +121,24 @@ local function BumpStats(sectionName, field, portalCode, amount)
     local section = stats[sectionName]
     if type(section) ~= "table" then section = {}; stats[sectionName] = section end
     section[field] = (tonumber(section[field]) or 0) + amount
+    -- Per-day bucket for the Stats "today" line: keyed by calendar
+    -- day, capped at 60 days (oldest dropped) so the save stays small.
+    if type(os) == "table" and type(os.date) == "function" then
+        local ok, day = pcall(os.date, "%Y-%m-%d")
+        if ok and type(day) == "string" then
+            local byDay = type(MuberDB.statsByDay) == "table" and MuberDB.statsByDay or {}
+            MuberDB.statsByDay = byDay
+            local bucket = type(byDay[day]) == "table" and byDay[day] or {}
+            byDay[day] = bucket
+            bucket[sectionName .. "." .. field] = (tonumber(bucket[sectionName .. "." .. field]) or 0) + amount
+            local count = 0 for _ in pairs(byDay) do count = count + 1 end
+            if count > 60 then
+                local oldest
+                for key in pairs(byDay) do if not oldest or key < oldest then oldest = key end end
+                if oldest then byDay[oldest] = nil end
+            end
+        end
+    end
     local portal = portalCode and ConstantsMod.PortalByCode[portalCode]
     if not portal then return end
     local perCity = type(section.perCity) == "table" and section.perCity or {}
@@ -345,6 +363,22 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
     end
     if FindIncoming(sender, portalCode) then return true end
 
+    -- Remember this customer's usual claimed price (capped at 50
+    -- customers) so the request row can flag a price that departs
+    -- from what this customer usually pays.
+    if senderKey then
+        local prices = type(MuberDB.customerPrices) == "table" and MuberDB.customerPrices or {}
+        MuberDB.customerPrices = prices
+        if not prices[senderKey] then
+            local count = 0 for _ in pairs(prices) do count = count + 1 end
+            if count >= 50 then
+                local victim
+                for key in pairs(prices) do victim = key; break end
+                if victim then prices[victim] = nil end
+            end
+        end
+        prices[senderKey] = { price = price, at = now }
+    end
     table.insert(MuberDB.incoming, 1, {
         customer = sender, portalCode = portalCode, price = price, muberEats = muberEats,
         advertisedPrice = Services.PortalPrice(portalCode),
