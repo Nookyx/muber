@@ -15,6 +15,7 @@ NS.UI = UI
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local LayoutMod = NS.Mod("Core.Layout")
+local ThemeMod = NS.Mod("Core.Theme")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local WidgetsMod = NS.Mod("UI.Widgets")
 -- Local aliases keep the widget factories at their existing call sites;
@@ -50,7 +51,8 @@ local function CreateTabButton(parent, id, label, iconSpec, x)
     local highlight = button:CreateTexture(nil, "HIGHLIGHT")
     highlight:SetSize(TAB_WIDTH, TAB_HEIGHT)
     highlight:SetPoint("TOPLEFT", button, "TOPLEFT")
-    highlight:SetColorTexture(1, 1, 1, 0.15)
+    local hoverColor = ThemeMod.Hover()
+    highlight:SetColorTexture(hoverColor[1], hoverColor[2], hoverColor[3], hoverColor[4])
     -- Exposed so the full-width layout pass (after the last tab is added)
     -- can resize the highlight with the button.
     button.highlight = highlight
@@ -80,7 +82,7 @@ local function CreateTabButton(parent, id, label, iconSpec, x)
     -- Index the gold components explicitly: an unpack(GoldColor) in a non-tail
     -- position truncates to one value, which would hand SetColorTexture only
     -- (gold[1], 1) and crash the window open on the client (MUB-67).
-    selectedBar:SetColorTexture(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3], 1)
+    selectedBar:SetColorTexture(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3], 1)
     selectedBar:Hide()
 
     button:SetScript("OnClick", SafeClick(function() UI:SelectTab(id) end))

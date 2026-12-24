@@ -88,7 +88,7 @@ function UI:BuildPortalsTab(addTab)
         -- shell's, pcall-guarded like the tab refreshes) fills and shows it.
         local counter = self.tabs.portals.button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         counter:SetPoint("LEFT", self.tabs.portals.button.labelText, "RIGHT", 8, 0)
-        counter:SetTextColor(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
+        counter:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
         counter:Hide()
         self.tabs.portals.countLabel = counter
 
@@ -143,7 +143,8 @@ function UI:BuildPortalsTab(addTab)
         -- under the taller GameFontNormal header box), and the first row
         -- starts 6px below the divider: the standard table gap.
         portalHeaderDivider:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -390)
-        portalHeaderDivider:SetColorTexture(1, 1, 1, 0.25)
+        local hairline = ThemeMod.Hairline()
+        portalHeaderDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.portalHeaderDivider = portalHeaderDivider
 
         -- One row per own-faction portal (compacted like the old grid:
@@ -171,10 +172,16 @@ function UI:BuildPortalsTab(addTab)
                 -- holder x=36 (the city-name x the whole left column
                 -- harmonizes to).
                 local nameLabel = CreateLabel(holder, portal.name, 36, -6, 104, "GameFontHighlight")
+                -- Centered on the row icon: LEFT anchor only, so the
+                -- label's midpoint rides the icon's vertical center.
+                nameLabel:ClearAllPoints()
+                nameLabel:SetPoint("LEFT", icon, "RIGHT", 10, 0)
                 nameLabel:EnableMouse(true)
 
                 local unlearnedLabel = CreateLabel(holder, "(unlearned)", 144, -6, 80, "GameFontDisable")
-                unlearnedLabel:SetTextColor(0.55, 0.55, 0.55)
+                unlearnedLabel:ClearAllPoints()
+                unlearnedLabel:SetPoint("LEFT", nameLabel, "RIGHT", 4, 0)
+                unlearnedLabel:SetTextColor(ThemeMod.DimRGB()[1], ThemeMod.DimRGB()[2], ThemeMod.DimRGB()[3])
                 unlearnedLabel:Hide()
 
                 -- "Offer" check button bound to MuberDB.destinations.
@@ -188,7 +195,7 @@ function UI:BuildPortalsTab(addTab)
                 -- SetDestination still refuses a stray click as defense.
                 local check = CreateFrame("CheckButton", nil, holder, "UICheckButtonTemplate")
                 check:SetSize(24, 24)
-                check:SetPoint("TOPLEFT", holder, "TOPLEFT", 232, -2)
+                check:SetPoint("TOPLEFT", holder, "TOPLEFT", 232, -4)
                 check:SetScript("OnClick", SafeClick(function()
                     ServicesMod.SetDestination(portal.code, not MuberDB.destinations[portal.code])
                 end))
@@ -216,11 +223,19 @@ function UI:BuildPortalsTab(addTab)
                 priceEdit:SetPoint("TOPLEFT", holder, "TOPLEFT", 266, -4)
 
                 local gLabel = CreateLabel(holder, "g", 310, -6, 12, "GameFontHighlight")
+                gLabel:ClearAllPoints()
+                gLabel:SetPoint("LEFT", priceEdit, "RIGHT", 4, 0)
                 -- The gold "g" tints with the shared gold triple: it sits
                 -- next to a gold amount and must never render white.
-                gLabel:SetTextColor(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
+                gLabel:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
                 local defaultLabel = CreateLabel(holder, "default", 324, -6, 50, "GameFontDisable")
+                defaultLabel:ClearAllPoints()
+                defaultLabel:SetPoint("LEFT", gLabel, "RIGHT", 4, 0)
+                local dim = ThemeMod.DimRGB()
+                defaultLabel:SetTextColor(dim[1], dim[2], dim[3])
                 local freeLabel = CreateLabel(holder, ThemeMod.PositiveCode() .. "FREE|r", 266, -6, 50, "GameFontHighlight")
+                freeLabel:ClearAllPoints()
+                freeLabel:SetPoint("LEFT", priceEdit, "LEFT", 0, 0)
                 freeLabel:Hide()
 
                 self.portalRows[#self.portalRows + 1] = {
@@ -257,7 +272,7 @@ function UI:BuildPortalsTab(addTab)
             end)
         self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 142, -507)
         self.defaultPriceGLabel = CreateLabel(portals, "g", 186, -510, 12, "GameFontHighlight")
-        self.defaultPriceGLabel:SetTextColor(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
+        self.defaultPriceGLabel:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
 
         self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.freeCheck:SetSize(24, 24)
@@ -279,7 +294,8 @@ function UI:BuildPortalsTab(addTab)
         local divider = portals:CreateTexture(nil, "ARTWORK")
         divider:SetSize(1, 104)
         divider:SetPoint("TOPLEFT", portals, "TOPLEFT", 620, -397)
-        divider:SetColorTexture(1, 1, 1, 0.25)
+        local hairline = ThemeMod.Hairline()
+        divider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.columnDivider = divider
 
         -- Muber Eats. The mage optionally offers conjured food
@@ -302,12 +318,18 @@ function UI:BuildPortalsTab(addTab)
         -- first portal row (top -75); the water row sits one 34px pitch
         -- below.
         self.muberEatsLabel = AddHeader(portals, "Muber Eats", 634, -374, 120)
+        self.eatsHeaders = {
+            AddHeader(portals, "Offer", 716, -374, 32),
+            AddHeader(portals, "Price", 746, -374, 44),
+        }
 
         self.foodIcon = portals:CreateTexture(nil, "ARTWORK")
         self.foodIcon:SetSize(24, 24)
         self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -397)
         self.foodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
         self.foodLabel = CreateLabel(portals, "Food", 668, -403, 44, "GameFontHighlight")
+        self.foodLabel:ClearAllPoints()
+        self.foodLabel:SetPoint("LEFT", self.foodIcon, "RIGHT", 10, 0)
         self.offerFoodCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.offerFoodCheck:SetSize(24, 24)
         self.offerFoodCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 716, -397)
@@ -322,11 +344,15 @@ function UI:BuildPortalsTab(addTab)
             end)
         self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 746, -399)
         self.foodGLabel = CreateLabel(portals, "g", 790, -401, 12, "GameFontHighlight")
-        self.foodGLabel:SetTextColor(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
+        self.foodGLabel:ClearAllPoints()
+        self.foodGLabel:SetPoint("LEFT", self.foodEdit, "RIGHT", 4, 0)
+        self.foodGLabel:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
         -- The green FREE marker sits in the "g" suffix's place; the
         -- Refresh swaps the two while a free offer stands. Hidden at
         -- build like the portal rows' free labels.
         self.foodFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 790, -401, 50, "GameFontHighlight")
+        self.foodFreeLabel:ClearAllPoints()
+        self.foodFreeLabel:SetPoint("LEFT", self.foodEdit, "LEFT", 0, 0)
         self.foodFreeLabel:Hide()
 
         self.waterIcon = portals:CreateTexture(nil, "ARTWORK")
@@ -334,6 +360,8 @@ function UI:BuildPortalsTab(addTab)
         self.waterIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -431)
         self.waterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
         self.waterLabel = CreateLabel(portals, "Water", 668, -437, 44, "GameFontHighlight")
+        self.waterLabel:ClearAllPoints()
+        self.waterLabel:SetPoint("LEFT", self.waterIcon, "RIGHT", 10, 0)
         self.offerWaterCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.offerWaterCheck:SetSize(24, 24)
         self.offerWaterCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 716, -431)
@@ -348,8 +376,12 @@ function UI:BuildPortalsTab(addTab)
             end)
         self.waterEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 746, -433)
         self.waterGLabel = CreateLabel(portals, "g", 790, -435, 12, "GameFontHighlight")
-        self.waterGLabel:SetTextColor(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
+        self.waterGLabel:ClearAllPoints()
+        self.waterGLabel:SetPoint("LEFT", self.waterEdit, "RIGHT", 4, 0)
+        self.waterGLabel:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
         self.waterFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 790, -435, 50, "GameFontHighlight")
+        self.waterFreeLabel:ClearAllPoints()
+        self.waterFreeLabel:SetPoint("LEFT", self.waterEdit, "LEFT", 0, 0)
         self.waterFreeLabel:Hide()
 
         -- The single global driver note. The note row harmonizes with the
@@ -377,9 +409,6 @@ function UI:BuildPortalsTab(addTab)
         -- The label sits left of the box on the city-name x (48), vertically
         -- centred on the box: anchored LEFT to the box's left edge (its
         -- midpoint) and offset back by the box x minus 48 (132-48=84).
-        self.awayButton = CreateButton(portals, "Away", 510, -533, 90, 24, function()
-            ServicesMod.ToggleAwayNote()
-        end, "Swap the driver note to Away, and back again.")
         self.noteLabel = CreateLabel(portals, "Driver note", 0, 0, 80, "GameFontNormal")
         self.noteLabel:ClearAllPoints()
         self.noteLabel:SetPoint("LEFT", self.noteEdit, "LEFT", -84, 0)
@@ -395,7 +424,8 @@ function UI:BuildPortalsTab(addTab)
         local separator = portals:CreateTexture(nil, "ARTWORK")
         separator:SetSize(PORTAL_LIST_WIDTH, 1)
         separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -56)
-        separator:SetColorTexture(1, 1, 1, 0.25)
+        local hairline = ThemeMod.Hairline()
+        separator:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.requestSeparator = separator
         self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -62, 300, "GameFontNormal")
         self.acceptAllButton = CreateButton(portals, "Accept all", 220, -58, 96, 22, function()
@@ -472,9 +502,10 @@ function UI:RefreshPortals()
         self.runeCountLabel:SetTextColor(1, 1, 1)
     elseif runeCount > 0 then
         self.runeCountLabel:SetTextColor(
-            ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
+            ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
     else
-        self.runeCountLabel:SetTextColor(0.8, 0.46666666666667, 0.46666666666667)
+        local negative = ThemeMod.NegativeRGB()
+        self.runeCountLabel:SetTextColor(negative[1], negative[2], negative[3])
     end
     if runeIcon ~= nil then
         self.runeIcon:SetTexture(runeIcon)
@@ -521,7 +552,7 @@ function UI:RefreshPortals()
             end
             if MuberDB.prices[portal.code] == nil then
                 -- Default state: grey number plus the grey "default" label.
-                entry.priceEdit:SetTextColor(0.55, 0.55, 0.55)
+                entry.priceEdit:SetTextColor(ThemeMod.DimRGB()[1], ThemeMod.DimRGB()[2], ThemeMod.DimRGB()[3])
                 entry.defaultLabel:SetText("default")
                 entry.defaultLabel:Show()
             else

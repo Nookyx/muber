@@ -1,18 +1,6 @@
--- W-20: away-note preset and request-again.
+-- W-20: request-again (the away-note preset was removed).
 
 local T = ...
-
-T.test("W-20: away toggle swaps the note and restores it", function()
-    local world = T.newWorld()
-    local client = world:addClient("Mage", { class = "MAGE", faction = "Horde" })
-    T.settle(world)
-    client.env.MuberDB.note = "fast teleports"
-    T.ok(client.env.Muber.Services.ToggleAwayNote())
-    T.eq(client.env.MuberDB.note, "Away", "the preset note rides")
-    T.ok(client.env.Muber.Services.ToggleAwayNote())
-    T.eq(client.env.MuberDB.note, "fast teleports", "the previous note comes back")
-    T.clean(world)
-end)
 
 T.test("W-20: request again re-sends the latest outgoing request", function()
     local world = T.newWorld()

@@ -216,7 +216,7 @@ T.test("price boxes show the default state, own prices and the reset path", func
     -- Default state: grey number, grey "default" label.
     T.eq(client.env.MuberDB.prices.SW, nil, "no own price starts")
     T.eq(sw.priceEdit:GetText(), "1", "the box prefills the effective price")
-    T.eq(sw.priceEdit.textColor[1], 0.55, "default price renders grey")
+    T.eq(sw.priceEdit.textColor[1], 136 / 255, "default price renders grey")
     T.ok(sw.defaultLabel.shown, "the default label shows")
 
     -- The tooltip explains the empty-box path (the Reset button is gone).
@@ -629,34 +629,41 @@ T.test("MUB-37: the offer rows sit in the right column beside the portal rows", 
     T.eq(ui.foodIcon.points[1][4], 634, "the food offer icon starts the right column")
     T.eq(ui.foodIcon.points[1][5], -397, "the food icon re-centers on the first portal row")
     T.eq(ui.foodIcon.width, 24, "the food offer icon is the harmonized 24px size")
-    T.eq(ui.foodLabel.points[1][4], 668, "the food name follows its icon at the 10px gap")
-    T.eq(ui.foodLabel.points[1][5], -403, "the food name sits on the food row")
+    T.eq(ui.foodLabel.points[1][1], "LEFT", "the food name anchors by its left edge")
+    T.eq(ui.foodLabel.points[1][2], ui.foodIcon, "the food name anchors to its icon")
+    T.eq(ui.foodLabel.points[1][4], 10, "the food name follows its icon at the 10px gap")
+    T.eq(ui.foodLabel.points[1][5], 0, "the food name shares the icon's vertical center")
     T.eq(ui.offerFoodCheck.points[1][4], 716, "the food check follows the label")
     T.eq(ui.offerFoodCheck.points[1][5], -397, "the food check aligns with the portal row top")
     T.eq(ui.foodEdit.points[1][4], 746, "the food price box follows the check")
     T.eq(ui.foodEdit.points[1][5], -399, "the food box sits on the food row")
     T.eq(ui.foodEdit.width, 40, "the food box is the MUB-41 40px width")
-    T.eq(ui.foodGLabel.points[1][4], 790, "the food g label follows the box")
-    T.eq(ui.foodGLabel.points[1][5], -401, "the food g label sits on the food row")
+    T.eq(ui.foodGLabel.points[1][2], ui.foodEdit, "the food g label anchors to its box")
+    T.eq(ui.foodGLabel.points[1][4], 4, "the food g label follows the box at 4px")
+    T.eq(ui.foodGLabel.points[1][5], 0, "the food g label shares the box's vertical center")
     T.eq(ui.waterIcon.points[1][4], 634, "the water offer icon starts the right column")
     T.eq(ui.waterIcon.points[1][5], -431, "the water icon re-centers one pitch below the food icon")
     T.eq(ui.waterIcon.width, 24, "the water offer icon is the harmonized 24px size")
-    T.eq(ui.waterLabel.points[1][4], 668, "the water name follows its icon at the 10px gap")
-    T.eq(ui.waterLabel.points[1][5], -437, "the water name sits on the water row")
+    T.eq(ui.waterLabel.points[1][2], ui.waterIcon, "the water name anchors to its icon")
+    T.eq(ui.waterLabel.points[1][4], 10, "the water name follows its icon at the 10px gap")
+    T.eq(ui.waterLabel.points[1][5], 0, "the water name shares the icon's vertical center")
     T.eq(ui.offerWaterCheck.points[1][4], 716, "the water check follows the label")
     T.eq(ui.offerWaterCheck.points[1][5], -431, "the water check sits one pitch below the food check")
     T.eq(ui.waterEdit.points[1][4], 746, "the water price box follows the check")
     T.eq(ui.waterEdit.points[1][5], -433, "the water box sits on the water row")
     T.eq(ui.waterEdit.width, 40, "the water box is the MUB-41 40px width")
-    T.eq(ui.waterGLabel.points[1][4], 790, "the water g label follows the box")
-    T.eq(ui.waterGLabel.points[1][5], -435, "the water g label sits on the water row")
+    T.eq(ui.waterGLabel.points[1][2], ui.waterEdit, "the water g label anchors to its box")
+    T.eq(ui.waterGLabel.points[1][4], 4, "the water g label follows the box at 4px")
+    T.eq(ui.waterGLabel.points[1][5], 0, "the water g label shares the box's vertical center")
 
     -- The green FREE markers sit in the "g" suffix's place (the refresh
     -- swaps them while a free offer stands), one per row on the row's line.
-    T.eq(ui.foodFreeLabel.points[1][4], 790, "the food FREE marker takes the g suffix's place")
-    T.eq(ui.foodFreeLabel.points[1][5], -401, "the food FREE marker sits on the food row")
-    T.eq(ui.waterFreeLabel.points[1][4], 790, "the water FREE marker takes the g suffix's place")
-    T.eq(ui.waterFreeLabel.points[1][5], -435, "the water FREE marker sits on the water row")
+    T.eq(ui.foodFreeLabel.points[1][2], ui.foodEdit, "the food FREE marker anchors to its box")
+    T.eq(ui.foodFreeLabel.points[1][4], 0, "the food FREE marker takes the box's place")
+    T.eq(ui.foodFreeLabel.points[1][5], 0, "the food FREE marker shares the box's vertical center")
+    T.eq(ui.waterFreeLabel.points[1][2], ui.waterEdit, "the water FREE marker anchors to its box")
+    T.eq(ui.waterFreeLabel.points[1][4], 0, "the water FREE marker takes the box's place")
+    T.eq(ui.waterFreeLabel.points[1][5], 0, "the water FREE marker shares the box's vertical center")
 
     -- The offer icons carry the Muber Eats textures (symbolic: the picks
     -- live in Constants so the UI cannot drift from them).
@@ -708,8 +715,11 @@ T.test("MUB-41: every gold price box is 40px wide and the portal row reflows", f
     -- x=310 and the "default" label at x=324; with the Reset button and the
     -- last-price label gone the row ends at the "default" label.
     T.eq(sw.priceEdit.points[1][4], 266, "the portal price box keeps its column")
-    T.eq(sw.gLabel.points[1][4], 310, "the g follows the 40px box")
-    T.eq(sw.defaultLabel.points[1][4], 324, "the default label follows the g")
+    T.eq(sw.gLabel.points[1][2], sw.priceEdit, "the g anchors to the 40px box")
+    T.eq(sw.gLabel.points[1][4], 4, "the g follows the 40px box at 4px")
+    T.eq(sw.gLabel.points[1][5], 0, "the g shares the box's vertical center")
+    T.eq(sw.defaultLabel.points[1][2], sw.gLabel, "the default label anchors to the g")
+    T.eq(sw.defaultLabel.points[1][4], 4, "the default label follows the g at 4px")
     T.clean(world)
 end)
 
@@ -915,8 +925,9 @@ T.test("MUB-88: every My Portals icon is 24px and the left column aligns", funct
     T.eq(ui.noteIcon.points[1][4], 14, "the note icon starts at the left margin")
 
     -- Label spacing: the three row labels all start at the city-name x=48.
-    T.eq(row.holder.points[1][4] + row.nameLabel.points[1][4], 48,
-        "the city name starts at x=48")
+    T.eq(row.nameLabel.points[1][1], "LEFT", "the city name anchors by its left edge")
+    T.eq(row.nameLabel.points[1][2], row.icon, "the city name anchors to the row icon")
+    T.eq(row.nameLabel.points[1][4], 10, "the city name starts 10px right of the icon (x=48)")
     T.eq(ui.defaultPriceLabel.points[1][4], 48, "the default price label starts at x=48")
     T.eq(ui.noteEdit.points[1][4] + ui.noteLabel.points[1][4], 48,
         "the driver note label starts at x=48")

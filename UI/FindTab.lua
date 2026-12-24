@@ -81,7 +81,6 @@ local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
 -- moved the border to the divider hairline color (white @ 0.25) used across
 -- the tabs.
 local REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = LayoutMod.FindRequestBoxTop, LayoutMod.FindRequestBoxHeight
-local REQUEST_BOX_BORDER = { 1, 1, 1, 0.25 }
 
 -- The shell's content width (1280 - 2 * 14 side margins); kept local like
 -- the other tab geometry so this file reads on its own. The Scan button
@@ -400,6 +399,7 @@ function UI:BuildFindTab(addTab)
     local hereOnlyLabel = CreateLabel(find, "In your zone only", 0, 0, 110, "GameFontHighlight")
     hereOnlyLabel:ClearAllPoints()
     hereOnlyLabel:SetPoint("LEFT", self.findHereOnlyCheck, "RIGHT", 4, 0)
+    self.findHereOnlyLabel = hereOnlyLabel
 
     self.findFavFirstCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
     self.findFavFirstCheck:SetSize(24, 24)
@@ -414,6 +414,7 @@ function UI:BuildFindTab(addTab)
     local favFirstLabel = CreateLabel(find, "Favorites first", 0, 0, 120, "GameFontHighlight")
     favFirstLabel:ClearAllPoints()
     favFirstLabel:SetPoint("LEFT", self.findFavFirstCheck, "RIGHT", 4, 0)
+    self.findFavFirstLabel = favFirstLabel
 
     self.ratingDropdown = BuildFilterDropdown(find, favFirstLabel, 12, -36, 90,
         { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
@@ -443,7 +444,8 @@ function UI:BuildFindTab(addTab)
     -- under the taller GameFontNormal header box), and the first data row
     -- starts 6px below the divider: the standard table gap.
     findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -82)
-    findHeaderDivider:SetColorTexture(1, 1, 1, 0.25)
+    local hairline = ThemeMod.Hairline()
+    findHeaderDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.findHeaderDivider = findHeaderDivider
 
     -- The driver list lives in a scroll frame so any listing count is
@@ -481,8 +483,10 @@ function UI:BuildFindTab(addTab)
     -- no-selection hint, so there is no state where the box would be empty.
     -- MUB-54 insets everything inside the box by 12px so the content clears
     -- the border.
+    -- The border reads the theme hairline at build time, so a theme
+    -- rebuild (UI:Rebuild) repaints it like every other divider.
     self.requestBox = WidgetsMod.CreateBoxedPanel(find, 12, REQUEST_BOX_TOP,
-        LIST_WIDTH, REQUEST_BOX_HEIGHT, REQUEST_BOX_BORDER)
+        LIST_WIDTH, REQUEST_BOX_HEIGHT, ThemeMod.Hairline())
 
     -- Request panel inside the box, inset 12px from the border.
     self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 24, -462, 430, "GameFontHighlight")
@@ -884,7 +888,7 @@ function UI:RefreshFind()
             end
         else
             row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
-            row.ratingText:SetTextColor(0.55, 0.55, 0.55)
+            row.ratingText:SetTextColor(ThemeMod.DimRGB()[1], ThemeMod.DimRGB()[2], ThemeMod.DimRGB()[3])
             row.ratingText:SetText("(no rating)")
         end
         row.ratingIcon:Show()

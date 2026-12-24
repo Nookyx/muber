@@ -71,7 +71,8 @@ function UI:BuildStatsTab(addTab)
         -- under the taller GameFontNormal header box), and the first data
         -- row starts 6px below the divider: the standard table gap.
         divider:SetPoint("TOPLEFT", stats, "TOPLEFT", STATS_COIN_X[key], -30)
-        divider:SetColorTexture(1, 1, 1, 0.25)
+        local hairline = ThemeMod.Hairline()
+        divider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.statsHeaderDividers[key] = divider
     end
 
@@ -106,7 +107,8 @@ function UI:BuildStatsTab(addTab)
     local extraDivider = stats:CreateTexture(nil, "ARTWORK")
     extraDivider:SetSize(1228, 1)
     extraDivider:SetPoint("TOPLEFT", stats, "TOPLEFT", 12, -316)
-    extraDivider:SetColorTexture(1, 1, 1, 0.25)
+    local hairline = ThemeMod.Hairline()
+    extraDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.statsExtraLines = {}
     for index = 1, 8 do
         local label = CreateLabel(stats, "", STATS_COLUMN_X.provider, -323 - (index - 1) * STATS_LINE_PITCH, 1228, "GameFontHighlight")

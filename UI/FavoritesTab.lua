@@ -181,7 +181,8 @@ local function CreateFavoriteRow(scrollChild, index)
     row.divider = row:CreateTexture(nil, "ARTWORK")
     row.divider:SetSize(FAV_LIST_WIDTH, 1)
     row.divider:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -FAV_ROW_HEIGHT)
-    row.divider:SetColorTexture(1, 1, 1, 0.25)
+    local hairline = ThemeMod.Hairline()
+    row.divider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     return row
 end
 
@@ -217,7 +218,8 @@ function UI:BuildFavoritesTab(addTab)
     -- under the taller GameFontNormal header box), and the list starts 6px
     -- below the divider: the standard table gap.
     favHeaderDivider:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -30)
-    favHeaderDivider:SetColorTexture(1, 1, 1, 0.25)
+    local hairline = ThemeMod.Hairline()
+    favHeaderDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.favHeaderDivider = favHeaderDivider
 
     local favScroll = CreateFrame("ScrollFrame", nil, favorites, "UIPanelScrollFrameTemplate")

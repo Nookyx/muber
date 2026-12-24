@@ -105,6 +105,9 @@ local function hexRGB(hex)
     return { tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255 }
 end
 function Theme.DimRGB() return hexRGB(Theme.Current().Dim) end
+-- The Negative token as {r, g, b} for SetTextColor calls (the Rune of
+-- Portals empty-bag tier), so no muted or alert tint is hard-coded.
+function Theme.NegativeRGB() return hexRGB(Theme.Current().Negative) end
 function Theme.MageCode() return code(Theme.Current().Mage) end
 function Theme.Gold() return Theme.Current().Gold end
 function Theme.Hairline() return Theme.Current().Hairline end
