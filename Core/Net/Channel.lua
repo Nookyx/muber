@@ -154,7 +154,7 @@ local function OnJoined()
     NS.Mod("Core.Net.Beacons").OnChannelJoined()
     NS.Mod("Core.Net.Presence").OnChannelJoined()
     NS.Mod("Core.Net.Discovery").OnChannelJoined()
-    NS.Mod("UI.MainFrame"):Refresh()
+    NS.Mod("UI.MainFrame"):RequestRefresh()
 end
 
 -- MUB-68: the auto-join switch lives in the settings root (schema 18).
@@ -186,7 +186,7 @@ function Channel.CheckChannel(tryJoin)
     T().joined = false
     if wasOn then
         wasOn = false
-        NS.Mod("UI.MainFrame"):Refresh()
+        NS.Mod("UI.MainFrame"):RequestRefresh()
     end
     -- An explicit disconnect keeps the client off MuberNet until the
     -- user asks to re-join (Transport.Reconnect). Without this guard the
@@ -256,7 +256,7 @@ function Channel.Disconnect()
     if NS.State then
         NS.State.channelOthersAt = nil
     end
-    NS.Mod("UI.MainFrame"):Refresh()
+    NS.Mod("UI.MainFrame"):RequestRefresh()
 end
 
 function Channel.Reconnect()
@@ -307,7 +307,7 @@ function Channel.EvaluateInstancePause()
         if MuberDB and MuberDB.online then
             NS.Mod("Services.PortalServices").BroadcastListing(true)
         end
-        NS.Mod("UI.MainFrame"):Refresh()
+        NS.Mod("UI.MainFrame"):RequestRefresh()
     end
 end
 

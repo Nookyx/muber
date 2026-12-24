@@ -171,7 +171,7 @@ function Beacons.SendBeacon(force, channelOnly)
         whisperCount = SendToRiders(fields, 24, markFresh)
     end
     nextBeaconDue = Now() + NS.HeartbeatSeconds + math.random(0, NS.BeaconJitterSeconds)
-    NS.Mod("UI.MainFrame"):Refresh()
+    NS.Mod("UI.MainFrame"):RequestRefresh()
     return channelOK or whisperCount > 0, nil
 end
 

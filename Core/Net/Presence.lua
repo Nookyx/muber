@@ -110,7 +110,7 @@ function Presence.Receive(sender, fields, distribution)
     if not active then
         if NS.State and NS.State.presence then NS.State.presence[UtilMod.NameKey(sender)] = nil end
         NS.Mod("Core.Net.Discovery").ForgetDirect(sender)
-        NS.Mod("UI.MainFrame"):Refresh()
+        NS.Mod("UI.MainFrame"):RequestRefresh()
         return true
     end
 
@@ -130,7 +130,7 @@ function Presence.Receive(sender, fields, distribution)
     -- is direct but not a verified whisper contact; WHISPER contacts are marked
     -- verified by Inbox before this handler runs.
     NS.Mod("Core.Net.Discovery").RememberDirect(sender, sender, distribution, "H")
-    NS.Mod("UI.MainFrame"):Refresh()
+    NS.Mod("UI.MainFrame"):RequestRefresh()
     return true
 end
 
@@ -142,7 +142,7 @@ function Presence.ReceiveGoodbye(sender, fields)
     local discovery = NS.Mod("Core.Net.Discovery")
     discovery.ForgetDirect(sender)
     discovery.ForgetProvider(sender)
-    NS.Mod("UI.MainFrame"):Refresh()
+    NS.Mod("UI.MainFrame"):RequestRefresh()
     return true
 end
 

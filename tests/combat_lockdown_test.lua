@@ -112,3 +112,23 @@ T.test("W-01: repeated AfterCombat requests for one key collapse into one run", 
     T.eq(runs, 1, "duplicate keys run once")
     T.clean(world)
 end)
+
+T.test("packet handlers coalesce through RequestRefresh instead of refreshing per packet", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { class = "MAGE", faction = "Horde" })
+    T.settle(world)
+    local ui = client.env.Muber.UI
+    client.env.SlashCmdList.MUBER("")
+    local runs = 0
+    local original = ui.RefreshFind
+    ui.RefreshFind = function(self) runs = runs + 1 return original(self) end
+    local presence = client.env.Muber.Net.Presence
+    for _, sender in ipairs({ "Peer One", "Peer Two", "Peer Three" }) do
+        T.ok(presence.Receive(sender, { "H", "1", "H", "", "", "", "1" }, "CHANNEL"))
+    end
+    T.eq(runs, 0, "no synchronous tab refresh on packet receipt")
+    T.settle(world)
+    T.eq(runs, 1, "the packet burst flushes once through RequestRefresh")
+    ui.RefreshFind = original
+    T.clean(world)
+end)

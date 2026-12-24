@@ -586,7 +586,7 @@ function Discovery.ReceiveGossip(sender, fields)
         Discovery.SendGossip(sender, false)
         Discovery.WhisperRound("confirm", false)
     end
-    NS.Mod("UI.MainFrame"):Refresh()
+    NS.Mod("UI.MainFrame"):RequestRefresh()
     return added
 end
 

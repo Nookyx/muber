@@ -368,7 +368,7 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
     TrimRequests()
     UtilMod.Print("Portal request: " .. UtilMod.ShortName(sender) .. " → " .. portal.name .. " (pays " .. UtilMod.FormatGold(price) .. "g).")
     Services.PlayRequestSound()
-    NS.Mod("UI.MainFrame"):Refresh()
+    NS.Mod("UI.MainFrame"):RequestRefresh()
     return true
 end
 
@@ -389,7 +389,7 @@ local function UpdateOutgoing(sender, status, portalCode, reason)
             elseif status == "Declined" then
                 UtilMod.Print(UtilMod.ShortName(sender) .. " cannot provide that portal: " .. tostring(reason or "unavailable") .. ".")
             end
-            NS.Mod("UI.MainFrame"):Refresh()
+            NS.Mod("UI.MainFrame"):RequestRefresh()
             return true
         end
     end
@@ -520,7 +520,7 @@ function Services.ReceiveBeacon(sender, fields, distribution)
         ratingCount = tonumber(fields[12]),
     }
     DiscoveryMod.RememberMage(sender, distribution, sender)
-    NS.Mod("UI.MainFrame"):Refresh()
+    NS.Mod("UI.MainFrame"):RequestRefresh()
 end
 
 function Services.ReceiveOffline(sender, fields, distribution)
@@ -528,7 +528,7 @@ function Services.ReceiveOffline(sender, fields, distribution)
     local identity = UtilMod.PlayerIdentity(sender)
     if identity then NS.State.listings[identity.canonicalKey] = nil end
     DiscoveryMod.ForgetProvider(sender)
-    NS.Mod("UI.MainFrame"):Refresh()
+    NS.Mod("UI.MainFrame"):RequestRefresh()
 end
 
 function Services.HasPendingOutgoing(sender, portalCode)
