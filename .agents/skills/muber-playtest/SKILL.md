@@ -74,6 +74,42 @@ When the user asks "what can I verify now":
    ticket spec, do not re-paste the whole command list unless asked).
 5. State the version under test (the latest published beta) at the top.
 
+### Seed sets
+
+When the writeup needs seeded data (listings, favorites, rides, stats),
+ALWAYS generate the FULL seed set, never a single ad-hoc line:
+
+- Horde only: client A is Horde, so every portal code is a Horde
+  destination (ORG, UC, TB).
+- Several mages, including one that offers EVERYTHING: all three Horde
+  cities priced, food and water, a note near the 48-char cap and a
+  rating, so every Find column, the selection box and the request panel
+  carry data at once. Include the 25-char max name
+  "AAAAAAAAAAAA BBBBBBBBBBBB" (the real Forever cap) so the name column
+  is exercised.
+- Favorites in varied states: an online driver with a note and a rating
+  and an offline driver with no note, so the two-line block, presence
+  dot, status line and note box render in both shapes.
+- Stats data: one Pending and one Accepted outgoing ride (the rating
+  gate needs an Accepted, unreviewed ride) and one incoming request.
+- Reset instructions: the cleanup lines that clear the seeded tables,
+  plus the relog note (Initialize restores the defaults).
+
+Mechanical rules for every seed line:
+
+- Key every listing and favorite by `NameKey(name)`: lowercase, spaces
+  and hyphens stripped. Never a hand-typed key: selection and favorites
+  resolve by NameKey, so a mismatched key renders an empty selection or
+  a duplicate row. "AAAAAAAAAAAA BBBBBBBBBBBB" keys as
+  "aaaaaaaaaaaaabbbbbbbbbbbb".
+- Display names are two words ("First Last"), 25 chars or fewer.
+- Each `/run` line stays at or below the 255-character chat cap.
+- Seeds write `Muber.State`/`MuberDB` directly and bypass the mutators,
+  so each line ends with a trailing `; Muber.UI:Refresh()`. Open the
+  window on Find before seeding (Refresh early-returns while the window
+  is hidden) and seed in the same session you type: listings expire
+  with the normal ListingTTL (~150s).
+
 Deliver the writeup in the reply. Only write it into a file if the user
 asks for one.
 
