@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.0-beta.2
+
+- Beta.1 playtest: fixed the Find Lua error when a driver with a market benchmark was selected; the selected-driver line now builds in one pass.
+- Beta.1 playtest: the Find tab returns to a single-row table with its column headers, grouped under "In your zone" and "Elsewhere". Price and rating filters are dropdowns, the search field has a label, and all filters sit in one row. UI-only.
+- Beta.1 playtest: Favorites rating placeholders no longer wrap or clip, and Unknown zone, unrated ratings and "Not Offering" share one palette grey. UI-only.
+- Beta.1 playtest: the Theme label fits, and picking a theme rebuilds the window live (keeping the Settings tab) instead of waiting for a /reload. UI-only.
+- Beta.1 playtest: the Find status row moves together to the top-right and reads "Connected N drivers"; My Portals shows Requests above the offer form and counts enabled portals in the state line; Settings gains gold section headers with reserved space under the sound picker; Statistics shows acceptance rate and average price earned. UI-only; no wire or saved-variable change.
+
 ## 0.17.0-beta.1
 
 - MUB-91 to MUB-93: combat lockdown hardening. Auto-invites defer until combat ends, channel hiding defers out of combat, and refreshes coalesce and defer their tab pass in combat. Behavior only.
