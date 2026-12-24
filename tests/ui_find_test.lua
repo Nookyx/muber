@@ -794,7 +794,8 @@ T.test("MUB-34: the Find request row gates muberEats on the selected listing", f
     T.eq(ui.foodCheck.shown, true, "food shown when offered")
     T.eq(ui.waterCheck.shown, true, "water shown when offered")
     T.eq(ui.foodCheck:GetChecked(), false, "food starts unchecked")
-    T.ok(ui.findFoodLabel.text:find("free", 1, true), "the free food price reads on the label")
+    T.ok(ui.findFoodLabel.text:find("FREE", 1, true), "the free food price reads as FREE on the label (MUB-89)")
+    T.ok(ui.findFoodLabel.text:find("78c778", 1, true), "the free food price renders in the soft green (MUB-89)")
     T.ok(ui.findWaterLabel.text:find("2g", 1, true), "the water price reads on the label")
 
     -- Ticking food records the rider-side request state and survives the

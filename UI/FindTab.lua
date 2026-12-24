@@ -796,10 +796,11 @@ function UI:RefreshFind()
     if selected and selected.food ~= nil then
         self.foodCheck:Show()
         self.findFoodIcon:Show()
-        -- The offered amount rides in the shared gold; "free" is a state
-        -- marker and stays plain.
+        -- The offered amount rides in the shared gold; a zero price renders
+        -- the soft-green FREE marker the portal prices use, so the free
+        -- state never hides behind an unexplained zero.
         self.findFoodLabel:SetText("Food (" ..
-            (UtilMod.MuberEatsIsFree(selected.food) and "free"
+            (UtilMod.MuberEatsIsFree(selected.food) and "|cff78c778FREE|r"
                 or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.food) .. "g|r")) .. ")")
         self.findFoodLabel:Show()
         -- The check mirrors the rider-side flag (the same resync pattern as
@@ -817,7 +818,7 @@ function UI:RefreshFind()
         self.waterCheck:Show()
         self.findWaterIcon:Show()
         self.findWaterLabel:SetText("Water (" ..
-            (UtilMod.MuberEatsIsFree(selected.water) and "free"
+            (UtilMod.MuberEatsIsFree(selected.water) and "|cff78c778FREE|r"
                 or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.water) .. "g|r")) .. ")")
         self.findWaterLabel:Show()
         self.waterCheck:SetChecked(not not self.findWater)
