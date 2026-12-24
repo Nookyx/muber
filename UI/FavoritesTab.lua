@@ -44,8 +44,12 @@ local FAV_NOTE_X = 252
 local FAV_NOTE_WIDTH = 360
 local FAV_REMOVE_X = 630
 
--- Two-line row internals: line 1 is the identity (dot, name, status
--- label), line 2 the live state (location, rating, offering indicator).
+-- Two-line row internals. MUB-83 restructures the status block: line 1 is
+-- the identity plus the rating (dot, name, star + number), line 2 the live
+-- state (location, offering status). The online/offline label is gone - the
+-- presence dot carries presence - and the offering status reads "Offering"
+-- or an explicit "Not Offering". The Rating/Status column (FAV_RS_X) fronts
+-- both the rating (line 1) and the offering status (line 2), left-aligned.
 -- The presence dot is the native 19px circle and carries no hand-computed
 -- offset: it anchors RIGHT-to-LEFT on the name and centers on the name
 -- line at any font height (the Find status circle's pattern), starting
@@ -54,12 +58,15 @@ local FAV_REMOVE_X = 630
 local FAV_DOT_SIZE = 19
 local FAV_LINE1_Y = -3
 local FAV_NAME_TEXT_X, FAV_NAME_TEXT_WIDTH = 25, 104
-local FAV_STATUS_X, FAV_STATUS_WIDTH = 135, 60
 local FAV_LINE2_Y = -21
 local FAV_ZONE_X, FAV_ZONE_WIDTH = 25, 94
-local FAV_RATING_ICON_X, FAV_RATING_ICON_SIZE = 125, 12
-local FAV_RATING_TEXT_X, FAV_RATING_TEXT_WIDTH = 139, 26
-local FAV_OFFERING_X, FAV_OFFERING_WIDTH = 171, 52
+-- The Rating/Status column: the rating star and text on line 1, the offering
+-- status on line 2, all left-aligned at FAV_RS_X. The rating text sits 14px
+-- past the star's left edge (the star is 12px, leaving a 2px gap).
+local FAV_RS_X = 135
+local FAV_RATING_ICON_SIZE = 12
+local FAV_RATING_TEXT_WIDTH = 26
+local FAV_OFFERING_WIDTH = 90
 
 -- Favorite rows are children of the Favorites tab's scroll child, created
 -- on demand by RefreshFavorites() so the pool covers any favorite count.
@@ -84,7 +91,9 @@ local function CreateFavoriteRow(scrollChild, index)
 
     -- Line 1: the name in mage blue, the presence circle (the same
     -- friends-status atlas the Find status line uses) centered on the name
-    -- line through its anchor, and the status label.
+    -- line through its anchor, and the rating. MUB-83 moved the rating up
+    -- from line 2 and dropped the online/offline label: the dot carries
+    -- presence, so the rating now shares line 1 with the name.
     row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.nameText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NAME_TEXT_X, FAV_LINE1_Y)
     row.nameText:SetWidth(FAV_NAME_TEXT_WIDTH)
@@ -105,30 +114,28 @@ local function CreateFavoriteRow(scrollChild, index)
         WidgetsMod.OpenWhisper(self.whisperName)
     end))
 
-    row.statusText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    row.statusText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_STATUS_X, FAV_LINE1_Y)
-    row.statusText:SetWidth(FAV_STATUS_WIDTH)
-    row.statusText:SetJustifyH("LEFT")
+    -- The rating (bundled star plus the number) on line 1, left-aligned at the
+    -- Rating/Status column. It hides when the state cannot ground a rating.
+    row.ratingIcon = row:CreateTexture(nil, "ARTWORK")
+    row.ratingIcon:SetSize(FAV_RATING_ICON_SIZE, FAV_RATING_ICON_SIZE)
+    row.ratingIcon:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RS_X, FAV_LINE1_Y - 1)
+    row.ratingIcon:SetTexture(ConstantsMod.StarIcon)
 
-    -- Line 2: the location, then the rating (bundled star plus the number)
-    -- and the offering indicator. All three hide when the state is unknown.
+    row.ratingText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    row.ratingText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RS_X + 14, FAV_LINE1_Y)
+    row.ratingText:SetWidth(FAV_RATING_TEXT_WIDTH)
+    row.ratingText:SetJustifyH("LEFT")
+
+    -- Line 2: the location and the offering status, the latter left-aligned
+    -- under the rating at the Rating/Status column. The zone hides while
+    -- offline; the offering status always shows ("Offering" / "Not Offering").
     row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.zoneText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_ZONE_X, FAV_LINE2_Y)
     row.zoneText:SetWidth(FAV_ZONE_WIDTH)
     row.zoneText:SetJustifyH("LEFT")
 
-    row.ratingIcon = row:CreateTexture(nil, "ARTWORK")
-    row.ratingIcon:SetSize(FAV_RATING_ICON_SIZE, FAV_RATING_ICON_SIZE)
-    row.ratingIcon:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RATING_ICON_X, FAV_LINE2_Y - 1)
-    row.ratingIcon:SetTexture(ConstantsMod.StarIcon)
-
-    row.ratingText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    row.ratingText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RATING_TEXT_X, FAV_LINE2_Y)
-    row.ratingText:SetWidth(FAV_RATING_TEXT_WIDTH)
-    row.ratingText:SetJustifyH("LEFT")
-
     row.offeringText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    row.offeringText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_OFFERING_X, FAV_LINE2_Y)
+    row.offeringText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RS_X, FAV_LINE2_Y)
     row.offeringText:SetWidth(FAV_OFFERING_WIDTH)
     row.offeringText:SetJustifyH("LEFT")
 
@@ -180,8 +187,9 @@ function UI:BuildFavoritesTab(addTab)
     -- Table headers: gold column headers over a hairline divider, the same
     -- treatment the Find and My Portals tables use. The Mage header fronts
     -- the two-line driver block (the presence dot starts the block at
-    -- row-local x=0, so its header sits on the 12px margin); the Note header
-    -- the note column; the Remove header (MUB-70) the remove-icon column.
+    -- row-local x=0, so its header sits on the 12px margin); the Rating/Status
+    -- header (MUB-83) the rating + offering column; the Note header the note
+    -- column; the Remove header (MUB-70) the remove-icon column.
     -- Each header anchors at the content frame's 12px margin plus the
     -- column's row-local x, so the header text starts at the same absolute x
     -- as the cell below it: the scroll frame places the rows 12px right of
@@ -189,6 +197,7 @@ function UI:BuildFavoritesTab(addTab)
     -- column x would sit 12px left of its cell.
     self.favHeaders = {
         AddHeader(favorites, "Mage", FAV_NAME_X, -14, FAV_NAME_WIDTH),
+        AddHeader(favorites, "Rating/Status", 12 + FAV_RS_X, -14, 90),
         AddHeader(favorites, "Note", 12 + FAV_NOTE_X, -14, 400),
         AddHeader(favorites, "Remove", 12 + FAV_REMOVE_X, -14, 60),
     }
@@ -245,20 +254,15 @@ function UI:RefreshFavorites()
         row.noteEdit.driverName = record.name
 
         -- The two-line driver block, driven entirely by the live state: the
-        -- presence circle and the status label always show; the location,
-        -- the rating and the offering indicator hide when the state cannot
-        -- ground them (an offline favorite knows nothing about the driver).
+        -- presence circle always shows (it carries presence now that the
+        -- online/offline label is gone, MUB-83); the rating hides when the
+        -- state cannot ground one; the offering status always shows.
         local state = ServicesMod.FavoriteState(record.name)
         row.presenceDot:SetAtlas(state.online and ConstantsMod.PresenceDots.Online
             or ConstantsMod.PresenceDots.Offline)
         row.nameText:SetText(ConstantsMod.MageNameColor .. UtilMod.ShortName(record.name) .. "|r")
         -- The name button whispers to the live listing's address, else the name.
         row.nameButton.whisperName = state.whisperAddress or record.name
-        if state.online then
-            row.statusText:SetText("|cff78c778Online|r")
-        else
-            row.statusText:SetText("|cffcc7777Offline|r")
-        end
         if state.online and state.zone then
             row.zoneText:SetText(state.zone)
             row.zoneText:Show()
@@ -273,12 +277,15 @@ function UI:RefreshFavorites()
             row.ratingIcon:Hide()
             row.ratingText:Hide()
         end
+        -- The offering status is explicit: green "Offering" with a fresh
+        -- listing, grey "Not Offering" otherwise. The dot already reads
+        -- presence, so this line only carries the offering state.
         if state.offering then
             row.offeringText:SetText("|cff78c778Offering|r")
-            row.offeringText:Show()
         else
-            row.offeringText:Hide()
+            row.offeringText:SetText("|cff8c8c8cNot Offering|r")
         end
+        row.offeringText:Show()
 
         WidgetsMod.SetControlTooltip(row.removeButton, "Remove " .. record.name .. " from your favorites.")
         -- The hairline divides this block from the block below it; the last

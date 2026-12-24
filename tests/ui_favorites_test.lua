@@ -148,23 +148,29 @@ T.test("MUB-55: the Favorites tab is a table with a remove icon column", functio
     local ui = openWindow(client)
     ui:SelectTab("favorites")
 
-    -- Table headers over a hairline divider.
-    T.eq(#ui.favHeaders, 3, "the favorites table carries three headers")
+    -- Table headers over a hairline divider. MUB-83 adds the Rating/Status
+    -- column between Mage and Note: the two-line driver block reads the
+    -- rating on line 1 and the offering status on line 2 under one header.
+    T.eq(#ui.favHeaders, 4, "the favorites table carries four headers")
     T.eq(ui.favHeaders[1].text, "Mage", "the name column header reads Mage")
-    T.eq(ui.favHeaders[2].text, "Note", "the note column header reads Note")
-    T.eq(ui.favHeaders[3].text, "Remove", "the remove column header reads Remove (MUB-70)")
-    for index = 1, 3 do
+    T.eq(ui.favHeaders[2].text, "Rating/Status", "the status column header reads Rating/Status (MUB-83)")
+    T.eq(ui.favHeaders[3].text, "Note", "the note column header reads Note")
+    T.eq(ui.favHeaders[4].text, "Remove", "the remove column header reads Remove (MUB-70)")
+    for index = 1, 4 do
         T.eq(ui.favHeaders[index].points[1][5], -14, "header " .. index .. " sits on the header row")
         T.eq(ui.favHeaders[index].textColor[1], 1, "header " .. index .. " is gold")
         T.eq(ui.favHeaders[index].textColor[2], 0.82, "header " .. index .. " keeps the selection gold")
     end
+    -- The Rating/Status header fronts the status column (MUB-83): the rating
+    -- and offering cells sit at row-local 135, the header at 12+135.
+    T.eq(ui.favHeaders[2].points[1][4], 147, "the Rating/Status header starts at the status column")
     -- The Remove header left-aligns with the icon column like every cell
     -- (MUB-72): the icon sits at row-local 630..650, the content frame's
     -- 642..662 past the scroll frame's 12px offset; the 60px header box
     -- at x=642 starts its text on it.
-    T.eq(ui.favHeaders[3].justifyH, "LEFT", "the Remove header left-aligns with the icon")
-    T.eq(ui.favHeaders[3].width, 60, "the Remove header box is 60px wide")
-    T.eq(ui.favHeaders[3].points[1][4], 642, "the header starts at the icon column")
+    T.eq(ui.favHeaders[4].justifyH, "LEFT", "the Remove header left-aligns with the icon")
+    T.eq(ui.favHeaders[4].width, 60, "the Remove header box is 60px wide")
+    T.eq(ui.favHeaders[4].points[1][4], 642, "the header starts at the icon column")
     T.eq(ui.favHeaderDivider.width, 1228, "the divider spans the content width")
     T.eq(ui.favHeaderDivider.points[1][5], -30, "the divider sits below the headers")
     T.eq(ui.favHeaderDivider.colorTexture[4], 0.25, "the divider uses the hairline treatment")
@@ -180,7 +186,7 @@ T.test("MUB-55: the Favorites tab is a table with a remove icon column", functio
     -- The columns align with the headers (MUB-72): the scroll frame's 12px
     -- offset puts a cell at row-local x twelve pixels right of the content
     -- frame, so the header at 12 + colX shares the cell's absolute x.
-    T.eq(ui.favHeaders[2].points[1][4] - 12, row.noteEdit.points[1][4],
+    T.eq(ui.favHeaders[3].points[1][4] - 12, row.noteEdit.points[1][4],
         "the Note header and the note box share one x")
     T.eq(row.nameText.points[1][4] + row.presenceDot.points[1][4] - row.presenceDot.width, 0,
         "the presence dot starts the name column at the list margin")
@@ -196,7 +202,7 @@ T.test("MUB-55: the Favorites tab is a table with a remove icon column", functio
     T.eq(remove.points[1][2], row, "relative to the row itself")
     T.eq(remove.points[1][4], 630, "eighteen pixels past the shortened note box")
     T.eq(remove.points[1][5], -11, "and centered in the two-line row")
-    T.eq(ui.favHeaders[3].points[1][4] - 12, remove.points[1][4],
+    T.eq(ui.favHeaders[4].points[1][4] - 12, remove.points[1][4],
         "the Remove header and the icon share one x")
     T.eq(row.removeIcon.texture, client.env.Muber.Constants.RemoveIcon,
         "the icon is the bundled remove art")
@@ -296,34 +302,38 @@ T.test("MUB-55 v2: the two-line driver block shows presence, location, rating an
     }
     ui:Refresh()
 
-    -- Zed: the offering block reads complete.
+    -- Zed: the offering block reads complete. MUB-83 drops the online/offline
+    -- text (the dot carries presence) and moves the rating onto line 1, with
+    -- the offering status on line 2 under the Rating/Status column.
     T.eq(zed.presenceDot.atlas, "friends-status-online", "Zed's dot reads online")
     T.eq(zed.nameText.text, "|cff3FC7EBZed Archer|r", "the name rides in mage blue")
-    T.eq(zed.statusText.text, "|cff78c778Online|r", "Zed's status label reads Online in green")
+    T.ok(zed.statusText == nil, "the online/offline label is gone (MUB-83)")
     T.eq(zed.zoneText.text, "Orgrimmar", "the listing zone shows")
     T.ok(zed.zoneText.shown, "the zone shows while online")
     T.ok(zed.ratingIcon.shown and zed.ratingText.shown, "the rating shows with the star icon")
+    T.eq(zed.ratingText.points[1][5], -3, "the rating sits on line 1 (MUB-83)")
     T.eq(zed.ratingText.text, "4.5", "the rating renders to one decimal")
     T.eq(zed.ratingIcon.texture, client.env.Muber.Constants.StarIcon, "the rating star is the bundled art")
+    T.eq(zed.offeringText.points[1][5], -21, "the offering status sits on line 2 (MUB-83)")
     T.eq(zed.offeringText.text, "|cff78c778Offering|r", "the offering indicator reads green")
     T.ok(zed.offeringText.shown, "the offering indicator shows with a fresh listing")
 
-    -- Abel: online without an offer - zone from presence, no rating, no
-    -- offering indicator.
+    -- Abel: online without an offer - zone from presence, no rating, and the
+    -- explicit "Not Offering" status (the dot still reads online).
     T.eq(abel.presenceDot.atlas, "friends-status-online", "Abel's dot reads online")
-    T.eq(abel.statusText.text, "|cff78c778Online|r", "Abel's status label reads Online")
     T.eq(abel.zoneText.text, "Thunder Bluff", "the presence zone shows")
     T.ok(abel.zoneText.shown, "the zone shows while online")
     T.ok(not abel.ratingIcon.shown, "no rating without a fresh listing")
     T.ok(not abel.ratingText.shown, "no rating text without a fresh listing")
-    T.ok(not abel.offeringText.shown, "no offering indicator without a listing")
+    T.eq(abel.offeringText.text, "|cff8c8c8cNot Offering|r", "online without a listing reads Not Offering")
+    T.ok(abel.offeringText.shown, "the offering status always shows (MUB-83)")
 
-    -- Kara: nothing known - the offline half of the row.
+    -- Kara: nothing known - offline, no zone, no rating, explicit Not Offering.
     T.eq(kara.presenceDot.atlas, "friends-status-busy", "Kara's dot reads offline in red")
-    T.eq(kara.statusText.text, "|cffcc7777Offline|r", "Kara's status label reads Offline in red")
     T.ok(not kara.zoneText.shown, "no location while offline")
     T.ok(not kara.ratingIcon.shown, "no rating while offline")
-    T.ok(not kara.offeringText.shown, "no offering indicator while offline")
+    T.eq(kara.offeringText.text, "|cff8c8c8cNot Offering|r", "offline reads Not Offering (MUB-83)")
+    T.ok(kara.offeringText.shown, "the offering status always shows (MUB-83)")
 
     -- The note box centers on the two-line content block and the geometry
     -- constants hold.
