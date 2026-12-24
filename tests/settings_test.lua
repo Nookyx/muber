@@ -371,9 +371,9 @@ T.test("MUB-68: the sound picker offers the kit menu, the popup and the Play aud
     T.eq(ui.soundPopup.shown, false, "the popup hides after the pick")
     T.eq(ui.soundMenuButton.text, "Ready Check",
         "the menu button reads the new kit")
-    T.ok(readyItem.goldBorder.parts[1].shown, "the picked item wears the gold border")
-    T.ok(not ui.soundItems[1].goldBorder.parts[1].shown,
-        "the former pick lost its border")
+    T.ok(readyItem.check.shown, "the picked item wears the checkmark")
+    T.ok(not ui.soundItems[1].check.shown,
+        "the former pick lost its checkmark")
 
     -- The Play button auditions the saved kit even with the switch off.
     client.sounds = {}
@@ -399,7 +399,7 @@ T.test("MUB-68: the request-sound row is not built for a non-mage", function()
     T.ok(ui.showMinimapCheck, "the minimap row still exists")
     T.clean(world)
 end)
-T.test("F8: Settings carries gold section headers and reserves sound-popup space", function()
+T.test("F8: Settings carries gold section headers at the normal row pitch", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -412,9 +412,9 @@ T.test("F8: Settings carries gold section headers and reserves sound-popup space
     T.eq(headers.Diagnostics.text, "Diagnostics", "the Diagnostics section heads the test buttons")
     T.eq(headers.Network.textColor[1], 1, "section headers wear the selection gold")
     T.eq(headers.Network.textColor[2], 0.82, "section headers keep the gold green")
-    -- The kit popup is 202px tall opening downward; the next row starts
-    -- a full popup height below the picker so it never covers a row.
-    T.eq(ui.autoJoinCheck.points[1][5], ui.soundMenuButton.points[1][5] - 230,
-        "the auto-join row clears the sound popup footprint")
+    -- The popup draws at FULLSCREEN_DIALOG strata and closes on
+    -- click-away, so the next row keeps the normal 28px pitch.
+    T.eq(ui.autoJoinCheck.points[1][5], ui.soundMenuButton.points[1][5] - 28,
+        "the auto-join row follows the picker at one row pitch")
     T.clean(world)
 end)

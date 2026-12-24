@@ -110,60 +110,13 @@ local function FirstChoicePortal(listing)
     return choices[1] and choices[1].code or nil
 end
 
--- A filter dropdown: a menu button showing the current choice and a
--- popup of options, the same shape as the Settings theme and sound
--- pickers. The popup is a child of the tab content, so it hides with
--- the tab. setKey writes the choice and refreshes; RefreshFind re-syncs
--- the button text and the gold border through the returned refresh.
+-- A filter dropdown: the shared Blizzard-layout dropdown in
+-- UI/Widgets.lua (BackdropTemplate popup, checkmark rows, closes on
+-- re-click, click-away and ESC). setKey writes the choice and
+-- refreshes; RefreshFind re-syncs the button text and the checkmarks
+-- through the returned refresh.
 local function BuildFilterDropdown(parent, anchor, gap, y, width, options, getKey, setKey, tooltip)
-    local popup, items, button
-    local function RefreshDropdown()
-        local current = getKey()
-        local label = options[1] and options[1].label
-        for _, item in ipairs(items or {}) do
-            if item.key == current then item.border:Show() else item.border:Hide() end
-        end
-        for _, option in ipairs(options) do
-            if option.key == current then label = option.label end
-        end
-        button:SetText(label)
-    end
-    button = CreateButton(parent, "", 0, 0, width, 24, function()
-        if popup.shown then popup:Hide() else RefreshDropdown(); popup:Show() end
-    end, tooltip)
-    button:ClearAllPoints()
-    button:SetPoint("LEFT", anchor, "RIGHT", gap, 0)
-    button:SetPoint("TOP", parent, "TOP", 0, y)
-    popup = CreateFrame("Frame", nil, parent)
-    popup:SetSize(width, #options * 24 + 8)
-    popup:SetPoint("TOPLEFT", button, "BOTTOMLEFT", 0, -4)
-    local fill = popup:CreateTexture(nil, "BACKGROUND")
-    fill:SetSize(width, #options * 24 + 8)
-    fill:SetPoint("TOPLEFT", popup, "TOPLEFT")
-    local panelFill = ThemeMod.PanelFill()
-    fill:SetColorTexture(panelFill[1], panelFill[2], panelFill[3], panelFill[4])
-    WidgetsMod.CreateBoxedPanel(popup, 0, 0, width, #options * 24 + 8, ThemeMod.Hairline())
-    items = {}
-    for index, option in ipairs(options) do
-        local item = CreateFrame("Button", nil, popup)
-        item:SetSize(width - 8, 20)
-        item:SetPoint("TOPLEFT", popup, "TOPLEFT", 4, -4 - (index - 1) * 24)
-        item:RegisterForClicks("LeftButtonUp")
-        local text = item:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        text:SetPoint("LEFT", item, "LEFT", 6, 0)
-        text:SetJustifyH("LEFT")
-        text:SetText(option.label)
-        item.goldBorder = AddSelectionBorder(item, width - 8, 20)
-        local key = option.key
-        item:SetScript("OnClick", SafeClick(function()
-            popup:Hide()
-            setKey(key)
-        end))
-        items[index] = { key = key, border = item.goldBorder }
-    end
-    popup:SetShown(false)
-    RefreshDropdown()
-    return { button = button, items = items, refresh = RefreshDropdown }
+    return WidgetsMod.CreateDropdown(parent, anchor, gap, y, width, options, getKey, setKey, tooltip)
 end
 
 -- Mage rows are children of the Find-tab scroll child and are created on
@@ -301,20 +254,22 @@ function UI:BuildFindTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
     local find = addTab("find", "Find a Portal", tabIcons.Find)
 
-    -- The status row reads as one labelled line (MUB-63) anchored to
-    -- the top-right corner: the Connect/Disconnect toggle pins to the
-    -- right margin, the state value and presence circle chain left of
-    -- it, and the golden "MuberNet Status:" label heads the chain. A
-    -- label and its value stay together; splitting them across the tab
-    -- reads as two unrelated texts. The presence circle anchors
-    -- RIGHT-to-LEFT on the value: the value's LEFT edge midpoint is
-    -- its vertical centre, so the circle stays centred at any font
-    -- height, where a hand-computed TOPLEFT offset assumed a taller
-    -- line than GameFontNormal has and read low in game. The atlases
-    -- are set untinted in RefreshFind; the soft colors are baked into
-    -- the art, drawn at the native 19x19. The value reserves the
-    -- longest connected string's width (STATUS_VALUE_WIDTH) instead of
-    -- auto-sizing, so the label and toggle never move between states.
+    -- The status row reads as one labelled line (MUB-63) on the left:
+    -- the golden "MuberNet Status:" label at the status font size, the
+    -- state value right of it, and the Connect/Disconnect toggle right
+    -- of the value. The presence circle anchors RIGHT-to-LEFT on the
+    -- label: the label's LEFT edge midpoint is its vertical centre, so
+    -- the circle stays centred at any font height. The label
+    -- auto-sizes to its text; the value reserves the longest connected
+    -- string's width (STATUS_VALUE_WIDTH) instead, so the toggle right
+    -- of it never moves between states.
+    self.muberNetLabel = AddHeader(find, "MuberNet Status:", 37, -6, nil)
+    self.statusDot = find:CreateTexture(nil, "ARTWORK")
+    self.statusDot:SetSize(19, 19)
+    self.statusDot:SetPoint("RIGHT", self.muberNetLabel, "LEFT", -6, 0)
+    self.statusText = CreateLabel(find, "Not connected to MuberNet", 0, 0, STATUS_VALUE_WIDTH, "GameFontNormal")
+    self.statusText:ClearAllPoints()
+    self.statusText:SetPoint("LEFT", self.muberNetLabel, "RIGHT", 6, 0)
     self.connectButton = CreateButton(find, "Disconnect", 0, 0, 110, 24, function()
         if TransportMod.OnNetwork() then
             NS.Mod("Core.Commands").Disconnect()
@@ -323,20 +278,7 @@ function UI:BuildFindTab(addTab)
         end
     end, "Disconnect from MuberNet: stop all Muber traffic and stop offering portals. Reconnect here; offering restarts only from My Portals.")
     self.connectButton:ClearAllPoints()
-    self.connectButton:SetPoint("TOPRIGHT", find, "TOPRIGHT", -12, -6)
-    self.statusText = CreateLabel(find, "Not connected to MuberNet", 0, 0, STATUS_VALUE_WIDTH, "GameFontNormal")
-    self.statusText:ClearAllPoints()
-    self.statusText:SetPoint("RIGHT", self.connectButton, "LEFT", -10, 0)
-    self.statusDot = find:CreateTexture(nil, "ARTWORK")
-    self.statusDot:SetSize(19, 19)
-    self.statusDot:SetPoint("RIGHT", self.statusText, "LEFT", -6, 0)
-    self.muberNetLabel = AddHeader(find, "MuberNet Status:", 0, 0, nil)
-    self.muberNetLabel:ClearAllPoints()
-    self.muberNetLabel:SetPoint("RIGHT", self.statusDot, "LEFT", -6, 0)
-    -- Scan moved off the status row onto the city filter row,
-    -- right-aligned to the same x=1240 right
-    -- margin the lists now reach, so the status row is text only and the
-    -- list below is not squeezed beside a Scan column.
+    self.connectButton:SetPoint("LEFT", self.statusText, "RIGHT", 10, 0)
     self.scanButton = CreateButton(find, "Scan", CONTENT_WIDTH - 88, -36, 76, 24, function() ServicesMod.ScanForMages() end,
         "Ask the network for Drivers offering portals.")
 
@@ -427,6 +369,11 @@ function UI:BuildFindTab(addTab)
         MuberDB.settings.findSearch = self:GetText()
         UI:Refresh()
     end))
+    self.findSearchEdit:SetScript("OnEnterPressed", SafeClick(function(self)
+        MuberDB.settings.findSearch = self:GetText()
+        UI:Refresh()
+        self:ClearFocus()
+    end))
     SetControlTooltip(self.findSearchEdit, "Search drivers by name or zone.")
 
     local priceLabel = AddHeader(find, "Price", 0, 0, nil)
@@ -453,7 +400,6 @@ function UI:BuildFindTab(addTab)
     local hereOnlyLabel = CreateLabel(find, "In your zone only", 0, 0, 110, "GameFontHighlight")
     hereOnlyLabel:ClearAllPoints()
     hereOnlyLabel:SetPoint("LEFT", self.findHereOnlyCheck, "RIGHT", 4, 0)
-    hereOnlyLabel:SetPoint("TOP", find, "TOP", 0, -38)
 
     self.findFavFirstCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
     self.findFavFirstCheck:SetSize(24, 24)
@@ -468,7 +414,6 @@ function UI:BuildFindTab(addTab)
     local favFirstLabel = CreateLabel(find, "Favorites first", 0, 0, 120, "GameFontHighlight")
     favFirstLabel:ClearAllPoints()
     favFirstLabel:SetPoint("LEFT", self.findFavFirstCheck, "RIGHT", 4, 0)
-    favFirstLabel:SetPoint("TOP", find, "TOP", 0, -38)
 
     self.ratingDropdown = BuildFilterDropdown(find, favFirstLabel, 12, -36, 90,
         { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },

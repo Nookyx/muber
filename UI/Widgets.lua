@@ -115,6 +115,168 @@ function Widgets.AddHeader(parent, text, x, y, width)
     return label
 end
 
+-- Shared dropdown, Blizzard layout on Blizzard's surviving primitives.
+-- The UIDropDownMenu API is gone on WoW Forever (the Forever-native
+-- Posty addon replaces it for exactly this reason), so this reproduces
+-- its look from the primitives it still ships: a UIPanelButtonTemplate
+-- button with the standard down-arrow texture, a BackdropTemplate
+-- tooltip backdrop, check textures on the rows, FULLSCREEN_DIALOG
+-- strata above the window and its row hovers, and registration in
+-- UISpecialFrames so ESC closes it. A full-screen dismiss frame under
+-- the popup closes it on any click away without changing the value;
+-- re-clicking the button and picking a row close it too.
+-- opts: columns (default 1), itemWidth, itemHeight (20), pitchX,
+-- pitchY, pad (4). Returns { button, popup, items, refresh, open,
+-- close, toggle }.
+local openDropdown = nil
+local dropdownCounter = 0
+
+function Widgets.CloseOpenDropdown()
+    if openDropdown then openDropdown:close() end
+end
+
+function Widgets.CreateDropdown(parent, anchor, gap, y, width, options, getKey, setKey, tooltip, opts)
+    opts = opts or {}
+    local columns = opts.columns or 1
+    local pad = opts.pad or 4
+    local itemHeight = opts.itemHeight or 20
+    local pitchY = opts.pitchY or 24
+    local pitchX = opts.pitchX or 0
+    local itemWidth = opts.itemWidth or (width - 2 * pad)
+    if columns > 1 then width = columns * itemWidth + (columns + 1) * pad end
+    local rows = math.ceil(#options / columns)
+    local height = rows * pitchY + (columns > 1 and pad or 2 * pad)
+
+    local dropdown = {}
+    local function Refresh()
+        local current = getKey()
+        local label = options[1] and options[1].label
+        for _, option in ipairs(options) do
+            if option.key == current then label = option.label end
+        end
+        dropdown.button:SetText(label or "")
+        for _, item in ipairs(dropdown.items or {}) do
+            if item.key == current then item.check:Show() else item.check:Hide() end
+        end
+    end
+    dropdown.refresh = Refresh
+    local function Close()
+        if openDropdown == dropdown then openDropdown = nil end
+        dropdown.popup:Hide()
+        dropdown.dismiss:Hide()
+    end
+    dropdown.close = Close
+    local function Open()
+        if openDropdown and openDropdown ~= dropdown then openDropdown:close() end
+        Refresh()
+        dropdown.dismiss:Show()
+        dropdown.popup:Show()
+        openDropdown = dropdown
+    end
+    dropdown.open = Open
+    local function Toggle()
+        if dropdown.popup.shown then Close() else Open() end
+    end
+    dropdown.toggle = Toggle
+
+    dropdown.button = Widgets.CreateButton(parent, "", 0, 0, width, 24, Toggle, tooltip)
+    dropdown.button:ClearAllPoints()
+    if opts.position then
+        dropdown.button:SetPoint("TOPLEFT", parent, "TOPLEFT", opts.position[1], opts.position[2])
+    else
+        dropdown.button:SetPoint("LEFT", anchor, "RIGHT", gap, 0)
+        dropdown.button:SetPoint("TOP", parent, "TOP", 0, y)
+    end
+    local arrow = dropdown.button:CreateTexture(nil, "ARTWORK")
+    arrow:SetSize(16, 16)
+    arrow:SetPoint("RIGHT", dropdown.button, "RIGHT", -4, 0)
+    arrow:SetTexture("Interface\\Buttons\\UI-DropDownButton-UpDownArrow")
+
+    -- The dismiss frame is created before the popup so the popup draws
+    -- above it: any click that is not on the popup lands here and
+    -- closes the dropdown without changing the value.
+    local dismiss = CreateFrame("Frame", nil, UIParent)
+    dismiss:SetSize(4096, 4096)
+    dismiss:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    if dismiss.SetFrameStrata then dismiss:SetFrameStrata("DIALOG") end
+    dismiss:EnableMouse(true)
+    dismiss:SetScript("OnClick", Widgets.SafeClick(Close))
+    if dismiss.EnableKeyboard then dismiss:EnableKeyboard(true) end
+    dismiss:SetScript("OnKeyDown", function(_, key) if key == "ESCAPE" then Close() end end)
+    dismiss:Hide()
+    dropdown.dismiss = dismiss
+
+    dropdownCounter = dropdownCounter + 1
+    local popup = CreateFrame("Frame", "MuberDropdownPopup" .. dropdownCounter, UIParent, "BackdropTemplate")
+    if popup.SetFrameStrata then popup:SetFrameStrata("FULLSCREEN_DIALOG") end
+    if popup.SetToplevel then popup:SetToplevel(true) end
+    if popup.SetClampedToScreen then popup:SetClampedToScreen(true) end
+    popup:SetSize(width, height)
+    popup:SetPoint("TOPLEFT", dropdown.button, "BOTTOMLEFT", 0, -4)
+    if popup.SetBackdrop then
+        popup:SetBackdrop({
+            bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            tile = true, tileSize = 16, edgeSize = 16,
+            insets = { left = 4, right = 4, top = 4, bottom = 4 },
+        })
+        local panelFill = ThemeMod.PanelFill()
+        popup:SetBackdropColor(panelFill[1], panelFill[2], panelFill[3], panelFill[4])
+        local hairline = ThemeMod.Hairline()
+        popup:SetBackdropBorderColor(hairline[1], hairline[2], hairline[3])
+    else
+        local fill = popup:CreateTexture(nil, "BACKGROUND")
+        fill:SetSize(width, height)
+        fill:SetPoint("TOPLEFT", popup, "TOPLEFT")
+        local panelFill = ThemeMod.PanelFill()
+        fill:SetColorTexture(panelFill[1], panelFill[2], panelFill[3], panelFill[4])
+        Widgets.CreateBoxedPanel(popup, 0, 0, width, height, ThemeMod.Hairline())
+    end
+    if popup.EnableKeyboard then popup:EnableKeyboard(true) end
+    popup:SetScript("OnKeyDown", function(_, key) if key == "ESCAPE" then Close() end end)
+    -- ESC through the client's special-frames list, as Blizzard frames do.
+    if type(UISpecialFrames) == "table" and popup.GetName then
+        local name = popup:GetName()
+        if name then UISpecialFrames[#UISpecialFrames + 1] = name end
+    end
+    dropdown.popup = popup
+
+    dropdown.items = {}
+    for index, option in ipairs(options) do
+        local col = ((index - 1) % columns) + 1
+        local row = math.floor((index - 1) / columns) + 1
+        local item = CreateFrame("Button", nil, popup)
+        item:SetSize(itemWidth, itemHeight)
+        item:SetPoint("TOPLEFT", popup, "TOPLEFT", pad + (col - 1) * pitchX, -(pad + (row - 1) * pitchY))
+        item:RegisterForClicks("LeftButtonUp")
+        item:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+        local check = item:CreateTexture(nil, "ARTWORK")
+        check:SetSize(16, 16)
+        check:SetPoint("LEFT", item, "LEFT", 4, 0)
+        check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+        check:Hide()
+        local text = item:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        text:SetPoint("LEFT", item, "LEFT", 24, 0)
+        text:SetJustifyH("LEFT")
+        text:SetText(option.label)
+        item.label = text
+        item.check = check
+        item.width, item.height = itemWidth, itemHeight
+        for key, value in pairs(option) do
+            if key ~= "label" then item[key] = value end
+        end
+        local chosen = option.key
+        item:SetScript("OnClick", Widgets.SafeClick(function()
+            Close()
+            setKey(chosen)
+        end))
+        dropdown.items[index] = item
+    end
+    popup:Hide()
+    Refresh()
+    return dropdown
+end
+
 -- Gold selection border: four 1px strips around the control. Used for the
 -- selected tab underline alternative, the listing rows, the destination
 -- buttons and the destination filter buttons. Returns { Show, Hide }.

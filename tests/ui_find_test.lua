@@ -478,9 +478,9 @@ end)
 T.test("the status dot is vertically centred on the status label", function()
     -- The 19px circle anchored TOPLEFT at a hand-computed offset read low
     -- against GameFontNormal in game: the offset assumed a taller line than
-    -- the font has. Anchoring the dot's RIGHT edge to the value's LEFT
-    -- edge midpoint (the value's vertical centre) keeps the circle
-    -- centred on the text at any font height.
+    -- the font has. Anchoring the dot's RIGHT edge to the label's LEFT
+    -- edge midpoint keeps the circle centred on the text at any font
+    -- height. The row sits on the left, label then value then toggle.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -488,13 +488,14 @@ T.test("the status dot is vertically centred on the status label", function()
 
     local point = ui.statusDot.points[1]
     T.eq(point[1], "RIGHT", "the dot anchors by its right edge")
-    T.eq(point[2], ui.statusText, "the dot anchors to the status value itself")
-    T.eq(point[3], "LEFT", "the value's LEFT edge midpoint is the value's vertical centre")
-    T.eq(point[4], -6, "the dot keeps its 6px gap to the value")
-    T.eq(point[5], 0, "the dot shares the value's vertical centre")
+    T.eq(point[2], ui.muberNetLabel, "the dot anchors to the status label itself")
+    T.eq(point[3], "LEFT", "the label's LEFT edge midpoint is the label's vertical centre")
+    T.eq(point[4], -6, "the dot keeps its 6px gap to the label")
+    T.eq(point[5], 0, "the dot shares the label's vertical centre")
     T.eq(ui.statusDot:GetNumPoints(), 1, "the dot carries exactly one anchor")
-    T.eq(ui.connectButton.points[1][1], "TOPRIGHT", "the status row pins to the top-right corner")
-    T.eq(ui.connectButton.points[1][4], -12, "the toggle keeps the 12px right margin")
+    T.eq(ui.connectButton.points[1][1], "LEFT", "the toggle chains right of the value")
+    T.eq(ui.connectButton.points[1][2], ui.statusText, "the toggle anchors to the value")
+    T.eq(ui.connectButton.points[1][4], 10, "the toggle keeps its 10px gap to the value")
     T.clean(world)
 end)
 
@@ -817,9 +818,9 @@ end)
 T.test("the status dot is vertically centred on the status label", function()
     -- The 19px circle anchored TOPLEFT at a hand-computed offset read low
     -- against GameFontNormal in game: the offset assumed a taller line than
-    -- the font has. Anchoring the dot's RIGHT edge to the value's LEFT
-    -- edge midpoint (the value's vertical centre) keeps the circle
-    -- centred on the text at any font height.
+    -- the font has. Anchoring the dot's RIGHT edge to the label's LEFT
+    -- edge midpoint keeps the circle centred on the text at any font
+    -- height. The row sits on the left, label then value then toggle.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -827,10 +828,10 @@ T.test("the status dot is vertically centred on the status label", function()
 
     local point = ui.statusDot.points[1]
     T.eq(point[1], "RIGHT", "the dot anchors by its right edge")
-    T.eq(point[2], ui.statusText, "the dot anchors to the status value itself")
-    T.eq(point[3], "LEFT", "the value's LEFT edge midpoint is the value's vertical centre")
-    T.eq(point[4], -6, "the dot keeps its 6px gap to the value")
-    T.eq(point[5], 0, "the dot shares the value's vertical centre")
+    T.eq(point[2], ui.muberNetLabel, "the dot anchors to the status label itself")
+    T.eq(point[3], "LEFT", "the label's LEFT edge midpoint is the label's vertical centre")
+    T.eq(point[4], -6, "the dot keeps its 6px gap to the label")
+    T.eq(point[5], 0, "the dot shares the label's vertical centre")
     T.eq(ui.statusDot:GetNumPoints(), 1, "the dot carries exactly one anchor")
     T.clean(world)
 end)
@@ -1064,9 +1065,9 @@ end)
 T.test("the status dot is vertically centred on the status label", function()
     -- The 19px circle anchored TOPLEFT at a hand-computed offset read low
     -- against GameFontNormal in game: the offset assumed a taller line than
-    -- the font has. Anchoring the dot's RIGHT edge to the value's LEFT
-    -- edge midpoint (the value's vertical centre) keeps the circle
-    -- centred on the text at any font height.
+    -- the font has. Anchoring the dot's RIGHT edge to the label's LEFT
+    -- edge midpoint keeps the circle centred on the text at any font
+    -- height. The row sits on the left, label then value then toggle.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -1074,10 +1075,10 @@ T.test("the status dot is vertically centred on the status label", function()
 
     local point = ui.statusDot.points[1]
     T.eq(point[1], "RIGHT", "the dot anchors by its right edge")
-    T.eq(point[2], ui.statusText, "the dot anchors to the status value itself")
-    T.eq(point[3], "LEFT", "the value's LEFT edge midpoint is the value's vertical centre")
-    T.eq(point[4], -6, "the dot keeps its 6px gap to the value")
-    T.eq(point[5], 0, "the dot shares the value's vertical centre")
+    T.eq(point[2], ui.muberNetLabel, "the dot anchors to the status label itself")
+    T.eq(point[3], "LEFT", "the label's LEFT edge midpoint is the label's vertical centre")
+    T.eq(point[4], -6, "the dot keeps its 6px gap to the label")
+    T.eq(point[5], 0, "the dot shares the label's vertical centre")
     T.eq(ui.statusDot:GetNumPoints(), 1, "the dot carries exactly one anchor")
     T.clean(world)
 end)

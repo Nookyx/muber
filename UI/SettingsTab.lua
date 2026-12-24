@@ -95,18 +95,16 @@ function UI:BuildSettingsTab(addTab)
         -- label and toggles the popup below it; Play auditions the saved
         -- kit. Both sit on their own row, indented to the switch label,
         -- and push the remaining rows down for the mage only.
-        self.soundMenuButton = CreateButton(settings, "", 42, y, 200, 24, function()
-            UI:ToggleSoundPopup()
-        end, "Choose the chime that plays for a new portal request.")
+        self.soundButtonX, self.soundButtonY = 42, y
+        -- The menu button itself is built by BuildSoundPopup below
+        -- (shared dropdown); only its position is recorded here.
         self.soundPlayButton = CreateButton(settings, "Play", 250, y, 70, 24, function()
             ServicesMod.PlaySoundTest()
         end, "Play the chosen chime now.")
-        -- Reserve the kit popup's footprint under the picker: the popup
-        -- opens downward from the menu button and is 202px tall, so the
-        -- next row must start a full popup height below the picker or
-        -- the popup covers it. The gap reads as section breathing room
-        -- when the popup is closed.
-        y = y - SETTINGS_ROW_PITCH - 202
+        -- No reserved footprint: the popup draws at FULLSCREEN_DIALOG
+        -- strata and closes on select, re-click, click-away and ESC,
+        -- so the next row keeps the normal pitch instead of a 202px gap.
+        y = y - SETTINGS_ROW_PITCH
     end
 
     self.autoJoinCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
@@ -143,10 +141,10 @@ function UI:BuildSettingsTab(addTab)
     y = y - SETTINGS_ROW_PITCH
     -- Theme picker: the menu button reads the saved theme's label and
     -- toggles a popup of the built-in themes (palette tokens only).
-    self.themeMenuButton = CreateButton(settings, "", 56, y, 200, 24, function()
-        UI:ToggleThemePopup()
-    end, "Choose the built-in color theme. Themes change colors only, never layout.")
-    local themeLabel = CreateLabel(settings, "Theme", 14, y + 2, 38, "GameFontHighlight")
+    self.themeButtonX, self.themeButtonY = 60, y
+    -- The menu button itself is built by BuildThemePopup below
+    -- (shared dropdown); only its position is recorded here.
+    local themeLabel = CreateLabel(settings, "Theme", 14, y + 2, 42, "GameFontHighlight")
 
     self.settingsSectionHeaders.Diagnostics = AddHeader(settings, "Diagnostics", 12, y - 34, SETTINGS_WIDTH)
     -- The buttons and the footer sit below the last switch row, whatever
@@ -172,160 +170,86 @@ function UI:BuildSettingsTab(addTab)
     -- network test buttons sit inside its footprint), and only for a mage,
     -- the class that owns the sound row. The sync seeds the menu label.
     if UtilMod.IsMage() then
-        self:BuildSoundPopup(settings)
+        self:BuildSoundPopup(settings, self.soundButtonX, self.soundButtonY)
         self:UpdateSoundPopup()
     end
-    self:BuildThemePopup(settings)
+    self:BuildThemePopup(settings, self.themeButtonX, self.themeButtonY)
     self:UpdateThemePopup()
 end
 
--- The theme popup: one row per built-in theme, anchored below the
--- theme menu button. The saved theme wears the gold selection border.
--- Picking one saves MuberDB.settings.theme and rebuilds the window
--- (UI:Rebuild), because build-time colors cannot repaint through a
--- plain refresh.
-function UI:BuildThemePopup(settings)
-    local names = ThemeMod.Names()
-    local width, height = 200, #names * 24 + 8
-    local popup = CreateFrame("Frame", nil, settings)
-    popup:SetSize(width, height)
-    popup:SetPoint("TOPLEFT", self.themeMenuButton, "BOTTOMLEFT", 0, -4)
-    local fill = popup:CreateTexture(nil, "BACKGROUND")
-    fill:SetSize(width, height)
-    fill:SetPoint("TOPLEFT", popup, "TOPLEFT")
-    local panelFill = ThemeMod.PanelFill()
-    fill:SetColorTexture(panelFill[1], panelFill[2], panelFill[3], panelFill[4])
-    WidgetsMod.CreateBoxedPanel(popup, 0, 0, width, height, ThemeMod.Hairline())
-    self.themeItems = {}
-    for index, name in ipairs(names) do
-        local item = CreateFrame("Button", nil, popup)
-        item:SetSize(192, 20)
-        item:SetPoint("TOPLEFT", popup, "TOPLEFT", 4, -4 - (index - 1) * 24)
-        item:RegisterForClicks("LeftButtonUp")
-        local text = item:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        text:SetPoint("LEFT", item, "LEFT", 6, 0)
-        text:SetJustifyH("LEFT")
-        text:SetText(ThemeMod.Label(name))
-        item.themeName = name
-        item.goldBorder = WidgetsMod.AddSelectionBorder(item, 192, 20)
-        item:SetScript("OnClick", SafeClick(function()
-            MuberDB.settings.theme = name
-            UI:HideThemePopup()
-            UI:Rebuild()
-        end))
-        self.themeItems[index] = item
+-- The theme popup: the shared Blizzard-layout dropdown, one row per
+-- built-in theme with a checkmark on the saved theme. Picking one
+-- saves MuberDB.settings.theme and rebuilds the window (UI:Rebuild),
+-- because build-time colors cannot repaint through a plain refresh.
+function UI:BuildThemePopup(settings, x, y)
+    local options = {}
+    for _, name in ipairs(ThemeMod.Names()) do
+        options[#options + 1] = { key = name, label = ThemeMod.Label(name), themeName = name }
     end
-    popup:SetShown(false)
-    self.themePopup = popup
+    local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, 200, options,
+        function() return ThemeMod.CurrentName() end,
+        function(name) MuberDB.settings.theme = name; UI:Rebuild() end,
+        "Choose the built-in color theme. Themes change colors only, never layout.",
+        { itemWidth = 192, pitchY = 24, position = { x, y } })
+    self.themeDropdown = dropdown
+    self.themeMenuButton = dropdown.button
+    self.themePopup = dropdown.popup
+    self.themeItems = dropdown.items
 end
 
 function UI:ToggleThemePopup()
-    if not self.themePopup then return end
-    if self.themePopup.shown then
-        self.themePopup:Hide()
-    else
-        self:UpdateThemePopup()
-        self.themePopup:Show()
-    end
+    if self.themeDropdown then self.themeDropdown:toggle() end
 end
 
 function UI:HideThemePopup()
-    if self.themePopup then self.themePopup:Hide() end
+    if self.themeDropdown then self.themeDropdown:close() end
 end
 
 function UI:UpdateThemePopup()
-    if not self.themeMenuButton then return end
-    self.themeMenuButton:SetText(ThemeMod.Label(ThemeMod.CurrentName()))
-    for _, item in ipairs(self.themeItems or {}) do
-        if item.themeName == ThemeMod.CurrentName() then item.goldBorder:Show() else item.goldBorder:Hide() end
-    end
+    if self.themeDropdown then self.themeDropdown:refresh() end
 end
 
--- The kit popup (MUB-68): a black 0.75 fill with a hairline border,
--- anchored below the menu button. One 160x20 item per grounded kit, two
--- per row in Constants order; the saved kit wears the gold selection
--- border. The popup is a child of the tab content, so it hides with the
--- tab when another tab is selected: no stale open state outlives the tab.
-function UI:BuildSoundPopup(settings)
-    local sounds = ConstantsMod.RequestSounds
-    local rows = math.ceil(#sounds / SOUND_COLS)
-    local width = SOUND_COLS * SOUND_ITEM_W + (SOUND_COLS + 1) * SOUND_ITEM_PAD
-    local height = rows * SOUND_ROW_PITCH + SOUND_ITEM_PAD
-    local popup = CreateFrame("Frame", nil, settings)
-    popup:SetSize(width, height)
-    popup:SetPoint("TOPLEFT", self.soundMenuButton, "BOTTOMLEFT", 0, -4)
-
-    local fill = popup:CreateTexture(nil, "BACKGROUND")
-    fill:SetSize(width, height)
-    fill:SetPoint("TOPLEFT", popup, "TOPLEFT")
-    fill:SetColorTexture(0, 0, 0, 0.75)
-    WidgetsMod.CreateBoxedPanel(popup, 0, 0, width, height, { 1, 1, 1, 0.25 })
-
-    self.soundItems = {}
-    for index, entry in ipairs(sounds) do
-        local col = ((index - 1) % SOUND_COLS) + 1
-        local row = math.floor((index - 1) / SOUND_COLS) + 1
-        local item = CreateFrame("Button", nil, popup)
-        item:SetSize(SOUND_ITEM_W, SOUND_ITEM_H)
-        item:SetPoint("TOPLEFT", popup, "TOPLEFT",
-            SOUND_ITEM_PAD + (col - 1) * SOUND_COL_PITCH,
-            -(SOUND_ITEM_PAD + (row - 1) * SOUND_ROW_PITCH))
-        item:RegisterForClicks("LeftButtonUp")
-
-        local itemFill = item:CreateTexture(nil, "BACKGROUND")
-        itemFill:SetSize(SOUND_ITEM_W, SOUND_ITEM_H)
-        itemFill:SetPoint("TOPLEFT", item, "TOPLEFT")
-        itemFill:SetColorTexture(0, 0, 0, 0.75)
-        local text = item:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        text:SetPoint("LEFT", item, "LEFT", 6, 0)
-        text:SetJustifyH("LEFT")
-        text:SetText(entry.label)
-        item.label = text
-        item.kit = entry.kit
-        item.goldBorder = WidgetsMod.AddSelectionBorder(item, SOUND_ITEM_W, SOUND_ITEM_H)
-        item:SetScript("OnClick", SafeClick(function()
-            MuberDB.settings.requestSoundKit = entry.kit
-            -- Audition on pick: hearing the chime is how the choice lands.
-            ServicesMod.PlaySoundTest(entry.kit)
-            UI:HideSoundPopup()
+-- The kit popup (MUB-68): the shared Blizzard-layout dropdown, two
+-- grounded kits per row, with a checkmark on the saved kit. Picking
+-- one saves it and auditions it: hearing the chime is how the choice
+-- lands. The popup draws at FULLSCREEN_DIALOG strata, so it may
+-- overlay the rows below it; it closes on select, re-click,
+-- click-away and ESC.
+function UI:BuildSoundPopup(settings, x, y)
+    local options = {}
+    for _, entry in ipairs(ConstantsMod.RequestSounds) do
+        options[#options + 1] = { key = entry.kit, label = entry.label, kit = entry.kit }
+    end
+    local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, 0, options,
+        function() return ServicesMod.ResolveRequestSoundKit() end,
+        function(kit)
+            MuberDB.settings.requestSoundKit = kit
+            ServicesMod.PlaySoundTest(kit)
             if NS.UI then NS.UI:Refresh() end
-        end))
-        self.soundItems[index] = item
-    end
-    popup:SetShown(false)
-    self.soundPopup = popup
+        end,
+        "Choose the chime that plays for a new portal request.",
+        { columns = SOUND_COLS, itemWidth = SOUND_ITEM_W, itemHeight = SOUND_ITEM_H,
+          pitchX = SOUND_COL_PITCH, pitchY = SOUND_ROW_PITCH, pad = SOUND_ITEM_PAD,
+          position = { x, y } })
+    self.soundDropdown = dropdown
+    self.soundMenuButton = dropdown.button
+    self.soundPopup = dropdown.popup
+    self.soundItems = dropdown.items
 end
 
--- The menu button toggles the popup; opening re-syncs the selection so a
--- kit chosen on another session (or a sanitized fallback) shows correctly.
 function UI:ToggleSoundPopup()
-    if not self.soundPopup then return end
-    if self.soundPopup.shown then
-        self.soundPopup:Hide()
-    else
-        self:UpdateSoundPopup()
-        self.soundPopup:Show()
-    end
+    if self.soundDropdown then self.soundDropdown:toggle() end
 end
 
 function UI:HideSoundPopup()
-    if self.soundPopup then self.soundPopup:Hide() end
+    if self.soundDropdown then self.soundDropdown:close() end
 end
 
 -- Sync the picker to the saved kit: the menu button reads the resolved
--- kit's label and the chosen item wears the gold border. Runs on every
+-- kit's label and the chosen item wears the checkmark. Runs on every
 -- settings refresh and before the popup opens.
 function UI:UpdateSoundPopup()
-    if not self.soundMenuButton then return end
-    local kit = ServicesMod.ResolveRequestSoundKit()
-    local label = ""
-    for _, entry in ipairs(ConstantsMod.RequestSounds) do
-        if entry.kit == kit then label = entry.label; break end
-    end
-    self.soundMenuButton:SetText(label)
-    for _, item in ipairs(self.soundItems or {}) do
-        if item.kit == kit then item.goldBorder:Show() else item.goldBorder:Hide() end
-    end
+    if self.soundDropdown then self.soundDropdown:refresh() end
 end
 
 function UI:RefreshSettings()

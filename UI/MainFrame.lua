@@ -102,6 +102,9 @@ function UI:SelectTab(id)
     if not tab then return end
     if not UtilMod.CanMutateUI() then return end
     self.activeTab = id
+    -- A dropdown popup is parented to UIParent, so hiding its tab
+    -- would leave it floating; close it on every tab switch.
+    if WidgetsMod.CloseOpenDropdown then WidgetsMod.CloseOpenDropdown() end
     for tabId, entry in pairs(self.tabs) do
         local active = (tabId == id)
         entry.content:SetShown(active)

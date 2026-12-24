@@ -96,7 +96,21 @@ the local-file tools default to the first install found - retail - so pass
    question costs one exchange, a wrong guess costs a retraction.
 2. Use Lua 5.1 syntax only. No LuaJIT-only or Lua 5.2+ features.
 3. Keep the addon dependency-free: no external libraries, no Ace3 or similar
-   frameworks, no network access.
+   frameworks, no network access, and no runtime dependency on another addon
+   (including Wuber). Blizzard's own UI is the client, not a dependency:
+   using Blizzard UI components and templates that the client ships
+   (`BasicFrameTemplateWithInset`, `UIPanelButtonTemplate`,
+   `UICheckButtonTemplate`, `InputBoxTemplate`,
+   `UIPanelScrollFrameTemplate`, `BackdropTemplate`, `GameTooltip`,
+   `ChatFrameUtil`, Blizzard textures and atlases) is always allowed and
+   preferred over rebuilding the same control by hand. When a Blizzard
+   component exists for a job, use it; hand-roll only what Blizzard does
+   not offer (tab buttons, selection borders, row hovers) or what the
+   supported client has removed (the `UIDropDownMenu` API is gone on
+   WoW Forever; reproduce its layout from the surviving primitives -
+   `BackdropTemplate`, check textures, `FULLSCREEN_DIALOG` strata and
+   `UISpecialFrames` - the way the Forever-native Posty addon does, and
+   guard every such API with a type check per rule 5).
 4. Never call live WoW API during file load. Put live reads inside functions
    or guarded initialization. `tools/check.lua` fails on load-time access to
    known WoW globals (see its `FORBIDDEN` list).
@@ -184,7 +198,15 @@ the local-file tools default to the first install found - retail - so pass
 - Every table header divider leaves a 6px gap before the first data row, on
   every tab.
 - Icon-plus-text rows center the icon and the text on one vertical line: the
-  My Portals food/water, default price and driver note pattern.
+  My Portals food/water, default price and driver note pattern. Every
+  element of a data row shares that one vertical center: in My Portals
+  the city label, the "(unlearned)" marker, the Offer checkbox and the
+  price box all sit centered on the row icon, never hand-offset with a
+  TOPLEFT y that drifts above the icon.
+- A checkbox or radio label anchors `LEFT` to the control's `RIGHT` edge
+  and nothing else: never add a second `TOP`/`TOPLEFT` anchor to it. A
+  second vertical anchor overrides the `LEFT` anchor's midpoint
+  centering and leaves the label sitting above or below its checkbox.
 - Gold and price amounts render in the shared header gold (`NS.GoldColor`,
   `Core/Constants.lua`) everywhere; never inline the gold triple.
 - Selectable data rows (a click selects or toggles something) carry the
