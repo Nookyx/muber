@@ -352,6 +352,8 @@ NS.Defaults = {
         autoJoin = true,
         showMinimap = true,
         theme = "Classic",
+        findSearch = "",
+        findPriceFilter = "Any",
     },
     network = {
         enabled = true,     -- Network presence is independent of portal-service availability.

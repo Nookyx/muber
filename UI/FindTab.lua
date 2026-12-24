@@ -34,7 +34,7 @@ local LIST_WIDTH = LayoutMod.FindListWidth
 -- pitch. The band between the list and the request box keeps its spacing
 -- after the note line moved into the Note column (MUB-36).
 local LIST_VIEWPORT = LayoutMod.FindViewport
-local ROW_PITCH, ROW_HEIGHT = LayoutMod.FindRowPitch, LayoutMod.FindRowHeight
+local ROW_PITCH, ROW_HEIGHT = LayoutMod.DraftCardPitch, LayoutMod.DraftCardHeight
 local ROW_WIDTH = LIST_WIDTH
 -- The name column fits the 25-char Forever name cap (character creation
 -- caps each name field at 12 letters - letters="12" in the client's own
@@ -62,7 +62,7 @@ local NOTE_COL_MAX_CHARS = ConstantsMod.NoteMaxChars
 -- The rating column sits between the note column and the Favorite toggle:
 -- the driver's average rating, so every user sees every driver's score
 -- while browsing, not only the favorites they track.
-local RATING_COL_X, RATING_ICON_SIZE = 1006, 16
+local RATING_COL_X, RATING_ICON_SIZE = 900, 16
 -- The Favorite toggle left-aligns on its column like every other cell; the
 -- header above it reaches the x=1240 right margin.
 local FAV_COL_X = 1164
@@ -129,7 +129,7 @@ end
 local function CreateMageRow(scrollChild, index)
     local row = CreateFrame("Button", nil, scrollChild)
     row:SetSize(ROW_WIDTH, ROW_HEIGHT)
-    row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, -((index - 1) * ROW_PITCH))
+    row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, 0)
     row:RegisterForClicks("LeftButtonUp")
 
     AddRowHover(row)
@@ -138,7 +138,7 @@ local function CreateMageRow(scrollChild, index)
     -- row at any font height; the old TOPLEFT y-offset assumed a taller
     -- line than GameFontHighlight has and read low in game.
     row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    row.nameText:SetPoint("LEFT", row, "LEFT", NAME_COL_X, 0)
+    row.nameText:SetPoint("TOPLEFT", row, "TOPLEFT", NAME_COL_X, -6)
     row.nameText:SetWidth(NAME_COL_WIDTH)
     row.nameText:SetJustifyH("LEFT")
     -- Wrap off: the column is sized for the 25-char cap, but a FontString
@@ -159,7 +159,7 @@ local function CreateMageRow(scrollChild, index)
     end))
 
     row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    row.zoneText:SetPoint("LEFT", row, "LEFT", ZONE_COL_X, 0)
+    row.zoneText:SetPoint("TOPLEFT", row, "TOPLEFT", ZONE_COL_X, -6)
     row.zoneText:SetWidth(ZONE_COL_WIDTH)
     row.zoneText:SetJustifyH("LEFT")
 
@@ -167,7 +167,7 @@ local function CreateMageRow(scrollChild, index)
     for slot = 1, DEST_MAX do
         local icon = row:CreateTexture(nil, "ARTWORK")
         icon:SetSize(PORTAL_ICON_SIZE, PORTAL_ICON_SIZE)
-        icon:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -3)
+        icon:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -34)
         icon:Hide()
         -- The city-name tooltip rides on a transparent hover frame over the
         -- icon, not on the icon texture itself: a Texture is a visual-only
@@ -177,7 +177,7 @@ local function CreateMageRow(scrollChild, index)
         -- destination buttons split icon and button the same way).
         local hover = CreateFrame("Frame", nil, row)
         hover:SetSize(PORTAL_ICON_SIZE, PORTAL_ICON_SIZE)
-        hover:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -3)
+        hover:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -34)
         hover:EnableMouse(true)
         hover:Hide()
         local price = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -190,7 +190,7 @@ local function CreateMageRow(scrollChild, index)
     -- The driver's beacon note (MUB-36): single line, truncated to the
     -- column; RefreshFind hides it when the listing carries no note.
     row.noteText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    row.noteText:SetPoint("LEFT", row, "LEFT", NOTE_COL_X, 0)
+    row.noteText:SetPoint("TOPLEFT", row, "TOPLEFT", NOTE_COL_X, -34)
     row.noteText:SetWidth(NOTE_COL_WIDTH)
     row.noteText:SetJustifyH("LEFT")
     row.noteText:Hide()
@@ -203,7 +203,7 @@ local function CreateMageRow(scrollChild, index)
     -- 26px row and the text centers on the icon, one vertical line.
     row.ratingIcon = row:CreateTexture(nil, "ARTWORK")
     row.ratingIcon:SetSize(RATING_ICON_SIZE, RATING_ICON_SIZE)
-    row.ratingIcon:SetPoint("TOPLEFT", row, "TOPLEFT", RATING_COL_X, -(ROW_HEIGHT - RATING_ICON_SIZE) / 2)
+    row.ratingIcon:SetPoint("TOPLEFT", row, "TOPLEFT", RATING_COL_X, -6)
     row.ratingIcon:SetTexture(ConstantsMod.StarIcon)
     row.ratingIcon:Hide()
     row.ratingText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -220,7 +220,7 @@ local function CreateMageRow(scrollChild, index)
     -- driver.
     row.favButton = CreateFrame("Button", nil, row)
     row.favButton:SetSize(20, 20)
-    row.favButton:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_COL_X, -3)
+    row.favButton:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_COL_X, -6)
     row.favButton:RegisterForClicks("LeftButtonUp")
     row.favIcon = row.favButton:CreateTexture(nil, "ARTWORK")
     row.favIcon:SetSize(20, 20)
@@ -350,53 +350,102 @@ function UI:BuildFindTab(addTab)
         end
     end
 
-    -- Column headers over the list, yellow, with a hairline divider
-    -- between the header row and the first listing. Each header anchors at
-    -- the list margin (12, the scroll frame's x) plus its column x, so the
-    -- header text starts at the same absolute x as the cells below it.
-    self.findHeaders = {
-        AddHeader(find, "Mage", 12 + NAME_COL_X, -66, NAME_COL_WIDTH),
-        AddHeader(find, "Zone", 12 + ZONE_COL_X, -66, ZONE_COL_WIDTH),
-        AddHeader(find, "Portals", 12 + PORTAL_COL_X, -66, 200),
-        AddHeader(find, "Note", 12 + NOTE_COL_X, -66, NOTE_COL_WIDTH),
-        AddHeader(find, "Rating", 12 + RATING_COL_X, -66, 80),
-        -- Favorite over the toggle column: the header reaches the x=1240
-        -- right margin.
-        AddHeader(find, "Favorite", 12 + FAV_COL_X, -66, 64),
-    }
+    -- Search and price filter row: name/zone search (case-insensitive,
+    -- NameKey-style normalization) and a price filter over the filtered
+    -- city, else the driver's cheapest offer. Both persist in
+    -- MuberDB.settings (findSearch, findPriceFilter).
+    self.findSearchEdit = CreateFrame("EditBox", nil, find, "InputBoxTemplate")
+    self.findSearchEdit:SetSize(300, 24)
+    self.findSearchEdit:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -64)
+    self.findSearchEdit:SetAutoFocus(false)
+    self.findSearchEdit:SetMaxLetters(48)
+    self.findSearchEdit:SetText((MuberDB and MuberDB.settings and MuberDB.settings.findSearch) or "")
+    self.findSearchEdit:SetScript("OnEditFocusLost", SafeClick(function(self)
+        MuberDB.settings.findSearch = self:GetText()
+        UI:Refresh()
+    end))
+    SetControlTooltip(self.findSearchEdit, "Search drivers by name or zone.")
+    self.priceFilterLabel = AddHeader(find, "Price", 330, -70, nil)
+    self.priceFilterButtons = {}
+    local priceChoices = { { key = "Any", label = "Any" }, { key = "Free", label = "Free" }, { key = "1", label = "<=1g" }, { key = "2", label = "<=2g" } }
+    for _, choice in ipairs(priceChoices) do
+        local button = CreateButton(find, choice.label, 0, 0, 52, 24, function()
+            MuberDB.settings.findPriceFilter = choice.key
+            UI:Refresh()
+        end, "Filter drivers by price: " .. choice.label .. ".")
+        button:ClearAllPoints()
+        local prev = self.priceFilterButtons[#self.priceFilterButtons] and self.priceFilterButtons[#self.priceFilterButtons].button or self.priceFilterLabel
+        if prev == self.priceFilterLabel then
+            button:SetPoint("LEFT", prev, "RIGHT", 6, 0)
+        else
+            button:SetPoint("LEFT", prev, "RIGHT", 6, 0)
+        end
+        button:SetPoint("TOP", find, "TOP", 0, -64)
+        self.priceFilterButtons[#self.priceFilterButtons + 1] = {
+            key = choice.key, button = button, border = AddSelectionBorder(button, 52, 24),
+        }
+    end
+
+    -- The section headers ("Here now" / "Elsewhere") render inside the
+    -- scroll child above each group; a hairline divider separates the
+    -- filter rows from the list, 6px above the first entry.
     local findHeaderDivider = find:CreateTexture(nil, "ARTWORK")
     findHeaderDivider:SetSize(LIST_WIDTH, 1)
-    -- The divider sits 16px below the header top edge (4px of clearance
-    -- under the taller GameFontNormal header box), and the first data row
-    -- starts 6px below the divider: the standard table gap.
-    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -82)
+    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -96)
     findHeaderDivider:SetColorTexture(1, 1, 1, 0.25)
     self.findHeaderDivider = findHeaderDivider
 
-    -- The mage list lives in a scroll frame so any listing count is
+    -- The driver list lives in a scroll frame so any listing count is
     -- reachable. The template ships wheel handlers but the client only
     -- dispatches wheel events to frames that opt in, so enable it once
     -- here, at creation time.
     local mageScroll = CreateFrame("ScrollFrame", nil, find, "UIPanelScrollFrameTemplate")
     mageScroll:SetSize(LIST_WIDTH, LIST_VIEWPORT)
-    mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -89)
+    mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -103)
     mageScroll:EnableMouseWheel(true)
     local mageScrollChild = CreateFrame("Frame", nil, mageScroll)
     mageScroll:SetScrollChild(mageScrollChild)
     mageScrollChild:SetSize(LIST_WIDTH, ROW_PITCH)
     self.mageScroll = mageScroll
     self.mageScrollChild = mageScrollChild
+    self.findSectionHeaders = {}
+    -- Keyboard navigation: up/down moves the selection through the
+    -- visible listings, Enter requests the selected portal.
+    if type(mageScrollChild.EnableKeyboard) == "function" then
+        pcall(mageScrollChild.EnableKeyboard, mageScrollChild, true)
+    end
+    mageScrollChild:SetScript("OnKeyDown", SafeClick(function(self, key)
+        local visible = UI.findVisible or {}
+        if key == "UP" or key == "DOWN" then
+            if #visible == 0 then return end
+            local index = UI.findSelectionIndex or 0
+            index = key == "UP" and math.max(1, index - 1) or math.min(#visible, index + 1)
+            if index ~= UI.findSelectionIndex then
+                UI.findSelectionIndex = index
+                UI.selectedMage = visible[index]
+                UI.selectedPortal = FirstChoicePortal(NS.State.listings[UtilMod.NameKey(visible[index])])
+                UI:Refresh()
+            end
+        elseif key == "RETURN" or key == "ENTER" then
+            if UI.requestButton then
+                local handler = UI.requestButton:GetScript("OnClick")
+                if handler then handler(UI.requestButton) end
+            end
+        end
+    end))
 
     -- Rows are children of the scroll child and are created on demand by
     -- RefreshFind() (CreateMageRow above), so the pool covers any count.
     self.mageRows = {}
+    self.findVisible = {}
+    self.findSelectionIndex = nil
 
     -- Re-centered on the 340px viewport ((89 + 429) / 2 = 259). MUB-54:
     -- the empty message reads in the larger highlight font; the rest of the
     -- tab keeps the small font.
     self.emptyState = CreateLabel(find,
         "No Drivers are offering portals right now. Click Scan to ask the network.",
-        12, -259, LIST_WIDTH, "GameFontHighlight")
+        12, -283, LIST_WIDTH, "GameFontHighlight")
     self.emptyState:SetJustifyH("CENTER")
     self.emptyState:SetShown(false)
 
@@ -626,19 +675,90 @@ function UI:RefreshFind()
     end
 
     -- The list itself comes from the service so the UI never sorts or
-    -- compares zones itself.
+    -- compares zones itself. The search and price filters then apply
+    -- locally, and the sorted result renders as two sections:
+    -- "Here now" (the player's zone) then "Elsewhere".
     local mages = ServicesMod.ListingsForFinder(self.findFilter)
-    local rows = self.mageRows
-    for index, listing in ipairs(mages) do
-        local row = rows[index]
-        if not row then
-            -- Rows are created on demand so any listing count is reachable.
-            -- This follows the panel's existing pattern: the whole window is
-            -- built and mutated outside combat gating; the only lockdown
-            -- deferrals in the codebase live in Core/Net/Transport.
-            row = CreateMageRow(self.mageScrollChild, index)
-            rows[index] = row
+    -- Price filter: Any / Free / at most 1g / at most 2g. Against the
+    -- filtered city when one is selected, else the cheapest offer.
+    local priceFilter = (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any"
+    if priceFilter ~= "Any" then
+        local limit = priceFilter == "Free" and 0 or tonumber(priceFilter)
+        local kept = {}
+        for _, listing in ipairs(mages) do
+            local price
+            if self.findFilter then price = (listing.prices or {})[self.findFilter]
+            else
+                for _, candidate in pairs(listing.prices or {}) do
+                    if price == nil or candidate < price then price = candidate end
+                end
+            end
+            if price ~= nil and price <= limit then kept[#kept + 1] = listing end
         end
+        mages = kept
+    end
+    -- Search: case-insensitive, NameKey-style (spaces and dashes
+    -- collapse), against name and zone.
+    local query = UtilMod.NameKey(MuberDB and MuberDB.settings and MuberDB.settings.findSearch)
+    if query then
+        local kept = {}
+        for _, listing in ipairs(mages) do
+            if (UtilMod.NameKey(listing.name) or ""):find(query, 1, true)
+                or (UtilMod.NameKey(listing.zone) or ""):find(query, 1, true) then
+                kept[#kept + 1] = listing
+            end
+        end
+        mages = kept
+    end
+    self.findVisible = {}
+    for _, listing in ipairs(mages) do self.findVisible[#self.findVisible + 1] = listing.name end
+
+    -- Price-filter borders: exactly one selected.
+    for _, entry in ipairs(self.priceFilterButtons or {}) do
+        if entry.key == priceFilter then entry.border:Show() else entry.border:Hide() end
+    end
+
+    -- Section headers pool (two groups at most).
+    local function sectionHeader(index)
+        local header = self.findSectionHeaders[index]
+        if not header then
+            header = CreateLabel(self.mageScrollChild, "", 0, 0, LIST_WIDTH, "GameFontNormal")
+            header:SetTextColor(unpack(ThemeMod.Gold()))
+            self.findSectionHeaders[index] = header
+        end
+        return header
+    end
+    local playerZone = UtilMod.ZoneName()
+    local hereCount, awayCount = 0, 0
+    for _, listing in ipairs(mages) do
+        if listing.zone == playerZone then hereCount = hereCount + 1 else awayCount = awayCount + 1 end
+    end
+
+    local rows = self.mageRows
+    local rowIndex, yOffset, headerIndex = 0, 0, 0
+    local currentGroup
+    for _, listing in ipairs(mages) do
+        local group = listing.zone == playerZone and "here" or "away"
+        if group ~= currentGroup then
+            currentGroup = group
+            headerIndex = headerIndex + 1
+            local header = sectionHeader(headerIndex)
+            header:ClearAllPoints()
+            header:SetPoint("TOPLEFT", self.mageScrollChild, "TOPLEFT", 0, -yOffset)
+            header:SetText((group == "here" and "Here now (" or "Elsewhere (") .. tostring(group == "here" and hereCount or awayCount) .. ")")
+            header:Show()
+            yOffset = yOffset + LayoutMod.DraftRowPitch
+        end
+        rowIndex = rowIndex + 1
+        local row = rows[rowIndex]
+        if not row then
+            -- Cards are created on demand so any listing count is reachable.
+            row = CreateMageRow(self.mageScrollChild, rowIndex)
+            rows[rowIndex] = row
+        end
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", self.mageScrollChild, "TOPLEFT", 0, -yOffset)
+        yOffset = yOffset + ROW_PITCH
         row.mageName = listing.name
         row:Show()
         -- Mage blue on every driver name (MUB-60): the class color marks a
@@ -649,6 +769,7 @@ function UI:RefreshFind()
         row.zoneText:SetText(listing.zone or "Unknown")
         local selected = (self.selectedMage == listing.name)
         if selected then row.border:Show() else row.border:Hide() end
+        if selected then self.findSelectionIndex = rowIndex end
 
         -- One icon plus price per offered portal, own faction only (beacons
         -- are same-faction anyway; the check keeps injected listings honest).
@@ -679,8 +800,8 @@ function UI:RefreshFind()
             row.cells[slot].price:Hide()
         end
 
-        -- The driver's beacon note (MUB-36), truncated to the column and
-        -- hidden when the listing carries none.
+        -- The driver's beacon note (MUB-36), truncated and hidden
+        -- when the listing carries none.
         if type(listing.note) == "string" and listing.note ~= "" then
             row.noteText:SetText(TruncateNote(listing.note))
             row.noteText:Show()
@@ -689,10 +810,9 @@ function UI:RefreshFind()
         end
 
         -- The driver's average rating (beacon field 11), shown for every
-        -- listing so all users see each driver's score while browsing, not
-        -- only the favorites they track. A driver with no reviews yet gets
-        -- the same star dimmed grey beside a "(no rating)" label, so the
-        -- column never renders a blank cell mid-list.
+        -- listing. A driver with no reviews yet gets the star dimmed
+        -- beside a "(no rating)" label, so a card never renders a
+        -- blank rating cell.
         local rating = listing.rating
         if rating then
             row.ratingIcon:SetVertexColor(1, 1, 1)
@@ -717,17 +837,22 @@ function UI:RefreshFind()
             and ("Remove " .. listing.name .. " from your favorites.")
             or ("Add " .. listing.name .. " to your favorites."))
     end
-    for index = #mages + 1, #rows do
+    for index = rowIndex + 1, #rows do
         rows[index].mageName = nil
         rows[index].favButton.mageName = nil
         rows[index]:Hide()
     end
-
-    self.emptyState:SetShown(#mages == 0)
+    for index = headerIndex + 1, #self.findSectionHeaders do
+        self.findSectionHeaders[index]:Hide()
+    end
 
     -- Size the scroll child to the used extent and clamp the offset so a
     -- shrunken list cannot leave the view scrolled past the last row.
-    self.mageScrollChild:SetSize(LIST_WIDTH, #mages * ROW_PITCH)
+    self.mageScrollChild:SetSize(LIST_WIDTH, yOffset)
+    self.emptyState:SetShown(#mages == 0)
+
+    -- Clamp the offset so a shrunken list cannot leave the view
+    -- scrolled past the last row.
     local scrollRange = self.mageScroll:GetVerticalScrollRange()
     if self.mageScroll:GetVerticalScroll() > scrollRange then
         self.mageScroll:SetVerticalScroll(scrollRange)
@@ -740,7 +865,7 @@ function UI:RefreshFind()
     local selectedKey = self.selectedMage and UtilMod.NameKey(self.selectedMage)
     local selected = selectedKey and NS.State.listings[selectedKey]
     if selected then
-        local expired = UtilMod.Now() - (selected.seen or 0) > ConstantsMod.ListingTTL
+        local expired = UtilMod.Now() - (selected.seen or 0) > ConstantsMod.ListingTTLFor(selected)
         local hidden = self.findFilter and (selected.prices or {})[self.findFilter] == nil
         if expired or hidden then
             self.selectedMage, self.selectedPortal = nil, nil

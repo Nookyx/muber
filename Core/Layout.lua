@@ -22,12 +22,12 @@ Layout.HeaderGap = 6 -- divider to first data row, on every tab
 -- the Find redesign; kept until then so the migration is
 -- zero-visual-change).
 Layout.FindListWidth = 1228
-Layout.FindViewport = 340
+Layout.FindViewport = 320
 Layout.FindRowPitch, Layout.FindRowHeight = 30, 26
 Layout.FindNameColX, Layout.FindNameColWidth = 0, 232
 Layout.FindZoneColX, Layout.FindZoneColWidth = 240, 118
-Layout.FindPortalColX, Layout.FindPortalIconSize, Layout.FindCellPitch = 366, 20, 62
-Layout.FindNoteColX, Layout.FindNoteColWidth = 566, 430
+Layout.FindPortalColX, Layout.FindPortalIconSize, Layout.FindCellPitch = 0, 20, 62
+Layout.FindNoteColX, Layout.FindNoteColWidth = 400, 430
 Layout.FindRequestBoxTop, Layout.FindRequestBoxHeight = -454, 175
 
 -- Find tab, draft layout geometry (analysis2/03 ASCII sketch).
