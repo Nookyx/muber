@@ -101,7 +101,7 @@ Mechanical rules for every seed line:
   and hyphens stripped. Never a hand-typed key: selection and favorites
   resolve by NameKey, so a mismatched key renders an empty selection or
   a duplicate row. "AAAAAAAAAAAA BBBBBBBBBBBB" keys as
-  "aaaaaaaaaaaaabbbbbbbbbbbb".
+  "aaaaaaaaaaaabbbbbbbbbbbb".
 - Display names are two words ("First Last"), 25 chars or fewer.
 - Each `/run` line stays at or below the 255-character chat cap.
 - Seeds write `Muber.State`/`MuberDB` directly and bypass the mutators,
