@@ -349,23 +349,23 @@ T.test("MUB-40: the default price and the free-portals check share one left-colu
     T.ok(label, "the label is stored for pinning")
     T.ok(g, "the g label is stored for pinning")
 
-    -- MUB-85 harmonizes the coin with every other tab icon at 28px and puts
-    -- the label on the city-name x (52): the 28px coin at x=14 ends at 42, a
-    -- 10px gap lands the label on 52, the portal-row icon-to-city spacing.
-    -- The price block shifts right with the label so the row keeps its gaps.
-    T.eq(coin.width, 28, "the coin grows to the harmonized 28px size")
+    -- The coin harmonizes with every other tab icon at 24px and puts the
+    -- label on the city-name x (48): the 24px coin at x=14 ends at 38, a
+    -- 10px gap lands the label on 48, the portal-row icon-to-city spacing.
+    -- The price block shifts left with the label so the row keeps its gaps.
+    T.eq(coin.width, 24, "the coin is the harmonized 24px size")
     T.eq(coin.points[1][4], 14, "the coin fronts the block at the left margin")
     T.eq(coin.points[1][5], -183, "the coin re-centers on the free/default line")
-    T.eq(label.points[1][4], 52, "the label sits on the city-name x (MUB-85)")
+    T.eq(label.points[1][4], 48, "the label sits on the city-name x (MUB-88)")
     T.eq(label.points[1][5], -188, "the label sits on the free/default line")
-    T.eq(box.points[1][4], 146, "the box follows the label")
+    T.eq(box.points[1][4], 142, "the box follows the label")
     T.eq(box.points[1][5], -185, "the box sits on the free/default line")
     T.eq(box.width, 40, "the box is the MUB-41 40px width")
-    T.eq(g.points[1][4], 190, "the g sits right of the 40px box")
+    T.eq(g.points[1][4], 186, "the g sits right of the 40px box")
     T.eq(g.points[1][5], -188, "the g sits level with the label on the line")
 
     -- The check follows the price block and stays left of the divider.
-    T.eq(check.points[1][4], 208, "the free check follows the price block")
+    T.eq(check.points[1][4], 204, "the free check follows the price block")
     T.eq(check.points[1][5], -183, "the check sits on the free/default line")
     T.ok(g.points[1][4] + g.width < check.points[1][4],
         "the price block stays left of the check")
@@ -606,44 +606,44 @@ T.test("MUB-37: the offer rows sit in the right column beside the portal rows", 
 
     -- MUB-40 moved the Muber Eats rows to the right column beside
     -- the portal rows; MUB-52 shifted the column +100px with the resize.
-    -- MUB-85 gives the icon-to-label gap the portals column's 10px: the 28px
-    -- icon at x=634 ends at 662, the w44 name starts at 672 and ends at 716,
-    -- the check follows at 720, the box at 750 and the "g" at 794. The
-    -- food row aligns with the first portal row (top -75); the water row
-    -- sits one 34px pitch below it. MUB-48 moved the label into the
+    -- The icon-to-label gap matches the portals column's 10px: the 24px
+    -- icon at x=634 ends at 658, the w44 name starts at 668 and ends at
+    -- 712, the check follows at 716, the box at 746 and the "g" at 790.
+    -- The food row aligns with the first portal row (top -75); the water
+    -- row sits one 34px pitch below it. MUB-48 moved the label into the
     -- header band (level with Portal / Offer / Price at -52).
     T.eq(ui.muberEatsLabel.points[1][4], 634, "the Muber Eats label heads the right column")
     T.eq(ui.muberEatsLabel.points[1][5], -52, "the label sits in the header band")
     T.eq(ui.foodIcon.points[1][4], 634, "the food offer icon starts the right column")
     T.eq(ui.foodIcon.points[1][5], -75, "the food icon re-centers on the first portal row")
-    T.eq(ui.foodIcon.width, 28, "the food offer icon grows to the harmonized 28px size")
-    T.eq(ui.foodLabel.points[1][4], 672, "the food name follows its icon at the 10px gap")
+    T.eq(ui.foodIcon.width, 24, "the food offer icon is the harmonized 24px size")
+    T.eq(ui.foodLabel.points[1][4], 668, "the food name follows its icon at the 10px gap")
     T.eq(ui.foodLabel.points[1][5], -81, "the food name sits on the food row")
-    T.eq(ui.offerFoodCheck.points[1][4], 720, "the food check follows the label")
+    T.eq(ui.offerFoodCheck.points[1][4], 716, "the food check follows the label")
     T.eq(ui.offerFoodCheck.points[1][5], -75, "the food check aligns with the portal row top")
-    T.eq(ui.foodEdit.points[1][4], 750, "the food price box follows the check")
+    T.eq(ui.foodEdit.points[1][4], 746, "the food price box follows the check")
     T.eq(ui.foodEdit.points[1][5], -77, "the food box sits on the food row")
     T.eq(ui.foodEdit.width, 40, "the food box is the MUB-41 40px width")
-    T.eq(ui.foodGLabel.points[1][4], 794, "the food g label follows the box")
+    T.eq(ui.foodGLabel.points[1][4], 790, "the food g label follows the box")
     T.eq(ui.foodGLabel.points[1][5], -79, "the food g label sits on the food row")
     T.eq(ui.waterIcon.points[1][4], 634, "the water offer icon starts the right column")
     T.eq(ui.waterIcon.points[1][5], -109, "the water icon re-centers one pitch below the food icon")
-    T.eq(ui.waterIcon.width, 28, "the water offer icon grows to the harmonized 28px size")
-    T.eq(ui.waterLabel.points[1][4], 672, "the water name follows its icon at the 10px gap")
+    T.eq(ui.waterIcon.width, 24, "the water offer icon is the harmonized 24px size")
+    T.eq(ui.waterLabel.points[1][4], 668, "the water name follows its icon at the 10px gap")
     T.eq(ui.waterLabel.points[1][5], -115, "the water name sits on the water row")
-    T.eq(ui.offerWaterCheck.points[1][4], 720, "the water check follows the label")
+    T.eq(ui.offerWaterCheck.points[1][4], 716, "the water check follows the label")
     T.eq(ui.offerWaterCheck.points[1][5], -109, "the water check sits one pitch below the food check")
-    T.eq(ui.waterEdit.points[1][4], 750, "the water price box follows the check")
+    T.eq(ui.waterEdit.points[1][4], 746, "the water price box follows the check")
     T.eq(ui.waterEdit.points[1][5], -111, "the water box sits on the water row")
     T.eq(ui.waterEdit.width, 40, "the water box is the MUB-41 40px width")
-    T.eq(ui.waterGLabel.points[1][4], 794, "the water g label follows the box")
+    T.eq(ui.waterGLabel.points[1][4], 790, "the water g label follows the box")
     T.eq(ui.waterGLabel.points[1][5], -113, "the water g label sits on the water row")
 
     -- The green FREE markers sit in the "g" suffix's place (the refresh
     -- swaps them while a free offer stands), one per row on the row's line.
-    T.eq(ui.foodFreeLabel.points[1][4], 794, "the food FREE marker takes the g suffix's place")
+    T.eq(ui.foodFreeLabel.points[1][4], 790, "the food FREE marker takes the g suffix's place")
     T.eq(ui.foodFreeLabel.points[1][5], -79, "the food FREE marker sits on the food row")
-    T.eq(ui.waterFreeLabel.points[1][4], 794, "the water FREE marker takes the g suffix's place")
+    T.eq(ui.waterFreeLabel.points[1][4], 790, "the water FREE marker takes the g suffix's place")
     T.eq(ui.waterFreeLabel.points[1][5], -113, "the water FREE marker sits on the water row")
 
     -- The offer icons carry the Muber Eats textures (symbolic: the picks
@@ -708,27 +708,28 @@ T.test("MUB-42: the driver note row carries its icon and a cap-sized field", fun
     local ui = openWindow(client)
     ui:SelectTab("portals")
 
-    -- MUB-85 harmonizes the note row: the 28px icon on the left margin at
-    -- x=14 (aligned with the coin and the portal icons), the label on the
-    -- city-name x (52), and the box right of the label, sized to the 48-char
-    -- wire cap with buffer (MUB-76: the field ran ~1100px for a 48-char note).
+    -- The note row harmonizes with the rest of the tab: the 24px icon on the
+    -- left margin at x=14 (aligned with the coin and the portal icons), the
+    -- label on the city-name x (48), and the box right of the label, sized
+    -- to the 48-char wire cap with buffer (MUB-76: the field ran ~1100px for
+    -- a 48-char note).
     T.ok(ui.noteIcon, "the note row carries an icon")
-    T.eq(ui.noteIcon.points[1][4], 14, "the note icon aligns with the coin and portal icons (MUB-85)")
-    T.eq(ui.noteIcon.points[1][5], -215, "the note icon re-centers on the note row")
-    T.eq(ui.noteIcon.width, 28, "the note icon grows to the harmonized 28px size")
+    T.eq(ui.noteIcon.points[1][4], 14, "the note icon aligns with the coin and portal icons")
+    T.eq(ui.noteIcon.points[1][5], -211, "the note icon re-centers on the note row")
+    T.eq(ui.noteIcon.width, 24, "the note icon is the harmonized 24px size")
     T.eq(ui.noteIcon.texture, client.env.Muber.Constants.NoteIcon, "the icon uses the NoteIcon texture")
 
     local labelPoint = ui.noteLabel.points[1]
-    T.eq(labelPoint[1], "LEFT", "the label anchors on its left edge (MUB-85)")
+    T.eq(labelPoint[1], "LEFT", "the label anchors on its left edge")
     T.eq(labelPoint[2], ui.noteEdit, "relative to the note editor")
     T.eq(labelPoint[3], "LEFT", "to the editor's left edge")
     T.eq(labelPoint[4], -84, "offset back to the city-name x")
     T.eq(labelPoint[5], 0, "and no vertical offset")
-    T.eq(ui.noteEdit.points[1][4] + labelPoint[4], 52,
-        "the label lands on the city-name x (MUB-85)")
+    T.eq(ui.noteEdit.points[1][4] + labelPoint[4], 48,
+        "the label lands on the city-name x (MUB-88)")
 
-    T.eq(ui.noteEdit.points[1][4], 136, "the editor starts right of the icon and label")
-    T.eq(ui.noteEdit.points[1][5], -215, "the editor sits on the note row")
+    T.eq(ui.noteEdit.points[1][4], 132, "the editor starts right of the icon and label")
+    T.eq(ui.noteEdit.points[1][5], -211, "the editor sits on the note row")
     T.eq(ui.noteEdit.width, 360, "the editor is sized to the 48-char cap with buffer")
     T.clean(world)
 end)
@@ -768,21 +769,22 @@ T.test("MUB-40: Requests fills the band below a full-width separator", function(
     ui:SelectTab("portals")
 
     -- The separator moved below the note row and spans the content; the
-    -- title sits under it; the ten-row pool starts at -277 with the 28px
+    -- title sits under it; the ten-row pool starts at -269 with the 28px
     -- pitch and the last row ends well inside the resized content bottom.
-    -- MUB-77 opened the note-row-to-separator gap to 6px; MUB-85 dropped the
-    -- separator, title and pool 8px with the note row's larger icon (the note
-    -- icon now ends 8px lower) so the 6px note-to-separator gap holds, keeping
-    -- the 6px separator-to-title and the 22px title-to-row gaps.
+    -- MUB-77 opened the note-row-to-separator gap to 6px; the separator,
+    -- title and pool rise 8px with the note row's smaller icons (the note
+    -- icon's bottom edge now ends 8px higher) so the 6px note-to-separator
+    -- gap holds, keeping the 6px separator-to-title and the 22px title-to-row
+    -- gaps.
     T.eq(ui.requestSeparator.points[1][4], 12, "the separator spans the content from the left margin")
-    T.eq(ui.requestSeparator.points[1][5], -249, "the separator sits 6px below the note row")
+    T.eq(ui.requestSeparator.points[1][5], -241, "the separator sits 6px below the note row")
     T.eq(ui.requestSeparator.width, 1228, "the separator is full width")
     T.eq(ui.requestsTitle.points[1][4], 12, "the title sits on the left margin")
-    T.eq(ui.requestsTitle.points[1][5], -255, "the title sits 6px below the separator")
+    T.eq(ui.requestsTitle.points[1][5], -247, "the title sits 6px below the separator")
     T.eq(#ui.requestRows, 10, "the pool carries ten rows")
-    T.eq(ui.requestRows[1].points[1][5], -277, "the first row starts below the title")
-    T.eq(ui.requestRows[2].points[1][5], -277 - 28, "the rows keep the 28px pitch")
-    T.eq(ui.requestRows[10].points[1][5], -277 - 9 * 28, "the last row stays inside the content bottom")
+    T.eq(ui.requestRows[1].points[1][5], -269, "the first row starts below the title")
+    T.eq(ui.requestRows[2].points[1][5], -269 - 28, "the rows keep the 28px pitch")
+    T.eq(ui.requestRows[10].points[1][5], -269 - 9 * 28, "the last row stays inside the content bottom")
     T.clean(world)
 end)
 
@@ -842,56 +844,57 @@ T.test("MUB-48: both portal tables carry yellow headers over a hairline divider"
 end)
 
 T.test("MUB-77: the portal-row and rune icons harmonize their sizes", function()
-    -- MUB-77 harmonized the tab icons; MUB-85 grows every one of them to the
-    -- portal row's 28px. The coin, food, water and note icons are pinned by
+    -- MUB-77 harmonized the tab icons; MUB-88 settles every one of them at
+    -- the 24px band. The coin, food, water and note icons are pinned by
     -- their own tests; this pins the two that had no geometry pin: the
-    -- portal-row icon (28px, recentered in the 32px row) and the rune icon
-    -- (now 28px, keeping its optical center on the label).
+    -- portal-row icon (24px, recentered in the 32px row) and the rune icon
+    -- (24px, keeping its optical center on the label).
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = openWindow(client)
     ui:SelectTab("portals")
 
-    -- The portal-row icon: 28px, anchored 2px in from the holder's left
-    -- edge and recentered vertically in the 32px row (top -2).
+    -- The portal-row icon: 24px, anchored 2px in from the holder's left
+    -- edge and recentered vertically in the 32px row (top -4).
     local icon = ui.portalRows[1].icon
-    T.eq(icon.width, 28, "the portal-row icon is the harmonized 28px")
+    T.eq(icon.width, 24, "the portal-row icon is the harmonized 24px")
     T.eq(icon.points[1][4], 2, "the icon keeps its 2px left inset in the row")
-    T.eq(icon.points[1][5], -2, "the icon re-centers vertically in the 32px row")
+    T.eq(icon.points[1][5], -4, "the icon re-centers vertically in the 32px row")
 
-    -- The rune icon: MUB-85 grows it to 28px, TOPRIGHT-anchored to the name
-    -- label's left edge, top 8px above it so the taller icon keeps its
-    -- optical center (the lift grows with the icon: 18px@+3, 24px@+6, 28px@+8).
-    T.eq(ui.runeIcon.width, 28, "the rune icon grows to the harmonized 28px")
+    -- The rune icon: 24px, TOPRIGHT-anchored to the name label's left edge,
+    -- top 6px above it so the icon keeps its optical center (the lift grows
+    -- with the icon: 18px@+3, 24px@+6, 28px@+8).
+    T.eq(ui.runeIcon.width, 24, "the rune icon is the harmonized 24px")
     T.eq(ui.runeIcon.points[1][1], "TOPRIGHT", "the rune icon anchors to the name label")
     T.eq(ui.runeIcon.points[1][4], -4, "the icon sits 4px left of the name label")
-    T.eq(ui.runeIcon.points[1][5], 8, "the icon top sits 8px above the name label")
+    T.eq(ui.runeIcon.points[1][5], 6, "the icon top sits 6px above the name label")
 
     T.clean(world)
 end)
 
-T.test("MUB-85: every My Portals icon is 28px and the left column aligns", function()
-    -- The beta.5 playtest asked for consistent icon size, left-alignment and
-    -- icon-to-label spacing across the whole tab. The per-control tests above
-    -- pin each piece; this pins the harmonization as a whole so a future edit
-    -- cannot drop one icon back to a different size or margin: all six icons
-    -- at 28px, the left-column icons (portal row, coin, note) on x=14, and the
-    -- three row labels (city name, default price, driver note) on the
-    -- city-name x=52 with the portals column's 10px icon-to-label gap.
+T.test("MUB-88: every My Portals icon is 24px and the left column aligns", function()
+    -- The beta.6 playtest confirmed the MUB-85 harmonization but preferred
+    -- the smaller 24px icons with tighter spacing. The per-control tests
+    -- above pin each piece; this pins the harmonization as a whole so a
+    -- future edit cannot drop one icon back to a different size or margin:
+    -- all six icons at 24px, the left-column icons (portal row, coin, note)
+    -- on x=14, and the three row labels (city name, default price, driver
+    -- note) on the city-name x=48 with the portals column's 10px
+    -- icon-to-label gap.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = openWindow(client)
     ui:SelectTab("portals")
 
-    -- Size: every icon harmonized to 28px.
-    T.eq(ui.portalRows[1].icon.width, 28, "the portal-row icon is 28px")
-    T.eq(ui.runeIcon.width, 28, "the rune icon is 28px")
-    T.eq(ui.defaultPriceCoin.width, 28, "the coin icon is 28px")
-    T.eq(ui.foodIcon.width, 28, "the food icon is 28px")
-    T.eq(ui.waterIcon.width, 28, "the water icon is 28px")
-    T.eq(ui.noteIcon.width, 28, "the note icon is 28px")
+    -- Size: every icon harmonized to 24px.
+    T.eq(ui.portalRows[1].icon.width, 24, "the portal-row icon is 24px")
+    T.eq(ui.runeIcon.width, 24, "the rune icon is 24px")
+    T.eq(ui.defaultPriceCoin.width, 24, "the coin icon is 24px")
+    T.eq(ui.foodIcon.width, 24, "the food icon is 24px")
+    T.eq(ui.waterIcon.width, 24, "the water icon is 24px")
+    T.eq(ui.noteIcon.width, 24, "the note icon is 24px")
 
     -- Left alignment: the left-column icons all start at x=14. The portal-row
     -- icon sits 2px into its holder, which the tab places at x=12.
@@ -901,12 +904,12 @@ T.test("MUB-85: every My Portals icon is 28px and the left column aligns", funct
     T.eq(ui.defaultPriceCoin.points[1][4], 14, "the coin starts at the left margin")
     T.eq(ui.noteIcon.points[1][4], 14, "the note icon starts at the left margin")
 
-    -- Label spacing: the three row labels all start at the city-name x=52.
-    T.eq(row.holder.points[1][4] + row.nameLabel.points[1][4], 52,
-        "the city name starts at x=52")
-    T.eq(ui.defaultPriceLabel.points[1][4], 52, "the default price label starts at x=52")
-    T.eq(ui.noteEdit.points[1][4] + ui.noteLabel.points[1][4], 52,
-        "the driver note label starts at x=52")
+    -- Label spacing: the three row labels all start at the city-name x=48.
+    T.eq(row.holder.points[1][4] + row.nameLabel.points[1][4], 48,
+        "the city name starts at x=48")
+    T.eq(ui.defaultPriceLabel.points[1][4], 48, "the default price label starts at x=48")
+    T.eq(ui.noteEdit.points[1][4] + ui.noteLabel.points[1][4], 48,
+        "the driver note label starts at x=48")
 
     T.clean(world)
 end)
