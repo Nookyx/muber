@@ -174,9 +174,9 @@ T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE price
     ui:Refresh()
     local row = ui.mageRows[1]
 
-    T.eq(row.cells[1].icon.points[1][4], 0, "the first portal cell starts under the name")
-    T.eq(row.cells[2].icon.points[1][4], 62, "the second cell sits one 62px pitch right")
-    T.eq(row.cells[3].icon.points[1][4], 124, "the third cell sits two pitches right")
+    T.eq(row.cells[1].icon.points[1][4], 366, "the first portal cell starts under the Portals header")
+    T.eq(row.cells[2].icon.points[1][4], 366 + 62, "the second cell sits one 62px pitch right")
+    T.eq(row.cells[3].icon.points[1][4], 366 + 124, "the third cell sits two pitches right")
 
     -- The tightened pitch still fits the widest price: the third cell's
     -- icon (20px) + 4px gap + the ~38px "FREE" price ends before the Note
@@ -496,7 +496,7 @@ T.test("the status dot is vertically centred on the status label", function()
     T.clean(world)
 end)
 
-T.test("W-16: driver cards carry name and zone on line one, portals and note on line two", function()
+T.test("F3: driver rows are single-row table cells under the column headers", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -505,24 +505,28 @@ T.test("W-16: driver cards carry name and zone on line one, portals and note on 
     ui:Refresh()
 
     local row = ui.mageRows[1]
-    T.eq(row.height, 56, "a card is 56px tall")
-    T.eq(row.nameText.points[1][1], "TOPLEFT", "the name anchors to the card top")
-    T.eq(row.nameText.points[1][5], -6, "the name sits on line one")
+    T.eq(row.height, 26, "a listing row is 26px tall")
+    T.eq(row.nameText.points[1][1], "LEFT", "the name centers vertically on the row")
+    T.eq(row.nameText.points[1][5], 0, "the name shares the row's vertical centre")
     T.eq(row.nameText.width, 232, "the name column fits the 25-char Forever name cap")
-    T.eq(row.zoneText.points[1][4], 240, "the zone keeps its column x on line one")
-    T.eq(row.zoneText.points[1][5], -6, "the zone sits on line one")
-    T.eq(row.cells[1].icon.points[1][4], 0, "portal cells start under the name on line two")
-    T.eq(row.cells[1].icon.points[1][5], -34, "portal cells sit on line two")
-    T.eq(row.cells[3].icon.points[1][4], 2 * 62, "the cells keep the 62px pitch")
-    T.eq(row.noteText.points[1][4], 400, "the note column follows the portal cells")
-    T.eq(row.noteText.points[1][5], -34, "the note sits on line two")
-    T.eq(row.ratingIcon.points[1][4], 900, "the rating sits on line one")
-    T.eq(row.ratingIcon.points[1][5], -6, "the rating sits on line one")
+    T.eq(row.zoneText.points[1][4], 240, "the zone keeps its column x")
+    T.eq(row.zoneText.points[1][5], 0, "the zone shares the row's vertical centre")
+    T.eq(row.cells[1].icon.points[1][4], 366, "portal cells start under the Portals header")
+    T.eq(row.cells[1].icon.points[1][5], -3, "portal cells sit on the single row")
+    T.eq(row.cells[3].icon.points[1][4], 366 + 2 * 62, "the cells keep the 62px pitch")
+    T.eq(row.noteText.points[1][4], 566, "the note column follows the portal cells")
+    T.eq(row.noteText.points[1][5], 0, "the note shares the row's vertical centre")
+    T.eq(row.ratingIcon.points[1][4], 1006, "the rating keeps its column")
+    T.eq(row.ratingIcon.points[1][5], -5, "the rating icon centers on the row")
     T.eq(row.favButton.points[1][4], 1164, "the favorite toggle keeps its column")
-    T.ok(ui.findSectionHeaders[1] and ui.findSectionHeaders[1].shown, "a section header renders above the cards")
+    T.eq(#ui.findHeaders, 6, "the column headers are back")
+    T.eq(ui.findHeaders[1].text, "Mage", "the first column header is Mage")
+    T.eq(ui.findHeaders[1].points[1][5], -66, "the headers sit on the header band")
+    T.eq(ui.findHeaderDivider.points[1][5], -82, "the divider sits below the headers")
+    T.ok(ui.findSectionHeaders[1] and ui.findSectionHeaders[1].shown, "a section header renders above the first group")
     T.clean(world)
 end)
-T.test("W-16: section headers group Here now above Elsewhere", function()
+T.test("F3: section headers group In your zone above Elsewhere", function()
     local world = T.newWorld()
     local client = world:addClient("Solo") -- zone: Stormwind City
     T.settle(world)
@@ -532,7 +536,7 @@ T.test("W-16: section headers group Here now above Elsewhere", function()
         { name = "Away Mage", zone = "Ironforge", prices = { IF = 2 } },
     })
     ui:Refresh()
-    T.eq(ui.findSectionHeaders[1].text, "Here now (1)", "the local group heads the list")
+    T.eq(ui.findSectionHeaders[1].text, "In your zone (1)", "the local group heads the list")
     T.eq(ui.findSectionHeaders[2].text, "Elsewhere (1)", "the away group follows")
     T.eq(ui.mageRows[1].nameText.text:find("Here Mage", 1, true) and true or false, true, "the local driver renders first")
     T.eq(ui.mageRows[2].nameText.text:find("Away Mage", 1, true) and true or false, true, "the away driver renders second")
@@ -553,9 +557,346 @@ T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE price
     ui:Refresh()
     local row = ui.mageRows[1]
 
-    T.eq(row.cells[1].icon.points[1][4], 0, "the first portal cell starts under the name")
-    T.eq(row.cells[2].icon.points[1][4], 62, "the second cell sits one 62px pitch right")
-    T.eq(row.cells[3].icon.points[1][4], 124, "the third cell sits two pitches right")
+    T.eq(row.cells[1].icon.points[1][4], 366, "the first portal cell starts under the Portals header")
+    T.eq(row.cells[2].icon.points[1][4], 366 + 62, "the second cell sits one 62px pitch right")
+    T.eq(row.cells[3].icon.points[1][4], 366 + 124, "the third cell sits two pitches right")
+
+    -- The tightened pitch still fits the widest price: the third cell's
+    -- icon (20px) + 4px gap + the ~38px "FREE" price ends before the Note
+    -- column, so three FREE cells never overlap.
+    local pitch = row.cells[2].icon.points[1][4] - row.cells[1].icon.points[1][4]
+    T.ok(pitch < 68, "the cell pitch tightened below the old 68px")
+    T.ok(row.cells[3].icon.points[1][4] + 20 + 4 + 38 < row.noteText.points[1][4],
+        "three FREE cells still fit before the Note column")
+    T.clean(world)
+end)
+
+T.test("MUB-79: the portal icons carry a city-name hover tooltip", function()
+    -- The beta.5 playtest asked for a city-name tooltip on each portal icon.
+    -- The icon texture stays visual-only: a Texture is not a script region, so
+    -- EnableMouse/OnEnter on it would error in the live client. A transparent
+    -- hover frame over the icon takes the mouse and carries the tooltip, and
+    -- the text is the city name only.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 0 } } })
+    ui:Refresh()
+    local row = ui.mageRows[1]
+
+    T.ok(not row.cells[1].icon.mouseEnabled, "the icon texture takes no mouse of its own")
+    T.ok(row.cells[1].hover and row.cells[1].hover.mouseEnabled,
+        "a hover frame over the icon takes the mouse so the tooltip fires in game")
+
+    row.cells[1].hover:RunScript("OnEnter")
+    local tip = client.env.GameTooltip.text or ""
+    T.ok(tip:find("Stormwind", 1, true), "the first portal icon tooltip names Stormwind")
+    T.eq(row.cells[1].icon.texture, client.env.Muber.PortalByCode.SW.icon, "the icon shows the SW art")
+
+    row.cells[2].hover:RunScript("OnEnter")
+    tip = client.env.GameTooltip.text or ""
+    T.ok(tip:find("Ironforge", 1, true), "the second portal icon tooltip names Ironforge")
+    T.clean(world)
+end)
+
+T.test("MUB-80: clicking the Find mage name opens a whisper", function()
+    -- The name carries a transparent child button (the favButton pattern)
+    -- whose click hands the listing's whisper address to ChatFrameUtil.
+    -- SendTell, which only preps the chat edit box for the player to send,
+    -- so this is not a protected send and needs no chat-lockdown deferral.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local whispered = nil
+    client.env.ChatFrameUtil = { SendTell = function(name) whispered = name end }
+    local ui = openWindow(client)
+
+    injectListings(client, {
+        { name = "Test A", whisperAddress = "TestA-Realm", zone = "Stormwind City", prices = {} },
+    })
+    ui:Refresh()
+    local row = ui.mageRows[1]
+
+    T.ok(row.nameButton, "the Find row carries a name click button")
+    row.nameButton:RunScript("OnClick")
+    T.eq(whispered, "TestA-Realm", "the whisper targets the listing's whisper address")
+
+    -- Without a whisper address the display name is the fallback target.
+    injectListings(client, { { name = "Test B", zone = "Stormwind City", prices = {} } })
+    ui:Refresh()
+    row = ui.mageRows[1]
+    row.nameButton:RunScript("OnClick")
+    T.eq(whispered, "Test B", "without an address the whisper falls back to the display name")
+    T.clean(world)
+end)
+
+T.test("listing rows show the driver's average rating", function()
+    -- The rating rides beacon field 11 and is stored on every listing, so
+    -- every user sees every driver's score while browsing - not only the
+    -- favorites they track. A driver with no reviews yet shows the star
+    -- dimmed grey beside a "(no rating)" label, never a blank cell.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    injectListings(client, {
+        { name = "Rated Mage", prices = { SW = 5 }, rating = 4.7 },
+        { name = "Plain Mage", prices = { SW = 5 } },
+    })
+    ui:Refresh()
+
+    -- Locate rows by name; listing order is the finder's job, not this test's.
+    local ratedRow, plainRow
+    for _, row in ipairs(ui.mageRows) do
+        if row.mageName == "Rated Mage" then ratedRow = row
+        elseif row.mageName == "Plain Mage" then plainRow = row end
+    end
+    T.ok(ratedRow and ratedRow.shown, "the rated mage is listed")
+    T.ok(ratedRow.ratingIcon.shown, "the rated mage shows the star")
+    T.eq(ratedRow.ratingText.text, "4.7", "the row shows the average to one decimal")
+    T.eq(ratedRow.ratingIcon.vertexColor[1], 1, "the rated star keeps the natural tint")
+    T.ok(plainRow and plainRow.shown, "the unrated mage is listed")
+    T.ok(plainRow.ratingIcon.shown, "an unrated driver shows the star")
+    T.eq(plainRow.ratingIcon.vertexColor[1], 0.4, "the unrated star is dimmed grey")
+    T.eq(plainRow.ratingText.text, "(no rating)", "the unrated row carries the label")
+    T.eq(plainRow.ratingText.textColor[1], 0.55, "the label renders in the grey placeholder tone")
+    T.clean(world)
+end)
+
+T.test("selecting a row shows the gold border and the destination buttons", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    injectListings(client, {
+        { name = "Test A", prices = { SW = 5, IF = 3 } },
+    })
+    ui:Refresh()
+    local row = ui.mageRows[1]
+    row:RunScript("OnClick")
+    T.eq(ui.selectedMage, "Test A", "click selects the mage")
+    T.ok(row.border.parts[1].shown, "selected row shows its gold border")
+    T.ok(ui.destButtons[1].button.shown, "first destination button visible")
+    T.eq(ui.destButtons[1].portalCode, "SW", "first destination is SW")
+    T.ok(ui.destButtons[1].border.parts[1].shown, "selected destination shows its gold border")
+    T.eq(ui.selectedPortal, "SW", "the filter-less selection lands on the first portal")
+    T.ok(ui.selectedInfo.text:find("Test A", 1, true), "selection label names the mage")
+    T.ok(ui.selectedInfo.text:find("|cff3FC7EB", 1, true), "the selection label carries the mage blue name (MUB-60)")
+
+    -- Clicking the second destination button switches the selection.
+    ui.destButtons[2].button:RunScript("OnClick")
+    T.eq(ui.selectedPortal, "IF", "destination button selects its portal")
+    T.ok(not ui.destButtons[1].border.parts[1].shown, "first border hides")
+    T.ok(ui.destButtons[2].border.parts[1].shown, "second border shows")
+
+    -- The request button sends with the destination; MUB-23 removed the tip
+    -- rider, so the request carries the listing's IF price (3).
+    ui.requestButton:RunScript("OnClick")
+    T.eq(#client.env.MuberDB.outgoing, 1, "an outgoing request was recorded")
+    T.eq(client.env.MuberDB.outgoing[1].portalCode, "IF", "the request carries the chosen destination")
+    T.eq(client.env.MuberDB.outgoing[1].price, 3, "the request carries the listed price")
+    T.ok(ui.outgoingInfo.text:find("Latest request", 1, true), "the latest-request line updates")
+    T.ok(ui.outgoingInfo.text:find("|cff3FC7EB", 1, true), "the line carries the mage blue name (MUB-60)")
+    T.ok(ui.outgoingInfo.text:find("Ironforge", 1, true), "the line names the destination")
+    T.ok(ui.outgoingInfo.text:find("Pending", 1, true), "the line shows the pending status")
+
+    -- beta.5 color round: the outgoing request status follows the calm
+    -- palette (soft green accepted, dusty rose declined).
+    client.env.MuberDB.outgoing[1].status = "Accepted"
+    ui:Refresh()
+    T.ok(ui.outgoingInfo.text:find("78c778", 1, true), "Accepted shows the soft green status")
+    client.env.MuberDB.outgoing[1].status = "Declined"
+    ui:Refresh()
+    T.ok(ui.outgoingInfo.text:find("cc7777", 1, true), "Declined shows the dusty rose status")
+    T.clean(world)
+end)
+
+-- MUB-27: the request button must not be actionable without an offering mage
+-- selected. The beta.5 playtest (MUB-54) asked for the button to be hidden
+-- entirely instead of greyed: a disabled button still drew a dead grey block
+-- inside the request box. RefreshFind shows it only with a selection; the
+-- OnClick guard stays as defense for every path a hidden button could still
+-- take. Show/Hide is not combat-protected, so no lockdown deferral is needed.
+
+T.test("MUB-54: the Request Portal button hides without a selection", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    -- No listing and no selection: the button is not visible at all.
+    T.eq(ui.requestButton.shown, false, "Request Portal starts hidden with no selection")
+    ui.requestButton:RunScript("OnClick")
+    T.eq(#client.env.MuberDB.outgoing, 0, "the guard refuses the click as defense")
+
+    -- A selection brings it back.
+    injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
+    ui:Refresh()
+    ui.mageRows[1]:RunScript("OnClick")
+    T.eq(ui.requestButton.shown, true, "Request Portal shows once a mage and portal are selected")
+    ui.requestButton:RunScript("OnClick")
+    T.eq(#client.env.MuberDB.outgoing, 1, "the shown button sends the request")
+    T.clean(world)
+end)
+
+T.test("an expired or filtered-out selection clears itself", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+    local NS = client.env.Muber
+
+    injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 3 } } })
+    ui:Refresh()
+    ui.mageRows[1]:RunScript("OnClick")
+    T.eq(ui.selectedMage, "Test A", "selection made")
+
+    -- The listing expires: the selection must clear on the next refresh.
+    local key = NS.Util.NameKey("Test A")
+    NS.State.listings[key].seen = NS.Util.Now() - (NS.Constants.ListingTTL + 1)
+    ui:Refresh()
+    T.eq(ui.selectedMage, nil, "expired selection clears")
+    T.eq(ui.selectedPortal, nil, "expired destination clears")
+    -- MUB-27/MUB-54: the button follows the selection back down and hides.
+    T.eq(ui.requestButton.shown, false, "the request button hides again with the selection")
+
+    -- Fresh listing, select again, then hide it behind the filter.
+    NS.State.listings[key].seen = NS.Util.Now()
+    ui:Refresh()
+    ui.mageRows[1]:RunScript("OnClick")
+    T.eq(ui.selectedMage, "Test A", "selection restored")
+    ui.filterButtons[2].button:RunScript("OnClick") -- SW filter; listing offers SW, stays
+    T.eq(ui.selectedPortal, "SW", "SW filter keeps the SW selection")
+    ui.filterButtons[3].button:RunScript("OnClick") -- IF filter... listing offers IF too
+    T.eq(ui.selectedPortal, "IF", "IF filter keeps the IF selection")
+
+    -- A listing that does not offer the filter city loses its selection.
+    NS.State.listings[key].prices = { SW = 5 }
+    ui.filterButtons[3].button:RunScript("OnClick") -- IF filter, no longer offered
+    T.eq(ui.selectedMage, nil, "selection clears when the filter hides the portal")
+    T.eq(ui.findFilter, "IF", "the filter itself stays selected")
+    T.clean(world)
+end)
+
+T.test("the destination filter narrows the list and preselects the city", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    injectListings(client, {
+        { name = "SW Mage", prices = { SW = 5 } },
+        { name = "IF Mage", prices = { IF = 3 } },
+    })
+    ui:Refresh()
+    T.ok(ui.mageRows[1].shown and ui.mageRows[2].shown, "both mages listed with no filter")
+    T.ok(ui.filterButtons[1].border.parts[1].shown, "\"All\" starts selected")
+
+    -- The SW city filter keeps only the SW mage and marks its button.
+    ui.filterButtons[2].button:RunScript("OnClick") -- SW
+    T.eq(ui.findFilter, "SW", "the SW filter is active")
+    T.ok(ui.mageRows[1].shown, "the SW mage is listed")
+    T.ok(not ui.mageRows[2].shown, "the IF mage is filtered out")
+    T.ok(ui.filterButtons[2].border.parts[1].shown, "the SW filter button shows its border")
+    T.ok(not ui.filterButtons[1].border.parts[1].shown, "\"All\" border hides")
+
+    -- Back to All: both rows return and the selection border moves back.
+    ui.filterButtons[1].button:RunScript("OnClick")
+    T.eq(ui.findFilter, nil, "the filter clears")
+    T.ok(ui.mageRows[2].shown, "both mages listed again")
+    T.ok(ui.filterButtons[1].border.parts[1].shown, "\"All\" is selected again")
+    T.clean(world)
+end)
+
+T.test("the status line reports the network state and listing count", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    local connected = client.env.Muber.Transport.OnNetwork()
+    if connected then
+        T.ok(ui.statusText.text:find("Connected - ", 1, true),
+            "connected status shown: " .. tostring(ui.statusText.text))
+        T.ok(ui.statusText.text:find("0 Drivers offering", 1, true), "listing count starts at zero")
+        -- The online text carries the same green the My Portals offering
+        -- state uses, so both tabs colour a live service identically.
+        T.ok(ui.statusText.text:find("78c778", 1, true),
+            "the online text uses the offering green: " .. tostring(ui.statusText.text))
+        injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
+        ui:Refresh()
+        T.ok(ui.statusText.text:find("1 Drivers offering", 1, true), "listing count follows the list")
+    else
+        T.ok(ui.statusText.text:find("Disconnected", 1, true), "disconnected status shown")
+    end
+    -- MUB-21, beta.4 playtest: the indicator was a neon SetColorTexture
+    -- square; it is now Blizzard's own presence circle from the friends
+    -- frame, used untinted (the soft colors are baked into the art), same
+    -- as Blizzard_SocialUIShared/SocialUIUtil.lua's presence map.
+    local expectedAtlas = connected
+        and client.env.Muber.Constants.PresenceDots.Online
+        or client.env.Muber.Constants.PresenceDots.Offline
+    T.eq(ui.statusDot.atlas, expectedAtlas, "the indicator is the Blizzard presence circle")
+    T.ok(not ui.statusDot.colorTexture, "the indicator is not tinted with a raw color")
+
+    -- beta.5 color round: force the offline state (the harness client is
+    -- always joined to MuberNet) and pin the calmer text palette: dusty
+    -- rose, not the neon ffff5555.
+    for index, entry in ipairs(client.channelList) do
+        if entry[2] == client.env.Muber.NetworkChannel then client.channelList[index] = nil end
+    end
+    ui:Refresh()
+    T.ok(ui.statusText.text:find("cc7777", 1, true),
+        "the offline text uses the dusty rose: " .. tostring(ui.statusText.text))
+    T.ok(not ui.statusText.text:find("ff5555", 1, true), "the offline text is not neon")
+    T.eq(ui.statusDot.atlas, client.env.Muber.Constants.PresenceDots.Offline,
+        "the offline indicator is the shared red circle")
+    T.clean(world)
+end)
+
+T.test("the status dot is vertically centred on the status label", function()
+    -- The 19px circle anchored TOPLEFT at a hand-computed offset read low
+    -- against GameFontNormal in game: the offset assumed a taller line than
+    -- the font has. Anchoring the dot's RIGHT edge to the label's LEFT edge
+    -- midpoint (the label's vertical centre) keeps the circle centred on
+    -- the text at any font height.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    local point = ui.statusDot.points[1]
+    T.eq(point[1], "RIGHT", "the dot anchors by its right edge")
+    T.eq(point[2], ui.muberNetLabel, "the dot anchors to the status label itself")
+    T.eq(point[3], "LEFT", "the label's LEFT edge midpoint is the label's vertical centre")
+    T.eq(point[4], -6, "the dot keeps its 6px gap to the label")
+    T.eq(point[5], 0, "the dot shares the label's vertical centre")
+    T.eq(ui.statusDot:GetNumPoints(), 1, "the dot carries exactly one anchor")
+    T.clean(world)
+end)
+
+T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE prices still fit", function()
+    -- The beta.5 playtest found the 68px cell pitch still leaves too much
+    -- space between portal cells. The pitch tightens to 62px, the tightest
+    -- that keeps three cells disjoint when every price reads "FREE" (the
+    -- widest price, ~38px at GameFontHighlight): icon 20 + 4px gap + FREE 38
+    -- = 62. The column then ends ~552px, clear of the Note column at 566.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 0, DN = 0 } } })
+    ui:Refresh()
+    local row = ui.mageRows[1]
+
+    T.eq(row.cells[1].icon.points[1][4], 366, "the first portal cell starts under the Portals header")
+    T.eq(row.cells[2].icon.points[1][4], 366 + 62, "the second cell sits one 62px pitch right")
+    T.eq(row.cells[3].icon.points[1][4], 366 + 124, "the third cell sits two pitches right")
 
     -- The tightened pitch still fits the widest price: the third cell's
     -- icon (20px) + 4px gap + the ~38px "FREE" price ends before the Note
@@ -947,7 +1288,7 @@ T.test("mage list scales past the old seven-row cap through the scroll area", fu
     -- ROW_PITCH and VIEWPORT mirror the Find tab geometry in UI/MainFrame
     -- (LIST_VIEWPORT grew 176 -> 280 with the 860x600 window, then 280 -> 262
     -- with the MUB-36 note line, then 262 -> 340 with the MUB-52 resize).
-    local ROW_PITCH, VIEWPORT, HEADER = 60, 320, 28
+    local ROW_PITCH, VIEWPORT, HEADER = 30, 340, 28
     local function manyNames(count)
         local list = {}
         for index = 1, count do list[#list + 1] = { name = "Mage" .. index, prices = { SW = 5 } } end
@@ -958,30 +1299,34 @@ T.test("mage list scales past the old seven-row cap through the scroll area", fu
         return range > 0 and range or 0
     end
 
-    -- The fails-before case: the 8th listing.
-    injectListings(client, manyNames(8))
+    -- The fails-before case: the 12th listing overflows the viewport.
+    injectListings(client, manyNames(12))
     ui:Refresh()
-    local eighth = ui.mageRows[8]
-    T.ok(eighth, "the 8th listing gets a row (the old seven-row cap hid it)")
-    T.ok(eighth.shown, "the 8th row is visible")
-    T.ok(eighth.nameText.text:find("Mage8", 1, true), "the 8th row names its mage")
+    local eighth = ui.mageRows[12]
+    T.ok(eighth, "the 12th listing gets a row (the old seven-row cap hid it)")
+    T.ok(eighth.shown, "the 12th row is visible")
+    local found12 = false
+    for _, row in ipairs(ui.mageRows) do
+        if row.nameText.text:find("Mage12", 1, true) then found12 = true end
+    end
+    T.ok(found12, "some row names its 12th mage (sort order is not insertion order)")
     T.ok(ui.mageScroll, "the mage list lives in a scroll frame")
     T.ok(ui.mageScroll.mouseWheelEnabled, "wheel dispatch is enabled once at creation")
-    T.eq(ui.mageScrollChild.height, 8 * ROW_PITCH + HEADER, "scroll child spans every card and its header")
-    T.eq(ui.mageScroll:GetVerticalScrollRange(), rangeFor(8), "range is child minus viewport")
+    T.eq(ui.mageScrollChild.height, 12 * ROW_PITCH + HEADER, "scroll child spans every row and its header")
+    T.eq(ui.mageScroll:GetVerticalScrollRange(), rangeFor(12), "range is child minus viewport")
 
     -- One wheel notch scrolls by half the bar height, clamped to the range.
     ui.mageScroll:RunScript("OnMouseWheel", -1)
     T.ok(ui.mageScroll:GetVerticalScroll() > 0, "one notch scrolls down")
-    T.ok(ui.mageScroll:GetVerticalScroll() <= rangeFor(8), "the notch stays inside the range")
+    T.ok(ui.mageScroll:GetVerticalScroll() <= rangeFor(12), "the notch stays inside the range")
     ui.mageScroll:RunScript("OnMouseWheel", -1)
-    T.eq(ui.mageScroll:GetVerticalScroll(), rangeFor(8), "a second notch reaches the bottom of an 8-row list")
+    T.eq(ui.mageScroll:GetVerticalScroll(), rangeFor(12), "a second notch reaches the bottom of a 12-row list")
 
     -- 50 listings: every row exists and is shown; the offset spans the range.
     injectListings(client, manyNames(50))
     ui:Refresh()
     T.ok(ui.mageRows[50] and ui.mageRows[50].shown, "row 50 exists and is shown")
-    T.eq(ui.mageScrollChild.height, 50 * ROW_PITCH + HEADER, "child spans 50 cards and its header")
+    T.eq(ui.mageScrollChild.height, 50 * ROW_PITCH + HEADER, "child spans 50 rows and its header")
     T.eq(ui.mageScroll:GetVerticalScrollRange(), rangeFor(50), "range covers 50 rows")
     local guard = 0
     while ui.mageScroll:GetVerticalScroll() < ui.mageScroll:GetVerticalScrollRange() and guard < 200 do

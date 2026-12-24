@@ -18,20 +18,15 @@ Layout.TabTop = -28
 Layout.ContentLeft, Layout.ContentTop = 14, -64
 Layout.HeaderGap = 6 -- divider to first data row, on every tab
 
--- Find tab, current table geometry (replaced by Draft below in
--- the Find redesign; kept until then so the migration is
--- zero-visual-change).
+-- Find tab table geometry: single-row listings under fixed column
+-- headers, with section headers ("In your zone" / "Elsewhere") as
+-- in-scroll rows above each group.
 Layout.FindListWidth = 1228
-Layout.FindViewport = 320
+Layout.FindViewport = 340
 Layout.FindRowPitch, Layout.FindRowHeight = 30, 26
+Layout.FindSectionPitch = 28 -- the in-scroll section header row height
 Layout.FindNameColX, Layout.FindNameColWidth = 0, 232
 Layout.FindZoneColX, Layout.FindZoneColWidth = 240, 118
-Layout.FindPortalColX, Layout.FindPortalIconSize, Layout.FindCellPitch = 0, 20, 62
-Layout.FindNoteColX, Layout.FindNoteColWidth = 400, 430
+Layout.FindPortalColX, Layout.FindPortalIconSize, Layout.FindCellPitch = 366, 20, 62
+Layout.FindNoteColX, Layout.FindNoteColWidth = 566, 430
 Layout.FindRequestBoxTop, Layout.FindRequestBoxHeight = -454, 175
-
--- Find tab, draft layout geometry (analysis2/03 ASCII sketch).
-Layout.DraftCardPitch, Layout.DraftCardHeight = 60, 56
-Layout.DraftRowPitch = 28
-Layout.DraftFilterRowY = -64
-Layout.DraftSectionHeaderHeight = 22

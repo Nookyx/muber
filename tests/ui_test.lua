@@ -257,6 +257,7 @@ T.test("MUB-62: table headers carry the status font size and the shared gold", f
     T.eq(NS.Constants.GoldCode, "|cffffd100", "the inline gold code matches the constant")
 
     local headers = {
+        { ui.findHeaders[1], "find" },
         { ui.portalHeaders[1], "portals" },
         { ui.favHeaders[1], "favorites" },
         { ui.statsHeaders.provider, "stats" },
@@ -430,7 +431,7 @@ T.test("the window content spans the full width", function()
     T.eq(row.nameText.width, 232, "the name column fits the 25-char Forever name cap (MUB-36)")
     T.eq(row.zoneText.points[1][4], 240, "the zone column starts after the widened name")
     T.eq(row.zoneText.width, 118, "the zone column keeps a compact width")
-    T.eq(row.cells[3].icon.points[1][4], 2 * 62, "the third portal cell keeps the tighter pitch")
+    T.eq(row.cells[3].icon.points[1][4], 366 + 2 * 62, "the third portal cell keeps the tighter pitch")
 
     -- My Portals: the request separator spans the content width.
     T.eq(ui.requestSeparator.width, 1228, "the request separator spans the content width")

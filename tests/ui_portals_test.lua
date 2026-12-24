@@ -795,10 +795,25 @@ T.test("MUB-48: both portal tables carry yellow headers over a hairline divider"
     T.settle(world)
     local ui = openWindow(client)
 
-    -- Find tab: the divider separates the filter rows from the list;
-    -- the column headers became in-list section headers (W-16).
+    -- Find tab: the column headers sit over the list, yellow, with a
+    -- hairline divider below them (the in-list section headers group
+    -- the rows below).
+    T.eq(#ui.findHeaders, 6, "the find table carries six headers")
+    T.eq(ui.findHeaders[1].text, "Mage", "the first column header is Mage")
+    T.eq(ui.findHeaders[2].text, "Zone", "the zone column header is Zone")
+    T.eq(ui.findHeaders[3].text, "Portals", "the portals column header is Portals")
+    T.eq(ui.findHeaders[4].text, "Note", "the note column header is Note")
+    T.eq(ui.findHeaders[5].text, "Rating", "the rating column header is Rating")
+    T.eq(ui.findHeaders[6].text, "Favorite", "the favorite column header is Favorite")
+    for index = 1, 6 do
+        local header = ui.findHeaders[index]
+        T.eq(header.points[1][5], -66, "find header " .. index .. " sits on the header row")
+        T.eq(header.textColor[1], 1, "find header " .. index .. " is gold")
+        T.eq(header.textColor[2], 0.82, "find header " .. index .. " keeps the selection gold")
+        T.eq(header.textColor[3], 0, "find header " .. index .. " has no blue")
+    end
     T.eq(ui.findHeaderDivider.width, 1228, "the find divider spans the list width")
-    T.eq(ui.findHeaderDivider.points[1][5], -96, "the find divider sits below the filter rows")
+    T.eq(ui.findHeaderDivider.points[1][5], -82, "the find divider sits below the headers")
     T.eq(ui.findHeaderDivider.colorTexture[4], 0.25, "the find divider uses the hairline treatment")
 
     -- My Portals: Portal / Offer / Price headers over the first row, the
