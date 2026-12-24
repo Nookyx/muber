@@ -488,3 +488,129 @@ closed. Enable `/console taintLog 1` first, then:
       `PLAYER_REGEN_ENABLED` and the print reports the deferral.
 - [ ] After combat, `taintLog` shows no Muber-tainted protected call and
       the client is still on MuberNet without relogging.
+
+## 29. 0.17.0-beta.1 round (MUB-91..112, W-01..W-22)
+
+Version under test: 0.17.0-beta.1. Install is a fresh folder copy (delete
+the old Muber folder, copy the unzipped one in) and then a FULL client
+restart. Client constraints as before: A is a level 38 Horde Mage with no
+portal spells learned; B is a trial whose sends never reach A. Most items
+below are single-client and seed-testable on A alone; the section 28
+combat proof stays pending. Everything seeds with the full seed set at
+the bottom.
+
+1. MUB-106 Find cards (Find): after seeding, drivers render as two-line
+   cards: line 1 name, zone, rating and favorite star; line 2 portal
+   cells with prices plus the note. Cards group under "Here now (n)"
+   (A's zone) above "Elsewhere (n)". The 25-char name renders in full
+   on one line.
+2. MUB-106 search and price filter (Find): type "freyja" in the search
+   box - only Freyja Frost remains; type "thunder" - both Thunder
+   Bluff drivers remain. Set the price filter to <=1g - only drivers
+   with a destination at 1g or less remain; "Any" restores the list.
+3. MUB-106 keyboard (Find): click the list, press Down/Up - the
+   selection moves between cards; Enter sends a request for the
+   selected driver (the "Latest request" line updates).
+4. MUB-107 here-only and benchmark (Find): check "Here only" - the
+   Elsewhere group disappears. Select the everything-offering
+   AAAAA... driver - the request box shows "Usual price: 3g (3 drivers)."
+5. MUB-108 favorites-first and rating filter (Find): check
+   "Favorites first" - AAAAA... sorts above the rest. Set Rating to 4+
+   - Kara Vane (unrated) drops out; "Any" restores her.
+6. MUB-109 ride count (Find): the AAAAA... card reads "4.5 (3 rides)"
+   and Zed reads "4 (2 rides)" beside the rating.
+7. MUB-96 themes (Settings): the theme dropdown offers Classic,
+   Midnight, Warm Tavern and High Contrast. Switch each - the palette
+   (headers, gold, hover) visibly changes; relog and the choice holds.
+8. MUB-108 usual price (My Portals): the seeded "Seed Rider" request
+   (3g against a remembered usual of 2g) shows "(usual 2g)" beside the
+   price; the "(advertised ...g)" note still shows when prices differ.
+9. MUB-110 Away note (My Portals): click Away - the driver note reads
+   "Away"; click again - the previous note returns.
+10. MUB-107 Accept all (My Portals): with a pending request the
+    "Accept all" button shows; clicking accepts the pending request
+    without error (the invite leg needs a real requester, so the
+    status flip is what counts here).
+11. MUB-107/108 Statistics: below the two stat columns, a "Today"
+    line, up to four ride-history lines and the "On Muber now"
+    directory (Seed Mage 1, Old Friend) all render.
+12. MUB-110 request-again (Find): "Request again" shows with the
+    seeded outgoing rides; clicking re-sends the latest one (the
+    outgoing count grows).
+13. MUB-104 combat proof (section 28): re-run the five in-combat
+    items under `taintLog` if time allows.
+14. Regression sweep: no Lua errors on load or tab switching; all
+    tabs render; the beta.7 confirmations hold.
+
+Blocked (not homework): wire legs needing a whisper-capable second
+client (B's sends never reach A) or learned portal spells, which A
+does not have. The harness already covers MUB-91..105 and 111
+offline; this round proves the visible behavior.
+
+### 0.17.0-beta.1 seeds (Horde only, 255-char safe)
+
+Same rules as the beta.7 seeds: Horde destinations only (ORG, UC, TB),
+each /run line at or below the 255-character chat cap, window open on
+Find before seeding, seed in the same session you type (listings
+expire with the normal ListingTTL), every listing and favorite keyed
+by NameKey(name), and each line ends with "; Muber.UI:Refresh()".
+Differences from beta.7: listings carry ratingCount for MUB-109,
+there is a Pending outgoing ride beside the Accepted one, the
+Statistics seed carries a per-day bucket and a customer usual price
+for MUB-108, and presence entries carry names and levels for the
+directory.
+
+The max-name listing, offering EVERYTHING (three Horde cities priced,
+TB free at 0, a 46-char note, rating 4.5 over 3 rides, paid food and
+water):
+
+    /run Muber.State.listings={aaaaaaaaaaaabbbbbbbbbbbb={name="AAAAAAAAAAAA BBBBBBBBBBBB",zone="Orgrimmar",prices={ORG=2,UC=3,TB=0},seen=time(),rating=4.5,ratingCount=3,note="Waits by the fire mast, whisper before casting",food=2,water=1}}; Muber.UI:Refresh()
+
+The all-FREE listing, also seeded with free food and water:
+
+    /run Muber.State.listings.freyjafrost={name="Freyja Frost",zone="Thunder Bluff",prices={ORG=0,UC=0,TB=0},seen=time(),food=0,water=0}; Muber.UI:Refresh()
+
+The second max-name listing (rating 4 over 2 rides, ORG priced, TB free):
+
+    /run Muber.State.listings.aaaaaaaaaaaacccccccccccc={name="AAAAAAAAAAAA CCCCCCCCCCCC",zone="Thunder Bluff",prices={ORG=3,TB=0},seen=time(),rating=4,ratingCount=2}; Muber.UI:Refresh()
+
+Zed (ORG only, rating 4 over 1 ride, no note/food/water) and Kara (TB
+only, water only, no rating):
+
+    /run Muber.State.listings.zedarcher={name="Zed Archer",zone="Thunder Bluff",prices={ORG=5},seen=time(),rating=4,ratingCount=1}; Muber.UI:Refresh()
+    /run Muber.State.listings.karavane={name="Kara Vane",zone="Orgrimmar",prices={TB=2},seen=time(),water=1}; Muber.UI:Refresh()
+
+Presence entries (no listings) for the Statistics directory: Old
+Friend (online-only favorite) and Seed Mage 1:
+
+    /run Muber.State.presence={oldfriend={name="Old Friend",zone="Orgrimmar",level=42,seen=time()}}; Muber.UI:Refresh()
+    /run Muber.State.presence.seedmage1={name="Seed Mage 1",zone="Thunder Bluff",level=60,seen=time()}; Muber.UI:Refresh()
+
+The favorites in varied states - the max-name driver (online via his
+listing, note, rating 4.5, the 25-char name), Zed (online, note,
+rating 4), Kara (online, no note, no rating), Abel Stone (offline,
+nothing grounded) and Old Friend (online-only, no note):
+
+    /run MuberDB.favorites={aaaaaaaaaaaabbbbbbbbbbbb={name="AAAAAAAAAAAA BBBBBBBBBBBB",note="Waits by the fire mast"},zedarcher={name="Zed Archer",note="Fast rides"}}; Muber.UI:Refresh()
+    /run MuberDB.favorites.karavane={name="Kara Vane",note=""}; MuberDB.favorites.abelstone={name="Abel Stone",note=""}; MuberDB.favorites.oldfriend={name="Old Friend",note=""}; Muber.UI:Refresh()
+
+The Statistics tab counters, plus a per-day bucket for the "Today"
+line:
+
+    /run MuberDB.stats={provider={portals=12,gold=34,reviewsReceived=3,reviewPoints=13,muberEats=5}}; Muber.UI:Refresh()
+    /run MuberDB.stats.provider.perCity={ORG={portals=5,gold=14},UC={portals=4,gold=12},TB={portals=3,gold=8}}; Muber.UI:Refresh()
+    /run MuberDB.stats.rider={requests=4,accepted=2,gold=9,muberEatsRequested=3}; Muber.UI:Refresh()
+    /run MuberDB.stats.rider.perCity={ORG={requests=2,accepted=1,gold=4},UC={requests=1,accepted=1,gold=3},TB={requests=1,accepted=0,gold=2}}; Muber.UI:Refresh()
+    /run MuberDB.statsByDay={[os.date("%Y-%m-%d")]={["provider.portals"]=3,["provider.gold"]=7,["rider.requests"]=2}}; Muber.UI:Refresh()
+
+One incoming request (3g, against a remembered usual of 2g - the
+MUB-108 flag) and two outgoing rides, one Pending and one Accepted:
+
+    /run MuberDB.customerPrices={seedrider={price=2,at=time()}}; Muber.UI:Refresh()
+    /run MuberDB.incoming={ {customer="Seed Rider",portalCode="ORG",price=3,advertisedPrice=2,status="New",created=time()} }; Muber.UI:Refresh()
+    /run MuberDB.outgoing={ {mage="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Pending",created=time()}, {mage="Seed Mage 2",whisperAddress="Seed Mage 2",portalCode="UC",price=3,transport="ADDON",status="Accepted",created=time()} }; Muber.UI:Refresh()
+
+Reset when done (the lines write state directly, so a relog then
+restores the defaults):
+
+    /run Muber.State.listings={}; Muber.State.presence={}; MuberDB.favorites={}; MuberDB.stats={}; MuberDB.statsByDay={}; MuberDB.customerPrices={}; MuberDB.incoming={}; MuberDB.outgoing={}; MuberDB.note=""; MuberDB.settings.findSearch=""; MuberDB.settings.findPriceFilter="Any"; Muber.UI:Refresh()
