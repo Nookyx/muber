@@ -353,8 +353,8 @@ T.test("MUB-55 v2: the two-line driver block shows presence, location, rating an
     T.eq(kara.ratingIcon.vertexColor[1], 0.4, "the offline star dims grey (MUB-87)")
     T.ok(kara.ratingText.shown, "the offline row still shows the rating line (MUB-87)")
     T.eq(kara.ratingText.text, "Unknown", "the offline rating reads Unknown (MUB-87)")
-    T.eq(kara.ratingText.textColor[1], 0.55, "the Unknown rating uses the placeholder tone (MUB-87)")
-    T.eq(kara.offeringText.text, "|cff8c8c8cNot Offering|r", "offline reads Not Offering (MUB-83)")
+    T.eq(kara.ratingText.textColor[1], NS.Theme.DimRGB()[1], "the Unknown rating uses the palette grey (MUB-87, F4)")
+    T.eq(kara.offeringText.text, NS.Theme.DimCode() .. "Not Offering|r", "offline reads Not Offering in the palette grey (MUB-83, F4)")
     T.ok(kara.offeringText.shown, "the offering status always shows (MUB-83)")
 
     -- The note box centers on the two-line content block and the geometry
