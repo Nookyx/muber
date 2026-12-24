@@ -942,19 +942,22 @@ function UI:RefreshFind()
     end
 
     if selected then
-        self.selectedInfo:SetText("Request a portal from " ..
-            ConstantsMod.MageNameColor .. UtilMod.ShortName(self.selectedMage) .. "|r")
-        -- The golden label heads the choices below the driver line; it only
-        -- belongs there while a driver is actually selected.
-        self.selectPortalLabel:Show()
+        -- One SetText for the whole line: FontStrings have no .text field
+        -- (only GetText()), so appending to a previous value must go
+        -- through a local, not the frame.
+        local info = "Request a portal from " ..
+            ConstantsMod.MageNameColor .. UtilMod.ShortName(self.selectedMage) .. "|r"
         if not self.selectedPortal or selected.prices[self.selectedPortal] == nil then
             self.selectedPortal = FirstChoicePortal(selected)
         end
         local benchmark, benchmarkCount = ServicesMod.BenchmarkPrice(self.selectedPortal)
         if benchmark and benchmarkCount >= 2 then
-            self.selectedInfo:SetText(self.selectedInfo.text ..
-                " Usual price: " .. UtilMod.FormatGold(benchmark) .. "g (" .. benchmarkCount .. " drivers).")
+            info = info .. " Usual price: " .. UtilMod.FormatGold(benchmark) .. "g (" .. benchmarkCount .. " drivers)."
         end
+        self.selectedInfo:SetText(info)
+        -- The golden label heads the choices below the driver line; it only
+        -- belongs there while a driver is actually selected.
+        self.selectPortalLabel:Show()
     else
         self.selectedInfo:SetText("Select a Driver above to request a portal.")
         self.selectPortalLabel:Hide()
