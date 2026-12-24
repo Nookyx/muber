@@ -94,6 +94,13 @@ local function ResolveChannel()
 end
 
 local function HideChannel()
+    -- Hiding the channel mutates Blizzard chat frames, the same class as
+    -- the slot swaps in KeepAfterGameChannels. Defer while in combat
+    -- lockdown; the next CheckChannel after combat re-runs it anyway.
+    if not UtilMod.CanMutateUI() then
+        UtilMod.AfterCombat("hide-channel", HideChannel)
+        return
+    end
     for index = 1, tonumber(NUM_CHAT_WINDOWS) or 10 do
         local frame = _G["ChatFrame" .. index]
         if frame then
@@ -634,14 +641,16 @@ function Transport.QueueLength()
 end
 
 function Transport.StatusText()
-    Transport.CheckChannel(false)
+    -- Pure read: the Settings refresh must not re-run the channel
+    -- sweep (HideChannel mutates Blizzard chat frames). The 5-second
+    -- maintenance ticker and channel events drive CheckChannel.
     local state = Transport.cantSend and "LISTEN-ONLY" or "sending enabled"
     return string.format("%s: %s (#%s), %s; outbox %d", Transport.channelName,
         Transport.channelID and "joined" or "not joined", tostring(Transport.channelID or "-"), state, #queue)
 end
 
 function Transport.DebugText()
-    Transport.CheckChannel(false)
+    -- Pure read, like StatusText: diagnostics never join or hide.
     return string.format("channel=%s id=%s joined=%s prefix=%s restrictionFlag=%s sent=%d(channel=%d whisper=%d) failed=%d dropped=%d hardFails=%d listenOnly=%s probeIn=%d queue=%d lastResult=%s lastRoute=%s lastError=%s",
         tostring(Transport.channelName), tostring(Transport.channelID), tostring(Transport.joined),
         tostring(Transport.prefixRegistered), tostring(RestrictionFlag()), Transport.sent,
