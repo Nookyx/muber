@@ -10,10 +10,11 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-local UI = NS.Module("UI.MainFrame", { "Core.Constants", "Core.Util", "Services.PortalServices", "UI.Widgets" })
+local UI = NS.Module("UI.MainFrame", { "Core.Constants", "Core.Layout", "Core.Util", "Services.PortalServices", "UI.Widgets" })
 NS.UI = UI
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
+local LayoutMod = NS.Mod("Core.Layout")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local WidgetsMod = NS.Mod("UI.Widgets")
 -- Local aliases keep the widget factories at their existing call sites;
@@ -29,10 +30,10 @@ local SetControlTooltip = WidgetsMod.SetControlTooltip
 -- The window is 1280x720 (MUB-52): the 860x600 frame crowded every column
 -- once the favorites list and the request box arrived. The content frames
 -- below scale with these two numbers.
-local FRAME_WIDTH, FRAME_HEIGHT = 1280, 720
-local TAB_WIDTH, TAB_HEIGHT, TAB_GAP = 150, 30, 6
-local TAB_TOP = -28
-local CONTENT_LEFT, CONTENT_TOP = 14, -64
+local FRAME_WIDTH, FRAME_HEIGHT = LayoutMod.FrameWidth, LayoutMod.FrameHeight
+local TAB_WIDTH, TAB_HEIGHT, TAB_GAP = LayoutMod.TabWidth, LayoutMod.TabHeight, LayoutMod.TabGap
+local TAB_TOP = LayoutMod.TabTop
+local CONTENT_LEFT, CONTENT_TOP = LayoutMod.ContentLeft, LayoutMod.ContentTop
 local CONTENT_WIDTH = FRAME_WIDTH - 2 * CONTENT_LEFT
 local CONTENT_HEIGHT = FRAME_HEIGHT + CONTENT_TOP - 12
 

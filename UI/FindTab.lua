@@ -8,10 +8,11 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.FindTab", { "Core.Constants", "Core.Theme", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.FindTab", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
+local LayoutMod = NS.Mod("Core.Layout")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local WidgetsMod = NS.Mod("UI.Widgets")
@@ -28,12 +29,12 @@ local AddRowHover = WidgetsMod.AddRowHover
 -- The content spans the full width: lists and rows run x=12..1240, the same
 -- 12px margins as the rest of the content frame, and the columns spread with
 -- them.
-local LIST_WIDTH = 1228
+local LIST_WIDTH = LayoutMod.FindListWidth
 -- The viewport still scrolls; a 340px viewport shows 11 rows of the 30px
 -- pitch. The band between the list and the request box keeps its spacing
 -- after the note line moved into the Note column (MUB-36).
-local LIST_VIEWPORT = 340
-local ROW_PITCH, ROW_HEIGHT = 30, 26
+local LIST_VIEWPORT = LayoutMod.FindViewport
+local ROW_PITCH, ROW_HEIGHT = LayoutMod.FindRowPitch, LayoutMod.FindRowHeight
 local ROW_WIDTH = LIST_WIDTH
 -- The name column fits the 25-char Forever name cap (character creation
 -- caps each name field at 12 letters - letters="12" in the client's own
@@ -47,13 +48,13 @@ local ROW_WIDTH = LIST_WIDTH
 -- cells sit at the bare column x because the scroll frame places the rows
 -- 12px right of the tab frame: the headers anchor at the list margin plus
 -- the same x, so header and cell share one absolute x per column.
-local NAME_COL_X, NAME_COL_WIDTH = 0, 232
-local ZONE_COL_X, ZONE_COL_WIDTH = 240, 118
-local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 366, 20, 62
+local NAME_COL_X, NAME_COL_WIDTH = LayoutMod.FindNameColX, LayoutMod.FindNameColWidth
+local ZONE_COL_X, ZONE_COL_WIDTH = LayoutMod.FindZoneColX, LayoutMod.FindZoneColWidth
+local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = LayoutMod.FindPortalColX, LayoutMod.FindPortalIconSize, LayoutMod.FindCellPitch
 -- The Note column (MUB-36) carries the driver's beacon note (field 10).
 -- The line that used to carry the selected driver's note above the
 -- request box is gone; every row shows its own note here instead.
-local NOTE_COL_X, NOTE_COL_WIDTH = 566, 430
+local NOTE_COL_X, NOTE_COL_WIDTH = LayoutMod.FindNoteColX, LayoutMod.FindNoteColWidth
 -- The note cap is the wire cap (NoteMaxChars): every writer sanitizes to
 -- it, so TruncateNote never fires on a real note; it remains only as a
 -- guard against over-cap data.
@@ -80,7 +81,7 @@ local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
 -- the box; the box grew to contain it). MUB-54 took the dark fill off and
 -- moved the border to the divider hairline color (white @ 0.25) used across
 -- the tabs.
-local REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = -454, 175
+local REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = LayoutMod.FindRequestBoxTop, LayoutMod.FindRequestBoxHeight
 local REQUEST_BOX_BORDER = { 1, 1, 1, 0.25 }
 
 -- The shell's content width (1280 - 2 * 14 side margins); kept local like

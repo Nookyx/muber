@@ -11,6 +11,7 @@
 Core/Module.lua
 Core/Constants.lua
 Core/Theme.lua
+Core/Layout.lua
 Core/Util.lua
 Core/Database.lua
 Core/Protocol.lua
