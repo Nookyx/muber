@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.0-beta.4
+
+- Beta.3 playtest: theme switching now visibly repaints the window. Dividers, hovers and gold labels read Theme tokens instead of hard-coded literals, so Midnight, Warm Tavern and High Contrast change the whole panel, not only the dropdown. The second grey token (Dim2) is gone; one Dim grey is used everywhere.
+- Beta.3 playtest: all dropdowns (Find price/rating, Settings theme/sound) are rebuilt on Blizzard's surviving primitives - BackdropTemplate backdrop, checkmark rows, FULLSCREEN_DIALOG strata, ESC via UISpecialFrames - and close on select, re-click, click-away and ESC, retaining the value. The UIDropDownMenu API is removed on WoW Forever, so its layout is reproduced rather than called.
+- Beta.3 playtest: the MuberNet status row moves back to the left; Find checkbox labels center on their checkboxes; the search box submits on Enter.
+- Beta.3 playtest: My Portals rows center every element on the row icon (city label, "(unlearned)", Offer check, price, "g"/FREE), the Muber Eats column gains Offer and Price headers, and the away-note preset is removed completely. Settings drops the 202px reservation under the sound picker. UI-only; no wire or saved-variable change.
+
 ## 0.17.0-beta.3
 
 - Removed the "(advertised ...g)" and "(usual ...g)" notes from My Portals request rows, with the underlying customer-usual-price memory (`MuberDB.customerPrices`) and the `advertisedPrice` stamp on incoming requests. The claimed price still shows; the advertised-price concept itself (what a rider pays, the market benchmark) is unchanged. Saved variables: the `customerPrices` root is no longer created; existing saves keep the inert table until overwritten.
