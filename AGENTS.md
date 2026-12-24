@@ -30,7 +30,7 @@ not per-agent duplicates: read it fully before changing code.
 | `Core/Util.lua` | Shared sanitizers and helpers. |
 | `Core/Database.lua` | `MuberDB` defaults and migration. |
 | `Core/Protocol.lua` | MUBER codec; every addon message stays within 250 bytes. |
-| `Core/Net/Transport.lua` | Outbox pacing, channel checks, whisper traffic; the only file with combat/chat lockdown deferrals. |
+| `Core/Net/Transport.lua` | Outbox pacing, channel checks, whisper traffic; channel slot swaps and chat/whisper sends gate on lockdown, and `HideChannel` defers via `Util.AfterCombat`. |
 | `Core/Net/Presence.lua` | Hello/goodbye, heartbeats, offline tracking. |
 | `Core/Net/Discovery.lua` | Production discovery pipeline (drivers, riders, queries). |
 | `Core/Net/NotFound.lua` | Not-found correlation, chat-filter suppression and system-line diagnostics. |
@@ -39,7 +39,7 @@ not per-agent duplicates: read it fully before changing code.
 | `Core/Net/Beacons.lua` | Periodic beacon traffic. |
 | `Core/Net/Inbox.lua` | Incoming MUBER packet routing. |
 | `Core/Net/Diagnostics.lua` | Debug dumps and counters. |
-| `UI/MainFrame.lua` | The window shell and tab strip; each tab lives in its own `UI/*Tab.lua` file; refresh functions are called directly from network events. |
+| `UI/MainFrame.lua` | The window shell and tab strip; each tab lives in its own `UI/*Tab.lua` file; network events call `UI:RequestRefresh()` (coalesced, defers the tab pass in combat) while direct `UI:Refresh()` callers stay synchronous outside combat. |
 | `UI/MinimapButton.lua` | The minimap button: toggles the main window, drags with a per-character saved position; always draws its own button, no LibDBIcon dependency. |
 | `Core/Commands.lua` | Slash commands. |
 | `Muber.lua` | Lifecycle and event wiring; handlers protected at the boundary. |
@@ -102,11 +102,16 @@ the local-file tools default to the first install found - retail - so pass
    known WoW globals (see its `FORBIDDEN` list).
 5. Guard every optional modern API with a type check. Never assume an API
    exists.
-6. Do not assume UI mutations are combat-gated: `UI/MainFrame.lua` has no
-   combat gating. The only lockdown deferrals in the codebase are in
-   `Core/Net/Transport.lua` (channel slot swaps behind `InCombatLockdown()`,
-   chat/whisper sends behind `C_ChatInfo.InChatMessagingLockdown()`); follow
-   that pattern for any new lockdown-sensitive call. Measured client behavior
+6. Do not assume UI mutations are combat-gated: `UI:Refresh()` defers its
+   tab pass in combat and network events go through the coalescing
+   `UI:RequestRefresh()`, but individual tab code is not gated. The
+   lockdown deferrals are `Util.AfterCombat` (`Core/Util.lua`, flushed on
+   `PLAYER_REGEN_ENABLED`), `Core/Net/Transport.lua` (channel slot swaps
+   behind `InCombatLockdown()`, chat/whisper sends behind
+   `C_ChatInfo.InChatMessagingLockdown()`, `HideChannel` via the
+   after-combat queue), and `Util.CanMutateUI()` gates at the few
+   `SetEnabled`/`Show` sites; follow those patterns for any new
+   lockdown-sensitive call. Measured client behavior
    and diagnostics (taintLog, `ADDON_ACTION_BLOCKED`): see
    `.agents/skills/muber-addon-workflow/references/taint-and-combat.md`.
 7. If aura data is ever needed, prefer modern `C_UnitAuras` / `AuraUtil`

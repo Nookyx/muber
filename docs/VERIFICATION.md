@@ -469,3 +469,22 @@ Reset when done (the lines write state directly, so a relog then restores the
 defaults):
 
     /run Muber.State.listings={}; Muber.State.presence={}; MuberDB.favorites={}; MuberDB.stats={}; MuberDB.incoming={}; MuberDB.outgoing={}; Muber.UI:Refresh()
+
+## 28. 0.17.0-beta.1 combat lockdown proof (MUB-104, pending in-game)
+
+The offline harness cannot prove these; each needs a live `taintLog` pass
+on Client A (Horde Mage) before the W-01..W-13 lockdown fixes count as
+closed. Enable `/console taintLog 1` first, then:
+
+- [ ] In combat, join MuberNet (`/muber on` or leave/rejoin the channel):
+      no `ADDON_ACTION_BLOCKED` and no Lua errors.
+- [ ] In combat, leave MuberNet: no errors; the channel slot swap
+      defers and completes after combat.
+- [ ] In combat, open the main window with `/muber`: it opens after
+      combat (or without protected-frame errors), never mid-combat.
+- [ ] In combat, hover tabs, request rows and minimap button (tooltip
+      `SetOwner`): no `ADDON_ACTION_BLOCKED` spam.
+- [ ] In combat, accept a booking: the invite defers to
+      `PLAYER_REGEN_ENABLED` and the print reports the deferral.
+- [ ] After combat, `taintLog` shows no Muber-tainted protected call and
+      the client is still on MuberNet without relogging.
