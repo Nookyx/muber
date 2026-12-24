@@ -308,16 +308,26 @@ function UI:BuildFindTab(addTab)
     }
     for _, portal in ipairs(ConstantsMod.Portals) do
         if portal.faction == UtilMod.Faction() then
+            -- The city button carries its portal code beside the icon
+            -- (MUB-84): the beta.5 playtest asked the filters to read their
+            -- destination without hovering for the tooltip. The button widens
+            -- to fit the 16px icon, a gap and the code; the icon sits left and
+            -- the label right of it, both centred on the 24px row, so nothing
+            -- overlaps or cramps and the chain keeps its 6px pitch.
             local button = CreateFrame("Button", nil, find)
-            button:SetSize(24, 24)
+            button:SetSize(50, 24)
             local prev = self.filterButtons[#self.filterButtons].button
             button:SetPoint("LEFT", prev, "RIGHT", 6, 0)
             button:SetPoint("TOP", find, "TOP", 0, -36)
             button:RegisterForClicks("LeftButtonUp")
             local icon = button:CreateTexture(nil, "ARTWORK")
             icon:SetSize(16, 16)
-            icon:SetPoint("CENTER", button, "CENTER")
+            icon:SetPoint("LEFT", button, "LEFT", 3, 0)
             icon:SetTexture(portal.icon)
+            local label = button:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+            label:SetPoint("LEFT", icon, "RIGHT", 3, 0)
+            label:SetJustifyH("LEFT")
+            label:SetText(portal.code)
             local code = portal.code
             button:SetScript("OnClick", SafeClick(function()
                 -- Selecting a city filters the list and preselects the
@@ -332,7 +342,8 @@ function UI:BuildFindTab(addTab)
             end))
             SetControlTooltip(button, "Show only Drivers offering a portal to " .. portal.name .. ".")
             self.filterButtons[#self.filterButtons + 1] = {
-                code = code, button = button, border = AddSelectionBorder(button, 24, 24),
+                code = code, button = button, border = AddSelectionBorder(button, 50, 24),
+                icon = icon, label = label,
             }
         end
     end

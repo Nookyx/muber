@@ -71,6 +71,41 @@ T.test("the Filter row left-aligns with the table headers (MUB-8)", function()
     end
 end)
 
+T.test("MUB-84: the city filter buttons carry their portal code beside the icon", function()
+    -- The beta.5 playtest asked the filters to read their destinations: a
+    -- compact portal-code label (ORG/UC/TB for Horde) beside each city icon,
+    -- instead of bare icons only a tooltip names. The button widens to fit
+    -- the icon, a gap and the code; the icon and the label share the
+    -- button's vertical centre with the label right of the icon; the chain
+    -- keeps its 6px gap and the row stays well clear of the Scan button.
+    local HORDE_MAGE_SPELLS = { 11417, 11418, 11420 } -- Portal: ORG, UC, TB
+    local world = T.newWorld()
+    local mage = world:addClient("H", { spells = HORDE_MAGE_SPELLS, faction = "Horde" })
+    T.settle(world)
+    local ui = openWindow(mage)
+
+    -- filterButtons[1] is "All"; [2..4] are the Horde cities in Portals order.
+    T.eq(#ui.filterButtons, 4, "All plus the three Horde portals")
+    local expected = { "ORG", "UC", "TB" }
+    for index = 2, 4 do
+        local f = ui.filterButtons[index]
+        local code = expected[index - 1]
+        T.ok(f.label, "city button " .. (index - 1) .. " carries a code label")
+        T.eq(f.label.text, code, "the label reads the portal code " .. code)
+        T.eq(f.button.width, 50, "the city button widens to fit the icon and code")
+        T.eq(f.button.height, 24, "the city button keeps the 24px row height")
+        -- The icon sits left, vertically centred; the label sits right of the
+        -- icon on the same centre line.
+        T.eq(f.icon.points[1][1], "LEFT", "the icon anchors to the button's left edge")
+        T.eq(f.icon.points[1][2], f.button, "the icon anchors to its own button")
+        T.eq(f.icon.points[1][5], 0, "the icon centres vertically on the button")
+        T.eq(f.label.points[1][2], f.icon, "the label chains right of the icon")
+        T.eq(f.label.points[1][3], "RIGHT", "from the icon's right edge")
+        T.eq(f.label.points[1][5], 0, "the label centres vertically on the icon")
+    end
+    T.clean(world)
+end)
+
 -- ---------------------------------------------------------------------------
 -- Find a Portal tab (MUB-8)
 -- ---------------------------------------------------------------------------
