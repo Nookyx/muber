@@ -23,6 +23,7 @@ local riders = {}
 local lastChannelQueryAt = -1000
 local lastQueryReplyAt = {}
 local lastBeaconAt = 0
+local nextBeaconDue = -1000
 local lastBeaconSignature
 local lastOfflineAt = 0
 -- Rotating cursor over the sorted rider list: without it the
@@ -169,6 +170,7 @@ function Beacons.SendBeacon(force, channelOnly)
     if not channelOnly and whisperDue then
         whisperCount = SendToRiders(fields, 24, markFresh)
     end
+    nextBeaconDue = Now() + NS.HeartbeatSeconds + math.random(0, NS.BeaconJitterSeconds)
     NS.Mod("UI.MainFrame"):Refresh()
     return channelOK or whisperCount > 0, nil
 end
@@ -251,14 +253,12 @@ function Beacons.Tick()
     for key, entry in pairs(riders) do
         if now - (entry.at or 0) > riderKeep then riders[key] = nil end
     end
-    if IsOnlineProvider() and now - lastBeaconAt >= NS.HeartbeatSeconds + math.random(0, NS.BeaconJitterSeconds) then
+    if IsOnlineProvider() and now >= nextBeaconDue then
         Beacons.SendBeacon(false)
     end
-    if now - lastOfflineAt > 10 then
-        -- Purge per-rider query cooldowns to keep this table bounded.
-        for key, at in pairs(lastQueryReplyAt) do
-            if key ~= "channel" and now - at > 3600 then lastQueryReplyAt[key] = nil end
-        end
+    -- Purge per-rider query cooldowns to keep this table bounded.
+    for key, at in pairs(lastQueryReplyAt) do
+        if key ~= "channel" and now - at > 3600 then lastQueryReplyAt[key] = nil end
     end
 end
 

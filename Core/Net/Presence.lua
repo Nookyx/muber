@@ -15,6 +15,7 @@ local TransportMod = NS.Mod("Core.Net.Transport")
 local HEARTBEAT_SECONDS = 120
 local GOODBYE_MAX_PEERS = 24
 local lastHelloAt = 0
+local nextHelloDue = -1000
 local lastGoodbyeAt = 0
 
 local function Now()
@@ -105,7 +106,7 @@ end
 
 function Presence.Receive(sender, fields, distribution)
     if fields[3] ~= UtilMod.FactionCode() then return false end
-    local active = fields[7] ~= "0"
+    local active = fields[7] == "1" -- only an explicit "1" is active; a short hello is malformed, not online
     if not active then
         if NS.State and NS.State.presence then NS.State.presence[UtilMod.NameKey(sender)] = nil end
         NS.Mod("Core.Net.Discovery").ForgetDirect(sender)
@@ -152,9 +153,12 @@ end
 function Presence.Tick()
     if not Presence.IsEnabled() then return end
     if not TransportMod.OnNetwork() then return end
-    local jitter = math.random(0, 20)
-    if Now() - lastHelloAt >= HEARTBEAT_SECONDS + jitter then
+    -- The jitter is drawn once when the due time is set (below and on
+    -- Announce), not re-rolled every tick, so a near-miss cannot
+    -- postpone the heartbeat indefinitely.
+    if Now() >= nextHelloDue then
         Presence.Announce(true)
+        nextHelloDue = Now() + HEARTBEAT_SECONDS + math.random(0, 20)
     end
 
     -- Keep only recent observed Muber clients in the transient presence table.

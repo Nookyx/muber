@@ -33,13 +33,21 @@ function Protocol.Pack(fields)
     return text
 end
 
+-- Minimum field counts per kind, from the senders: a short packet
+-- is malformed, not a partial message to guess at.
+local MIN_FIELDS = { H = 7, G = 3, V = 4, D = 7, X = 3, Q = 3, K = 3, R = 5, A = 3, N = 4, S = 4 }
+
 function Protocol.Unpack(text)
+    -- Reject over-long packets outright: truncating to MAX_BYTES (the
+    -- old Util.Str cap) could turn a crafted packet into a valid one.
+    if type(text) ~= "string" or #text > MAX_BYTES then return nil end
     text = UtilMod.Str(text, MAX_BYTES)
     if not text then return nil end
     local fields = {}
     for field in (text .. "~"):gmatch("(.-)~") do fields[#fields + 1] = field end
     if #fields < 2 or not fields[1]:match("^[A-Z]$") or not fields[2]:match("^%d+$") then return nil end
     if tonumber(fields[2]) > tonumber(ConstantsMod.ProtocolVersion) then return nil end
+    if MIN_FIELDS[fields[1]] and #fields < MIN_FIELDS[fields[1]] then return nil end
     return fields
 end
 
