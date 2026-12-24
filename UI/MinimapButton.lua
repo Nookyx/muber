@@ -143,7 +143,7 @@ function MinimapButton:UpdateVisibility()
         return
     end
     if not self.button and UtilMod.CanMutateUI() then self:Ensure() end
-    if self.button then self.button:Show() end
+    if self.button and UtilMod.CanMutateUI() then self.button:Show() end
 end
 
 function MinimapButton:Ensure()

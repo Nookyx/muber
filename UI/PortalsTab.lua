@@ -526,10 +526,12 @@ function UI:RefreshPortals()
         -- grey-out states it better than a hole in the row, and Button
         -- :SetEnabled (which CheckButton inherits) works on Forever. The
         -- disabled check cannot be clicked in-game; SetDestination still
-        -- refuses a stray script call as defense. Show/Enable are plain
-        -- widget state and always apply, matching the sibling calls above.
+        -- refuses a stray script call as defense. Show is plain widget
+        -- state and always applies; SetEnabled is lockdown-sensitive,
+        -- so it applies only outside combat and the next refresh
+        -- re-applies it, matching the onlineButton gate below.
         entry.check:Show()
-        entry.check:SetEnabled(isLearned ~= false)
+        if UtilMod.CanMutateUI() then entry.check:SetEnabled(isLearned ~= false) end
         SetControlTooltip(entry.check, PortalTooltip(portal, isLearned))
         -- The name label carries the same explanation (it keeps the mouse).
         SetControlTooltip(entry.nameLabel, PortalTooltip(portal, isLearned))
