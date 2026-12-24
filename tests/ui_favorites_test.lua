@@ -339,7 +339,7 @@ T.test("MUB-55 v2: the two-line driver block shows presence, location, rating an
     T.ok(abel.ratingText.shown, "the no-rating row still shows text (MUB-87)")
     T.eq(abel.ratingText.text, "(no rating)", "the online row without a rating reads (no rating) (MUB-87)")
     T.eq(abel.ratingText.textColor[1], NS.Theme.DimRGB()[1], "the no-rating label uses the palette grey (MUB-87, F4)")
-    T.eq(abel.offeringText.text, "|cff8c8c8cNot Offering|r", "online without a listing reads Not Offering")
+    T.eq(abel.offeringText.text, NS.Theme.DimCode() .. "Not Offering|r", "online without a listing reads Not Offering in the palette grey (F4)")
     T.ok(abel.offeringText.shown, "the offering status always shows (MUB-83)")
 
     -- Kara: nothing known - offline, and both rows still render (MUB-87):
