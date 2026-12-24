@@ -34,29 +34,35 @@ local LIST_WIDTH = 1228
 local LIST_VIEWPORT = 340
 local ROW_PITCH, ROW_HEIGHT = 30, 26
 local ROW_WIDTH = LIST_WIDTH
--- The MUB-36 rebalance: the name column fits the 25-char Forever name cap
--- (character creation caps each name field at 12 letters - letters="12" in
--- the client's own CharacterCreate XML - so the longest display name is
--- 12 + 1 space + 12 = 25 chars, at ~8px per char), the zone column keeps a
--- compact width, the portal cell pitch only has to carry a 20px icon plus a
--- short gold price, the note column keeps the 48-char wire cap with room
--- to spare, and the rating column keeps its place. The Favorite toggle
--- keeps the row's right edge.
-local NAME_COL_X, NAME_COL_WIDTH = 6, 200
-local ZONE_COL_X, ZONE_COL_WIDTH = 214, 140
-local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 362, 20, 76
+-- The name column fits the 25-char Forever name cap (character creation
+-- caps each name field at 12 letters - letters="12" in the client's own
+-- CharacterCreate XML - so the longest display name is 12 + 1 space +
+-- 12 = 25 chars) at ~9.2px per char, with word wrap off so the line stays
+-- one line even where the font metrics run wide. The zone column keeps a
+-- compact width, the portal cell pitch carries a 20px icon plus a short
+-- gold price with breathing room, the note column keeps the 48-char wire
+-- cap with room to spare, and the rating column keeps its place. The
+-- cells sit at the bare column x because the scroll frame places the rows
+-- 12px right of the tab frame: the headers anchor at the list margin plus
+-- the same x, so header and cell share one absolute x per column.
+local NAME_COL_X, NAME_COL_WIDTH = 0, 232
+local ZONE_COL_X, ZONE_COL_WIDTH = 240, 118
+local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = 366, 20, 68
 -- The Note column (MUB-36) carries the driver's beacon note (field 10).
 -- The line that used to carry the selected driver's note above the
 -- request box is gone; every row shows its own note here instead.
-local NOTE_COL_X, NOTE_COL_WIDTH = 598, 452
+local NOTE_COL_X, NOTE_COL_WIDTH = 566, 430
 -- The note cap is the wire cap (NoteMaxChars): every writer sanitizes to
 -- it, so TruncateNote never fires on a real note; it remains only as a
 -- guard against over-cap data.
 local NOTE_COL_MAX_CHARS = ConstantsMod.NoteMaxChars
--- The rating column sits between the note column and the Favorite toggle
--- (x1176): the driver's average rating, so every user sees every driver's
--- score while browsing, not only the favorites they track.
-local RATING_COL_X, RATING_ICON_SIZE = 1058, 16
+-- The rating column sits between the note column and the Favorite toggle:
+-- the driver's average rating, so every user sees every driver's score
+-- while browsing, not only the favorites they track.
+local RATING_COL_X, RATING_ICON_SIZE = 1006, 16
+-- The Favorite toggle left-aligns on its column like every other cell; the
+-- header above it reaches the x=1240 right margin.
+local FAV_COL_X = 1164
 -- The status value reserves the width of the longest connected string
 -- ("Connected - NNN Drivers offering") so the Connect/Disconnect toggle
 -- keeps its connected-state x position even while the value reads the
@@ -132,6 +138,10 @@ local function CreateMageRow(scrollChild, index)
     row.nameText:SetPoint("LEFT", row, "LEFT", NAME_COL_X, 0)
     row.nameText:SetWidth(NAME_COL_WIDTH)
     row.nameText:SetJustifyH("LEFT")
+    -- Wrap off: the column is sized for the 25-char cap, but a FontString
+    -- wraps at its width by default and a wide font metric would fold the
+    -- max-length name onto a second line inside the 26px row.
+    row.nameText:SetWordWrap(false)
 
     row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.zoneText:SetPoint("LEFT", row, "LEFT", ZONE_COL_X, 0)
@@ -175,15 +185,16 @@ local function CreateMageRow(scrollChild, index)
     row.ratingText:SetJustifyH("LEFT")
     row.ratingText:Hide()
 
-    -- Favorite toggle (MUB-45): the chocolate-box icon on the row's right
-    -- edge, past the last portal cell. Natural tint when the driver is a
-    -- favorite, dim grey when not; RefreshFind re-syncs the tint and the
-    -- tooltip, and the click writes Services.ToggleFavorite. The child
-    -- button consumes the click, so toggling a favorite does not also
-    -- select the driver.
+    -- Favorite toggle: the chocolate-box icon left-aligned on the Favorite
+    -- column, past the last portal cell, so the icon sits under its header
+    -- like every other cell. Natural tint when the driver is a favorite,
+    -- dim grey when not; RefreshFind re-syncs the tint and the tooltip,
+    -- and the click writes Services.ToggleFavorite. The child button
+    -- consumes the click, so toggling a favorite does not also select the
+    -- driver.
     row.favButton = CreateFrame("Button", nil, row)
     row.favButton:SetSize(20, 20)
-    row.favButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -3)
+    row.favButton:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_COL_X, -3)
     row.favButton:RegisterForClicks("LeftButtonUp")
     row.favIcon = row.favButton:CreateTexture(nil, "ARTWORK")
     row.favIcon:SetSize(20, 20)
@@ -303,16 +314,18 @@ function UI:BuildFindTab(addTab)
     end
 
     -- Column headers over the list, yellow, with a hairline divider
-    -- between the header row and the first listing.
+    -- between the header row and the first listing. Each header anchors at
+    -- the list margin (12, the scroll frame's x) plus its column x, so the
+    -- header text starts at the same absolute x as the cells below it.
     self.findHeaders = {
-        AddHeader(find, "Mage", 12, -66, 220),
-        AddHeader(find, "Zone", ZONE_COL_X, -66, ZONE_COL_WIDTH),
-        AddHeader(find, "Portals", PORTAL_COL_X, -66, 200),
-        AddHeader(find, "Note", NOTE_COL_X, -66, NOTE_COL_WIDTH),
-        AddHeader(find, "Rating", RATING_COL_X, -66, 80),
-        -- Favorite over the toggle column (MUB-63): the column had no
-        -- header to name it. The header reaches the x=1240 right margin.
-        AddHeader(find, "Favorite", 1176, -66, 64),
+        AddHeader(find, "Mage", 12 + NAME_COL_X, -66, NAME_COL_WIDTH),
+        AddHeader(find, "Zone", 12 + ZONE_COL_X, -66, ZONE_COL_WIDTH),
+        AddHeader(find, "Portals", 12 + PORTAL_COL_X, -66, 200),
+        AddHeader(find, "Note", 12 + NOTE_COL_X, -66, NOTE_COL_WIDTH),
+        AddHeader(find, "Rating", 12 + RATING_COL_X, -66, 80),
+        -- Favorite over the toggle column: the header reaches the x=1240
+        -- right margin.
+        AddHeader(find, "Favorite", 12 + FAV_COL_X, -66, 64),
     }
     local findHeaderDivider = find:CreateTexture(nil, "ARTWORK")
     findHeaderDivider:SetSize(LIST_WIDTH, 1)

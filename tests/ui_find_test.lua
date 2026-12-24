@@ -436,30 +436,32 @@ T.test("MUB-63: the Find row centers its text and the favorite column carries a 
     ui:Refresh()
 
     local row = ui.mageRows[1]
-    -- The MUB-36 rebalance: the name column fits the 25-char Forever name
-    -- cap (12 + 1 space + 12 letters, grounded in the client's character
-    -- creation XML), the zone and portal columns shift right with it, the
-    -- note column keeps the 48-char wire cap and the rating column keeps
-    -- its place.
+    -- The rebalanced columns: the name column carries the 25-char Forever
+    -- name cap (12 + 1 space + 12 letters, grounded in the client's
+    -- character creation XML) with word wrap off, the zone and portal
+    -- columns shift right with the wider name, the note column keeps the
+    -- 48-char wire cap, the rating column keeps its place, and every
+    -- header sits at the list margin plus its column x (MUB-72).
     T.eq(row.nameText.points[1][1], "LEFT", "the name centers on the row")
     T.eq(row.nameText.points[1][2], row, "the name anchors to the row")
-    T.eq(row.nameText.points[1][4], 6, "the name keeps the column x")
+    T.eq(row.nameText.points[1][4], 0, "the name keeps the column x")
     T.eq(row.nameText.points[1][5], 0, "the name shares the row's vertical centre")
-    T.eq(row.nameText.width, 200, "the name column fits the 25-char Forever name cap")
+    T.eq(row.nameText.width, 232, "the name column fits the 25-char Forever name cap")
     T.eq(row.zoneText.points[1][1], "LEFT", "the zone centers on the row")
     T.eq(row.zoneText.points[1][2], row, "the zone anchors to the row")
-    T.eq(row.zoneText.points[1][4], 214, "the zone keeps the column x")
+    T.eq(row.zoneText.points[1][4], 240, "the zone keeps the column x")
     T.eq(row.zoneText.points[1][5], 0, "the zone shares the row's vertical centre")
-    T.eq(row.zoneText.width, 140, "the zone column keeps a compact width")
-    T.eq(row.cells[1].icon.points[1][4], 362, "the portal column starts at x=362")
-    T.eq(row.cells[3].icon.points[1][4], 362 + 2 * 76, "the cells keep the 76px pitch")
-    T.eq(row.noteText.points[1][4], 598, "the note column starts at x=598")
-    T.eq(row.noteText.width, 452, "the note column still carries the 48-char wire cap")
-    T.eq(row.ratingIcon.points[1][4], 1058, "the rating column tightens against the note column")
-    T.eq(ui.findHeaders[2].points[1][4], 214, "the Zone header follows its column")
-    T.eq(ui.findHeaders[3].points[1][4], 362, "the Portals header follows its column")
-    T.eq(ui.findHeaders[4].points[1][4], 598, "the Note header follows its column")
-    T.eq(ui.findHeaders[5].points[1][4], 1058, "the Rating header follows its column")
+    T.eq(row.zoneText.width, 118, "the zone column keeps a compact width")
+    T.eq(row.cells[1].icon.points[1][4], 366, "the portal column starts at x=366")
+    T.eq(row.cells[3].icon.points[1][4], 366 + 2 * 68, "the cells keep the 68px pitch")
+    T.eq(row.noteText.points[1][4], 566, "the note column starts at x=566")
+    T.eq(row.noteText.width, 430, "the note column still carries the 48-char wire cap")
+    T.eq(row.ratingIcon.points[1][4], 1006, "the rating column tightens against the note column")
+    T.eq(ui.findHeaders[1].points[1][4], 12, "the Mage header sits on the list margin")
+    T.eq(ui.findHeaders[2].points[1][4], 252, "the Zone header follows its column")
+    T.eq(ui.findHeaders[3].points[1][4], 378, "the Portals header follows its column")
+    T.eq(ui.findHeaders[4].points[1][4], 578, "the Note header follows its column")
+    T.eq(ui.findHeaders[5].points[1][4], 1018, "the Rating header follows its column")
 
     -- The Favorite header sits over the toggle column, right of the Note
     -- and Rating headers, on the same header row.
@@ -467,8 +469,44 @@ T.test("MUB-63: the Find row centers its text and the favorite column carries a 
     T.ok(favHeader, "the Find header row carries the Favorite column")
     T.eq(favHeader.text, "Favorite", "the header names the column")
     T.eq(favHeader.points[1][5], -66, "the header shares the header row")
+    T.eq(favHeader.points[1][4], 1176, "the Favorite header left-aligns on the toggle column")
     T.eq(favHeader.points[1][4] + favHeader.width, 1240, "the header reaches the right margin")
 
+    T.clean(world)
+end)
+
+T.test("MUB-72: every Find cell left-aligns with its column header", function()
+    -- The headers anchored to the tab frame while the rows sat in the scroll
+    -- child, which the scroll frame places 12px right, so every cell
+    -- rendered 12px right of its header and the favorite toggle hugged the
+    -- row's right edge instead of the Favorite column. The headers now
+    -- anchor at the list margin plus the column x, so header and cell
+    -- share one absolute x per column.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+    injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
+    ui:Refresh()
+
+    local row = ui.mageRows[1]
+    local columns = {
+        { header = ui.findHeaders[1], cell = row.nameText, name = "Mage" },
+        { header = ui.findHeaders[2], cell = row.zoneText, name = "Zone" },
+        { header = ui.findHeaders[3], cell = row.cells[1].icon, name = "Portals" },
+        { header = ui.findHeaders[4], cell = row.noteText, name = "Note" },
+        { header = ui.findHeaders[5], cell = row.ratingIcon, name = "Rating" },
+        { header = ui.findHeaders[6], cell = row.favButton, name = "Favorite" },
+    }
+    for _, column in ipairs(columns) do
+        -- The scroll frame's 12px offset puts a cell at row-local x twelve
+        -- pixels right of the tab frame; the header at 12 + colX matches.
+        T.eq(column.header.points[1][4] - 12, column.cell.points[1][4],
+            "the " .. column.name .. " header and cell share one x")
+    end
+    T.eq(row.favButton.points[1][1], "TOPLEFT",
+        "the favorite toggle anchors to its column, not the row's right edge")
+    T.eq(row.favButton.points[1][2], row, "relative to the row itself")
     T.clean(world)
 end)
 
@@ -490,6 +528,7 @@ T.test("MUB-36: a max-length Forever name renders in full", function()
         "the 25-char max-length name renders in full")
     T.eq(row.nameText.text, "|cff3FC7EBAAAAAAAAAAAA BBBBBBBBBBBB|r",
         "the rendered name carries no ellipsis or cut")
+    T.eq(row.nameText.wordWrap, false, "the name text never wraps to a second line")
     T.clean(world)
 end)
 
