@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.16.0-beta.6
+
+- MUB-78: the Find portal cells tighten again (pitch 68 to 62), the tightest spacing that still fits three "FREE" prices. UI-only.
+- MUB-79: hovering a Find portal icon now shows the city name as a tooltip. UI-only.
+- MUB-80: clicking a mage name in Find or Favorites opens a whisper with that mage. UI-only.
+- MUB-81: the request box gains a golden "Select Portal and optional Services:" row under the mage name, with the box contents shifted down to make room. UI-only.
+- MUB-82: the Favorites mage name column widens to the Find width so 25-character names no longer truncate; the rating, note and Remove columns shift right with it. UI-only.
+- MUB-83: the Favorites status block is reworked: the online/offline text is gone (the presence dot carries it), the rating moves to the first row and the offering status to the second under a new "Rating/Status" header, and "Not Offering" renders explicitly. UI-only.
+- MUB-84: the Find city filter buttons carry their portal-code labels (ORG/UC/TB) beside the icons, aligned on the row. UI-only.
+- MUB-85: the My Portals icons harmonize to one size (28px) with consistent left-alignment and 10px icon-to-label spacing; the Default price and Driver note labels sit on the city-name column and the food/water rows shift right with the wider spacing. UI-only.
+
 ## 0.16.0-beta.5
 
 - MUB-36: 25-character driver names now render on one line in Find. The name column widens to the real cap and word wrap is off, so max-length names no longer fold onto two lines. UI-only.
