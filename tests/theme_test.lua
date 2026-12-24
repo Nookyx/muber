@@ -49,3 +49,24 @@ T.test("W-06: the theme dropdown saves the pick and repaints the menu label", fu
     T.eq(ui.themeMenuButton.text, "Midnight", "menu label follows the pick")
     T.clean(world)
 end)
+
+T.test("F5: picking a theme rebuilds the window and stays on Settings", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    client.env.SlashCmdList.MUBER("")
+    local ui = client.env.Muber.UI
+    ui:SelectTab("settings")
+    local oldFrame = ui.frame
+    local midnight
+    for _, item in ipairs(ui.themeItems) do
+        if item.themeName == "Midnight" then midnight = item end
+    end
+    T.ok(midnight, "the theme popup carries a Midnight row")
+    midnight:RunScript("OnClick")
+    T.eq(client.env.MuberDB.settings.theme, "Midnight", "the choice saves")
+    T.ok(ui.frame ~= oldFrame, "the window frame is rebuilt, not just refreshed")
+    T.eq(ui.activeTab, "settings", "the rebuild returns to the Settings tab")
+    T.ok(ui.themeMenuButton.text:find("Midnight", 1, true), "the menu button reads the new theme")
+    T.clean(world)
+end)

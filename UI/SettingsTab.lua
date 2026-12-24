@@ -129,10 +129,10 @@ function UI:BuildSettingsTab(addTab)
 
     -- Theme picker: the menu button reads the saved theme's label and
     -- toggles a popup of the built-in themes (palette tokens only).
-    self.themeMenuButton = CreateButton(settings, "", 42, y, 200, 24, function()
+    self.themeMenuButton = CreateButton(settings, "", 56, y, 200, 24, function()
         UI:ToggleThemePopup()
     end, "Choose the built-in color theme. Themes change colors only, never layout.")
-    local themeLabel = CreateLabel(settings, "Theme", 14, y + 2, 30, "GameFontHighlight")
+    local themeLabel = CreateLabel(settings, "Theme", 14, y + 2, 38, "GameFontHighlight")
 
     -- The buttons and the footer sit below the last switch row, whatever
     -- its count was.
@@ -166,8 +166,9 @@ end
 
 -- The theme popup: one row per built-in theme, anchored below the
 -- theme menu button. The saved theme wears the gold selection border.
--- Picking one saves MuberDB.settings.theme and repaints through the
--- normal refresh chokepoint; no frame is rebuilt.
+-- Picking one saves MuberDB.settings.theme and rebuilds the window
+-- (UI:Rebuild), because build-time colors cannot repaint through a
+-- plain refresh.
 function UI:BuildThemePopup(settings)
     local names = ThemeMod.Names()
     local width, height = 200, #names * 24 + 8
@@ -195,7 +196,7 @@ function UI:BuildThemePopup(settings)
         item:SetScript("OnClick", SafeClick(function()
             MuberDB.settings.theme = name
             UI:HideThemePopup()
-            if NS.UI then NS.UI:Refresh() end
+            UI:Rebuild()
         end))
         self.themeItems[index] = item
     end

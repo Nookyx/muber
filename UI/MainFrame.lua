@@ -110,6 +110,24 @@ function UI:SelectTab(id)
     self:Refresh()
 end
 
+-- Rebuild the whole window so build-time colors (header gold, panel
+-- fills, divider tints) re-read the theme tokens: a Refresh alone
+-- cannot repaint colors baked in at build time, which is why a theme
+-- switch used to look dead until a /reload. The active tab is
+-- preserved; under lockdown the rebuild defers to combat end.
+function UI:Rebuild()
+    local active = self.activeTab
+    local function rebuild()
+        if self.frame then self.frame:Hide() end
+        self.frame = nil
+        self:Show()
+        if active and active ~= "find" and self.tabs and self.tabs[active] then
+            self:SelectTab(active)
+        end
+    end
+    if UtilMod.CanMutateUI() then rebuild() else UtilMod.AfterCombat("rebuild", rebuild) end
+end
+
 -- Gold "(N)" counter beside the My Portals tab label: the number of
 -- pending incoming requests (MUB-9, replacing the red corner badge, which
 -- read as an error state). Updated on every refresh; the only hint that a
@@ -206,9 +224,15 @@ end
 
 -- ---------------------------------------------------------------------------
 
+-- Each build takes a fresh frame name: the client returns the existing
+-- frame for a reused name, so a rebuild (theme switch) must name its
+-- frame uniquely or the new tab content would layer on the old window.
+local frameCounter = 0
+
 function UI:Show()
     if not self.frame then
-        local frame = CreateFrame("Frame", "MuberMainFrame", UIParent, "BasicFrameTemplateWithInset")
+        frameCounter = frameCounter + 1
+        local frame = CreateFrame("Frame", "MuberMainFrame" .. frameCounter, UIParent, "BasicFrameTemplateWithInset")
         -- The template inherits the default MEDIUM
         -- strata, so other addons' frames covered the panel. DIALOG sits
         -- above addon frames and their own raised strata, matching the
