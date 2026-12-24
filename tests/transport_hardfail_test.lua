@@ -9,13 +9,10 @@ end
 
 T.test("W-04: three unhandled failures inside 60 seconds trip listen-only", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { sendResult = 9 })
+    local client = world:addClient("Solo")
     T.settle(world)
-    -- Clear whatever login traffic recorded, then count fresh failures.
-    client.env.SetSendResultForTests(0)
-    sendWhisper(client, "H")
+    T.eq(client.env.Muber.Transport.hardFails, 0, "healthy login traffic leaves no failures")
     client.env.SetSendResultForTests(9)
-    T.eq(client.env.Muber.Transport.hardFails, 0, "a success clears the window")
     sendWhisper(client, "H")
     sendWhisper(client, "H")
     T.ok(not client.env.Muber.Transport.cantSend, "two failures do not trip")
@@ -37,12 +34,10 @@ end)
 
 T.test("W-04: on cantSend the flush drops only priority 3 background traffic", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { sendResult = 9 })
+    local client = world:addClient("Solo")
     T.settle(world)
     local transport = client.env.Muber.Transport
     -- Trip listen-only, then simulate the probe coming due.
-    client.env.SetSendResultForTests(0)
-    sendWhisper(client, "H")
     client.env.SetSendResultForTests(9)
     sendWhisper(client, "H")
     sendWhisper(client, "H")

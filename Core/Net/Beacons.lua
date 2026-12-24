@@ -105,7 +105,7 @@ function Beacons.BuildBeacon()
     return fields
 end
 
-local function SendToRiders(fields, maxCount)
+local function SendToRiders(fields, maxCount, onDone)
     local now, sent = Now(), 0
     local names = {}
     for key, entry in pairs(riders) do
@@ -124,7 +124,7 @@ local function SendToRiders(fields, maxCount)
     table.sort(names)
     for index = 1, math.min(#names, maxCount or 24) do
         local name = names[index]
-        if TransportMod.SendWhisper(name, fields, "whisper:" .. string.lower(name) .. ":" .. fields[1]) then
+        if TransportMod.SendWhisper(name, fields, "whisper:" .. string.lower(name) .. ":" .. fields[1], onDone) then
             sent = sent + 1
         end
     end
@@ -141,13 +141,22 @@ function Beacons.SendBeacon(force, channelOnly)
     if not force and not changed and now - lastBeaconAt < NS.HeartbeatSeconds then return false, "beacon is still fresh" end
     if not force and changed and now - lastBeaconAt < 5 then return false, "beacon change is being coalesced" end
 
-    local channelOK = TransportMod.SendChannel(fields, "channel:D")
-    local whisperCount = 0
-    if not channelOnly and (changed or now - lastBeaconAt >= NS.HeartbeatSeconds) then
-        whisperCount = SendToRiders(fields, 24)
+    -- Freshness advances only when a send is actually accepted by
+    -- the client (delivery callback), never on enqueue: a refused
+    -- beacon must stay stale so the next tick retries it.
+    local function markFresh()
+        lastBeaconSignature = signature
+        lastBeaconAt = Now()
     end
-    lastBeaconSignature = signature
-    lastBeaconAt = now
+    -- Decide rider delivery before the channel send: its delivery
+    -- callback refreshes lastBeaconAt synchronously, which would
+    -- otherwise make this check see a just-freshened beacon.
+    local whisperDue = changed or now - lastBeaconAt >= NS.HeartbeatSeconds
+    local channelOK = TransportMod.SendChannel(fields, "channel:D", markFresh)
+    local whisperCount = 0
+    if not channelOnly and whisperDue then
+        whisperCount = SendToRiders(fields, 24, markFresh)
+    end
     NS.Mod("UI.MainFrame"):Refresh()
     return channelOK or whisperCount > 0, nil
 end

@@ -454,7 +454,6 @@ local function SendRaw(distribution, target, payload)
         return false, "chat is locked", true
     end
 
-    if distribution == "WHISPER" then RememberWhisperAttempt(target) end
     local result = PackResults(pcall(api, ConstantsMod.AddonMessagePrefix, payload, distribution, target))
     if not result[1] then
         HardFailure(tostring(result[2]))
@@ -475,6 +474,9 @@ local function SendRaw(distribution, target, payload)
     -- On current Wuber, false is not accepted: it is recorded as a send failure.
     -- Nil/true/0 are the accepted results on Forever-compatible client builds.
     if value == nil or value == true or value == 0 then
+        -- The whisper stamp correlates not-found lines for whispers the
+        -- client accepted; stamp only now, never before the send call.
+        if distribution == "WHISPER" then RememberWhisperAttempt(target) end
         Transport.sent = Transport.sent + 1
         Transport.sentByRoute[distribution] = (Transport.sentByRoute[distribution] or 0) + 1
         hardFailAt = {}
@@ -485,7 +487,7 @@ local function SendRaw(distribution, target, payload)
             Transport.warnedCantSend = false
             UtilMod.Print("Addon messaging is working again; Muber has left listen-only mode.")
         end
-        return true
+        return true, "accepted"
     end
 
     HardFailure("SendAddonMessage returned " .. tostring(value), type(value) == "number" and value or nil)
@@ -560,9 +562,13 @@ function Transport.FlushQueue()
                 return
             end
         else
+            local onDone = item.onDone
             Remove(1)
             tokens = tokens - 1
             if not retry and reason then Transport.lastError = reason end
+            -- Delivery callbacks advance state only on an accepted send,
+            -- never on a terminal hard failure or a queue retry.
+            if reason == "accepted" and type(onDone) == "function" then pcall(onDone) end
         end
         if Transport.cantSend then
             -- Keep listening; drop only priority 3 background traffic
@@ -580,7 +586,7 @@ function Transport.FlushQueue()
     end
 end
 
-local function Enqueue(distribution, target, payload, key, kind)
+local function Enqueue(distribution, target, payload, key, kind, onDone)
     -- The instance pause gates the single send chokepoint, so no
     -- route (channel or whisper) can transmit while paused.
     if Transport.instancePaused then return false, "paused inside an instance" end
@@ -596,6 +602,7 @@ local function Enqueue(distribution, target, payload, key, kind)
             if queued.key == key and queued.distribution == distribution and queued.target == target then
                 queued.payload = payload
                 queued.kind = kind
+                if type(onDone) == "function" then queued.onDone = onDone end
                 return true
             end
         end
@@ -620,7 +627,7 @@ local function Enqueue(distribution, target, payload, key, kind)
     -- enqueue attempt must not push the probe out.
     local item = {
         distribution = distribution, target = target, payload = payload, key = key,
-        kind = kind, priority = Priority(distribution, kind), tries = 0,
+        kind = kind, priority = Priority(distribution, kind), tries = 0, onDone = onDone,
     }
     local insertAt = #queue + 1
     for index = 1, #queue do
@@ -631,18 +638,18 @@ local function Enqueue(distribution, target, payload, key, kind)
     return true
 end
 
-function Transport.SendChannel(fields, key)
+function Transport.SendChannel(fields, key, onDone)
     local payload, reason = ProtocolMod.Pack(fields)
     if not payload then return false, reason end
     if not ResolveChannel() then Transport.CheckChannel(Transport.AutoJoinEnabled()) end
     if not ResolveChannel() then return false, "not joined to MuberNet" end
-    return Enqueue("CHANNEL", nil, payload, key, fields[1])
+    return Enqueue("CHANNEL", nil, payload, key, fields[1], onDone)
 end
 
-function Transport.SendWhisper(target, fields, key)
+function Transport.SendWhisper(target, fields, key, onDone)
     local payload, reason = ProtocolMod.Pack(fields)
     if not payload then return false, reason end
-    return Enqueue("WHISPER", target, payload, key, fields[1])
+    return Enqueue("WHISPER", target, payload, key, fields[1], onDone)
 end
 
 function Transport.CancelQueuedPrefix(prefix)

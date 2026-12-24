@@ -45,17 +45,19 @@ function Presence.Announce(force, target)
     if not force and now - lastHelloAt < HEARTBEAT_SECONDS then return false, "presence heartbeat is still fresh" end
 
     local fields = BuildHello(true)
+    -- The heartbeat clock advances only on an accepted send
+    -- (delivery callback), not on enqueue.
+    local function markSent()
+        lastHelloAt = Now()
+        if NS.State then NS.State.lastPresenceSent = Now() end
+    end
     local ok, reason
     if target then
-        ok, reason = TransportMod.SendWhisper(target, fields, "presence:" .. string.lower(target))
+        ok, reason = TransportMod.SendWhisper(target, fields, "presence:" .. string.lower(target), markSent)
     elseif TransportMod.OnNetwork() then
-        ok, reason = TransportMod.SendChannel(fields, "channel:H")
+        ok, reason = TransportMod.SendChannel(fields, "channel:H", markSent)
     else
         ok, reason = false, "not joined to MuberNet"
-    end
-    if ok then
-        lastHelloAt = now
-        if NS.State then NS.State.lastPresenceSent = now end
     end
     return ok, reason
 end

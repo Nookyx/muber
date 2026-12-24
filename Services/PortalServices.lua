@@ -81,15 +81,15 @@ local function ParsePortalSummary(summary)
     return prices
 end
 
-local function SendWhisper(target, fields, key)
-    return TransportMod.SendWhisper(target, fields, key)
+local function SendWhisper(target, fields, key, onDone)
+    return TransportMod.SendWhisper(target, fields, key, onDone)
 end
 
 -- All addon protocol traffic uses the shared throttled addon-message outbox;
 -- Muber never carries protocol data in a normal chat line or a text-encoded
 -- booking. The only plain-chat sends are the courtesy whispers.
-local function SendBookingReply(target, fields)
-    return SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":" .. fields[1])
+local function SendBookingReply(target, fields, onDone)
+    return SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":" .. fields[1], onDone)
 end
 
 -- The single writer for the lifetime stats counters. The section and
@@ -763,39 +763,44 @@ function Services.ReplyToRequest(requestOrIndex, accept)
     else
         fields = { "N", ConstantsMod.ProtocolVersion, request.portalCode, "Driver declined" }
     end
-    local sent = SendBookingReply(request.customer, fields)
+    -- The booking state advances only when the reply is actually
+    -- accepted by the client (delivery callback), never on enqueue:
+    -- a queued accept is still a pending request until it goes out.
+    local customer, portalCode, price, muberEats = request.customer, request.portalCode, request.price, request.muberEats
+    local sent = SendBookingReply(request.customer, fields, function()
+        request.status = accept and "Accepted" or "Declined"
+        request.responseTransport, request.updated = "ADDON", UtilMod.Now()
+        if accept then
+            BumpStats("provider", "portals", portalCode)
+            -- A booking that carried a Muber Eats request also counts
+            -- as a Muber Eats served; a plain booking counts as the portal only.
+            if muberEats then BumpStats("provider", "muberEats", portalCode) end
+            -- A short friendly reply with the destination and the price
+            -- the requester pays. Plain chat, never the booking path.
+            local portal = ConstantsMod.PortalByCode[portalCode]
+            ChatWhisper(customer, "Sure! Portal to " .. (portal and portal.name or portalCode) ..
+                " for " .. UtilMod.FormatGold(price or 0) .. "g.")
+            -- MUB-69: the invite rides with the accept, after the confirmation
+            -- whisper, so the rider gets the invite and the terms together.
+            -- The print follows the invite's real outcome: in combat the
+            -- invite is deferred, and a refused invite must not be claimed.
+            local invited = InvitePlayer(customer)
+            if invited == "deferred" then
+                UtilMod.Print("Accepted " .. UtilMod.ShortName(customer) .. "; the invite will follow when combat ends. Casting remains manual.")
+            elseif invited then
+                UtilMod.Print("Accepted " .. UtilMod.ShortName(customer) .. " and invited them; casting remains manual.")
+            else
+                UtilMod.Print("Accepted " .. UtilMod.ShortName(customer) .. " but the invite could not be sent; invite them manually.")
+            end
+        else
+            UtilMod.Print("Declined " .. UtilMod.ShortName(customer) .. "'s request.")
+        end
+        NS.Mod("UI.MainFrame"):Refresh()
+    end)
     if not sent then
         UtilMod.Print("Could not send booking response. Request remains pending.")
         return false
     end
-    request.status = accept and "Accepted" or "Declined"
-    request.responseTransport, request.updated = "ADDON", UtilMod.Now()
-    if accept then
-        BumpStats("provider", "portals", request.portalCode)
-        -- A booking that carried a Muber Eats request also counts
-        -- as a Muber Eats served; a plain booking counts as the portal only.
-        if request.muberEats then BumpStats("provider", "muberEats", request.portalCode) end
-        -- A short friendly reply with the destination and the price
-        -- the requester pays. Plain chat, never the booking path.
-        local portal = ConstantsMod.PortalByCode[request.portalCode]
-        ChatWhisper(request.customer, "Sure! Portal to " .. (portal and portal.name or request.portalCode) ..
-            " for " .. UtilMod.FormatGold(request.price or 0) .. "g.")
-        -- MUB-69: the invite rides with the accept, after the confirmation
-        -- whisper, so the rider gets the invite and the terms together.
-        -- The print follows the invite's real outcome: in combat the
-        -- invite is deferred, and a refused invite must not be claimed.
-        local invited = InvitePlayer(request.customer)
-        if invited == "deferred" then
-            UtilMod.Print("Accepted " .. UtilMod.ShortName(request.customer) .. "; the invite will follow when combat ends. Casting remains manual.")
-        elseif invited then
-            UtilMod.Print("Accepted " .. UtilMod.ShortName(request.customer) .. " and invited them; casting remains manual.")
-        else
-            UtilMod.Print("Accepted " .. UtilMod.ShortName(request.customer) .. " but the invite could not be sent; invite them manually.")
-        end
-    else
-        UtilMod.Print("Declined " .. UtilMod.ShortName(request.customer) .. "'s request.")
-    end
-    NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
 
@@ -816,14 +821,17 @@ function Services.SendReview(rating)
     if not request then return false end
     local fields = { "S", ConstantsMod.ProtocolVersion, tostring(rating), UtilMod.FactionCode() }
     local target = request.whisperAddress or request.mage
-    local sent = SendWhisper(target, fields, "review:" .. UtilMod.NameKey(target))
+    -- Mark reviewed only on an accepted send, so a refused or
+    -- merely queued rating never burns the ride.
+    local sent = SendWhisper(target, fields, "review:" .. UtilMod.NameKey(target), function()
+        request.reviewed, request.rating = true, rating
+        UtilMod.Print("Rating sent to " .. UtilMod.ShortName(request.mage) .. ".")
+        NS.Mod("UI.MainFrame"):Refresh()
+    end)
     if not sent then
         UtilMod.Print("Rating could not be sent through Muber's addon-message outbox. Try again when addon messaging is available.")
         return false
     end
-    request.reviewed, request.rating = true, rating
-    UtilMod.Print("Rating sent to " .. UtilMod.ShortName(request.mage) .. ".")
-    NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
 
