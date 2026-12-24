@@ -288,11 +288,12 @@ T.test("MUB-55: the beacon carries the driver's average rating as field 11", fun
     T.ok(mage.env.Muber.Services.BroadcastListing(true))
     T.settle(world)
     beacon = Beacons.BuildBeacon()
-    T.eq(#beacon, 11, "the rating rides alone with placeholder tail slots")
+    T.eq(#beacon, 12, "the rating rides alone with placeholder tail slots")
     T.eq(beacon[8], "", "the food slot rides empty with only a rating")
     T.eq(beacon[9], "", "the water slot rides empty with only a rating")
     T.eq(beacon[10], "", "the note slot rides empty with only a rating")
     T.eq(beacon[11], "3.5", "the average rides as one decimal")
+    T.eq(beacon[12], "2", "the review count rides as field 12")
 
     local listing = customer.env.Muber.State.listings.testa
     T.ok(listing, "the customer has the listing")

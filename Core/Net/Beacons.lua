@@ -106,6 +106,10 @@ function Beacons.BuildBeacon()
         if not fields[9] then fields[9] = "" end
         if not fields[10] then fields[10] = "" end
         fields[11] = rating
+        -- Field 12 is the review count behind the average (additive:
+        -- older clients ignore it, and a beacon without it renders the
+        -- bare average as before).
+        fields[12] = tostring(tonumber(MuberDB.stats.provider.reviewsReceived) or 0)
     end
     return fields
 end

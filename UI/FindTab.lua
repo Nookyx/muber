@@ -874,7 +874,11 @@ function UI:RefreshFind()
         if rating then
             row.ratingIcon:SetVertexColor(1, 1, 1)
             row.ratingText:SetTextColor(1, 1, 1)
-            row.ratingText:SetText(string.format("%.1f", rating))
+            if listing.ratingCount then
+                row.ratingText:SetText(string.format("%.1f (%d %s)", rating, listing.ratingCount, listing.ratingCount == 1 and "ride" or "rides"))
+            else
+                row.ratingText:SetText(string.format("%.1f", rating))
+            end
         else
             row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
             row.ratingText:SetTextColor(0.55, 0.55, 0.55)

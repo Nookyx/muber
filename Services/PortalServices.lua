@@ -536,6 +536,7 @@ function Services.ReceiveBeacon(sender, fields, distribution)
         water = (type(water) == "string" and water ~= "") and water or nil,
         note = (type(note) == "string" and note ~= "") and note or nil,
         rating = tonumber(fields[11]),
+        ratingCount = tonumber(fields[12]),
     }
     DiscoveryMod.RememberMage(sender, distribution, sender)
     NS.Mod("UI.MainFrame"):Refresh()
