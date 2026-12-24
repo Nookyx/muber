@@ -210,6 +210,9 @@ function UI:BuildPortalsTab(addTab)
                 priceEdit:SetPoint("TOPLEFT", holder, "TOPLEFT", 266, -4)
 
                 local gLabel = CreateLabel(holder, "g", 310, -6, 12, "GameFontHighlight")
+                -- The gold "g" tints with the shared gold triple: it sits
+                -- next to a gold amount and must never render white.
+                gLabel:SetTextColor(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
                 local defaultLabel = CreateLabel(holder, "default", 324, -6, 50, "GameFontDisable")
                 local freeLabel = CreateLabel(holder, "|cff78c778FREE|r", 266, -6, 50, "GameFontHighlight")
                 freeLabel:Hide()
@@ -245,6 +248,7 @@ function UI:BuildPortalsTab(addTab)
             end)
         self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 138, -185)
         self.defaultPriceGLabel = CreateLabel(portals, "g", 182, -188, 12, "GameFontHighlight")
+        self.defaultPriceGLabel:SetTextColor(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
 
         self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.freeCheck:SetSize(24, 24)
@@ -307,6 +311,7 @@ function UI:BuildPortalsTab(addTab)
             end)
         self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 736, -77)
         self.foodGLabel = CreateLabel(portals, "g", 780, -79, 12, "GameFontHighlight")
+        self.foodGLabel:SetTextColor(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
         -- The green FREE marker sits in the "g" suffix's place; the
         -- Refresh swaps the two while a free offer stands. Hidden at
         -- build like the portal rows' free labels.
@@ -332,6 +337,7 @@ function UI:BuildPortalsTab(addTab)
             end)
         self.waterEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 736, -111)
         self.waterGLabel = CreateLabel(portals, "g", 780, -113, 12, "GameFontHighlight")
+        self.waterGLabel:SetTextColor(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
         self.waterFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 780, -113, 50, "GameFontHighlight")
         self.waterFreeLabel:Hide()
 

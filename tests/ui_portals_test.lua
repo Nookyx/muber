@@ -731,6 +731,33 @@ T.test("MUB-42: the driver note row carries its icon and a cap-sized field", fun
     T.clean(world)
 end)
 
+T.test("MUB-75: every gold g renders in the shared gold triple", function()
+    -- The beta.3 playtest caught the "g" suffix rendering white next to
+    -- the gold amount: the four g labels inherited the white highlight.
+    -- Each must tint itself with Constants.GoldColor instead. The harness
+    -- records textColor only when SetTextColor runs, so it is nil before
+    -- the fix.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+
+    local gold = client.env.Muber.Constants.GoldColor
+    local gLabels = { ui.defaultPriceGLabel, ui.foodGLabel, ui.waterGLabel }
+    for _, row in ipairs(ui.portalRows) do
+        gLabels[#gLabels + 1] = row.gLabel
+    end
+    for index, label in ipairs(gLabels) do
+        T.ok(label.textColor, "g label " .. index .. " tints itself instead of inheriting white")
+        T.eq(label.textColor[1], gold[1], "g label " .. index .. " matches the gold red")
+        T.eq(label.textColor[2], gold[2], "g label " .. index .. " matches the gold green")
+        T.eq(label.textColor[3], gold[3], "g label " .. index .. " matches the gold blue")
+    end
+
+    T.clean(world)
+end)
+
 T.test("MUB-40: Requests fills the band below a full-width separator", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
