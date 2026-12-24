@@ -178,6 +178,37 @@ T.test("MUB-79: the portal icons carry a city-name hover tooltip", function()
     T.clean(world)
 end)
 
+T.test("MUB-80: clicking the Find mage name opens a whisper", function()
+    -- The name carries a transparent child button (the favButton pattern)
+    -- whose click hands the listing's whisper address to ChatFrameUtil.
+    -- SendTell, which only preps the chat edit box for the player to send,
+    -- so this is not a protected send and needs no chat-lockdown deferral.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local whispered = nil
+    client.env.ChatFrameUtil = { SendTell = function(name) whispered = name end }
+    local ui = openWindow(client)
+
+    injectListings(client, {
+        { name = "Test A", whisperAddress = "TestA-Realm", zone = "Stormwind City", prices = {} },
+    })
+    ui:Refresh()
+    local row = ui.mageRows[1]
+
+    T.ok(row.nameButton, "the Find row carries a name click button")
+    row.nameButton:RunScript("OnClick")
+    T.eq(whispered, "TestA-Realm", "the whisper targets the listing's whisper address")
+
+    -- Without a whisper address the display name is the fallback target.
+    injectListings(client, { { name = "Test B", zone = "Stormwind City", prices = {} } })
+    ui:Refresh()
+    row = ui.mageRows[1]
+    row.nameButton:RunScript("OnClick")
+    T.eq(whispered, "Test B", "without an address the whisper falls back to the display name")
+    T.clean(world)
+end)
+
 T.test("listing rows show the driver's average rating", function()
     -- The rating rides beacon field 11 and is stored on every listing, so
     -- every user sees every driver's score while browsing - not only the

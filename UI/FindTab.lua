@@ -144,6 +144,18 @@ local function CreateMageRow(scrollChild, index)
     -- max-length name onto a second line inside the 26px row.
     row.nameText:SetWordWrap(false)
 
+    -- The name doubles as the whisper target: a transparent child button over
+    -- the name column whose click opens a whisper (the favButton pattern - the
+    -- child consumes the click, so whispering does not also select the
+    -- driver). RefreshFind loads the whisper address onto the button.
+    row.nameButton = CreateFrame("Button", nil, row)
+    row.nameButton:SetSize(NAME_COL_WIDTH, ROW_HEIGHT)
+    row.nameButton:SetPoint("TOPLEFT", row, "TOPLEFT", NAME_COL_X, 0)
+    row.nameButton:RegisterForClicks("LeftButtonUp")
+    row.nameButton:SetScript("OnClick", SafeClick(function(self)
+        WidgetsMod.OpenWhisper(self.whisperName)
+    end))
+
     row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.zoneText:SetPoint("LEFT", row, "LEFT", ZONE_COL_X, 0)
     row.zoneText:SetWidth(ZONE_COL_WIDTH)
@@ -604,6 +616,8 @@ function UI:RefreshFind()
         -- Mage blue on every driver name (MUB-60): the class color marks a
         -- person wherever a list identifies one.
         row.nameText:SetText(ConstantsMod.MageNameColor .. UtilMod.ShortName(listing.name) .. "|r")
+        -- The name button whispers to the listing's address, else the name.
+        row.nameButton.whisperName = listing.whisperAddress or listing.name
         row.zoneText:SetText(listing.zone or "Unknown")
         local selected = (self.selectedMage == listing.name)
         if selected then row.border:Show() else row.border:Hide() end

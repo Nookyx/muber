@@ -663,6 +663,8 @@ function Services.FavoriteState(name)
     local state = { online = false, offering = false }
     local listing = key and NS.State and NS.State.listings and NS.State.listings[key]
     if listing then
+        -- The click-to-whisper target while a listing stands, fresh or not.
+        state.whisperAddress = listing.whisperAddress
         local ttl = listing.via == "WHISPER" and ConstantsMod.WhisperListingTTL or ConstantsMod.ListingTTL
         if now - (listing.seen or 0) <= ttl then
             state.online, state.offering = true, true

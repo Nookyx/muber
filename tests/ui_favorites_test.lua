@@ -389,3 +389,36 @@ T.test("MUB-55 v3: the driver block aligns, divides and reads offline in red", f
         "the offline row draws the shared red circle")
     T.clean(world)
 end)
+
+T.test("MUB-80: clicking a favorite's name opens a whisper", function()
+    -- The Favorites name button whispers to the favorite's live listing
+    -- address when one stands, and falls back to the stored display name
+    -- when the driver has no fresh listing.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local NS = client.env.Muber
+    local whispered = nil
+    client.env.ChatFrameUtil = { SendTell = function(name) whispered = name end }
+
+    -- Abel has a fresh listing (a whisper address); Zed does not (name).
+    NS.Services.ToggleFavorite("Zed Archer")
+    NS.Services.ToggleFavorite("Abel Stone")
+    NS.State.listings[NS.Util.NameKey("Abel Stone")] = {
+        name = "Abel Stone", zone = "Ironforge", seen = NS.Util.Now(),
+        whisperAddress = "AbelStone-Realm", prices = {},
+    }
+    local ui = openWindow(client)
+    ui:SelectTab("favorites")
+
+    -- Rows sort alphabetically: Abel first, Zed second.
+    local abel, zed = ui.favRows[1], ui.favRows[2]
+    T.ok(abel.nameButton and zed.nameButton, "both favorite rows carry a name click button")
+
+    abel.nameButton:RunScript("OnClick")
+    T.eq(whispered, "AbelStone-Realm", "a favorite with a listing whispers its address")
+
+    zed.nameButton:RunScript("OnClick")
+    T.eq(whispered, "Zed Archer", "a favorite without a listing falls back to the name")
+    T.clean(world)
+end)

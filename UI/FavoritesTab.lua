@@ -94,6 +94,17 @@ local function CreateFavoriteRow(scrollChild, index)
     row.presenceDot:SetSize(FAV_DOT_SIZE, FAV_DOT_SIZE)
     row.presenceDot:SetPoint("RIGHT", row.nameText, "LEFT", -6, 0)
 
+    -- The name doubles as the whisper target: a transparent child button over
+    -- the line-1 name whose click opens a whisper. RefreshFavorites loads the
+    -- whisper address (the live listing's, else the stored name).
+    row.nameButton = CreateFrame("Button", nil, row)
+    row.nameButton:SetSize(FAV_NAME_TEXT_WIDTH, 19)
+    row.nameButton:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NAME_TEXT_X, 0)
+    row.nameButton:RegisterForClicks("LeftButtonUp")
+    row.nameButton:SetScript("OnClick", SafeClick(function(self)
+        WidgetsMod.OpenWhisper(self.whisperName)
+    end))
+
     row.statusText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.statusText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_STATUS_X, FAV_LINE1_Y)
     row.statusText:SetWidth(FAV_STATUS_WIDTH)
@@ -241,6 +252,8 @@ function UI:RefreshFavorites()
         row.presenceDot:SetAtlas(state.online and ConstantsMod.PresenceDots.Online
             or ConstantsMod.PresenceDots.Offline)
         row.nameText:SetText(ConstantsMod.MageNameColor .. UtilMod.ShortName(record.name) .. "|r")
+        -- The name button whispers to the live listing's address, else the name.
+        row.nameButton.whisperName = state.whisperAddress or record.name
         if state.online then
             row.statusText:SetText("|cff78c778Online|r")
         else

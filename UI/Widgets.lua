@@ -36,6 +36,18 @@ function Widgets.SetControlTooltip(control, text)
     end))
 end
 
+-- Open a whisper edit box for a player. ChatFrameUtil.SendTell is the
+-- canonical open-whisper: it only preps the chat edit box ("/w <name> ") for
+-- the player to send, so it is not a protected send and needs no chat
+-- lockdown deferral. The type guard keeps a client or harness without
+-- Blizzard_ChatFrameBase from erroring.
+function Widgets.OpenWhisper(name)
+    if type(name) ~= "string" or name == "" then return end
+    if type(ChatFrameUtil) == "table" and type(ChatFrameUtil.SendTell) == "function" then
+        ChatFrameUtil.SendTell(name)
+    end
+end
+
 -- Left-justified font string anchored TOPLEFT to the parent at (x, y).
 function Widgets.CreateLabel(parent, text, x, y, width, fontObject)
     local label = parent:CreateFontString(nil, "OVERLAY", fontObject or "GameFontHighlight")
