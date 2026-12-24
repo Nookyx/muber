@@ -10,7 +10,7 @@ T.test("W-21: Unpack rejects packets over 250 bytes instead of truncating them",
     local P = client.env.Muber.Protocol
     local long = "D~1~A~Stormwind City~SW:1~" .. string.rep("x", 260)
     T.eq(P.Unpack(long), nil, "an over-long packet is rejected")
-    T.ok(P.Unpack("D~1~A~1~Stormwind City~SW:1"), "a well-formed beacon still unpacks")
+    T.ok(P.Unpack("D~1~A~0.1.0~1~Stormwind City~SW:1"), "a well-formed beacon still unpacks")
     T.clean(world)
 end)
 
