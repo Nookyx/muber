@@ -254,6 +254,30 @@ function Util.CanMutateUI()
     return true
 end
 
+-- After-combat queue: work that must not run during combat lockdown
+-- (protected actions, Blizzard-frame mutations) runs immediately when
+-- unlocked, or is stored under a key until PLAYER_REGEN_ENABLED. A
+-- repeated request for the same key collapses into one run, so a
+-- refresh storm cannot queue the same invite twice. The caller of
+-- Util.FlushAfterCombat is Muber.lua's PLAYER_REGEN_ENABLED handler.
+local pendingAfterCombat = {}
+
+function Util.AfterCombat(key, fn)
+    if type(fn) ~= "function" then return false end
+    if Util.CanMutateUI() then
+        local ok = pcall(fn)
+        return ok
+    end
+    pendingAfterCombat[key or tostring(fn)] = fn
+    return true
+end
+
+function Util.FlushAfterCombat()
+    local pending = pendingAfterCombat
+    pendingAfterCombat = {}
+    for _, fn in pairs(pending) do pcall(fn) end
+end
+
 -- Decimal-aware gold clamp. Prices may carry sub-gold fractions
 -- (0.50g), so the value rounds to two decimals instead of flooring, then
 -- clamps into [0, PriceMaxGold]. Non-numbers fall back (defaulting to 0).

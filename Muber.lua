@@ -8,7 +8,7 @@ for _, event in ipairs({
     "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "CHAT_MSG_ADDON",
     "CHAT_MSG_SYSTEM", "CHANNEL_UI_UPDATE",
     "CHAT_MSG_CHANNEL_NOTICE", "CHAT_MSG_CHANNEL_NOTICE_USER", "ZONE_CHANGED_NEW_AREA",
-    "SPELLS_CHANGED", "GROUP_ROSTER_UPDATE", "PLAYER_MONEY",
+    "SPELLS_CHANGED", "GROUP_ROSTER_UPDATE", "PLAYER_MONEY", "PLAYER_REGEN_ENABLED",
 }) do
     frame:RegisterEvent(event)
 end
@@ -134,6 +134,9 @@ local function HandleEvent(event, ...)
         -- No documented payload; the handler reads GetMoney() and
         -- diffs against the cached previous value.
         NS.Services.OnPlayerMoney()
+
+    elseif event == "PLAYER_REGEN_ENABLED" then
+        NS.Util.FlushAfterCombat()
     end
 end
 
