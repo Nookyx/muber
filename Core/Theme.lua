@@ -18,7 +18,7 @@ local Themes = {
         tokens = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "3FC7EB", Positive = "78c778", Negative = "cc7777",
-            Warning = "ffffcc66", Dim = "888888", Dim2 = "8c8c8c",
+            Warning = "ffffcc66", Dim = "888888",
             Hairline = { 1, 1, 1, 0.25 }, PanelFill = { 0, 0, 0, 0.75 },
             Hover = { 1, 1, 1, 0.12 },
         },
@@ -28,7 +28,7 @@ local Themes = {
         tokens = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "7fb8ff", Positive = "7fd4a0", Negative = "d98a8a",
-            Warning = "ffd98a", Dim = "9aa3b8", Dim2 = "aab4c8",
+            Warning = "ffd98a", Dim = "9aa3b8",
             Hairline = { 0.6, 0.7, 1, 0.35 }, PanelFill = { 0.08, 0.10, 0.20, 0.85 },
             Hover = { 0.6, 0.7, 1, 0.12 },
         },
@@ -38,7 +38,7 @@ local Themes = {
         tokens = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "ffb27a", Positive = "9ed88a", Negative = "e08a6a",
-            Warning = "ffcf7a", Dim = "b8a88c", Dim2 = "c2b298",
+            Warning = "ffcf7a", Dim = "b8a88c",
             Hairline = { 1, 0.85, 0.6, 0.30 }, PanelFill = { 0.25, 0.18, 0.10, 0.80 },
             Hover = { 1, 0.85, 0.6, 0.12 },
         },
@@ -48,7 +48,7 @@ local Themes = {
         tokens = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "6fd8ff", Positive = "8fe08f", Negative = "e08f8f",
-            Warning = "ffe08a", Dim = "b8b8b8", Dim2 = "c8c8c8",
+            Warning = "ffe08a", Dim = "b8b8b8",
             Hairline = { 1, 1, 1, 0.45 }, PanelFill = { 0, 0, 0, 0.9 },
             Hover = { 1, 1, 1, 0.20 },
         },
@@ -97,7 +97,6 @@ function Theme.PositiveCode() return code(Theme.Current().Positive) end
 function Theme.NegativeCode() return code(Theme.Current().Negative) end
 function Theme.WarningCode() return code(Theme.Current().Warning) end
 function Theme.DimCode() return code(Theme.Current().Dim) end
-function Theme.Dim2Code() return code(Theme.Current().Dim2) end
 -- The Dim token as {r, g, b} for SetTextColor calls: one grey for every
 -- muted label (Unknown zone, unrated rating, Not Offering), so the
 -- theme owns the grey instead of call sites hard-coding 0.55.
