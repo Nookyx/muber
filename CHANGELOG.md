@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.0-beta.7
+
+- MUB-86: the request box's golden "Select Portal and optional Services:" label now shows only while a driver is selected, instead of sitting above an empty choice area. UI-only.
+- MUB-87: the Favorites rows never render blank: an offline driver shows "Unknown" for zone and rating, the name header reads "Mage/Zone", and an online driver without a rating shows a greyed star beside "(no rating)". UI-only.
+- MUB-88: the My Portals icons re-harmonize to 24px (from beta.6's 28px) with tighter spacing; the row labels, price controls, food/water rows and the note row shift left to match. UI-only.
+- MUB-89: the Find request box renders a Food/Water price of 0 as the soft-green "FREE" the portal prices use, instead of a plain white "free". UI-only.
+- MUB-90: the Rune of Portals count tiers by colour: dusty-rose red at 0, the shared gold at 1-3, white at 4+. UI-only.
+
 ## 0.16.0-beta.6
 
 - MUB-78: the Find portal cells tighten again (pitch 68 to 62), the tightest spacing that still fits three "FREE" prices. UI-only.
