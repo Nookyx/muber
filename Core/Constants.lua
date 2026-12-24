@@ -351,6 +351,7 @@ NS.Defaults = {
         requestSoundKit = NS.DefaultRequestSoundKit,
         autoJoin = true,
         showMinimap = true,
+        theme = "Classic",
     },
     network = {
         enabled = true,     -- Network presence is independent of portal-service availability.

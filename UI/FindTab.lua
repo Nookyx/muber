@@ -8,9 +8,10 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.FindTab", { "Core.Constants", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.FindTab", { "Core.Constants", "Core.Theme", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
+local ThemeMod = NS.Mod("Core.Theme")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local WidgetsMod = NS.Mod("UI.Widgets")
@@ -599,10 +600,10 @@ function UI:RefreshFind()
         self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Online)
         -- Green, the same colour the My Portals offering-state label uses
         -- for OFFERING, so both tabs read the same state the same way.
-        self.statusText:SetText("|cff78c778Connected - " .. #allListings .. " Drivers offering|r")
+        self.statusText:SetText(ThemeMod.PositiveCode() .. "Connected - " .. #allListings .. " Drivers offering|r")
     else
         self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Offline)
-        self.statusText:SetText("|cffcc7777Disconnected|r")
+        self.statusText:SetText(ThemeMod.NegativeCode() .. "Disconnected|r")
     end
     -- The toggle mirrors the channel state (MUB-63), including while
     -- paused: the client is still joined, so the button stays "Disconnect".
@@ -663,7 +664,7 @@ function UI:RefreshFind()
                     -- The hover frame explains which city it is on hover.
                     SetControlTooltip(cell.hover, portal.name)
                     if price == 0 then
-                        cell.price:SetText("|cff78c778FREE|r")
+                        cell.price:SetText(ThemeMod.PositiveCode() .. "FREE|r")
                     else
                         cell.price:SetText(ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r")
                     end
@@ -770,7 +771,7 @@ function UI:RefreshFind()
             local price = selected.prices[portal.code]
             entry.icon:SetTexture(portal.icon)
             entry.icon:Show()
-            entry.price:SetText(price == 0 and "|cff78c778FREE|r" or (ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r"))
+            entry.price:SetText(price == 0 and ThemeMod.PositiveCode() .. "FREE|r" or (ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r"))
             entry.price:Show()
             entry.button:Show()
             entry.portalCode = portal.code
@@ -800,7 +801,7 @@ function UI:RefreshFind()
         -- the soft-green FREE marker the portal prices use, so the free
         -- state never hides behind an unexplained zero.
         self.findFoodLabel:SetText("Food (" ..
-            (UtilMod.MuberEatsIsFree(selected.food) and "|cff78c778FREE|r"
+            (UtilMod.MuberEatsIsFree(selected.food) and ThemeMod.PositiveCode() .. "FREE|r"
                 or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.food) .. "g|r")) .. ")")
         self.findFoodLabel:Show()
         -- The check mirrors the rider-side flag (the same resync pattern as
@@ -818,7 +819,7 @@ function UI:RefreshFind()
         self.waterCheck:Show()
         self.findWaterIcon:Show()
         self.findWaterLabel:SetText("Water (" ..
-            (UtilMod.MuberEatsIsFree(selected.water) and "|cff78c778FREE|r"
+            (UtilMod.MuberEatsIsFree(selected.water) and ThemeMod.PositiveCode() .. "FREE|r"
                 or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.water) .. "g|r")) .. ")")
         self.findWaterLabel:Show()
         self.waterCheck:SetChecked(not not self.findWater)
@@ -835,8 +836,8 @@ function UI:RefreshFind()
         local portal = ConstantsMod.PortalByCode[latest.portalCode]
         local color = "|cffffffff"
         if latest.status == "Pending" or latest.status == "Queued" then color = "|cffffff00"
-        elseif latest.status == "Accepted" then color = "|cff78c778"
-        elseif latest.status == "Declined" then color = "|cffcc7777" end
+        elseif latest.status == "Accepted" then color = ThemeMod.PositiveCode() 
+        elseif latest.status == "Declined" then color = ThemeMod.NegativeCode()  end
         self.outgoingInfo:SetText("Latest request: " ..
             ConstantsMod.MageNameColor .. UtilMod.ShortName(latest.mage) .. "|r - " ..
             (portal and portal.name or latest.portalCode) .. " - " .. color .. tostring(latest.status) .. "|r")

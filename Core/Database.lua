@@ -79,6 +79,16 @@ function Database.Initialize()
         end
     end
     if not knownKit then settings.requestSoundKit = ConstantsMod.DefaultRequestSoundKit end
+    -- The built-in theme must be one of Theme.Names(); a missing,
+    -- corrupt or unknown choice falls back to Classic, mirroring
+    -- the request-sound-kit sanitization above.
+    local knownTheme = false
+    if type(settings.theme) == "string" then
+        for _, name in ipairs(NS.Mod("Core.Theme").Names()) do
+            if name == settings.theme then knownTheme = true; break end
+        end
+    end
+    if not knownTheme then settings.theme = "Classic" end
 
     -- Minimap button position (schema 12): sanitize the saved angle so a
     -- corrupt or out-of-range value can never break placement; fall back to

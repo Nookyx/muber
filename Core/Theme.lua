@@ -1,0 +1,105 @@
+-- Built-in themes: palette tokens only. A theme changes color and
+-- alpha; it never changes geometry, layout, hit targets, or which
+-- texture or atlas is drawn. Classic reproduces today's literals
+-- exactly, so switching the default costs no visual change.
+-- Layout tokens (the draft Find geometry) live with the tabs and
+-- are shared by every theme.
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+local Theme = NS.Module("Core.Theme", { "Core.Constants" })
+NS.Theme = Theme
+local ConstantsMod = NS.Mod("Core.Constants")
+
+local Themes = {
+    {
+        name = "Classic", label = "Classic",
+        tokens = {
+            Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
+            Mage = "3FC7EB", Positive = "78c778", Negative = "cc7777",
+            Warning = "ffffcc66", Dim = "888888", Dim2 = "8c8c8c",
+            Hairline = { 1, 1, 1, 0.25 }, PanelFill = { 0, 0, 0, 0.75 },
+            Hover = { 1, 1, 1, 0.12 },
+        },
+    },
+    {
+        name = "Midnight", label = "Midnight",
+        tokens = {
+            Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
+            Mage = "7fb8ff", Positive = "7fd4a0", Negative = "d98a8a",
+            Warning = "ffd98a", Dim = "9aa3b8", Dim2 = "aab4c8",
+            Hairline = { 0.6, 0.7, 1, 0.35 }, PanelFill = { 0.08, 0.10, 0.20, 0.85 },
+            Hover = { 0.6, 0.7, 1, 0.12 },
+        },
+    },
+    {
+        name = "Warm Tavern", label = "Warm Tavern",
+        tokens = {
+            Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
+            Mage = "ffb27a", Positive = "9ed88a", Negative = "e08a6a",
+            Warning = "ffcf7a", Dim = "b8a88c", Dim2 = "c2b298",
+            Hairline = { 1, 0.85, 0.6, 0.30 }, PanelFill = { 0.25, 0.18, 0.10, 0.80 },
+            Hover = { 1, 0.85, 0.6, 0.12 },
+        },
+    },
+    {
+        name = "High Contrast", label = "High Contrast",
+        tokens = {
+            Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
+            Mage = "6fd8ff", Positive = "8fe08f", Negative = "e08f8f",
+            Warning = "ffe08a", Dim = "b8b8b8", Dim2 = "c8c8c8",
+            Hairline = { 1, 1, 1, 0.45 }, PanelFill = { 0, 0, 0, 0.9 },
+            Hover = { 1, 1, 1, 0.20 },
+        },
+    },
+}
+
+function Theme.Names()
+    local names = {}
+    for _, entry in ipairs(Themes) do names[#names + 1] = entry.name end
+    return names
+end
+
+function Theme.Label(name)
+    for _, entry in ipairs(Themes) do
+        if entry.name == name then return entry.label end
+    end
+    return Themes[1].label
+end
+
+function Theme.Get(name)
+    for _, entry in ipairs(Themes) do
+        if entry.name == name then return entry.tokens end
+    end
+    return Themes[1].tokens
+end
+
+-- The saved theme, sanitized by Database.Initialize against Names();
+-- an unknown or missing value reads as Classic here as well, so a
+-- corrupt save can never leave the UI token-less.
+function Theme.Current()
+    local saved = MuberDB and MuberDB.settings and MuberDB.settings.theme
+    return Theme.Get(saved)
+end
+
+function Theme.CurrentName()
+    local saved = MuberDB and MuberDB.settings and MuberDB.settings.theme
+    for _, entry in ipairs(Themes) do
+        if entry.name == saved then return saved end
+    end
+    return Themes[1].name
+end
+
+local function code(hex) return "|cff" .. hex end
+
+function Theme.PositiveCode() return code(Theme.Current().Positive) end
+function Theme.NegativeCode() return code(Theme.Current().Negative) end
+function Theme.WarningCode() return code(Theme.Current().Warning) end
+function Theme.DimCode() return code(Theme.Current().Dim) end
+function Theme.Dim2Code() return code(Theme.Current().Dim2) end
+function Theme.MageCode() return code(Theme.Current().Mage) end
+function Theme.Gold() return Theme.Current().Gold end
+function Theme.Hairline() return Theme.Current().Hairline end
+function Theme.PanelFill() return Theme.Current().PanelFill end
+function Theme.Hover() return Theme.Current().Hover end

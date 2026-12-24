@@ -8,9 +8,10 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.PortalsTab", { "Core.Constants", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.PortalsTab", { "Core.Constants", "Core.Theme", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
+local ThemeMod = NS.Mod("Core.Theme")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local WidgetsMod = NS.Mod("UI.Widgets")
 local UI = NS.UI
@@ -219,7 +220,7 @@ function UI:BuildPortalsTab(addTab)
                 -- next to a gold amount and must never render white.
                 gLabel:SetTextColor(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
                 local defaultLabel = CreateLabel(holder, "default", 324, -6, 50, "GameFontDisable")
-                local freeLabel = CreateLabel(holder, "|cff78c778FREE|r", 266, -6, 50, "GameFontHighlight")
+                local freeLabel = CreateLabel(holder, ThemeMod.PositiveCode() .. "FREE|r", 266, -6, 50, "GameFontHighlight")
                 freeLabel:Hide()
 
                 self.portalRows[#self.portalRows + 1] = {
@@ -325,7 +326,7 @@ function UI:BuildPortalsTab(addTab)
         -- The green FREE marker sits in the "g" suffix's place; the
         -- Refresh swaps the two while a free offer stands. Hidden at
         -- build like the portal rows' free labels.
-        self.foodFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 790, -79, 50, "GameFontHighlight")
+        self.foodFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 790, -79, 50, "GameFontHighlight")
         self.foodFreeLabel:Hide()
 
         self.waterIcon = portals:CreateTexture(nil, "ARTWORK")
@@ -348,7 +349,7 @@ function UI:BuildPortalsTab(addTab)
         self.waterEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 746, -111)
         self.waterGLabel = CreateLabel(portals, "g", 790, -113, 12, "GameFontHighlight")
         self.waterGLabel:SetTextColor(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3])
-        self.waterFreeLabel = CreateLabel(portals, "|cff78c778FREE|r", 790, -113, 50, "GameFontHighlight")
+        self.waterFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 790, -113, 50, "GameFontHighlight")
         self.waterFreeLabel:Hide()
 
         -- The single global driver note. The note row harmonizes with the
@@ -434,11 +435,11 @@ end
 function UI:RefreshPortals()
     local learned = #ServicesMod.EnabledPortals()
     if MuberDB.online then
-        self.portalStateLabel:SetText("Portal service: |cff78c778OFFERING|r")
+        self.portalStateLabel:SetText("Portal service: " .. ThemeMod.PositiveCode() .. "OFFERING|r")
     elseif learned == 0 then
-        self.portalStateLabel:SetText("Portal service: |cffffcc66NOT OFFERING|r (check a learned portal below)")
+        self.portalStateLabel:SetText("Portal service: " .. ThemeMod.WarningCode() .. "NOT OFFERING|r (check a learned portal below)")
     else
-        self.portalStateLabel:SetText("Portal service: |cffcc7777NOT OFFERING|r")
+        self.portalStateLabel:SetText("Portal service: " .. ThemeMod.NegativeCode() .. "NOT OFFERING|r")
     end
     self.onlineButton:SetText(MuberDB.online and "Stop offering" or "Start offering")
     -- Disable the button when there is nothing to offer:
@@ -481,7 +482,7 @@ function UI:RefreshPortals()
             -- The check is disabled below and SetDestination refuses a
             -- stray click as defense. The name label carries the hover
             -- explanation.
-            entry.nameLabel:SetText("|cff888888" .. portal.name .. "|r")
+            entry.nameLabel:SetText(ThemeMod.DimCode()  .. portal.name .. "|r")
             entry.unlearnedLabel:Show()
             entry.priceEdit:Hide()
             entry.gLabel:Hide()
@@ -590,7 +591,7 @@ function UI:RefreshPortals()
     for index, row in ipairs(self.requestRows) do
         if overflow and index == ConstantsMod.MaxVisibleRequests then
             local hidden = pendingCount - (ConstantsMod.MaxVisibleRequests - 1)
-            row.label:SetText("|cff78c778+" .. hidden .. " more|r")
+            row.label:SetText(ThemeMod.PositiveCode() .. "+" .. hidden .. " more|r")
             row.accept:Hide()
             row.decline:Hide()
             row:Show()

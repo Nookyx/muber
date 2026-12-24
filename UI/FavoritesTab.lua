@@ -11,9 +11,10 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.FavoritesTab", { "Core.Constants", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.FavoritesTab", { "Core.Constants", "Core.Theme", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
+local ThemeMod = NS.Mod("Core.Theme")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local WidgetsMod = NS.Mod("UI.Widgets")
 local AddHeader = WidgetsMod.AddHeader
@@ -303,9 +304,9 @@ function UI:RefreshFavorites()
         -- listing, grey "Not Offering" otherwise. The dot already reads
         -- presence, so this line only carries the offering state.
         if state.offering then
-            row.offeringText:SetText("|cff78c778Offering|r")
+            row.offeringText:SetText(ThemeMod.PositiveCode() .. "Offering|r")
         else
-            row.offeringText:SetText("|cff8c8c8cNot Offering|r")
+            row.offeringText:SetText(ThemeMod.Dim2Code() .. "Not Offering|r")
         end
         row.offeringText:Show()
 

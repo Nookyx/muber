@@ -7,9 +7,10 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-local Widgets = NS.Module("UI.Widgets", { "Core.Constants", "Core.Util" })
+local Widgets = NS.Module("UI.Widgets", { "Core.Constants", "Core.Util", "Core.Theme" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
+local ThemeMod = NS.Mod("Core.Theme")
 
 -- Wrap a click handler so a runtime error inside it prints a Muber line
 -- instead of surfacing as a Lua error mid-interaction. Every OnClick,
@@ -110,7 +111,7 @@ end
 -- divider below the header row, 6px clear of the first data row.
 function Widgets.AddHeader(parent, text, x, y, width)
     local label = Widgets.CreateLabel(parent, text, x, y, width, "GameFontNormal")
-    label:SetTextColor(unpack(ConstantsMod.GoldColor))
+    label:SetTextColor(unpack(ThemeMod.Gold()))
     return label
 end
 
@@ -125,7 +126,8 @@ function Widgets.AddSelectionBorder(control, width, height)
         tex:SetPoint(point, control, relPoint or point, x or 0, y or 0)
         -- Index the gold components explicitly: a non-tail unpack(GoldColor)
         -- truncates to one value, which SetColorTexture rejects on the client.
-        tex:SetColorTexture(ConstantsMod.GoldColor[1], ConstantsMod.GoldColor[2], ConstantsMod.GoldColor[3], 1)
+        local gold = ThemeMod.Gold()
+        tex:SetColorTexture(gold[1], gold[2], gold[3], 1)
         tex:Hide()
         parts[#parts + 1] = tex
     end
@@ -147,7 +149,8 @@ function Widgets.AddRowHover(row)
     local highlight = row:CreateTexture(nil, "HIGHLIGHT")
     highlight:SetSize(row:GetWidth(), row:GetHeight())
     highlight:SetPoint("TOPLEFT", row, "TOPLEFT")
-    highlight:SetColorTexture(1, 1, 1, 0.12)
+    local hover = ThemeMod.Hover()
+    highlight:SetColorTexture(hover[1], hover[2], hover[3], hover[4])
     highlight:Hide()
     row.highlightTex = highlight
     row:SetScript("OnEnter", function(self) self.highlightTex:Show() end)

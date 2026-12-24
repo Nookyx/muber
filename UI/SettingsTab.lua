@@ -10,8 +10,9 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.SettingsTab", { "Core.Constants", "Services.PortalServices", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Diagnostics", "UI.Widgets", "UI.MainFrame" }, { "Core.Commands" })
+NS.Module("UI.SettingsTab", { "Core.Constants", "Core.Theme", "Services.PortalServices", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Diagnostics", "UI.Widgets", "UI.MainFrame" }, { "Core.Commands" })
 local ConstantsMod = NS.Mod("Core.Constants")
+local ThemeMod = NS.Mod("Core.Theme")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local PresenceMod = NS.Mod("Core.Net.Presence")
@@ -124,6 +125,14 @@ function UI:BuildSettingsTab(addTab)
     local minimapLabel = CreateLabel(settings, "Show Minimap Button", 42, y + 2, 560, "GameFontHighlight")
     minimapLabel:ClearAllPoints()
     minimapLabel:SetPoint("LEFT", self.showMinimapCheck, "RIGHT", 4, 0)
+    y = y - SETTINGS_ROW_PITCH
+
+    -- Theme picker: the menu button reads the saved theme's label and
+    -- toggles a popup of the built-in themes (palette tokens only).
+    self.themeMenuButton = CreateButton(settings, "", 42, y, 200, 24, function()
+        UI:ToggleThemePopup()
+    end, "Choose the built-in color theme. Themes change colors only, never layout.")
+    local themeLabel = CreateLabel(settings, "Theme", 14, y + 2, 30, "GameFontHighlight")
 
     -- The buttons and the footer sit below the last switch row, whatever
     -- its count was.
@@ -150,6 +159,69 @@ function UI:BuildSettingsTab(addTab)
     if UtilMod.IsMage() then
         self:BuildSoundPopup(settings)
         self:UpdateSoundPopup()
+    end
+    self:BuildThemePopup(settings)
+    self:UpdateThemePopup()
+end
+
+-- The theme popup: one row per built-in theme, anchored below the
+-- theme menu button. The saved theme wears the gold selection border.
+-- Picking one saves MuberDB.settings.theme and repaints through the
+-- normal refresh chokepoint; no frame is rebuilt.
+function UI:BuildThemePopup(settings)
+    local names = ThemeMod.Names()
+    local width, height = 200, #names * 24 + 8
+    local popup = CreateFrame("Frame", nil, settings)
+    popup:SetSize(width, height)
+    popup:SetPoint("TOPLEFT", self.themeMenuButton, "BOTTOMLEFT", 0, -4)
+    local fill = popup:CreateTexture(nil, "BACKGROUND")
+    fill:SetSize(width, height)
+    fill:SetPoint("TOPLEFT", popup, "TOPLEFT")
+    local panelFill = ThemeMod.PanelFill()
+    fill:SetColorTexture(panelFill[1], panelFill[2], panelFill[3], panelFill[4])
+    WidgetsMod.CreateBoxedPanel(popup, 0, 0, width, height, ThemeMod.Hairline())
+    self.themeItems = {}
+    for index, name in ipairs(names) do
+        local item = CreateFrame("Button", nil, popup)
+        item:SetSize(192, 20)
+        item:SetPoint("TOPLEFT", popup, "TOPLEFT", 4, -4 - (index - 1) * 24)
+        item:RegisterForClicks("LeftButtonUp")
+        local text = item:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        text:SetPoint("LEFT", item, "LEFT", 6, 0)
+        text:SetJustifyH("LEFT")
+        text:SetText(ThemeMod.Label(name))
+        item.themeName = name
+        item.goldBorder = WidgetsMod.AddSelectionBorder(item, 192, 20)
+        item:SetScript("OnClick", SafeClick(function()
+            MuberDB.settings.theme = name
+            UI:HideThemePopup()
+            if NS.UI then NS.UI:Refresh() end
+        end))
+        self.themeItems[index] = item
+    end
+    popup:SetShown(false)
+    self.themePopup = popup
+end
+
+function UI:ToggleThemePopup()
+    if not self.themePopup then return end
+    if self.themePopup.shown then
+        self.themePopup:Hide()
+    else
+        self:UpdateThemePopup()
+        self.themePopup:Show()
+    end
+end
+
+function UI:HideThemePopup()
+    if self.themePopup then self.themePopup:Hide() end
+end
+
+function UI:UpdateThemePopup()
+    if not self.themeMenuButton then return end
+    self.themeMenuButton:SetText(ThemeMod.Label(ThemeMod.CurrentName()))
+    for _, item in ipairs(self.themeItems or {}) do
+        if item.themeName == ThemeMod.CurrentName() then item.goldBorder:Show() else item.goldBorder:Hide() end
     end
 end
 
@@ -256,4 +328,5 @@ function UI:RefreshSettings()
     end
     self.autoJoinCheck:SetChecked(not settings or settings.autoJoin ~= false)
     self.showMinimapCheck:SetChecked(not settings or settings.showMinimap ~= false)
+    self:UpdateThemePopup()
 end

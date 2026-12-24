@@ -7,9 +7,10 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.StatsTab", { "Core.Constants", "Core.Util", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.StatsTab", { "Core.Constants", "Core.Theme", "Core.Util", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
+local ThemeMod = NS.Mod("Core.Theme")
 local WidgetsMod = NS.Mod("UI.Widgets")
 local UI = NS.UI
 local CreateLabel = WidgetsMod.CreateLabel
