@@ -21,6 +21,7 @@ local DiagnosticsMod = NS.Mod("Core.Net.Diagnostics")
 local WidgetsMod = NS.Mod("UI.Widgets")
 local UI = NS.UI
 local CreateLabel = WidgetsMod.CreateLabel
+local AddHeader = WidgetsMod.AddHeader
 local CreateButton = WidgetsMod.CreateButton
 local SetControlTooltip = WidgetsMod.SetControlTooltip
 local SafeClick = WidgetsMod.SafeClick
@@ -56,9 +57,14 @@ function UI:BuildSettingsTab(addTab)
     -- The taller window lets the status lines breathe (24px pitch) and
     -- pushes the buttons and footer paragraph down with them.
     local settings = addTab("settings", "Settings", tabIcons.Network)
+    -- Gold section headers, like the other tabs' table headers: Network,
+    -- Behavior, Appearance, Diagnostics. Each header owns its band and
+    -- the rows under it step down from the header by one row pitch.
+    self.settingsSectionHeaders = {}
+    self.settingsSectionHeaders.Network = AddHeader(settings, "Network", 12, -12, SETTINGS_WIDTH)
     self.networkLines = {}
     for index = 1, 3 do
-        self.networkLines[index] = CreateLabel(settings, "", 12, -12 - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlight")
+        self.networkLines[index] = CreateLabel(settings, "", 12, -36 - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlight")
     end
 
     -- The settings switches. Each row is a checkbox with its label
@@ -69,7 +75,8 @@ function UI:BuildSettingsTab(addTab)
     -- auto-join switch joins at once when turned on (turning it off
     -- leaves an existing join alone - the switch gates automatic joins,
     -- it is not a disconnect).
-    local y = -92
+    self.settingsSectionHeaders.Behavior = AddHeader(settings, "Behavior", 12, -110, SETTINGS_WIDTH)
+    local y = -138
     if UtilMod.IsMage() then
         self.requestSoundCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
         self.requestSoundCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
@@ -94,7 +101,12 @@ function UI:BuildSettingsTab(addTab)
         self.soundPlayButton = CreateButton(settings, "Play", 250, y, 70, 24, function()
             ServicesMod.PlaySoundTest()
         end, "Play the chosen chime now.")
-        y = y - SETTINGS_ROW_PITCH
+        -- Reserve the kit popup's footprint under the picker: the popup
+        -- opens downward from the menu button and is 202px tall, so the
+        -- next row must start a full popup height below the picker or
+        -- the popup covers it. The gap reads as section breathing room
+        -- when the popup is closed.
+        y = y - SETTINGS_ROW_PITCH - 202
     end
 
     self.autoJoinCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
@@ -127,6 +139,8 @@ function UI:BuildSettingsTab(addTab)
     minimapLabel:SetPoint("LEFT", self.showMinimapCheck, "RIGHT", 4, 0)
     y = y - SETTINGS_ROW_PITCH
 
+    self.settingsSectionHeaders.Appearance = AddHeader(settings, "Appearance", 12, y, SETTINGS_WIDTH)
+    y = y - SETTINGS_ROW_PITCH
     -- Theme picker: the menu button reads the saved theme's label and
     -- toggles a popup of the built-in themes (palette tokens only).
     self.themeMenuButton = CreateButton(settings, "", 56, y, 200, 24, function()
@@ -134,9 +148,10 @@ function UI:BuildSettingsTab(addTab)
     end, "Choose the built-in color theme. Themes change colors only, never layout.")
     local themeLabel = CreateLabel(settings, "Theme", 14, y + 2, 38, "GameFontHighlight")
 
+    self.settingsSectionHeaders.Diagnostics = AddHeader(settings, "Diagnostics", 12, y - 34, SETTINGS_WIDTH)
     -- The buttons and the footer sit below the last switch row, whatever
     -- its count was.
-    y = y - 34
+    y = y - 34 - SETTINGS_ROW_PITCH
     self.networkTestButton = CreateButton(settings, "Network Test", 12, y, 110, 26, function() DiagnosticsMod.Run() end,
         "Run the local network self-test.")
     self.networkHelpButton = CreateButton(settings, "Help", 130, y, 80, 26, function() NS.Mod("Core.Commands").Help() end,

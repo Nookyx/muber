@@ -399,3 +399,22 @@ T.test("MUB-68: the request-sound row is not built for a non-mage", function()
     T.ok(ui.showMinimapCheck, "the minimap row still exists")
     T.clean(world)
 end)
+T.test("F8: Settings carries gold section headers and reserves sound-popup space", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("settings")
+    local headers = ui.settingsSectionHeaders
+    T.eq(headers.Network.text, "Network", "the Network section heads the status lines")
+    T.eq(headers.Behavior.text, "Behavior", "the Behavior section heads the switches")
+    T.eq(headers.Appearance.text, "Appearance", "the Appearance section heads the theme picker")
+    T.eq(headers.Diagnostics.text, "Diagnostics", "the Diagnostics section heads the test buttons")
+    T.eq(headers.Network.textColor[1], 1, "section headers wear the selection gold")
+    T.eq(headers.Network.textColor[2], 0.82, "section headers keep the gold green")
+    -- The kit popup is 202px tall opening downward; the next row starts
+    -- a full popup height below the picker so it never covers a row.
+    T.eq(ui.autoJoinCheck.points[1][5], ui.soundMenuButton.points[1][5] - 230,
+        "the auto-join row clears the sound popup footprint")
+    T.clean(world)
+end)
