@@ -25,6 +25,11 @@ local lastQueryReplyAt = {}
 local lastBeaconAt = 0
 local lastBeaconSignature
 local lastOfflineAt = 0
+-- Rotating cursor over the sorted rider list: without it the
+-- first 24 names alphabetically get every heartbeat and the
+-- rest get none. The cursor advances past the last served
+-- rider and wraps, so every rider is served in turn.
+local riderCursor = 0
 
 local function Now()
     return UtilMod.Now()
@@ -122,12 +127,15 @@ local function SendToRiders(fields, maxCount, onDone)
         end
     end
     table.sort(names)
-    for index = 1, math.min(#names, maxCount or 24) do
+    local limit = math.min(#names, maxCount or 24)
+    for served = 1, limit do
+        local index = ((riderCursor + served - 1) % #names) + 1
         local name = names[index]
         if TransportMod.SendWhisper(name, fields, "whisper:" .. string.lower(name) .. ":" .. fields[1], onDone) then
             sent = sent + 1
         end
     end
+    if #names > 0 then riderCursor = (riderCursor + limit) % #names end
     return sent
 end
 
