@@ -205,6 +205,24 @@ the local-file tools default to the first install found - retail - so pass
 - Gate methodology prior art (offline checks, negative tests, stub harness):
   see `.agents/skills/muber-addon-workflow/references/testing-gates.md`.
 
+## Process tiers
+
+Work falls into two tiers; no tier skips the release, both gates, or a
+`CHANGELOG.md` line when behavior changes.
+
+- **Tier 1 (layout, copy, color, geometry):** behavior tests or none,
+  both gates (`tools/check.lua`, `tests/run.lua`), a changelog line, and
+  one playtest line. Tier 1 rows batch into the next release instead of
+  each taking a release of its own.
+- **Tier 2 (wire, saved variables, network, behavior):** the full
+  process: failing test first for bug fixes, a test for every new
+  behavior, both gates after each row, one Conventional Commits commit
+  per row, and in-game proof where the harness cannot decide.
+
+Verification is batched by proof shape, not by ticket: single-client UI
+checks, two-client flows, and negative tests each get one pass per
+release, so a release playtest covers many tickets at once.
+
 ## Commands
 
 ```bash
