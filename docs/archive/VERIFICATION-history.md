@@ -793,3 +793,126 @@ Cleanup after the round (the line writes state directly, so the trailing
 Refresh clears the rendered rows; a relog then restores the defaults):
 
     /run Muber.State.listings={}; Muber.UI:Refresh()
+
+## 2026-12-24 archive: section 25 (the 0.16.0-beta.5 round)
+
+The 2026-12-24 beta.5 session ran this round: MUB-72 through MUB-77 were
+confirmed ("technically confirmed") and closed. The MUB-36 name-column
+re-test (item 1) got no verdict - treated as not re-run, the ticket stays
+open and the re-test carries to the beta.6 round. The MUB-71 pause proof
+(item 8) was not run - it carries to the beta.6 round too (section 26
+re-runs section 24's items). The session surfaced a UI review batch across
+Find, Request, Favorites, Filters and My Portals, filed as MUB-78 through
+MUB-85; all ship in 0.16.0-beta.6. This section is archived with the
+round; the carried retests live in section 26.
+
+## 25. 0.16.0-beta.5 round (archived 2026-12-24: MUB-72..77 confirmed; the MUB-36 and MUB-71 retests carry to section 26)
+
+Version under test: 0.16.0-beta.5. Install is a fresh folder copy (delete the
+old Muber folder, copy the unzipped one in) and then a FULL client restart.
+Client constraints as before: A is a level 38 Horde Mage with no portal spells
+learned; B is a trial whose sends never reach A. The MUB-71 pause proof (the
+beta.4 round, never run) re-runs here on beta.5, which carries the beta.4 code
+unchanged, alongside the MUB-36 re-test and the six beta.3 findings (MUB-72
+through MUB-77). Everything below is single-client; the state is seeded locally
+with the full seed set at the bottom.
+
+1. MUB-36 name column re-test (Find a Portal): run the listing seed, then open
+   Find a Portal. The 25-char max name ("AAAAAAAAAAAA BBBBBBBBBBBB") renders IN
+   FULL on ONE line - no wrap onto a second line (the beta.3 failure) and no
+   "..." truncation. The name column is 232px with word wrap off; the Zone,
+   Portals, Note and Rating columns sit to its right, each cell left-aligned
+   with its header (MUB-72). The 46-char note renders in full and the seeded
+   Food/Water labels render on selection.
+2. MUB-72 column alignment (Find + Favorites): on both tabs every data cell
+   left-aligns with its column header (the same x). The Find favorite toggle
+   sits at the Favorite header's left edge instead of hugging the row's right
+   edge; the Favorites two-line name block aligns with the header (it used to
+   sit 37px off).
+3. MUB-73 Find portal spacing: the Find portal cells are tighter (68px pitch,
+   was 76px); the dead space between portals is gone.
+4. MUB-74 refresh repaints every tab: run the full seed set once with the
+   window open, then visit Find, Favorites and Statistics - every seeded row is
+   present on each tab. The seed's trailing Muber.UI:Refresh() now repaints all
+   tabs (beta.3: it repainted only the visible one, so a seed "looked dead"
+   until a tab switch or window reopen).
+5. MUB-75 gold "g" (My Portals): open My Portals. The "g" price suffixes render
+   in the shared gold, not white - the default-price, food and water "g"s are
+   visible now; the per-portal-row "g" needs a learned portal (blocked on A).
+6. MUB-76 note field width (My Portals + Favorites): the driver-note field
+   (My Portals) and the note field (Favorites) are ~360px (sized to the
+   48-char cap), not the full tab width (was ~1100px / ~940px). On Favorites
+   the Remove column shifts left with the shortened field.
+7. MUB-77 icon sizes + Requests spacing (My Portals): the portal-row icons are
+   28px (down from 32) and every other icon - coin, food, water, note, rune -
+   is 24px (harmonized). The driver-note row carries a 6px gap to its divider
+   and the divider a 6px gap before the Requests title.
+8. MUB-71 instance pause (re-run of section 24): beta.5 carries the beta.4 code
+   unchanged, so the section 24 items re-run as written - the pause engages
+   inside an instance (the yellow "Paused - Disabled in Instances" line, no chat
+   print, the toggle still reads "Disconnect"), traffic stays silent past the
+   60s heartbeat, it resumes on leaving, and a manual disconnect wins over
+   auto-resume.
+9. Regression sweep: no Lua errors on load or tab switching; all five tabs
+   render; the beta.2/3/4 confirmations hold.
+
+Blocked (not homework): MUB-1, MUB-4, MUB-23, MUB-25, MUB-26, MUB-32, MUB-33
+and MUB-34 wire legs need a whisper-capable, non-trial second client (B's sends
+never reach A) or real traffic, and A has no portal spells; MUB-36's B-to-A note
+leg needs a sending client (the name-column re-test above is the closable leg);
+MUB-39's water tooltip and Find-tab check need a learned portal.
+
+### 0.16.0-beta.5 seeds (Horde only, 255-char safe)
+
+Client A is Horde, so every portal code is a Horde destination (ORG, UC, TB).
+Each /run line is at or below the 255-character chat cap. The seeds write
+Muber.State/MuberDB directly and bypass the mutators, so each ends with a
+trailing "; Muber.UI:Refresh()" (MUB-74: that now repaints every tab). OPEN THE
+WINDOW ON FIND BEFORE SEEDING (Refresh early-returns while the window is
+hidden), and seed in the same session you type: listings expire with the normal
+ListingTTL (~150s). Every listing and favorite is keyed by NameKey(name)
+(lowercase, spaces and hyphens stripped) - a hand-typed key breaks the
+selection/favorites lookup (the beta.3 seed keyed under "maxname" and the
+selection stayed empty).
+
+The max-name listing (the MUB-36 re-test), offering EVERYTHING - three Horde
+cities priced (TB free at 0), a 46-char note, a 4.5 rating, food and water:
+
+    /run Muber.State.listings={aaaaaaaaaaaabbbbbbbbbbbb={name="AAAAAAAAAAAA BBBBBBBBBBBB",zone="Orgrimmar",prices={ORG=2,UC=3,TB=0},seen=time(),rating=4.5,note="Waits by the fire mast, whisper before casting",food=2,water=1}}; Muber.UI:Refresh()
+
+Two more listings for combination variety - Zed (ORG only, rating 4, no
+note/food/water) and Kara (TB only, water only, no rating):
+
+    /run Muber.State.listings.zedarcher={name="Zed Archer",zone="Thunder Bluff",prices={ORG=5},seen=time(),rating=4}; Muber.UI:Refresh()
+    /run Muber.State.listings.karavane={name="Kara Vane",zone="Orgrimmar",prices={TB=2},seen=time(),water=1}; Muber.UI:Refresh()
+
+A presence entry (no listing) makes Old Friend an online-only favorite (online,
+not offering, no rating):
+
+    /run Muber.State.presence={oldfriend={zone="Orgrimmar",seen=time()}}; Muber.UI:Refresh()
+
+The favorites in varied states - Zed (online via his listing, note "Fast
+rides", rating 4 from the listing), Kara (online via her listing, no note, no
+rating), Abel Stone (offline, no note) and Old Friend (online-only, no note):
+
+    /run MuberDB.favorites={zedarcher={name="Zed Archer",note="Fast rides"},karavane={name="Kara Vane",note=""},abelstone={name="Abel Stone",note=""},oldfriend={name="Old Friend",note=""}}; Muber.UI:Refresh()
+
+The Statistics tab counters (it reads MuberDB.stats directly): provider totals,
+provider per-city, rider totals and rider per-city:
+
+    /run MuberDB.stats={provider={portals=12,gold=34,reviewsReceived=3,reviewPoints=13,muberEats=5}}; Muber.UI:Refresh()
+    /run MuberDB.stats.provider.perCity={ORG={portals=5,gold=14},UC={portals=4,gold=12},TB={portals=3,gold=8}}; Muber.UI:Refresh()
+    /run MuberDB.stats.rider={requests=4,accepted=2,gold=9,muberEatsRequested=3}; Muber.UI:Refresh()
+    /run MuberDB.stats.rider.perCity={ORG={requests=2,accepted=1,gold=4},UC={requests=1,accepted=1,gold=3},TB={requests=1,accepted=0,gold=2}}; Muber.UI:Refresh()
+
+One incoming request (the My Portals gold counter and the request row) and one
+Accepted, unreviewed outgoing ride (the Find "Latest request" line reads green
+and the rate-driver stars show):
+
+    /run MuberDB.incoming={ {customer="Seed Rider",portalCode="ORG",price=2,status="New",created=time()} }; Muber.UI:Refresh()
+    /run MuberDB.outgoing={ {mage="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Accepted",created=time()} }; Muber.UI:Refresh()
+
+Reset when done (the lines write state directly, so a relog then restores the
+defaults):
+
+    /run Muber.State.listings={}; Muber.State.presence={}; MuberDB.favorites={}; MuberDB.stats={}; MuberDB.incoming={}; MuberDB.outgoing={}; Muber.UI:Refresh()

@@ -188,6 +188,12 @@ House rules for this file:
   reliable name oracle, and a wrong name fails silently in game
   (`SOUNDKIT[kit]` nil, PlaySoundKit returns false), so every kit name
   must be grounded against that table. (MUB-68, grounded 2026-12-23)
+- Table headers and data cells must share an x origin: the Find/Favorites
+  headers anchor to the tab frame while the rows sit in a scroll child the
+  scroll frame places right of that anchor, so a cell anchored to the tab
+  frame's x renders right of its header (the whole of MUB-72). Rule: anchor
+  the header to the list left plus the column x, and put the cell at the
+  column x inside the scroll child. (MUB-72, 0.16.0-beta.5)
 
 ## MUB-1: the "never visible" not-found goal (beta.14: clock-origin fix)
 

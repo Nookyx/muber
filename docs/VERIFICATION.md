@@ -28,7 +28,9 @@ MUB-63 and MUB-70; the user's backlog review closed MUB-48, MUB-54, MUB-55,
 MUB-56, MUB-57, MUB-60 and MUB-66). The two retests section 22 left open -
 MUB-36 (the name column truncates real Forever names) and MUB-68 (the
 reworked 19-kit sound list) - both re-shipped in 0.16.0-beta.3 and re-tested
-in live section 23. Live section numbers are stable: the gaps are
+in live section 23. Section 25 (the beta.5 round) joined the archive on
+2026-12-24 (the session confirmed MUB-72..77; the MUB-36 and MUB-71 retests
+carry to live section 26). Live section numbers are stable: the gaps are
 intentional, and results-table references to archived sections resolve into
 the archive as well.
 
@@ -303,6 +305,7 @@ Record results below when run:
 | 2026-12-23 | WoW Forever (Interface 16001), Muber 0.16.0-beta.1. Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | Feedback round; 8 tickets confirmed | The beta.1 session confirmed and closed eight tickets: MUB-35 (rating gate), MUB-45 (favorites merge), MUB-47 (star hover), MUB-49 (favorites overflow), MUB-62 (font raise), MUB-64 (grey star), MUB-65 (rune count) and MUB-69 (auto-invite on accept). Beta.2 feedback rescoped five: MUB-8 (the Filter label and the city buttons left-align with the table headers), MUB-9 (the request-row text and the Accept/Decline buttons centre on the 22px line), MUB-36 (the note column never truncates; the name, rating and portal columns tighten against it), MUB-63 (the Connect/Disconnect button keeps its connected-state position when the status reads "Disconnected") and MUB-68 (the chime becomes a dropdown of curated sounds with a Play audition button); MUB-70 was filed (a "Remove" column header over the Favorites remove icon). The Rune of Portals colon tweak was waived ticket-filing per the user. All ten items shipped as 0.16.0-beta.2. The seed-refresh question was answered: the seed commands write Muber.State/MuberDB directly and bypass the mutators, so they are seed-only and the new seeds carry a trailing Muber.UI:Refresh() (KNOWLEDGE.md). Client constraints unchanged. |
 | 2026-12-23 | WoW Forever (Interface 16001), Muber 0.16.0-beta.2. Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | Feedback round; 4 tickets confirmed | The beta.2 session confirmed and closed four tickets: MUB-8 (section 22 item 1, the filter row left-aligns with the table headers), MUB-63 (item 2, the Connect/Disconnect toggle keeps its connected-state position), MUB-9 (item 4, the request row centres and the Accept/Decline buttons sit inside the hover highlight) and MUB-70 (item 5, the gold Remove header); the waived Rune-colon tweak (item 7) was confirmed done with no ticket. Two items stayed open: MUB-36 (item 3) failed - the 12-char name cap was an ungrounded assumption; Forever's character creation caps each name field at 12 letters (letters="12" in the client's own CharacterCreate XML), so display names reach 25 chars and the name column truncates them (the user's own 14-char name was cut); the column widens to the 25-char cap in 0.16.0-beta.3. MUB-68 (item 6) confirmed the picker behaviourally, but the 29-kit list did not fit the era/theme criteria; the list was reworked to 19 curated classic-era notification kits (the user approved the final list) and ships in 0.16.0-beta.3. The user also closed the older backlog on review: MUB-48 (6a/6b/6d confirmed on beta.1; 6c closed without a recorded run), MUB-54, MUB-55, MUB-56, MUB-57, MUB-60 and MUB-66 (its two-client wire proof stays blocked by the client constraints). Sections 14, 16, 17, 18, 20 and 22 archived; the MUB-36 and MUB-68 re-tests are in section 23. Client constraints unchanged. |
 | 2026-12-24 | WoW Forever (Interface 16001), Muber 0.16.0-beta.3. Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | Feedback round; MUB-68 confirmed | The beta.3 session confirmed and closed MUB-68 (section 23 item 2, the 19-kit picker); the regression sweep (item 3) is clean. The MUB-36 re-test (item 1) failed and the ticket stays open: the 25-char max name renders in full but wraps to two lines - the 200px column assumed ~8px per char and real uppercase glyphs are wider. The session surfaced six more findings, filed as MUB-72 (Find and Favorites data cells do not left-align with their headers - the rows sit in the scroll child 12px right of the tab-frame headers and the Favorites name block is 37px off), MUB-73 (the Find portal cell pitch leaves too much space between portals), MUB-74 (UI:Refresh() repaints only the active tab, so a seed's trailing refresh looks dead until a tab switch or window reopen), MUB-75 (the My Portals "g" suffix labels render white instead of gold), MUB-76 (the driver-note and Favorites note fields run ~1100px/940px wide against the 48-char cap; the Favorites Remove column shifts left with the shortened field) and MUB-77 (the My Portals icon sizes are inconsistent - portals 32px, coin 14px, the rest 18px - plus 6px spacing wanted around the Requests divider). The "select a driver box stays empty after seeding the max-name listing" observation was investigated and is seed-side, not an addon bug: the seed keyed the listing under "maxname" while the selection resolves by NameKey(display name); production keys every listing by its canonical key, so the mismatch only occurs with a hand-keyed seed. The playtest skill now requires a full seed set on request (Horde only, several mages incl. one offering everything, favourites in varied states, stats data, reset instructions) and every seeded listing keys by NameKey. All items ship in 0.16.0-beta.5; section 23 is archived with the round. Client constraints unchanged. |
+| 2026-12-24 | WoW Forever (Interface 16001), Muber 0.16.0-beta.5. Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | Feedback round; MUB-72..77 confirmed | The beta.5 session confirmed MUB-72 through MUB-77 (section 25 items 2-7, "technically confirmed") and closed them. The MUB-36 name-column re-test (item 1) got no verdict - treated as not re-run, the ticket stays open and the re-test carries to the beta.6 round (section 26). The MUB-71 pause proof (item 8) was not run - it carries to the beta.6 round (section 26 re-runs section 24's items). The session surfaced a UI review batch, filed as MUB-78 (Find portal cells still too wide - pitch 68 to 62), MUB-79 (city-name tooltip on Find portal-icon hover), MUB-80 (click the mage name to whisper, Find and Favorites), MUB-81 (golden "Select Portal and optional Services:" row in the request box), MUB-82 (Favorites name column cut off - widen to Find width), MUB-83 (Favorites status-block redesign: drop the online/offline text, a Rating/Status header, explicit "Not Offering"), MUB-84 (Find filter buttons need city labels ORG/UC/TB) and MUB-85 (My Portals icon sizes, left-alignment and label-spacing harmonized). All ship in 0.16.0-beta.6; section 25 is archived with the round. Client constraints unchanged. |
 
 ## 24. 0.16.0-beta.4 round (MUB-71 instance pause)
 
@@ -341,79 +344,98 @@ re-tests it with the widened name column and the corrected full seed set.
 5. Regression sweep: no Lua errors on load or tab switching; all five tabs
    render; the Find status row and toggle behave as in the beta.2/3 rounds.
 
-## 25. 0.16.0-beta.5 round (MUB-36 re-test, MUB-71 re-run, MUB-72..77 confirmations)
+## 26. 0.16.0-beta.6 round (MUB-78..85 UI batch, MUB-36 re-test, MUB-71 re-run)
 
-Version under test: 0.16.0-beta.5. Install is a fresh folder copy (delete the
+Version under test: 0.16.0-beta.6. Install is a fresh folder copy (delete the
 old Muber folder, copy the unzipped one in) and then a FULL client restart.
 Client constraints as before: A is a level 38 Horde Mage with no portal spells
-learned; B is a trial whose sends never reach A. The MUB-71 pause proof (the
-beta.4 round, never run) re-runs here on beta.5, which carries the beta.4 code
-unchanged, alongside the MUB-36 re-test and the six beta.3 findings (MUB-72
-through MUB-77). Everything below is single-client; the state is seeded locally
-with the full seed set at the bottom.
+learned; B is a trial whose sends never reach A. This round carries the beta.5
+UI review batch (MUB-78 through MUB-85) plus the two legs the beta.5 session
+did not close: the MUB-36 name-column re-test (no verdict last run) and the
+MUB-71 instance pause (never run). Everything below is single-client; the state
+is seeded locally with the full seed set at the bottom.
 
-1. MUB-36 name column re-test (Find a Portal): run the listing seed, then open
-   Find a Portal. The 25-char max name ("AAAAAAAAAAAA BBBBBBBBBBBB") renders IN
-   FULL on ONE line - no wrap onto a second line (the beta.3 failure) and no
-   "..." truncation. The name column is 232px with word wrap off; the Zone,
-   Portals, Note and Rating columns sit to its right, each cell left-aligned
-   with its header (MUB-72). The 46-char note renders in full and the seeded
-   Food/Water labels render on selection.
-2. MUB-72 column alignment (Find + Favorites): on both tabs every data cell
-   left-aligns with its column header (the same x). The Find favorite toggle
-   sits at the Favorite header's left edge instead of hugging the row's right
-   edge; the Favorites two-line name block aligns with the header (it used to
-   sit 37px off).
-3. MUB-73 Find portal spacing: the Find portal cells are tighter (68px pitch,
-   was 76px); the dead space between portals is gone.
-4. MUB-74 refresh repaints every tab: run the full seed set once with the
-   window open, then visit Find, Favorites and Statistics - every seeded row is
-   present on each tab. The seed's trailing Muber.UI:Refresh() now repaints all
-   tabs (beta.3: it repainted only the visible one, so a seed "looked dead"
-   until a tab switch or window reopen).
-5. MUB-75 gold "g" (My Portals): open My Portals. The "g" price suffixes render
-   in the shared gold, not white - the default-price, food and water "g"s are
-   visible now; the per-portal-row "g" needs a learned portal (blocked on A).
-6. MUB-76 note field width (My Portals + Favorites): the driver-note field
-   (My Portals) and the note field (Favorites) are ~360px (sized to the
-   48-char cap), not the full tab width (was ~1100px / ~940px). On Favorites
-   the Remove column shifts left with the shortened field.
-7. MUB-77 icon sizes + Requests spacing (My Portals): the portal-row icons are
-   28px (down from 32) and every other icon - coin, food, water, note, rune -
-   is 24px (harmonized). The driver-note row carries a 6px gap to its divider
-   and the divider a 6px gap before the Requests title.
-8. MUB-71 instance pause (re-run of section 24): beta.5 carries the beta.4 code
-   unchanged, so the section 24 items re-run as written - the pause engages
-   inside an instance (the yellow "Paused - Disabled in Instances" line, no chat
-   print, the toggle still reads "Disconnect"), traffic stays silent past the
-   60s heartbeat, it resumes on leaving, and a manual disconnect wins over
-   auto-resume.
-9. Regression sweep: no Lua errors on load or tab switching; all five tabs
-   render; the beta.2/3/4 confirmations hold.
+1. MUB-78 Find portal spacing: run the listing seed, then open Find a Portal.
+   The portal cells are tighter than beta.5 (62px pitch, was 68); the dead
+   space between the three portal icons is gone. Freyja Frost's row is the
+   tightest case the user asked about: three green "FREE" cells that still fit
+   without overlapping at the tightened pitch.
+2. MUB-79 city tooltip (Find): hover any Find portal icon - a tooltip with the
+   city name (e.g. "Orgrimmar", "Thunder Bluff") appears, matching the filter
+   buttons' tooltip style. The tooltip rides a transparent hover frame over the
+   icon (a texture is not a mouse region), so it shows on hover.
+3. MUB-80 whisper by name click (Find + Favorites): click a mage name in Find
+   (e.g. "Zed Archer") - the chat edit box preps with "/w Zed Archer " (press
+   Enter to send; the box prepping is the check). The same works on Favorites.
+   The right-click unit popup is not available (listings are network rows, not
+   local units), so left-click on the name is the whisper entry point.
+4. MUB-81 golden request label: select a listing in Find - the request box shows
+   the golden "Select Portal and optional Services:" label as a second row
+   below "Request a portal from <name>"; the destination, services and rating
+   rows shift down to make room, and the rating row still sits above the tab
+   content bottom (nothing clipped).
+5. MUB-82 Favorites name width: open Favorites (seeded). The 25-character name
+   "AAAAAAAAAAAA BBBBBBBBBBBB" renders in full (no truncation); the name column
+   is now the Find width (232px) and the Rating/Status, Note and Remove columns
+   sit to its right.
+6. MUB-83 Favorites status block: on each Favorites row the online/offline text
+   is gone (the presence dot carries presence); the rating is on line 1 and the
+   offering status on line 2 under the new "Rating/Status" column header;
+   "Not Offering" renders explicitly in grey for the non-offering drivers
+   (Abel Stone, Old Friend) and "Offering" for the rest.
+7. MUB-84 filter city labels (Find): the filter row's city buttons (All, ORG,
+   UC, TB) carry the portal-code labels beside the icons (the buttons widen to
+   50px), aligned on the row with nothing overlapping or cramped. (The user
+   wrote OG/UC/TB; the codes are ORG/UC/TB.)
+8. MUB-85 My Portals harmonization: open My Portals. Every icon (portal rows,
+   rune, coin, food, water, note) is 28px; the left-column icons align at x=14;
+   the "Default price" and "Driver note" labels sit on the city-name x (52);
+   the food/water icon-to-label spacing matches the portals column (10px) with
+   the checkboxes, price boxes and "g" shifted right; the Requests separator,
+   title and pool drop to keep their 6px gaps.
+9. MUB-36 name column re-test (carried, Find a Portal): run the listing seed,
+   then open Find a Portal. The 25-char max name ("AAAAAAAAAAAA BBBBBBBBBBBB")
+   renders IN FULL on ONE line - no wrap onto a second line (the beta.3 failure)
+   and no "..." truncation. The name column is 232px with word wrap off; the
+   Zone, Portals, Note and Rating columns sit to its right, each cell
+   left-aligned with its header. The 46-char note renders in full and the
+   seeded Food/Water labels render on selection.
+10. MUB-71 instance pause (re-run of section 24): beta.6 carries the beta.4
+    pause code unchanged, so the section 24 items re-run as written - the pause
+    engages inside an instance (the yellow "Paused - Disabled in Instances"
+    line, no chat print, the toggle still reads "Disconnect"), traffic stays
+    silent past the 60s heartbeat, it resumes on leaving, and a manual
+    disconnect wins over auto-resume.
+11. Regression sweep: no Lua errors on load or tab switching; all five tabs
+    render; the beta.2/3/5 confirmations hold.
 
-Blocked (not homework): MUB-1, MUB-4, MUB-23, MUB-25, MUB-26, MUB-32, MUB-33
-and MUB-34 wire legs need a whisper-capable, non-trial second client (B's sends
-never reach A) or real traffic, and A has no portal spells; MUB-36's B-to-A note
-leg needs a sending client (the name-column re-test above is the closable leg);
-MUB-39's water tooltip and Find-tab check need a learned portal.
+Blocked (not homework): MUB-1, MUB-4, MUB-23, MUB-25/26, MUB-32, MUB-33 and
+MUB-34 wire legs need a whisper-capable, non-trial second client (B's sends
+never reach A) or real traffic, and A has no portal spells; MUB-36's B-to-A
+note leg needs a sending client (the name-column re-test above is the closable
+leg); MUB-39's water tooltip and Find-tab check need a learned portal.
 
-### 0.16.0-beta.5 seeds (Horde only, 255-char safe)
+### 0.16.0-beta.6 seeds (Horde only, 255-char safe)
 
 Client A is Horde, so every portal code is a Horde destination (ORG, UC, TB).
 Each /run line is at or below the 255-character chat cap. The seeds write
 Muber.State/MuberDB directly and bypass the mutators, so each ends with a
-trailing "; Muber.UI:Refresh()" (MUB-74: that now repaints every tab). OPEN THE
-WINDOW ON FIND BEFORE SEEDING (Refresh early-returns while the window is
-hidden), and seed in the same session you type: listings expire with the normal
-ListingTTL (~150s). Every listing and favorite is keyed by NameKey(name)
-(lowercase, spaces and hyphens stripped) - a hand-typed key breaks the
-selection/favorites lookup (the beta.3 seed keyed under "maxname" and the
-selection stayed empty).
+trailing "; Muber.UI:Refresh()" (that repaints every tab). OPEN THE WINDOW ON
+FIND BEFORE SEEDING (Refresh early-returns while the window is hidden), and
+seed in the same session you type: listings expire with the normal ListingTTL
+(~150s). Every listing and favorite is keyed by NameKey(name) (lowercase,
+spaces and hyphens stripped) - a hand-typed key breaks the selection/favorites
+lookup.
 
 The max-name listing (the MUB-36 re-test), offering EVERYTHING - three Horde
 cities priced (TB free at 0), a 46-char note, a 4.5 rating, food and water:
 
     /run Muber.State.listings={aaaaaaaaaaaabbbbbbbbbbbb={name="AAAAAAAAAAAA BBBBBBBBBBBB",zone="Orgrimmar",prices={ORG=2,UC=3,TB=0},seen=time(),rating=4.5,note="Waits by the fire mast, whisper before casting",food=2,water=1}}; Muber.UI:Refresh()
+
+The all-FREE listing (the MUB-78 tightest case - three green FREE cells at the
+62px pitch):
+
+    /run Muber.State.listings.freyjafrost={name="Freyja Frost",zone="Thunder Bluff",prices={ORG=0,UC=0,TB=0},seen=time()}; Muber.UI:Refresh()
 
 Two more listings for combination variety - Zed (ORG only, rating 4, no
 note/food/water) and Kara (TB only, water only, no rating):
@@ -426,11 +448,14 @@ not offering, no rating):
 
     /run Muber.State.presence={oldfriend={zone="Orgrimmar",seen=time()}}; Muber.UI:Refresh()
 
-The favorites in varied states - Zed (online via his listing, note "Fast
-rides", rating 4 from the listing), Kara (online via her listing, no note, no
-rating), Abel Stone (offline, no note) and Old Friend (online-only, no note):
+The favorites in varied states - the max-name driver (online via his listing,
+note, rating 4.5, the 25-char name that exercises MUB-82), Zed (online, note,
+rating 4), Kara (online, no note, no rating), Abel Stone (offline, no note) and
+Old Friend (online-only, no note). Split across two lines to stay under the
+255-char cap:
 
-    /run MuberDB.favorites={zedarcher={name="Zed Archer",note="Fast rides"},karavane={name="Kara Vane",note=""},abelstone={name="Abel Stone",note=""},oldfriend={name="Old Friend",note=""}}; Muber.UI:Refresh()
+    /run MuberDB.favorites={aaaaaaaaaaaabbbbbbbbbbbb={name="AAAAAAAAAAAA BBBBBBBBBBBB",note="Waits by the fire mast"},zedarcher={name="Zed Archer",note="Fast rides"}}; Muber.UI:Refresh()
+    /run MuberDB.favorites.karavane={name="Kara Vane",note=""}; MuberDB.favorites.abelstone={name="Abel Stone",note=""}; MuberDB.favorites.oldfriend={name="Old Friend",note=""}; Muber.UI:Refresh()
 
 The Statistics tab counters (it reads MuberDB.stats directly): provider totals,
 provider per-city, rider totals and rider per-city:
@@ -451,4 +476,3 @@ Reset when done (the lines write state directly, so a relog then restores the
 defaults):
 
     /run Muber.State.listings={}; Muber.State.presence={}; MuberDB.favorites={}; MuberDB.stats={}; MuberDB.incoming={}; MuberDB.outgoing={}; Muber.UI:Refresh()
-
