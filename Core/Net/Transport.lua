@@ -379,15 +379,30 @@ function Transport.RegisterPrefix()
     return true
 end
 
+-- Sliding window of unhandled send failures: a lifetime counter
+-- would trip listen-only after any three failures spread over a
+-- whole session, including unrelated ones. Only failures inside
+-- the last 60 seconds count toward the trip.
+local hardFailAt = {}
+local HARD_FAIL_WINDOW = 60
+
 local function HardFailure(reason, code)
     Transport.failed = Transport.failed + 1
     Transport.lastError = reason
     -- These are route errors, not proof that this account is unable to send.
-    if code == 5 or code == 7 then return end
-    Transport.hardFails = Transport.hardFails + 1
-    if Transport.cantSend or Transport.hardFails < 3 then return end
+    -- Result 12 (TargetOffline) is a per-target result, like 5 and 7.
+    if code == 5 or code == 7 or code == 12 then return end
+    local now = Now()
+    local windowed = {}
+    for _, at in ipairs(hardFailAt) do
+        if now - at <= HARD_FAIL_WINDOW then windowed[#windowed + 1] = at end
+    end
+    windowed[#windowed + 1] = now
+    hardFailAt = windowed
+    Transport.hardFails = #hardFailAt
+    if Transport.cantSend or #hardFailAt < 3 then return end
     Transport.cantSend = true
-    Transport.probeAt = Now() + CANT_SEND_PROBE
+    Transport.probeAt = now + CANT_SEND_PROBE
     if not Transport.warnedCantSend then
         Transport.warnedCantSend = true
         UtilMod.Print("Addon messages are currently failing. Muber will keep listening and retry after its probe interval.")
@@ -462,6 +477,7 @@ local function SendRaw(distribution, target, payload)
     if value == nil or value == true or value == 0 then
         Transport.sent = Transport.sent + 1
         Transport.sentByRoute[distribution] = (Transport.sentByRoute[distribution] or 0) + 1
+        hardFailAt = {}
         Transport.hardFails = 0
         Transport.lastError = nil
         if Transport.cantSend then
@@ -549,8 +565,12 @@ function Transport.FlushQueue()
             if not retry and reason then Transport.lastError = reason end
         end
         if Transport.cantSend then
-            -- Keep listening; drop queued background traffic until the next probe window.
-            for i = #queue, 1, -1 do Remove(i) end
+            -- Keep listening; drop only priority 3 background traffic
+            -- until the next probe window. Priority 1 bookings and
+            -- priority 2 presence/beacons stay queued.
+            for i = #queue, 1, -1 do
+                if queue[i].priority >= 3 then Remove(i) end
+            end
             return
         end
     end
@@ -596,7 +616,8 @@ local function Enqueue(distribution, target, payload, key, kind)
         Transport.dropped = Transport.dropped + 1
     end
 
-    if Transport.cantSend then Transport.probeAt = Now() + CANT_SEND_PROBE end
+    -- probeAt is set only when listen-only trips (HardFailure); an
+    -- enqueue attempt must not push the probe out.
     local item = {
         distribution = distribution, target = target, payload = payload, key = key,
         kind = kind, priority = Priority(distribution, kind), tries = 0,

@@ -285,6 +285,8 @@ local function NewClient(world, name, opts)
     -- Combat state.
     function env.InCombatLockdown() return client.combat end
     function env.SetInCombatLockdownForTests(value) client.combat = value and true or false end
+    function env.SetChatMessagingLockedForTests(value) client.chatMessagingLocked = value and true or false end
+    function env.SetSendResultForTests(value) client.sendResult = value end
 
     -- Instance state. client.instanceType holds the IsInInstance
     -- kind ("party"/"raid"/"pvp") or nil for outside an instance;
