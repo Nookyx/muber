@@ -166,15 +166,23 @@ local function CreateMageRow(scrollChild, index)
         local icon = row:CreateTexture(nil, "ARTWORK")
         icon:SetSize(PORTAL_ICON_SIZE, PORTAL_ICON_SIZE)
         icon:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -3)
-        -- The icon takes the mouse so its city-name hover tooltip fires; a
-        -- region without EnableMouse never receives OnEnter in game.
-        icon:EnableMouse(true)
         icon:Hide()
+        -- The city-name tooltip rides on a transparent hover frame over the
+        -- icon, not on the icon texture itself: a Texture is a visual-only
+        -- region with no mouse or script support, so EnableMouse/OnEnter on
+        -- it would error in the live client. The frame is the script region
+        -- that takes the mouse and carries the tooltip (the request box's
+        -- destination buttons split icon and button the same way).
+        local hover = CreateFrame("Frame", nil, row)
+        hover:SetSize(PORTAL_ICON_SIZE, PORTAL_ICON_SIZE)
+        hover:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -3)
+        hover:EnableMouse(true)
+        hover:Hide()
         local price = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
         price:SetPoint("LEFT", icon, "RIGHT", 4, 0)
         price:SetJustifyH("LEFT")
         price:Hide()
-        row.cells[#row.cells + 1] = { icon = icon, price = price }
+        row.cells[#row.cells + 1] = { icon = icon, hover = hover, price = price }
     end
 
     -- The driver's beacon note (MUB-36): single line, truncated to the
@@ -633,8 +641,9 @@ function UI:RefreshFind()
                 if cell then
                     cell.icon:SetTexture(portal.icon)
                     cell.icon:Show()
-                    -- The icon explains which city it is on hover.
-                    SetControlTooltip(cell.icon, portal.name)
+                    cell.hover:Show()
+                    -- The hover frame explains which city it is on hover.
+                    SetControlTooltip(cell.hover, portal.name)
                     if price == 0 then
                         cell.price:SetText("|cff78c778FREE|r")
                     else
@@ -646,6 +655,7 @@ function UI:RefreshFind()
         end
         for slot = slot + 1, #row.cells do
             row.cells[slot].icon:Hide()
+            row.cells[slot].hover:Hide()
             row.cells[slot].price:Hide()
         end
 

@@ -155,8 +155,10 @@ end)
 
 T.test("MUB-79: the portal icons carry a city-name hover tooltip", function()
     -- The beta.5 playtest asked for a city-name tooltip on each portal icon.
-    -- The icon takes the mouse (the PortalsTab nameLabel precedent) so its
-    -- hover fires, and the tooltip text is the city name only.
+    -- The icon texture stays visual-only: a Texture is not a script region, so
+    -- EnableMouse/OnEnter on it would error in the live client. A transparent
+    -- hover frame over the icon takes the mouse and carries the tooltip, and
+    -- the text is the city name only.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -166,13 +168,16 @@ T.test("MUB-79: the portal icons carry a city-name hover tooltip", function()
     ui:Refresh()
     local row = ui.mageRows[1]
 
-    T.ok(row.cells[1].icon.mouseEnabled, "the icon takes the mouse so the hover tooltip fires in game")
-    row.cells[1].icon:RunScript("OnEnter")
+    T.ok(not row.cells[1].icon.mouseEnabled, "the icon texture takes no mouse of its own")
+    T.ok(row.cells[1].hover and row.cells[1].hover.mouseEnabled,
+        "a hover frame over the icon takes the mouse so the tooltip fires in game")
+
+    row.cells[1].hover:RunScript("OnEnter")
     local tip = client.env.GameTooltip.text or ""
     T.ok(tip:find("Stormwind", 1, true), "the first portal icon tooltip names Stormwind")
     T.eq(row.cells[1].icon.texture, client.env.Muber.PortalByCode.SW.icon, "the icon shows the SW art")
 
-    row.cells[2].icon:RunScript("OnEnter")
+    row.cells[2].hover:RunScript("OnEnter")
     tip = client.env.GameTooltip.text or ""
     T.ok(tip:find("Ironforge", 1, true), "the second portal icon tooltip names Ironforge")
     T.clean(world)
