@@ -1125,3 +1125,35 @@ T.test("MUB-81: the request box carries a golden Select Portal label on row two"
     T.ok(ui.rateStars[1].points[1][5] - 20 > -629, "the stars still clear the box bottom")
     T.clean(world)
 end)
+
+T.test("MUB-86: the golden Select Portal label shows only with a mage selected", function()
+    -- MUB-81 added the golden "Select Portal and optional Services:" label as
+    -- a fixed second row. The beta.6 playtest asked for it to appear only
+    -- when there is a driver to pick a portal from: with no selection the
+    -- label hides, selecting a listing shows it, and a selection that stops
+    -- resolving (the listing withdraws) hides it again.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    injectListings(client, {
+        { name = "Mage One", prices = { SW = 5 } },
+    })
+    local ui = openWindow(client)
+
+    -- No selection: the label is hidden and the driver line still prompts.
+    T.eq(ui.selectedMage, nil, "no mage is selected yet")
+    T.ok(not ui.selectPortalLabel.shown, "the golden label hides with no selection")
+
+    -- Selecting the listing (OnClick sets selectedMage and refreshes) shows it.
+    ui.mageRows[1]:RunScript("OnClick")
+    T.eq(ui.selectedMage, "Mage One", "the mage is selected")
+    T.ok(ui.selectPortalLabel.shown, "the golden label shows with a selection")
+
+    -- The listing withdraws: the selection stops resolving and the next
+    -- refresh hides the label again.
+    injectListings(client, {})
+    ui:Refresh()
+    T.ok(not ui.selectPortalLabel.shown, "the golden label hides when the listing withdraws")
+
+    T.clean(world)
+end)

@@ -412,7 +412,10 @@ function UI:BuildFindTab(addTab)
     -- The golden section label heads the portal and services choices below
     -- the driver line. AddHeader gives it the shared header gold at the
     -- header font size, the same treatment as the Filter and column labels.
+    -- It only makes sense once a driver is selected, so it starts hidden and
+    -- RefreshFind toggles it with the selection.
     self.selectPortalLabel = AddHeader(find, "Select Portal and optional Services:", 24, -478, 430)
+    self.selectPortalLabel:Hide()
     self.destButtons = {}
     for index = 1, DEST_MAX do
         local x = 24 + (index - 1) * DEST_PITCH
@@ -746,11 +749,15 @@ function UI:RefreshFind()
     if selected then
         self.selectedInfo:SetText("Request a portal from " ..
             ConstantsMod.MageNameColor .. UtilMod.ShortName(self.selectedMage) .. "|r")
+        -- The golden label heads the choices below the driver line; it only
+        -- belongs there while a driver is actually selected.
+        self.selectPortalLabel:Show()
         if not self.selectedPortal or selected.prices[self.selectedPortal] == nil then
             self.selectedPortal = FirstChoicePortal(selected)
         end
     else
         self.selectedInfo:SetText("Select a Driver above to request a portal.")
+        self.selectPortalLabel:Hide()
         self.selectedPortal = nil
     end
 
