@@ -731,3 +731,65 @@ Also moot in these sections: MUB-49 (favorites overflow) closed in the
 beta.1 session and MUB-50 was superseded by the MUB-55 redesign; section 16
 item 11 (the MUB-54/57/49 carry-over) and section 18's already-pruned
 MUB-61/MUB-62 rows belong to the earlier 2026-12-23 proof records above.
+## 2026-12-24 archive: section 23 (the 0.16.0-beta.3 round)
+
+The 2026-12-24 beta.3 session ran this round: MUB-68 confirmed and closed,
+the regression sweep clean, and the MUB-36 re-test failed - the 25-char max
+name renders in full but wraps to two lines (the 200px column assumed ~8px
+per char; real uppercase glyphs are wider). The round's further findings
+filed as MUB-72 through MUB-77 and all ship in 0.16.0-beta.5. The MUB-36
+re-test runs again in the beta.5 round with the widened, no-wrap name
+column; this section's seed also keyed the listing under a raw name, which
+broke the selection lookup (seed-side only - production keys by canonical
+key - and the new full-seed-set rule keys every listing by NameKey).
+
+## 23. 0.16.0-beta.3 round (archived 2026-12-24: MUB-68 confirmed; MUB-36 re-test failed)
+
+Version under test: 0.16.0-beta.3. Install is a fresh folder copy (delete the
+old Muber folder, copy the unzipped one in) and then a FULL client restart.
+Client constraints as before: A is a level 38 Horde Mage with no portal
+spells learned; B is a trial whose sends never reach A. Everything below is
+single-client; the state is seeded locally. Both items are closable out of
+combat and each names the tab to open:
+
+1. MUB-36 name column (Find a Portal): run the listing seed below, then open
+   Find a Portal. The 25-char max-length name ("AAAAAAAAAAAA BBBBBBBBBBBB")
+   renders IN FULL in the name column - no "..." truncation. The name column
+   is sized for Forever's real name cap (character creation caps each name
+   field at 12 letters, so the longest display name is 12 + 1 space + 12 =
+   25 chars); the Zone, Portals, Note and Rating columns sit to its right
+   with no collisions. The 46-char note still renders in full (the beta.2
+   pass holds), and the seeded listing's Food/Water labels render on
+   selection (this also clears MUB-39 item 1c's seed-testable leg).
+2. MUB-68 request-sound list (Settings, Mage only): the sound kit menu button
+   reads the saved sound's label ("Party Invite", IG_PLAYER_INVITE, the
+   default). Opening it lists the 19 curated classic-era notification kits -
+   the old 29-kit list is gone. Clicking a sound auditions it, selects it
+   (gold border) and persists it across reopening the picker; the Play button
+   auditions the saved kit. The chime's REAL trigger (an incoming request)
+   stays blocked (A has no portal spells, B is a trial), so the picker is
+   the verifiable leg.
+3. Regression sweep: no Lua errors on load or tab switching; all five tabs
+   render; the beta.2 confirmations hold (filter row margin, Find status
+   row, toggle position, Remove header).
+
+### 0.16.0-beta.3 seeds (Horde only, 255-char safe)
+
+Client A is Horde, so every portal code below is a Horde destination. Each
+`/run` line stays at or below the 255-character chat cap (KNOWLEDGE.md). The
+seed writes `Muber.State` directly and bypasses the production mutator, so
+it ends with a trailing `; Muber.UI:Refresh()` to force one redraw
+(KNOWLEDGE.md); the window always opens on Find, so switch to the tab under
+test after seeding. Seeded listings are runtime state: they expire with the
+normal ListingTTL (~150s), so run the seed in the same session you type it.
+
+The maximum-length-name listing (MUB-36): a 25-char name (12 + 1 + 12, the
+real Forever cap), three Horde cities priced, a 46-char note, a 4.5 rating
+and food/water offered (the MUB-39 item 1c leg):
+
+    /run Muber.State.listings={maxname={name="AAAAAAAAAAAA BBBBBBBBBBBB",zone="Orgrimmar",prices={ORG=2,UC=3,TB=0},seen=time(),rating=4.5,note="Waits by the fire mast, whisper before casting",food=2,water=1}; Muber.UI:Refresh()}
+
+Cleanup after the round (the line writes state directly, so the trailing
+Refresh clears the rendered rows; a relog then restores the defaults):
+
+    /run Muber.State.listings={}; Muber.UI:Refresh()

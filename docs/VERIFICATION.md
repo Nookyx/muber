@@ -302,67 +302,18 @@ Record results below when run:
 | 2026-12-23 | WoW Forever (Interface 16001), Muber 0.15.0-beta.14. Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | Feedback round; MUB-67 confirmed | The beta.14 window opened with no SetColorTexture error (MUB-67 confirmed and closed). One bug found: the favorites seed keyed a favorite by the raw display name while the toggle keys by NameKey, so one driver showed two rows and the first could not be removed (folded into MUB-45; Initialize now re-keys and merges). Ten feedback items shipped as 0.16.0-beta.1: two new tickets (MUB-68 the Settings tab with the request-sound, auto-join and minimap switches; MUB-69 the auto-invite on accept) and eight updated (MUB-8 Filter label, MUB-9 gold counter and request-row alignment, MUB-35 rating-gate audit, MUB-36 Note column, MUB-45 favorites merge, MUB-62 font raise, MUB-63 status auto-width, MUB-65 rune label). The beta.14 seeds showed rating stars because they seeded an Accepted ride; the audit confirms the gate already requires an Accepted, unreviewed ride (no behavior change, a regression test pins it and the new seeds label the state). Client constraints unchanged. |
 | 2026-12-23 | WoW Forever (Interface 16001), Muber 0.16.0-beta.1. Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | Feedback round; 8 tickets confirmed | The beta.1 session confirmed and closed eight tickets: MUB-35 (rating gate), MUB-45 (favorites merge), MUB-47 (star hover), MUB-49 (favorites overflow), MUB-62 (font raise), MUB-64 (grey star), MUB-65 (rune count) and MUB-69 (auto-invite on accept). Beta.2 feedback rescoped five: MUB-8 (the Filter label and the city buttons left-align with the table headers), MUB-9 (the request-row text and the Accept/Decline buttons centre on the 22px line), MUB-36 (the note column never truncates; the name, rating and portal columns tighten against it), MUB-63 (the Connect/Disconnect button keeps its connected-state position when the status reads "Disconnected") and MUB-68 (the chime becomes a dropdown of curated sounds with a Play audition button); MUB-70 was filed (a "Remove" column header over the Favorites remove icon). The Rune of Portals colon tweak was waived ticket-filing per the user. All ten items shipped as 0.16.0-beta.2. The seed-refresh question was answered: the seed commands write Muber.State/MuberDB directly and bypass the mutators, so they are seed-only and the new seeds carry a trailing Muber.UI:Refresh() (KNOWLEDGE.md). Client constraints unchanged. |
 | 2026-12-23 | WoW Forever (Interface 16001), Muber 0.16.0-beta.2. Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | Feedback round; 4 tickets confirmed | The beta.2 session confirmed and closed four tickets: MUB-8 (section 22 item 1, the filter row left-aligns with the table headers), MUB-63 (item 2, the Connect/Disconnect toggle keeps its connected-state position), MUB-9 (item 4, the request row centres and the Accept/Decline buttons sit inside the hover highlight) and MUB-70 (item 5, the gold Remove header); the waived Rune-colon tweak (item 7) was confirmed done with no ticket. Two items stayed open: MUB-36 (item 3) failed - the 12-char name cap was an ungrounded assumption; Forever's character creation caps each name field at 12 letters (letters="12" in the client's own CharacterCreate XML), so display names reach 25 chars and the name column truncates them (the user's own 14-char name was cut); the column widens to the 25-char cap in 0.16.0-beta.3. MUB-68 (item 6) confirmed the picker behaviourally, but the 29-kit list did not fit the era/theme criteria; the list was reworked to 19 curated classic-era notification kits (the user approved the final list) and ships in 0.16.0-beta.3. The user also closed the older backlog on review: MUB-48 (6a/6b/6d confirmed on beta.1; 6c closed without a recorded run), MUB-54, MUB-55, MUB-56, MUB-57, MUB-60 and MUB-66 (its two-client wire proof stays blocked by the client constraints). Sections 14, 16, 17, 18, 20 and 22 archived; the MUB-36 and MUB-68 re-tests are in section 23. Client constraints unchanged. |
+| 2026-12-24 | WoW Forever (Interface 16001), Muber 0.16.0-beta.3. Client A: level 38 Horde Mage, no portal spells learned. Client B: trial account. | Feedback round; MUB-68 confirmed | The beta.3 session confirmed and closed MUB-68 (section 23 item 2, the 19-kit picker); the regression sweep (item 3) is clean. The MUB-36 re-test (item 1) failed and the ticket stays open: the 25-char max name renders in full but wraps to two lines - the 200px column assumed ~8px per char and real uppercase glyphs are wider. The session surfaced six more findings, filed as MUB-72 (Find and Favorites data cells do not left-align with their headers - the rows sit in the scroll child 12px right of the tab-frame headers and the Favorites name block is 37px off), MUB-73 (the Find portal cell pitch leaves too much space between portals), MUB-74 (UI:Refresh() repaints only the active tab, so a seed's trailing refresh looks dead until a tab switch or window reopen), MUB-75 (the My Portals "g" suffix labels render white instead of gold), MUB-76 (the driver-note and Favorites note fields run ~1100px/940px wide against the 48-char cap; the Favorites Remove column shifts left with the shortened field) and MUB-77 (the My Portals icon sizes are inconsistent - portals 32px, coin 14px, the rest 18px - plus 6px spacing wanted around the Requests divider). The "select a driver box stays empty after seeding the max-name listing" observation was investigated and is seed-side, not an addon bug: the seed keyed the listing under "maxname" while the selection resolves by NameKey(display name); production keys every listing by its canonical key, so the mismatch only occurs with a hand-keyed seed. The playtest skill now requires a full seed set on request (Horde only, several mages incl. one offering everything, favourites in varied states, stats data, reset instructions) and every seeded listing keys by NameKey. All items ship in 0.16.0-beta.5; section 23 is archived with the round. Client constraints unchanged. |
 
-## 23. 0.16.0-beta.3 round (MUB-36 re-test, MUB-68 reworked list)
+## 24. 0.16.0-beta.4 round (MUB-71 instance pause)
 
-Version under test: 0.16.0-beta.3. Install is a fresh folder copy (delete the
-old Muber folder, copy the unzipped one in) and then a FULL client restart.
-Client constraints as before: A is a level 38 Horde Mage with no portal
-spells learned; B is a trial whose sends never reach A. Everything below is
-single-client; the state is seeded locally. Both items are closable out of
-combat and each names the tab to open:
-
-1. MUB-36 name column (Find a Portal): run the listing seed below, then open
-   Find a Portal. The 25-char max-length name ("AAAAAAAAAAAA BBBBBBBBBBBB")
-   renders IN FULL in the name column - no "..." truncation. The name column
-   is sized for Forever's real name cap (character creation caps each name
-   field at 12 letters, so the longest display name is 12 + 1 space + 12 =
-   25 chars); the Zone, Portals, Note and Rating columns sit to its right
-   with no collisions. The 46-char note still renders in full (the beta.2
-   pass holds), and the seeded listing's Food/Water labels render on
-   selection (this also clears MUB-39 item 1c's seed-testable leg).
-2. MUB-68 request-sound list (Settings, Mage only): the sound kit menu button
-   reads the saved sound's label ("Party Invite", IG_PLAYER_INVITE, the
-   default). Opening it lists the 19 curated classic-era notification kits -
-   the old 29-kit list is gone. Clicking a sound auditions it, selects it
-   (gold border) and persists it across reopening the picker; the Play button
-   auditions the saved kit. The chime's REAL trigger (an incoming request)
-   stays blocked (A has no portal spells, B is a trial), so the picker is
-   the verifiable leg.
-3. Regression sweep: no Lua errors on load or tab switching; all five tabs
-   render; the beta.2 confirmations hold (filter row margin, Find status
-   row, toggle position, Remove header).
-
-### 0.16.0-beta.3 seeds (Horde only, 255-char safe)
-
-Client A is Horde, so every portal code below is a Horde destination. Each
-`/run` line stays at or below the 255-character chat cap (KNOWLEDGE.md). The
-seed writes `Muber.State` directly and bypasses the production mutator, so
-it ends with a trailing `; Muber.UI:Refresh()` to force one redraw
-(KNOWLEDGE.md); the window always opens on Find, so switch to the tab under
-test after seeding. Seeded listings are runtime state: they expire with the
-normal ListingTTL (~150s), so run the seed in the same session you type it.
-
-The maximum-length-name listing (MUB-36): a 25-char name (12 + 1 + 12, the
-real Forever cap), three Horde cities priced, a 46-char note, a 4.5 rating
-and food/water offered (the MUB-39 item 1c leg):
-
-    /run Muber.State.listings={maxname={name="AAAAAAAAAAAA BBBBBBBBBBBB",zone="Orgrimmar",prices={ORG=2,UC=3,TB=0},seen=time(),rating=4.5,note="Waits by the fire mast, whisper before casting",food=2,water=1}; Muber.UI:Refresh()}
-
-Cleanup after the round (the line writes state directly, so the trailing
-Refresh clears the rendered rows; a relog then restores the defaults):
-
-    /run Muber.State.listings={}; Muber.UI:Refresh()
-
-## 24. 0.16.0-beta.4 round (MUB-71 instance pause, MUB-36/68 re-tests)
-
-Version under test: 0.16.0-beta.4. Install is a fresh folder copy (delete the
-old Muber folder, copy the unzipped one in) and then a FULL client restart.
-Client constraints as before: A is a level 38 Horde Mage with no portal
-spells learned; B is a trial whose sends never reach A. The MUB-71 items
-need no portal spells and no second client, so they are the closable leg of
-this round; items 2 and 3 are the section 23 re-tests (beta.4 carries the
-beta.3 changes) and are optional fold-ins.
+Version under test: 0.16.0-beta.4 (the beta.5 round re-runs these items on
+beta.5, which carries the beta.4 code unchanged). Install is a fresh folder
+copy (delete the old Muber folder, copy the unzipped one in) and then a FULL
+client restart. Client constraints as before: A is a level 38 Horde Mage with
+no portal spells learned; B is a trial whose sends never reach A. The MUB-71
+items need no portal spells and no second client, so they are the closable
+leg. The MUB-36 re-test left this section for the beta.5 round, which
+re-tests it with the widened name column and the corrected full seed set.
 
 1. MUB-71 pause engages inside an instance. Before entering, open Find a
    Portal and note the status line (the normal Connected/Disconnected
@@ -387,10 +338,6 @@ beta.3 changes) and are optional fold-ins.
    enter an instance (the status line shows Paused even while manually
    disconnected), then leave: the status returns to "Disconnected", not
    "Connected" - the pause never overrides the manual disconnect.
-5. MUB-36 name column re-test: section 23 item 1, unchanged (the seed and
-   the 25-char name are still valid).
-6. MUB-68 request-sound list re-test: section 23 item 2, unchanged (the
-   19-kit picker; the chime's real trigger stays blocked).
-7. Regression sweep: no Lua errors on load or tab switching; all five tabs
+5. Regression sweep: no Lua errors on load or tab switching; all five tabs
    render; the Find status row and toggle behave as in the beta.2/3 rounds.
 

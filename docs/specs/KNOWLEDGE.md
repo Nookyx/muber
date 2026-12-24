@@ -146,6 +146,14 @@ House rules for this file:
   with a trailing `; Muber.UI:Refresh()` to force one redraw. Seed listings
   also expire with the normal ListingTTL, so a seeded proof must be run in the
   same session it is typed. (2026-12-23 beta.1 feedback, section 22)
+- Seeded listings and favorites must be keyed by `Util.NameKey(display name)`,
+  never by the raw name: production keys every state table by the canonical
+  key and the selection and toggle paths resolve by NameKey, so a raw-name
+  key renders its row but breaks selection and removal (the beta.3 session's
+  max-name seed keyed "maxname" and the select-a-driver box stayed empty;
+  seed-side only). A Lua table constructor's `name=value` field is a string
+  key, so a seed's `prices={ORG=2}` needs no quoting. (2026-12-24 beta.3
+  round)
 - The Forever client's TOC loader cannot open a non-Lua entry: listing a
   media asset in Muber.toc raises "Muber.toc:36 Couldn't open
   Interface/AddOns/Muber/Media/Star.tga" at every login, even though the
