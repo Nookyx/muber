@@ -67,10 +67,9 @@ local RATING_COL_X, RATING_ICON_SIZE = 1006, 16
 -- header above it reaches the x=1240 right margin.
 local FAV_COL_X = 1164
 -- The status value reserves the width of the longest connected string
--- ("Connected - NNN Drivers offering") so the Connect/Disconnect toggle
--- keeps its connected-state x position even while the value reads the
--- shorter "Disconnected"; the user accepts the gap that state leaves
--- before the toggle (MUB-63).
+-- ("Connected NNN drivers") so the chain pinned to the right margin
+-- never moves between states, even while the value reads the shorter
+-- "Disconnected" (MUB-63).
 local STATUS_VALUE_WIDTH = 230
 
 -- Find tab request panel: destination buttons and the offer controls.
@@ -302,29 +301,20 @@ function UI:BuildFindTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
     local find = addTab("find", "Find a Portal", tabIcons.Find)
 
-    -- The status row reads as one labelled line (MUB-63): the golden
-    -- "MuberNet Status:" label at the status font size, the state value
-    -- right of it, and the Connect/Disconnect toggle right of the value.
-    -- The Blizzard presence circle anchors RIGHT-to-LEFT on the label: the
-    -- label's LEFT edge midpoint is its vertical centre, so the circle
-    -- stays centred at any font height, where the old hand-computed
-    -- TOPLEFT offset assumed a taller line than GameFontNormal has and
-    -- read low in game. The atlases are set untinted in RefreshFind; the
-    -- soft colors are baked into the art, drawn at the native 19x19.
-    -- The label auto-sizes to its text; the value reserves the longest
-    -- connected string's width (STATUS_VALUE_WIDTH) instead, so the
-    -- toggle right of it never moves between states (MUB-63).
-    self.muberNetLabel = AddHeader(find, "MuberNet Status:", 37, -6, nil)
-    self.statusDot = find:CreateTexture(nil, "ARTWORK")
-    self.statusDot:SetSize(19, 19)
-    self.statusDot:SetPoint("RIGHT", self.muberNetLabel, "LEFT", -6, 0)
-    self.statusText = CreateLabel(find, "Not connected to MuberNet", 0, 0, STATUS_VALUE_WIDTH, "GameFontNormal")
-    self.statusText:ClearAllPoints()
-    self.statusText:SetPoint("LEFT", self.muberNetLabel, "RIGHT", 6, 0)
-    -- The Connect/Disconnect toggle (MUB-63): right of the value, vertically
-    -- centred on the row, mirroring the channel state (RefreshFind flips the
-    -- label and the tooltip). The single leave/rejoin path shared with
-    -- /muber disconnect and /muber connect.
+    -- The status row reads as one labelled line (MUB-63) anchored to
+    -- the top-right corner: the Connect/Disconnect toggle pins to the
+    -- right margin, the state value and presence circle chain left of
+    -- it, and the golden "MuberNet Status:" label heads the chain. A
+    -- label and its value stay together; splitting them across the tab
+    -- reads as two unrelated texts. The presence circle anchors
+    -- RIGHT-to-LEFT on the value: the value's LEFT edge midpoint is
+    -- its vertical centre, so the circle stays centred at any font
+    -- height, where a hand-computed TOPLEFT offset assumed a taller
+    -- line than GameFontNormal has and read low in game. The atlases
+    -- are set untinted in RefreshFind; the soft colors are baked into
+    -- the art, drawn at the native 19x19. The value reserves the
+    -- longest connected string's width (STATUS_VALUE_WIDTH) instead of
+    -- auto-sizing, so the label and toggle never move between states.
     self.connectButton = CreateButton(find, "Disconnect", 0, 0, 110, 24, function()
         if TransportMod.OnNetwork() then
             NS.Mod("Core.Commands").Disconnect()
@@ -333,7 +323,16 @@ function UI:BuildFindTab(addTab)
         end
     end, "Disconnect from MuberNet: stop all Muber traffic and stop offering portals. Reconnect here; offering restarts only from My Portals.")
     self.connectButton:ClearAllPoints()
-    self.connectButton:SetPoint("LEFT", self.statusText, "RIGHT", 10, 0)
+    self.connectButton:SetPoint("TOPRIGHT", find, "TOPRIGHT", -12, -6)
+    self.statusText = CreateLabel(find, "Not connected to MuberNet", 0, 0, STATUS_VALUE_WIDTH, "GameFontNormal")
+    self.statusText:ClearAllPoints()
+    self.statusText:SetPoint("RIGHT", self.connectButton, "LEFT", -10, 0)
+    self.statusDot = find:CreateTexture(nil, "ARTWORK")
+    self.statusDot:SetSize(19, 19)
+    self.statusDot:SetPoint("RIGHT", self.statusText, "LEFT", -6, 0)
+    self.muberNetLabel = AddHeader(find, "MuberNet Status:", 0, 0, nil)
+    self.muberNetLabel:ClearAllPoints()
+    self.muberNetLabel:SetPoint("RIGHT", self.statusDot, "LEFT", -6, 0)
     -- Scan moved off the status row onto the city filter row,
     -- right-aligned to the same x=1240 right
     -- margin the lists now reach, so the status row is text only and the
@@ -739,7 +738,7 @@ function UI:RefreshFind()
         self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Online)
         -- Green, the same colour the My Portals offering-state label uses
         -- for OFFERING, so both tabs read the same state the same way.
-        self.statusText:SetText(ThemeMod.PositiveCode() .. "Connected - " .. #allListings .. " Drivers offering|r")
+        self.statusText:SetText(ThemeMod.PositiveCode() .. "Connected " .. #allListings .. " drivers|r")
     else
         self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Offline)
         self.statusText:SetText(ThemeMod.NegativeCode() .. "Disconnected|r")

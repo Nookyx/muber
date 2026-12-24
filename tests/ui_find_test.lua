@@ -437,16 +437,16 @@ T.test("the status line reports the network state and listing count", function()
 
     local connected = client.env.Muber.Transport.OnNetwork()
     if connected then
-        T.ok(ui.statusText.text:find("Connected - ", 1, true),
+        T.ok(ui.statusText.text:find("Connected ", 1, true),
             "connected status shown: " .. tostring(ui.statusText.text))
-        T.ok(ui.statusText.text:find("0 Drivers offering", 1, true), "listing count starts at zero")
+        T.ok(ui.statusText.text:find("Connected 0 drivers", 1, true), "listing count starts at zero")
         -- The online text carries the same green the My Portals offering
         -- state uses, so both tabs colour a live service identically.
         T.ok(ui.statusText.text:find("78c778", 1, true),
             "the online text uses the offering green: " .. tostring(ui.statusText.text))
         injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
         ui:Refresh()
-        T.ok(ui.statusText.text:find("1 Drivers offering", 1, true), "listing count follows the list")
+        T.ok(ui.statusText.text:find("Connected 1 drivers", 1, true), "listing count follows the list")
     else
         T.ok(ui.statusText.text:find("Disconnected", 1, true), "disconnected status shown")
     end
@@ -478,9 +478,9 @@ end)
 T.test("the status dot is vertically centred on the status label", function()
     -- The 19px circle anchored TOPLEFT at a hand-computed offset read low
     -- against GameFontNormal in game: the offset assumed a taller line than
-    -- the font has. Anchoring the dot's RIGHT edge to the label's LEFT edge
-    -- midpoint (the label's vertical centre) keeps the circle centred on
-    -- the text at any font height.
+    -- the font has. Anchoring the dot's RIGHT edge to the value's LEFT
+    -- edge midpoint (the value's vertical centre) keeps the circle
+    -- centred on the text at any font height.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -488,11 +488,13 @@ T.test("the status dot is vertically centred on the status label", function()
 
     local point = ui.statusDot.points[1]
     T.eq(point[1], "RIGHT", "the dot anchors by its right edge")
-    T.eq(point[2], ui.muberNetLabel, "the dot anchors to the status label itself")
-    T.eq(point[3], "LEFT", "the label's LEFT edge midpoint is the label's vertical centre")
-    T.eq(point[4], -6, "the dot keeps its 6px gap to the label")
-    T.eq(point[5], 0, "the dot shares the label's vertical centre")
+    T.eq(point[2], ui.statusText, "the dot anchors to the status value itself")
+    T.eq(point[3], "LEFT", "the value's LEFT edge midpoint is the value's vertical centre")
+    T.eq(point[4], -6, "the dot keeps its 6px gap to the value")
+    T.eq(point[5], 0, "the dot shares the value's vertical centre")
     T.eq(ui.statusDot:GetNumPoints(), 1, "the dot carries exactly one anchor")
+    T.eq(ui.connectButton.points[1][1], "TOPRIGHT", "the status row pins to the top-right corner")
+    T.eq(ui.connectButton.points[1][4], -12, "the toggle keeps the 12px right margin")
     T.clean(world)
 end)
 
@@ -774,16 +776,16 @@ T.test("the status line reports the network state and listing count", function()
 
     local connected = client.env.Muber.Transport.OnNetwork()
     if connected then
-        T.ok(ui.statusText.text:find("Connected - ", 1, true),
+        T.ok(ui.statusText.text:find("Connected ", 1, true),
             "connected status shown: " .. tostring(ui.statusText.text))
-        T.ok(ui.statusText.text:find("0 Drivers offering", 1, true), "listing count starts at zero")
+        T.ok(ui.statusText.text:find("Connected 0 drivers", 1, true), "listing count starts at zero")
         -- The online text carries the same green the My Portals offering
         -- state uses, so both tabs colour a live service identically.
         T.ok(ui.statusText.text:find("78c778", 1, true),
             "the online text uses the offering green: " .. tostring(ui.statusText.text))
         injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
         ui:Refresh()
-        T.ok(ui.statusText.text:find("1 Drivers offering", 1, true), "listing count follows the list")
+        T.ok(ui.statusText.text:find("Connected 1 drivers", 1, true), "listing count follows the list")
     else
         T.ok(ui.statusText.text:find("Disconnected", 1, true), "disconnected status shown")
     end
@@ -815,9 +817,9 @@ end)
 T.test("the status dot is vertically centred on the status label", function()
     -- The 19px circle anchored TOPLEFT at a hand-computed offset read low
     -- against GameFontNormal in game: the offset assumed a taller line than
-    -- the font has. Anchoring the dot's RIGHT edge to the label's LEFT edge
-    -- midpoint (the label's vertical centre) keeps the circle centred on
-    -- the text at any font height.
+    -- the font has. Anchoring the dot's RIGHT edge to the value's LEFT
+    -- edge midpoint (the value's vertical centre) keeps the circle
+    -- centred on the text at any font height.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -825,10 +827,10 @@ T.test("the status dot is vertically centred on the status label", function()
 
     local point = ui.statusDot.points[1]
     T.eq(point[1], "RIGHT", "the dot anchors by its right edge")
-    T.eq(point[2], ui.muberNetLabel, "the dot anchors to the status label itself")
-    T.eq(point[3], "LEFT", "the label's LEFT edge midpoint is the label's vertical centre")
-    T.eq(point[4], -6, "the dot keeps its 6px gap to the label")
-    T.eq(point[5], 0, "the dot shares the label's vertical centre")
+    T.eq(point[2], ui.statusText, "the dot anchors to the status value itself")
+    T.eq(point[3], "LEFT", "the value's LEFT edge midpoint is the value's vertical centre")
+    T.eq(point[4], -6, "the dot keeps its 6px gap to the value")
+    T.eq(point[5], 0, "the dot shares the value's vertical centre")
     T.eq(ui.statusDot:GetNumPoints(), 1, "the dot carries exactly one anchor")
     T.clean(world)
 end)
@@ -1021,16 +1023,16 @@ T.test("the status line reports the network state and listing count", function()
 
     local connected = client.env.Muber.Transport.OnNetwork()
     if connected then
-        T.ok(ui.statusText.text:find("Connected - ", 1, true),
+        T.ok(ui.statusText.text:find("Connected ", 1, true),
             "connected status shown: " .. tostring(ui.statusText.text))
-        T.ok(ui.statusText.text:find("0 Drivers offering", 1, true), "listing count starts at zero")
+        T.ok(ui.statusText.text:find("Connected 0 drivers", 1, true), "listing count starts at zero")
         -- The online text carries the same green the My Portals offering
         -- state uses, so both tabs colour a live service identically.
         T.ok(ui.statusText.text:find("78c778", 1, true),
             "the online text uses the offering green: " .. tostring(ui.statusText.text))
         injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
         ui:Refresh()
-        T.ok(ui.statusText.text:find("1 Drivers offering", 1, true), "listing count follows the list")
+        T.ok(ui.statusText.text:find("Connected 1 drivers", 1, true), "listing count follows the list")
     else
         T.ok(ui.statusText.text:find("Disconnected", 1, true), "disconnected status shown")
     end
@@ -1062,9 +1064,9 @@ end)
 T.test("the status dot is vertically centred on the status label", function()
     -- The 19px circle anchored TOPLEFT at a hand-computed offset read low
     -- against GameFontNormal in game: the offset assumed a taller line than
-    -- the font has. Anchoring the dot's RIGHT edge to the label's LEFT edge
-    -- midpoint (the label's vertical centre) keeps the circle centred on
-    -- the text at any font height.
+    -- the font has. Anchoring the dot's RIGHT edge to the value's LEFT
+    -- edge midpoint (the value's vertical centre) keeps the circle
+    -- centred on the text at any font height.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -1072,10 +1074,10 @@ T.test("the status dot is vertically centred on the status label", function()
 
     local point = ui.statusDot.points[1]
     T.eq(point[1], "RIGHT", "the dot anchors by its right edge")
-    T.eq(point[2], ui.muberNetLabel, "the dot anchors to the status label itself")
-    T.eq(point[3], "LEFT", "the label's LEFT edge midpoint is the label's vertical centre")
-    T.eq(point[4], -6, "the dot keeps its 6px gap to the label")
-    T.eq(point[5], 0, "the dot shares the label's vertical centre")
+    T.eq(point[2], ui.statusText, "the dot anchors to the status value itself")
+    T.eq(point[3], "LEFT", "the value's LEFT edge midpoint is the value's vertical centre")
+    T.eq(point[4], -6, "the dot keeps its 6px gap to the value")
+    T.eq(point[5], 0, "the dot shares the value's vertical centre")
     T.eq(ui.statusDot:GetNumPoints(), 1, "the dot carries exactly one anchor")
     T.clean(world)
 end)

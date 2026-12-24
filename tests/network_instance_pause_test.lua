@@ -178,7 +178,7 @@ T.test("the Find status line shows the paused state with the away dot", function
     T.eq(ui.connectButton.text, "Disconnect", "the toggle still mirrors the channel state")
 
     leaveInstance(world, mage)
-    T.ok(ui.statusText.text:find("Connected - ", 1, true),
+    T.ok(ui.statusText.text:find("Connected ", 1, true),
         "the status returns to connected: " .. tostring(ui.statusText.text))
     T.eq(ui.statusDot.atlas, "friends-status-online", "the online dot returns")
     T.clean(world)
