@@ -4,7 +4,7 @@ local T = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
-T.test("W-18: usual price is remembered per customer", function()
+T.test("advertised and usual price tracking is gone: no stamp, no customerPrices", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -13,9 +13,9 @@ T.test("W-18: usual price is remembered per customer", function()
     T.settle(world)
     T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
-    local key = mage.env.Muber.Util.NameKey("Test B")
-    T.ok(mage.env.MuberDB.customerPrices[key] ~= nil, "the customer's usual price is recorded")
-    T.eq(mage.env.MuberDB.customerPrices[key].price, 1, "the usual price is the claimed price")
+    T.eq(#mage.env.MuberDB.incoming, 1, "the request still lands")
+    T.eq(mage.env.MuberDB.incoming[1].advertisedPrice, nil, "incoming requests carry no advertisedPrice stamp")
+    T.eq(mage.env.MuberDB.customerPrices, nil, "no customerPrices table is created")
     T.clean(world)
 end)
 

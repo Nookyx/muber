@@ -1,5 +1,4 @@
--- W-10: incoming requests throttle per sender and keep the
--- advertised price beside the claimed one.
+-- W-10: incoming requests throttle per sender.
 
 local T = ...
 
@@ -15,7 +14,7 @@ T.test("W-10: a burst past three requests from one sender inside the window is d
     T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
     T.eq(#mage.env.MuberDB.incoming, 1, "first request lands")
-    T.ok(mage.env.MuberDB.incoming[1].advertisedPrice ~= nil, "advertised price recorded")
+    T.eq(mage.env.MuberDB.incoming[1].advertisedPrice, nil, "no advertisedPrice stamp on the request")
     T.ok(customer.env.Muber.Services.RequestPortal("Test A", "IF"))
     T.ok(customer.env.Muber.Services.RequestPortal("Test A", "DN"))
     T.settle(world)

@@ -620,18 +620,10 @@ function UI:RefreshPortals()
             end
             -- Mage blue on the customer name (MUB-60), like every other
             -- list that identifies a mage; the amount in the shared gold.
-            local priceNote = ""
-            if request.advertisedPrice ~= nil and request.advertisedPrice ~= request.price then
-                priceNote = " (advertised " .. UtilMod.FormatGold(request.advertisedPrice) .. "g)"
-            end
-            local usual = MuberDB.customerPrices and MuberDB.customerPrices[UtilMod.NameKey(request.customer)]
-            if usual and usual.price ~= nil and usual.price ~= request.price then
-                priceNote = priceNote .. " (usual " .. UtilMod.FormatGold(usual.price) .. "g)"
-            end
             row.label:SetText(ConstantsMod.MageNameColor .. UtilMod.ShortName(request.customer) .. "|r  to " ..
                 (portal and portal.name or request.portalCode) .. "  " ..
                 ConstantsMod.GoldCode .. UtilMod.FormatGold(request.price or 0) .. "g|r" ..
-                priceNote .. muberEatsNote)
+                muberEatsNote)
             row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
             row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
             SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")

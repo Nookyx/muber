@@ -51,7 +51,6 @@ function Database.Initialize()
     EnsureTable(MuberDB, "prices")
     EnsureTable(MuberDB, "destinations")
     EnsureTable(MuberDB, "incoming")
-    EnsureTable(MuberDB, "customerPrices")
     EnsureTable(MuberDB, "outgoing")
     local network = EnsureTable(MuberDB, "network")
     if network.enabled == nil then network.enabled = true end

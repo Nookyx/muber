@@ -267,3 +267,23 @@ T.test("F9: Stats shows acceptance rate and average price earned", function()
     T.ok(joined:find("Acceptance rate: 75%", 1, true), "rider column shows the acceptance rate")
     T.clean(world)
 end)
+
+T.test("Stats shows ride history but no On Muber directory entries", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local NS = client.env.Muber
+    local db = client.env.MuberDB
+    NS.State.presence = { seedmage1 = { name = "Seed Mage 1", zone = "Thunder Bluff", level = 60, seen = NS.Util.Now() } }
+    db.outgoing = { { mage = "Seed Mage 2", portalCode = "UC", price = 3, status = "Accepted", created = NS.Util.Now() } }
+    local ui = openWindow(client)
+    ui:SelectTab("stats")
+    T.eq(ui.statsExtraHeader.text, "Ride history", "the extra section heads as ride history only")
+    local joined = ""
+    for _, label in ipairs(ui.statsExtraLines) do
+        if label.shown then joined = joined .. "\n" .. label.text end
+    end
+    T.ok(joined:find("Ride: Seed Mage 2", 1, true), "ride history still renders")
+    T.ok(not joined:find("On Muber", 1, true), "no On Muber directory entries render")
+    T.clean(world)
+end)

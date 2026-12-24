@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Removed the "(advertised ...g)" and "(usual ...g)" notes from My Portals request rows, with the underlying customer-usual-price memory (`MuberDB.customerPrices`) and the `advertisedPrice` stamp on incoming requests. The claimed price still shows; the advertised-price concept itself (what a rider pays, the market benchmark) is unchanged. Saved variables: the `customerPrices` root is no longer created; existing saves keep the inert table until overwritten.
+- Removed the "On Muber" presence-directory entries from Statistics; the section is now ride history only (plus the "Today" line). UI-only; no wire change.
+
 ## 0.17.0-beta.2
 
 - Beta.1 playtest: fixed the Find Lua error when a driver with a market benchmark was selected; the selected-driver line now builds in one pass.

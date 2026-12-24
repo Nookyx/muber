@@ -101,9 +101,8 @@ function UI:BuildStatsTab(addTab)
         end
     end
 
-    -- Ride history (outgoing requests) and the "on Muber now"
-    -- directory (presence entries) below the two stat columns.
-    self.statsExtraHeader = AddHeader(stats, "Ride history and Muber directory", STATS_COLUMN_X.provider, -300, 600)
+    -- Ride history (outgoing requests) below the two stat columns.
+    self.statsExtraHeader = AddHeader(stats, "Ride history", STATS_COLUMN_X.provider, -300, 600)
     local extraDivider = stats:CreateTexture(nil, "ARTWORK")
     extraDivider:SetSize(1228, 1)
     extraDivider:SetPoint("TOPLEFT", stats, "TOPLEFT", 12, -316)
@@ -247,7 +246,7 @@ function UI:RefreshStats()
         end
     end
 
-    -- Ride history, newest first, then the presence directory.
+    -- Ride history, newest first.
     local extraLines = {}
     if type(MuberDB) == "table" and type(os) == "table" and type(os.date) == "function" then
         local ok, today = pcall(os.date, "%Y-%m-%d")
@@ -264,16 +263,6 @@ function UI:RefreshStats()
         extraLines[#extraLines + 1] = "Ride: " .. tostring(request.mage or "?") .. " - " ..
             (portal and portal.name or request.portalCode) .. " - " .. tostring(request.status or "?") ..
             " (" .. UtilMod.FormatGold(request.price or 0) .. "g)"
-    end
-    local directory = {}
-    for _, entry in pairs((NS.State and NS.State.presence) or {}) do
-        if entry and entry.name then directory[#directory + 1] = entry end
-    end
-    table.sort(directory, function(a, b) return tostring(a.name) < tostring(b.name) end)
-    for _, entry in ipairs(directory) do
-        if #extraLines >= 8 then break end
-        extraLines[#extraLines + 1] = "On Muber: " .. tostring(entry.name) ..
-            " (" .. tostring(entry.zone or "Unknown") .. ", level " .. tostring(entry.level or 0) .. ")"
     end
     for index, label in ipairs(self.statsExtraLines or {}) do
         if extraLines[index] then

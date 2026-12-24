@@ -1135,7 +1135,7 @@ T.test("mage rows list peers and a request round-trips through the window", func
     T.ok(requestRow.shown, "request row visible")
     T.ok(requestRow.label.text:find("Test B", 1, true), "request row names the customer")
     T.ok(requestRow.label.text:find("Stormwind", 1, true), "request row names the destination")
-    T.ok(requestRow.label.text:find("1g", 1, true), "request row shows the advertised price")
+    T.ok(requestRow.label.text:find("1g", 1, true), "request row shows the claimed price")
     requestRow.accept:RunScript("OnClick")
     T.settle(world)
     T.eq(customer.env.MuberDB.outgoing[1].status, "Accepted")
