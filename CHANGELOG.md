@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.17.0-beta.3
 
 - Removed the "(advertised ...g)" and "(usual ...g)" notes from My Portals request rows, with the underlying customer-usual-price memory (`MuberDB.customerPrices`) and the `advertisedPrice` stamp on incoming requests. The claimed price still shows; the advertised-price concept itself (what a rider pays, the market benchmark) is unchanged. Saved variables: the `customerPrices` root is no longer created; existing saves keep the inert table until overwritten.
 - Removed the "On Muber" presence-directory entries from Statistics; the section is now ride history only (plus the "Today" line). UI-only; no wire change.
+- Packet-driven UI refreshes now coalesce through the same 0.2s window as channel events instead of repainting every tab per packet; a burst of presence, beacon, booking and channel packets flushes once. Behavior only; no wire or saved-variable change.
 
 ## 0.17.0-beta.2
 
