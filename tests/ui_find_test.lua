@@ -153,6 +153,31 @@ T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE price
     T.clean(world)
 end)
 
+T.test("MUB-79: the portal icons carry a city-name hover tooltip", function()
+    -- The beta.5 playtest asked for a city-name tooltip on each portal icon.
+    -- The icon takes the mouse (the PortalsTab nameLabel precedent) so its
+    -- hover fires, and the tooltip text is the city name only.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 0 } } })
+    ui:Refresh()
+    local row = ui.mageRows[1]
+
+    T.ok(row.cells[1].icon.mouseEnabled, "the icon takes the mouse so the hover tooltip fires in game")
+    row.cells[1].icon:RunScript("OnEnter")
+    local tip = client.env.GameTooltip.text or ""
+    T.ok(tip:find("Stormwind", 1, true), "the first portal icon tooltip names Stormwind")
+    T.eq(row.cells[1].icon.texture, client.env.Muber.PortalByCode.SW.icon, "the icon shows the SW art")
+
+    row.cells[2].icon:RunScript("OnEnter")
+    tip = client.env.GameTooltip.text or ""
+    T.ok(tip:find("Ironforge", 1, true), "the second portal icon tooltip names Ironforge")
+    T.clean(world)
+end)
+
 T.test("listing rows show the driver's average rating", function()
     -- The rating rides beacon field 11 and is stored on every listing, so
     -- every user sees every driver's score while browsing - not only the

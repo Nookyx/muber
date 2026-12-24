@@ -154,6 +154,9 @@ local function CreateMageRow(scrollChild, index)
         local icon = row:CreateTexture(nil, "ARTWORK")
         icon:SetSize(PORTAL_ICON_SIZE, PORTAL_ICON_SIZE)
         icon:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -3)
+        -- The icon takes the mouse so its city-name hover tooltip fires; a
+        -- region without EnableMouse never receives OnEnter in game.
+        icon:EnableMouse(true)
         icon:Hide()
         local price = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
         price:SetPoint("LEFT", icon, "RIGHT", 4, 0)
@@ -616,6 +619,8 @@ function UI:RefreshFind()
                 if cell then
                     cell.icon:SetTexture(portal.icon)
                     cell.icon:Show()
+                    -- The icon explains which city it is on hover.
+                    SetControlTooltip(cell.icon, portal.name)
                     if price == 0 then
                         cell.price:SetText("|cff78c778FREE|r")
                     else
