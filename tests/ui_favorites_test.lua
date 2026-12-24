@@ -161,16 +161,17 @@ T.test("MUB-55: the Favorites tab is a table with a remove icon column", functio
         T.eq(ui.favHeaders[index].textColor[1], 1, "header " .. index .. " is gold")
         T.eq(ui.favHeaders[index].textColor[2], 0.82, "header " .. index .. " keeps the selection gold")
     end
-    -- The Rating/Status header fronts the status column (MUB-83): the rating
-    -- and offering cells sit at row-local 135, the header at 12+135.
-    T.eq(ui.favHeaders[2].points[1][4], 147, "the Rating/Status header starts at the status column")
+    -- The Rating/Status header fronts the status column (MUB-83, shifted
+    -- right by MUB-82): the rating and offering cells sit at row-local 263,
+    -- the header at 12+263.
+    T.eq(ui.favHeaders[2].points[1][4], 275, "the Rating/Status header starts at the status column")
     -- The Remove header left-aligns with the icon column like every cell
-    -- (MUB-72): the icon sits at row-local 630..650, the content frame's
-    -- 642..662 past the scroll frame's 12px offset; the 60px header box
-    -- at x=642 starts its text on it.
+    -- (MUB-72, shifted right by MUB-82): the icon sits at row-local
+    -- 758..778, the content frame's 770..790 past the scroll frame's 12px
+    -- offset; the 60px header box at x=770 starts its text on it.
     T.eq(ui.favHeaders[4].justifyH, "LEFT", "the Remove header left-aligns with the icon")
     T.eq(ui.favHeaders[4].width, 60, "the Remove header box is 60px wide")
-    T.eq(ui.favHeaders[4].points[1][4], 642, "the header starts at the icon column")
+    T.eq(ui.favHeaders[4].points[1][4], 770, "the header starts at the icon column")
     T.eq(ui.favHeaderDivider.width, 1228, "the divider spans the content width")
     T.eq(ui.favHeaderDivider.points[1][5], -30, "the divider sits below the headers")
     T.eq(ui.favHeaderDivider.colorTexture[4], 0.25, "the divider uses the hairline treatment")
@@ -179,8 +180,8 @@ T.test("MUB-55: the Favorites tab is a table with a remove icon column", functio
     T.eq(ui.favScroll.points[1][5], -37, "the list starts below the divider")
     local row = ui.favRows[1]
     T.eq(row.nameText.points[1][4], 25, "the name sits past the presence dot at the list margin")
-    T.eq(row.nameText.width, 104, "the name column keeps a fixed width")
-    T.eq(row.noteEdit.points[1][4], 252, "the note column aligns with the Note header")
+    T.eq(row.nameText.width, 232, "the name column matches Find's width (MUB-82)")
+    T.eq(row.noteEdit.points[1][4], 380, "the note column aligns with the Note header")
     T.eq(row.noteEdit.width, 360, "the note box is sized to the 48-char cap with buffer")
 
     -- The columns align with the headers (MUB-72): the scroll frame's 12px
@@ -190,6 +191,8 @@ T.test("MUB-55: the Favorites tab is a table with a remove icon column", functio
         "the Note header and the note box share one x")
     T.eq(row.nameText.points[1][4] + row.presenceDot.points[1][4] - row.presenceDot.width, 0,
         "the presence dot starts the name column at the list margin")
+    T.eq(row.ratingIcon.points[1][4], 263, "the rating star sits at the Rating/Status column (MUB-82)")
+    T.eq(row.offeringText.points[1][4], 263, "the offering status aligns under the rating (MUB-82)")
 
     -- The remove control is an icon button in its own column, not a text
     -- button on the row's right edge.
@@ -200,7 +203,7 @@ T.test("MUB-55: the Favorites tab is a table with a remove icon column", functio
     T.eq(remove.height, 20, "the remove button is 20px tall")
     T.eq(remove.points[1][1], "TOPLEFT", "the remove button anchors to its column")
     T.eq(remove.points[1][2], row, "relative to the row itself")
-    T.eq(remove.points[1][4], 630, "eighteen pixels past the shortened note box")
+    T.eq(remove.points[1][4], 758, "eighteen pixels past the shortened note box")
     T.eq(remove.points[1][5], -11, "and centered in the two-line row")
     T.eq(ui.favHeaders[4].points[1][4] - 12, remove.points[1][4],
         "the Remove header and the icon share one x")
@@ -338,7 +341,7 @@ T.test("MUB-55 v2: the two-line driver block shows presence, location, rating an
     -- The note box centers on the two-line content block and the geometry
     -- constants hold.
     T.eq(abel.noteEdit.points[1][5], -5, "the note box centers on the driver block")
-    T.eq(abel.noteEdit.points[1][4], 252, "the note column starts past the driver block")
+    T.eq(abel.noteEdit.points[1][4], 380, "the note column starts past the driver block")
     T.clean(world)
 end)
 

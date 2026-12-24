@@ -32,17 +32,17 @@ local FAV_VIEWPORT = 604
 local FAV_ROW_PITCH, FAV_ROW_HEIGHT = 46, 42
 
 -- Column layout: the name column carries the two-line driver block (name
--- row over location row) plus the presence dot, the status label, the
--- rating and the offering indicator; the note box sits right past the
--- column, sized to the 48-char wire cap with buffer, and the remove icon
--- column follows the shortened field. The headers anchor at the content
--- frame's 12px margin plus the column x, so header and cell share one
--- absolute x: the scroll frame places the rows 12px right of the content
--- frame, and the cells sit at the bare column x.
+-- row over location row) plus the presence dot; the Rating/Status column
+-- carries the rating (line 1) and the offering status (line 2); the note
+-- box sits right past those columns, sized to the 48-char wire cap with
+-- buffer, and the remove icon column follows the shortened field. The
+-- headers anchor at the content frame's 12px margin plus the column x, so
+-- header and cell share one absolute x: the scroll frame places the rows
+-- 12px right of the content frame, and the cells sit at the bare column x.
 local FAV_NAME_X, FAV_NAME_WIDTH = 12, 236
-local FAV_NOTE_X = 252
+local FAV_NOTE_X = 380
 local FAV_NOTE_WIDTH = 360
-local FAV_REMOVE_X = 630
+local FAV_REMOVE_X = 758
 
 -- Two-line row internals. MUB-83 restructures the status block: line 1 is
 -- the identity plus the rating (dot, name, star + number), line 2 the live
@@ -57,13 +57,15 @@ local FAV_REMOVE_X = 630
 -- row reads on its own.
 local FAV_DOT_SIZE = 19
 local FAV_LINE1_Y = -3
-local FAV_NAME_TEXT_X, FAV_NAME_TEXT_WIDTH = 25, 104
+-- The name text takes Find's name-column width (232) so a 25-char Forever
+-- display name fits whole; it starts at x=25, past the 19px presence dot.
+local FAV_NAME_TEXT_X, FAV_NAME_TEXT_WIDTH = 25, 232
 local FAV_LINE2_Y = -21
 local FAV_ZONE_X, FAV_ZONE_WIDTH = 25, 94
 -- The Rating/Status column: the rating star and text on line 1, the offering
 -- status on line 2, all left-aligned at FAV_RS_X. The rating text sits 14px
 -- past the star's left edge (the star is 12px, leaving a 2px gap).
-local FAV_RS_X = 135
+local FAV_RS_X = 263
 local FAV_RATING_ICON_SIZE = 12
 local FAV_RATING_TEXT_WIDTH = 26
 local FAV_OFFERING_WIDTH = 90
