@@ -583,6 +583,13 @@ function UI:BuildFindTab(addTab)
     self.findWaterLabel:Hide()
 
     self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, -582, LIST_WIDTH, "GameFontHighlight")
+    self.requestAgainButton = CreateButton(find, "Request again", 1100, -578, 116, 22, function()
+        local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
+        if latest and latest.mage and latest.portalCode then
+            ServicesMod.RequestPortal(latest.mage, latest.portalCode, latest.muberEats)
+        end
+    end, "Send the same portal request again.")
+    self.requestAgainButton:Hide()
 
     -- The rate-driver row. Five star buttons appear while any
     -- outgoing ride is Accepted and unreviewed (the same predicate
@@ -1035,6 +1042,9 @@ function UI:RefreshFind()
             (portal and portal.name or latest.portalCode) .. " - " .. color .. tostring(latest.status) .. "|r")
     else
         self.outgoingInfo:SetText("No portal requests sent.")
+    end
+    if self.requestAgainButton then
+        self.requestAgainButton:SetShown(latest ~= nil and latest.mage ~= nil and latest.portalCode ~= nil)
     end
 
     -- The rate-driver row. Stars while any outgoing ride is

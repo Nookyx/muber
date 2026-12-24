@@ -742,6 +742,19 @@ function Services.SetNote(text)
     return true
 end
 
+-- Away-note preset: one click swaps the driver note to "Away"
+-- (and broadcasts it); clicking again restores the note that
+-- was there. The previous note lives in runtime state only.
+function Services.ToggleAwayNote()
+    if not MuberDB then return false end
+    if MuberDB.note == "Away" then
+        local previous = NS.State and NS.State.awayNoteBackup
+        return Services.SetNote(previous or "")
+    end
+    if NS.State then NS.State.awayNoteBackup = MuberDB.note end
+    return Services.SetNote("Away")
+end
+
 -- Favorites are local-only: a NameKey-keyed table of
 -- { name = display name, note = private note } records that never rides the
 -- wire. IsFavorite is the read side; ToggleFavorite is the write side for

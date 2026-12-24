@@ -377,6 +377,9 @@ function UI:BuildPortalsTab(addTab)
         -- The label sits left of the box on the city-name x (48), vertically
         -- centred on the box: anchored LEFT to the box's left edge (its
         -- midpoint) and offset back by the box x minus 48 (132-48=84).
+        self.awayButton = CreateButton(portals, "Away", 510, -211, 90, 24, function()
+            ServicesMod.ToggleAwayNote()
+        end, "Swap the driver note to Away, and back again.")
         self.noteLabel = CreateLabel(portals, "Driver note", 0, 0, 80, "GameFontNormal")
         self.noteLabel:ClearAllPoints()
         self.noteLabel:SetPoint("LEFT", self.noteEdit, "LEFT", -84, 0)
