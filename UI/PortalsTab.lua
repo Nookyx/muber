@@ -28,7 +28,9 @@ local AddRowHover = WidgetsMod.AddRowHover
 -- clamped), keeping the three-row stack clear of the free/default line
 -- below, with room for the header band above.
 local PORTAL_ROW_PITCH, PORTAL_ROW_HEIGHT = 36, 32
-local PORTAL_ICON = 32
+-- The portal-row icon is harmonized with the other tab icons (24px band)
+-- rather than filling the 32px row; it re-centers vertically in the row.
+local PORTAL_ICON = 28
 local REQUEST_ROW_PITCH = 28
 
 -- Portal tooltip that matches the current learned state. The unlearned
@@ -119,8 +121,10 @@ function UI:BuildPortalsTab(addTab)
         self.runeNameLabel:SetText("Rune of Portals:")
         self.runeNameLabel:SetTextColor(1, 1, 1)
         self.runeIcon = portals:CreateTexture(nil, "ARTWORK")
-        self.runeIcon:SetSize(18, 18)
-        self.runeIcon:SetPoint("TOPRIGHT", self.runeNameLabel, "TOPLEFT", -4, 3)
+        self.runeIcon:SetSize(24, 24)
+        -- The taller icon lifts 3px so its optical center stays on the
+        -- name label line (the 18px version sat at +3).
+        self.runeIcon:SetPoint("TOPRIGHT", self.runeNameLabel, "TOPLEFT", -4, 6)
         self.runeIcon:Hide()
 
         -- The portal table's column headers, yellow, with a hairline
@@ -151,7 +155,8 @@ function UI:BuildPortalsTab(addTab)
 
                 local icon = holder:CreateTexture(nil, "ARTWORK")
                 icon:SetSize(PORTAL_ICON, PORTAL_ICON)
-                icon:SetPoint("TOPLEFT", holder, "TOPLEFT", 2, 0)
+                -- The 28px icon re-centers in the 32px row (top -2).
+                icon:SetPoint("TOPLEFT", holder, "TOPLEFT", 2, -2)
                 icon:SetTexture(portal.icon)
 
                 -- Row layout: <icon> <city
@@ -226,18 +231,20 @@ function UI:BuildPortalsTab(addTab)
         -- label and the "g" sit level on the line. MUB-54 pushed the
         -- band down 8px with the roomier portal rows, and again with the
         -- taller headers in the beta.8 gap round.
+        -- The coin harmonizes with the other tab icons at 24px; the price
+        -- block's text shifts right below to keep the coin's 6px gap.
         self.defaultPriceCoin = portals:CreateTexture(nil, "ARTWORK")
-        self.defaultPriceCoin:SetSize(14, 14)
-        self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -186)
+        self.defaultPriceCoin:SetSize(24, 24)
+        self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -183)
         self.defaultPriceCoin:SetTexture(ConstantsMod.CoinIcon)
-        self.defaultPriceLabel = CreateLabel(portals, "Default price", 34, -188, 90, "GameFontNormal")
+        self.defaultPriceLabel = CreateLabel(portals, "Default price", 44, -188, 90, "GameFontNormal")
         self.defaultPriceEdit = CreateNumericEditBox(portals, 40, MuberDB.defaultPrice,
             "Enter the default advertised price in gold, up to two decimals. 0 means free. A portal with its own price ignores the default.",
             function(self, text)
                 if ServicesMod.SetPrice(nil, text) then self.lastText = text end
             end)
-        self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 128, -185)
-        self.defaultPriceGLabel = CreateLabel(portals, "g", 172, -188, 12, "GameFontHighlight")
+        self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 138, -185)
+        self.defaultPriceGLabel = CreateLabel(portals, "g", 182, -188, 12, "GameFontHighlight")
 
         self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.freeCheck:SetSize(24, 24)
@@ -282,8 +289,8 @@ function UI:BuildPortalsTab(addTab)
         self.muberEatsLabel = AddHeader(portals, "Muber Eats", 634, -52, 120)
 
         self.foodIcon = portals:CreateTexture(nil, "ARTWORK")
-        self.foodIcon:SetSize(18, 18)
-        self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -78)
+        self.foodIcon:SetSize(24, 24)
+        self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -75)
         self.foodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
         self.foodLabel = CreateLabel(portals, "Food", 658, -81, 44, "GameFontHighlight")
         self.offerFoodCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
@@ -307,8 +314,8 @@ function UI:BuildPortalsTab(addTab)
         self.foodFreeLabel:Hide()
 
         self.waterIcon = portals:CreateTexture(nil, "ARTWORK")
-        self.waterIcon:SetSize(18, 18)
-        self.waterIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -112)
+        self.waterIcon:SetSize(24, 24)
+        self.waterIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -109)
         self.waterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
         self.waterLabel = CreateLabel(portals, "Water", 658, -115, 44, "GameFontHighlight")
         self.offerWaterCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
@@ -339,8 +346,8 @@ function UI:BuildPortalsTab(addTab)
         -- beacon's field 10 and shows in the Find tab for the selected
         -- listing.
         self.noteIcon = portals:CreateTexture(nil, "ARTWORK")
-        self.noteIcon:SetSize(18, 18)
-        self.noteIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -214)
+        self.noteIcon:SetSize(24, 24)
+        self.noteIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -211)
         self.noteIcon:SetTexture(ConstantsMod.NoteIcon)
         self.noteEdit = CreateTextEditBox(portals, 360, MuberDB.note,
             "A note riders see when they select your listing (max 48 characters). Leave it empty for no note.",
@@ -362,12 +369,12 @@ function UI:BuildPortalsTab(addTab)
         -- (RefreshPortals).
         local separator = portals:CreateTexture(nil, "ARTWORK")
         separator:SetSize(PORTAL_LIST_WIDTH, 1)
-        separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -237)
+        separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -241)
         separator:SetColorTexture(1, 1, 1, 0.25)
         self.requestSeparator = separator
-        self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -243, 300, "GameFontNormal")
+        self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -247, 300, "GameFontNormal")
         for index = 1, ConstantsMod.MaxVisibleRequests do
-            local y = -265 - ((index - 1) * REQUEST_ROW_PITCH)
+            local y = -269 - ((index - 1) * REQUEST_ROW_PITCH)
             local rowHolder = CreateFrame("Frame", nil, portals)
             rowHolder:SetSize(PORTAL_LIST_WIDTH, 22)
             rowHolder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)
