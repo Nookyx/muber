@@ -81,7 +81,7 @@ ALWAYS generate the FULL seed set, never a single ad-hoc line. The set
 splits in two: everything `MuberDB` can carry goes into the character's
 SavedVariables file with `tools/seed.lua` (no chat pasting); only
 listings and presence live in `NS.State`, which is runtime-only and not
-saved, so those 7 lines stay as `/run` commands.
+saved, so those 4 lines stay as `/run` commands.
 
 **SavedVariables seeds (the tool).** The test character is
 Tinks-Ashbourne (`WTF/Account/SHOXOR/93/Tinks-Ashbourne/SavedVariables/Muber.lua`
@@ -103,17 +103,19 @@ merges the rest from defaults on login. `clean` mode writes an empty
 tool instead. The seed set itself is encoded in `tools/seed.lua`, not
 in the writeup.
 
-**Runtime-only `/run` seeds (listings + presence).** Paste these after
-login, window open on Find, listings expire with ListingTTL (~150s):
+**Runtime-only `/run` seeds (listings + presence).** Paste these four
+lines in order after login, window open on Find, listings expire with
+ListingTTL (~150s). The first line defines a session-global `MuberSeed`
+loop helper (each entry: key, name, zone, prices, rating,
+ratingCount, note, food, water); the next two feed it the listing
+data; the last seeds presence. The helper calls `Muber.UI:Refresh()`
+itself, so no trailing Refresh is needed on the data lines:
 
 ```
-/run Muber.State.listings={aaaaaaaaaaaabbbbbbbbbbbb={name="AAAAAAAAAAAA BBBBBBBBBBBB",zone="Orgrimmar",prices={ORG=2,UC=3,TB=0},seen=time(),rating=4.5,ratingCount=3,note="Waits by the fire mast, whisper before casting",food=2,water=1}}; Muber.UI:Refresh()
-/run Muber.State.listings.freyjafrost={name="Freyja Frost",zone="Thunder Bluff",prices={ORG=0,UC=0,TB=0},seen=time(),food=0,water=0}; Muber.UI:Refresh()
-/run Muber.State.listings.aaaaaaaaaaaacccccccccccc={name="AAAAAAAAAAAA CCCCCCCCCCCC",zone="Thunder Bluff",prices={ORG=3,TB=0},seen=time(),rating=4,ratingCount=2}; Muber.UI:Refresh()
-/run Muber.State.listings.zedarcher={name="Zed Archer",zone="Thunder Bluff",prices={ORG=5},seen=time(),rating=4,ratingCount=1}; Muber.UI:Refresh()
-/run Muber.State.listings.karavane={name="Kara Vane",zone="Orgrimmar",prices={TB=2},seen=time(),water=1}; Muber.UI:Refresh()
-/run Muber.State.presence={oldfriend={name="Old Friend",zone="Orgrimmar",level=42,seen=time()}}; Muber.UI:Refresh()
-/run Muber.State.presence.seedmage1={name="Seed Mage 1",zone="Thunder Bluff",level=60,seen=time()}; Muber.UI:Refresh()
+/run MuberSeed=function(d) for _,e in ipairs(d) do Muber.State.listings[e[1]]={name=e[2],zone=e[3],prices=e[4],rating=e[5],ratingCount=e[6],note=e[7],food=e[8],water=e[9],seen=time()} end; Muber.UI:Refresh() end
+/run MuberSeed({{"aaaaaaaaaaaabbbbbbbbbbbb","AAAAAAAAAAAA BBBBBBBBBBBB","Orgrimmar",{ORG=2,UC=3,TB=0},4.5,3,"Waits by the fire mast, whisper before casting",2,1},{"freyjafrost","Freyja Frost","Thunder Bluff",{ORG=0,UC=0,TB=0}}})
+/run MuberSeed({{"aaaaaaaaaaaacccccccccccc","AAAAAAAAAAAA CCCCCCCCCCCC","Thunder Bluff",{ORG=3,TB=0},4,2},{"zedarcher","Zed Archer","Thunder Bluff",{ORG=5},4,1},{"karavane","Kara Vane","Orgrimmar",{TB=2},nil,nil,nil,nil,1}})
+/run Muber.State.presence={oldfriend={name="Old Friend",zone="Orgrimmar",level=42,seen=time()},seedmage1={name="Seed Mage 1",zone="Thunder Bluff",level=60,seen=time()}}; Muber.UI:Refresh()
 ```
 
 **Reset.** With the client fully closed, run the tool in `clean` mode
@@ -147,10 +149,10 @@ Mechanical rules:
   "aaaaaaaaaaaabbbbbbbbbbbb".
 - Display names are two words ("First Last"), 25 chars or fewer.
 - Each `/run` line stays at or below the 255-character chat cap.
-- `/run` seeds write `Muber.State` directly and bypass the mutators,
-  so each line ends with a trailing `; Muber.UI:Refresh()`. Open the
-  window on Find before seeding (Refresh early-returns while the window
-  is hidden).
+- `/run` seeds write `Muber.State` directly and bypass the mutators.
+  The `MuberSeed` helper refreshes itself; the presence line ends with
+  a trailing `; Muber.UI:Refresh()`. Open the window on Find before
+  seeding (Refresh early-returns while the window is hidden).
 
 Deliver the writeup in the reply. Only write it into a file if the user
 asks for one.
