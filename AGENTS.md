@@ -175,6 +175,10 @@ the local-file tools default to the first install found - retail - so pass
 17. Never read AGENTS.md itself. Its full text is injected into every
     session; re-reading it, especially after a compaction, adds nothing
     but cost.
+18. Feedback iterations on an existing MUB ticket update that ticket's
+    tracker row and analysis spec; never file a new ticket for a
+    follow-up on an existing one. A new id is only for a distinct problem
+    or feature no live ticket covers (see the `muber-issues` skill, §0).
 
 ## Module rules
 

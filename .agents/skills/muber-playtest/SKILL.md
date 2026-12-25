@@ -164,8 +164,11 @@ When the user reports what they saw:
 - **Confirmed** steps: run the `muber-issues` §3 resolution gate per ticket.
   Partial confirmations stay `awaiting confirmation` with the outstanding
   part named in the row.
-- **New problems**: file them per `muber-issues` §0 (next MUB id, tracker
-  row, spec when the root cause is not grounded).
+- **Feedback on an existing ticket**: update that ticket's tracker row
+  and spec per `muber-issues` §0; never file a new MUB id for it.
+- **Genuinely new problems** (not feedback on a ticket already tracked):
+  file them per `muber-issues` §0 (next MUB id, tracker row, spec when
+  the root cause is not grounded).
 - Record the session in the docs/VERIFICATION.md results table: date, client
   setup, version under test, per-section outcome, and any constraint
   changes (for example "portal learned", "non-trial second account

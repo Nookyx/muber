@@ -11,6 +11,15 @@ The overview lives in `docs/specs/README.md`; the code rules live in
 
 ## 0. Intake: assign the ticket id
 
+- **Feedback on an existing ticket is not a new ticket.** When the user
+  reports a follow-up, correction, re-test failure, or new detail about
+  an issue already in the tracker (open, in progress, awaiting
+  confirmation, or blocked), update that existing row and, if one
+  exists, its analysis spec. Do not mint a new MUB id, do not add a
+  follow-up row, and do not bump `Next ticket id:` for it. A new id is
+  only for a distinct problem or feature that no existing live ticket
+  covers. When in doubt whether it is the same issue, it is the same
+  issue: update the existing row and say so in the reply.
 - Every filed issue gets a unique ticket id: `MUB-1`, `MUB-2`, and so on.
   The id is the primary key for that issue for as long as it lives.
 - Take the next id from the `Next ticket id:` line at the top of
@@ -34,6 +43,9 @@ The overview lives in `docs/specs/README.md`; the code rules live in
   on an external change; not being worked).
 - Update the row as work progresses. Keep the title short; detail belongs in
   the analysis spec (section 2), the commit, or `CHANGELOG.md`.
+- Iterations on one issue keep one row: a re-test failure or a correction
+  from the user is recorded in that row's Notes (and in its spec, when it
+  changes the design or root cause), not as a new follow-up ticket.
 - The Notes column carries only concise status: what is done in one clause
   (commit hash where useful), what is blocked and why (client constraints,
   external dependencies), the outstanding proof with its
