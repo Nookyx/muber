@@ -77,7 +77,52 @@ When the user asks "what can I verify now":
 ### Seed sets
 
 When the writeup needs seeded data (listings, favorites, rides, stats),
-ALWAYS generate the FULL seed set, never a single ad-hoc line:
+ALWAYS generate the FULL seed set, never a single ad-hoc line. The set
+splits in two: everything `MuberDB` can carry goes into the character's
+SavedVariables file with `tools/seed.lua` (no chat pasting); only
+listings and presence live in `NS.State`, which is runtime-only and not
+saved, so those 7 lines stay as `/run` commands.
+
+**SavedVariables seeds (the tool).** The test character is
+Tinks-Ashbourne (`WTF/Account/SHOXOR/93/Tinks-Ashbourne/SavedVariables/Muber.lua`
+under the `_forever_` root); ask the user before targeting any other
+character. With the client fully closed (WoW writes SavedVariables on
+logout, so a running client clobbers edits):
+
+```
+lua5.1 tools/seed.lua "<path to Muber.lua>" seed
+```
+
+Every invocation starts from a clean file: the tool backs up the
+existing file to `<path>.bak` and replaces it wholesale, never merging
+into what was there, so stale state from a previous session can never
+leak into a playtest. The file carries only seed fields (favorites,
+stats, statsByDay, incoming, outgoing); `Database.Initialize()` deep
+merges the rest from defaults on login. `clean` mode writes an empty
+`MuberDB` for the reset step. Never hand-edit the SV file: re-run the
+tool instead. The seed set itself is encoded in `tools/seed.lua`, not
+in the writeup.
+
+**Runtime-only `/run` seeds (listings + presence).** Paste these after
+login, window open on Find, listings expire with ListingTTL (~150s):
+
+```
+/run Muber.State.listings={aaaaaaaaaaaabbbbbbbbbbbb={name="AAAAAAAAAAAA BBBBBBBBBBBB",zone="Orgrimmar",prices={ORG=2,UC=3,TB=0},seen=time(),rating=4.5,ratingCount=3,note="Waits by the fire mast, whisper before casting",food=2,water=1}}; Muber.UI:Refresh()
+/run Muber.State.listings.freyjafrost={name="Freyja Frost",zone="Thunder Bluff",prices={ORG=0,UC=0,TB=0},seen=time(),food=0,water=0}; Muber.UI:Refresh()
+/run Muber.State.listings.aaaaaaaaaaaacccccccccccc={name="AAAAAAAAAAAA CCCCCCCCCCCC",zone="Thunder Bluff",prices={ORG=3,TB=0},seen=time(),rating=4,ratingCount=2}; Muber.UI:Refresh()
+/run Muber.State.listings.zedarcher={name="Zed Archer",zone="Thunder Bluff",prices={ORG=5},seen=time(),rating=4,ratingCount=1}; Muber.UI:Refresh()
+/run Muber.State.listings.karavane={name="Kara Vane",zone="Orgrimmar",prices={TB=2},seen=time(),water=1}; Muber.UI:Refresh()
+/run Muber.State.presence={oldfriend={name="Old Friend",zone="Orgrimmar",level=42,seen=time()}}; Muber.UI:Refresh()
+/run Muber.State.presence.seedmage1={name="Seed Mage 1",zone="Thunder Bluff",level=60,seen=time()}; Muber.UI:Refresh()
+```
+
+**Reset.** With the client fully closed, run the tool in `clean` mode
+(the previous file lands in `<path>.bak`); the next login starts from
+pure defaults. No `/run` cleanup lines: listings and presence are
+runtime state and die with the session anyway.
+
+Seed-content requirements (encoded in the tool and the `/run` set
+above; keep them when extending either):
 
 - Horde only: client A is Horde, so every portal code is a Horde
   destination (ORG, UC, TB).
@@ -92,10 +137,8 @@ ALWAYS generate the FULL seed set, never a single ad-hoc line:
   dot, status line and note box render in both shapes.
 - Stats data: one Pending and one Accepted outgoing ride (the rating
   gate needs an Accepted, unreviewed ride) and one incoming request.
-- Reset instructions: the cleanup lines that clear the seeded tables,
-  plus the relog note (Initialize restores the defaults).
 
-Mechanical rules for every seed line:
+Mechanical rules:
 
 - Key every listing and favorite by `NameKey(name)`: lowercase, spaces
   and hyphens stripped. Never a hand-typed key: selection and favorites
@@ -104,11 +147,10 @@ Mechanical rules for every seed line:
   "aaaaaaaaaaaabbbbbbbbbbbb".
 - Display names are two words ("First Last"), 25 chars or fewer.
 - Each `/run` line stays at or below the 255-character chat cap.
-- Seeds write `Muber.State`/`MuberDB` directly and bypass the mutators,
+- `/run` seeds write `Muber.State` directly and bypass the mutators,
   so each line ends with a trailing `; Muber.UI:Refresh()`. Open the
   window on Find before seeding (Refresh early-returns while the window
-  is hidden) and seed in the same session you type: listings expire
-  with the normal ListingTTL (~150s).
+  is hidden).
 
 Deliver the writeup in the reply. Only write it into a file if the user
 asks for one.
