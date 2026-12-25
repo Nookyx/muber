@@ -73,7 +73,9 @@ local FAV_COL_X = 1164
 local STATUS_VALUE_WIDTH = 230
 
 -- Find tab request panel: destination buttons and the offer controls.
-local DEST_SIZE, DEST_PITCH, DEST_MAX = 34, 46, 3
+-- The button carries its portal code beside the icon, like the filter
+-- buttons, so the width and pitch fit icon + gap + code.
+local DEST_SIZE, DEST_PITCH, DEST_MAX = 52, 58, 3
 
 -- The request box (MUB-51/MUB-54): the border outline behind the request
 -- section, from the header through the rate row (the rate row sits inside
@@ -252,6 +254,7 @@ end
 function UI:BuildFindTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
     local find = addTab("find", "Find a Portal", tabIcons.Find)
+    self.findFrame = find
 
     -- The status row reads as one labelled line (MUB-63) on the left:
     -- the golden "MuberNet Status:" label at the status font size, the
@@ -364,6 +367,10 @@ function UI:BuildFindTab(addTab)
     self.findSearchEdit:SetAutoFocus(false)
     self.findSearchEdit:SetMaxLetters(48)
     self.findSearchEdit:SetScript("OnEditFocusLost", SafeClick(function(self)
+        UI.findSearchQuery = self:GetText()
+        UI:Refresh()
+    end))
+    self.findSearchEdit:SetScript("OnTextChanged", SafeClick(function(self)
         UI.findSearchQuery = self:GetText()
         UI:Refresh()
     end))
@@ -505,12 +512,17 @@ function UI:BuildFindTab(addTab)
     for index = 1, DEST_MAX do
         local x = 24 + (index - 1) * DEST_PITCH
         local button = CreateFrame("Button", nil, find)
-        button:SetSize(DEST_SIZE, DEST_SIZE)
+        button:SetSize(DEST_SIZE, 34)
         button:SetPoint("TOPLEFT", find, "TOPLEFT", x, -498)
         button:RegisterForClicks("LeftButtonUp")
         local icon = button:CreateTexture(nil, "ARTWORK")
-        icon:SetSize(DEST_SIZE - 8, DEST_SIZE - 8)
-        icon:SetPoint("CENTER", button, "CENTER")
+        icon:SetSize(16, 16)
+        icon:SetPoint("LEFT", button, "LEFT", 3, 0)
+        -- The portal code beside the icon, like the filter buttons, so
+        -- the destination reads without hovering for the tooltip.
+        local codeLabel = button:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        codeLabel:SetPoint("LEFT", icon, "RIGHT", 3, 0)
+        codeLabel:SetJustifyH("LEFT")
         button:SetScript("OnClick", SafeClick(function(self)
             if not self.portalCode then return end
             UI.selectedPortal = self.portalCode
@@ -521,8 +533,8 @@ function UI:BuildFindTab(addTab)
         price:SetJustifyH("CENTER")
         price:Hide()
         self.destButtons[#self.destButtons + 1] = {
-            button = button, icon = icon, price = price,
-            border = AddSelectionBorder(button, DEST_SIZE, DEST_SIZE),
+            button = button, icon = icon, codeLabel = codeLabel, price = price,
+            border = AddSelectionBorder(button, DEST_SIZE, 34),
         }
     end
 
@@ -533,7 +545,7 @@ function UI:BuildFindTab(addTab)
     -- dead weight inside the box); a hidden button cannot show a tooltip,
     -- so none shows in that state. The OnClick guard below stays as
     -- defense for every path a hidden button could still take.
-    self.requestButton = CreateButton(find, "Request Portal", 182, -501, 140, 26, function()
+    self.requestButton = CreateButton(find, "Request Portal", 210, -501, 140, 26, function()
         if UI.selectedMage and UI.selectedPortal then
             -- The ticked muberEats ride as the request flag.
             -- Only shown checks contribute (RefreshFind clears a hidden
@@ -940,6 +952,14 @@ function UI:RefreshFind()
     -- else the first offered portal.
     local selectedKey = self.selectedMage and UtilMod.NameKey(self.selectedMage)
     local selected = selectedKey and NS.State.listings[selectedKey]
+    -- A listing that has left the state entirely (not-found drop,
+    -- goodbye, prune) clears the selection with it; only checking the
+    -- present-but-expired or filter-hidden case left a stale selection
+    -- behind, which kept the Request again gate matching a driver who
+    -- was no longer in the list.
+    if not selected and self.selectedMage then
+        self.selectedMage, self.selectedPortal = nil, nil
+    end
     if selected then
         local expired = UtilMod.Now() - (selected.seen or 0) > ConstantsMod.ListingTTLFor(selected)
         local hidden = self.findFilter and (selected.prices or {})[self.findFilter] == nil
@@ -977,6 +997,8 @@ function UI:RefreshFind()
             local price = selected.prices[portal.code]
             entry.icon:SetTexture(portal.icon)
             entry.icon:Show()
+            entry.codeLabel:SetText(portal.code)
+            entry.codeLabel:Show()
             entry.price:SetText(price == 0 and ThemeMod.PositiveCode() .. "FREE|r" or (ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r"))
             entry.price:Show()
             entry.button:Show()
@@ -987,6 +1009,7 @@ function UI:RefreshFind()
         else
             entry.button:Hide()
             entry.price:Hide()
+            entry.codeLabel:Hide()
             entry.border:Hide()
             entry.portalCode = nil
             entry.button.portalCode = nil
@@ -1000,6 +1023,12 @@ function UI:RefreshFind()
     -- The find* handles are the Find request row's own widgets; the
     -- My Portals offer row's foodIcon/waterIcon are never touched here, so a
     -- Find refresh can no longer hide them.
+    -- The Muber Eats row packs left in slot order (food, then water),
+    -- like the portal choices: a lone water takes the first slot instead
+    -- of leaving the food slot empty. Each group re-anchors from the
+    -- tab frame on every refresh, so the packing survives a listing
+    -- that offers only one of them.
+    local serviceSlotX = 24
     if selected and selected.food ~= nil then
         self.foodCheck:Show()
         self.findFoodIcon:Show()
@@ -1010,6 +1039,13 @@ function UI:RefreshFind()
             (UtilMod.MuberEatsIsFree(selected.food) and ThemeMod.PositiveCode() .. "FREE|r"
                 or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.food) .. "g|r")) .. ")")
         self.findFoodLabel:Show()
+        self.foodCheck:ClearAllPoints()
+        self.foodCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", serviceSlotX, -550)
+        self.findFoodIcon:ClearAllPoints()
+        self.findFoodIcon:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", serviceSlotX + 30, -553)
+        self.findFoodLabel:ClearAllPoints()
+        self.findFoodLabel:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", serviceSlotX + 52, -556)
+        serviceSlotX = serviceSlotX + 144
         -- The check mirrors the rider-side flag (the same resync pattern as
         -- the free and destination checks): the harness does not toggle on
         -- click, and a real click toggles the widget itself, so both paths
@@ -1028,6 +1064,12 @@ function UI:RefreshFind()
             (UtilMod.MuberEatsIsFree(selected.water) and ThemeMod.PositiveCode() .. "FREE|r"
                 or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.water) .. "g|r")) .. ")")
         self.findWaterLabel:Show()
+        self.waterCheck:ClearAllPoints()
+        self.waterCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", serviceSlotX, -550)
+        self.findWaterIcon:ClearAllPoints()
+        self.findWaterIcon:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", serviceSlotX + 30, -553)
+        self.findWaterLabel:ClearAllPoints()
+        self.findWaterLabel:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", serviceSlotX + 52, -556)
         self.waterCheck:SetChecked(not not self.findWater)
     else
         self.waterCheck:Hide()

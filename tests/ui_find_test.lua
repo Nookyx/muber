@@ -1194,6 +1194,33 @@ T.test("MUB-34: the Find request row gates muberEats on the selected listing", f
     T.clean(world)
 end)
 
+T.test("the request box packs services into the first slot and labels dest icons with their code", function()
+    -- Portal choices pack left (a lone TB takes slot 1), so the Muber Eats
+    -- row packs the same way: a lone water check sits in the first slot
+    -- instead of leaving the food slot empty. Destination buttons carry
+    -- the portal code beside the icon, like the filter buttons.
+    local world = T.newWorld()
+    local customer = world:addClient("B")
+    T.settle(world)
+    injectListings(customer, {
+        { name = "Mage One", prices = { DN = 3 }, water = "2" },
+    })
+    local ui = openWindow(customer)
+    ui.mageRows[1]:RunScript("OnClick")
+    T.eq(ui.waterCheck.points[1][4], 24, "a lone water check packs into the first slot")
+    T.eq(ui.findWaterIcon.points[1][4], 54, "the water icon follows its check")
+    T.eq(ui.findWaterLabel.points[1][4], 76, "the water label follows its icon")
+    T.eq(ui.destButtons[1].codeLabel.text, "DN", "the destination button carries the portal code beside its icon")
+    T.eq(ui.requestButton.points[1][4], 210, "the request button shifts right of the widened destination row")
+    injectListings(customer, {
+        { name = "Mage One", prices = { DN = 3 }, food = "0", water = "2" },
+    })
+    ui:Refresh()
+    T.eq(ui.foodCheck.points[1][4], 24, "food takes the first slot when both are offered")
+    T.eq(ui.waterCheck.points[1][4], 168, "water takes the second slot when both are offered")
+    T.clean(world)
+end)
+
 T.test("MUB-34: a ticked Muber Eats rides the request and counts on both sides", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })

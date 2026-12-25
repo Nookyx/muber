@@ -461,6 +461,13 @@ T.test("incoming requests live in their own titled section", function()
     T.ok(ui.requestRows[1].shown, "the request row appears")
     T.ok(ui.requestRows[1].label.text:find("Test B", 1, true), "the row names the customer")
     T.ok(ui.requestRows[1].label.text:find("|cff3FC7EB", 1, true), "the customer name rides in mage blue (MUB-60)")
+    -- A Muber Eats-flagged request names the food and water on its row.
+    client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
+        customer = "Test C", portalCode = "IF", price = 0, status = "New", created = 0, muberEats = "FW",
+    }
+    ui:Refresh()
+    T.eq(ui.requestsTitle.text, "Requests (2)", "the title counts both pending requests")
+    T.ok(ui.requestRows[2].label.text:find("+ food + water", 1, true), "the row names the food and water")
     T.clean(world)
 end)
 
@@ -1048,7 +1055,7 @@ T.test("MUB-54: the request box is a hairline border with padded content", funct
     T.eq(ui.selectedInfo.points[1][4], 24, "the header text insets from the border")
     T.eq(ui.destButtons[1].button.points[1][4], 24, "the destination buttons inset too")
     T.eq(ui.foodCheck.points[1][4], 24, "the Muber Eats check insets too")
-    T.eq(ui.requestButton.points[1][4], 182, "the request button re-centers on the inset row")
+    T.eq(ui.requestButton.points[1][4], 210, "the request button shifts right of the widened destination row")
     T.eq(ui.outgoingInfo.points[1][4], 24, "the latest-request line insets too")
 
     -- The y layout: the header (-462) through the latest request (-582,

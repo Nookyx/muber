@@ -78,10 +78,13 @@ When the user asks "what can I verify now":
 
 When the writeup needs seeded data (listings, favorites, rides, stats),
 ALWAYS generate the FULL seed set, never a single ad-hoc line. The set
-splits in two: everything `MuberDB` can carry goes into the character's
-SavedVariables file with `tools/seed.lua` (no chat pasting); only
-listings and presence live in `NS.State`, which is runtime-only and not
-saved, so those 4 lines stay as `/run` commands.
+splits in two: favorites and stats go into the character's
+SavedVariables file with `tools/seed.lua` (no chat pasting); listings,
+presence and pending requests stay as `/run` commands, because listings
+and presence live in `NS.State` (runtime-only, never saved) and
+`Database.Initialize` expires every New incoming and Pending outgoing
+record on login, so pending requests seeded into the SV file would be
+dead on arrival.
 
 **SavedVariables seeds (the tool).** The test character is
 Tinks-Ashbourne (`WTF/Account/SHOXOR/93/Tinks-Ashbourne/SavedVariables/Muber.lua`
@@ -97,25 +100,29 @@ Every invocation starts from a clean file: the tool backs up the
 existing file to `<path>.bak` and replaces it wholesale, never merging
 into what was there, so stale state from a previous session can never
 leak into a playtest. The file carries only seed fields (favorites,
-stats, statsByDay, incoming, outgoing); `Database.Initialize()` deep
-merges the rest from defaults on login. `clean` mode writes an empty
-`MuberDB` for the reset step. Never hand-edit the SV file: re-run the
-tool instead. The seed set itself is encoded in `tools/seed.lua`, not
-in the writeup.
+stats, statsByDay); `Database.Initialize()` deep merges the rest from
+defaults on login. `clean` mode writes an empty `MuberDB` for the reset
+step. Never hand-edit the SV file: re-run the tool instead. The seed set
+itself is encoded in `tools/seed.lua`, not in the writeup.
 
-**Runtime-only `/run` seeds (listings + presence).** Paste these four
-lines in order after login, window open on Find, listings expire with
-ListingTTL (~150s). The first line defines a session-global `MuberSeed`
-loop helper (each entry: key, name, zone, prices, rating,
-ratingCount, note, food, water); the next two feed it the listing
-data; the last seeds presence. The helper calls `Muber.UI:Refresh()`
-itself, so no trailing Refresh is needed on the data lines:
+**Runtime-only `/run` seeds (listings, presence, requests).** Paste
+these seven lines in order after login, window open on Find, listings
+expire with ListingTTL (~150s). The first line defines a session-global
+`MuberSeed` loop helper (each entry: key, name, zone, prices, rating,
+ratingCount, note, food, water); the next two feed it the listing data;
+the next seeds presence; the last three seed pending incoming requests
+and outgoing rides, which only survive as runtime state. The helper
+calls `Muber.UI:Refresh()` itself, so no trailing Refresh is needed on
+the data lines:
 
 ```
 /run MuberSeed=function(d) for _,e in ipairs(d) do Muber.State.listings[e[1]]={name=e[2],zone=e[3],prices=e[4],rating=e[5],ratingCount=e[6],note=e[7],food=e[8],water=e[9],seen=time()} end; Muber.UI:Refresh() end
 /run MuberSeed({{"aaaaaaaaaaaabbbbbbbbbbbb","AAAAAAAAAAAA BBBBBBBBBBBB","Orgrimmar",{ORG=2,UC=3,TB=0},4.5,3,"Waits by the fire mast, whisper before casting",2,1},{"freyjafrost","Freyja Frost","Thunder Bluff",{ORG=0,UC=0,TB=0}}})
 /run MuberSeed({{"aaaaaaaaaaaacccccccccccc","AAAAAAAAAAAA CCCCCCCCCCCC","Thunder Bluff",{ORG=3,TB=0},4,2},{"zedarcher","Zed Archer","Thunder Bluff",{ORG=5},4,1},{"karavane","Kara Vane","Orgrimmar",{TB=2},nil,nil,nil,nil,1}})
 /run Muber.State.presence={oldfriend={name="Old Friend",zone="Orgrimmar",level=42,seen=time()},seedmage1={name="Seed Mage 1",zone="Thunder Bluff",level=60,seen=time()}}; Muber.UI:Refresh()
+/run MuberDB.incoming={{customer="Seed Rider",portalCode="ORG",price=3,status="New",transport="ADDON",created=time()},{customer="Seed Rider Two",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="FW",created=time()}}; Muber.UI:Refresh()
+/run MuberDB.outgoing={{mage="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Pending",created=time()}}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 2",whisperAddress="Seed Mage 2",portalCode="UC",price=3,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
 ```
 
 **Reset.** With the client fully closed, run the tool in `clean` mode
@@ -138,7 +145,9 @@ above; keep them when extending either):
   and an offline driver with no note, so the two-line block, presence
   dot, status line and note box render in both shapes.
 - Stats data: one Pending and one Accepted outgoing ride (the rating
-  gate needs an Accepted, unreviewed ride) and one incoming request.
+  gate needs an Accepted, unreviewed ride) and two incoming requests,
+  one carrying a Muber Eats flag so the "+ food + water" row note
+  renders. Requests seed at runtime only (see above).
 
 Mechanical rules:
 

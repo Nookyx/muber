@@ -235,9 +235,9 @@ end
 -- the mouse (EnableMouse) for the scripts to fire.
 function Widgets.AddRowHover(row)
     -- Persistent panel fill under the hover: the theme's RowFill, at the
-    -- spec's card alpha (0.35) for themed windows and transparent for
-    -- Classic, so the list body itself carries the theme instead of only
-    -- lighting up under the mouse.
+    -- spec's card alpha (0.35) in every theme (Classic in a dark neutral),
+    -- so the list body itself carries the theme instead of only lighting
+    -- up under the mouse.
     local fill = row:CreateTexture(nil, "BACKGROUND")
     fill:SetSize(row:GetWidth(), row:GetHeight())
     fill:SetPoint("TOPLEFT", row, "TOPLEFT")

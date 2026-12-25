@@ -10,13 +10,16 @@
 -- up to <path>.bak and replaced wholesale, never merged. "clean" writes
 -- an empty MuberDB (Database.Initialize deep-merges the defaults over
 -- it on login). "seed" (the default) writes only the seeded fields
--- (favorites, stats, statsByDay, incoming, outgoing); every other key
+-- (favorites, stats, statsByDay); every other key
 -- falls back to the Defaults merge, so stale state from a previous
 -- session can never leak into a playtest.
 --
 -- Listings and presence live in NS.State, which is runtime-only and is
 -- not saved, so they still go through the short /run command set in the
--- playtest skill. This tool only handles what SavedVariables can carry.
+-- playtest skill. Pending incoming and outgoing requests are runtime
+-- seeds too: Database.Initialize expires every New incoming and Pending
+-- outgoing record on login, so seeding them in the SV file would be
+-- dead on arrival. This tool only handles what SavedVariables can carry.
 --
 -- Lua 5.1 only.
 
@@ -86,7 +89,6 @@ end
 -- The standard playtest seed set (see the muber-playtest skill). Keys are
 -- NameKey values: lowercase, spaces and hyphens stripped.
 local function seedDatabase()
-    local now = os.time()
     return {
         favorites = {
             aaaaaaaaaaaabbbbbbbbbbbb = { name = "AAAAAAAAAAAA BBBBBBBBBBBB", note = "Waits by the fire mast" },
@@ -117,13 +119,6 @@ local function seedDatabase()
             [os.date("%Y-%m-%d")] = {
                 ["provider.portals"] = 3, ["provider.gold"] = 7, ["rider.requests"] = 2,
             },
-        },
-        incoming = {
-            { customer = "Seed Rider", portalCode = "ORG", price = 3, status = "New", transport = "ADDON", created = now },
-        },
-        outgoing = {
-            { mage = "Seed Mage 1", whisperAddress = "Seed Mage 1", portalCode = "ORG", price = 2, transport = "ADDON", status = "Pending", created = now },
-            { mage = "Seed Mage 2", whisperAddress = "Seed Mage 2", portalCode = "UC", price = 3, transport = "ADDON", status = "Accepted", created = now },
         },
     }
 end
