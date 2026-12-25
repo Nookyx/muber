@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.0-beta.2
+
+- The Find request box is now a two-column checkbox list (MUB-125): portals run top to down under a gold "Portal" heading as `<checkbox> <icon> <City> (<price>g/FREE)`, Food and Water run the same way under a gold "Muber Eats" heading, split by a vertical hairline. Checking a portal deselects the others, and the Request Portal button stays visible but disabled until a portal is checked (food and water alone never enable it). Portals start unchecked for each driver. UI-only; no wire or saved-variable change.
+
 ## 0.18.0-beta.1
 
 - Classic data rows now backfill with a dark neutral at the same alpha the other themes use, instead of bare text (MUB-123). Only the rune layer stays transparent in Classic. UI-only; no wire or saved-variable change.
