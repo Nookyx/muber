@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0-beta.8
+
+- Themes now skin the whole window as originally planned (MUB-117): the request box gains a soft themed panel fill and themed border, data rows carry a persistent themed fill under the hover, the window gets a drop shadow and a faint themed rune layer, and mage names take the theme's blue. Classic is unchanged (fills and rune layer transparent). UI-only; no wire or saved-variable change.
+
 ## 0.17.0-beta.7
 
 - Dropdowns rebuilt on Blizzard's native WowStyle1DropdownTemplate with a MenuUtil radio menu (MUB-116), replacing the hand-built popup: the buttons now look like the client's own dropdowns and close on re-click, click-away and ESC through the Menu manager. UI-only; no wire or saved-variable change.
