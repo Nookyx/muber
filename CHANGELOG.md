@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.0-beta.11
+
+- The Classic theme now backs the select-a-driver box in a dark neutral at the same alpha the other themes use (MUB-123); its row fills and rune layer stay transparent.
+- "Request again" only shows while the driver it was sent to is selected, and never for an accepted request (MUB-124). UI-only; no wire or saved-variable change.
+
 ## 0.17.0-beta.10
 
 - The Settings "Theme" label now centers vertically on its dropdown (MUB-120), and section headings get more breathing room above and sit closer to their first row. Control-plus-label centering is now a midpoint-anchor rule in the project layout rules.
