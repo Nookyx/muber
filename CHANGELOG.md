@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0-beta.6
+
+- Fixed a Lua error when opening the window: the dropdown click-away layer was a plain Frame, which rejects OnClick; it is now a Button. UI-only; no wire or saved-variable change.
+
 ## 0.17.0-beta.5
 
 - Dropdown art verified against the Forever shipped UI source: the button arrow and row checkmarks now use the same textures the client's own dropdown template uses, instead of an invented arrow path that failed silently. UI-only; no wire or saved-variable change.
