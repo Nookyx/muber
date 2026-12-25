@@ -6,7 +6,7 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-125
+Next ticket id: MUB-126
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -36,3 +36,4 @@ Next ticket id: MUB-125
 | MUB-105 | refactor | split Transport into Channel and PortalServices into Bookings | awaiting confirmation | analysis3/07 W-15 | Implemented offline (W-list); offline proof in the harness. In-game proof pending: section 28 combat (MUB-104) and/or two-client legs. |
 | MUB-111 | bug | hardening: jitter re-roll, dead condition, field counts, 250-byte Unpack, accept print | awaiting confirmation | analysis3/07 W-21 | Implemented offline (W-list); offline proof in the harness. In-game proof pending: section 28 combat (MUB-104) and/or two-client legs. |
 | MUB-112 | docs | process tiers in AGENTS.md: Tier 1 and Tier 2, no release skipping | awaiting confirmation | analysis3/07 W-22 | Implemented offline (W-list); offline proof in the harness. In-game proof pending: section 28 combat (MUB-104) and/or two-client legs. |
+| MUB-125 | design | Find request box as a checkbox list: portal rows plus a Muber Eats column, exclusive portal checks, request button disabled until a portal is checked | open | MUB-125-request-box-list.md | Design pending the user's pick (two-column vs single-column list); current box confirmed working on 0.18.0-beta.1. |

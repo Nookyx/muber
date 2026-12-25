@@ -252,6 +252,8 @@ Record results below when run:
 
 | 2026-12-25 | WoW Forever (Interface 16001), Muber 0.17.0-beta.11. Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Confirmed and closed: MUB-118, 120, 121, 122, 123 (backfill), 124 (gating), 119 (search/labels/layout), 86, 87, 88, 89, 90, 106 (search/price filter; two-line cards and keyboard reverted), 107, 108, 109, 96, 23, plus the MUB-36/39 single-client legs and the regression sweep. Not tested: MUB-71 (instance pause) and MUB-104 (combat proof). Feedback fixed in 0.18.0-beta.1: Classic row fills, stale selection when a listing vanishes, search-as-you-type, packed request box with portal-code labels, and pending-request seeding moved to runtime lines because Database.Initialize expires New/Pending records on login. Client constraints unchanged. |
 
+| 2026-12-25 | WoW Forever (Interface 16001), Muber 0.18.0-beta.1. Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Confirmed and closed: MUB-123 (Classic row backfill), MUB-119 (search-as-you-type), MUB-124 (Request again gating), the request-box code labels and packed Muber Eats row, the My Portals Requests (2) seed, and the regression sweep. The seed line 7 in the chat writeup carried an extra closing brace (the skill file was correct); fixed by copying lines verbatim. Not tested: MUB-71 (instance pause) and MUB-104 (combat proof). Feedback filed as MUB-125: redesign the request box as a checkbox list. Client constraints unchanged. |
+
 ## 24. 0.16.0-beta.4 round (MUB-71 instance pause)
 
 Version under test: 0.16.0-beta.4 (the beta.5 round re-runs these items on

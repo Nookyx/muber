@@ -158,6 +158,10 @@ Mechanical rules:
   "aaaaaaaaaaaabbbbbbbbbbbb".
 - Display names are two words ("First Last"), 25 chars or fewer.
 - Each `/run` line stays at or below the 255-character chat cap.
+- Copy the seven lines verbatim from this file when writing a writeup;
+  never retype them. A retyped last line once gained an extra closing
+  brace in chat and threw a parse error, even though this file was
+  correct.
 - `/run` seeds write `Muber.State` directly and bypass the mutators.
   The `MuberSeed` helper refreshes itself; the presence line ends with
   a trailing `; Muber.UI:Refresh()`. Open the window on Find before
