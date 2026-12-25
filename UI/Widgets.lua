@@ -233,6 +233,17 @@ end
 -- (row.highlightTex). The caller sizes the row first, and the row must take
 -- the mouse (EnableMouse) for the scripts to fire.
 function Widgets.AddRowHover(row)
+    -- Persistent panel fill under the hover: the theme's RowFill, at the
+    -- spec's card alpha (0.35) for themed windows and transparent for
+    -- Classic, so the list body itself carries the theme instead of only
+    -- lighting up under the mouse.
+    local fill = row:CreateTexture(nil, "BACKGROUND")
+    fill:SetSize(row:GetWidth(), row:GetHeight())
+    fill:SetPoint("TOPLEFT", row, "TOPLEFT")
+    local rowFill = ThemeMod.RowFill()
+    fill:SetColorTexture(rowFill[1], rowFill[2], rowFill[3], rowFill[4])
+    fill:Show()
+    row.fillTex = fill
     local highlight = row:CreateTexture(nil, "HIGHLIGHT")
     highlight:SetSize(row:GetWidth(), row:GetHeight())
     highlight:SetPoint("TOPLEFT", row, "TOPLEFT")
@@ -245,15 +256,26 @@ function Widgets.AddRowHover(row)
     return highlight
 end
 
--- Border-only panel box: four 1px border strips in the given color
--- ({ r, g, b, a }, 0..1), anchored TOPLEFT to the parent at (x, y). The
--- Find tab's request section uses it (MUB-54: the MUB-51 dark fill came
--- off, the border took the divider hairline color white @ 0.25); the
--- strips stay visible, so a caller that wants the box only sometimes shows
--- and hides the returned textures itself. Returns { borders = { four
--- textures } }.
+-- Panel box: an optional Theme.PanelFill fill plus four 1px border
+-- strips in the given color ({ r, g, b, a }, 0..1), anchored TOPLEFT to
+-- the parent at (x, y). The Find tab's request section uses it: MUB-54
+-- took the dark fill off Classic (its PanelFill alpha is 0, so no fill
+-- texture is created and the box stays border-only), while themed
+-- windows get the soft panel fill. The strips and fill stay visible,
+-- so a caller that wants the box only sometimes shows and hides the
+-- returned textures itself. Returns { fill = texture|nil,
+-- borders = { four textures } }.
 function Widgets.CreateBoxedPanel(parent, x, y, width, height, border)
     local box = {}
+    local panelFill = ThemeMod.PanelFill()
+    if panelFill[4] > 0 then
+        local fillTex = parent:CreateTexture(nil, "BACKGROUND")
+        fillTex:SetSize(width, height)
+        fillTex:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
+        fillTex:SetColorTexture(panelFill[1], panelFill[2], panelFill[3], panelFill[4])
+        fillTex:Show()
+        box.fill = fillTex
+    end
     -- All four strips anchor TOPLEFT to the parent with computed offsets:
     -- the box's position is a TOPLEFT offset, and the parent's own height
     -- is not known here, so a BOTTOMLEFT anchor would land somewhere else.

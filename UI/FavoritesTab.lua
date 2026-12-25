@@ -273,7 +273,7 @@ function UI:RefreshFavorites()
         local state = ServicesMod.FavoriteState(record.name)
         row.presenceDot:SetAtlas(state.online and ConstantsMod.PresenceDots.Online
             or ConstantsMod.PresenceDots.Offline)
-        row.nameText:SetText(ConstantsMod.MageNameColor .. UtilMod.ShortName(record.name) .. "|r")
+        row.nameText:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(record.name) .. "|r")
         -- The name button whispers to the live listing's address, else the name.
         row.nameButton.whisperName = state.whisperAddress or record.name
         -- The zone line: a grounded zone in white, else the muted "Unknown"

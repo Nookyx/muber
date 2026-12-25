@@ -1,10 +1,11 @@
--- Built-in themes: palette tokens only. A theme changes color and
--- alpha; it never changes geometry, layout, hit targets, or which
--- texture or atlas is drawn. The window tints (WindowTint, InsetTint,
--- BorderTint) multiply the BasicFrameTemplateWithInset textures via
--- SetVertexColor, so a theme recolors the whole window frame, not
--- just dividers and text. Classic tints are all white, reproducing
--- today's literals exactly.
+-- Built-in themes: color and alpha tokens for text, dividers, fills
+-- and frame art. A theme never changes geometry, layout, hit targets,
+-- or which texture or atlas is drawn. Window tints (WindowTint,
+-- InsetTint, BorderTint) multiply the BasicFrameTemplateWithInset
+-- textures via SetVertexColor; PanelFill, RowFill and Rune drive the
+-- boxed-panel fill, the data-row fill and the faint rune layer.
+-- Classic reproduces today's literals exactly: its fills and rune
+-- layer are transparent, so the default look is unchanged.
 -- Layout tokens (the draft Find geometry) live with the tabs and
 -- are shared by every theme.
 local ADDON_NAME, NS = ...
@@ -22,7 +23,7 @@ local Themes = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "3FC7EB", Positive = "78c778", Negative = "cc7777",
             Warning = "ffffcc66", Dim = "888888",
-            Hairline = { 1, 1, 1, 0.25 }, PanelFill = { 0, 0, 0, 0.75 },
+            Hairline = { 1, 1, 1, 0.25 }, PanelFill = { 0, 0, 0, 0 }, PanelBorder = { 1, 1, 1, 0.25 }, RowFill = { 1, 1, 1, 0 }, Rune = { 1, 1, 1, 0 },
             Hover = { 1, 1, 1, 0.12 },
             WindowTint = { 1, 1, 1 }, InsetTint = { 1, 1, 1 }, BorderTint = { 1, 1, 1 },
         },
@@ -33,7 +34,7 @@ local Themes = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "7fb8ff", Positive = "7fd4a0", Negative = "d98a8a",
             Warning = "ffd98a", Dim = "9aa3b8",
-            Hairline = { 0.6, 0.7, 1, 0.35 }, PanelFill = { 0.08, 0.10, 0.20, 0.85 },
+            Hairline = { 0.6, 0.7, 1, 0.35 }, PanelFill = { 0.08, 0.10, 0.20, 0.45 }, PanelBorder = { 0.6, 0.7, 1, 0.25 }, RowFill = { 0.08, 0.10, 0.20, 0.35 }, Rune = { 0.6, 0.7, 1, 0.08 },
             Hover = { 0.6, 0.7, 1, 0.12 },
             WindowTint = { 0.55, 0.65, 1 }, InsetTint = { 0.45, 0.55, 0.95 }, BorderTint = { 0.7, 0.8, 1 },
         },
@@ -44,7 +45,7 @@ local Themes = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "ffb27a", Positive = "9ed88a", Negative = "e08a6a",
             Warning = "ffcf7a", Dim = "b8a88c",
-            Hairline = { 1, 0.85, 0.6, 0.30 }, PanelFill = { 0.25, 0.18, 0.10, 0.80 },
+            Hairline = { 1, 0.85, 0.6, 0.30 }, PanelFill = { 0.25, 0.18, 0.10, 0.45 }, PanelBorder = { 1, 0.85, 0.6, 0.25 }, RowFill = { 0.25, 0.18, 0.10, 0.35 }, Rune = { 1, 0.85, 0.6, 0.08 },
             Hover = { 1, 0.85, 0.6, 0.12 },
             WindowTint = { 1, 0.78, 0.5 }, InsetTint = { 1, 0.82, 0.55 }, BorderTint = { 1, 0.85, 0.6 },
         },
@@ -55,7 +56,7 @@ local Themes = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "6fd8ff", Positive = "8fe08f", Negative = "e08f8f",
             Warning = "ffe08a", Dim = "b8b8b8",
-            Hairline = { 1, 1, 1, 0.45 }, PanelFill = { 0, 0, 0, 0.9 },
+            Hairline = { 1, 1, 1, 0.45 }, PanelFill = { 0, 0, 0, 0.55 }, PanelBorder = { 1, 1, 1, 0.35 }, RowFill = { 0, 0, 0, 0.35 }, Rune = { 1, 1, 1, 0.08 },
             Hover = { 1, 1, 1, 0.20 },
             WindowTint = { 0.6, 0.6, 0.6 }, InsetTint = { 0.55, 0.55, 0.55 }, BorderTint = { 1, 1, 1 },
         },
@@ -118,6 +119,9 @@ function Theme.MageCode() return code(Theme.Current().Mage) end
 function Theme.Gold() return Theme.Current().Gold end
 function Theme.Hairline() return Theme.Current().Hairline end
 function Theme.PanelFill() return Theme.Current().PanelFill end
+function Theme.PanelBorder() return Theme.Current().PanelBorder end
+function Theme.RowFill() return Theme.Current().RowFill end
+function Theme.Rune() return Theme.Current().Rune end
 function Theme.Hover() return Theme.Current().Hover end
 function Theme.WindowTint() return Theme.Current().WindowTint end
 function Theme.InsetTint() return Theme.Current().InsetTint end

@@ -2,6 +2,8 @@
 
 local T = ...
 
+local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
+
 T.test("W-06: Classic tokens equal today's literals and every theme resolves", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -13,7 +15,7 @@ T.test("W-06: Classic tokens equal today's literals and every theme resolves", f
     T.eq(classic.Gold, client.env.Muber.Constants.GoldColor, "Classic gold is the shared gold")
     for _, name in ipairs(theme.Names()) do
         local tokens = theme.Get(name)
-        for _, key in ipairs({ "Gold", "Mage", "Positive", "Negative", "Warning", "Dim", "Hairline", "PanelFill", "Hover", "WindowTint", "InsetTint", "BorderTint" }) do
+        for _, key in ipairs({ "Gold", "Mage", "Positive", "Negative", "Warning", "Dim", "Hairline", "PanelFill", "Hover", "WindowTint", "InsetTint", "BorderTint", "PanelBorder", "RowFill", "Rune" }) do
             T.ok(tokens[key] ~= nil, name .. " resolves " .. key)
         end
     end
@@ -72,5 +74,65 @@ T.test("a theme pick tints the window frame art, not just dividers", function()
     T.eq(ui.frame.InsetBg.vertexColor[2], 0.55, "the Midnight inset green follows")
     T.eq(ui.frame.Bg.vertexColor[1], 0.55, "Midnight tints the outer rock background")
     T.eq(ui.frame.TopBorder.vertexColor[1], 0.7, "Midnight tints the frame borders")
+    T.clean(world)
+end)
+
+T.test("themes carry panel, row-fill and rune tokens; Classic keeps surfaces invisible", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local theme = client.env.Muber.Theme
+    local classic = theme.Get("Classic")
+    T.eq(classic.PanelFill[4], 0, "Classic panel fill is transparent (border-only box)")
+    T.eq(classic.RowFill[4], 0, "Classic row fill is transparent (hover-only rows)")
+    T.eq(classic.Rune[4], 0, "Classic rune layer is hidden")
+    T.eq(classic.PanelBorder[4], 0.25, "Classic panel border keeps the hairline alpha")
+    local midnight = theme.Get("Midnight")
+    T.eq(midnight.PanelFill[4], 0.45, "Midnight panel fill is a soft navy panel")
+    T.eq(midnight.RowFill[4], 0.35, "Midnight row fill sits at the spec card alpha")
+    T.eq(midnight.Rune[4], 0.08, "Midnight rune layer is faint")
+    T.eq(midnight.PanelBorder[1], 0.6, "Midnight panel border takes the blue hairline")
+    local warm = theme.Get("Warm Tavern")
+    T.eq(warm.PanelFill[1], 0.25, "Warm Tavern panel fill is warm brown")
+    T.eq(warm.Rune[2], 0.85, "Warm Tavern rune takes the warm tint")
+    T.clean(world)
+end)
+
+T.test("the window carries a shadow and a theme-driven rune layer", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    client.env.SlashCmdList.MUBER("")
+    local ui = client.env.Muber.UI
+    T.ok(ui.shadowTex, "the window carries a shadow texture")
+    T.eq(ui.shadowTex.colorTexture[1], 0, "the shadow is black")
+    T.eq(ui.shadowTex.colorTexture[4], 0.35, "the shadow sits at 0.35 alpha")
+    T.ok(ui.runeTex, "the window carries a rune texture")
+    T.eq(ui.runeTex.texture, client.env.Muber.Constants.StarIcon, "the rune layer uses the bundled star texture")
+    T.eq(ui.runeTex.alpha, 0, "Classic hides the rune layer")
+    ui:SelectTab("settings")
+    ui.themeDropdown:select("Midnight")
+    T.eq(ui.runeTex.alpha, 0.08, "Midnight fades the rune layer in")
+    T.eq(ui.runeTex.vertexColor[1], 0.6, "Midnight tints the rune blue")
+    T.eq(client.env.Muber.Theme.MageCode(), "|cff7fb8ff", "Midnight mage names take the themed blue")
+    T.clean(world)
+end)
+
+T.test("boxed panels fill and border through the theme, rows fill through RowFill", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    client.env.SlashCmdList.MUBER("")
+    local ui = client.env.Muber.UI
+    T.eq(ui.requestBox.fill, nil, "Classic boxed panels stay border-only")
+    ui:SelectTab("portals")
+    T.eq(ui.requestRows[1].fillTex.colorTexture[4], 0, "Classic rows carry no fill")
+    ui:SelectTab("settings")
+    ui.themeDropdown:select("Midnight")
+    T.eq(ui.requestBox.fill.colorTexture[1], 0.08, "Midnight fills the request box navy")
+    T.eq(ui.requestBox.fill.colorTexture[4], 0.45, "the Midnight panel fill alpha follows")
+    T.eq(ui.requestBox.borders[1].colorTexture[1], 0.6, "Midnight borders the box in blue")
+    ui:SelectTab("portals")
+    T.eq(ui.requestRows[1].fillTex.colorTexture[4], 0.35, "Midnight fills data rows at card alpha")
     T.clean(world)
 end)

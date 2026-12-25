@@ -483,10 +483,11 @@ function UI:BuildFindTab(addTab)
     -- no-selection hint, so there is no state where the box would be empty.
     -- MUB-54 insets everything inside the box by 12px so the content clears
     -- the border.
-    -- The border reads the theme hairline at build time, so a theme
-    -- rebuild (UI:Rebuild) repaints it like every other divider.
+    -- The border reads the theme panel-border token at build time, so
+    -- a theme rebuild (UI:Rebuild) repaints it like every other panel;
+    -- the fill follows Theme.PanelFill the same way.
     self.requestBox = WidgetsMod.CreateBoxedPanel(find, 12, REQUEST_BOX_TOP,
-        LIST_WIDTH, REQUEST_BOX_HEIGHT, ThemeMod.Hairline())
+        LIST_WIDTH, REQUEST_BOX_HEIGHT, ThemeMod.PanelBorder())
 
     -- Request panel inside the box, inset 12px from the border.
     self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 24, -462, 430, "GameFontHighlight")
@@ -828,7 +829,7 @@ function UI:RefreshFind()
         row:Show()
         -- Mage blue on every driver name (MUB-60): the class color marks a
         -- person wherever a list identifies one.
-        row.nameText:SetText(ConstantsMod.MageNameColor .. UtilMod.ShortName(listing.name) .. "|r")
+        row.nameText:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(listing.name) .. "|r")
         -- The name button whispers to the listing's address, else the name.
         row.nameButton.whisperName = listing.whisperAddress or listing.name
         row.zoneText:SetText(listing.zone or "Unknown")
@@ -946,7 +947,7 @@ function UI:RefreshFind()
         -- (only GetText()), so appending to a previous value must go
         -- through a local, not the frame.
         local info = "Request a portal from " ..
-            ConstantsMod.MageNameColor .. UtilMod.ShortName(self.selectedMage) .. "|r"
+            ThemeMod.MageCode() .. UtilMod.ShortName(self.selectedMage) .. "|r"
         if not self.selectedPortal or selected.prices[self.selectedPortal] == nil then
             self.selectedPortal = FirstChoicePortal(selected)
         end
@@ -1041,7 +1042,7 @@ function UI:RefreshFind()
         elseif latest.status == "Accepted" then color = ThemeMod.PositiveCode() 
         elseif latest.status == "Declined" then color = ThemeMod.NegativeCode()  end
         self.outgoingInfo:SetText("Latest request: " ..
-            ConstantsMod.MageNameColor .. UtilMod.ShortName(latest.mage) .. "|r - " ..
+            ThemeMod.MageCode() .. UtilMod.ShortName(latest.mage) .. "|r - " ..
             (portal and portal.name or latest.portalCode) .. " - " .. color .. tostring(latest.status) .. "|r")
     else
         self.outgoingInfo:SetText("No portal requests sent.")

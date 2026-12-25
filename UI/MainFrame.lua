@@ -272,6 +272,30 @@ function UI:Show()
         frame:SetFrameStrata("DIALOG")
         frame:SetSize(FRAME_WIDTH, FRAME_HEIGHT)
         TintWindow(frame)
+        -- Drop shadow: a full-size black texture offset 2px down-right.
+        -- Only the overhang peeks out past the frame art, the only shadow
+        -- technique that works with plain textures. Theme-independent.
+        local shadow = frame:CreateTexture(nil, "BACKGROUND")
+        shadow:SetSize(FRAME_WIDTH, FRAME_HEIGHT)
+        shadow:SetPoint("TOPLEFT", frame, "TOPLEFT", 2, -2)
+        shadow:SetColorTexture(0, 0, 0, 0.35)
+        shadow:Show()
+        self.shadowTex = shadow
+        -- Faint rune motif behind the tab content, from the bundled star
+        -- texture. The theme owns its tint and alpha (Classic hides it),
+        -- so a themed window carries a motif without a new art asset.
+        local runeSize = math.floor(FRAME_WIDTH * 0.4)
+        local rune = frame:CreateTexture(nil, "BACKGROUND")
+        rune:SetSize(runeSize, runeSize)
+        rune:SetPoint("CENTER", frame, "CENTER")
+        rune:SetTexture(ConstantsMod.StarIcon)
+        local runeColor = ThemeMod.Rune()
+        if type(rune.SetVertexColor) == "function" then
+            rune:SetVertexColor(runeColor[1], runeColor[2], runeColor[3])
+        end
+        rune:SetAlpha(runeColor[4])
+        rune:Show()
+        self.runeTex = rune
         frame:SetPoint("CENTER")
         frame:SetMovable(true)
         frame:EnableMouse(true)

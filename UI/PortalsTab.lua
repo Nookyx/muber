@@ -651,7 +651,7 @@ function UI:RefreshPortals()
             end
             -- Mage blue on the customer name (MUB-60), like every other
             -- list that identifies a mage; the amount in the shared gold.
-            row.label:SetText(ConstantsMod.MageNameColor .. UtilMod.ShortName(request.customer) .. "|r  to " ..
+            row.label:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(request.customer) .. "|r  to " ..
                 (portal and portal.name or request.portalCode) .. "  " ..
                 ConstantsMod.GoldCode .. UtilMod.FormatGold(request.price or 0) .. "g|r" ..
                 muberEatsNote)
