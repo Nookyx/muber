@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.0-beta.1
+
+- Classic data rows now backfill with a dark neutral at the same alpha the other themes use, instead of bare text (MUB-123). Only the rune layer stays transparent in Classic. UI-only; no wire or saved-variable change.
+- "Request again" now hides when the driver leaves the offering list entirely (not-found drop, goodbye, prune), not just when their listing is filtered or expired (MUB-124). UI-only; no wire or saved-variable change.
+- The Find search filters as you type instead of only on Enter or focus loss (MUB-119). The search text is still session-only and never saved.
+- The request box packs the Muber Eats checks left like the portal choices (a lone water check takes the first slot), destination buttons carry their portal code beside the icon, and the Request Portal button shifts right of the widened row. UI-only; no wire or saved-variable change.
+
 ## 0.17.0-beta.11
 
 - The Classic theme now backs the select-a-driver box in a dark neutral at the same alpha the other themes use (MUB-123); its row fills and rune layer stay transparent.
