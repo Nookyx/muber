@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0-beta.10
+
+- The Settings "Theme" label now centers vertically on its dropdown (MUB-120), and section headings get more breathing room above and sit closer to their first row. Control-plus-label centering is now a midpoint-anchor rule in the project layout rules.
+- Fixed the My Portals status line showing stray hex digits: a theme token carried eight hex digits instead of six, so a color code leaked (MUB-121). The line now reads "Portal Service:".
+- The "Usual price: ... (n drivers)" line is removed entirely, along with its benchmark calculation, and the My Portals "Accept all" button is gone; requests are accepted one at a time (MUB-122). UI-only; no wire or saved-variable change.
+
 ## 0.17.0-beta.9
 
 - All dropdowns now save what you pick (MUB-118): the sound picker, theme picker and Find filters kept reverting to the default because the menu callback was treated as a method call; picks now stick and the button label follows.
