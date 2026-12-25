@@ -103,10 +103,10 @@ The overview lives in `docs/specs/README.md`; the code rules live in
      `docs/specs/KNOWLEDGE.md` per its house rules.
   4. Confirm `CHANGELOG.md` covers the behavior change (AGENTS.md git
      rules).
-  5. Move the ticket's proof rows out of the live `docs/VERIFICATION.md`:
-     append them to `docs/archive/VERIFICATION-history.md` under a dated
-     heading, or move the whole checklist section when its last open
-     ticket closes. The live checklist keeps only items still awaiting a
-     session, so closed proof never accumulates there and nobody has to
-     run a manual archive sweep.
+  5. Delete the ticket's proof rows from the live `docs/VERIFICATION.md`
+     (and the whole checklist section when its last open ticket closes).
+     Do not write history files: git history retains the deleted text,
+     the dated results table records the session outcome, and durable
+     facts live in `docs/specs/KNOWLEDGE.md` (step 3). The live
+     checklist keeps only items still awaiting a session.
 - Never delete an entry the user has not confirmed.

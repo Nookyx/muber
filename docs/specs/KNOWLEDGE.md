@@ -56,7 +56,7 @@ House rules for this file:
   text instead of rendering the escape sequences (a chat-frame or command
   entry quirk, not a texture verdict). Use the large-frame probe (a frame
   with `SetTexture`) or the `GetFileIDFromPath` / `GetAtlasInfo` dumps
-  instead. (2026-12-19 playtest, docs/archive/VERIFICATION-history.md, section 10)
+  instead. (2026-12-19 playtest, VERIFICATION.md results table)
 - MinimapButtonButton collects a frame only when `frame:GetName()` is
   non-nil; unnamed addon frames are invisible to it. (beta.7)
 - No LibStub/LibDBIcon-1.0 dependency by design: MUB-16 (0.13.0-beta.4)
@@ -273,8 +273,7 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
 - Muber is not released: beta builds may break older beta builds, so hard
   rule 13's one-release-cycle wire compatibility does not bind beta wire
   changes. Design each wire change on its own merits. Revisit at the first
-  stable release. (2026-12-21 user instruction; the entry carrying it is
-  archived in `docs/archive/DECISIONS-history.md`)
+  stable release. (2026-12-21 user instruction)
 
 ## Driver rating display (MUB-64, closed)
 
@@ -284,3 +283,18 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   beside "(no rating)" - the five-star alternative was rejected 2026-12-23.
   The driver's own rating stays in Statistics. (MUB-64, CHANGELOG
   0.15.0-beta.9/beta.12, da6b432)
+
+## Close-out and seeding (2026-12-25 beta.18 session)
+
+- `Database.Initialize` expires every `New` incoming and `Pending`
+  outgoing record on login by design, so pending requests seeded into
+  the SavedVariables file are dead on arrival. Playtest request seeds
+  are runtime-only `/run` lines (favorites and stats still go through
+  `tools/seed.lua`). (beta.11 feedback; tools/seed.lua, playtest skill)
+- `docs/archive/` was retired: closed proof and decision history are
+  deleted on close (git history retains the text), durable facts move
+  here, and `docs/DECISIONS.md` holds only the current cycle. No
+  history files are written. (2026-12-25 decision, DECISIONS.md)
+- Classic data rows backfill with a dark-neutral `RowFill` at 0.35 like
+  every other theme; only the rune layer stays transparent in Classic.
+  (MUB-123, 0.18.0-beta.1)

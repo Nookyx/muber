@@ -1,45 +1,40 @@
 # Decisions log
 
 Working surface for unattended sessions: holds only the current
-cycle's unresolved decisions. Entries move to
-`docs/archive/DECISIONS-history.md` when reviewed.
+cycle's unresolved decisions. Entries are deleted as resolutions
+land; git history retains them. Durable facts move to
+`docs/specs/KNOWLEDGE.md`. No history files are written.
 
-## 2026-12-24 - W-01..W-22 unattended implementation
-- Decision: release as `0.17.0-beta.1`, tag `v0.17.0-beta.1`.
-- Alternatives: `0.17.0.beta.1` as written in the request (rating 4/10:
-  literal, but breaks the tag/TOC exact-match convention and
-  CurseForge beta detection); `0.16.0-beta.8` (rating 2/10: W-16 and
-  the theme work are feature work, a new minor is the honest signal);
-  `0.17.0-beta.1` (rating 9/10: Policy B dash form, next minor after
-  the feature batch).
-- Why: `muber-release` skill section 1 and section 3; `tools/check.lua`
-  enforces TOC/Constants sync on the full suffixed form.
+## 2026-12-25 - beta.18 fix round, close-out, 0.18.0-beta.1
+
+- Decision: retire `docs/archive/`; delete closed proof sections and
+  decision entries on close, move durable facts to
+  `docs/specs/KNOWLEDGE.md`, and rely on git history for the rest.
+- Alternatives: keep the append-only archives (rating 5/10: they held
+  ~170 KB of closed proof nobody browses, and the archive sweep was
+  chronically lagging); delete the files but keep the policy (rating
+  3/10: the policy would recreate them next round).
+- Why: the user asked whether archiving serves a purpose against
+  KNOWLEDGE.md as the persistent doc; git already preserves every
+  deleted line, so the archives duplicated that at real maintenance
+  cost.
+- Revisit: if a future round needs an audit trail beyond git, revisit.
+- Decision: release the beta.11 feedback batch as `0.18.0-beta.1`
+  (minor bump).
+- Alternatives: `0.17.0-beta.12` (rating 5/10: keeps the line but
+  buries the feature batch - search-as-you-type, request-box labels,
+  Classic row backfill); `0.18.0-beta.1` (rating 8/10: next minor
+  after the feature batch, same pattern as 0.17.0 for the W-list).
+- Why: `muber-release` skill section 1; the batch is feature work,
+  not just fixes.
 - Revisit: maintainer can rename the next release; this tag is
   immutable once pushed.
-- Decision: file MUB-91..MUB-112, one per W row, with `docs/analysis3/`
-  as the analysis-spec record instead of 22 new spec files.
-- Alternatives: one spec per ticket (rating 3/10: duplicates grounded
-  analysis already written); one grouped ticket (rating 4/10: loses
-  per-row proof tracking).
-- Why: `muber-issues` section 2 allows the record to live where the
-  analysis lives; the tracker Spec column points at the analysis3
-  documents per row.
-- Revisit: split or merge rows freely in the tracker; ids are stable.
-- Decision: W-14 is implemented as documentation only (AGENTS.md
-  correction, VERIFICATION.md pending combat section); the in-game
-  combat proof itself stays pending for the maintainer.
-- Alternatives: gate join/leave and window creation by guess
-  (rating 2/10: exactly what analysis3 08 forbids); skip W-14
-  (rating 3/10: the AGENTS drift is real and cheap to fix).
-- Why: section 5 of the unattended skill: live-game work is the one
-  legitimate stop; everything else is finished first.
-- Revisit: run the VERIFICATION combat section and close W-14 then.
-- Decision: W-20 (away preset, request-again) is implemented despite
-  its "only if playtests ask" caveat.
-- Alternatives: skip as optional (rating 4/10); implement (rating 7/10:
-  the user explicitly ordered W-01..W-22, and both pieces are local
-  and wire-free).
-- Why: the explicit order in the request outranks the caveat in the
-  analysis.
-- Revisit: the preset and request-again are each a few lines to
-  remove; playtest feedback can drop either.
+- Decision: Classic `RowFill` becomes a dark neutral at 0.35, matching
+  the other themes; only the rune layer stays transparent in Classic.
+- Alternatives: keep Classic rows transparent and rely on hover only
+  (rating 3/10: data rows read as bare text against the themed
+  window, the MUB-123 complaint); tint Classic rows with the panel
+  fill (rating 4/10: rows would merge into the select-a-driver box).
+- Why: playtest feedback on beta.11; the dark neutral keeps Classic
+  neutral while giving rows the shared card backing.
+- Revisit: if Classic's look drifts, tune the alpha, not the hue.

@@ -18,8 +18,8 @@ them. Code rules live in `AGENTS.md`.
 - `docs/VERIFICATION.md`: the manual checklist (live sections only; the
   numbers are stable and may gap) and the dated results table. Every
   writeup step must trace to a checklist section or a spec's own procedure.
-  Closed proof sections live in `docs/archive/VERIFICATION-history.md`; do
-  not propose steps from there.
+  Closed proof sections are deleted, not archived; propose steps only from
+  live sections.
 - The released version: the writeup describes what the user can test on the
   latest published beta, not unreleased work.
 
@@ -190,17 +190,15 @@ When the user reports what they saw:
 After every round, remove what recent fixes superseded:
 
 - Checklist rows for tickets confirmed this round leave the live file per
-  `muber-issues` §3 step 5 (archived at close, not left as dead
+  `muber-issues` §3 step 5 (deleted at close, not left as dead
   checkboxes). Unchecked rows for tickets that are confirmed gone prune
   the same way; the confirmation belongs in the dated results-table row.
-- A whole checklist section moves to the archive when its last unchecked
-  row is resolved and every ticket it references is closed: move it under a
-  dated heading in `docs/archive/VERIFICATION-history.md` keeping its
-  original number, note the move in the live file's intro, and repoint any
-  doc that cited the section number (the results table keeps the original
-  number by convention). Never leave an all-checked section live, and never
-  renumber the surviving sections: the pointers in the tracker, the
-  results table and KNOWLEDGE.md are stable.
+- A whole checklist section is deleted when its last unchecked row is
+  resolved and every ticket it references is closed. Never leave an
+  all-checked section live, and never renumber the surviving sections:
+  the pointers in the tracker, the results table and KNOWLEDGE.md are
+  stable. Git history retains the deleted text; do not write history
+  files.
 - Notes that promise a re-run that already happened ("awaits the re-run
   after ..."), or point at a procedure that moved or a spec deleted with
   its closed ticket.
@@ -208,8 +206,8 @@ After every round, remove what recent fixes superseded:
 
 Keep: blocked rows with their unblock conditions, checked rows for tickets
 still awaiting confirmation, and anything still awaiting a session. The
-archive preserves closed proof; the live file holds only open items, and
-the results table is the history of what passed.
+live file holds only open items; the results table is the history of what
+passed.
 
 ## 6. After the round
 
