@@ -601,7 +601,7 @@ function UI:BuildFindTab(addTab)
             UtilMod.NameKey(latest.mage) == UtilMod.NameKey(UI.selectedMage) then
             ServicesMod.RequestPortal(latest.mage, latest.portalCode, latest.muberEats)
         end
-    end, "Re-send your latest request to the selected driver, for example if they have not replied yet or declined. The driver keeps only one open request per destination, so re-sending while the first is still open is safe.")
+    end, "Send the same portal request again.")
     self.requestAgainButton:Hide()
 
     -- The rate-driver row. Five star buttons appear while any
