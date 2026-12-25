@@ -52,6 +52,11 @@ function frameMeta:SetScript(name, fn)
     if self.kind == "FontString" and name == "OnClick" then
         error("FontString:SetScript(): Cannot assign script handler for 'onclick' (script type not supported by this object)", 2)
     end
+    -- Only Button (and its subclasses) supports OnClick: a plain Frame
+    -- rejects it the same way (beta.5 playtest, the dropdown dismiss).
+    if self.kind == "Frame" and name == "OnClick" then
+        error("Frame:SetScript(): Cannot assign script handler for 'onclick' (script type not supported by this object)", 2)
+    end
     if name == "OnEvent" then
         self.scripts.OnEvent = fn
         return

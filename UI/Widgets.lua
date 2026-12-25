@@ -194,10 +194,11 @@ function Widgets.CreateDropdown(parent, anchor, gap, y, width, options, getKey, 
     arrow:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
     dropdown.arrow = arrow
 
-    -- The dismiss frame is created before the popup so the popup draws
+    -- The dismiss layer is created before the popup so the popup draws
     -- above it: any click that is not on the popup lands here and
-    -- closes the dropdown without changing the value.
-    local dismiss = CreateFrame("Frame", nil, UIParent)
+    -- closes the dropdown without changing the value. It is a Button,
+    -- not a Frame: only buttons support the OnClick script handler.
+    local dismiss = CreateFrame("Button", nil, UIParent)
     dismiss:SetSize(4096, 4096)
     dismiss:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     if dismiss.SetFrameStrata then dismiss:SetFrameStrata("DIALOG") end
