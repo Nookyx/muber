@@ -1,8 +1,10 @@
 # MUB-125: Find request box as a checkbox list
 
-Status: design pending the user's pick. Filed 2026-12-25 from beta.1
-playtest feedback (the current request box was confirmed working; the
-user wants a redesign of the same section).
+Status: implemented on 0.18.0-beta.2, awaiting in-game confirmation.
+Filed 2026-12-25 from beta.1 playtest feedback (the current request
+box was confirmed working; the user wants a redesign of the same
+section). Decision (2026-12-25): option A, two-column list from the
+start, headings "Portal" / "Muber Eats".
 
 ## Requirement
 

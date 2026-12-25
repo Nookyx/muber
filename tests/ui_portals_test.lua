@@ -279,7 +279,7 @@ T.test("MUB-24: the price box filters input to a decimal gold amount", function(
     ui.mageRows[1]:RunScript("OnClick")
     local gold = client.env.Muber.Constants.GoldCode
     T.eq(ui.mageRows[1].cells[1].price.text, gold .. "0.50g|r", "the mage cell renders two decimals in gold")
-    T.eq(ui.destButtons[1].price.text, gold .. "0.50g|r", "the destination price renders two decimals in gold")
+    T.eq(ui.requestPortalRows[1].label.text, "Stormwind (" .. gold .. "0.50g|r)", "the portal row renders two decimals in gold")
     T.clean(world)
 end)
 
@@ -1053,9 +1053,9 @@ T.test("MUB-54: the request box is a hairline border with padded content", funct
 
     -- The content inside the box clears the border with the 12px inset.
     T.eq(ui.selectedInfo.points[1][4], 24, "the header text insets from the border")
-    T.eq(ui.destButtons[1].button.points[1][4], 24, "the destination buttons inset too")
-    T.eq(ui.foodCheck.points[1][4], 24, "the Muber Eats check insets too")
-    T.eq(ui.requestButton.points[1][4], 210, "the request button shifts right of the widened destination row")
+    T.eq(ui.requestPortalRows[1].check.points[1][4], 24, "the portal checks inset too")
+    T.eq(ui.foodCheck.points[1][4], 634, "the Muber Eats check sits in the right column")
+    T.eq(ui.requestButton.points[1][4], 430, "the request button sits between the columns")
     T.eq(ui.outgoingInfo.points[1][4], 24, "the latest-request line insets too")
 
     -- The y layout: the header (-462) through the latest request (-582,

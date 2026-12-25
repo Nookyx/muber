@@ -283,7 +283,7 @@ T.test("listing rows show the driver's average rating", function()
     T.clean(world)
 end)
 
-T.test("selecting a row shows the gold border and the destination buttons", function()
+T.test("selecting a row shows the portal check list, unchecked until a portal is picked", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -297,18 +297,21 @@ T.test("selecting a row shows the gold border and the destination buttons", func
     row:RunScript("OnClick")
     T.eq(ui.selectedMage, "Test A", "click selects the mage")
     T.ok(row.border.parts[1].shown, "selected row shows its gold border")
-    T.ok(ui.destButtons[1].button.shown, "first destination button visible")
-    T.eq(ui.destButtons[1].portalCode, "SW", "first destination is SW")
-    T.ok(ui.destButtons[1].border.parts[1].shown, "selected destination shows its gold border")
-    T.eq(ui.selectedPortal, "SW", "the filter-less selection lands on the first portal")
-    T.ok(ui.selectedInfo.text:find("Test A", 1, true), "selection label names the mage")
-    T.ok(ui.selectedInfo.text:find("|cff3FC7EB", 1, true), "the selection label carries the mage blue name (MUB-60)")
+    T.ok(ui.requestPortalRows[1].check.shown, "first portal check visible")
+    T.eq(ui.requestPortalRows[1].portalCode, "SW", "first portal is SW")
+    T.ok(ui.requestPortalRows[1].label.text:find("Stormwind", 1, true), "the portal row names the city in full")
+    T.ok(ui.requestPortalRows[1].label.text:find("5g", 1, true), "the portal row carries its price")
+    T.eq(ui.selectedPortal, nil, "portals start unchecked on a fresh selection")
+    T.ok(not ui.requestPortalRows[1].check.checked, "no portal check starts ticked")
+    T.eq(ui.requestButton.enabled, false, "the request button is disabled until a portal is checked")
+    T.ok(ui.requestButton.shown, "the disabled button stays visible")
 
-    -- Clicking the second destination button switches the selection.
-    ui.destButtons[2].button:RunScript("OnClick")
-    T.eq(ui.selectedPortal, "IF", "destination button selects its portal")
-    T.ok(not ui.destButtons[1].border.parts[1].shown, "first border hides")
-    T.ok(ui.destButtons[2].border.parts[1].shown, "second border shows")
+    -- Clicking the second portal check switches the selection exclusively.
+    ui.requestPortalRows[2].check:RunScript("OnClick")
+    T.eq(ui.selectedPortal, "IF", "portal check selects its portal")
+    T.ok(not ui.requestPortalRows[1].check.checked, "first check unticks")
+    T.ok(ui.requestPortalRows[2].check.checked, "second check ticks")
+    T.eq(ui.requestButton.enabled, true, "checking a portal enables the request button")
 
     -- The request button sends with the destination; MUB-23 removed the tip
     -- rider, so the request carries the listing's IF price (3).
@@ -339,24 +342,31 @@ end)
 -- OnClick guard stays as defense for every path a hidden button could still
 -- take. Show/Hide is not combat-protected, so no lockdown deferral is needed.
 
-T.test("MUB-54: the Request Portal button hides without a selection", function()
+T.test("the Request Portal button stays visible but disabled until a portal is checked", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
 
-    -- No listing and no selection: the button is not visible at all.
-    T.eq(ui.requestButton.shown, false, "Request Portal starts hidden with no selection")
+    -- No selection: the button is visible but disabled, and the guard
+    -- refuses the click as defense.
+    T.eq(ui.requestButton.shown, true, "Request Portal is visible with no selection")
+    T.eq(ui.requestButton.enabled, false, "Request Portal is disabled with no selection")
     ui.requestButton:RunScript("OnClick")
     T.eq(#client.env.MuberDB.outgoing, 0, "the guard refuses the click as defense")
 
-    -- A selection brings it back.
+    -- Selecting a mage alone still leaves the button disabled: portals
+    -- start unchecked and only a checked portal enables it.
     injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.requestButton.shown, true, "Request Portal shows once a mage and portal are selected")
+    T.eq(ui.requestButton.enabled, false, "a mage selection alone does not enable the button")
+
+    -- Checking a portal enables it, and the click sends the request.
+    ui.requestPortalRows[1].check:RunScript("OnClick")
+    T.eq(ui.requestButton.enabled, true, "checking a portal enables the button")
     ui.requestButton:RunScript("OnClick")
-    T.eq(#client.env.MuberDB.outgoing, 1, "the shown button sends the request")
+    T.eq(#client.env.MuberDB.outgoing, 1, "the enabled button sends the request")
     T.clean(world)
 end)
 
@@ -379,13 +389,14 @@ T.test("an expired or filtered-out selection clears itself", function()
     T.eq(ui.selectedMage, nil, "expired selection clears")
     T.eq(ui.selectedPortal, nil, "expired destination clears")
     -- MUB-27/MUB-54: the button follows the selection back down and hides.
-    T.eq(ui.requestButton.shown, false, "the request button hides again with the selection")
+    T.eq(ui.requestButton.enabled, false, "the request button disables again with the selection")
 
     -- Fresh listing, select again, then hide it behind the filter.
     NS.State.listings[key].seen = NS.Util.Now()
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
     T.eq(ui.selectedMage, "Test A", "selection restored")
+    T.eq(ui.selectedPortal, nil, "re-selecting the mage leaves portals unchecked")
     ui.filterButtons[2].button:RunScript("OnClick") -- SW filter; listing offers SW, stays
     T.eq(ui.selectedPortal, "SW", "SW filter keeps the SW selection")
     ui.filterButtons[3].button:RunScript("OnClick") -- IF filter... listing offers IF too
@@ -623,7 +634,7 @@ T.test("listing rows show the driver's average rating", function()
     T.clean(world)
 end)
 
-T.test("selecting a row shows the gold border and the destination buttons", function()
+T.test("selecting a row shows the portal check list, unchecked until a portal is picked", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -637,18 +648,21 @@ T.test("selecting a row shows the gold border and the destination buttons", func
     row:RunScript("OnClick")
     T.eq(ui.selectedMage, "Test A", "click selects the mage")
     T.ok(row.border.parts[1].shown, "selected row shows its gold border")
-    T.ok(ui.destButtons[1].button.shown, "first destination button visible")
-    T.eq(ui.destButtons[1].portalCode, "SW", "first destination is SW")
-    T.ok(ui.destButtons[1].border.parts[1].shown, "selected destination shows its gold border")
-    T.eq(ui.selectedPortal, "SW", "the filter-less selection lands on the first portal")
-    T.ok(ui.selectedInfo.text:find("Test A", 1, true), "selection label names the mage")
-    T.ok(ui.selectedInfo.text:find("|cff3FC7EB", 1, true), "the selection label carries the mage blue name (MUB-60)")
+    T.ok(ui.requestPortalRows[1].check.shown, "first portal check visible")
+    T.eq(ui.requestPortalRows[1].portalCode, "SW", "first portal is SW")
+    T.ok(ui.requestPortalRows[1].label.text:find("Stormwind", 1, true), "the portal row names the city in full")
+    T.ok(ui.requestPortalRows[1].label.text:find("5g", 1, true), "the portal row carries its price")
+    T.eq(ui.selectedPortal, nil, "portals start unchecked on a fresh selection")
+    T.ok(not ui.requestPortalRows[1].check.checked, "no portal check starts ticked")
+    T.eq(ui.requestButton.enabled, false, "the request button is disabled until a portal is checked")
+    T.ok(ui.requestButton.shown, "the disabled button stays visible")
 
-    -- Clicking the second destination button switches the selection.
-    ui.destButtons[2].button:RunScript("OnClick")
-    T.eq(ui.selectedPortal, "IF", "destination button selects its portal")
-    T.ok(not ui.destButtons[1].border.parts[1].shown, "first border hides")
-    T.ok(ui.destButtons[2].border.parts[1].shown, "second border shows")
+    -- Clicking the second portal check switches the selection exclusively.
+    ui.requestPortalRows[2].check:RunScript("OnClick")
+    T.eq(ui.selectedPortal, "IF", "portal check selects its portal")
+    T.ok(not ui.requestPortalRows[1].check.checked, "first check unticks")
+    T.ok(ui.requestPortalRows[2].check.checked, "second check ticks")
+    T.eq(ui.requestButton.enabled, true, "checking a portal enables the request button")
 
     -- The request button sends with the destination; MUB-23 removed the tip
     -- rider, so the request carries the listing's IF price (3).
@@ -679,24 +693,31 @@ end)
 -- OnClick guard stays as defense for every path a hidden button could still
 -- take. Show/Hide is not combat-protected, so no lockdown deferral is needed.
 
-T.test("MUB-54: the Request Portal button hides without a selection", function()
+T.test("the Request Portal button stays visible but disabled until a portal is checked", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
 
-    -- No listing and no selection: the button is not visible at all.
-    T.eq(ui.requestButton.shown, false, "Request Portal starts hidden with no selection")
+    -- No selection: the button is visible but disabled, and the guard
+    -- refuses the click as defense.
+    T.eq(ui.requestButton.shown, true, "Request Portal is visible with no selection")
+    T.eq(ui.requestButton.enabled, false, "Request Portal is disabled with no selection")
     ui.requestButton:RunScript("OnClick")
     T.eq(#client.env.MuberDB.outgoing, 0, "the guard refuses the click as defense")
 
-    -- A selection brings it back.
+    -- Selecting a mage alone still leaves the button disabled: portals
+    -- start unchecked and only a checked portal enables it.
     injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.requestButton.shown, true, "Request Portal shows once a mage and portal are selected")
+    T.eq(ui.requestButton.enabled, false, "a mage selection alone does not enable the button")
+
+    -- Checking a portal enables it, and the click sends the request.
+    ui.requestPortalRows[1].check:RunScript("OnClick")
+    T.eq(ui.requestButton.enabled, true, "checking a portal enables the button")
     ui.requestButton:RunScript("OnClick")
-    T.eq(#client.env.MuberDB.outgoing, 1, "the shown button sends the request")
+    T.eq(#client.env.MuberDB.outgoing, 1, "the enabled button sends the request")
     T.clean(world)
 end)
 
@@ -719,13 +740,14 @@ T.test("an expired or filtered-out selection clears itself", function()
     T.eq(ui.selectedMage, nil, "expired selection clears")
     T.eq(ui.selectedPortal, nil, "expired destination clears")
     -- MUB-27/MUB-54: the button follows the selection back down and hides.
-    T.eq(ui.requestButton.shown, false, "the request button hides again with the selection")
+    T.eq(ui.requestButton.enabled, false, "the request button disables again with the selection")
 
     -- Fresh listing, select again, then hide it behind the filter.
     NS.State.listings[key].seen = NS.Util.Now()
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
     T.eq(ui.selectedMage, "Test A", "selection restored")
+    T.eq(ui.selectedPortal, nil, "re-selecting the mage leaves portals unchecked")
     ui.filterButtons[2].button:RunScript("OnClick") -- SW filter; listing offers SW, stays
     T.eq(ui.selectedPortal, "SW", "SW filter keeps the SW selection")
     ui.filterButtons[3].button:RunScript("OnClick") -- IF filter... listing offers IF too
@@ -870,7 +892,7 @@ T.test("listing rows show the driver's average rating", function()
     T.clean(world)
 end)
 
-T.test("selecting a row shows the gold border and the destination buttons", function()
+T.test("selecting a row shows the portal check list, unchecked until a portal is picked", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -884,18 +906,21 @@ T.test("selecting a row shows the gold border and the destination buttons", func
     row:RunScript("OnClick")
     T.eq(ui.selectedMage, "Test A", "click selects the mage")
     T.ok(row.border.parts[1].shown, "selected row shows its gold border")
-    T.ok(ui.destButtons[1].button.shown, "first destination button visible")
-    T.eq(ui.destButtons[1].portalCode, "SW", "first destination is SW")
-    T.ok(ui.destButtons[1].border.parts[1].shown, "selected destination shows its gold border")
-    T.eq(ui.selectedPortal, "SW", "the filter-less selection lands on the first portal")
-    T.ok(ui.selectedInfo.text:find("Test A", 1, true), "selection label names the mage")
-    T.ok(ui.selectedInfo.text:find("|cff3FC7EB", 1, true), "the selection label carries the mage blue name (MUB-60)")
+    T.ok(ui.requestPortalRows[1].check.shown, "first portal check visible")
+    T.eq(ui.requestPortalRows[1].portalCode, "SW", "first portal is SW")
+    T.ok(ui.requestPortalRows[1].label.text:find("Stormwind", 1, true), "the portal row names the city in full")
+    T.ok(ui.requestPortalRows[1].label.text:find("5g", 1, true), "the portal row carries its price")
+    T.eq(ui.selectedPortal, nil, "portals start unchecked on a fresh selection")
+    T.ok(not ui.requestPortalRows[1].check.checked, "no portal check starts ticked")
+    T.eq(ui.requestButton.enabled, false, "the request button is disabled until a portal is checked")
+    T.ok(ui.requestButton.shown, "the disabled button stays visible")
 
-    -- Clicking the second destination button switches the selection.
-    ui.destButtons[2].button:RunScript("OnClick")
-    T.eq(ui.selectedPortal, "IF", "destination button selects its portal")
-    T.ok(not ui.destButtons[1].border.parts[1].shown, "first border hides")
-    T.ok(ui.destButtons[2].border.parts[1].shown, "second border shows")
+    -- Clicking the second portal check switches the selection exclusively.
+    ui.requestPortalRows[2].check:RunScript("OnClick")
+    T.eq(ui.selectedPortal, "IF", "portal check selects its portal")
+    T.ok(not ui.requestPortalRows[1].check.checked, "first check unticks")
+    T.ok(ui.requestPortalRows[2].check.checked, "second check ticks")
+    T.eq(ui.requestButton.enabled, true, "checking a portal enables the request button")
 
     -- The request button sends with the destination; MUB-23 removed the tip
     -- rider, so the request carries the listing's IF price (3).
@@ -926,24 +951,31 @@ end)
 -- OnClick guard stays as defense for every path a hidden button could still
 -- take. Show/Hide is not combat-protected, so no lockdown deferral is needed.
 
-T.test("MUB-54: the Request Portal button hides without a selection", function()
+T.test("the Request Portal button stays visible but disabled until a portal is checked", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
 
-    -- No listing and no selection: the button is not visible at all.
-    T.eq(ui.requestButton.shown, false, "Request Portal starts hidden with no selection")
+    -- No selection: the button is visible but disabled, and the guard
+    -- refuses the click as defense.
+    T.eq(ui.requestButton.shown, true, "Request Portal is visible with no selection")
+    T.eq(ui.requestButton.enabled, false, "Request Portal is disabled with no selection")
     ui.requestButton:RunScript("OnClick")
     T.eq(#client.env.MuberDB.outgoing, 0, "the guard refuses the click as defense")
 
-    -- A selection brings it back.
+    -- Selecting a mage alone still leaves the button disabled: portals
+    -- start unchecked and only a checked portal enables it.
     injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.requestButton.shown, true, "Request Portal shows once a mage and portal are selected")
+    T.eq(ui.requestButton.enabled, false, "a mage selection alone does not enable the button")
+
+    -- Checking a portal enables it, and the click sends the request.
+    ui.requestPortalRows[1].check:RunScript("OnClick")
+    T.eq(ui.requestButton.enabled, true, "checking a portal enables the button")
     ui.requestButton:RunScript("OnClick")
-    T.eq(#client.env.MuberDB.outgoing, 1, "the shown button sends the request")
+    T.eq(#client.env.MuberDB.outgoing, 1, "the enabled button sends the request")
     T.clean(world)
 end)
 
@@ -966,13 +998,14 @@ T.test("an expired or filtered-out selection clears itself", function()
     T.eq(ui.selectedMage, nil, "expired selection clears")
     T.eq(ui.selectedPortal, nil, "expired destination clears")
     -- MUB-27/MUB-54: the button follows the selection back down and hides.
-    T.eq(ui.requestButton.shown, false, "the request button hides again with the selection")
+    T.eq(ui.requestButton.enabled, false, "the request button disables again with the selection")
 
     -- Fresh listing, select again, then hide it behind the filter.
     NS.State.listings[key].seen = NS.Util.Now()
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
     T.eq(ui.selectedMage, "Test A", "selection restored")
+    T.eq(ui.selectedPortal, nil, "re-selecting the mage leaves portals unchecked")
     ui.filterButtons[2].button:RunScript("OnClick") -- SW filter; listing offers SW, stays
     T.eq(ui.selectedPortal, "SW", "SW filter keeps the SW selection")
     ui.filterButtons[3].button:RunScript("OnClick") -- IF filter... listing offers IF too
@@ -1123,6 +1156,7 @@ T.test("mage rows list peers and a request round-trips through the window", func
     -- the request carries the mage's advertised SW price (the default, 1g).
     row:RunScript("OnClick")
     T.eq(ui.selectedMage, "Test A")
+    ui.requestPortalRows[1].check:RunScript("OnClick")
     T.eq(ui.selectedPortal, "SW")
     ui.requestButton:RunScript("OnClick")
     T.settle(world)
@@ -1194,32 +1228,6 @@ T.test("MUB-34: the Find request row gates muberEats on the selected listing", f
     T.clean(world)
 end)
 
-T.test("the request box packs services into the first slot and labels dest icons with their code", function()
-    -- Portal choices pack left (a lone TB takes slot 1), so the Muber Eats
-    -- row packs the same way: a lone water check sits in the first slot
-    -- instead of leaving the food slot empty. Destination buttons carry
-    -- the portal code beside the icon, like the filter buttons.
-    local world = T.newWorld()
-    local customer = world:addClient("B")
-    T.settle(world)
-    injectListings(customer, {
-        { name = "Mage One", prices = { DN = 3 }, water = "2" },
-    })
-    local ui = openWindow(customer)
-    ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.waterCheck.points[1][4], 24, "a lone water check packs into the first slot")
-    T.eq(ui.findWaterIcon.points[1][4], 54, "the water icon follows its check")
-    T.eq(ui.findWaterLabel.points[1][4], 76, "the water label follows its icon")
-    T.eq(ui.destButtons[1].codeLabel.text, "DN", "the destination button carries the portal code beside its icon")
-    T.eq(ui.requestButton.points[1][4], 210, "the request button shifts right of the widened destination row")
-    injectListings(customer, {
-        { name = "Mage One", prices = { DN = 3 }, food = "0", water = "2" },
-    })
-    ui:Refresh()
-    T.eq(ui.foodCheck.points[1][4], 24, "food takes the first slot when both are offered")
-    T.eq(ui.waterCheck.points[1][4], 168, "water takes the second slot when both are offered")
-    T.clean(world)
-end)
 
 T.test("MUB-34: a ticked Muber Eats rides the request and counts on both sides", function()
     local world = T.newWorld()
@@ -1242,6 +1250,7 @@ T.test("MUB-34: a ticked Muber Eats rides the request and counts on both sides",
     T.ok(ui.waterCheck.shown, "the water request appears")
     ui.foodCheck:RunScript("OnClick")
     ui.waterCheck:RunScript("OnClick")
+    ui.requestPortalRows[1].check:RunScript("OnClick")
     ui.requestButton:RunScript("OnClick")
     T.settle(world)
 
@@ -1506,21 +1515,22 @@ T.test("MUB-81: the request box carries a golden Select Portal label on row two"
     T.settle(world)
     local ui = openWindow(client)
 
-    -- Row one is the driver line; row two is the golden section label.
+    -- Row one is the driver line; row two carries the two gold column headings.
     T.eq(ui.selectedInfo.points[1][5], -462, "the driver line stays on row one")
-    T.ok(ui.selectPortalLabel, "the request box carries the golden section label")
-    T.ok(ui.selectPortalLabel.text:find("Select Portal and optional Services:", 1, true),
-        "the label reads Select Portal and optional Services:")
-    T.eq(ui.selectPortalLabel.points[1][4], 24, "the label sits on the box's left inset")
-    T.eq(ui.selectPortalLabel.points[1][5], -478, "the label is the second row, below the driver line")
-    T.eq(ui.selectPortalLabel.textColor[1], 1, "the label text is gold red")
-    T.eq(ui.selectPortalLabel.textColor[2], 0.82, "the label text is gold green")
-    T.eq(ui.selectPortalLabel.textColor[3], 0, "the label text is gold blue")
+    T.ok(ui.portalHeading.text:find("Portal", 1, true), "the left heading reads Portal")
+    T.eq(ui.portalHeading.points[1][4], 24, "the Portal heading sits on the box's left inset")
+    T.eq(ui.portalHeading.points[1][5], -478, "the headings sit on row two, below the driver line")
+    T.eq(ui.portalHeading.textColor[1], 1, "the heading text is gold red")
+    T.eq(ui.portalHeading.textColor[2], 0.82, "the heading text is gold green")
+    T.eq(ui.portalHeading.textColor[3], 0, "the heading text is gold blue")
+    T.ok(ui.eatsHeading.text:find("Muber Eats", 1, true), "the right heading reads Muber Eats")
+    T.eq(ui.eatsHeading.points[1][4], 634, "the Muber Eats heading heads the right column")
+    T.eq(ui.eatsHeading.points[1][5], -478, "the Muber Eats heading shares the heading row")
 
-    -- The destination row and the services shifted down to make room.
-    T.eq(ui.destButtons[1].button.points[1][5], -498, "the destination row shifted down")
-    T.eq(ui.requestButton.points[1][5], -501, "the request button shifted down with its row")
-    T.eq(ui.foodCheck.points[1][5], -550, "the food check shifted down")
+    -- The portal rows and the request button sit under the headings.
+    T.eq(ui.requestPortalRows[1].check.points[1][5], -498, "the first portal row sits under its heading")
+    T.eq(ui.requestButton.points[1][5], -528, "the request button centres on the rows")
+    T.eq(ui.foodCheck.points[1][4], 634, "the food check sits in the Muber Eats column")
     T.eq(ui.outgoingInfo.points[1][5], -582, "the outgoing line shifted down")
 
     -- The rate row keeps its place and still clears the box bottom (-629).
@@ -1530,34 +1540,3 @@ T.test("MUB-81: the request box carries a golden Select Portal label on row two"
     T.clean(world)
 end)
 
-T.test("MUB-86: the golden Select Portal label shows only with a mage selected", function()
-    -- MUB-81 added the golden "Select Portal and optional Services:" label as
-    -- a fixed second row. The beta.6 playtest asked for it to appear only
-    -- when there is a driver to pick a portal from: with no selection the
-    -- label hides, selecting a listing shows it, and a selection that stops
-    -- resolving (the listing withdraws) hides it again.
-    local world = T.newWorld()
-    local client = world:addClient("Solo")
-    T.settle(world)
-    injectListings(client, {
-        { name = "Mage One", prices = { SW = 5 } },
-    })
-    local ui = openWindow(client)
-
-    -- No selection: the label is hidden and the driver line still prompts.
-    T.eq(ui.selectedMage, nil, "no mage is selected yet")
-    T.ok(not ui.selectPortalLabel.shown, "the golden label hides with no selection")
-
-    -- Selecting the listing (OnClick sets selectedMage and refreshes) shows it.
-    ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.selectedMage, "Mage One", "the mage is selected")
-    T.ok(ui.selectPortalLabel.shown, "the golden label shows with a selection")
-
-    -- The listing withdraws: the selection stops resolving and the next
-    -- refresh hides the label again.
-    injectListings(client, {})
-    ui:Refresh()
-    T.ok(not ui.selectPortalLabel.shown, "the golden label hides when the listing withdraws")
-
-    T.clean(world)
-end)

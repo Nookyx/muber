@@ -72,10 +72,12 @@ local FAV_COL_X = 1164
 -- "Disconnected" (MUB-63).
 local STATUS_VALUE_WIDTH = 230
 
--- Find tab request panel: destination buttons and the offer controls.
--- The button carries its portal code beside the icon, like the filter
--- buttons, so the width and pitch fit icon + gap + code.
-local DEST_SIZE, DEST_PITCH, DEST_MAX = 52, 58, 3
+-- Find tab request panel: portal check rows (left column) and Muber
+-- Eats checks (right column), split by a vertical hairline. Rows run
+-- top to down at one pitch under their gold headings; each row is a
+-- check, an icon and a label naming the city in full with its price.
+local PORTAL_ROW_TOP, PORTAL_ROW_PITCH, PORTAL_MAX = -498, 30, 3
+local EATS_COLUMN_X = 634
 
 -- The request box (MUB-51/MUB-54): the border outline behind the request
 -- section, from the header through the rate row (the rate row sits inside
@@ -98,17 +100,6 @@ local function DestinationsForListing(listing)
         end
     end
     return result
-end
-
--- The portal a fresh listing selection lands on: the destination filter city
--- when the listing offers it (selecting a city preselects it in the
--- request panel), else the first offered portal.
-local function FirstChoicePortal(listing)
-    if listing and UI.findFilter and listing.prices and listing.prices[UI.findFilter] ~= nil then
-        return UI.findFilter
-    end
-    local choices = DestinationsForListing(listing)
-    return choices[1] and choices[1].code or nil
 end
 
 -- A filter dropdown: the native WowStyle1 dropdown in
@@ -173,7 +164,7 @@ local function CreateMageRow(scrollChild, index)
     row.zoneText:SetJustifyH("LEFT")
 
     row.cells = {}
-    for slot = 1, DEST_MAX do
+    for slot = 1, PORTAL_MAX do
         local icon = row:CreateTexture(nil, "ARTWORK")
         icon:SetSize(PORTAL_ICON_SIZE, PORTAL_ICON_SIZE)
         icon:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -3)
@@ -243,7 +234,9 @@ local function CreateMageRow(scrollChild, index)
     row:SetScript("OnClick", SafeClick(function(self)
         if not self.mageName then return end
         UI.selectedMage = self.mageName
-        UI.selectedPortal = FirstChoicePortal(NS.State.listings[UtilMod.NameKey(self.mageName)])
+        -- A fresh selection starts unchecked: no portal and no Muber Eats
+        -- carry over from the previous driver.
+        UI.selectedPortal, UI.findFood, UI.findWater = nil, nil, nil
         UI:Refresh()
     end))
     return row
@@ -501,51 +494,58 @@ function UI:BuildFindTab(addTab)
 
     -- Request panel inside the box, inset 12px from the border.
     self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 24, -462, 430, "GameFontHighlight")
-    -- The golden section label heads the portal and services choices below
-    -- the driver line. AddHeader gives it the shared header gold at the
-    -- header font size, the same treatment as the Filter and column labels.
-    -- It only makes sense once a driver is selected, so it starts hidden and
-    -- RefreshFind toggles it with the selection.
-    self.selectPortalLabel = AddHeader(find, "Select Portal and optional Services:", 24, -478, 430)
-    self.selectPortalLabel:Hide()
-    self.destButtons = {}
-    for index = 1, DEST_MAX do
-        local x = 24 + (index - 1) * DEST_PITCH
-        local button = CreateFrame("Button", nil, find)
-        button:SetSize(DEST_SIZE, 34)
-        button:SetPoint("TOPLEFT", find, "TOPLEFT", x, -498)
-        button:RegisterForClicks("LeftButtonUp")
-        local icon = button:CreateTexture(nil, "ARTWORK")
-        icon:SetSize(16, 16)
-        icon:SetPoint("LEFT", button, "LEFT", 3, 0)
-        -- The portal code beside the icon, like the filter buttons, so
-        -- the destination reads without hovering for the tooltip.
-        local codeLabel = button:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        codeLabel:SetPoint("LEFT", icon, "RIGHT", 3, 0)
-        codeLabel:SetJustifyH("LEFT")
-        button:SetScript("OnClick", SafeClick(function(self)
+    -- Two gold column headings under the driver line, one per request
+    -- column (the same AddHeader gold as the Filter and column labels).
+    -- They only make sense once a driver is selected, so they start
+    -- hidden and RefreshFind toggles them with the selection.
+    self.portalHeading = AddHeader(find, "Portal", 24, -478, 120)
+    self.portalHeading:Hide()
+    self.eatsHeading = AddHeader(find, "Muber Eats", EATS_COLUMN_X, -478, 120)
+    self.eatsHeading:Hide()
+    -- The vertical hairline between the portal rows and the Muber Eats
+    -- column, spanning the rows like the My Portals divider.
+    local requestColumnDivider = find:CreateTexture(nil, "ARTWORK")
+    requestColumnDivider:SetSize(1, 84)
+    requestColumnDivider:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X - 14, PORTAL_ROW_TOP)
+    local dividerHairline = ThemeMod.Hairline()
+    requestColumnDivider:SetColorTexture(dividerHairline[1], dividerHairline[2], dividerHairline[3], dividerHairline[4])
+    requestColumnDivider:Hide()
+    self.requestColumnDivider = requestColumnDivider
+
+    -- Portal check rows, one per portal the selected listing offers
+    -- (max 3), top to down. Checking one deselects the others; the
+    -- tooltip rides on the check itself.
+    self.requestPortalRows = {}
+    for index = 1, PORTAL_MAX do
+        local check = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+        check:SetSize(24, 24)
+        check:SetPoint("TOPLEFT", find, "TOPLEFT", 24, PORTAL_ROW_TOP - (index - 1) * PORTAL_ROW_PITCH)
+        check:SetScript("OnClick", SafeClick(function(self)
             if not self.portalCode then return end
-            UI.selectedPortal = self.portalCode
+            UI.selectedPortal = (UI.selectedPortal == self.portalCode) and nil or self.portalCode
             UI:Refresh()
         end))
-        button:Hide()
-        local price = CreateLabel(find, "", x - 6, -534, DEST_SIZE + 12, "GameFontDisable")
-        price:SetJustifyH("CENTER")
-        price:Hide()
-        self.destButtons[#self.destButtons + 1] = {
-            button = button, icon = icon, codeLabel = codeLabel, price = price,
-            border = AddSelectionBorder(button, DEST_SIZE, 34),
+        local icon = find:CreateTexture(nil, "ARTWORK")
+        icon:SetSize(24, 24)
+        icon:SetPoint("LEFT", check, "RIGHT", 8, 0)
+        local label = CreateLabel(find, "", 0, 0, 230, "GameFontHighlight")
+        label:ClearAllPoints()
+        label:SetPoint("LEFT", icon, "RIGHT", 8, 0)
+        check:Hide()
+        icon:Hide()
+        label:Hide()
+        self.requestPortalRows[#self.requestPortalRows + 1] = {
+            check = check, icon = icon, label = label, portalCode = nil,
         }
     end
 
     -- The requester pays the listing's advertised price, so the
-    -- request button carries the destination alone, centered against the
-    -- destination-button row. RefreshFind hides it entirely while no mage
-    -- and portal are selected (MUB-54: the disabled grey block read as
-    -- dead weight inside the box); a hidden button cannot show a tooltip,
-    -- so none shows in that state. The OnClick guard below stays as
-    -- defense for every path a hidden button could still take.
-    self.requestButton = CreateButton(find, "Request Portal", 210, -501, 140, 26, function()
+    -- request button carries the destination alone, sitting between the
+    -- two columns at the middle row. It stays visible but disabled
+    -- until a portal check is ticked: food and water alone never
+    -- enable it. The OnClick guard below stays as defense for every
+    -- path a disabled button could still take.
+    self.requestButton = CreateButton(find, "Request Portal", 430, -528, 140, 26, function()
         if UI.selectedMage and UI.selectedPortal then
             -- The ticked muberEats ride as the request flag.
             -- Only shown checks contribute (RefreshFind clears a hidden
@@ -557,16 +557,20 @@ function UI:BuildFindTab(addTab)
             ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal, muberEats)
         end
     end)
-    self.requestButton:Hide()
+    self.requestButton:SetEnabled(false)
+    self.requestButton:Show()
 
     -- The Muber Eats request row. Each check shows only when the
     -- selected Driver offers that Muber Eats (RefreshFind gates on the
     -- listing) and the label carries the offered price. Built hidden so a
     -- client with no selection never shows a stale row; the click toggles
     -- the rider-side flag and re-syncs through RefreshFind.
+    -- The Muber Eats checks live in the right column, same row shape as
+    -- the portal rows: check, icon, label. RefreshFind packs the offered
+    -- checks from the first row, so a lone water takes the top row.
     self.foodCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
     self.foodCheck:SetSize(24, 24)
-    self.foodCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 24, -550)
+    self.foodCheck:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X, PORTAL_ROW_TOP)
     self.foodCheck:SetScript("OnClick", SafeClick(function()
         UI.findFood = not UI.findFood
         UI:Refresh()
@@ -579,23 +583,27 @@ function UI:BuildFindTab(addTab)
     -- branch hid the My Portals offer icons whenever no listing was
     -- selected - the missing-icons bug this naming prevents.
     self.findFoodIcon = find:CreateTexture(nil, "ARTWORK")
-    self.findFoodIcon:SetSize(18, 18)
-    self.findFoodIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 54, -553)
+    self.findFoodIcon:SetSize(24, 24)
+    self.findFoodIcon:SetPoint("LEFT", self.foodCheck, "RIGHT", 8, 0)
     self.findFoodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
-    self.findFoodLabel = CreateLabel(find, "", 76, -556, 84, "GameFontHighlight")
+    self.findFoodLabel = CreateLabel(find, "", 0, 0, 140, "GameFontHighlight")
+    self.findFoodLabel:ClearAllPoints()
+    self.findFoodLabel:SetPoint("LEFT", self.findFoodIcon, "RIGHT", 8, 0)
     self.waterCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
     self.waterCheck:SetSize(24, 24)
-    self.waterCheck:SetPoint("TOPLEFT", find, "TOPLEFT", 168, -550)
+    self.waterCheck:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X, PORTAL_ROW_TOP - PORTAL_ROW_PITCH)
     self.waterCheck:SetScript("OnClick", SafeClick(function()
         UI.findWater = not UI.findWater
         UI:Refresh()
     end))
     SetControlTooltip(self.waterCheck, "Request conjured water with the portal.")
     self.findWaterIcon = find:CreateTexture(nil, "ARTWORK")
-    self.findWaterIcon:SetSize(18, 18)
-    self.findWaterIcon:SetPoint("TOPLEFT", find, "TOPLEFT", 198, -553)
+    self.findWaterIcon:SetSize(24, 24)
+    self.findWaterIcon:SetPoint("LEFT", self.waterCheck, "RIGHT", 8, 0)
     self.findWaterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
-    self.findWaterLabel = CreateLabel(find, "", 220, -556, 84, "GameFontHighlight")
+    self.findWaterLabel = CreateLabel(find, "", 0, 0, 140, "GameFontHighlight")
+    self.findWaterLabel:ClearAllPoints()
+    self.findWaterLabel:SetPoint("LEFT", self.findWaterIcon, "RIGHT", 8, 0)
     self.foodCheck:Hide()
     self.findFoodIcon:Hide()
     self.findFoodLabel:Hide()
@@ -958,13 +966,13 @@ function UI:RefreshFind()
     -- behind, which kept the Request again gate matching a driver who
     -- was no longer in the list.
     if not selected and self.selectedMage then
-        self.selectedMage, self.selectedPortal = nil, nil
+        self.selectedMage, self.selectedPortal, self.findFood, self.findWater = nil, nil, nil, nil
     end
     if selected then
         local expired = UtilMod.Now() - (selected.seen or 0) > ConstantsMod.ListingTTLFor(selected)
         local hidden = self.findFilter and (selected.prices or {})[self.findFilter] == nil
         if expired or hidden then
-            self.selectedMage, self.selectedPortal = nil, nil
+            self.selectedMage, self.selectedPortal, self.findFood, self.findWater = nil, nil, nil, nil
             selected = nil
         end
     end
@@ -975,44 +983,50 @@ function UI:RefreshFind()
         -- through a local, not the frame.
         local info = "Request a portal from " ..
             ThemeMod.MageCode() .. UtilMod.ShortName(self.selectedMage) .. "|r"
-        if not self.selectedPortal or selected.prices[self.selectedPortal] == nil then
-            self.selectedPortal = FirstChoicePortal(selected)
+        -- Portals start unchecked: a check the listing no longer offers
+        -- clears instead of falling back to another portal.
+        if self.selectedPortal and selected.prices[self.selectedPortal] == nil then
+            self.selectedPortal = nil
         end
         self.selectedInfo:SetText(info)
-        -- The golden label heads the choices below the driver line; it only
-        -- belongs there while a driver is actually selected.
-        self.selectPortalLabel:Show()
+        -- The column headings head the choices below the driver line;
+        -- they only belong there while a driver is actually selected.
+        self.portalHeading:Show()
+        self.eatsHeading:Show()
+        self.requestColumnDivider:Show()
     else
         self.selectedInfo:SetText("Select a Driver above to request a portal.")
-        self.selectPortalLabel:Hide()
-        self.selectedPortal = nil
+        self.portalHeading:Hide()
+        self.eatsHeading:Hide()
+        self.requestColumnDivider:Hide()
+        self.selectedPortal, self.findFood, self.findWater = nil, nil, nil
     end
 
-    -- Destination buttons: one per portal the selected listing offers
-    -- (max 3), price below, gold border on UI.selectedPortal.
+    -- Portal check rows: one per portal the selected listing offers
+    -- (max 3), top to down. The check mirrors UI.selectedPortal and the
+    -- tooltip rides on the check itself.
     local choices = selected and DestinationsForListing(selected) or {}
-    for index, entry in ipairs(self.destButtons) do
+    for index, entry in ipairs(self.requestPortalRows) do
         local portal = choices[index]
         if portal then
             local price = selected.prices[portal.code]
+            entry.check:Show()
+            entry.check.portalCode = portal.code -- the OnClick reads self.portalCode
+            entry.check:SetChecked(self.selectedPortal == portal.code)
             entry.icon:SetTexture(portal.icon)
             entry.icon:Show()
-            entry.codeLabel:SetText(portal.code)
-            entry.codeLabel:Show()
-            entry.price:SetText(price == 0 and ThemeMod.PositiveCode() .. "FREE|r" or (ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r"))
-            entry.price:Show()
-            entry.button:Show()
+            entry.label:SetText(portal.name .. " (" ..
+                (price == 0 and ThemeMod.PositiveCode() .. "FREE|r"
+                    or (ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r")) .. ")")
+            entry.label:Show()
             entry.portalCode = portal.code
-            entry.button.portalCode = portal.code -- the OnClick reads self.portalCode
-            if self.selectedPortal == portal.code then entry.border:Show() else entry.border:Hide() end
-            SetControlTooltip(entry.button, "Request a portal to " .. portal.name .. ".")
+            SetControlTooltip(entry.check, "Request a portal to " .. portal.name .. ".")
         else
-            entry.button:Hide()
-            entry.price:Hide()
-            entry.codeLabel:Hide()
-            entry.border:Hide()
+            entry.check:Hide()
+            entry.icon:Hide()
+            entry.label:Hide()
             entry.portalCode = nil
-            entry.button.portalCode = nil
+            entry.check.portalCode = nil
         end
     end
 
@@ -1023,12 +1037,13 @@ function UI:RefreshFind()
     -- The find* handles are the Find request row's own widgets; the
     -- My Portals offer row's foodIcon/waterIcon are never touched here, so a
     -- Find refresh can no longer hide them.
-    -- The Muber Eats row packs left in slot order (food, then water),
-    -- like the portal choices: a lone water takes the first slot instead
-    -- of leaving the food slot empty. Each group re-anchors from the
-    -- tab frame on every refresh, so the packing survives a listing
-    -- that offers only one of them.
-    local serviceSlotX = 24
+    -- The Muber Eats column packs top to down in offer order (food,
+    -- then water), like the portal rows: a lone water takes the first
+    -- eats row instead of leaving the food row empty. The check
+    -- re-anchors from the tab frame on every refresh; the icon and
+    -- label ride on it with LEFT anchors, so the packing survives a
+    -- listing that offers only one of them.
+    local eatsRow = 0
     if selected and selected.food ~= nil then
         self.foodCheck:Show()
         self.findFoodIcon:Show()
@@ -1040,12 +1055,8 @@ function UI:RefreshFind()
                 or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.food) .. "g|r")) .. ")")
         self.findFoodLabel:Show()
         self.foodCheck:ClearAllPoints()
-        self.foodCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", serviceSlotX, -550)
-        self.findFoodIcon:ClearAllPoints()
-        self.findFoodIcon:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", serviceSlotX + 30, -553)
-        self.findFoodLabel:ClearAllPoints()
-        self.findFoodLabel:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", serviceSlotX + 52, -556)
-        serviceSlotX = serviceSlotX + 144
+        self.foodCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", EATS_COLUMN_X, PORTAL_ROW_TOP - eatsRow * PORTAL_ROW_PITCH)
+        eatsRow = eatsRow + 1
         -- The check mirrors the rider-side flag (the same resync pattern as
         -- the free and destination checks): the harness does not toggle on
         -- click, and a real click toggles the widget itself, so both paths
@@ -1065,11 +1076,7 @@ function UI:RefreshFind()
                 or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.water) .. "g|r")) .. ")")
         self.findWaterLabel:Show()
         self.waterCheck:ClearAllPoints()
-        self.waterCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", serviceSlotX, -550)
-        self.findWaterIcon:ClearAllPoints()
-        self.findWaterIcon:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", serviceSlotX + 30, -553)
-        self.findWaterLabel:ClearAllPoints()
-        self.findWaterLabel:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", serviceSlotX + 52, -556)
+        self.waterCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", EATS_COLUMN_X, PORTAL_ROW_TOP - eatsRow * PORTAL_ROW_PITCH)
         self.waterCheck:SetChecked(not not self.findWater)
     else
         self.waterCheck:Hide()
@@ -1131,12 +1138,11 @@ function UI:RefreshFind()
         self.rateRatedLabel:Hide()
     end
 
-    -- The request button must not show without an offering mage selected.
-    -- MUB-54: it hides entirely instead of grey-ing out, so the request box
-    -- never carries a dead block. Show/Hide is not combat-protected, but
-    -- the refresh treats it like the other lockdown-sensitive state changes:
-    -- it applies only outside combat and the next refresh re-applies it.
-    -- The OnClick guard stays as defense either way.
+    -- The request button stays visible but disables until a portal check
+    -- is ticked; food and water alone never enable it. SetEnabled is
+    -- lockdown-sensitive, so it applies only outside combat and the
+    -- next refresh re-applies it. The OnClick guard stays as defense
+    -- either way.
     local canRequest = self.selectedMage ~= nil and self.selectedPortal ~= nil
-    if UtilMod.CanMutateUI() then self.requestButton:SetShown(canRequest) end
+    if UtilMod.CanMutateUI() then self.requestButton:SetEnabled(canRequest) end
 end

@@ -65,7 +65,7 @@ T.test("mages get five tabs and non-mages get four, with no offering side", func
     T.eq(gruntUI.requestSeparator, nil, "no request separator for a non-mage")
     T.ok(gruntUI.mageScroll, "the mage list survives for everyone")
     T.ok(gruntUI.requestButton, "the Request Portal button survives for everyone")
-    T.eq(#gruntUI.destButtons, 3, "destination buttons survive for everyone")
+    T.eq(#gruntUI.requestPortalRows, 3, "portal check rows survive for everyone")
 
     -- Selecting the missing tab is a silent no-op.
     gruntUI:SelectTab("portals")

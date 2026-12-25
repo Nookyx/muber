@@ -28,6 +28,7 @@ T.test("MUB-35: the rider rates an accepted ride from the Find tab", function()
     -- Book the ride through the window (the round-trip flow above).
     local ui = openWindow(customer)
     ui.mageRows[1]:RunScript("OnClick")
+    ui.requestPortalRows[1].check:RunScript("OnClick")
     ui.requestButton:RunScript("OnClick")
     T.settle(world)
     local mageUI = openWindow(mage)
