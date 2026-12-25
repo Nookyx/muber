@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.0-beta.7
+
+- Dropdowns rebuilt on Blizzard's native WowStyle1DropdownTemplate with a MenuUtil radio menu (MUB-116), replacing the hand-built popup: the buttons now look like the client's own dropdowns and close on re-click, click-away and ESC through the Menu manager. UI-only; no wire or saved-variable change.
+- Themes now recolor the whole window: the frame's rock background, marble inset and borders take per-theme tints, on top of the existing divider, hover and text tokens. UI-only; no wire or saved-variable change.
+
 ## 0.17.0-beta.6
 
 - Fixed a Lua error when opening the window: the dropdown click-away layer was a plain Frame, which rejects OnClick; it is now a Button. UI-only; no wire or saved-variable change.
