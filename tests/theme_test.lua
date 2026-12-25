@@ -13,7 +13,7 @@ T.test("W-06: Classic tokens equal today's literals and every theme resolves", f
     T.eq(classic.Gold, client.env.Muber.Constants.GoldColor, "Classic gold is the shared gold")
     for _, name in ipairs(theme.Names()) do
         local tokens = theme.Get(name)
-        for _, key in ipairs({ "Gold", "Mage", "Positive", "Negative", "Warning", "Dim", "Hairline", "PanelFill", "Hover" }) do
+        for _, key in ipairs({ "Gold", "Mage", "Positive", "Negative", "Warning", "Dim", "Hairline", "PanelFill", "Hover", "WindowTint", "InsetTint", "BorderTint" }) do
             T.ok(tokens[key] ~= nil, name .. " resolves " .. key)
         end
     end
@@ -37,14 +37,7 @@ T.test("W-06: the theme dropdown saves the pick and repaints the menu label", fu
     local ui = client.env.Muber.UI
     T.ok(ui.themeMenuButton, "theme menu button exists")
     T.eq(ui.themeMenuButton.text, "Classic", "menu reads the saved theme")
-    ui.themeMenuButton:GetScript("OnClick")(ui.themeMenuButton)
-    T.ok(ui.themePopup.shown, "popup opens")
-    local picked
-    for _, item in ipairs(ui.themeItems) do
-        if item.themeName == "Midnight" then picked = item end
-    end
-    T.ok(picked, "Midnight is offered")
-    picked:GetScript("OnClick")(picked)
+    ui.themeDropdown:select("Midnight")
     T.eq(client.env.MuberDB.settings.theme, "Midnight", "pick persists")
     T.eq(ui.themeMenuButton.text, "Midnight", "menu label follows the pick")
     T.clean(world)
@@ -58,15 +51,26 @@ T.test("F5: picking a theme rebuilds the window and stays on Settings", function
     local ui = client.env.Muber.UI
     ui:SelectTab("settings")
     local oldFrame = ui.frame
-    local midnight
-    for _, item in ipairs(ui.themeItems) do
-        if item.themeName == "Midnight" then midnight = item end
-    end
-    T.ok(midnight, "the theme popup carries a Midnight row")
-    midnight:RunScript("OnClick")
+    ui.themeDropdown:select("Midnight")
     T.eq(client.env.MuberDB.settings.theme, "Midnight", "the choice saves")
     T.ok(ui.frame ~= oldFrame, "the window frame is rebuilt, not just refreshed")
     T.eq(ui.activeTab, "settings", "the rebuild returns to the Settings tab")
     T.ok(ui.themeMenuButton.text:find("Midnight", 1, true), "the menu button reads the new theme")
+    T.clean(world)
+end)
+
+T.test("a theme pick tints the window frame art, not just dividers", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    client.env.SlashCmdList.MUBER("")
+    local ui = client.env.Muber.UI
+    T.eq(ui.frame.InsetBg.vertexColor[1], 1, "Classic tints the inset art white (no visible change)")
+    ui:SelectTab("settings")
+    ui.themeDropdown:select("Midnight")
+    T.eq(ui.frame.InsetBg.vertexColor[1], 0.45, "Midnight tints the inset background blue")
+    T.eq(ui.frame.InsetBg.vertexColor[2], 0.55, "the Midnight inset green follows")
+    T.eq(ui.frame.Bg.vertexColor[1], 0.55, "Midnight tints the outer rock background")
+    T.eq(ui.frame.TopBorder.vertexColor[1], 0.7, "Midnight tints the frame borders")
     T.clean(world)
 end)

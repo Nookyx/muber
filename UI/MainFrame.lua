@@ -104,7 +104,7 @@ function UI:SelectTab(id)
     if not tab then return end
     if not UtilMod.CanMutateUI() then return end
     self.activeTab = id
-    -- A dropdown popup is parented to UIParent, so hiding its tab
+    -- An open menu is parented outside the tab, so hiding its tab
     -- would leave it floating; close it on every tab switch.
     if WidgetsMod.CloseOpenDropdown then WidgetsMod.CloseOpenDropdown() end
     for tabId, entry in pairs(self.tabs) do
@@ -234,6 +234,33 @@ end
 -- frame uniquely or the new tab content would layer on the old window.
 local frameCounter = 0
 
+-- Recolor the window frame's own art per theme: the template's named
+-- textures (rock Bg, marble InsetBg, title band and every border
+-- piece) take SetVertexColor, which multiplies the shipped textures.
+-- Classic tints are white, so the default look is unchanged; a theme
+-- pick rebuilds the window, so this runs on the fresh frame.
+local function TintWindow(frame)
+    local function tint(keys, color)
+        for _, key in ipairs(keys) do
+            local tex = frame[key]
+            if tex and type(tex.SetVertexColor) == "function" then
+                tex:SetVertexColor(color[1], color[2], color[3])
+            end
+        end
+    end
+    tint({ "Bg", "TitleBg", "TopTileStreaks" }, ThemeMod.WindowTint())
+    tint({ "InsetBg" }, ThemeMod.InsetTint())
+    tint({
+        "TopLeftCorner", "TopRightCorner", "TopBorder",
+        "BotLeftCorner", "BotRightCorner", "BottomBorder",
+        "LeftBorder", "RightBorder",
+        "InsetBorderTopLeft", "InsetBorderTopRight",
+        "InsetBorderBottomLeft", "InsetBorderBottomRight",
+        "InsetBorderTop", "InsetBorderBottom",
+        "InsetBorderLeft", "InsetBorderRight",
+    }, ThemeMod.BorderTint())
+end
+
 function UI:Show()
     if not self.frame then
         frameCounter = frameCounter + 1
@@ -244,6 +271,7 @@ function UI:Show()
         -- Blizzard popup layer the window should not hide under.
         frame:SetFrameStrata("DIALOG")
         frame:SetSize(FRAME_WIDTH, FRAME_HEIGHT)
+        TintWindow(frame)
         frame:SetPoint("CENTER")
         frame:SetMovable(true)
         frame:EnableMouse(true)

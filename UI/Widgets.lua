@@ -115,166 +115,89 @@ function Widgets.AddHeader(parent, text, x, y, width)
     return label
 end
 
--- Shared dropdown built from Blizzard primitives verified against the
--- Forever shipped UI source: a UIPanelButtonTemplate button with the
--- scroll-down arrow texture (Interface\ChatFrame\UI-ChatIcon-ScrollDown-Up,
--- the one UIDropDownMenuButtonTemplate itself uses), a BackdropTemplate
--- popup, radio-check textures on the rows (Interface\Common\
--- UI-DropDownRadioChecks, bottom-left quadrant, as in
--- UIDropDownMenuButtonTemplate), FULLSCREEN_DIALOG strata above the
--- window and its row hovers, and registration in UISpecialFrames so
--- ESC closes it. The classic UIDropDownMenu API does exist on Forever
--- (Blizzard_SharedXML loads its Mainline file), but its template is
--- CharacterCreate glue art over three shared single-column lists with
--- a securecall initializer; Muber needs themed fills and fixed
--- widths, so the popup is hand-built on the primitives instead.
--- Every popup is a single column. A full-screen dismiss frame under
--- the popup closes it on any click away without changing the value;
--- re-clicking the button and picking a row close it too.
--- opts: itemWidth, itemHeight (20), pitchY, pad (4). Returns
--- { button, popup, items, refresh, open, close, toggle }.
-local openDropdown = nil
+-- Shared dropdown on Blizzard's native WowStyle1DropdownTemplate: a
+-- DropdownButton whose menu is a MenuUtil radio menu (MenuStyle1, the
+-- default MenuVariants mixin). The Menu manager owns the open/close
+-- behavior, so re-clicking the button, clicking away and ESC close
+-- natively, and the selected row wears the menu's own radio tick.
+-- Setup is guarded: without MenuUtil the button still builds and
+-- refresh still drives its label, the menu just does not register.
+-- opts: position (x, y) for a free-placed button. Returns
+-- { button, refresh, open, close, toggle, select, entries }.
 local dropdownCounter = 0
 
 function Widgets.CloseOpenDropdown()
-    if openDropdown then openDropdown:close() end
+    if type(Menu) == "table" and type(Menu.GetManager) == "function" then
+        local manager = Menu.GetManager()
+        if manager and type(manager.CloseMenus) == "function" then
+            manager:CloseMenus()
+        end
+    end
 end
 
 function Widgets.CreateDropdown(parent, anchor, gap, y, width, options, getKey, setKey, tooltip, opts)
     opts = opts or {}
-    local pad = opts.pad or 4
-    local itemHeight = opts.itemHeight or 20
-    local pitchY = opts.pitchY or 24
-    local itemWidth = opts.itemWidth or (width - 2 * pad)
-    local height = #options * pitchY + 2 * pad
+    dropdownCounter = dropdownCounter + 1
+    local button = CreateFrame("DropdownButton", "MuberDropdown" .. dropdownCounter, parent, "WowStyle1DropdownTemplate")
+    button:SetSize(width, 25)
+    if opts.position then
+        button:SetPoint("TOPLEFT", parent, "TOPLEFT", opts.position[1], opts.position[2])
+    else
+        button:SetPoint("LEFT", anchor, "RIGHT", gap, 0)
+        button:SetPoint("TOP", parent, "TOP", 0, y)
+    end
+    if tooltip and type(button.SetTooltip) == "function" then
+        button:SetTooltip(function(menuTooltip)
+            if type(GameTooltip_SetTitle) == "function" then
+                GameTooltip_SetTitle(menuTooltip, tooltip)
+            end
+        end)
+    end
 
-    local dropdown = {}
+    local dropdown = { button = button, entries = options }
     local function Refresh()
         local current = getKey()
         local label = options[1] and options[1].label
         for _, option in ipairs(options) do
             if option.key == current then label = option.label end
         end
-        dropdown.button:SetText(label or "")
-        for _, item in ipairs(dropdown.items or {}) do
-            if item.key == current then item.check:Show() else item.check:Hide() end
-        end
+        button:SetText(label or "")
     end
     dropdown.refresh = Refresh
+    -- Called as dropdown:select(key), so the first argument is the
+    -- dropdown wrapper, not the key.
+    local function Select(_, data)
+        setKey(data)
+        Refresh()
+    end
+    dropdown.select = Select
     local function Close()
-        if openDropdown == dropdown then openDropdown = nil end
-        dropdown.popup:Hide()
-        dropdown.dismiss:Hide()
+        if type(button.CloseMenu) == "function" then button:CloseMenu() end
     end
     dropdown.close = Close
     local function Open()
-        if openDropdown and openDropdown ~= dropdown then openDropdown:close() end
-        Refresh()
-        dropdown.dismiss:Show()
-        dropdown.popup:Show()
-        openDropdown = dropdown
+        if type(button.OpenMenu) == "function" then button:OpenMenu() end
     end
     dropdown.open = Open
     local function Toggle()
-        if dropdown.popup.shown then Close() else Open() end
+        if type(button.IsMenuOpen) == "function" and button:IsMenuOpen() then
+            Close()
+        else
+            Open()
+        end
     end
     dropdown.toggle = Toggle
 
-    dropdown.button = Widgets.CreateButton(parent, "", 0, 0, width, 24, Toggle, tooltip)
-    dropdown.button:ClearAllPoints()
-    if opts.position then
-        dropdown.button:SetPoint("TOPLEFT", parent, "TOPLEFT", opts.position[1], opts.position[2])
-    else
-        dropdown.button:SetPoint("LEFT", anchor, "RIGHT", gap, 0)
-        dropdown.button:SetPoint("TOP", parent, "TOP", 0, y)
-    end
-    local arrow = dropdown.button:CreateTexture(nil, "ARTWORK")
-    arrow:SetSize(16, 16)
-    arrow:SetPoint("RIGHT", dropdown.button, "RIGHT", -4, 0)
-    arrow:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
-    dropdown.arrow = arrow
-
-    -- The dismiss layer is created before the popup so the popup draws
-    -- above it: any click that is not on the popup lands here and
-    -- closes the dropdown without changing the value. It is a Button,
-    -- not a Frame: only buttons support the OnClick script handler.
-    local dismiss = CreateFrame("Button", nil, UIParent)
-    dismiss:SetSize(4096, 4096)
-    dismiss:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-    if dismiss.SetFrameStrata then dismiss:SetFrameStrata("DIALOG") end
-    dismiss:EnableMouse(true)
-    dismiss:SetScript("OnClick", Widgets.SafeClick(Close))
-    if dismiss.EnableKeyboard then dismiss:EnableKeyboard(true) end
-    dismiss:SetScript("OnKeyDown", function(_, key) if key == "ESCAPE" then Close() end end)
-    dismiss:Hide()
-    dropdown.dismiss = dismiss
-
-    dropdownCounter = dropdownCounter + 1
-    local popup = CreateFrame("Frame", "MuberDropdownPopup" .. dropdownCounter, UIParent, "BackdropTemplate")
-    if popup.SetFrameStrata then popup:SetFrameStrata("FULLSCREEN_DIALOG") end
-    if popup.SetToplevel then popup:SetToplevel(true) end
-    if popup.SetClampedToScreen then popup:SetClampedToScreen(true) end
-    popup:SetSize(width, height)
-    popup:SetPoint("TOPLEFT", dropdown.button, "BOTTOMLEFT", 0, -4)
-    if popup.SetBackdrop then
-        popup:SetBackdrop({
-            bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-            tile = true, tileSize = 16, edgeSize = 16,
-            insets = { left = 4, right = 4, top = 4, bottom = 4 },
-        })
-        local panelFill = ThemeMod.PanelFill()
-        popup:SetBackdropColor(panelFill[1], panelFill[2], panelFill[3], panelFill[4])
-        local hairline = ThemeMod.Hairline()
-        popup:SetBackdropBorderColor(hairline[1], hairline[2], hairline[3])
-    else
-        local fill = popup:CreateTexture(nil, "BACKGROUND")
-        fill:SetSize(width, height)
-        fill:SetPoint("TOPLEFT", popup, "TOPLEFT")
-        local panelFill = ThemeMod.PanelFill()
-        fill:SetColorTexture(panelFill[1], panelFill[2], panelFill[3], panelFill[4])
-        Widgets.CreateBoxedPanel(popup, 0, 0, width, height, ThemeMod.Hairline())
-    end
-    if popup.EnableKeyboard then popup:EnableKeyboard(true) end
-    popup:SetScript("OnKeyDown", function(_, key) if key == "ESCAPE" then Close() end end)
-    -- ESC through the client's special-frames list, as Blizzard frames do.
-    if type(UISpecialFrames) == "table" and popup.GetName then
-        local name = popup:GetName()
-        if name then UISpecialFrames[#UISpecialFrames + 1] = name end
-    end
-    dropdown.popup = popup
-
-    dropdown.items = {}
-    for index, option in ipairs(options) do
-        local item = CreateFrame("Button", nil, popup)
-        item:SetSize(itemWidth, itemHeight)
-        item:SetPoint("TOPLEFT", popup, "TOPLEFT", pad, -(pad + (index - 1) * pitchY))
-        item:RegisterForClicks("LeftButtonUp")
-        item:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
-        local check = item:CreateTexture(nil, "ARTWORK")
-        check:SetSize(16, 16)
-        check:SetPoint("LEFT", item, "LEFT", 4, 0)
-        check:SetTexture("Interface\\Common\\UI-DropDownRadioChecks")
-        check:SetTexCoord(0, 0.5, 0.5, 1.0)
-        check:Hide()
-        local text = item:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        text:SetPoint("LEFT", item, "LEFT", 24, 0)
-        text:SetJustifyH("LEFT")
-        text:SetText(option.label)
-        item.label = text
-        item.check = check
-        item.width, item.height = itemWidth, itemHeight
-        for key, value in pairs(option) do
-            if key ~= "label" then item[key] = value end
+    if type(MenuUtil) == "table" and type(MenuUtil.CreateRadioMenu) == "function" then
+        local entries = {}
+        for _, option in ipairs(options) do
+            entries[#entries + 1] = { option.label, option.key }
         end
-        local chosen = option.key
-        item:SetScript("OnClick", Widgets.SafeClick(function()
-            Close()
-            setKey(chosen)
-        end))
-        dropdown.items[index] = item
+        MenuUtil.CreateRadioMenu(button,
+            function(data) return data == getKey() end,
+            function(data) Select(data) end,
+            unpack(entries))
     end
-    popup:Hide()
     Refresh()
     return dropdown
 end

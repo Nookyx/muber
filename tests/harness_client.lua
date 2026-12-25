@@ -150,8 +150,31 @@ local function NewClient(world, name, opts)
 
     -- Frames. ScrollFrames get the scroll API; UIPanelScrollFrameTemplate
     -- additionally gets the template's bar and script chain.
+    -- Native dropdowns (WowStyle1DropdownTemplate): MenuUtil registers a
+    -- radio menu on the DropdownButton; the Menu manager owns open,
+    -- re-click, click-away and ESC, so the fake only records the
+    -- registration and models the button's open state.
+    env.MenuUtil = {}
+    function env.MenuUtil.CreateRadioMenu(dropdown, isSelected, setSelected, ...)
+        dropdown.menuEntries = { ... }
+        dropdown.menuIsSelected = isSelected
+        dropdown.menuSetSelected = setSelected
+        dropdown.menuRegistered = true
+    end
+    env.Menu = { GetManager = function()
+        return { CloseMenus = function() end }
+    end }
+
     function env.CreateFrame(frameType, name, parent, template)
         local frame = H.NewControl(client, frameType, name)
+        frame.template = template
+        if frameType == "DropdownButton" then
+            frame.menuOpen = false
+            function frame:SetupMenu(generator) self.menuGenerator = generator end
+            function frame:OpenMenu() self.menuOpen = true end
+            function frame:CloseMenu() self.menuOpen = false end
+            function frame:IsMenuOpen() return self.menuOpen end
+        end
         if frameType == "ScrollFrame" then
             H.InstallScrollFrame(frame, template)
         end
@@ -165,6 +188,25 @@ local function NewClient(world, name, opts)
             close.parent = frame
             frame.CloseButton = close
             close:Show()
+            -- The template's named texture children (UIPanelTemplates.xml:
+            -- Bg/TitleBg/TopTileStreaks/InsetBg, the InsetBorder* set and
+            -- the BaseBasicFrameTemplate border set). Production tints
+            -- them per theme via SetVertexColor, so model them as Texture
+            -- controls with a parent set.
+            for _, key in ipairs({
+                "Bg", "TitleBg", "TopTileStreaks", "InsetBg",
+                "InsetBorderTopLeft", "InsetBorderTopRight",
+                "InsetBorderBottomLeft", "InsetBorderBottomRight",
+                "InsetBorderTop", "InsetBorderBottom",
+                "InsetBorderLeft", "InsetBorderRight",
+                "TopLeftCorner", "TopRightCorner", "TopBorder",
+                "BotLeftCorner", "BotRightCorner", "BottomBorder",
+                "LeftBorder", "RightBorder",
+            }) do
+                local tex = H.NewControl(client, "Texture")
+                tex.parent = frame
+                frame[key] = tex
+            end
         end
         return frame
     end

@@ -1,94 +1,87 @@
--- Shared-dropdown close semantics and the beta.3 feedback pins:
--- re-click, click-away and ESC close retaining the value; the Find
--- search submits on Enter; checkbox labels carry one anchor; the
--- Muber Eats column has Offer/Price headers; the away preset is gone.
+-- Native WowStyle1 dropdowns: the button carries the shipped template
+-- and a MenuUtil radio menu; selection, re-sync and close go through
+-- the Menu manager in game. The harness fake records the registration
+-- so tests can drive select() and assert the saved value and label.
+-- Also pins the Find search Enter submit, checkbox-label anchors,
+-- Muber Eats headers and theme-token dividers.
 
 local T = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
+local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 local function openWindow(client)
     client.env.SlashCmdList.MUBER("")
     return client.env.Muber.UI
 end
 
-T.test("dropdowns close on re-click, click-away and ESC, retaining the value", function()
-    local world = T.newWorld()
-    local client = world:addClient("Solo")
-    T.settle(world)
-    local ui = openWindow(client)
-    ui:SelectTab("settings")
-    local button = ui.themeMenuButton
-    button:GetScript("OnClick")(button)
-    T.eq(ui.themePopup.shown, true, "the first click opens the popup")
-    button:GetScript("OnClick")(button)
-    T.eq(ui.themePopup.shown, false, "a second click on the button closes it")
-    T.eq(client.env.MuberDB.settings.theme, "Classic", "re-click retains the value")
-
-    button:GetScript("OnClick")(button)
-    T.eq(ui.themePopup.shown, true, "the popup reopens")
-    ui.themeDropdown.dismiss:GetScript("OnClick")(ui.themeDropdown.dismiss)
-    T.eq(ui.themePopup.shown, false, "a click away closes the popup")
-    T.eq(client.env.MuberDB.settings.theme, "Classic", "click-away retains the value")
-
-    button:GetScript("OnClick")(button)
-    ui.themePopup:RunScript("OnKeyDown", "ESCAPE")
-    T.eq(ui.themePopup.shown, false, "ESC closes the popup")
-    T.eq(client.env.MuberDB.settings.theme, "Classic", "ESC retains the value")
-    T.clean(world)
-end)
-
-T.test("dropdowns close on select and mark the pick with a checkmark", function()
-    local world = T.newWorld()
-    local client = world:addClient("Solo")
-    T.settle(world)
-    local ui = openWindow(client)
-    ui:SelectTab("settings")
-    ui.themeMenuButton:GetScript("OnClick")(ui.themeMenuButton)
-    local midnight
-    for _, item in ipairs(ui.themeItems) do
-        if item.themeName == "Midnight" then midnight = item end
+local function pick(dropdown, key)
+    for _, entry in ipairs(dropdown.entries) do
+        if entry.key == key then
+            dropdown:select(entry.key)
+            return entry
+        end
     end
-    T.ok(midnight, "Midnight is offered")
-    T.ok(not midnight.check.shown, "the pick starts unchecked")
-    midnight:GetScript("OnClick")(midnight)
-    T.eq(ui.themePopup.shown, false, "picking a row closes the popup")
-    T.eq(client.env.MuberDB.settings.theme, "Midnight", "the pick persists")
-    T.clean(world)
-end)
+    error("no dropdown entry for key " .. tostring(key))
+end
 
-T.test("the Find price dropdown closes on click-away and re-syncs", function()
-    local world = T.newWorld()
-    local client = world:addClient("Solo")
-    T.settle(world)
-    local ui = openWindow(client)
-    local button = ui.priceDropdown.button
-    button:GetScript("OnClick")(button)
-    T.eq(ui.priceDropdown.popup.shown, true, "the price popup opens")
-    ui.priceDropdown.dismiss:GetScript("OnClick")(ui.priceDropdown.dismiss)
-    T.eq(ui.priceDropdown.popup.shown, false, "a click away closes the price popup")
-    T.eq(client.env.MuberDB.settings.findPriceFilter, "Any", "the price filter is retained")
-    T.clean(world)
-end)
-
-T.test("dropdown art is the shipped Forever textures, not invented paths", function()
-    -- Ground truth from the Forever UI source: the toggle button uses
-    -- Interface\ChatFrame\UI-ChatIcon-ScrollDown-Up and the list Check uses
-    -- Interface\Common\UI-DropDownRadioChecks, texcoords (0, 0.5, 0.5, 1.0).
+T.test("dropdowns are native WowStyle1 buttons with a registered radio menu", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
     ui:SelectTab("settings")
-    T.eq(ui.themeDropdown.arrow.texture, [[Interface\ChatFrame\UI-ChatIcon-ScrollDown-Up]],
-        "the button arrow is the shipped scroll-down texture")
-    local check = ui.themeItems[1].check
-    T.eq(check.texture, [[Interface\Common\UI-DropDownRadioChecks]],
-        "the row check is the shipped radio-check sheet")
-    T.eq(check.texCoords[1], 0, "the check takes the left quadrant")
-    T.eq(check.texCoords[2], 0.5, "the check takes the left quadrant")
-    T.eq(check.texCoords[3], 0.5, "the check takes the bottom half")
-    T.eq(check.texCoords[4], 1, "the check takes the bottom half")
+    T.eq(ui.themeMenuButton.template, "WowStyle1DropdownTemplate",
+        "the theme button uses the shipped native template")
+    T.ok(ui.themeDropdown.button.menuRegistered, "the radio menu registered with MenuUtil")
+    T.eq(#ui.themeDropdown.button.menuEntries, #client.env.Muber.Theme.Names(),
+        "one radio entry per theme")
+    T.eq(ui.themeDropdown.button.menuEntries[1][1], "Classic", "the first entry is Classic")
+    T.eq(ui.themeMenuButton.text, "Classic", "the button reads the saved theme")
+    T.eq(ui.themeDropdown.button.menuIsSelected("Classic"), true, "the saved theme is selected")
+    T.eq(ui.themeDropdown.button.menuIsSelected("Midnight"), false, "other themes are unselected")
+    T.clean(world)
+end)
+
+T.test("picking a dropdown entry saves the value and re-syncs the button", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("settings")
+    pick(ui.themeDropdown, "Midnight")
+    T.eq(client.env.MuberDB.settings.theme, "Midnight", "the pick persists")
+    T.eq(ui.themeMenuButton.text, "Midnight", "the button label follows the pick")
+    T.clean(world)
+end)
+
+T.test("the Find price dropdown is native and its pick saves the filter", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+    T.eq(ui.priceDropdown.button.template, "WowStyle1DropdownTemplate",
+        "the price button uses the native template")
+    T.ok(ui.priceDropdown.button.menuRegistered, "the price radio menu registered")
+    pick(ui.priceDropdown, "Free")
+    T.eq(client.env.MuberDB.settings.findPriceFilter, "Free", "the pick saves the filter")
+    T.eq(ui.priceDropdown.button.text, "Free", "the button label follows the pick")
+    T.clean(world)
+end)
+
+T.test("dropdown open/close goes through the Menu manager state", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("settings")
+    ui.themeDropdown:open()
+    T.eq(ui.themeMenuButton.menuOpen, true, "open marks the menu open")
+    ui.themeDropdown:close()
+    T.eq(ui.themeMenuButton.menuOpen, false, "close marks the menu closed")
+    ui.themeDropdown:toggle()
+    T.eq(ui.themeMenuButton.menuOpen, true, "toggle opens from closed")
+    ui.themeDropdown:toggle()
+    T.eq(ui.themeMenuButton.menuOpen, false, "toggle closes from open")
     T.clean(world)
 end)
 
@@ -143,11 +136,7 @@ T.test("a theme pick repaints the dividers through the Hairline token", function
     ui:SelectTab("portals")
     T.eq(ui.portalHeaderDivider.colorTexture[1], 1, "Classic dividers are white")
     ui:SelectTab("settings")
-    local midnight
-    for _, item in ipairs(ui.themeItems) do
-        if item.themeName == "Midnight" then midnight = item end
-    end
-    midnight:RunScript("OnClick")
+    ui.themeDropdown:select("Midnight")
     ui:SelectTab("portals")
     T.eq(ui.portalHeaderDivider.colorTexture[1], 0.6, "Midnight dividers take the Hairline blue")
     T.eq(ui.portalHeaderDivider.colorTexture[2], 0.7, "the Midnight Hairline green follows")

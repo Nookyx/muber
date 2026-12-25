@@ -1,7 +1,10 @@
 -- Built-in themes: palette tokens only. A theme changes color and
 -- alpha; it never changes geometry, layout, hit targets, or which
--- texture or atlas is drawn. Classic reproduces today's literals
--- exactly, so switching the default costs no visual change.
+-- texture or atlas is drawn. The window tints (WindowTint, InsetTint,
+-- BorderTint) multiply the BasicFrameTemplateWithInset textures via
+-- SetVertexColor, so a theme recolors the whole window frame, not
+-- just dividers and text. Classic tints are all white, reproducing
+-- today's literals exactly.
 -- Layout tokens (the draft Find geometry) live with the tabs and
 -- are shared by every theme.
 local ADDON_NAME, NS = ...
@@ -21,6 +24,7 @@ local Themes = {
             Warning = "ffffcc66", Dim = "888888",
             Hairline = { 1, 1, 1, 0.25 }, PanelFill = { 0, 0, 0, 0.75 },
             Hover = { 1, 1, 1, 0.12 },
+            WindowTint = { 1, 1, 1 }, InsetTint = { 1, 1, 1 }, BorderTint = { 1, 1, 1 },
         },
     },
     {
@@ -31,6 +35,7 @@ local Themes = {
             Warning = "ffd98a", Dim = "9aa3b8",
             Hairline = { 0.6, 0.7, 1, 0.35 }, PanelFill = { 0.08, 0.10, 0.20, 0.85 },
             Hover = { 0.6, 0.7, 1, 0.12 },
+            WindowTint = { 0.55, 0.65, 1 }, InsetTint = { 0.45, 0.55, 0.95 }, BorderTint = { 0.7, 0.8, 1 },
         },
     },
     {
@@ -41,6 +46,7 @@ local Themes = {
             Warning = "ffcf7a", Dim = "b8a88c",
             Hairline = { 1, 0.85, 0.6, 0.30 }, PanelFill = { 0.25, 0.18, 0.10, 0.80 },
             Hover = { 1, 0.85, 0.6, 0.12 },
+            WindowTint = { 1, 0.78, 0.5 }, InsetTint = { 1, 0.82, 0.55 }, BorderTint = { 1, 0.85, 0.6 },
         },
     },
     {
@@ -51,6 +57,7 @@ local Themes = {
             Warning = "ffe08a", Dim = "b8b8b8",
             Hairline = { 1, 1, 1, 0.45 }, PanelFill = { 0, 0, 0, 0.9 },
             Hover = { 1, 1, 1, 0.20 },
+            WindowTint = { 0.6, 0.6, 0.6 }, InsetTint = { 0.55, 0.55, 0.55 }, BorderTint = { 1, 1, 1 },
         },
     },
 }
@@ -112,3 +119,6 @@ function Theme.Gold() return Theme.Current().Gold end
 function Theme.Hairline() return Theme.Current().Hairline end
 function Theme.PanelFill() return Theme.Current().PanelFill end
 function Theme.Hover() return Theme.Current().Hover end
+function Theme.WindowTint() return Theme.Current().WindowTint end
+function Theme.InsetTint() return Theme.Current().InsetTint end
+function Theme.BorderTint() return Theme.Current().BorderTint end

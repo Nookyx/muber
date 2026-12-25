@@ -329,51 +329,31 @@ T.test("MUB-68: the sound picker offers the kit menu, the popup and the Play aud
     local ui = openWindow(client)
     ui:SelectTab("settings")
 
-    -- The picker row: the menu button reads the saved kit's label, the Play
-    -- button auditions it, and the popup starts hidden.
+    -- The picker row: the native menu button reads the saved kit's label
+    -- and Play auditions the saved kit.
     T.ok(ui.soundMenuButton, "the sound menu button exists for a mage")
+    T.eq(ui.soundMenuButton.template, "WowStyle1DropdownTemplate",
+        "the sound button uses the native template")
     T.eq(ui.soundMenuButton.text, "Party Invite",
         "the menu button reads the default kit's label")
     T.ok(ui.soundPlayButton, "the Play audition button exists")
-    T.ok(ui.soundPopup, "the kit popup is built")
-    T.eq(ui.soundPopup.shown, false, "the popup starts hidden")
 
-    -- The menu button toggles the popup.
-    ui.soundMenuButton:GetScript("OnClick")(ui.soundMenuButton)
-    T.eq(ui.soundPopup.shown, true, "the menu button opens the popup")
-    ui.soundMenuButton:GetScript("OnClick")(ui.soundMenuButton)
-    T.eq(ui.soundPopup.shown, false, "a second click closes it")
-
-    -- The popup carries every grounded kit, one per row in Constants order.
+    -- The radio menu carries every grounded kit, in Constants order.
     local kits = client.env.Muber.Constants.RequestSounds
-    T.eq(#ui.soundItems, #kits, "the popup lists every grounded kit")
-    T.eq(ui.soundItems[1].label.text, "Party Invite", "the first item is the default kit")
-    T.eq(ui.soundItems[1].width, 160, "the item is 160px wide")
-    T.eq(ui.soundItems[1].height, 20, "the item is 20px tall")
-    T.eq(ui.soundItems[2].points[1][4], 4, "the second item stays in the single column")
-    T.eq(ui.soundItems[2].points[1][5], -(4 + 22), "the second item sits one pitch down")
-    T.eq(ui.soundItems[3].points[1][4], 4, "the third item stays in the single column")
-    T.eq(ui.soundItems[3].points[1][5], -(4 + 44), "the third item sits two pitches down")
+    T.ok(ui.soundDropdown.button.menuRegistered, "the kit radio menu registered")
+    T.eq(#ui.soundDropdown.button.menuEntries, #kits, "the menu lists every grounded kit")
+    T.eq(ui.soundDropdown.button.menuEntries[1][1], "Party Invite", "the first entry is the default kit")
+    T.eq(ui.soundDropdown.button.menuIsSelected("IG_PLAYER_INVITE"), true, "the saved kit is selected")
 
-    -- Clicking an item selects it, auditions it, hides the popup and moves
-    -- the menu button label; the selected item wears the gold border.
-    ui.soundMenuButton:GetScript("OnClick")(ui.soundMenuButton)
-    local readyItem
-    for _, item in ipairs(ui.soundItems) do
-        if item.kit == "READY_CHECK" then readyItem = item end
-    end
-    T.ok(readyItem, "the popup carries the Ready Check kit")
-    readyItem:GetScript("OnClick")(readyItem)
+    -- Picking an entry persists it, auditions it and moves the button
+    -- label; the Menu manager closes the menu on the pick.
+    ui.soundDropdown:select("READY_CHECK")
     T.eq(client.env.MuberDB.settings.requestSoundKit, "READY_CHECK",
-        "the item click persisted the kit")
+        "the pick persisted the kit")
     T.eq(client.sounds[#client.sounds], client.env.SOUNDKIT.READY_CHECK,
-        "the click auditioned the picked kit")
-    T.eq(ui.soundPopup.shown, false, "the popup hides after the pick")
+        "the pick auditioned the picked kit")
     T.eq(ui.soundMenuButton.text, "Ready Check",
         "the menu button reads the new kit")
-    T.ok(readyItem.check.shown, "the picked item wears the checkmark")
-    T.ok(not ui.soundItems[1].check.shown,
-        "the former pick lost its checkmark")
 
     -- The Play button auditions the saved kit even with the switch off.
     client.sounds = {}
@@ -394,7 +374,7 @@ T.test("MUB-68: the request-sound row is not built for a non-mage", function()
     T.eq(ui.requestSoundCheck, nil, "no sound row, no reserved space")
     T.eq(ui.soundMenuButton, nil, "no sound picker for a non-mage")
     T.eq(ui.soundPlayButton, nil, "no Play button for a non-mage")
-    T.eq(ui.soundPopup, nil, "no sound popup for a non-mage")
+    T.eq(ui.soundDropdown, nil, "no sound dropdown for a non-mage")
     T.ok(ui.autoJoinCheck, "the auto-join row still exists")
     T.ok(ui.showMinimapCheck, "the minimap row still exists")
     T.clean(world)

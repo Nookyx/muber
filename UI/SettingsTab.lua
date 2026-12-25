@@ -32,11 +32,9 @@ local UtilMod = NS.Mod("Core.Util")
 -- geometry.
 local SETTINGS_WIDTH = 1228
 
--- Sound picker geometry (MUB-68): the kit popup lists every grounded kit
--- one per row in 160x20 items on a 22px pitch, with 4px padding inside
--- the popup box.
-local SOUND_ITEM_W, SOUND_ITEM_H, SOUND_ITEM_PAD = 160, 20, 4
-local SOUND_ROW_PITCH = SOUND_ITEM_H + 2
+-- Sound picker width (MUB-68): the native menu button is 168px wide,
+-- the kit menu itself is sized by the Menu manager from its rows.
+local SOUND_ITEM_W, SOUND_ITEM_PAD = 160, 4
 
 -- The settings switches (schema 18) persist per character in
 -- MuberDB.settings; Database.Initialize coerces every value to a
@@ -90,7 +88,7 @@ function UI:BuildSettingsTab(addTab)
         y = y - SETTINGS_ROW_PITCH
 
         -- The kit picker (MUB-68): the menu button reads the saved kit's
-        -- label and toggles the popup below it; Play auditions the saved
+        -- label and toggles the menu below it; Play auditions the saved
         -- kit. Both sit on their own row, indented to the switch label,
         -- and push the remaining rows down for the mage only.
         self.soundButtonX, self.soundButtonY = 42, y
@@ -99,9 +97,9 @@ function UI:BuildSettingsTab(addTab)
         self.soundPlayButton = CreateButton(settings, "Play", 250, y, 70, 24, function()
             ServicesMod.PlaySoundTest()
         end, "Play the chosen chime now.")
-        -- No reserved footprint: the popup draws at FULLSCREEN_DIALOG
-        -- strata and closes on select, re-click, click-away and ESC,
-        -- so the next row keeps the normal pitch instead of a 202px gap.
+        -- No reserved footprint: the native menu opens above the rows
+        -- and the Menu manager closes it on select, re-click, click-away
+        -- and ESC, so the next row keeps the normal pitch.
         y = y - SETTINGS_ROW_PITCH
     end
 
@@ -138,7 +136,7 @@ function UI:BuildSettingsTab(addTab)
     self.settingsSectionHeaders.Appearance = AddHeader(settings, "Appearance", 12, y, SETTINGS_WIDTH)
     y = y - SETTINGS_ROW_PITCH
     -- Theme picker: the menu button reads the saved theme's label and
-    -- toggles a popup of the built-in themes (palette tokens only).
+    -- toggles a menu of the built-in themes (palette tokens only).
     self.themeButtonX, self.themeButtonY = 60, y
     -- The menu button itself is built by BuildThemePopup below
     -- (shared dropdown); only its position is recorded here.
@@ -164,7 +162,7 @@ function UI:BuildSettingsTab(addTab)
     footer:SetWordWrap(true)
     self.networkFooter = footer
 
-    -- The kit popup is built last so it stacks above every sibling (the
+    -- The kit menu is built last so it stacks above every sibling (the
     -- network test buttons sit inside its footprint), and only for a mage,
     -- the class that owns the sound row. The sync seeds the menu label.
     if UtilMod.IsMage() then
@@ -175,25 +173,22 @@ function UI:BuildSettingsTab(addTab)
     self:UpdateThemePopup()
 end
 
--- The theme popup: the shared dropdown in UI/Widgets.lua, one row
--- per built-in theme with a checkmark on the saved theme. Picking
--- one saves MuberDB.settings.theme and rebuilds the window
--- (UI:Rebuild), because build-time colors cannot repaint through a
--- plain refresh.
+-- The theme menu: the native WowStyle1 dropdown in UI/Widgets.lua,
+-- one radio row per built-in theme. Picking one saves
+-- MuberDB.settings.theme and rebuilds the window (UI:Rebuild),
+-- because build-time colors cannot repaint through a plain refresh.
 function UI:BuildThemePopup(settings, x, y)
     local options = {}
     for _, name in ipairs(ThemeMod.Names()) do
-        options[#options + 1] = { key = name, label = ThemeMod.Label(name), themeName = name }
+        options[#options + 1] = { key = name, label = ThemeMod.Label(name) }
     end
     local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, 200, options,
         function() return ThemeMod.CurrentName() end,
         function(name) MuberDB.settings.theme = name; UI:Rebuild() end,
         "Choose the built-in color theme. Themes change colors only, never layout.",
-        { itemWidth = 192, pitchY = 24, position = { x, y } })
+        { position = { x, y } })
     self.themeDropdown = dropdown
     self.themeMenuButton = dropdown.button
-    self.themePopup = dropdown.popup
-    self.themeItems = dropdown.items
 end
 
 function UI:ToggleThemePopup()
@@ -208,16 +203,15 @@ function UI:UpdateThemePopup()
     if self.themeDropdown then self.themeDropdown:refresh() end
 end
 
--- The kit popup (MUB-68): the shared dropdown in UI/Widgets.lua,
--- one grounded kit per row, with a checkmark on the saved kit.
--- Picking one saves it and auditions it: hearing the chime is how
--- the choice lands. The popup draws at FULLSCREEN_DIALOG strata,
--- so it may overlay the rows below it; it closes on select,
--- re-click, click-away and ESC.
+-- The kit menu (MUB-68): the native WowStyle1 dropdown in
+-- UI/Widgets.lua, one grounded kit per row. Picking one saves it
+-- and auditions it: hearing the chime is how the choice lands.
+-- The Menu manager closes it on select, re-click, click-away
+-- and ESC.
 function UI:BuildSoundPopup(settings, x, y)
     local options = {}
     for _, entry in ipairs(ConstantsMod.RequestSounds) do
-        options[#options + 1] = { key = entry.kit, label = entry.label, kit = entry.kit }
+        options[#options + 1] = { key = entry.kit, label = entry.label }
     end
     local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, SOUND_ITEM_W + 2 * SOUND_ITEM_PAD, options,
         function() return ServicesMod.ResolveRequestSoundKit() end,
@@ -227,13 +221,9 @@ function UI:BuildSoundPopup(settings, x, y)
             if NS.UI then NS.UI:Refresh() end
         end,
         "Choose the chime that plays for a new portal request.",
-        { itemWidth = SOUND_ITEM_W, itemHeight = SOUND_ITEM_H,
-          pitchY = SOUND_ROW_PITCH, pad = SOUND_ITEM_PAD,
-          position = { x, y } })
+        { position = { x, y } })
     self.soundDropdown = dropdown
     self.soundMenuButton = dropdown.button
-    self.soundPopup = dropdown.popup
-    self.soundItems = dropdown.items
 end
 
 function UI:ToggleSoundPopup()
@@ -246,7 +236,7 @@ end
 
 -- Sync the picker to the saved kit: the menu button reads the resolved
 -- kit's label and the chosen item wears the checkmark. Runs on every
--- settings refresh and before the popup opens.
+-- settings refresh and before the menu opens.
 function UI:UpdateSoundPopup()
     if self.soundDropdown then self.soundDropdown:refresh() end
 end
