@@ -594,10 +594,14 @@ function UI:BuildFindTab(addTab)
     self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, -582, LIST_WIDTH, "GameFontHighlight")
     self.requestAgainButton = CreateButton(find, "Request again", 1100, -578, 116, 22, function()
         local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
-        if latest and latest.mage and latest.portalCode then
+        -- Re-sends the latest request, but only while its driver is the
+        -- one selected: the button is hidden otherwise, and this guard
+        -- keeps a stale click from re-sending to the wrong mage.
+        if latest and latest.mage and latest.portalCode and UI.selectedMage and
+            UtilMod.NameKey(latest.mage) == UtilMod.NameKey(UI.selectedMage) then
             ServicesMod.RequestPortal(latest.mage, latest.portalCode, latest.muberEats)
         end
-    end, "Send the same portal request again.")
+    end, "Re-send your latest request to the selected driver, for example if they have not replied yet or declined. The driver keeps only one open request per destination, so re-sending while the first is still open is safe.")
     self.requestAgainButton:Hide()
 
     -- The rate-driver row. Five star buttons appear while any
@@ -1047,7 +1051,16 @@ function UI:RefreshFind()
         self.outgoingInfo:SetText("No portal requests sent.")
     end
     if self.requestAgainButton then
-        self.requestAgainButton:SetShown(latest ~= nil and latest.mage ~= nil and latest.portalCode ~= nil)
+        -- The button re-sends the latest outgoing request, so it belongs
+        -- to the driver it was sent to: show it only while that driver
+        -- is selected and the request is still open (Pending or
+        -- Declined). An Accepted request needs no re-send, and the
+        -- selection clears when the listing expires, which hides the
+        -- button with it.
+        self.requestAgainButton:SetShown(latest ~= nil and latest.mage ~= nil and latest.portalCode ~= nil
+            and latest.status ~= "Accepted"
+            and self.selectedMage ~= nil
+            and UtilMod.NameKey(latest.mage) == UtilMod.NameKey(self.selectedMage))
     end
 
     -- The rate-driver row. Stars while any outgoing ride is

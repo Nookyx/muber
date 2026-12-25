@@ -4,8 +4,9 @@
 -- InsetTint, BorderTint) multiply the BasicFrameTemplateWithInset
 -- textures via SetVertexColor; PanelFill, RowFill and Rune drive the
 -- boxed-panel fill, the data-row fill and the faint rune layer.
--- Classic reproduces today's literals exactly: its fills and rune
--- layer are transparent, so the default look is unchanged.
+-- Classic reproduces today's literals exactly except the panel fill,
+-- which now backs the select-a-driver box at the shared alpha in a
+-- dark neutral; its row fills and rune layer stay transparent.
 -- Layout tokens (the draft Find geometry) live with the tabs and
 -- are shared by every theme.
 local ADDON_NAME, NS = ...
@@ -23,7 +24,7 @@ local Themes = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "3FC7EB", Positive = "78c778", Negative = "cc7777",
             Warning = "ffcc66", Dim = "888888",
-            Hairline = { 1, 1, 1, 0.25 }, PanelFill = { 0, 0, 0, 0 }, PanelBorder = { 1, 1, 1, 0.25 }, RowFill = { 1, 1, 1, 0 }, Rune = { 1, 1, 1, 0 },
+            Hairline = { 1, 1, 1, 0.25 }, PanelFill = { 0, 0, 0, 0.45 }, PanelBorder = { 1, 1, 1, 0.25 }, RowFill = { 1, 1, 1, 0 }, Rune = { 1, 1, 1, 0 },
             Hover = { 1, 1, 1, 0.12 },
             WindowTint = { 1, 1, 1 }, InsetTint = { 1, 1, 1 }, BorderTint = { 1, 1, 1 },
         },
