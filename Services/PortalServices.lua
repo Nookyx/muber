@@ -52,24 +52,6 @@ function Services.EnabledPortals()
     return enabled
 end
 
--- The market benchmark for a destination: the median advertised
--- price across every current listing that offers it, with the
--- driver count. A single listing is not a market, so callers
--- show it only from two drivers up.
-function Services.BenchmarkPrice(portalCode)
-    local prices = {}
-    for _, listing in pairs(NS.State and NS.State.listings or {}) do
-        if listing and listing.prices and listing.prices[portalCode] ~= nil then
-            prices[#prices + 1] = tonumber(listing.prices[portalCode]) or 0
-        end
-    end
-    if #prices == 0 then return nil, 0 end
-    table.sort(prices)
-    local middle = math.floor((#prices + 1) / 2)
-    if #prices % 2 == 1 then return prices[middle], #prices end
-    return (prices[middle] + prices[middle + 1]) / 2, #prices
-end
-
 function Services.PortalPrice(portalCode)
     if MuberDB.free then return 0 end
     local price = MuberDB.prices[portalCode]
@@ -452,19 +434,6 @@ local function RecordPaymentSent(copper)
     if not request then return end
     request.paidAt = UtilMod.Now()
     BumpStats("rider", "gold", request.portalCode, copper / 10000)
-end
-
--- Accept every pending incoming request, one ReplyToRequest at a
--- time (each delivery callback still marks its own request on
--- send success). Stops when no pending request remains or the
--- outbox refuses a reply.
-function Services.BatchAcceptRequests()
-    local accepted = 0
-    for _ = 1, 20 do
-        if not Services.ReplyToRequest(1, true) then break end
-        accepted = accepted + 1
-    end
-    return accepted
 end
 
 -- Baseline the money cache once per session (login). Never diffs, so a

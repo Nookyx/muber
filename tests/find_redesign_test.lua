@@ -58,7 +58,7 @@ T.test("W-16: price filter Any, Free, and ceilings use the cheapest offer", func
     T.clean(world)
 end)
 
-T.test("F1: benchmark text builds without reading the FontString .text field", function()
+T.test("MUB-122: the selected driver line carries no usual price", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -69,16 +69,12 @@ T.test("F1: benchmark text builds without reading the FontString .text field", f
         NS.State.listings[NS.Util.NameKey(name)] = { name = name, zone = "Stormwind City", prices = { SW = price }, seen = NS.Util.Now() }
     end
     add("Cheap Mage", 1)
+    add("Mid Mage", 2)
     add("Dear Mage", 5)
     ui.selectedMage = "Cheap Mage"
     ui.selectedPortal = "SW"
     ui:Refresh()
-    -- Real FontStrings have no .text field (only GetText()); the harness
-    -- SetText creates one, so stub it out to simulate the live client.
-    ui.selectedInfo.SetText = function(self, value) self._realText = value end
-    ui.selectedInfo.text = nil
-    local ok, err = pcall(ui.RefreshFind, ui)
-    T.ok(ok, "RefreshFind does not concatenate a nil .text field: " .. tostring(err))
-    T.ok((ui.selectedInfo._realText or ""):find("Usual price:", 1, true), "the benchmark still appends to the driver line")
+    T.ok(not ui.selectedInfo.text:find("Usual price", 1, true), "no usual price line even with three drivers offering")
+    T.eq(NS.Services.BenchmarkPrice, nil, "the benchmark function is gone")
     T.clean(world)
 end)

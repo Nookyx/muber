@@ -1,40 +1,15 @@
--- W-17: benchmark, batch accept, here-only filter, Stats history.
+-- W-17: here-only filter, Stats history, and the MUB-122 removals.
 
 local T = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
-T.test("W-17: benchmark takes the median advertised price", function()
+T.test("MUB-122: no benchmark and no batch accept remain", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local NS = client.env.Muber
-    NS.State.listings = {}
-    local function add(name, price)
-        NS.State.listings[NS.Util.NameKey(name)] = { name = name, zone = "Stormwind City", prices = { SW = price }, seen = NS.Util.Now() }
-    end
-    add("Cheap", 1)
-    add("Mid", 2)
-    add("Dear", 5)
-    local price, count = client.env.Muber.Services.BenchmarkPrice("SW")
-    T.eq(price, 2, "the median of 1, 2, 5 is 2")
-    T.eq(count, 3, "three drivers offer the destination")
-    T.clean(world)
-end)
-
-T.test("W-17: batch accept enqueues every pending request", function()
-    local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
-    local customer = world:addClient("B")
-    T.settle(world)
-    T.ok(mage.env.Muber.Services.SetOnline(true))
-    T.settle(world)
-    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
-    T.settle(world)
-    T.eq(#mage.env.MuberDB.incoming, 1, "one request lands")
-    T.eq(mage.env.Muber.Services.BatchAcceptRequests(), 1, "batch accepts the pending request")
-    T.settle(world)
-    T.eq(mage.env.MuberDB.incoming[1].status, "Accepted", "the batch-accepted request is accepted on delivery")
+    T.eq(client.env.Muber.Services.BenchmarkPrice, nil, "the benchmark is removed")
+    T.eq(client.env.Muber.Services.BatchAcceptRequests, nil, "batch accept is removed")
     T.clean(world)
 end)
 

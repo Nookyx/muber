@@ -23,6 +23,24 @@ T.test("W-06: Classic tokens equal today's literals and every theme resolves", f
     T.clean(world)
 end)
 
+T.test("MUB-121: every hex color token is exactly six digits, so |cff codes never leak", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local theme = client.env.Muber.Theme
+    for _, name in ipairs(theme.Names()) do
+        local tokens = theme.Get(name)
+        for _, key in ipairs({ "Mage", "Positive", "Negative", "Warning", "Dim" }) do
+            T.ok(type(tokens[key]) == "string" and tokens[key]:match("^%x%x%x%x%x%x$"),
+                name .. " " .. key .. " is a six-digit hex string: " .. tostring(tokens[key]))
+        end
+        T.ok(type(tokens.GoldCode) == "string" and tokens.GoldCode:match("^|cff%x%x%x%x%x%x$"),
+            name .. " GoldCode is a six-digit |cff code: " .. tostring(tokens.GoldCode))
+    end
+    T.eq(theme.WarningCode(), "|cffffcc66", "the Classic warning code parses as one color")
+    T.clean(world)
+end)
+
 T.test("W-06: a corrupt saved theme falls back to Classic on Initialize", function()
     local world = T.newWorld()
     local client = world:addClient("Alice", { db = { settings = { theme = "Rainbow" } } })

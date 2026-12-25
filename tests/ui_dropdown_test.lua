@@ -133,18 +133,35 @@ T.test("MUB-119: Settings Theme label centers on the dropdown and section spacin
     T.settle(world)
     local ui = openWindow(client)
     ui:SelectTab("settings")
+    T.eq(ui.themeLabel.points[1][1], "LEFT", "the Theme label anchors LEFT, the midpoint-centering rule")
     T.eq(ui.themeLabel.points[1][2], ui.themeMenuButton, "the Theme label anchors to the dropdown button")
-    T.eq(ui.themeLabel.points[1][5], 4, "the Theme label top sits 4px below the button top so their centers line up")
+    T.eq(ui.themeLabel.points[1][5], 0, "the Theme label rides the button's vertical center, no hand-computed font offset")
     local headers = ui.settingsSectionHeaders
     T.eq(headers.Network.points[1][5], -12, "the Network header stays at the top")
-    T.eq(headers.Network.points[1][5] - ui.networkLines[1].points[1][5], 28,
-        "the first network line sits one row pitch below the Network header")
-    T.eq(ui.networkLines[3].points[1][5] - headers.Behavior.points[1][5], 28,
-        "the Behavior header sits one row pitch below the last network line")
-    T.eq(ui.showMinimapCheck.points[1][5] - headers.Appearance.points[1][5], 28,
-        "the Appearance header sits one row pitch below the last switch row")
-    T.eq(ui.themeMenuButton.points[1][5] - headers.Diagnostics.points[1][5], 28,
-        "the Diagnostics header sits one row pitch below the theme row")
+    T.eq(headers.Network.points[1][5] - ui.networkLines[1].points[1][5], 20,
+        "the first network line sits 20px below the Network header")
+    T.eq(ui.networkLines[3].points[1][5] - headers.Behavior.points[1][5], 36,
+        "the Behavior header sits 36px below the last network line, separated from the previous section")
+    T.eq(ui.showMinimapCheck.points[1][5] - headers.Appearance.points[1][5], 36,
+        "the Appearance header sits 36px below the last switch row")
+    T.eq(headers.Appearance.points[1][5] - ui.themeMenuButton.points[1][5], 20,
+        "the theme row sits 20px below the Appearance header")
+    T.eq(ui.themeMenuButton.points[1][5] - headers.Diagnostics.points[1][5], 36,
+        "the Diagnostics header sits 36px below the theme row")
+    T.eq(headers.Diagnostics.points[1][5] - ui.networkTestButton.points[1][5], 20,
+        "the Diagnostics buttons sit 20px below their header")
+    T.clean(world)
+end)
+
+T.test("MUB-121/122: Portal Service is capitalized and there is no Accept all", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+    T.ok(ui.portalStateLabel.text:find("Portal Service:", 1, true), "the status line reads Portal Service:")
+    T.eq(ui.acceptAllButton, nil, "the Accept all button is gone")
+    T.eq(client.env.Muber.Services.BatchAcceptRequests, nil, "batch accept is gone")
     T.clean(world)
 end)
 

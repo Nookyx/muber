@@ -92,7 +92,7 @@ function UI:BuildPortalsTab(addTab)
         counter:Hide()
         self.tabs.portals.countLabel = counter
 
-        self.portalStateLabel = CreateLabel(portals, "Portal service: NOT OFFERING", 12, -6, 400, "GameFontNormal")
+        self.portalStateLabel = CreateLabel(portals, "Portal Service: NOT OFFERING", 12, -6, 400, "GameFontNormal")
         self.onlineButton = CreateButton(portals, "Start offering", 12, -26, 130, 24, function()
             -- With nothing learned and nothing selected
             -- there is nothing to offer, so starting is refused. Stopping
@@ -106,7 +106,7 @@ function UI:BuildPortalsTab(addTab)
         -- Rune of Portals count, top-right of the header band (MUB-65): the
         -- item's own icon, a "Rune of Portals:" name label and the bag
         -- count. The colon follows the addon's label-value convention
-        -- ("Portal service:", "MuberNet Status:").
+        -- ("Portal Service:", "MuberNet Status:").
         -- The count auto-sizes with its right edge pinned to the list's
         -- right margin; the name label and the icon track the count's left
         -- edge, so the [icon][name][count] block stays right-aligned at any
@@ -265,6 +265,10 @@ function UI:BuildPortalsTab(addTab)
         self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -553)
         self.defaultPriceCoin:SetTexture(ConstantsMod.CoinIcon)
         self.defaultPriceLabel = CreateLabel(portals, "Default price", 48, -558, 90, "GameFontNormal")
+        -- Midpoint-centered on the coin icon: a LEFT anchor takes the
+        -- label's vertical center from the icon's, no font offset.
+        self.defaultPriceLabel:ClearAllPoints()
+        self.defaultPriceLabel:SetPoint("LEFT", self.defaultPriceCoin, "RIGHT", 10, 0)
         self.defaultPriceEdit = CreateNumericEditBox(portals, 40, MuberDB.defaultPrice,
             "Enter the default advertised price in gold, up to two decimals. 0 means free. A portal with its own price ignores the default.",
             function(self, text)
@@ -428,10 +432,6 @@ function UI:BuildPortalsTab(addTab)
         separator:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.requestSeparator = separator
         self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -62, 300, "GameFontNormal")
-        self.acceptAllButton = CreateButton(portals, "Accept all", 220, -58, 96, 22, function()
-            ServicesMod.BatchAcceptRequests()
-        end, "Accept every pending request and invite each requester.")
-        self.acceptAllButton:Hide()
         for index = 1, ConstantsMod.MaxVisibleRequests do
             local y = -84 - ((index - 1) * REQUEST_ROW_PITCH)
             local rowHolder = CreateFrame("Frame", nil, portals)
@@ -474,11 +474,11 @@ function UI:RefreshPortals()
     -- enabled portals, in the header band where a driver glances first.
     local count = learned > 0 and (" (" .. learned .. (learned == 1 and " portal)" or " portals)")) or ""
     if MuberDB.online then
-        self.portalStateLabel:SetText("Portal service: " .. ThemeMod.PositiveCode() .. "OFFERING|r" .. count)
+        self.portalStateLabel:SetText("Portal Service: " .. ThemeMod.PositiveCode() .. "OFFERING|r" .. count)
     elseif learned == 0 then
-        self.portalStateLabel:SetText("Portal service: " .. ThemeMod.WarningCode() .. "NOT OFFERING|r (check a learned portal below)")
+        self.portalStateLabel:SetText("Portal Service: " .. ThemeMod.WarningCode() .. "NOT OFFERING|r (check a learned portal below)")
     else
-        self.portalStateLabel:SetText("Portal service: " .. ThemeMod.NegativeCode() .. "NOT OFFERING|r" .. count)
+        self.portalStateLabel:SetText("Portal Service: " .. ThemeMod.NegativeCode() .. "NOT OFFERING|r" .. count)
     end
     self.onlineButton:SetText(MuberDB.online and "Stop offering" or "Start offering")
     -- Disable the button when there is nothing to offer:
@@ -630,7 +630,6 @@ function UI:RefreshPortals()
     local overflow = pendingCount > ConstantsMod.MaxVisibleRequests
     local realCount = overflow and (ConstantsMod.MaxVisibleRequests - 1) or pendingCount
     self.requestsTitle:SetText("Requests (" .. pendingCount .. ")")
-    if self.acceptAllButton then self.acceptAllButton:SetShown(pendingCount > 0) end
     for index, row in ipairs(self.requestRows) do
         if overflow and index == ConstantsMod.MaxVisibleRequests then
             local hidden = pendingCount - (ConstantsMod.MaxVisibleRequests - 1)

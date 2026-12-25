@@ -57,11 +57,15 @@ function UI:BuildSettingsTab(addTab)
     -- Behavior, Appearance, Diagnostics. Each header owns its band and
     -- the rows under it step down from the header by one row pitch, and
     -- each header sits one row pitch below the last row above it.
+    -- Section gaps: 36px of top spacing separates a heading from the
+    -- previous section, 20px of bottom spacing keeps the heading close
+    -- to its first row. The Network header has no previous section.
+    local SECTION_TOP_GAP, SECTION_BOTTOM_GAP = 36, 20
     self.settingsSectionHeaders = {}
     self.settingsSectionHeaders.Network = AddHeader(settings, "Network", 12, -12, SETTINGS_WIDTH)
     self.networkLines = {}
     for index = 1, 3 do
-        self.networkLines[index] = CreateLabel(settings, "", 12, -40 - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlight")
+        self.networkLines[index] = CreateLabel(settings, "", 12, -12 - SECTION_BOTTOM_GAP - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlight")
     end
 
     -- The settings switches. Each row is a checkbox with its label
@@ -72,8 +76,8 @@ function UI:BuildSettingsTab(addTab)
     -- auto-join switch joins at once when turned on (turning it off
     -- leaves an existing join alone - the switch gates automatic joins,
     -- it is not a disconnect).
-    self.settingsSectionHeaders.Behavior = AddHeader(settings, "Behavior", 12, -116, SETTINGS_WIDTH)
-    local y = -144
+    self.settingsSectionHeaders.Behavior = AddHeader(settings, "Behavior", 12, -12 - SECTION_BOTTOM_GAP - 2 * 24 - SECTION_TOP_GAP, SETTINGS_WIDTH)
+    local y = -12 - SECTION_BOTTOM_GAP - 2 * 24 - SECTION_TOP_GAP - SECTION_BOTTOM_GAP
     if UtilMod.IsMage() then
         self.requestSoundCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
         self.requestSoundCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
@@ -134,8 +138,10 @@ function UI:BuildSettingsTab(addTab)
     minimapLabel:SetPoint("LEFT", self.showMinimapCheck, "RIGHT", 4, 0)
     y = y - SETTINGS_ROW_PITCH
 
-    self.settingsSectionHeaders.Appearance = AddHeader(settings, "Appearance", 12, y, SETTINGS_WIDTH)
-    y = y - SETTINGS_ROW_PITCH
+    -- y already stepped one row pitch below the last switch row; the
+    -- heading needs SECTION_TOP_GAP below it, so step the difference.
+    self.settingsSectionHeaders.Appearance = AddHeader(settings, "Appearance", 12, y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH), SETTINGS_WIDTH)
+    y = y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH) - SECTION_BOTTOM_GAP
     -- Theme picker: the menu button reads the saved theme's label and
     -- toggles a menu of the built-in themes.
     self.themeButtonX, self.themeButtonY = 60, y
@@ -144,10 +150,10 @@ function UI:BuildSettingsTab(addTab)
     -- anchors to the button there, once the button exists.
     self.themeLabel = CreateLabel(settings, "Theme", 14, y + 2, 42, "GameFontHighlight")
 
-    self.settingsSectionHeaders.Diagnostics = AddHeader(settings, "Diagnostics", 12, y - SETTINGS_ROW_PITCH, SETTINGS_WIDTH)
+    self.settingsSectionHeaders.Diagnostics = AddHeader(settings, "Diagnostics", 12, y - SECTION_TOP_GAP, SETTINGS_WIDTH)
     -- The buttons and the footer sit below the last switch row, whatever
     -- its count was.
-    y = y - 2 * SETTINGS_ROW_PITCH
+    y = y - SECTION_TOP_GAP - SECTION_BOTTOM_GAP
     self.networkTestButton = CreateButton(settings, "Network Test", 12, y, 110, 26, function() DiagnosticsMod.Run() end,
         "Run the local network self-test.")
     self.networkHelpButton = CreateButton(settings, "Help", 130, y, 80, 26, function() NS.Mod("Core.Commands").Help() end,
@@ -191,11 +197,11 @@ function UI:BuildThemePopup(settings, x, y)
         { position = { x, y } })
     self.themeDropdown = dropdown
     self.themeMenuButton = dropdown.button
-    -- Center the label on the 25px button: the label's top edge sits 4px
-    -- below the button's top, so the 16px label text rides the button's
-    -- vertical center instead of drifting above it.
+    -- Center the label on the button by midpoint: a LEFT anchor takes
+    -- its vertical center from the control's vertical center, with no
+    -- hand-computed font offset (the rule for every control+label pair).
     self.themeLabel:ClearAllPoints()
-    self.themeLabel:SetPoint("TOPLEFT", dropdown.button, "TOPLEFT", -46, 4)
+    self.themeLabel:SetPoint("LEFT", dropdown.button, "LEFT", -46, 0)
 end
 
 function UI:ToggleThemePopup()

@@ -367,8 +367,10 @@ T.test("MUB-40: the default price and the free-portals check share one left-colu
     T.eq(coin.width, 24, "the coin is the harmonized 24px size")
     T.eq(coin.points[1][4], 14, "the coin fronts the block at the left margin")
     T.eq(coin.points[1][5], -553, "the coin re-centers on the free/default line")
-    T.eq(label.points[1][4], 48, "the label sits on the city-name x (MUB-88)")
-    T.eq(label.points[1][5], -558, "the label sits on the free/default line")
+    T.eq(label.points[1][1], "LEFT", "the label anchors LEFT to the coin (MUB-88)")
+    T.eq(label.points[1][2], coin, "the label anchors to the coin icon")
+    T.eq(label.points[1][4], 10, "the label sits 10px right of the coin (x=48)")
+    T.eq(label.points[1][5], 0, "the label rides the coin's vertical center")
     T.eq(box.points[1][4], 142, "the box follows the label")
     T.eq(box.points[1][5], -555, "the box sits on the free/default line")
     T.eq(box.width, 40, "the box is the MUB-41 40px width")
@@ -928,7 +930,9 @@ T.test("MUB-88: every My Portals icon is 24px and the left column aligns", funct
     T.eq(row.nameLabel.points[1][1], "LEFT", "the city name anchors by its left edge")
     T.eq(row.nameLabel.points[1][2], row.icon, "the city name anchors to the row icon")
     T.eq(row.nameLabel.points[1][4], 10, "the city name starts 10px right of the icon (x=48)")
-    T.eq(ui.defaultPriceLabel.points[1][4], 48, "the default price label starts at x=48")
+    T.eq(ui.defaultPriceLabel.points[1][1], "LEFT", "the default price label anchors LEFT to the coin")
+    T.eq(ui.defaultPriceLabel.points[1][2], ui.defaultPriceCoin, "the default price label anchors to the coin icon")
+    T.eq(ui.defaultPriceLabel.points[1][4], 10, "the default price label starts 10px right of the coin (x=48)")
     T.eq(ui.noteEdit.points[1][4] + ui.noteLabel.points[1][4], 48,
         "the driver note label starts at x=48")
 

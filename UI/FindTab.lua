@@ -954,10 +954,6 @@ function UI:RefreshFind()
         if not self.selectedPortal or selected.prices[self.selectedPortal] == nil then
             self.selectedPortal = FirstChoicePortal(selected)
         end
-        local benchmark, benchmarkCount = ServicesMod.BenchmarkPrice(self.selectedPortal)
-        if benchmark and benchmarkCount >= 2 then
-            info = info .. " Usual price: " .. UtilMod.FormatGold(benchmark) .. "g (" .. benchmarkCount .. " drivers)."
-        end
         self.selectedInfo:SetText(info)
         -- The golden label heads the choices below the driver line; it only
         -- belongs there while a driver is actually selected.

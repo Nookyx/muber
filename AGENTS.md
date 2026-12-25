@@ -212,6 +212,15 @@ the local-file tools default to the first install found - retail - so pass
   and nothing else: never add a second `TOP`/`TOPLEFT` anchor to it. A
   second vertical anchor overrides the `LEFT` anchor's midpoint
   centering and leaves the label sitting above or below its checkbox.
+- Control-plus-label vertical centering is always midpoint anchoring,
+  never a hand-computed font offset: every label paired with a
+  checkbox, button, icon or dropdown anchors `LEFT` to the control
+  (its `RIGHT` edge when the label sits right of the control, its `LEFT`
+  edge with a negative x offset when the label sits left of it) with a
+  y offset of 0, so the label's midpoint rides the control's midpoint
+  whatever the font metrics are. A `TOP`/`TOPLEFT` anchor with a guessed
+  pixel offset drifts with font height and is how this bug keeps
+  recurring; do not use one for control labels.
 - Gold and price amounts render in the shared header gold (`NS.GoldColor`,
   `Core/Constants.lua`) everywhere; never inline the gold triple.
 - Selectable data rows (a click selects or toggles something) carry the
