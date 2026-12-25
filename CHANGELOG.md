@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0-beta.9
+
+- All dropdowns now save what you pick (MUB-118): the sound picker, theme picker and Find filters kept reverting to the default because the menu callback was treated as a method call; picks now stick and the button label follows.
+- The Find search box is no longer saved between sessions (MUB-119), the city filter row reads "Filters:", the search field reads "Search", and the Rating dropdown gains a label.
+- My Portals moves the portal and Muber Eats block down 48px to free room for twelve request rows instead of ten, and the Offer/Price column headings are unclamped. Settings gains a Theme label centered on its dropdown and uniform 28px spacing between section headings and their rows. UI-only; no wire or saved-variable change (a leftover saved search string is ignored).
+
 ## 0.17.0-beta.8
 
 - Themes now skin the whole window as originally planned (MUB-117): the request box gains a soft themed panel fill and themed border, data rows carry a persistent themed fill under the hover, the window gets a drop shadow and a faint themed rune layer, and mage names take the theme's blue. Classic is unchanged (fills and rune layer transparent). UI-only; no wire or saved-variable change.
