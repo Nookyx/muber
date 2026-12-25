@@ -22,13 +22,14 @@ T.test("W-16: search narrows by name and zone, case-insensitively", function()
     ui:Refresh()
     T.eq(#ui.mageRows, 2, "both drivers render before search")
     NS.State.listings = NS.State.listings -- keep
-    client.env.MuberDB.settings.findSearch = "stormfall"
+    ui.findSearchQuery = "stormfall"
     ui:Refresh()
     T.eq(#ui.findVisible, 1, "search by name leaves one driver")
     T.eq(ui.findVisible[1], "Brianna Stormfall", "the matching driver remains")
-    client.env.MuberDB.settings.findSearch = "elwynn"
+    ui.findSearchQuery = "elwynn"
     ui:Refresh()
     T.eq(#ui.findVisible, 1, "search by zone leaves one driver")
+    T.eq(client.env.MuberDB.settings.findSearch, nil, "the search text is runtime-only, never saved")
     T.clean(world)
 end)
 

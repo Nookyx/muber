@@ -22,7 +22,7 @@ NS.RequestLimit = 25
 -- -248 down to the -524 content bottom; when more requests are pending the
 -- last slot becomes a "+N more" line instead of a request row (the title
 -- keeps the true count).
-NS.MaxVisibleRequests = 10
+NS.MaxVisibleRequests = 12
 NS.MaxAddonMessageLength = 250
 NS.NoteMaxChars = 48 -- the driver note's text cap (input box and SanitizeNote).
 NS.ZoneMaxChars = 48 -- zone name cap; a longer zone truncates to this and never errors.
@@ -352,7 +352,6 @@ NS.Defaults = {
         autoJoin = true,
         showMinimap = true,
         theme = "Classic",
-        findSearch = "",
         findPriceFilter = "Any",
     },
     network = {

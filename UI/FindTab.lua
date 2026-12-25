@@ -283,7 +283,7 @@ function UI:BuildFindTab(addTab)
 
     -- Destination filter: "All" plus one city icon button per own-faction
     -- portal. Exactly one is selected (gold border); the choice is not
-    -- saved and the window always opens on "All". The gold "Filter" label
+    -- saved and the window always opens on "All". The gold "Filters:" label
     -- names the row and left-aligns with the table headers at x=12 (the
     -- Mage column), so the row starts at the header margin with no indent
     -- (MUB-8). The label text centres on the 24px button row (its top edge
@@ -293,7 +293,7 @@ function UI:BuildFindTab(addTab)
     -- The separate TOP anchor holds every button on the row's top edge.
     self.findFilter = nil
     self.filterButtons = {}
-    self.filterLabel = AddHeader(find, "Filter", 12, -42, nil)
+    self.filterLabel = AddHeader(find, "Filters:", 12, -42, nil)
     local allButton = CreateButton(find, "All", 0, 0, 40, 24, function()
         UI.findFilter = nil
         UI:Refresh()
@@ -349,27 +349,26 @@ function UI:BuildFindTab(addTab)
     -- Single filter row, chained right of the city buttons on one 24px
     -- line: the search field with its label, the price dropdown, the
     -- two checkboxes and the rating dropdown. One row means nothing
-    -- overlaps or clips. Search and price persist in MuberDB.settings
-    -- (findSearch, findPriceFilter); the checkboxes and rating are
-    -- runtime-only.
-    local searchLabel = AddHeader(find, "Search:", 0, 0, nil)
-    searchLabel:ClearAllPoints()
-    searchLabel:SetPoint("LEFT", self.filterButtons[#self.filterButtons].button, "RIGHT", 14, 0)
-    searchLabel:SetPoint("TOP", find, "TOP", 0, -42)
+    -- overlaps or clips. The price filter persists in MuberDB.settings
+    -- (findPriceFilter); the search text and the checkboxes and rating
+    -- are runtime-only, so the window always opens with a clear search.
+    self.searchLabel = AddHeader(find, "Search", 0, 0, nil)
+    self.searchLabel:ClearAllPoints()
+    self.searchLabel:SetPoint("LEFT", self.filterButtons[#self.filterButtons].button, "RIGHT", 14, 0)
+    self.searchLabel:SetPoint("TOP", find, "TOP", 0, -42)
     self.findSearchEdit = CreateFrame("EditBox", nil, find, "InputBoxTemplate")
     self.findSearchEdit:SetSize(200, 24)
     self.findSearchEdit:ClearAllPoints()
-    self.findSearchEdit:SetPoint("LEFT", searchLabel, "RIGHT", 6, 0)
+    self.findSearchEdit:SetPoint("LEFT", self.searchLabel, "RIGHT", 6, 0)
     self.findSearchEdit:SetPoint("TOP", find, "TOP", 0, -36)
     self.findSearchEdit:SetAutoFocus(false)
     self.findSearchEdit:SetMaxLetters(48)
-    self.findSearchEdit:SetText((MuberDB and MuberDB.settings and MuberDB.settings.findSearch) or "")
     self.findSearchEdit:SetScript("OnEditFocusLost", SafeClick(function(self)
-        MuberDB.settings.findSearch = self:GetText()
+        UI.findSearchQuery = self:GetText()
         UI:Refresh()
     end))
     self.findSearchEdit:SetScript("OnEnterPressed", SafeClick(function(self)
-        MuberDB.settings.findSearch = self:GetText()
+        UI.findSearchQuery = self:GetText()
         UI:Refresh()
         self:ClearFocus()
     end))
@@ -416,7 +415,11 @@ function UI:BuildFindTab(addTab)
     favFirstLabel:SetPoint("LEFT", self.findFavFirstCheck, "RIGHT", 4, 0)
     self.findFavFirstLabel = favFirstLabel
 
-    self.ratingDropdown = BuildFilterDropdown(find, favFirstLabel, 12, -36, 90,
+    self.ratingLabel = AddHeader(find, "Rating", 0, 0, nil)
+    self.ratingLabel:ClearAllPoints()
+    self.ratingLabel:SetPoint("LEFT", favFirstLabel, "RIGHT", 12, 0)
+    self.ratingLabel:SetPoint("TOP", find, "TOP", 0, -42)
+    self.ratingDropdown = BuildFilterDropdown(find, self.ratingLabel, 6, -36, 90,
         { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
         function() return UI.findRatingFilter or "Any" end,
         function(key) UI.findRatingFilter = key; UI:Refresh() end,
@@ -764,7 +767,7 @@ function UI:RefreshFind()
     end
     -- Search: case-insensitive, NameKey-style (spaces and dashes
     -- collapse), against name and zone.
-    local query = UtilMod.NameKey(MuberDB and MuberDB.settings and MuberDB.settings.findSearch)
+    local query = UtilMod.NameKey(self.findSearchQuery)
     if query then
         local kept = {}
         for _, listing in ipairs(mages) do

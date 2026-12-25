@@ -55,12 +55,13 @@ function UI:BuildSettingsTab(addTab)
     local settings = addTab("settings", "Settings", tabIcons.Network)
     -- Gold section headers, like the other tabs' table headers: Network,
     -- Behavior, Appearance, Diagnostics. Each header owns its band and
-    -- the rows under it step down from the header by one row pitch.
+    -- the rows under it step down from the header by one row pitch, and
+    -- each header sits one row pitch below the last row above it.
     self.settingsSectionHeaders = {}
     self.settingsSectionHeaders.Network = AddHeader(settings, "Network", 12, -12, SETTINGS_WIDTH)
     self.networkLines = {}
     for index = 1, 3 do
-        self.networkLines[index] = CreateLabel(settings, "", 12, -36 - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlight")
+        self.networkLines[index] = CreateLabel(settings, "", 12, -40 - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlight")
     end
 
     -- The settings switches. Each row is a checkbox with its label
@@ -71,8 +72,8 @@ function UI:BuildSettingsTab(addTab)
     -- auto-join switch joins at once when turned on (turning it off
     -- leaves an existing join alone - the switch gates automatic joins,
     -- it is not a disconnect).
-    self.settingsSectionHeaders.Behavior = AddHeader(settings, "Behavior", 12, -110, SETTINGS_WIDTH)
-    local y = -138
+    self.settingsSectionHeaders.Behavior = AddHeader(settings, "Behavior", 12, -116, SETTINGS_WIDTH)
+    local y = -144
     if UtilMod.IsMage() then
         self.requestSoundCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
         self.requestSoundCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
@@ -136,16 +137,17 @@ function UI:BuildSettingsTab(addTab)
     self.settingsSectionHeaders.Appearance = AddHeader(settings, "Appearance", 12, y, SETTINGS_WIDTH)
     y = y - SETTINGS_ROW_PITCH
     -- Theme picker: the menu button reads the saved theme's label and
-    -- toggles a menu of the built-in themes (palette tokens only).
+    -- toggles a menu of the built-in themes.
     self.themeButtonX, self.themeButtonY = 60, y
     -- The menu button itself is built by BuildThemePopup below
-    -- (shared dropdown); only its position is recorded here.
-    local themeLabel = CreateLabel(settings, "Theme", 14, y + 2, 42, "GameFontHighlight")
+    -- (shared dropdown); only its position is recorded here. The label
+    -- anchors to the button there, once the button exists.
+    self.themeLabel = CreateLabel(settings, "Theme", 14, y + 2, 42, "GameFontHighlight")
 
-    self.settingsSectionHeaders.Diagnostics = AddHeader(settings, "Diagnostics", 12, y - 34, SETTINGS_WIDTH)
+    self.settingsSectionHeaders.Diagnostics = AddHeader(settings, "Diagnostics", 12, y - SETTINGS_ROW_PITCH, SETTINGS_WIDTH)
     -- The buttons and the footer sit below the last switch row, whatever
     -- its count was.
-    y = y - 34 - SETTINGS_ROW_PITCH
+    y = y - 2 * SETTINGS_ROW_PITCH
     self.networkTestButton = CreateButton(settings, "Network Test", 12, y, 110, 26, function() DiagnosticsMod.Run() end,
         "Run the local network self-test.")
     self.networkHelpButton = CreateButton(settings, "Help", 130, y, 80, 26, function() NS.Mod("Core.Commands").Help() end,
@@ -189,6 +191,11 @@ function UI:BuildThemePopup(settings, x, y)
         { position = { x, y } })
     self.themeDropdown = dropdown
     self.themeMenuButton = dropdown.button
+    -- Center the label on the 25px button: the label's top edge sits 4px
+    -- below the button's top, so the 16px label text rides the button's
+    -- vertical center instead of drifting above it.
+    self.themeLabel:ClearAllPoints()
+    self.themeLabel:SetPoint("TOPLEFT", dropdown.button, "TOPLEFT", -46, 4)
 end
 
 function UI:ToggleThemePopup()

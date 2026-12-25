@@ -164,10 +164,11 @@ function Widgets.CreateDropdown(parent, anchor, gap, y, width, options, getKey, 
         button:SetText(label or "")
     end
     dropdown.refresh = Refresh
-    -- Called as dropdown:select(key), so the first argument is the
-    -- dropdown wrapper, not the key.
-    local function Select(_, data)
-        setKey(data)
+    -- MenuUtil invokes the setSelected callback as a plain function,
+    -- setSelected(data), not as a method; the wrapper also accepts a
+    -- method-style call (dropdown:select(key)) for tests and callers.
+    local function Select(first, second)
+        setKey(second or first)
         Refresh()
     end
     dropdown.select = Select

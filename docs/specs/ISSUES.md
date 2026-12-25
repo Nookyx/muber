@@ -6,7 +6,7 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-113
+Next ticket id: MUB-120
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -47,3 +47,5 @@ Next ticket id: MUB-113
 | MUB-110 | feature | away note preset and request-again | in progress | analysis3/07 W-20 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
 | MUB-111 | bug | hardening: jitter re-roll, dead condition, field counts, 250-byte Unpack, accept print | in progress | analysis3/07 W-21 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
 | MUB-112 | docs | process tiers in AGENTS.md: Tier 1 and Tier 2, no release skipping | in progress | analysis3/07 W-22 | Unattended implementation from analysis3 W-list (2026-12-24); offline proof in progress. |
+| MUB-118 | bug | dropdown picks do not update the selected value (sound picker stays on Party Invite) | open | - | MenuUtil calls the setSelected callback as a plain function; Widgets.Select expected a method call, so the key landed in the self slot and setKey(nil) cleared the saved value. |
+| MUB-119 | feature | search not saved; Filters/Search/Rating labels; My Portals and Settings spacing | open | - | Find search persists via findSearch (remove persistence); Find labels and missing Rating label; My Portals portal/Muber Eats block lower for more request rows and unclamped Offer/Price headers; Settings Theme label alignment and uniform section-header spacing. |
