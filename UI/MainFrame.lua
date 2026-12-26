@@ -281,11 +281,13 @@ function UI:Show()
         shadow:SetColorTexture(0, 0, 0, 0.35)
         shadow:Show()
         self.shadowTex = shadow
-        -- Faint rune motif behind the tab content, from the bundled star
-        -- texture. The theme owns its tint; every theme fades it in at the
-        -- shared alpha, so the window carries a motif without a new asset.
-        -- ARTWORK, not BACKGROUND: a BACKGROUND child of the frame draws
-        -- under the template's InsetBg art, so the motif never showed.
+        -- Rune motif behind the tab content, from the bundled star
+        -- texture. The theme owns its tint, and the layer stays ARTWORK
+        -- (a BACKGROUND child draws under the template's InsetBg art).
+        -- Built and themed but hidden: the motif is not wanted on the
+        -- window for now, yet the build and theme tokens stay in place
+        -- so it can be drawn again without new plumbing. Show() here
+        -- re-enables it.
         local runeSize = math.floor(FRAME_WIDTH * 0.5)
         local rune = frame:CreateTexture(nil, "ARTWORK")
         rune:SetSize(runeSize, runeSize)
@@ -296,7 +298,7 @@ function UI:Show()
             rune:SetVertexColor(runeColor[1], runeColor[2], runeColor[3])
         end
         rune:SetAlpha(runeColor[4])
-        rune:Show()
+        rune:Hide()
         self.runeTex = rune
         frame:SetPoint("CENTER")
         frame:SetMovable(true)
