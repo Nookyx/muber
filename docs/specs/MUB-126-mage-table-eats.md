@@ -1,6 +1,6 @@
 # MUB-126: Food/Water icons and prices in the available mages table
 
-Status: open, filed 2026-12-26 from beta.2 playtest feedback. Distinct
+Status: beta.3 confirmed the cells; clipping feedback round implemented, unreleased. Filed 2026-12-26 from beta.2 playtest feedback. Distinct
 from MUB-125 (the selected driver's request box): this targets the
 driver list rows.
 
@@ -45,6 +45,13 @@ cell shape as a portal cell.
 - Column header stays "Portals" (the column still leads with portals);
   no new header. `Layout.FindNoteColX` / `FindNoteColWidth` change in
   `Core/Layout.lua`.
+
+Beta.3 feedback round (2026-12-26): the rating text clipped against
+the favorite toggle (48px between star and toggle) and the Favorite
+header ran past the content edge. The columns reclaim 10px from the
+left: `FindPortalColX` 366 to 356, note 690 to 680 (width 430 to 408),
+rating icon 1128 to 1088, favorite toggle 1196 to 1180 (header width
+60 ends on the content edge), and the note text no longer wraps.
 
 ## Test plan
 

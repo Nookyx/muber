@@ -16,6 +16,9 @@ on driver choice as well as on filter click. Driver rows select on
 any left click (city icons included); right click opens a native
 MenuUtil context menu with a single Whisper entry. Ratings show the
 average only (no "(x rides)" suffix).
+Beta.3 feedback round (2026-12-26): the Request Portal button stays
+hidden with no mage selected (visible-but-disabled only once a driver
+is chosen), restoring the pre-beta.2 behaviour.
 
 ## Requirement
 

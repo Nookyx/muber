@@ -1,10 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Beta.3 feedback round (MUB-125, MUB-126, MUB-127): the Request Portal button stays hidden until a driver is selected; the Find table columns reclaim space so the "No rating" text and the Favorite header no longer clip and notes stay on one line; the rune background now draws above the window art at 0.30 alpha in every theme. UI-only; no wire or saved-variable change.
+- My Portals offer rows (MUB-128): a price of 0 shows FREE in place of the "g" suffix (the box stays editable and never dims), and the food/water and default-price inputs align on the row centre with their checkboxes. UI-only; no wire or saved-variable change.
+- The Favorites tab gains a filter row (MUB-129): search by character name, Online only, Offering only, and a Rating select. UI-only; no wire or saved-variable change.
+- The playtest seed lines are linted by `tools/check.lua` (MUB-130).
+
 ## 0.18.0-beta.3
 
 - Find request box feedback round (MUB-125): the Muber Eats column sits directly right of the portal rows, the Request Portal button rides the driver line at the top of the box, a driver offering neither Food nor Water gets a "No Food/Water offered" note, and the Latest request and rate-the-ride rows sit clear below the portal rows. Picking a city filter preselects that city whether the filter or the driver is chosen first. Driver rows now select on any left click (including city icons); right-clicking a row opens a Whisper context menu. Ratings show the average only, with no ride count. UI-only; no wire or saved-variable change.
 - The available mages table now shows Food and Water as icon-plus-price cells in the Portals column, packed after the offered portals (MUB-126). The Note, Rating and Favorite columns shift right to make room; notes still render in full. UI-only; no wire or saved-variable change.
-- The rune background motif fades in at 0.12 alpha in every theme, including Classic (MUB-127). UI-only; no wire or saved-variable change.
+- The rune background motif fades in at 0.30 alpha in every theme, including Classic (MUB-127). UI-only; no wire or saved-variable change.
 
 ## 0.18.0-beta.2
 
