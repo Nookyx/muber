@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.0-beta.5
+
+- MUB-134 fix round: Modern buttons now show their labels (secondary flat buttons, tab labels and the status pill color their text from the theme), the Find driver line and Request Portal button sit inside the request card, the Statistics ride-history header sits inside its card, and the My Portals free check aligns with the default-price row. UI-only; no wire change.
+- MUB-134: the Light theme is removed and Classic is restored with its original pre-rename palette (full-brightness frame art, original panel and row fill alphas), so Default appearance with Classic reads like the pre-MUB-134 window. Saved Light becomes Classic; saved pre-rename Classic stays Dark. No wire change.
+
 ## 0.19.0-beta.4
 
 - MUB-134 hotfix: Modern startup crashed on the primary Request Portal button. Buttons have no SetTextColor of their own on this client; the text color now goes through the button's FontString (GetFontString). UI-only; no wire or saved-variable change.
