@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.18.0-beta.3
 
 - Find request box feedback round (MUB-125): the Muber Eats column sits directly right of the portal rows, the Request Portal button rides the driver line at the top of the box, a driver offering neither Food nor Water gets a "No Food/Water offered" note, and the Latest request and rate-the-ride rows sit clear below the portal rows. Picking a city filter preselects that city whether the filter or the driver is chosen first. Driver rows now select on any left click (including city icons); right-clicking a row opens a Whisper context menu. Ratings show the average only, with no ride count. UI-only; no wire or saved-variable change.
 - The available mages table now shows Food and Water as icon-plus-price cells in the Portals column, packed after the offered portals (MUB-126). The Note, Rating and Favorite columns shift right to make room; notes still render in full. UI-only; no wire or saved-variable change.
