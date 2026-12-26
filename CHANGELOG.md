@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.18.0-beta.4
 
 - Beta.3 feedback round (MUB-125, MUB-126, MUB-127): the Request Portal button stays hidden until a driver is selected; the Find table columns reclaim space so the "No rating" text and the Favorite header no longer clip and notes stay on one line; the rune background now draws above the window art at 0.30 alpha in every theme. UI-only; no wire or saved-variable change.
 - My Portals offer rows (MUB-128): a price of 0 shows FREE in place of the "g" suffix (the box stays editable and never dims), and the food/water and default-price inputs align on the row centre with their checkboxes. UI-only; no wire or saved-variable change.
