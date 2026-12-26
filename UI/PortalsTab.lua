@@ -649,19 +649,35 @@ function UI:RefreshPortals()
             local request = pending[index]
             local item = request
             local portal = ConstantsMod.PortalByCode[request.portalCode]
-            -- A request that carried a Muber Eats flag names them on
-            -- the row, so the driver knows what to bring before accepting.
+            -- A free portal price renders green FREE, not a golden 0g;
+            -- a paid one keeps the shared gold (MUB-132).
+            local priceText
+            if UtilMod.MuberEatsIsFree(request.price or 0) then
+                priceText = ThemeMod.PositiveCode() .. "FREE|r"
+            else
+                priceText = ConstantsMod.GoldCode .. UtilMod.FormatGold(request.price or 0) .. "g|r"
+            end
+            -- A request that carried a Muber Eats flag names each eat
+            -- with the driver's own price, so the driver knows what to
+            -- bring and what it earns before accepting. A free eats
+            -- price renders green FREE like the portal price.
+            local function eatsText(kind, label)
+                local price = MuberDB[kind == "food" and "foodPrice" or "waterPrice"]
+                if UtilMod.MuberEatsIsFree(price) then
+                    return " + " .. label .. " " .. ThemeMod.PositiveCode() .. "FREE|r"
+                end
+                return " + " .. label .. " " .. ConstantsMod.GoldCode .. UtilMod.FormatGold(tonumber(price)) .. "g|r"
+            end
             local muberEatsNote = ""
             if request.muberEats then
-                if request.muberEats:find("F", 1, true) then muberEatsNote = muberEatsNote .. " + food" end
-                if request.muberEats:find("W", 1, true) then muberEatsNote = muberEatsNote .. " + water" end
+                if request.muberEats:find("F", 1, true) then muberEatsNote = muberEatsNote .. eatsText("food", "food") end
+                if request.muberEats:find("W", 1, true) then muberEatsNote = muberEatsNote .. eatsText("water", "water") end
             end
             -- Mage blue on the customer name (MUB-60), like every other
-            -- list that identifies a mage; the amount in the shared gold.
+            -- list that identifies a mage.
             row.label:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(request.customer) .. "|r  to " ..
                 (portal and portal.name or request.portalCode) .. "  " ..
-                ConstantsMod.GoldCode .. UtilMod.FormatGold(request.price or 0) .. "g|r" ..
-                muberEatsNote)
+                priceText .. muberEatsNote)
             row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
             row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
             SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")

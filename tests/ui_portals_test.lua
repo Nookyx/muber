@@ -470,7 +470,9 @@ T.test("incoming requests live in their own titled section", function()
     }
     ui:Refresh()
     T.eq(ui.requestsTitle.text, "Requests (2)", "the title counts both pending requests")
-    T.ok(ui.requestRows[2].label.text:find("+ food + water", 1, true), "the row names the food and water")
+    T.ok(ui.requestRows[2].label.text:find("+ food", 1, true), "the row names the food")
+    T.ok(ui.requestRows[2].label.text:find("+ water", 1, true), "the row names the water")
+    T.ok(ui.requestRows[2].label.text:find("FREE", 1, true), "unpriced eats render free (MUB-132)")
     T.clean(world)
 end)
 
