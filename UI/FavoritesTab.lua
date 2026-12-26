@@ -19,6 +19,7 @@ local ServicesMod = NS.Mod("Services.PortalServices")
 local WidgetsMod = NS.Mod("UI.Widgets")
 local AddHeader = WidgetsMod.AddHeader
 local SafeClick = WidgetsMod.SafeClick
+local SetControlTooltip = WidgetsMod.SetControlTooltip
 local AddRowHover = WidgetsMod.AddRowHover
 local UI = NS.UI
 
@@ -29,7 +30,7 @@ local UI = NS.UI
 -- tab has no note line or request panel pinning it to the Find tab's
 -- viewport math.
 local FAV_LIST_WIDTH = 1228
-local FAV_VIEWPORT = 604
+local FAV_VIEWPORT = 573
 local FAV_ROW_PITCH, FAV_ROW_HEIGHT = 46, 42
 
 -- Column layout: the name column carries the two-line driver block (name
@@ -194,6 +195,79 @@ function UI:BuildFavoritesTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
     local favorites = addTab("favorites", "Favorites", tabIcons.Favorites)
 
+    -- Filter row, chained right of the "Filters:" label on one 24px line
+    -- like the Find tab's: search by character name, Online only,
+    -- Offering only, and the rating select. All state is runtime-only
+    -- (UI.fav*), so the window always opens unfiltered.
+    self.favSearchQuery = nil
+    self.favOnlineOnly = false
+    self.favOfferingOnly = false
+    self.favRatingFilter = nil
+    self.favFilterLabel = AddHeader(favorites, "Filters:", 12, -12, nil)
+    self.favSearchLabel = AddHeader(favorites, "Search", 0, 0, nil)
+    self.favSearchLabel:ClearAllPoints()
+    self.favSearchLabel:SetPoint("LEFT", self.favFilterLabel, "RIGHT", 6, 0)
+    self.favSearchLabel:SetPoint("TOP", favorites, "TOP", 0, -12)
+    self.favSearchEdit = CreateFrame("EditBox", nil, favorites, "InputBoxTemplate")
+    self.favSearchEdit:SetSize(200, 24)
+    self.favSearchEdit:ClearAllPoints()
+    self.favSearchEdit:SetPoint("LEFT", self.favSearchLabel, "RIGHT", 6, 0)
+    self.favSearchEdit:SetPoint("TOP", favorites, "TOP", 0, -6)
+    self.favSearchEdit:SetAutoFocus(false)
+    self.favSearchEdit:SetMaxLetters(48)
+    self.favSearchEdit:SetScript("OnEditFocusLost", SafeClick(function(self)
+        UI.favSearchQuery = self:GetText()
+        UI:Refresh()
+    end))
+    self.favSearchEdit:SetScript("OnTextChanged", SafeClick(function(self)
+        UI.favSearchQuery = self:GetText()
+        UI:Refresh()
+    end))
+    self.favSearchEdit:SetScript("OnEnterPressed", SafeClick(function(self)
+        UI.favSearchQuery = self:GetText()
+        UI:Refresh()
+        self:ClearFocus()
+    end))
+    SetControlTooltip(self.favSearchEdit, "Search favorites by character name.")
+
+    self.favOnlineCheck = CreateFrame("CheckButton", nil, favorites, "UICheckButtonTemplate")
+    self.favOnlineCheck:SetSize(24, 24)
+    self.favOnlineCheck:ClearAllPoints()
+    self.favOnlineCheck:SetPoint("LEFT", self.favSearchEdit, "RIGHT", 12, 0)
+    self.favOnlineCheck:SetPoint("TOP", favorites, "TOP", 0, -6)
+    self.favOnlineCheck:SetScript("OnClick", SafeClick(function()
+        UI.favOnlineOnly = not UI.favOnlineOnly
+        UI:Refresh()
+    end))
+    SetControlTooltip(self.favOnlineCheck, "Show only favorites currently online.")
+    self.favOnlineLabel = WidgetsMod.CreateLabel(favorites, "Online only", 0, 0, 90, "GameFontHighlight")
+    self.favOnlineLabel:ClearAllPoints()
+    self.favOnlineLabel:SetPoint("LEFT", self.favOnlineCheck, "RIGHT", 4, 0)
+
+    self.favOfferingCheck = CreateFrame("CheckButton", nil, favorites, "UICheckButtonTemplate")
+    self.favOfferingCheck:SetSize(24, 24)
+    self.favOfferingCheck:ClearAllPoints()
+    self.favOfferingCheck:SetPoint("LEFT", self.favOnlineLabel, "RIGHT", 12, 0)
+    self.favOfferingCheck:SetPoint("TOP", favorites, "TOP", 0, -6)
+    self.favOfferingCheck:SetScript("OnClick", SafeClick(function()
+        UI.favOfferingOnly = not UI.favOfferingOnly
+        UI:Refresh()
+    end))
+    SetControlTooltip(self.favOfferingCheck, "Show only favorites currently offering portals.")
+    self.favOfferingLabel = WidgetsMod.CreateLabel(favorites, "Offering only", 0, 0, 100, "GameFontHighlight")
+    self.favOfferingLabel:ClearAllPoints()
+    self.favOfferingLabel:SetPoint("LEFT", self.favOfferingCheck, "RIGHT", 4, 0)
+
+    self.favRatingLabel = AddHeader(favorites, "Rating", 0, 0, nil)
+    self.favRatingLabel:ClearAllPoints()
+    self.favRatingLabel:SetPoint("LEFT", self.favOfferingLabel, "RIGHT", 12, 0)
+    self.favRatingLabel:SetPoint("TOP", favorites, "TOP", 0, -12)
+    self.favRatingDropdown = WidgetsMod.CreateDropdown(favorites, self.favRatingLabel, 6, -6, 90,
+        { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
+        function() return UI.favRatingFilter or "Any" end,
+        function(key) UI.favRatingFilter = key; UI:Refresh() end,
+        "Filter favorites by average rating.")
+
     -- Table headers: gold column headers over a hairline divider, the same
     -- treatment the Find and My Portals tables use. The Mage/Zone header
     -- fronts the two-line driver block (the name over the location; the
@@ -207,24 +281,24 @@ function UI:BuildFavoritesTab(addTab)
     -- the content frame, and a header drawn on the content frame at the bare
     -- column x would sit 12px left of its cell.
     self.favHeaders = {
-        AddHeader(favorites, "Mage/Zone", FAV_NAME_X, -14, FAV_NAME_WIDTH),
-        AddHeader(favorites, "Rating/Status", 12 + FAV_RS_X, -14, 90),
-        AddHeader(favorites, "Note", 12 + FAV_NOTE_X, -14, 400),
-        AddHeader(favorites, "Remove", 12 + FAV_REMOVE_X, -14, 60),
+        AddHeader(favorites, "Mage/Zone", FAV_NAME_X, -48, FAV_NAME_WIDTH),
+        AddHeader(favorites, "Rating/Status", 12 + FAV_RS_X, -48, 90),
+        AddHeader(favorites, "Note", 12 + FAV_NOTE_X, -48, 400),
+        AddHeader(favorites, "Remove", 12 + FAV_REMOVE_X, -48, 60),
     }
     local favHeaderDivider = favorites:CreateTexture(nil, "ARTWORK")
     favHeaderDivider:SetSize(FAV_LIST_WIDTH, 1)
     -- The divider sits 16px below the header top edge (4px of clearance
     -- under the taller GameFontNormal header box), and the list starts 6px
     -- below the divider: the standard table gap.
-    favHeaderDivider:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -30)
+    favHeaderDivider:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -64)
     local hairline = ThemeMod.Hairline()
     favHeaderDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.favHeaderDivider = favHeaderDivider
 
     local favScroll = CreateFrame("ScrollFrame", nil, favorites, "UIPanelScrollFrameTemplate")
     favScroll:SetSize(FAV_LIST_WIDTH, FAV_VIEWPORT)
-    favScroll:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -37)
+    favScroll:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -71)
     favScroll:EnableMouseWheel(true)
     local favScrollChild = CreateFrame("Frame", nil, favScroll)
     favScroll:SetScrollChild(favScrollChild)
@@ -234,7 +308,7 @@ function UI:BuildFavoritesTab(addTab)
     self.favRows = {}
     self.favEmpty = WidgetsMod.CreateLabel(favorites,
         "No favorite drivers yet. Use the chocolate box icon on a Find a Portal row.",
-        12, -135, FAV_LIST_WIDTH, "GameFontHighlight")
+        12, -165, FAV_LIST_WIDTH, "GameFontHighlight")
     self.favEmpty:SetJustifyH("CENTER")
     self.favEmpty:SetShown(false)
 end
@@ -248,6 +322,33 @@ function UI:RefreshFavorites()
         list[#list + 1] = record
     end
     table.sort(list, function(a, b) return (a.name or "") < (b.name or "") end)
+
+    -- Filters read the same FavoriteState the rows display: search matches
+    -- the character name only; online/offering use the live state; a
+    -- rating threshold drops unrated drivers, like the Find tab.
+    local query = self.favSearchQuery
+    if query and query ~= "" then
+        local needle = UtilMod.ShortName(query):lower()
+        local kept = {}
+        for _, record in ipairs(list) do
+            if (record.name or ""):lower():find(needle, 1, true) then kept[#kept + 1] = record end
+        end
+        list = kept
+    end
+    if self.favOnlineOnly or self.favOfferingOnly
+        or (self.favRatingFilter and self.favRatingFilter ~= "Any") then
+        local threshold = self.favRatingFilter and tonumber(self.favRatingFilter) or nil
+        local kept = {}
+        for _, record in ipairs(list) do
+            local state = ServicesMod.FavoriteState(record.name)
+            if (not self.favOnlineOnly or state.online)
+                and (not self.favOfferingOnly or state.offering)
+                and (not threshold or (state.rating and state.rating >= threshold)) then
+                kept[#kept + 1] = record
+            end
+        end
+        list = kept
+    end
 
     for index, record in ipairs(list) do
         local row = rows[index]
@@ -337,6 +438,8 @@ function UI:RefreshFavorites()
         rows[index]:Hide()
     end
 
+    self.favOnlineCheck:SetChecked(not not self.favOnlineOnly)
+    self.favOfferingCheck:SetChecked(not not self.favOfferingOnly)
     self.favEmpty:SetShown(#list == 0)
     self.favScrollChild:SetSize(FAV_LIST_WIDTH, math.max(#list * FAV_ROW_PITCH, FAV_ROW_PITCH))
     local scrollRange = self.favScroll:GetVerticalScrollRange()

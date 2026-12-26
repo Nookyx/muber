@@ -108,11 +108,11 @@ T.test("MUB-49: the favorites list scrolls and clamps like the Find list", funct
     T.ok(scroll, "the favorites list lives in a scroll frame")
     T.ok(scroll.mouseWheelEnabled, "wheel dispatch is enabled at creation")
     T.eq(scroll.width, 1228, "the list spans the content width")
-    T.eq(scroll.height, 604, "the viewport height is unchanged by the v2 rows")
+    T.eq(scroll.height, 573, "the viewport height shrinks for the filter row")
 
     T.eq(#ui.favRows, 30, "every favorite gets a row")
     T.eq(ui.favScrollChild.height, 30 * 46, "the scroll child spans every two-line row")
-    T.eq(scroll:GetVerticalScrollRange(), 30 * 46 - 604, "range is child minus viewport")
+    T.eq(scroll:GetVerticalScrollRange(), 30 * 46 - 573, "range is child minus viewport")
 
     -- The wheel reaches the bottom and clamps to the range.
     local guard = 0
@@ -159,7 +159,7 @@ T.test("MUB-55: the Favorites tab is a table with a remove icon column", functio
     T.eq(ui.favHeaders[3].text, "Note", "the note column header reads Note")
     T.eq(ui.favHeaders[4].text, "Remove", "the remove column header reads Remove (MUB-70)")
     for index = 1, 4 do
-        T.eq(ui.favHeaders[index].points[1][5], -14, "header " .. index .. " sits on the header row")
+        T.eq(ui.favHeaders[index].points[1][5], -48, "header " .. index .. " sits on the header row")
         T.eq(ui.favHeaders[index].textColor[1], 1, "header " .. index .. " is gold")
         T.eq(ui.favHeaders[index].textColor[2], 0.82, "header " .. index .. " keeps the selection gold")
     end
@@ -175,11 +175,11 @@ T.test("MUB-55: the Favorites tab is a table with a remove icon column", functio
     T.eq(ui.favHeaders[4].width, 60, "the Remove header box is 60px wide")
     T.eq(ui.favHeaders[4].points[1][4], 770, "the header starts at the icon column")
     T.eq(ui.favHeaderDivider.width, 1228, "the divider spans the content width")
-    T.eq(ui.favHeaderDivider.points[1][5], -30, "the divider sits below the headers")
+    T.eq(ui.favHeaderDivider.points[1][5], -64, "the divider sits below the headers")
     T.eq(ui.favHeaderDivider.colorTexture[4], 0.25, "the divider uses the hairline treatment")
 
     -- The list starts below the divider and the columns align with the headers.
-    T.eq(ui.favScroll.points[1][5], -37, "the list starts below the divider")
+    T.eq(ui.favScroll.points[1][5], -71, "the list starts below the divider")
     local row = ui.favRows[1]
     T.eq(row.nameText.points[1][4], 25, "the name sits past the presence dot at the list margin")
     T.eq(row.nameText.width, 232, "the name column matches Find's width (MUB-82)")
@@ -472,5 +472,78 @@ T.test("F4: offline rating placeholders stay on line one in the palette grey", f
     T.eq(row.ratingText.textColor[1], dim[1], "the rating placeholder uses the palette grey")
     T.eq(row.zoneText.textColor[2], dim[2], "the zone placeholder uses the palette grey")
     T.ok(row.offeringText.text:find(NS.Theme.DimCode(), 1, true), "Not Offering uses the same palette grey")
+    T.clean(world)
+end)
+
+T.test("MUB-129: the Favorites filter row sits above the table", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("favorites")
+    T.eq(ui.favHeaders[1].points[1][5], -48, "the headers move below the filter row")
+    T.eq(ui.favScroll.points[1][5], -71, "the list starts below the headers")
+    T.eq(ui.favScroll.height, 573, "the viewport shrinks to hold the filter row")
+    T.ok(ui.favSearchEdit and ui.favOnlineCheck and ui.favOfferingCheck and ui.favRatingDropdown,
+        "the filter row carries search, two checkboxes and the rating select")
+    T.clean(world)
+end)
+
+T.test("MUB-129: Favorites filters by name, online, offering and rating", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local NS = client.env.Muber
+    local Services, Util = NS.Services, NS.Util
+    for _, name in ipairs({ "Ava Online", "Bryn Offering", "Cleo Presence", "Dorn Offline" }) do
+        Services.ToggleFavorite(name)
+    end
+    local function inject(name, rating)
+        NS.State.listings[Util.NameKey(name)] = {
+            name = name, zone = "Stormwind City", prices = { SW = 5 },
+            rating = rating, seen = Util.Now(),
+        }
+    end
+    inject("Ava Online", 4.5)
+    inject("Bryn Offering", 2.5)
+    NS.State.presence[Util.NameKey("Cleo Presence")] = {
+        name = "Cleo Presence", zone = "Ironforge", seen = Util.Now(),
+    }
+    local ui = openWindow(client)
+    ui:SelectTab("favorites")
+    local function shownNames()
+        local names = {}
+        for _, row in ipairs(ui.favRows) do
+            if row.shown and row.driverName then names[#names + 1] = row.driverName end
+        end
+        return table.concat(names, ",")
+    end
+    T.eq(shownNames(), "Ava Online,Bryn Offering,Cleo Presence,Dorn Offline", "all favorites show unfiltered")
+
+    -- Search matches the character name only, case-insensitively.
+    ui.favSearchEdit:SetText("AVA")
+    ui.favSearchEdit:RunScript("OnTextChanged")
+    T.eq(shownNames(), "Ava Online", "search finds by name, case-insensitively")
+    ui.favSearchEdit:SetText("Stormwind")
+    ui.favSearchEdit:RunScript("OnTextChanged")
+    T.eq(shownNames(), "", "search does not match zones")
+    ui.favSearchEdit:SetText("")
+    ui.favSearchEdit:RunScript("OnTextChanged")
+
+    -- Online only drops the offline driver; offering only drops presence-only.
+    ui.favOnlineCheck:RunScript("OnClick")
+    T.eq(shownNames(), "Ava Online,Bryn Offering,Cleo Presence", "online only drops the offline driver")
+    ui.favOfferingCheck:RunScript("OnClick")
+    T.eq(shownNames(), "Ava Online,Bryn Offering", "offering only drops the presence-only driver")
+    ui.favOnlineCheck:RunScript("OnClick")
+    ui.favOfferingCheck:RunScript("OnClick")
+
+    -- Rating thresholds keep only grounded ratings at or above them.
+    ui.favRatingDropdown:select("4")
+    T.eq(shownNames(), "Ava Online", "4+ keeps only the highly rated driver")
+    ui.favRatingDropdown:select("3")
+    T.eq(shownNames(), "Ava Online", "3+ still drops the 2.5 driver")
+    ui.favRatingDropdown:select("Any")
+    T.eq(shownNames(), "Ava Online,Bryn Offering,Cleo Presence,Dorn Offline", "Any restores every row")
     T.clean(world)
 end)
