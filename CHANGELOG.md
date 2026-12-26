@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.18.0-beta.5
 
 - Beta.4 feedback round (MUB-126): the Find Zone column is sized for a 32-char zone name ("Stranglethorn Vale" no longer barely fits) and the Note column tightens. UI-only; no wire or saved-variable change.
 - The rune motif is hidden (MUB-127): the build and theme tokens stay in place for future use, but the window no longer draws it. UI-only; no wire or saved-variable change.
