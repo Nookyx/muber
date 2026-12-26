@@ -235,6 +235,8 @@ Record results below when run:
 
 | 2026-12-26 | WoW Forever (Interface 16001), Muber 0.18.0-beta.7 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | MUB-130 seed builds confirmed (auto-seed on login, /muber seed re-applies); MUB-33 stats, MUB-34/39 single-client legs, and the section 12 sweep confirmed; all four tickets closed. MUB-132 confirmed with buttons still too far right (moved to the worst-case row width); MUB-133 feedback on the eats Default Price overlap (box and free check moved right); MUB-126 feedback on the zone width and cell gap (tightened). The Find scroll check could not run on 5 seeded listings, so the seed set grew to 14. MUB-71 and MUB-104 not tested. Blocked: whisper totals, MUB-25/26/32, MUB-1, MUB-4, MUB-36 wire leg, provider legs (B trial, A has no portal spells). |
 
+| 2026-12-26 | WoW Forever (Interface 16001), Muber 0.18.0-beta.8 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | MUB-126 and Favorites confirmed. MUB-132 confirmed with a large empty space left of the buttons on short rows (worst-case seed row added to judge the fixed x); MUB-133 confirmed with food/water boxes to align on the default box x. MUB-71 and MUB-104 not tested. Blocked: whisper totals, MUB-25/26/32, MUB-1, MUB-4, MUB-36 wire leg, provider legs (B trial, A has no portal spells). |
+
 ## 24. 0.16.0-beta.4 round (MUB-71 instance pause)
 
 Version under test: 0.16.0-beta.4 (the beta.5 round re-runs these items on
