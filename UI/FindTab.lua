@@ -8,7 +8,7 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.FindTab", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.FindTab", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame", "UI.FindViews" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
@@ -17,6 +17,7 @@ local AppearanceMod = NS.Mod("Core.Appearance")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local WidgetsMod = NS.Mod("UI.Widgets")
+local ViewsMod = NS.Mod("UI.FindViews")
 local UI = NS.UI
 local SafeClick = WidgetsMod.SafeClick
 local SetControlTooltip = WidgetsMod.SetControlTooltip
@@ -396,6 +397,7 @@ function UI:BuildFindTab(addTab)
         end
         -- Row 2, chained from the left margin on one 24px line.
         local priceLabel = AddHeader(find, "Price", 12, -88, nil)
+        self.priceLabel = priceLabel
         self.priceDropdown = BuildFilterDropdown(find, priceLabel, 6, -88, 110,
             { { key = "Any", label = "Any" }, { key = "Free", label = "Free" }, { key = "1", label = "<=1g" }, { key = "2", label = "<=2g" } },
             function() return (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any" end,
@@ -647,6 +649,46 @@ function UI:BuildFindTab(addTab)
         for _, header in ipairs(self.findHeaders) do header:Hide() end
         self.findHeaderDivider:Hide()
     end
+    if LayoutMod.CurrentName() == "Split" then
+        -- Master pane 444 wide below the filter rows; the detail pane
+        -- (built below, after the request box) takes x 460 onward.
+        local paneTop, paneHeight = modern and -156 or -80
+        paneHeight = modern and 444 or 552
+        mageScroll:SetSize(444, paneHeight)
+        mageScroll:ClearAllPoints()
+        mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, paneTop)
+        for _, header in ipairs(self.findHeaders) do header:Hide() end
+        self.findHeaderDivider:Hide()
+        if modern then
+            -- Destination chips move into a 32px row at the top of the
+            -- master pane; row 2 shifts below them, still full width.
+            for index, entry in ipairs(self.filterButtons) do
+                entry.button:ClearAllPoints()
+                entry.button:SetPoint("TOPLEFT", find, "TOPLEFT", 12 + (index - 1) * 46, -88)
+                entry.button:SetSize(40, 32)
+            end
+            if self.priceLabel then
+                self.priceLabel:ClearAllPoints()
+                self.priceLabel:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -126)
+            end
+            if self.priceDropdown and self.priceDropdown.button then
+                self.priceDropdown.button:ClearAllPoints()
+                self.priceDropdown.button:SetPoint("LEFT", self.priceLabel, "RIGHT", 6, 0)
+                self.priceDropdown.button:SetPoint("TOP", find, "TOP", 0, -126)
+            end
+            if self.findHereOnlyCheck and self.priceDropdown then
+                self.findHereOnlyCheck:ClearAllPoints()
+                self.findHereOnlyCheck:SetPoint("LEFT", self.priceDropdown.button, "RIGHT", 12, 0)
+                self.findHereOnlyCheck:SetPoint("TOP", find, "TOP", 0, -126)
+            end
+            if self.findFavFirstCheck and self.findHereOnlyLabel then
+                self.findFavFirstCheck:ClearAllPoints()
+                self.findFavFirstCheck:SetPoint("LEFT", self.findHereOnlyLabel, "RIGHT", 6, 0)
+                self.findFavFirstCheck:SetPoint("TOP", find, "TOP", 0, -126)
+            end
+        end
+        self.splitPaneTop, self.splitPaneHeight = paneTop, paneHeight
+    end
 
     -- Rows are children of the scroll child and are created on demand by
     -- RefreshFind() (CreateMageRow above), so the pool covers any count.
@@ -884,137 +926,106 @@ function UI:BuildFindTab(addTab)
     self.manualNote = CreateLabel(find,
         "Portal casting, grouping, and payment remain manual.",
         12, modern and -612 or -638, LIST_WIDTH, "GameFontDisable")
-end
-
--- Cards layout (MUB-134 Phase 4): one 388x144 card per listing in a
--- two-column grid inside the same scroll frame. Built on demand like
--- the table rows; RefreshFind renders them and hides the table rows.
--- Internals per spec 6.5, card-relative TOPLEFT.
-local function CreateFindCard(scrollChild)
-    local geo = LayoutMod.Geometry(AppearanceMod.CurrentName(), "Cards")
-    local card = CreateFrame("Button", nil, scrollChild)
-    card:SetSize(geo.CardWidth, geo.CardHeight)
-    card:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    AddRowHover(card)
-    card.border = AddSelectionBorder(card, geo.CardWidth, geo.CardHeight)
-    card.icon = card:CreateTexture(nil, "ARTWORK")
-    card.icon:SetSize(32, 32)
-    card.icon:SetPoint("TOPLEFT", card, "TOPLEFT", 12, -12)
-    card.icon:SetTexture(ConstantsMod.MinimapIcons[UtilMod.Faction()] or ConstantsMod.MinimapIcons.Alliance)
-    card.nameText = CreateLabel(card, "", 56, -12, 320, "GameFontHighlight")
-    card.zoneText = CreateLabel(card, "", 56, -36, 320, "GameFontHighlight")
-    card.noteText = CreateLabel(card, "", 56, -58, 320, "GameFontDisable")
-    card.noteText:SetWordWrap(false)
-    card.chips = {}
-    for slot = 1, 5 do
-        local icon = card:CreateTexture(nil, "ARTWORK")
-        icon:SetSize(20, 20)
-        icon:SetPoint("TOPLEFT", card, "TOPLEFT", 12 + (slot - 1) * 28, -96)
-        icon:Hide()
-        local price = card:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        price:SetPoint("LEFT", icon, "RIGHT", 2, 0)
-        price:SetJustifyH("LEFT")
-        price:Hide()
-        card.chips[slot] = { icon = icon, price = price }
-    end
-    card.ratingIcon = card:CreateTexture(nil, "ARTWORK")
-    card.ratingIcon:SetSize(16, 16)
-    card.ratingIcon:SetPoint("TOPLEFT", card, "TOPLEFT", 300, -96)
-    card.ratingIcon:SetTexture(ConstantsMod.StarIcon)
-    card.ratingText = CreateLabel(card, "", 320, -96, 20, "GameFontHighlight")
-    card.ratingText:SetJustifyH("LEFT")
-    card.favButton = CreateFrame("Button", nil, card)
-    card.favButton:SetSize(20, 20)
-    card.favButton:SetPoint("TOPLEFT", card, "TOPLEFT", 344, -96)
-    card.favButton:RegisterForClicks("LeftButtonUp")
-    card.favIcon = card.favButton:CreateTexture(nil, "ARTWORK")
-    card.favIcon:SetSize(20, 20)
-    card.favIcon:SetPoint("CENTER", card.favButton, "CENTER")
-    card.favIcon:SetTexture(ConstantsMod.FavoriteIcon)
-    card.favButton:SetScript("OnClick", SafeClick(function(self)
-        if self.mageName then ServicesMod.ToggleFavorite(self.mageName) end
-    end))
-    card:SetScript("OnClick", SafeClick(function(self, button)
-        if button ~= "RightButton" then SelectMage(self.mageName) end
-    end))
-    return card
-end
-
-local function RenderFindCards(self, mages)
-    local geo = LayoutMod.Geometry(AppearanceMod.CurrentName(), "Cards")
-    self.findCards = self.findCards or {}
-    for index, listing in ipairs(mages) do
-        local card = self.findCards[index]
-        if not card then
-            card = CreateFindCard(self.mageScrollChild)
-            self.findCards[index] = card
+    if LayoutMod.CurrentName() == "Split" then
+        -- Detail pane at x 460 (Geometry SplitDetailX), pane-relative
+        -- TOPLEFT internals per spec 6.6. The Standard request box
+        -- widgets hide: this pane owns the request controls in Split.
+        local d = CreateFrame("Frame", nil, find)
+        d:SetSize(772, self.splitPaneHeight)
+        d:SetPoint("TOPLEFT", find, "TOPLEFT", 460, self.splitPaneTop)
+        d.nameText = CreateLabel(d, "", 12, -12, 748, "GameFontHighlight")
+        d.subText = CreateLabel(d, "", 12, -36, 748, "GameFontHighlight")
+        d.ratingIcon = d:CreateTexture(nil, "ARTWORK")
+        d.ratingIcon:SetSize(16, 16)
+        d.ratingIcon:SetPoint("TOPLEFT", d, "TOPLEFT", 12, -58)
+        d.ratingIcon:SetTexture(ConstantsMod.StarIcon)
+        d.ratingText = CreateLabel(d, "", 32, -58, 100, "GameFontHighlight")
+        d.hairline = d:CreateTexture(nil, "ARTWORK")
+        d.hairline:SetSize(748, 1)
+        d.hairline:SetPoint("TOPLEFT", d, "TOPLEFT", 12, -82)
+        local hairline = ThemeMod.Hairline()
+        d.hairline:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
+        d.portalRows = {}
+        for index = 1, PORTAL_MAX do
+            local check = CreateFrame("CheckButton", nil, d, "UICheckButtonTemplate")
+            check:SetSize(24, 24)
+            check:SetPoint("TOPLEFT", d, "TOPLEFT", 12, -110 - (index - 1) * 28)
+            check:SetScript("OnClick", SafeClick(function(self)
+                if not self.portalCode then return end
+                UI.selectedPortal = (UI.selectedPortal == self.portalCode) and nil or self.portalCode
+                UI:Refresh()
+            end))
+            local icon = d:CreateTexture(nil, "ARTWORK")
+            icon:SetSize(24, 24)
+            icon:SetPoint("LEFT", check, "RIGHT", 8, 0)
+            local label = CreateLabel(d, "", 0, 0, 300, "GameFontHighlight")
+            label:ClearAllPoints()
+            label:SetPoint("LEFT", icon, "RIGHT", 8, 0)
+            check:Hide(); icon:Hide(); label:Hide()
+            d.portalRows[#d.portalRows + 1] = { check = check, icon = icon, label = label, portalCode = nil }
         end
-        local col, row = (index - 1) % 2, math.floor((index - 1) / 2)
-        card:ClearAllPoints()
-        card:SetPoint("TOPLEFT", self.mageScrollChild, "TOPLEFT", col * geo.CardPitchX, -row * geo.CardPitchY)
-        card.mageName = listing.name
-        card:Show()
-        card.nameText:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(listing.name) .. "|r")
-        card.zoneText:SetText(listing.zone or "Unknown")
-        if type(listing.note) == "string" and listing.note ~= "" then
-            card.noteText:SetText(TruncateNote(listing.note))
-            card.noteText:Show()
-        else
-            card.noteText:Hide()
-        end
-        local slot = 0
-        local function FillChip(icon, price)
-            slot = slot + 1
-            local chip = card.chips[slot]
-            if not chip then return end
-            chip.icon:SetTexture(icon)
-            chip.icon:Show()
-            if UtilMod.MuberEatsIsFree(price) then
-                chip.price:SetText(ThemeMod.PositiveCode() .. "FREE|r")
-            else
-                chip.price:SetText(ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r")
+        d.foodCheck = CreateFrame("CheckButton", nil, d, "UICheckButtonTemplate")
+        d.foodCheck:SetSize(24, 24)
+        d.foodCheck:SetPoint("TOPLEFT", d, "TOPLEFT", 460, -110)
+        d.foodCheck:SetScript("OnClick", SafeClick(function()
+            UI.findFood = not UI.findFood
+            UI:Refresh()
+        end))
+        d.findFoodIcon = d:CreateTexture(nil, "ARTWORK")
+        d.findFoodIcon:SetSize(24, 24)
+        d.findFoodIcon:SetPoint("LEFT", d.foodCheck, "RIGHT", 8, 0)
+        d.findFoodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
+        d.findFoodLabel = CreateLabel(d, "", 0, 0, 200, "GameFontHighlight")
+        d.findFoodLabel:ClearAllPoints()
+        d.findFoodLabel:SetPoint("LEFT", d.findFoodIcon, "RIGHT", 8, 0)
+        d.waterCheck = CreateFrame("CheckButton", nil, d, "UICheckButtonTemplate")
+        d.waterCheck:SetSize(24, 24)
+        d.waterCheck:SetPoint("TOPLEFT", d, "TOPLEFT", 460, -138)
+        d.waterCheck:SetScript("OnClick", SafeClick(function()
+            UI.findWater = not UI.findWater
+            UI:Refresh()
+        end))
+        d.findWaterIcon = d:CreateTexture(nil, "ARTWORK")
+        d.findWaterIcon:SetSize(24, 24)
+        d.findWaterIcon:SetPoint("LEFT", d.waterCheck, "RIGHT", 8, 0)
+        d.findWaterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
+        d.findWaterLabel = CreateLabel(d, "", 0, 0, 200, "GameFontHighlight")
+        d.findWaterLabel:ClearAllPoints()
+        d.findWaterLabel:SetPoint("LEFT", d.findWaterIcon, "RIGHT", 8, 0)
+        d.foodCheck:Hide(); d.findFoodIcon:Hide(); d.findFoodLabel:Hide()
+        d.waterCheck:Hide(); d.findWaterIcon:Hide(); d.findWaterLabel:Hide()
+        d.requestButton = CreateButton(d, "Request Portal", 12, -438, 188, 40, function()
+            if UI.selectedMage and UI.selectedPortal then
+                local muberEats
+                if UI.findFood and UI.findWater then muberEats = "FW"
+                elseif UI.findFood then muberEats = "F"
+                elseif UI.findWater then muberEats = "W" end
+                ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal, muberEats)
             end
-            chip.price:Show()
+        end, nil, true)
+        d.requestButton:SetEnabled(false)
+        d.requestButton:Hide()
+        self.splitDetail = d
+        if self.requestBox then
+            if self.requestBox.fill then self.requestBox.fill:Hide() end
+            for _, border in ipairs(self.requestBox.borders or {}) do border:Hide() end
         end
-        for _, portal in ipairs(ConstantsMod.Portals) do
-            local price = listing.prices and listing.prices[portal.code]
-            if price ~= nil and portal.faction == UtilMod.Faction() then
-                FillChip(portal.icon, price)
-            end
+        self.selectedInfo:Hide()
+        self.portalHeading:Hide()
+        self.eatsHeading:Hide()
+        self.requestColumnDivider:Hide()
+        for _, entry in ipairs(self.requestPortalRows) do
+            entry.check:Hide(); entry.icon:Hide(); entry.label:Hide()
         end
-        if listing.food ~= nil then FillChip(ConstantsMod.MuberEatsIcons.Food, listing.food) end
-        if listing.water ~= nil then FillChip(ConstantsMod.MuberEatsIcons.Water, listing.water) end
-        for i = slot + 1, #card.chips do
-            card.chips[i].icon:Hide()
-            card.chips[i].price:Hide()
-        end
-        if listing.rating then
-            card.ratingIcon:SetVertexColor(1, 1, 1)
-            local ratingColor = AppearanceMod.IsModern() and ThemeMod.TextPrimary() or { 1, 1, 1 }
-            card.ratingText:SetTextColor(ratingColor[1], ratingColor[2], ratingColor[3])
-            card.ratingText:SetText(string.format("%.1f", listing.rating))
-        else
-            card.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
-            card.ratingText:SetTextColor(ThemeMod.DimRGB()[1], ThemeMod.DimRGB()[2], ThemeMod.DimRGB()[3])
-            card.ratingText:SetText("No rating")
-        end
-        card.ratingIcon:Show()
-        card.ratingText:Show()
-        local favorite = ServicesMod.IsFavorite(listing.name)
-        card.favButton.mageName = listing.name
-        local tint = favorite and 1 or 0.4
-        card.favIcon:SetVertexColor(tint, tint, tint)
-        SetControlTooltip(card.favButton, favorite
-            and ("Remove " .. listing.name .. " from your favorites.")
-            or ("Add " .. listing.name .. " to your favorites."))
-        if self.selectedMage == listing.name then card.border:Show() else card.border:Hide() end
+        self.requestButton:Hide()
+        self.foodCheck:Hide(); self.findFoodIcon:Hide(); self.findFoodLabel:Hide()
+        self.waterCheck:Hide(); self.findWaterIcon:Hide(); self.findWaterLabel:Hide()
+        self.rateLabel:Hide()
+        for _, star in ipairs(self.rateStars or {}) do star:Hide() end
+        self.rateRatedLabel:Hide()
+        self.manualNote:Hide()
+        self.emptyState:Hide()
     end
-    for index = #mages + 1, #(self.findCards or {}) do
-        self.findCards[index].mageName = nil
-        self.findCards[index].favButton.mageName = nil
-        self.findCards[index]:Hide()
-    end
-    return math.ceil(#mages / 2) * geo.CardPitchY
 end
 
 function UI:RefreshFind()
@@ -1173,16 +1184,19 @@ function UI:RefreshFind()
     end
 
     local cardsMode = LayoutMod.CurrentName() == "Cards"
+    local splitMode = LayoutMod.CurrentName() == "Split"
     local rowIndex, yOffset, headerIndex = 0, 0, 0
     if cardsMode then
         -- Cards grid renders instead of the table rows; the shared
         -- tail (hide unused rows/headers, size the child, selection
         -- and request box) runs below on the zeroed counters.
-        yOffset = RenderFindCards(self, mages)
+        yOffset = ViewsMod.RenderCards(self, mages)
+    elseif splitMode then
+        yOffset = ViewsMod.RenderSplit(self, mages)
     end
     local rows = self.mageRows
     local currentGroup
-    if not cardsMode then
+    if not cardsMode and not splitMode then
     for _, listing in ipairs(mages) do
         local group = listing.zone == playerZone and "here" or "away"
         if group ~= currentGroup then
@@ -1309,7 +1323,7 @@ function UI:RefreshFind()
 
     -- Size the scroll child to the used extent and clamp the offset so a
     -- shrunken list cannot leave the view scrolled past the last row.
-    self.mageScrollChild:SetSize(LIST_WIDTH, yOffset)
+    self.mageScrollChild:SetSize(splitMode and 444 or LIST_WIDTH, yOffset)
     self.emptyState:SetShown(#mages == 0)
 
     -- Clamp the offset so a shrunken list cannot leave the view

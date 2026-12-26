@@ -23,6 +23,7 @@ local AddHeader = WidgetsMod.AddHeader
 local SafeClick = WidgetsMod.SafeClick
 local SetControlTooltip = WidgetsMod.SetControlTooltip
 local AddRowHover = WidgetsMod.AddRowHover
+local CreateLabel = WidgetsMod.CreateLabel
 local UI = NS.UI
 
 -- Row geometry (MUB-55 v2): every row carries two text lines, so the pitch
@@ -317,6 +318,97 @@ local function RenderFavoriteCards(self, list)
     return math.ceil(#list / 2) * geo.CardPitchY
 end
 
+-- Split layout (MUB-134 Phase 5): master rows in the scroll frame and a
+-- detail pane rebuilt from Services.FavoriteState. Selection is the new
+-- runtime-only UI.favSelected; RefreshFavorites defaults it to the first
+-- visible favorite when unset or stale.
+local function CreateSplitFavRow(scrollChild)
+    local row = CreateFrame("Button", nil, scrollChild)
+    row:SetSize(444, 48)
+    row:RegisterForClicks("LeftButtonUp")
+    AddRowHover(row)
+    row.nameText = CreateLabel(row, "", 12, -8, 420, "GameFontHighlight")
+    row.subText = CreateLabel(row, "", 12, -28, 420, "GameFontHighlight")
+    row:SetScript("OnClick", SafeClick(function(self)
+        UI.favSelected = self.driverName
+        UI:Refresh()
+    end))
+    return row
+end
+
+local function RenderSplitFavorites(self, list)
+    local geo = LayoutMod.Geometry(AppearanceMod.CurrentName(), "Split")
+    self.splitFavRows = self.splitFavRows or {}
+    for index, record in ipairs(list) do
+        local row = self.splitFavRows[index]
+        if not row then
+            row = CreateSplitFavRow(self.favScrollChild)
+            self.splitFavRows[index] = row
+        end
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", self.favScrollChild, "TOPLEFT", 0, -(index - 1) * geo.SplitRowPitch)
+        row.driverName = record.name
+        row:Show()
+        local state = ServicesMod.FavoriteState(record.name)
+        row.nameText:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(record.name) .. "|r")
+        row.subText:SetText((state.zone or "Unknown") .. " - " ..
+            (state.offering and ThemeMod.PositiveCode() .. "Offering|r" or ThemeMod.DimCode() .. "Not Offering|r"))
+    end
+    for index = #list + 1, #(self.splitFavRows or {}) do
+        self.splitFavRows[index].driverName = nil
+        self.splitFavRows[index]:Hide()
+    end
+    local d = self.splitFavDetail
+    if not d then return #list * geo.SplitRowPitch end
+    local selected
+    for _, record in ipairs(list) do
+        if record.name == UI.favSelected then selected = record break end
+    end
+    if not selected and #list > 0 then
+        selected = list[1]
+        UI.favSelected = selected.name
+    end
+    if not selected then
+        d.nameText:SetText("No favorites yet")
+        d.subText:SetText("")
+        d.ratingIcon:Hide(); d.ratingText:Hide()
+        d.noteEdit:Hide()
+        d.whisperButton:Hide(); d.removeButton:Hide()
+        return #list * geo.SplitRowPitch
+    end
+    local state = ServicesMod.FavoriteState(selected.name)
+    d.presenceDot:SetAtlas(state.online and ConstantsMod.PresenceDots.Online
+        or ConstantsMod.PresenceDots.Offline)
+    d.nameText:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(selected.name) .. "|r")
+    d.subText:SetText((state.zone or "Unknown") .. " - " ..
+        (state.offering and ThemeMod.PositiveCode() .. "Offering|r" or ThemeMod.DimCode() .. "Not Offering|r"))
+    if state.rating then
+        d.ratingIcon:SetVertexColor(1, 1, 1)
+        local ratingColor = AppearanceMod.IsModern() and ThemeMod.TextPrimary() or { 1, 1, 1 }
+        d.ratingText:SetTextColor(ratingColor[1], ratingColor[2], ratingColor[3])
+        d.ratingText:SetText(string.format("%.1f", state.rating))
+    elseif state.online then
+        d.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
+        d.ratingText:SetTextColor(unpack(ThemeMod.DimRGB()))
+        d.ratingText:SetText("No rating")
+    else
+        d.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
+        d.ratingText:SetTextColor(unpack(ThemeMod.DimRGB()))
+        d.ratingText:SetText("Unknown")
+    end
+    d.ratingIcon:Show(); d.ratingText:Show()
+    d.noteEdit.driverName = selected.name
+    d.noteEdit:Show()
+    if d.noteEdit.lastText == nil or d.noteEdit:GetText() == d.noteEdit.lastText then
+        d.noteEdit:SetText(selected.note or "")
+        d.noteEdit.lastText = selected.note or ""
+    end
+    d.whisperButton.whisperName = state.whisperAddress or selected.name
+    d.removeButton.driverName = selected.name
+    d.whisperButton:Show(); d.removeButton:Show()
+    return #list * geo.SplitRowPitch
+end
+
 -- Built once from UI:Show() after the My Portals tab, so the strip order
 -- stays find, portals, favorites, stats, network (MUB-57). addTab is the
 -- Show() closure that registers the tab and returns its content frame; the
@@ -448,6 +540,16 @@ function UI:BuildFavoritesTab(addTab)
         for _, header in ipairs(self.favHeaders) do header:Hide() end
         favHeaderDivider:Hide()
     end
+    if LayoutMod.CurrentName() == "Split" then
+        local paneTop, paneHeight = modern and -62 or -80
+        paneHeight = modern and 538 or 552
+        favScroll:SetSize(444, paneHeight)
+        favScroll:ClearAllPoints()
+        favScroll:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, paneTop)
+        for _, header in ipairs(self.favHeaders) do header:Hide() end
+        favHeaderDivider:Hide()
+        self.splitPaneTop, self.splitPaneHeight = paneTop, paneHeight
+    end
     favScroll:EnableMouseWheel(true)
     local favScrollChild = CreateFrame("Frame", nil, favScroll)
     favScroll:SetScrollChild(favScrollChild)
@@ -460,6 +562,48 @@ function UI:BuildFavoritesTab(addTab)
         12, modern and -342 or -165, FAV_LIST_WIDTH, "GameFontHighlight")
     self.favEmpty:SetJustifyH("CENTER")
     self.favEmpty:SetShown(false)
+    if LayoutMod.CurrentName() == "Split" then
+        -- Detail pane at x 460 (Geometry SplitDetailX), pane-relative
+        -- TOPLEFT internals per spec 6.6.
+        local d = CreateFrame("Frame", nil, favorites)
+        d:SetSize(772, self.splitPaneHeight)
+        d:SetPoint("TOPLEFT", favorites, "TOPLEFT", 460, self.splitPaneTop)
+        d.presenceDot = d:CreateTexture(nil, "ARTWORK")
+        d.presenceDot:SetSize(19, 19)
+        d.nameText = d:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        d.nameText:SetPoint("TOPLEFT", d, "TOPLEFT", 12, -12)
+        d.nameText:SetWidth(748)
+        d.nameText:SetJustifyH("LEFT")
+        d.presenceDot:SetPoint("RIGHT", d.nameText, "LEFT", -6, 0)
+        d.subText = d:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        d.subText:SetPoint("TOPLEFT", d, "TOPLEFT", 12, -36)
+        d.subText:SetWidth(748)
+        d.subText:SetJustifyH("LEFT")
+        d.ratingIcon = d:CreateTexture(nil, "ARTWORK")
+        d.ratingIcon:SetSize(16, 16)
+        d.ratingIcon:SetPoint("TOPLEFT", d, "TOPLEFT", 12, -58)
+        d.ratingIcon:SetTexture(ConstantsMod.StarIcon)
+        d.ratingText = d:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        d.ratingText:SetPoint("TOPLEFT", d, "TOPLEFT", 32, -58)
+        d.ratingText:SetWidth(100)
+        d.ratingText:SetJustifyH("LEFT")
+        d.noteEdit = WidgetsMod.CreateTextEditBox(d, 480, "",
+            "Your private note about this driver (max 48 characters). Enter or click away saves, Escape restores.",
+            function(self, text)
+                if self.driverName and ServicesMod.SetFavoriteNote(self.driverName, text) then
+                    self.lastText = text
+                end
+            end)
+        d.noteEdit:SetPoint("TOPLEFT", d, "TOPLEFT", 12, -86)
+        d.whisperButton = WidgetsMod.CreateButton(d, "Whisper", 12, -122, 120, 28, function(self)
+            WidgetsMod.OpenWhisper(self.whisperName)
+        end, "Open a whisper to this driver.")
+        d.removeButton = WidgetsMod.CreateButton(d, "Remove", 256, -122, 120, 28, function(self)
+            if self.driverName then ServicesMod.ToggleFavorite(self.driverName) end
+        end, "Remove this driver from favorites.")
+        self.splitFavDetail = d
+        self.favEmpty:Hide()
+    end
 end
 
 function UI:RefreshFavorites()
@@ -500,11 +644,14 @@ function UI:RefreshFavorites()
     end
 
     local cardsMode = LayoutMod.CurrentName() == "Cards"
+    local splitMode = LayoutMod.CurrentName() == "Split"
     local cardsHeight = 0
     if cardsMode then
         cardsHeight = RenderFavoriteCards(self, list)
+    elseif splitMode then
+        cardsHeight = RenderSplitFavorites(self, list)
     end
-    if not cardsMode then
+    if not cardsMode and not splitMode then
     for index, record in ipairs(list) do
         local row = rows[index]
         if not row then
@@ -588,7 +735,7 @@ function UI:RefreshFavorites()
             row.noteEdit.lastText = record.note or ""
         end
     end
-    end -- not cardsMode
+    end -- not cardsMode or splitMode
     for index = #list + 1, #rows do
         rows[index].driverName = nil
         rows[index].removeButton.driverName = nil
@@ -598,9 +745,9 @@ function UI:RefreshFavorites()
 
     self.favOnlineCheck:SetChecked(not not self.favOnlineOnly)
     self.favOfferingCheck:SetChecked(not not self.favOfferingOnly)
-    self.favEmpty:SetShown(#list == 0)
-    if cardsMode then
-        self.favScrollChild:SetSize(FAV_LIST_WIDTH, math.max(cardsHeight, FAV_ROW_PITCH))
+    self.favEmpty:SetShown(#list == 0 and not splitMode)
+    if cardsMode or splitMode then
+        self.favScrollChild:SetSize(splitMode and 444 or FAV_LIST_WIDTH, math.max(cardsHeight, FAV_ROW_PITCH))
     else
         self.favScrollChild:SetSize(FAV_LIST_WIDTH, math.max(#list * FAV_ROW_PITCH, FAV_ROW_PITCH))
     end
