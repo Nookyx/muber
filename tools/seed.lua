@@ -115,6 +115,9 @@ local function seedDatabase()
                 },
             },
         },
+        -- Own food price 2g, water left empty so the request rows show
+        -- the food gold price and the water eats-default price.
+        foodPrice = "2",
         statsByDay = {
             [os.date("%Y-%m-%d")] = {
                 ["provider.portals"] = 3, ["provider.gold"] = 7, ["rider.requests"] = 2,

@@ -418,29 +418,93 @@ do
 end
 
 -- ---------------------------------------------------------------------------
--- 9. Playtest seed lines parse (muber-playtest SKILL.md)
+-- 9. Playtest seed lines (tools/seedlines.lua is the single source of truth)
 -- ---------------------------------------------------------------------------
+-- The /run seed set is generated, never hand-typed: tools/seedlines.lua
+-- owns the data and renders the lines, playtest writeups paste its
+-- output, and this check proves (a) the SKILL.md copy is byte-identical
+-- to the generator, (b) every line fits the 255-char chat cap and
+-- parses, and (c) executing the lines in a sandbox builds exactly the
+-- seeded state. A brace typo or a drifted copy fails the gate here,
+-- not in chat.
 
 do
-    local path = rootDir .. "/.agents/skills/muber-playtest/SKILL.md"
-    local fh = io.open(path, "r")
-    if not fh then
-        fail("playtest skill not found: %s", path)
+    local generatorPath = rootDir .. "/tools/seedlines.lua"
+    local buildLines = loadfile(generatorPath)
+    if not buildLines then
+        fail("seed generator not found or unparseable: %s", generatorPath)
     else
-        local seeds = {}
-        for line in fh:lines() do
-            if line:sub(1, 5) == "/run " then seeds[#seeds + 1] = line end
-        end
-        fh:close()
-        if #seeds ~= 7 then
-            fail("playtest skill carries %d /run seed lines, expected 7", #seeds)
-        end
-        for index, line in ipairs(seeds) do
-            if #line > 255 then
-                fail("seed line %d is %d chars, over the 255-char chat cap", index, #line)
+        local ok, produce = pcall(buildLines)
+        if not ok or type(produce) ~= "function" then
+            fail("seed generator did not produce a builder: %s", tostring(produce))
+        else
+            local lines = produce()
+            for index, line in ipairs(lines) do
+                if line:sub(1, 5) ~= "/run " then
+                    fail("generated seed line %d does not start with /run", index)
+                end
+                if #line > 255 then
+                    fail("generated seed line %d is %d chars, over the 255-char chat cap", index, #line)
+                end
+                if not loadstring(line:sub(6)) then
+                    fail("generated seed line %d does not parse as Lua 5.1: %s", index, line)
+                end
             end
-            if not loadstring(line:sub(6)) then
-                fail("seed line %d does not parse as Lua 5.1: %s", index, line)
+            local skillPath = rootDir .. "/.agents/skills/muber-playtest/SKILL.md"
+            local fh = io.open(skillPath, "r")
+            if not fh then
+                fail("playtest skill not found: %s", skillPath)
+            else
+                local documented = {}
+                for line in fh:lines() do
+                    if line:sub(1, 5) == "/run " then documented[#documented + 1] = line end
+                end
+                fh:close()
+                if #documented ~= #lines then
+                    fail("playtest skill carries %d /run seed lines, the generator produces %d", #documented, #lines)
+                else
+                    for index, line in ipairs(lines) do
+                        if documented[index] ~= line then
+                            fail("playtest skill seed line %d differs from the generator output (regenerate: lua5.1 tools/seedlines.lua)", index)
+                        end
+                    end
+                end
+            end
+            -- Execute the generated lines in a sandbox and prove the
+            -- seeded state: parseable is not enough, the data itself
+            -- must land (keys, zones, request combinations).
+            local sandbox = setmetatable({
+                Muber = { State = { listings = {} }, UI = { Refresh = function() end } },
+                MuberDB = {},
+                time = function() return 12345 end,
+            }, { __index = _G })
+            local ran = true
+            for _, line in ipairs(lines) do
+                local chunk = loadstring(line:sub(6))
+                if not chunk or not pcall(setfenv(chunk, sandbox)) then ran = false; break end
+            end
+            if not ran then
+                fail("generated seed lines do not execute cleanly in a sandbox")
+            else
+                local listings = sandbox.Muber.State.listings
+                local count = 0
+                for _ in pairs(listings) do count = count + 1 end
+                if count ~= 5 then fail("seeded listings: %d, expected 5", count) end
+                if not (listings["aaaaaaaaaaaabbbbbbbbbbbb"] and listings["aaaaaaaaaaaabbbbbbbbbbbb"].zone == "Stranglethorn Vale") then
+                    fail("seeded AAAA listing zone is not Stranglethorn Vale")
+                end
+                if not (listings["freyjafrost"] and listings["freyjafrost"].prices.TB == 0) then
+                    fail("seeded Freyja listing lost its free TB price")
+                end
+                local presenceCount = 0
+                for _ in pairs(sandbox.Muber.State.presence) do presenceCount = presenceCount + 1 end
+                if presenceCount ~= 2 then fail("seeded presence entries: %d, expected 2", presenceCount) end
+                if #sandbox.MuberDB.incoming ~= 6 then
+                    fail("seeded incoming requests: %d, expected 6 (all price/eats combinations)", #sandbox.MuberDB.incoming)
+                end
+                if #sandbox.MuberDB.outgoing ~= 2 then
+                    fail("seeded outgoing requests: %d, expected 2", #sandbox.MuberDB.outgoing)
+                end
             end
         end
     end

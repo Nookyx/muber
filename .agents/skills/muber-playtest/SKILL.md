@@ -109,18 +109,26 @@ itself is encoded in `tools/seed.lua`, not in the writeup.
 these seven lines in order after login, window open on Find, listings
 expire with ListingTTL (~150s). The first line defines a session-global
 `MuberSeed` loop helper (each entry: key, name, zone, prices, rating,
-ratingCount, note, food, water); the next two feed it the listing data;
-the next seeds presence; the last three seed pending incoming requests
-and outgoing rides, which only survive as runtime state. The helper
+ratingCount, note, food, water); the next three feed it the listing data;
+the next seeds presence; the following six seed one incoming request per
+price/eats combination (paid and free portal price crossed with no eats,
+food, water and both) and the last two seed pending outgoing rides, which
+only survive as runtime state. The helper
 calls `Muber.UI:Refresh()` itself, so no trailing Refresh is needed on
 the data lines:
 
 ```
 /run MuberSeed=function(d) for _,e in ipairs(d) do Muber.State.listings[e[1]]={name=e[2],zone=e[3],prices=e[4],rating=e[5],ratingCount=e[6],note=e[7],food=e[8],water=e[9],seen=time()} end; Muber.UI:Refresh() end
-/run MuberSeed({{"aaaaaaaaaaaabbbbbbbbbbbb","AAAAAAAAAAAA BBBBBBBBBBBB","Orgrimmar",{ORG=2,UC=3,TB=0},4.5,3,"Waits by the fire mast, whisper before casting",2,1},{"freyjafrost","Freyja Frost","Thunder Bluff",{ORG=0,UC=0,TB=0}}})
-/run MuberSeed({{"aaaaaaaaaaaacccccccccccc","AAAAAAAAAAAA CCCCCCCCCCCC","Thunder Bluff",{ORG=3,TB=0},4,2},{"zedarcher","Zed Archer","Thunder Bluff",{ORG=5},4,1},{"karavane","Kara Vane","Orgrimmar",{TB=2},nil,nil,nil,nil,1}})
+/run MuberSeed({{"aaaaaaaaaaaabbbbbbbbbbbb","AAAAAAAAAAAA BBBBBBBBBBBB","Stranglethorn Vale",{ORG=2,UC=3,TB=0},4.5,3,"Waits by the fire mast, whisper before casting",2,1}})
+/run MuberSeed({{"freyjafrost","Freyja Frost","Thunder Bluff",{ORG=0,UC=0,TB=0},nil,nil,nil,nil,nil},{"aaaaaaaaaaaacccccccccccc","AAAAAAAAAAAA CCCCCCCCCCCC","Thunder Bluff",{ORG=3,TB=0},4,2,nil,nil,nil}})
+/run MuberSeed({{"zedarcher","Zed Archer","Thunder Bluff",{ORG=5},4,1,nil,nil,nil},{"karavane","Kara Vane","Orgrimmar",{TB=2},nil,nil,nil,nil,1}})
 /run Muber.State.presence={oldfriend={name="Old Friend",zone="Orgrimmar",level=42,seen=time()},seedmage1={name="Seed Mage 1",zone="Thunder Bluff",level=60,seen=time()}}; Muber.UI:Refresh()
-/run MuberDB.incoming={{customer="Seed Rider",portalCode="ORG",price=3,status="New",transport="ADDON",created=time()},{customer="Seed Rider Two",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="FW",created=time()}}; Muber.UI:Refresh()
+/run MuberDB.incoming={{customer="Seed Rider",portalCode="ORG",price=3,status="New",transport="ADDON",created=time()}}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 2",portalCode="UC",price=0,status="New",transport="ADDON",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 3",portalCode="TB",price=3,status="New",transport="ADDON",muberEats="F",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 4",portalCode="ORG",price=3,status="New",transport="ADDON",muberEats="W",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 5",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="FW",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 6",portalCode="UC",price=5,status="New",transport="ADDON",muberEats="FW",created=time()}; Muber.UI:Refresh()
 /run MuberDB.outgoing={{mage="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Pending",created=time()}}; Muber.UI:Refresh()
 /run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 2",whisperAddress="Seed Mage 2",portalCode="UC",price=3,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
 ```
@@ -158,10 +166,13 @@ Mechanical rules:
   "aaaaaaaaaaaabbbbbbbbbbbb".
 - Display names are two words ("First Last"), 25 chars or fewer.
 - Each `/run` line stays at or below the 255-character chat cap.
-- Copy the seven lines verbatim from this file when writing a writeup;
-  never retype them. A retyped last line once gained an extra closing
-  brace in chat and threw a parse error, even though this file was
-  correct.
+- Generate the lines with `lua5.1 tools/seedlines.lua` and paste its
+  output verbatim when writing a writeup; never retype them. A retyped
+  line once gained an extra closing brace in chat and threw a parse
+  error, even though this file was correct. `tools/check.lua` check 9
+  proves this file's copy is byte-identical to the generator output
+  and executes the lines in a sandbox, so a transcription error fails
+  the gate instead of the playtest.
 - `/run` seeds write `Muber.State` directly and bypass the mutators.
   The `MuberSeed` helper refreshes itself; the presence line ends with
   a trailing `; Muber.UI:Refresh()`. Open the window on Find before
