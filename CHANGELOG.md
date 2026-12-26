@@ -6,6 +6,7 @@
 - My Portals offer rows (MUB-128): a price of 0 shows FREE in place of the "g" suffix (the box stays editable and never dims), and the food/water and default-price inputs align on the row centre with their checkboxes. UI-only; no wire or saved-variable change.
 - The Favorites tab gains a filter row (MUB-129): search by character name, Online only, Offering only, and a Rating select. UI-only; no wire or saved-variable change.
 - The playtest seed lines are linted by `tools/check.lua` (MUB-130).
+- The Main Frame header row carries the dungeon swirl icon in front of the "Muber - Mage Uber" title (MUB-131). UI-only; no wire or saved-variable change.
 
 ## 0.18.0-beta.3
 

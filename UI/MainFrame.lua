@@ -308,6 +308,21 @@ function UI:Show()
         local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         title:SetPoint("TOP", frame, "TOP", 0, -5)
         title:SetText("Muber - Mage Uber")
+        self.titleText = title
+        -- The dungeon swirl in front of the title: the same atlas the TOC
+        -- names as the addon-list IconAtlas. Its right edge anchors to the
+        -- title's left edge with a 0 y offset, so its vertical centre rides
+        -- the title's centre whatever the font metrics are. The SetAtlas
+        -- call is guarded: clients without Texture:SetAtlas (MUB-13) draw
+        -- nothing instead of erroring the window build.
+        local headerIcon = frame:CreateTexture(nil, "OVERLAY")
+        headerIcon:SetSize(24, 24)
+        headerIcon:SetPoint("RIGHT", title, "LEFT", -6, 0)
+        if headerIcon.SetAtlas then
+            pcall(headerIcon.SetAtlas, headerIcon, ConstantsMod.HeaderIcon, false)
+        end
+        headerIcon:Show()
+        self.headerIcon = headerIcon
 
         -- The BasicFrameTemplateWithInset family ships its
         -- own CloseButton (UIPanelCloseButtonDefaultAnchors: RedButton-Exit

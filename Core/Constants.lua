@@ -187,6 +187,13 @@ NS.MuberEatsIcons = {
 -- wire never reads it.
 NS.CoinIcon = "Interface\\Icons\\Inv_misc_coin_02"
 
+-- The header icon in front of the Main Frame title ("Muber - Mage Uber"):
+-- the "dungeon" swirl atlas, the same art the TOC's IconAtlas names for
+-- the addon list. Verified present in the Forever atlas index (50x50
+-- native); drawn at 24px with useAtlasSize=false so the layout size
+-- survives. UI-only art; the wire never reads it.
+NS.HeaderIcon = "dungeon"
+
 -- The driver note row's icon, fronting the note label (FileDataID 134330).
 -- Verified present in the Forever interface files; UI-only art, the wire
 -- never reads it.
@@ -403,6 +410,7 @@ Constants.DefaultRequestSoundKit = NS.DefaultRequestSoundKit
 Constants.MuberEatsIcons = NS.MuberEatsIcons
 Constants.StarIcon = NS.StarIcon
 Constants.CoinIcon = NS.CoinIcon
+Constants.HeaderIcon = NS.HeaderIcon
 Constants.NoteIcon = NS.NoteIcon
 Constants.RuneOfPortalsId = NS.RuneOfPortalsId
 Constants.FavoriteIcon = NS.FavoriteIcon

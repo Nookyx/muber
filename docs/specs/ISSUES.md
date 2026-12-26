@@ -6,7 +6,7 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-131
+Next ticket id: MUB-132
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -42,3 +42,4 @@ Next ticket id: MUB-131
 | MUB-128 | feature | My Portals offer rows: FREE replaces the "g" label at price 0 and checkboxes/inputs align on the row centre | in progress | - | FREE at the "g" position (right of the box, never overlaid on it), box stays editable, no dimming when free; Implemented: FREE takes the "g" position (right of the box, never overlaid on it), box stays editable, no dimming when free; eats/default-price alignment fixed. Unreleased. |
 | MUB-129 | feature | Favorites filter row: search by name, Online only, Offering only, Rating select | in progress | MUB-129-favorites-filters.md | Implemented per spec (runtime-only state, headers/scroll shift down). Unreleased. |
 | MUB-130 | bug | playtest seed /run lines flaky (brace typos slip into chat writeups) | in progress | - | tools/check.lua parses the seven seed lines from the playtest skill (loadstring, count, 255-char cap) Implemented: check 9 parses the seven seed lines (loadstring, count, 255-char cap); negative-tested. Unreleased. |
+| MUB-131 | feature | dungeon swirl icon in front of the Main Frame header row ("Muber - Mage Uber") | in progress | - | Same `dungeon` atlas as the TOC IconAtlas; 24px, midpoint-anchored right of the title text. UI-only. |
