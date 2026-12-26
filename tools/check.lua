@@ -16,6 +16,9 @@
 -- 8. pkgmeta:       every top-level path is runtime content or listed under
 --                  ignore: in .pkgmeta, so CurseForge automatic packaging
 --                  can never ship dev-only files
+-- 9. seeds:         the seven /run seed lines in the muber-playtest skill
+--                  parse as Lua 5.1 and fit the 255-char chat cap, so a
+--                  brace typo fails the gate instead of the playtest
 --
 -- Usage: lua5.1 tools/check.lua   (run from anywhere; paths resolve from the script)
 
@@ -415,6 +418,35 @@ do
 end
 
 -- ---------------------------------------------------------------------------
+-- 9. Playtest seed lines parse (muber-playtest SKILL.md)
+-- ---------------------------------------------------------------------------
+
+do
+    local path = rootDir .. "/.agents/skills/muber-playtest/SKILL.md"
+    local fh = io.open(path, "r")
+    if not fh then
+        fail("playtest skill not found: %s", path)
+    else
+        local seeds = {}
+        for line in fh:lines() do
+            if line:sub(1, 5) == "/run " then seeds[#seeds + 1] = line end
+        end
+        fh:close()
+        if #seeds ~= 7 then
+            fail("playtest skill carries %d /run seed lines, expected 7", #seeds)
+        end
+        for index, line in ipairs(seeds) do
+            if #line > 255 then
+                fail("seed line %d is %d chars, over the 255-char chat cap", index, #line)
+            end
+            if not loadstring(line:sub(6)) then
+                fail("seed line %d does not parse as Lua 5.1: %s", index, line)
+            end
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------
 -- Report
 -- ---------------------------------------------------------------------------
 
@@ -443,5 +475,6 @@ print("  sizes: ok")
 print("  coverage: ok")
 print("  version sync: ok")
 print("  pkgmeta coverage: ok")
+print("  seed lines: ok")
 print("All checks passed.")
 os.exit(0)
