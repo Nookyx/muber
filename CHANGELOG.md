@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.18.0-beta.8
+
+- Beta.7 feedback round (MUB-126): the Find Zone column tightens from 210 to 200px, the portal cells shift to 448, and the cell price gap narrows from 4 to 2px. UI-only; no wire or saved-variable change.
+- Beta.7 feedback round (MUB-132): the request Accept button sits at the worst-case row width (610px) instead of 620, so the buttons hug the longest possible request. UI-only.
+- Beta.7 feedback round (MUB-133): the Muber Eats default price box and free checkbox move right so the "Default price" label and the green FREE marker no longer overlap them. UI-only.
+- The Favorites zone line widens to the name column width so zone names stay on one line.
+- The playtest seed set grows from 5 to 14 listings so the Find list scrolls in playtests (MUB-130). Seed builds only; no wire or saved-variable change.
+
 ## 0.18.0-beta.7
 
 - Playtest seed builds (MUB-130): a seed build auto-applies the playtest seed set on login (via the `playtestSeed` SavedVariables flag written by `tools/seed.lua`) and re-applies it with `/muber seed` when the listings expire. Seed code ships only in prerelease seed builds the maintainer explicitly requests; `tools/package.lua` strips it from every other package and both gates refuse a seed build for a final version. No wire or saved-variable behaviour change in clean builds.
