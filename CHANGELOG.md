@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.18.0-beta.6
 
 - Beta.5 feedback round (MUB-132): request rows show the total gold price (portal plus requested food/water) before fixed-position Accept/Decline buttons, and the automatic friendly whispers now state that total. UI and whisper text only; no wire or saved-variable change.
 - Beta.5 feedback round (MUB-133): the free checkboxes move right to clear the green FREE labels, and the Muber Eats default/free line moves up to sit one gap below the water row, mirroring the portal default line. UI-only.
