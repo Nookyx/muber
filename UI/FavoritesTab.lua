@@ -63,7 +63,10 @@ local FAV_LINE1_Y = -3
 -- display name fits whole; it starts at x=25, past the 19px presence dot.
 local FAV_NAME_TEXT_X, FAV_NAME_TEXT_WIDTH = 25, 232
 local FAV_LINE2_Y = -21
-local FAV_ZONE_X, FAV_ZONE_WIDTH = 25, 94
+-- The zone line takes the name column's width so the longest zone
+-- names (20 chars) sit on one line instead of wrapping onto a
+-- second line inside the two-line block.
+local FAV_ZONE_X, FAV_ZONE_WIDTH = 25, 232
 -- The Rating/Status column: the rating star and text on line 1, the offering
 -- status on line 2, all left-aligned at FAV_RS_X. The rating text sits 14px
 -- past the star's left edge (the star is 12px, leaving a 2px gap).

@@ -400,7 +400,7 @@ T.test("MUB-55 v3: the driver block aligns, divides and reads offline in red", f
     -- past the dot, at the content's left margin.
     T.eq(abel.nameText.points[1][4], 25, "the name starts past the 19px dot at the margin")
     T.eq(abel.zoneText.points[1][4], 25, "the zone aligns with the name")
-    T.eq(abel.zoneText.width, 94, "the zone column stops before the rating icon")
+    T.eq(abel.zoneText.width, 232, "the zone column carries the longest zone names on one line")
 
     -- The note box centers on the two-line content block, not the row.
     T.eq(abel.noteEdit.points[1][5], -5, "the note box centers on the content block")
