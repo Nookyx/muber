@@ -118,9 +118,12 @@ local function seedDatabase()
                 },
             },
         },
-        -- Own food price 2g, water left empty so the request rows show
-        -- the food gold price and the water eats-default price.
-        foodPrice = "2",
+        -- Food and water both at the 9.99g cap (water left empty so it
+        -- falls back to the eats default at the same cap): every eats
+        -- request row, including the worst-case row, renders at the
+        -- longest possible price text.
+        foodPrice = "9.99",
+        eatsDefaultPrice = 9.99,
         statsByDay = {
             [os.date("%Y-%m-%d")] = {
                 ["provider.portals"] = 3, ["provider.gold"] = 7, ["rider.requests"] = 2,

@@ -80,6 +80,11 @@ Seed.Incoming = {
     { customer = "Seed Rider 4", portalCode = "ORG", price = 3, muberEats = "W" },
     { customer = "Seed Rider 5", portalCode = "TB", price = 0, muberEats = "FW" },
     { customer = "Seed Rider 6", portalCode = "UC", price = 5, muberEats = "FW" },
+    -- The worst-case row: 25-char customer, Thunder Bluff, portal
+    -- price at the 9.99g cap, both eats requested. With the seed's
+    -- eats prices at the cap this renders the longest possible row
+    -- (92 chars, Total: 29.97g) so the fixed button x can be judged.
+    { customer = "AAAAAAAAAAAA BBBBBBBBBBBB", portalCode = "TB", price = 9.99, muberEats = "FW" },
 }
 
 Seed.Outgoing = {

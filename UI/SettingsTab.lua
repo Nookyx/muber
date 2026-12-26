@@ -169,6 +169,12 @@ function UI:BuildSettingsTab(addTab)
         12, y - 48, SETTINGS_WIDTH, "GameFontDisable")
     footer:SetWordWrap(true)
     self.networkFooter = footer
+    -- The installed version, at the bottom of the Diagnostics
+    -- section, below the footer. The footer wraps to two lines at
+    -- SETTINGS_WIDTH, so the label sits a full line below its end
+    -- with no clipping against it.
+    self.versionLabel = CreateLabel(settings, "Installed version: " .. ConstantsMod.Version, 12, y - 88, 300, "GameFontHighlight")
+    self.versionLabel:SetWordWrap(false)
 
     -- The kit menu is built last so it stacks above every sibling (the
     -- network test buttons sit inside its footprint), and only for a mage,

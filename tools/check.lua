@@ -500,8 +500,8 @@ do
                 local presenceCount = 0
                 for _ in pairs(sandbox.Muber.State.presence) do presenceCount = presenceCount + 1 end
                 if presenceCount ~= 2 then fail("seeded presence entries: %d, expected 2", presenceCount) end
-                if #sandbox.MuberDB.incoming ~= 6 then
-                    fail("seeded incoming requests: %d, expected 6 (all price/eats combinations)", #sandbox.MuberDB.incoming)
+                if #sandbox.MuberDB.incoming ~= 7 then
+                    fail("seeded incoming requests: %d, expected 7 (all price/eats combinations plus the worst-case row)", #sandbox.MuberDB.incoming)
                 end
                 if #sandbox.MuberDB.outgoing ~= 2 then
                     fail("seeded outgoing requests: %d, expected 2", #sandbox.MuberDB.outgoing)

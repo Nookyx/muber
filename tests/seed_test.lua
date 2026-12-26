@@ -25,7 +25,12 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     local presenceCount = 0
     for _ in pairs(NS.State.presence) do presenceCount = presenceCount + 1 end
     T.eq(presenceCount, 2, "two seeded presence entries")
-    T.eq(#client.env.MuberDB.incoming, 6, "six seeded incoming requests (all price/eats combinations)")
+    T.eq(#client.env.MuberDB.incoming, 7, "seven seeded incoming requests (all price/eats combinations plus the worst-case row)")
+    local maxRow = client.env.MuberDB.incoming[7]
+    T.eq(maxRow.customer, "AAAAAAAAAAAA BBBBBBBBBBBB", "the worst-case row uses the 25-char name cap")
+    T.eq(maxRow.portalCode, "TB", "the worst-case row targets Thunder Bluff")
+    T.eq(maxRow.price, 9.99, "the worst-case row uses the 9.99g price cap")
+    T.eq(maxRow.muberEats, "FW", "the worst-case row requests both eats")
     T.eq(#client.env.MuberDB.outgoing, 2, "two seeded outgoing requests")
     T.eq(client.env.MuberDB.outgoing[1].status, "Pending", "the first outgoing ride is pending")
     T.eq(client.env.MuberDB.outgoing[2].status, "Accepted", "the second outgoing ride is accepted")
@@ -39,7 +44,7 @@ T.test("the playtestSeed flag auto-seeds on login and clears itself", function()
     local count = 0
     for _ in pairs(client.env.Muber.State.listings) do count = count + 1 end
     T.eq(count, 14, "login with the flag seeds the listings")
-    T.eq(#client.env.MuberDB.incoming, 6, "login with the flag seeds the incoming requests")
+    T.eq(#client.env.MuberDB.incoming, 7, "login with the flag seeds the incoming requests")
     T.eq(client.env.MuberDB.playtestSeed, false, "the flag clears so a reload does not re-seed")
     T.clean(world)
 end)
@@ -54,6 +59,6 @@ T.test("/muber seed re-applies the seed after the listings expire", function()
     local count = 0
     for _ in pairs(client.env.Muber.State.listings) do count = count + 1 end
     T.eq(count, 14, "the command restores the listings")
-    T.eq(#client.env.MuberDB.incoming, 6, "the command restores the incoming requests")
+    T.eq(#client.env.MuberDB.incoming, 7, "the command restores the incoming requests")
     T.clean(world)
 end)
