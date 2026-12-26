@@ -22,6 +22,18 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     T.eq(count, 14, "fourteen seeded listings, past the Find viewport")
     T.eq(listings["aaaaaaaaaaaabbbbbbbbbbbb"].zone, "Stranglethorn Vale", "the AAAA listing is in Stranglethorn Vale")
     T.eq(listings["freyjafrost"].prices.TB, 0, "Freyja offers Thunder Bluff free")
+    local freeFood, freeWater, mixed = false, false, false
+    for _, entry in pairs(listings) do
+        if entry.food == 0 then freeFood = true end
+        if entry.water == 0 then freeWater = true end
+        if (entry.food == 0 and type(entry.water) == "number" and entry.water > 0)
+            or (entry.water == 0 and type(entry.food) == "number" and entry.food > 0) then
+            mixed = true
+        end
+    end
+    T.ok(freeFood, "the seed carries a listing offering food free")
+    T.ok(freeWater, "the seed carries a listing offering water free")
+    T.ok(mixed, "the seed carries a listing mixing a free eat with a priced one")
     local presenceCount = 0
     for _ in pairs(NS.State.presence) do presenceCount = presenceCount + 1 end
     T.eq(presenceCount, 2, "two seeded presence entries")

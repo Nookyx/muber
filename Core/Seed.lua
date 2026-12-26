@@ -49,13 +49,13 @@ Seed.Listings = {
     -- The extra listings push the Find list past the 11-row viewport
     -- so the scroll can be exercised in playtests.
     { name = "Borin Stone", zone = "The Barrens",
-      prices = { { "ORG", 1 }, { "UC", 2 } }, rating = 3.5, ratingCount = 5, food = 1 },
+      prices = { { "ORG", 1 }, { "UC", 2 } }, rating = 3.5, ratingCount = 5, food = 0 },
     { name = "Lyra Dawn", zone = "Durotar",
       prices = { { "ORG", 0 }, { "TB", 1 } }, rating = 4, ratingCount = 1 },
     { name = "Mogul Rex", zone = "Tirisfal Glades",
-      prices = { { "UC", 4 } }, rating = 2.5, ratingCount = 2, water = 2 },
+      prices = { { "UC", 4 } }, rating = 2.5, ratingCount = 2, water = 0 },
     { name = "Pippa Vale", zone = "Silverpine Forest",
-      prices = { { "ORG", 2 }, { "UC", 2 }, { "TB", 3 } }, food = 1, water = 1 },
+      prices = { { "ORG", 2 }, { "UC", 2 }, { "TB", 3 } }, food = 0, water = 1 },
     { name = "Harg Stone", zone = "Thousand Needles",
       prices = { { "TB", 5 } }, rating = 5, ratingCount = 1 },
     { name = "Velda Quick", zone = "Dustwallow Marsh",

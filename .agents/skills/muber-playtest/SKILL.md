@@ -133,8 +133,8 @@ the data lines:
 /run MuberSeed({{"aaaaaaaaaaaabbbbbbbbbbbb","AAAAAAAAAAAA BBBBBBBBBBBB","Stranglethorn Vale",{ORG=2,UC=3,TB=0},4.5,3,"Waits by the fire mast, whisper before casting",2,1}})
 /run MuberSeed({{"freyjafrost","Freyja Frost","Thunder Bluff",{ORG=0,UC=0,TB=0},nil,nil,nil,nil,nil},{"aaaaaaaaaaaacccccccccccc","AAAAAAAAAAAA CCCCCCCCCCCC","Thunder Bluff",{ORG=3,TB=0},4,2,nil,nil,nil}})
 /run MuberSeed({{"zedarcher","Zed Archer","Thunder Bluff",{ORG=5},4,1,nil,nil,nil},{"karavane","Kara Vane","Orgrimmar",{TB=2},nil,nil,nil,nil,1}})
-/run MuberSeed({{"borinstone","Borin Stone","The Barrens",{ORG=1,UC=2},3.5,5,nil,1,nil},{"lyradawn","Lyra Dawn","Durotar",{ORG=0,TB=1},4,1,nil,nil,nil}})
-/run MuberSeed({{"mogulrex","Mogul Rex","Tirisfal Glades",{UC=4},2.5,2,nil,nil,2},{"pippavale","Pippa Vale","Silverpine Forest",{ORG=2,UC=2,TB=3},nil,nil,nil,1,1}})
+/run MuberSeed({{"borinstone","Borin Stone","The Barrens",{ORG=1,UC=2},3.5,5,nil,0,nil},{"lyradawn","Lyra Dawn","Durotar",{ORG=0,TB=1},4,1,nil,nil,nil}})
+/run MuberSeed({{"mogulrex","Mogul Rex","Tirisfal Glades",{UC=4},2.5,2,nil,nil,0},{"pippavale","Pippa Vale","Silverpine Forest",{ORG=2,UC=2,TB=3},nil,nil,nil,0,1}})
 /run MuberSeed({{"hargstone","Harg Stone","Thousand Needles",{TB=5},5,1,nil,nil,nil},{"veldaquick","Velda Quick","Dustwallow Marsh",{ORG=3},4,4,nil,nil,nil}})
 /run MuberSeed({{"orlangrey","Orlan Grey","Mulgore",{TB=0,ORG=1},nil,nil,nil,2,nil},{"sablemoon","Sable Moon","Western Plaguelands",{UC=1,TB=2},3,3,nil,nil,1}})
 /run MuberSeed({{"thaneiron","Thane Iron","Undercity",{UC=0,ORG=2,TB=1},4.5,2,nil,nil,nil}})
@@ -248,4 +248,5 @@ passed.
   first, gates green) before any release.
 - A new beta goes out only through the `muber-release` skill and only when
   the user asks for it.
+
 

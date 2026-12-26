@@ -118,11 +118,11 @@ local function seedDatabase()
                 },
             },
         },
-        -- Food and water both at the 9.99g cap (water left empty so it
-        -- falls back to the eats default at the same cap): every eats
-        -- request row, including the worst-case row, renders at the
-        -- longest possible price text.
-        foodPrice = "9.99",
+        -- Both eats price boxes empty, so food and water fall back to
+        -- the eats default at the 9.99g cap: every eats request row,
+        -- including the worst-case row, renders at the longest possible
+        -- price text, and checking "free Muber Eats" flips both kinds
+        -- to FREE (an explicit own price would keep its value).
         eatsDefaultPrice = 9.99,
         statsByDay = {
             [os.date("%Y-%m-%d")] = {
