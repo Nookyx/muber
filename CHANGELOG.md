@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.18.0-beta.7
 
 - Playtest seed builds (MUB-130): a seed build auto-applies the playtest seed set on login (via the `playtestSeed` SavedVariables flag written by `tools/seed.lua`) and re-applies it with `/muber seed` when the listings expire. Seed code ships only in prerelease seed builds the maintainer explicitly requests; `tools/package.lua` strips it from every other package and both gates refuse a seed build for a final version. No wire or saved-variable behaviour change in clean builds.
 
