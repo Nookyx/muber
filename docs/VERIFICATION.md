@@ -237,6 +237,8 @@ Record results below when run:
 
 | 2026-12-26 | WoW Forever (Interface 16001), Muber 0.18.0-beta.8 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | MUB-126 and Favorites confirmed. MUB-132 confirmed with a large empty space left of the buttons on short rows (worst-case seed row added to judge the fixed x); MUB-133 confirmed with food/water boxes to align on the default box x. MUB-71 and MUB-104 not tested. Blocked: whisper totals, MUB-25/26/32, MUB-1, MUB-4, MUB-36 wire leg, provider legs (B trial, A has no portal spells). |
 
+| 2026-12-26 | WoW Forever (Interface 16001), Muber 0.18.0-beta.9 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | MUB-132 worst-case row confirmed at the fixed x, but the owner wants the label-following buttons back (restored); MUB-133 food/water alignment confirmed; the free-eats switch behaviour confirmed as intended (default only). Diagnostics installed-version label confirmed. MUB-71 and MUB-104 not tested. Blocked: whisper totals, MUB-25/26/32, MUB-1, MUB-4, MUB-36 wire leg, provider legs (B trial, A has no portal spells). |
+
 ## 24. 0.16.0-beta.4 round (MUB-71 instance pause)
 
 Version under test: 0.16.0-beta.4 (the beta.5 round re-runs these items on
