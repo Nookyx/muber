@@ -233,9 +233,12 @@ function UI:BuildPortalsTab(addTab)
                 defaultLabel:SetPoint("LEFT", gLabel, "RIGHT", 4, 0)
                 local dim = ThemeMod.DimRGB()
                 defaultLabel:SetTextColor(dim[1], dim[2], dim[3])
+                -- The FREE marker takes the "g" suffix's place (right of
+                -- the box) when the effective price reads free; the box
+                -- stays editable, so the price can change back.
                 local freeLabel = CreateLabel(holder, ThemeMod.PositiveCode() .. "FREE|r", 266, -6, 50, "GameFontHighlight")
                 freeLabel:ClearAllPoints()
-                freeLabel:SetPoint("LEFT", priceEdit, "LEFT", 0, 0)
+                freeLabel:SetPoint("LEFT", priceEdit, "RIGHT", 4, 0)
                 freeLabel:Hide()
 
                 self.portalRows[#self.portalRows + 1] = {
@@ -274,8 +277,10 @@ function UI:BuildPortalsTab(addTab)
             function(self, text)
                 if ServicesMod.SetPrice(nil, text) then self.lastText = text end
             end)
-        self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 142, -555)
+        self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 142, -553)
         self.defaultPriceGLabel = CreateLabel(portals, "g", 186, -558, 12, "GameFontHighlight")
+        self.defaultPriceGLabel:ClearAllPoints()
+        self.defaultPriceGLabel:SetPoint("LEFT", self.defaultPriceEdit, "RIGHT", 4, 0)
         self.defaultPriceGLabel:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
 
         self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
@@ -346,7 +351,7 @@ function UI:BuildPortalsTab(addTab)
             function(self, text)
                 if ServicesMod.SetMuberEatsPrice("food", text) then self.lastText = text end
             end)
-        self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 746, -447)
+        self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 746, -445)
         self.foodGLabel = CreateLabel(portals, "g", 790, -449, 12, "GameFontHighlight")
         self.foodGLabel:ClearAllPoints()
         self.foodGLabel:SetPoint("LEFT", self.foodEdit, "RIGHT", 4, 0)
@@ -356,7 +361,7 @@ function UI:BuildPortalsTab(addTab)
         -- build like the portal rows' free labels.
         self.foodFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 790, -449, 50, "GameFontHighlight")
         self.foodFreeLabel:ClearAllPoints()
-        self.foodFreeLabel:SetPoint("LEFT", self.foodEdit, "LEFT", 0, 0)
+        self.foodFreeLabel:SetPoint("LEFT", self.foodEdit, "RIGHT", 4, 0)
         self.foodFreeLabel:Hide()
 
         self.waterIcon = portals:CreateTexture(nil, "ARTWORK")
@@ -378,14 +383,14 @@ function UI:BuildPortalsTab(addTab)
             function(self, text)
                 if ServicesMod.SetMuberEatsPrice("water", text) then self.lastText = text end
             end)
-        self.waterEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 746, -481)
+        self.waterEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 746, -479)
         self.waterGLabel = CreateLabel(portals, "g", 790, -483, 12, "GameFontHighlight")
         self.waterGLabel:ClearAllPoints()
         self.waterGLabel:SetPoint("LEFT", self.waterEdit, "RIGHT", 4, 0)
         self.waterGLabel:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
         self.waterFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 790, -483, 50, "GameFontHighlight")
         self.waterFreeLabel:ClearAllPoints()
-        self.waterFreeLabel:SetPoint("LEFT", self.waterEdit, "LEFT", 0, 0)
+        self.waterFreeLabel:SetPoint("LEFT", self.waterEdit, "RIGHT", 4, 0)
         self.waterFreeLabel:Hide()
 
         -- The single global driver note. The note row harmonizes with the
@@ -528,20 +533,14 @@ function UI:RefreshPortals()
             entry.gLabel:Hide()
             entry.defaultLabel:Hide()
             entry.freeLabel:Hide()
-        elseif MuberDB.free then
-            -- Free mode: price boxes hidden, green FREE label instead.
-            entry.nameLabel:SetText(portal.name)
-            entry.unlearnedLabel:Hide()
-            entry.priceEdit:Hide()
-            entry.gLabel:Hide()
-            entry.defaultLabel:Hide()
-            entry.freeLabel:Show()
         else
+            -- One learned branch: a free effective price (free mode, an
+            -- own 0, or a 0 default) swaps the "g" suffix for the green
+            -- FREE marker, and the number never dims. The box stays
+            -- editable either way, so a free price can change back.
             entry.nameLabel:SetText(portal.name)
             entry.unlearnedLabel:Hide()
-            entry.freeLabel:Hide()
             entry.priceEdit:Show()
-            entry.gLabel:Show()
             -- Prefill the effective price, but never clobber text the player
             -- is typing (a network refresh must not eat an in-progress edit):
             -- only resync when the box still holds the last synced text.
@@ -550,15 +549,24 @@ function UI:RefreshPortals()
                 entry.priceEdit:SetText(price)
                 entry.priceEdit.lastText = price
             end
-            if MuberDB.prices[portal.code] == nil then
+            if UtilMod.MuberEatsIsFree(ServicesMod.PortalPrice(portal.code)) then
+                entry.priceEdit:SetTextColor(1, 1, 1)
+                entry.defaultLabel:Hide()
+                entry.gLabel:Hide()
+                entry.freeLabel:Show()
+            elseif MuberDB.prices[portal.code] == nil then
                 -- Default state: grey number plus the grey "default" label.
                 entry.priceEdit:SetTextColor(ThemeMod.DimRGB()[1], ThemeMod.DimRGB()[2], ThemeMod.DimRGB()[3])
                 entry.defaultLabel:SetText("default")
                 entry.defaultLabel:Show()
+                entry.gLabel:Show()
+                entry.freeLabel:Hide()
             else
                 -- Own price: white number.
                 entry.priceEdit:SetTextColor(1, 1, 1)
                 entry.defaultLabel:Hide()
+                entry.gLabel:Show()
+                entry.freeLabel:Hide()
             end
         end
         entry.check:SetChecked(not not MuberDB.destinations[portal.code])

@@ -372,10 +372,12 @@ T.test("MUB-40: the default price and the free-portals check share one left-colu
     T.eq(label.points[1][4], 10, "the label sits 10px right of the coin (x=48)")
     T.eq(label.points[1][5], 0, "the label rides the coin's vertical center")
     T.eq(box.points[1][4], 142, "the box follows the label")
-    T.eq(box.points[1][5], -555, "the box sits on the free/default line")
+    T.eq(box.points[1][5], -553, "the box sits on the coin/free-check line")
     T.eq(box.width, 40, "the box is the MUB-41 40px width")
-    T.eq(g.points[1][4], 186, "the g sits right of the 40px box")
-    T.eq(g.points[1][5], -558, "the g sits level with the label on the line")
+    T.eq(g.points[1][1], "LEFT", "the default-price g anchors LEFT to its box")
+    T.eq(g.points[1][2], box, "the default-price g anchors to the box")
+    T.eq(g.points[1][4], 4, "the g sits right of the 40px box")
+    T.eq(g.points[1][5], 0, "the g rides the box's vertical center")
 
     -- The check follows the price block and stays left of the divider.
     T.eq(check.points[1][4], 204, "the free check follows the price block")
@@ -400,7 +402,8 @@ T.test("the free checkbox hides the price boxes behind a green FREE label", func
     ui.freeCheck:RunScript("OnClick")
     T.eq(client.env.MuberDB.free, true, "the click turns free mode on")
     T.ok(ui.freeCheck:GetChecked(), "the check reflects the DB")
-    T.ok(not sw.priceEdit.shown, "price boxes hide in free mode")
+    T.ok(sw.priceEdit.shown, "the price box stays editable in free mode")
+    T.ok(not sw.gLabel.shown, "the g suffix yields to FREE in free mode")
     T.ok(sw.freeLabel.shown, "the FREE label shows")
     T.ok(sw.freeLabel.text:find("FREE", 1, true), "the FREE label reads FREE")
     T.eq(client.env.Muber.Services.PortalPrice("SW"), 0, "every price reads 0 in free mode")
@@ -645,7 +648,7 @@ T.test("MUB-37: the offer rows sit in the right column beside the portal rows", 
     T.eq(ui.offerFoodCheck.points[1][4], 716, "the food check follows the label")
     T.eq(ui.offerFoodCheck.points[1][5], -445, "the food check aligns with the portal row top")
     T.eq(ui.foodEdit.points[1][4], 746, "the food price box follows the check")
-    T.eq(ui.foodEdit.points[1][5], -447, "the food box sits on the food row")
+    T.eq(ui.foodEdit.points[1][5], -445, "the food box shares the check/icon line")
     T.eq(ui.foodEdit.width, 40, "the food box is the MUB-41 40px width")
     T.eq(ui.foodGLabel.points[1][2], ui.foodEdit, "the food g label anchors to its box")
     T.eq(ui.foodGLabel.points[1][4], 4, "the food g label follows the box at 4px")
@@ -659,7 +662,7 @@ T.test("MUB-37: the offer rows sit in the right column beside the portal rows", 
     T.eq(ui.offerWaterCheck.points[1][4], 716, "the water check follows the label")
     T.eq(ui.offerWaterCheck.points[1][5], -479, "the water check sits one pitch below the food check")
     T.eq(ui.waterEdit.points[1][4], 746, "the water price box follows the check")
-    T.eq(ui.waterEdit.points[1][5], -481, "the water box sits on the water row")
+    T.eq(ui.waterEdit.points[1][5], -479, "the water box shares the check/icon line")
     T.eq(ui.waterEdit.width, 40, "the water box is the MUB-41 40px width")
     T.eq(ui.waterGLabel.points[1][2], ui.waterEdit, "the water g label anchors to its box")
     T.eq(ui.waterGLabel.points[1][4], 4, "the water g label follows the box at 4px")
@@ -667,11 +670,13 @@ T.test("MUB-37: the offer rows sit in the right column beside the portal rows", 
 
     -- The green FREE markers sit in the "g" suffix's place (the refresh
     -- swaps them while a free offer stands), one per row on the row's line.
+    T.eq(ui.foodFreeLabel.points[1][1], "LEFT", "the food FREE marker anchors LEFT to its box")
     T.eq(ui.foodFreeLabel.points[1][2], ui.foodEdit, "the food FREE marker anchors to its box")
-    T.eq(ui.foodFreeLabel.points[1][4], 0, "the food FREE marker takes the box's place")
+    T.eq(ui.foodFreeLabel.points[1][4], 4, "the food FREE marker takes the g suffix's place, right of the box")
     T.eq(ui.foodFreeLabel.points[1][5], 0, "the food FREE marker shares the box's vertical center")
+    T.eq(ui.waterFreeLabel.points[1][1], "LEFT", "the water FREE marker anchors LEFT to its box")
     T.eq(ui.waterFreeLabel.points[1][2], ui.waterEdit, "the water FREE marker anchors to its box")
-    T.eq(ui.waterFreeLabel.points[1][4], 0, "the water FREE marker takes the box's place")
+    T.eq(ui.waterFreeLabel.points[1][4], 4, "the water FREE marker takes the g suffix's place, right of the box")
     T.eq(ui.waterFreeLabel.points[1][5], 0, "the water FREE marker shares the box's vertical center")
 
     -- The offer icons carry the Muber Eats textures (symbolic: the picks
@@ -1067,5 +1072,34 @@ T.test("MUB-54: the request box is a hairline border with padded content", funct
     T.eq(ui.outgoingInfo.points[1][5], -594, "the latest-request line sits inside the box")
     T.eq(ui.rateLabel.points[1][5], -616, "the rate row sits inside the box")
     T.eq(ui.rateLabel.points[1][4], 24, "the rate row insets from the border")
+    T.clean(world)
+end)
+
+T.test("MUB-128: a portal priced at 0 shows FREE in the g suffix's place, undimmed", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+    local sw = ui.portalRows[1]
+
+    -- Own price 0: the box stays editable, the suffix reads FREE and the
+    -- number is not dimmed.
+    ui.portalRows[1].priceEdit:SetText("0")
+    ui.portalRows[1].priceEdit:RunScript("OnEditFocusLost")
+    T.eq(client.env.MuberDB.prices.SW, 0, "the zero price commits")
+    T.ok(sw.priceEdit.shown, "the price box stays editable at 0")
+    T.ok(sw.freeLabel.shown, "the FREE marker shows at price 0")
+    T.ok(not sw.gLabel.shown, "the g suffix yields to FREE at price 0")
+    T.eq(sw.freeLabel.points[1][1], "LEFT", "the portal FREE marker anchors LEFT to its box")
+    T.eq(sw.freeLabel.points[1][2], sw.priceEdit, "the portal FREE marker anchors to its box")
+    T.eq(sw.freeLabel.points[1][4], 4, "the portal FREE marker takes the g suffix's place")
+    T.eq(sw.priceEdit.textColor[1], 1, "a free price is not dimmed")
+
+    -- Back to a paid price: the g suffix returns.
+    sw.priceEdit:SetText("3")
+    sw.priceEdit:RunScript("OnEditFocusLost")
+    T.ok(sw.gLabel.shown, "the g suffix returns for a paid price")
+    T.ok(not sw.freeLabel.shown, "the FREE marker hides for a paid price")
     T.clean(world)
 end)
