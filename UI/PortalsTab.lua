@@ -493,13 +493,10 @@ function UI:BuildPortalsTab(addTab)
             rowHolder:EnableMouse(true)
             AddRowHover(rowHolder)
             -- The label anchors LEFT-to-LEFT so its edge midpoint
-            -- carries the row's vertical centre. Accept and Decline
-            -- sit at a fixed x (610): the longest request text (25-char
-            -- customer, Thunder Bluff, both eats at the 9.99g price cap,
-            -- plus the 29.97g total) runs 92 chars, about 598px at
-            -- 6.5px per char, so 610 leaves a 12px gap; short requests
-            -- still keep the buttons beside the data instead of pushed
-            -- to the right edge.
+            -- carries the row's vertical centre. Accept anchors 12px
+            -- right of the label's right edge (LEFT-to-RIGHT, y 0), so
+            -- the buttons follow the row text instead of sitting at a
+            -- fixed x; Decline chains 8px right of Accept.
             rowHolder.label = CreateLabel(rowHolder, "", 0, 0, nil, "GameFontHighlight")
             rowHolder.label:ClearAllPoints()
             rowHolder.label:SetPoint("LEFT", rowHolder, "LEFT", 0, 0)
@@ -508,7 +505,7 @@ function UI:BuildPortalsTab(addTab)
             -- so a stale row index can never fire ReplyToRequest.
             rowHolder.accept = CreateButton(rowHolder, "Accept", 0, 0, 72, 22, function() end)
             rowHolder.accept:ClearAllPoints()
-            rowHolder.accept:SetPoint("TOPLEFT", rowHolder, "TOPLEFT", 610, 0)
+            rowHolder.accept:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
             rowHolder.decline = CreateButton(rowHolder, "Decline", 0, 0, 84, 22, function() end)
             rowHolder.decline:ClearAllPoints()
             rowHolder.decline:SetPoint("LEFT", rowHolder.accept, "RIGHT", 8, 0)
@@ -757,7 +754,7 @@ function UI:RefreshPortals()
                 end
             end
             -- The total (portal plus requested eats) closes the row,
-            -- before the fixed-position buttons. A zero total renders
+            -- before the buttons that follow the label. A zero total renders
             -- green FREE like every other free price.
             local totalText
             if UtilMod.MuberEatsIsFree(total) then
