@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Playtest seed builds (MUB-130): a seed build auto-applies the playtest seed set on login (via the `playtestSeed` SavedVariables flag written by `tools/seed.lua`) and re-applies it with `/muber seed` when the listings expire. Seed code ships only in prerelease seed builds the maintainer explicitly requests; `tools/package.lua` strips it from every other package and both gates refuse a seed build for a final version. No wire or saved-variable behaviour change in clean builds.
+
 ## 0.18.0-beta.6
 
 - Beta.5 feedback round (MUB-132): request rows show the total gold price (portal plus requested food/water) before fixed-position Accept/Decline buttons, and the automatic friendly whispers now state that total. UI and whisper text only; no wire or saved-variable change.

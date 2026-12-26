@@ -67,6 +67,30 @@ lua5.1 tools/package.lua dist 0.11.0-beta.2    # prerelease label
   versions).
 - `dist/` is git-ignored; never commit it.
 
+## 2a. Seed builds (local only, chat-stated)
+
+The default package is always clean: `tools/package.lua` strips
+`Core/Seed.lua` and its TOC line. A seed build exists only when the
+maintainer explicitly states in chat that a beta build should
+contain seeds. Never create the switch on your own judgment, never
+use an env var or a TOC switch for it, and never commit the switch.
+
+1. Create the dev-only switch file: `touch tools/seed-build` (an
+   empty file; `tools/` is never packaged).
+2. Build the local seed zip: `lua5.1 tools/package.lua dist <version>`
+   - the output ends with `[SEED BUILD]` and carries one extra entry,
+   `Muber/Core/Seed.lua`. Install this zip locally per the
+   muber-playtest skill §1.
+3. Delete the switch file (`rm tools/seed-build`) once installed, so
+   the tree returns to the clean default. The switch file is
+   untracked, so the GitHub workflow never sees it: the published
+   release is always clean. Seed builds are local playtest builds
+   only, never published.
+4. Hard gates, never worked around: `tools/check.lua` check 10 and
+   the packager both abort when the switch file is present for a
+   non-prerelease version. Seed code ships in prereleases only, and
+   only when the maintainer asked for it in chat.
+
 ## 3. Tag and push
 
 **The tag must point at a commit that contains the current workflow file**:

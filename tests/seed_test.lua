@@ -1,0 +1,59 @@
+-- Playtest seed builds: Core/Seed.lua applies the seeded state, the
+-- SavedVariables flag auto-seeds on login, and /muber seed re-applies
+-- it (listings expire with the listing TTL). Clean builds strip
+-- Core/Seed.lua from the zip (tools/package.lua), so this module is
+-- only ever loaded in seed builds.
+
+local T = ...
+
+local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
+
+T.test("Seed.Apply populates listings, presence and pending requests", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local NS = client.env.Muber
+    T.ok(NS.Seed, "the seed module loads")
+    T.ok(NS.Seed.Apply(), "Apply succeeds")
+
+    local listings = NS.State.listings
+    local count = 0
+    for _ in pairs(listings) do count = count + 1 end
+    T.eq(count, 5, "five seeded listings")
+    T.eq(listings["aaaaaaaaaaaabbbbbbbbbbbb"].zone, "Stranglethorn Vale", "the AAAA listing is in Stranglethorn Vale")
+    T.eq(listings["freyjafrost"].prices.TB, 0, "Freyja offers Thunder Bluff free")
+    local presenceCount = 0
+    for _ in pairs(NS.State.presence) do presenceCount = presenceCount + 1 end
+    T.eq(presenceCount, 2, "two seeded presence entries")
+    T.eq(#client.env.MuberDB.incoming, 6, "six seeded incoming requests (all price/eats combinations)")
+    T.eq(#client.env.MuberDB.outgoing, 2, "two seeded outgoing requests")
+    T.eq(client.env.MuberDB.outgoing[1].status, "Pending", "the first outgoing ride is pending")
+    T.eq(client.env.MuberDB.outgoing[2].status, "Accepted", "the second outgoing ride is accepted")
+    T.clean(world)
+end)
+
+T.test("the playtestSeed flag auto-seeds on login and clears itself", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, db = { playtestSeed = true } })
+    T.settle(world)
+    local count = 0
+    for _ in pairs(client.env.Muber.State.listings) do count = count + 1 end
+    T.eq(count, 5, "login with the flag seeds the listings")
+    T.eq(#client.env.MuberDB.incoming, 6, "login with the flag seeds the incoming requests")
+    T.eq(client.env.MuberDB.playtestSeed, false, "the flag clears so a reload does not re-seed")
+    T.clean(world)
+end)
+
+T.test("/muber seed re-applies the seed after the listings expire", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    client.env.Muber.State.listings = {}
+    client.env.MuberDB.incoming = {}
+    client.env.SlashCmdList.MUBER("seed")
+    local count = 0
+    for _ in pairs(client.env.Muber.State.listings) do count = count + 1 end
+    T.eq(count, 5, "the command restores the listings")
+    T.eq(#client.env.MuberDB.incoming, 6, "the command restores the incoming requests")
+    T.clean(world)
+end)

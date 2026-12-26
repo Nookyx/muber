@@ -16,6 +16,16 @@
 -- Also writes <output-dir>/release-notes.md: the CHANGELOG.md section for
 -- the release label (falling back to the TOC version's section), used as
 -- the GitHub release body. The file is only written when a section exists.
+--
+-- Seed builds: the dev-only tools/seed-build switch file (created
+-- only when the maintainer explicitly states a beta build to
+-- contain seeds, and removed again after the local install) keeps
+-- Core/Seed.lua in the package. tools/ is never packaged, so the
+-- switch itself never ships. Without the file, Core/Seed.lua and
+-- its TOC line are stripped, and published releases never carry
+-- seed code. The switch is hard-gated: a seed build for a
+-- non-prerelease version (no "-" in the version, e.g. a final
+-- 0.18.0) aborts the build.
 
 local scriptPath = (arg and arg[0]) or "tools/package.lua"
 local scriptDir = scriptPath:match("^(.*)[/\\][^/\\]*$") or "."
@@ -54,6 +64,31 @@ do
     assert(version, "Muber.toc has no ## Version: line")
     assert(#tocFiles > 0, "Muber.toc lists no files")
 end
+-- The seed-build switch: a dev-only file in tools/, which is never
+-- packaged. Its presence is the only thing that keeps Core/Seed.lua
+-- in a package.
+local seedBuild = false
+do
+    local fh = io.open(rootDir .. "/tools/seed-build", "r")
+    if fh then fh:close() seedBuild = true end
+end
+-- Hard gate: seed code may ship only in prerelease builds (a "-" in
+-- the version, e.g. 0.18.0-beta.6). A final release with the switch
+-- on is a packaging error, never a silent inclusion. The gate checks
+-- both the TOC version and the release label (the tag), so a final
+-- label can never slip a seed build through on a beta TOC.
+if not seedBuild then
+    local filtered = {}
+    for _, path in ipairs(tocFiles) do
+        if path ~= "Core/Seed.lua" then filtered[#filtered + 1] = path end
+    end
+    tocFiles = filtered
+    assert(#tocFiles > 0, "Muber.toc lists no files after stripping Core/Seed.lua")
+else
+    local found = false
+    for _, path in ipairs(tocFiles) do if path == "Core/Seed.lua" then found = true end end
+    assert(found, "tools/seed-build is present but Muber.toc does not list Core/Seed.lua")
+end
 
 -- Release label used for the zip name; an empty or missing argument falls
 -- back to the TOC version (the addon's real in-game version).
@@ -61,6 +96,13 @@ local releaseLabel = trim((arg and arg[2]) or "")
 if releaseLabel == "" then
     releaseLabel = version
 end
+-- Hard gate (continued): seed code may ship only in prerelease
+-- builds. A final TOC version or a final release label with the
+-- switch on is a packaging error, never a silent inclusion.
+assert(not seedBuild or (version:find("-", 1, true) and releaseLabel:find("-", 1, true)),
+    "tools/seed-build is present for non-prerelease version " .. tostring(version) ..
+    " / label " .. tostring(releaseLabel) ..
+    ": seed code must never ship in a final release (remove tools/seed-build)")
 -- The label goes into a file name; keep it to path-safe characters.
 assert(not releaseLabel:find("[/\\]") and releaseLabel ~= "." and releaseLabel ~= "..",
     "invalid release label: " .. releaseLabel)
@@ -227,8 +269,18 @@ end
 local entries = {}
 -- The TOC itself ships first: the client only recognises a folder as an
 -- addon when it finds <AddonName>.toc inside it, and the TOC never lists
--- itself, so deriving the list from tocFiles alone would drop it.
-entries[#entries + 1] = { name = "Muber/Muber.toc", data = readFile(rootDir .. "/Muber.toc") }
+-- itself, so deriving the list from tocFiles alone would drop it. A
+-- clean build ships a TOC with the Core/Seed.lua line removed, so the
+-- client never looks for a file that is not in the zip.
+local tocData = readFile(rootDir .. "/Muber.toc")
+if not seedBuild then
+    local lines = {}
+    for line in tocData:gmatch("([^\r\n]+)") do
+        if line ~= "Core/Seed.lua" then lines[#lines + 1] = line end
+    end
+    tocData = table.concat(lines, "\n") .. "\n"
+end
+entries[#entries + 1] = { name = "Muber/Muber.toc", data = tocData }
 for _, path in ipairs(tocFiles) do
     entries[#entries + 1] = { name = "Muber/" .. path, data = readFile(rootDir .. "/" .. path) }
 end
@@ -282,5 +334,5 @@ if notes ~= "" then
     print("release notes: " .. outDir .. "/release-notes.md")
 end
 
-print(string.format("packaged version %s (release %s): %d files -> %s",
-    version, releaseLabel, #entries, zipPath))
+print(string.format("packaged version %s (release %s): %d files -> %s%s",
+    version, releaseLabel, #entries, zipPath, seedBuild and " [SEED BUILD]" or ""))

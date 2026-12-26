@@ -29,6 +29,7 @@ not per-agent duplicates: read it fully before changing code.
 | `Core/Constants.lua` | Constants: network pacing/cooldown budgets, listing TTLs, heartbeats, portals, DB defaults. |
 | `Core/Util.lua` | Shared sanitizers and helpers. |
 | `Core/Database.lua` | `MuberDB` defaults and migration. |
+| `Core/Seed.lua` | Playtest seed data and the `/muber seed` applicator; seed builds only. Fully self-contained (own login frame and slash wrapper), so production files carry no seed references. `tools/package.lua` strips it and its TOC line unless the dev-only `tools/seed-build` switch file exists, and hard-fails a seed build for a non-prerelease version. |
 | `Core/Protocol.lua` | MUBER codec; every addon message stays within 250 bytes. |
 | `Core/Net/Transport.lua` | Outbox pacing, channel checks, whisper traffic; channel slot swaps and chat/whisper sends gate on lockdown, and `HideChannel` defers via `Util.AfterCombat`. |
 | `Core/Net/Presence.lua` | Hello/goodbye, heartbeats, offline tracking. |

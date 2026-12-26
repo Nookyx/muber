@@ -90,6 +90,9 @@ end
 -- NameKey values: lowercase, spaces and hyphens stripped.
 local function seedDatabase()
     return {
+        -- Seed builds only: the addon applies Core/Seed.lua once on
+        -- login when this flag is set, then clears it.
+        playtestSeed = true,
         favorites = {
             aaaaaaaaaaaabbbbbbbbbbbb = { name = "AAAAAAAAAAAA BBBBBBBBBBBB", note = "Waits by the fire mast" },
             zedarcher = { name = "Zed Archer", note = "Fast rides" },

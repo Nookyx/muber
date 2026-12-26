@@ -1,19 +1,21 @@
--- Playtest seed lines: the single source of truth for the /run set.
+-- Playtest seed lines: render the /run set from Core/Seed.lua.
 --
 -- Usage:
 --   lua5.1 tools/seedlines.lua
 --
--- Prints the /run lines to paste after login (window open on Find).
--- Playtest writeups paste this output verbatim; never retype a line.
--- tools/check.lua check 9 proves the copy in the muber-playtest
--- skill is byte-identical to this output and executes the lines in a
--- sandbox, so a brace typo or a drifted copy fails the gate.
+-- Prints the /run lines to paste after login (window open on Find)
+-- when testing a clean build. Playtest writeups paste this output
+-- verbatim; never retype a line. tools/check.lua check 9 proves the
+-- copy in the muber-playtest skill is byte-identical to this output
+-- and executes the lines in a sandbox, so a brace typo or a drifted
+-- copy fails the gate.
 --
--- The data below is Horde-only (client A is Horde). Keys are computed
--- with NameKey (lowercase, spaces and hyphens stripped), never
--- hand-typed, so selection and favorites always resolve. Every line
--- stays at or below the 255-character chat cap: the listings split
--- two per line and the incoming requests split two per line.
+-- Core/Seed.lua is the single source of truth for the seed data:
+-- seed builds apply it in-game (auto-seed on login, /muber seed to
+-- re-apply), and this tool renders the same data as /run lines for
+-- clean builds. Keys are computed with NameKey (lowercase, spaces
+-- and hyphens stripped), never hand-typed. Every line stays at or
+-- below the 255-character chat cap.
 --
 -- SavedVariables seeds (favorites, stats) go through tools/seed.lua,
 -- not this file: listings, presence and pending requests are
@@ -21,44 +23,33 @@
 --
 -- Lua 5.1 only.
 
+local scriptPath = (arg and arg[0]) or "tools/seedlines.lua"
+local scriptDir = scriptPath:match("^(.*)[/\\][^/\\]*$") or "."
+
 local function NameKey(name)
     return (name:lower():gsub("[%s%-]", ""))
 end
 
--- Listing entry: name, zone, ordered {code, price} pairs, rating,
--- ratingCount, note, food, water. Trailing nils stay explicit so the
--- helper's field slots line up.
-local LISTINGS = {
-    { name = "AAAAAAAAAAAA BBBBBBBBBBBB", zone = "Stranglethorn Vale",
-      prices = { { "ORG", 2 }, { "UC", 3 }, { "TB", 0 } },
-      rating = 4.5, ratingCount = 3,
-      note = "Waits by the fire mast, whisper before casting", food = 2, water = 1 },
-    { name = "Freyja Frost", zone = "Thunder Bluff",
-      prices = { { "ORG", 0 }, { "UC", 0 }, { "TB", 0 } } },
-    { name = "AAAAAAAAAAAA CCCCCCCCCCCC", zone = "Thunder Bluff",
-      prices = { { "ORG", 3 }, { "TB", 0 } }, rating = 4, ratingCount = 2 },
-    { name = "Zed Archer", zone = "Thunder Bluff",
-      prices = { { "ORG", 5 } }, rating = 4, ratingCount = 1 },
-    { name = "Kara Vane", zone = "Orgrimmar",
-      prices = { { "TB", 2 } }, water = 1 },
-}
+-- Load Core/Seed.lua with a stub namespace. The module only defines
+-- data and Apply at load time (dependencies resolve lazily inside
+-- Apply), so a Module stub that hands back a plain table suffices.
+local function LoadSeedData()
+    local seedNS = { Modules = {} }
+    seedNS.Module = function(name)
+        local module = {}
+        seedNS.Modules[name] = module
+        return module
+    end
+    local chunk = assert(loadfile(scriptDir .. "/../Core/Seed.lua"),
+        "cannot load Core/Seed.lua for seed lines")
+    chunk("Muber", seedNS)
+    assert(seedNS.Seed, "Core/Seed.lua did not define Seed")
+    return seedNS.Seed
+end
 
-local PRESENCE = {
-    { name = "Old Friend", zone = "Orgrimmar", level = 42 },
-    { name = "Seed Mage 1", zone = "Thunder Bluff", level = 60 },
-}
-
--- Incoming requests: all price/eats combinations (paid/free portal
--- price x no eats, food, water, both). muberEats rides as "F", "W",
--- or "FW".
-local INCOMING = {
-    { customer = "Seed Rider", portalCode = "ORG", price = 3 },
-    { customer = "Seed Rider 2", portalCode = "UC", price = 0 },
-    { customer = "Seed Rider 3", portalCode = "TB", price = 3, muberEats = "F" },
-    { customer = "Seed Rider 4", portalCode = "ORG", price = 3, muberEats = "W" },
-    { customer = "Seed Rider 5", portalCode = "TB", price = 0, muberEats = "FW" },
-    { customer = "Seed Rider 6", portalCode = "UC", price = 5, muberEats = "FW" },
-}
+local SeedData = LoadSeedData()
+local LISTINGS, PRESENCE, INCOMING, OUTGOING =
+    SeedData.Listings, SeedData.Presence, SeedData.Incoming, SeedData.Outgoing
 
 local function Quote(value)
     return string.format("%q", value)
@@ -132,8 +123,15 @@ function BuildLines()
             lines[#lines + 1] = "/run MuberDB.incoming[#MuberDB.incoming+1]=" .. IncomingEntry(entry) .. "; Muber.UI:Refresh()"
         end
     end
-    lines[#lines + 1] = '/run MuberDB.outgoing={{mage="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Pending",created=time()}}; Muber.UI:Refresh()'
-    lines[#lines + 1] = '/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 2",whisperAddress="Seed Mage 2",portalCode="UC",price=3,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()'
+    local function OutgoingEntry(entry)
+        return "{mage=" .. Quote(entry.mage) .. ",whisperAddress=" .. Quote(entry.mage) ..
+            ",portalCode=" .. Quote(entry.portalCode) .. ",price=" .. tostring(entry.price) ..
+            ',transport="ADDON",status=' .. Quote(entry.status) .. ",created=time()}"
+    end
+    lines[#lines + 1] = "/run MuberDB.outgoing={" .. OutgoingEntry(OUTGOING[1]) .. "}; Muber.UI:Refresh()"
+    for index = 2, #OUTGOING do
+        lines[#lines + 1] = "/run MuberDB.outgoing[#MuberDB.outgoing+1]=" .. OutgoingEntry(OUTGOING[index]) .. "; Muber.UI:Refresh()"
+    end
     for _, line in ipairs(lines) do
         assert(#line <= 255, "seed line over the 255-char chat cap: " .. line)
     end

@@ -35,4 +35,5 @@ UI/StatsTab.lua
 UI/SettingsTab.lua
 UI/MinimapButton.lua
 Core/Commands.lua
+Core/Seed.lua
 Muber.lua

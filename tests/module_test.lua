@@ -9,7 +9,7 @@ T.test("all TOC modules register", function()
     -- 28 TOC files minus Core/Module.lua and Muber.lua, which never declare.
     local count = 0
     for _ in pairs(NS.Modules) do count = count + 1 end
-    T.eq(count, 26)
+    T.eq(count, 27)
     for _, name in ipairs({
         "Core.Constants", "Core.Theme", "Core.Layout", "Core.Util", "Core.Net.Channel", "Core.Protocol", "Core.Database",
         "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery",

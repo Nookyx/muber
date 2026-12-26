@@ -1,0 +1,154 @@
+-- Playtest seed data and applicator. SEED BUILDS ONLY.
+--
+-- This file ships only in seed builds: tools/package.lua strips
+-- Core/Seed.lua (and its TOC line) unless the dev-only
+-- tools/seed-build switch file exists, and hard-fails a seed build
+-- for a non-prerelease version, so seed code never ships in a
+-- final release. The switch file lives in tools/, which is never
+-- packaged, and is created only when the maintainer explicitly
+-- states a beta build to contain seeds.
+--
+-- tools/seed.lua writes playtestSeed = true into the SavedVariables;
+-- this module applies the seed once on PLAYER_LOGIN when the flag
+-- is set, and /muber seed (handled by the wrapper below) re-applies
+-- it at any time, since seeded listings expire with the listing
+-- TTL. The /run lines in tools/seedlines.lua render this same data
+-- for clean builds.
+--
+-- The data is Horde-only (client A is Horde). Listing entries carry
+-- ordered {code, price} pairs; keys are computed with NameKey at
+-- apply time, never hand-typed. Incoming requests cover every
+-- price/eats combination (paid/free portal price crossed with no
+-- eats, food, water and both).
+--
+-- Self-contained by design: production files carry no seed
+-- references, so a clean build (where the packager strips this
+-- file) has no seed code or switches left behind. Apply resolves
+-- its dependencies lazily so tools/seedlines.lua can load this
+-- file with a stub namespace to render the /run lines.
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+local Seed = NS.Module("Core.Seed", {})
+NS.Seed = Seed
+
+Seed.Listings = {
+    { name = "AAAAAAAAAAAA BBBBBBBBBBBB", zone = "Stranglethorn Vale",
+      prices = { { "ORG", 2 }, { "UC", 3 }, { "TB", 0 } },
+      rating = 4.5, ratingCount = 3,
+      note = "Waits by the fire mast, whisper before casting", food = 2, water = 1 },
+    { name = "Freyja Frost", zone = "Thunder Bluff",
+      prices = { { "ORG", 0 }, { "UC", 0 }, { "TB", 0 } } },
+    { name = "AAAAAAAAAAAA CCCCCCCCCCCC", zone = "Thunder Bluff",
+      prices = { { "ORG", 3 }, { "TB", 0 } }, rating = 4, ratingCount = 2 },
+    { name = "Zed Archer", zone = "Thunder Bluff",
+      prices = { { "ORG", 5 } }, rating = 4, ratingCount = 1 },
+    { name = "Kara Vane", zone = "Orgrimmar",
+      prices = { { "TB", 2 } }, water = 1 },
+}
+
+Seed.Presence = {
+    { name = "Old Friend", zone = "Orgrimmar", level = 42 },
+    { name = "Seed Mage 1", zone = "Thunder Bluff", level = 60 },
+}
+
+Seed.Incoming = {
+    { customer = "Seed Rider", portalCode = "ORG", price = 3 },
+    { customer = "Seed Rider 2", portalCode = "UC", price = 0 },
+    { customer = "Seed Rider 3", portalCode = "TB", price = 3, muberEats = "F" },
+    { customer = "Seed Rider 4", portalCode = "ORG", price = 3, muberEats = "W" },
+    { customer = "Seed Rider 5", portalCode = "TB", price = 0, muberEats = "FW" },
+    { customer = "Seed Rider 6", portalCode = "UC", price = 5, muberEats = "FW" },
+}
+
+Seed.Outgoing = {
+    { mage = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending" },
+    { mage = "Seed Mage 2", portalCode = "UC", price = 3, status = "Accepted" },
+}
+
+-- Apply the seed set to the runtime state: listings and presence in
+-- NS.State, pending incoming and outgoing requests in MuberDB.
+-- Fresh tables each time, so re-applying replaces expired state
+-- instead of accumulating it.
+function Seed.Apply()
+    if not MuberDB or not NS.State then return false end
+    local UtilMod = NS.Mod("Core.Util")
+    local now = UtilMod.Now()
+    local listings = {}
+    for _, entry in ipairs(Seed.Listings) do
+        local prices = {}
+        for _, pair in ipairs(entry.prices) do prices[pair[1]] = pair[2] end
+        listings[UtilMod.NameKey(entry.name)] = {
+            name = entry.name, zone = entry.zone, prices = prices,
+            rating = entry.rating, ratingCount = entry.ratingCount,
+            note = entry.note, food = entry.food, water = entry.water,
+            seen = now,
+        }
+    end
+    NS.State.listings = listings
+    local presence = {}
+    for _, entry in ipairs(Seed.Presence) do
+        presence[UtilMod.NameKey(entry.name)] = {
+            name = entry.name, zone = entry.zone, level = entry.level, seen = now,
+        }
+    end
+    NS.State.presence = presence
+    local incoming = {}
+    for _, entry in ipairs(Seed.Incoming) do
+        local record = {
+            customer = entry.customer, portalCode = entry.portalCode,
+            price = entry.price, status = "New", transport = "ADDON",
+            created = now,
+        }
+        if entry.muberEats then record.muberEats = entry.muberEats end
+        incoming[#incoming + 1] = record
+    end
+    MuberDB.incoming = incoming
+    local outgoing = {}
+    for _, entry in ipairs(Seed.Outgoing) do
+        outgoing[#outgoing + 1] = {
+            mage = entry.mage, whisperAddress = entry.mage,
+            portalCode = entry.portalCode, price = entry.price,
+            transport = "ADDON", status = entry.status, created = now,
+        }
+    end
+    MuberDB.outgoing = outgoing
+    if NS.UI then NS.UI:Refresh() end
+    UtilMod.Print("Playtest seed applied: " .. #Seed.Listings .. " listings, " ..
+        #Seed.Incoming .. " incoming requests, " .. #Seed.Outgoing ..
+        " outgoing requests. /muber seed re-applies it.")
+    return true
+end
+
+-- Auto-seed once on login when tools/seed.lua set the flag. The
+-- flag clears first, so a later /reload does not re-seed; only
+-- /muber seed (or a fresh tools/seed.lua run) applies it again.
+-- PLAYER_LOGIN, not ADDON_LOADED: Database.Initialize must run
+-- first so the flag and the expired-request cleanup are settled.
+if type(CreateFrame) == "function" then
+    local seedFrame = CreateFrame("Frame")
+    seedFrame:RegisterEvent("PLAYER_LOGIN")
+    seedFrame:SetScript("OnEvent", function(_, event)
+        if event ~= "PLAYER_LOGIN" then return end
+        if MuberDB and MuberDB.playtestSeed then
+            MuberDB.playtestSeed = false
+            Seed.Apply()
+        end
+    end)
+end
+
+-- /muber seed re-applies the seed. Wrapping the dispatch set by
+-- Core/Commands.lua (which loads before this file) keeps the seed
+-- command out of production code entirely.
+if type(SlashCmdList) == "table" and type(SlashCmdList.MUBER) == "function" then
+    local previous = SlashCmdList.MUBER
+    SlashCmdList.MUBER = function(input)
+        local command = tostring(input or ""):match("^(%S*)")
+        if command and command:lower() == "seed" then
+            Seed.Apply()
+        else
+            previous(input)
+        end
+    end
+end

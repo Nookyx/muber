@@ -16,7 +16,8 @@
 -- 8. pkgmeta:       every top-level path is runtime content or listed under
 --                  ignore: in .pkgmeta, so CurseForge automatic packaging
 --                  can never ship dev-only files
--- 9. seeds:         the seven /run seed lines in the muber-playtest skill
+-- 9. seeds:         the /run seed lines in the muber-playtest skill
+-- 10. seed gate:    SeedBuild switch only on prerelease versions
 --                  parse as Lua 5.1 and fit the 255-char chat cap, so a
 --                  brace typo fails the gate instead of the playtest
 --
@@ -511,6 +512,28 @@ do
 end
 
 -- ---------------------------------------------------------------------------
+-- 10. Seed build switch: seed code only in prereleases
+-- ---------------------------------------------------------------------------
+-- The dev-only tools/seed-build switch file keeps Core/Seed.lua in
+-- the package; tools/package.lua enforces the same rule at build
+-- time. This gate catches a switch left on for a final version
+-- before any tag: seed code must never ship in a non-prerelease
+-- release. The switch file is never packaged itself.
+do
+    local seedOn = false
+    local fh = io.open(rootDir .. "/tools/seed-build", "r")
+    if fh then fh:close() seedOn = true end
+    if seedOn and not (tocVersion and tocVersion:find("-", 1, true)) then
+        fail("tools/seed-build is present for non-prerelease version %s: seed code must never ship in a final release", tostring(tocVersion))
+    end
+    if seedOn then
+        local found = false
+        for _, path in ipairs(tocFiles) do if path == "Core/Seed.lua" then found = true end end
+        if not found then fail("tools/seed-build is present but Muber.toc does not list Core/Seed.lua") end
+    end
+end
+
+-- ---------------------------------------------------------------------------
 -- Report
 -- ---------------------------------------------------------------------------
 
@@ -540,5 +563,6 @@ print("  coverage: ok")
 print("  version sync: ok")
 print("  pkgmeta coverage: ok")
 print("  seed lines: ok")
+print("  seed build gate: ok")
 print("All checks passed.")
 os.exit(0)
