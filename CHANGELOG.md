@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.0-beta.9
+
+- Beta.8 feedback round (MUB-133): the food and water price boxes align with the Muber Eats default price box (x=762). UI-only; no wire or saved-variable change.
+- The Diagnostics section shows the installed version at the bottom, with a suitable label and no text clipping.
+- The playtest seed adds a worst-case request row (25-char customer, Thunder Bluff, 9.99g portal, both eats at the price cap, Total: 29.97g) so the fixed request-button position can be judged (MUB-132). Seed builds only; no wire or saved-variable change.
+
 ## 0.18.0-beta.8
 
 - Beta.7 feedback round (MUB-126): the Find Zone column tightens from 210 to 200px, the portal cells shift to 448, and the cell price gap narrows from 4 to 2px. UI-only; no wire or saved-variable change.

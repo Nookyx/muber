@@ -7,7 +7,7 @@ local Constants = NS.Module("Core.Constants", {})
 NS.Constants = Constants
 
 NS.Name = ADDON_NAME or "Muber"
-NS.Version = "0.18.0-beta.8"
+NS.Version = "0.18.0-beta.9"
 NS.ProtocolVersion = "2" -- wire field-layout gate; Inbox drops version mismatches.
 NS.AddonMessagePrefix = "MUBER" -- Intentionally distinct from Wuber's WUBER prefix.
 NS.InterfaceVersion = 16001
