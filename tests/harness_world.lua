@@ -23,6 +23,11 @@ function frameMeta:IsShown() return self.shown and true or false end
 function frameMeta:SetShown(shown) self.shown = shown and true or false end
 function frameMeta:ClearPoints() self.points = nil end
 function frameMeta:ClearAllPoints() self.points = nil end
+function frameMeta:SetAllPoints(relativeTo)
+    self.points = nil
+    self:SetPoint("TOPLEFT", relativeTo or self.parent, "TOPLEFT")
+    self:SetPoint("BOTTOMRIGHT", relativeTo or self.parent, "BOTTOMRIGHT")
+end
 function frameMeta:SetPoint(point, relativeTo, relPoint, x, y)
     self.points = self.points or {}
     self.points[#self.points + 1] = { point, relativeTo, relPoint, x, y }
@@ -106,10 +111,27 @@ function frameMeta:UnregisterAllEvents()
     self.registered = {}
 end
 
-function frameMeta:SetNormalTexture(path) self.normalTexture = path end
-function frameMeta:SetPushedTexture(path) self.pushedTexture = path end
-function frameMeta:SetHighlightTexture(path) self.highlightTexture = path end
-function frameMeta:SetDisabledTexture(path) self.disabledTexture = path end
+-- State textures mirror the client: a file asset becomes a child
+-- texture the button owns, retrievable through Get*Texture() for
+-- recoloring. A texture table passed in is kept as-is.
+local function setStateTexture(self, field, texField, asset)
+    self[field] = asset
+    if type(asset) == "table" then
+        self[texField] = asset
+    else
+        local tex = self:CreateTexture(nil, "ARTWORK")
+        tex:SetTexture(asset)
+        self[texField] = tex
+    end
+end
+function frameMeta:SetNormalTexture(asset) setStateTexture(self, "normalTexture", "_normalTex", asset) end
+function frameMeta:SetPushedTexture(asset) setStateTexture(self, "pushedTexture", "_pushedTex", asset) end
+function frameMeta:SetHighlightTexture(asset) setStateTexture(self, "highlightTexture", "_highlightTex", asset) end
+function frameMeta:SetDisabledTexture(asset) setStateTexture(self, "disabledTexture", "_disabledTex", asset) end
+function frameMeta:GetNormalTexture() return self._normalTex end
+function frameMeta:GetPushedTexture() return self._pushedTex end
+function frameMeta:GetHighlightTexture() return self._highlightTex end
+function frameMeta:GetDisabledTexture() return self._disabledTex end
 function frameMeta:SetColorTexture(...)
     -- Mirror the client: SetColorTexture needs colorR/G/B (alpha optional).
     -- Lua truncates a function call that is not the last argument to a single

@@ -108,34 +108,38 @@ end
 -- Standard action button: UIPanelButtonTemplate at (x, y) with the click
 -- wrapped in SafeClick and a tooltip. Used for every plain button in the
 -- window (tabs' actions, request answers, the favorites Remove). In
--- Modern the same factory builds a plain Button whose child textures
+-- Modern the same factory builds a plain Button whose state textures
 -- carry the SetColorTexture states: normal SurfaceRaised, hover Accent
--- at 0.15, pushed Accent at 0.25. A primary button (the 9th argument,
--- for the primary action of a form) fills Accent with AccentText.
+-- at 0.15, pushed Accent at 0.25. The states go through the Button
+-- state-texture APIs with the shipped white8x8 asset, recolored via
+-- Get*Texture(): "PUSHED" is not a frame draw layer, so a child
+-- CreateTexture with that layer errors on the client. A primary button
+-- (the 9th argument, for the primary action of a form) fills Accent
+-- with AccentText.
+local FLAT_STATE_ASSET = 130871 -- interface/buttons/white8x8
 function Widgets.CreateButton(parent, text, x, y, width, height, callback, tooltip, primary)
     local button
     if modern() then
         button = CreateFrame("Button", nil, parent)
         local raised = ThemeMod.SurfaceRaised()
         local accent = ThemeMod.Accent()
-        local normal = button:CreateTexture(nil, "BORDER")
-        normal:SetSize(width, height)
-        normal:SetPoint("TOPLEFT", button, "TOPLEFT")
+        button:SetNormalTexture(FLAT_STATE_ASSET)
+        button:SetHighlightTexture(FLAT_STATE_ASSET)
+        button:SetPushedTexture(FLAT_STATE_ASSET)
+        local normal = button:GetNormalTexture()
+        normal:SetAllPoints(button)
         normal:SetColorTexture(raised[1], raised[2], raised[3], 1)
-        local hover = button:CreateTexture(nil, "HIGHLIGHT")
-        hover:SetSize(width, height)
-        hover:SetPoint("TOPLEFT", button, "TOPLEFT")
+        local hover = button:GetHighlightTexture()
+        hover:SetAllPoints(button)
         hover:SetColorTexture(accent[1], accent[2], accent[3], 0.15)
-        local pushed = button:CreateTexture(nil, "PUSHED")
-        pushed:SetSize(width, height)
-        pushed:SetPoint("TOPLEFT", button, "TOPLEFT")
+        local pushed = button:GetPushedTexture()
+        pushed:SetAllPoints(button)
         pushed:SetColorTexture(accent[1], accent[2], accent[3], 0.25)
         if primary then
             normal:SetColorTexture(accent[1], accent[2], accent[3], 1)
             local accentText = ThemeMod.AccentText()
             button:SetTextColor(accentText[1], accentText[2], accentText[3])
         end
-        button.flatNormal, button.flatHover, button.flatPushed = normal, hover, pushed
     else
         button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     end
