@@ -294,6 +294,12 @@ function UI:BuildFindTab(addTab)
     local geo = LayoutMod.CurrentGeometry()
     LIST_WIDTH, LIST_VIEWPORT, ROW_PITCH, ROW_HEIGHT = geo.FindListWidth, geo.FindViewport, geo.FindRowPitch, geo.FindRowHeight
     ROW_WIDTH = LIST_WIDTH
+    -- Sidebar narrows the list to 1032: compress the note column and
+    -- pull Rating/Favorite in so every column stays on the row.
+    if LIST_WIDTH < 1150 then
+        NOTE_COL_X, NOTE_COL_WIDTH = 730, 150
+        RATING_COL_X, FAV_COL_X = 880, 972
+    end
     -- Modern geometry reports the request card window-absolute; the tab
     -- frame starts at window y 100, so convert to tab-relative.
     REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = (modern and -(geo.FindRequestCardTop - 100) or geo.FindRequestCardTop), geo.FindRequestCardHeight
@@ -900,6 +906,16 @@ function UI:RefreshFind()
             self.statusPillText:SetText("Connected " .. #allListings .. " drivers")
         else
             self.statusPillText:SetText("Disconnected")
+        end
+    end
+    -- The Sidebar rail status line mirrors the same reading.
+    if self.railStatusText then
+        if TransportMod.instancePaused then
+            self.railStatusText:SetText("Paused")
+        elseif TransportMod.OnNetwork() then
+            self.railStatusText:SetText("Connected " .. #allListings .. " drivers")
+        else
+            self.railStatusText:SetText("Disconnected")
         end
     end
     -- The toggle mirrors the channel state (MUB-63), including while

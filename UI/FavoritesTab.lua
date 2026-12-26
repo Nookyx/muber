@@ -210,6 +210,11 @@ function UI:BuildFavoritesTab(addTab)
     local geo = LayoutMod.CurrentGeometry()
     FAV_ROW_PITCH, FAV_ROW_HEIGHT = geo.FavoritesRowPitch, geo.FavoritesRowHeight
     FAV_VIEWPORT = modern and 531 or 573
+    -- Sidebar narrows the content: the list and divider track it. The
+    -- columns (name, rating/status, note, remove) already fit 1032.
+    if LayoutMod.CurrentName() == "Sidebar" then
+        FAV_LIST_WIDTH = 1032
+    end
 
     -- Filter row, chained right of the "Filters:" label on one 24px line
     -- like the Find tab's: search by character name, Online only,
