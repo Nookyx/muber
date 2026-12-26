@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.4
+
+- MUB-134 hotfix: Modern startup crashed on the primary Request Portal button. Buttons have no SetTextColor of their own on this client; the text color now goes through the button's FontString (GetFontString). UI-only; no wire or saved-variable change.
+
 ## 0.19.0-beta.3
 
 - MUB-134 hotfix: switching Appearance to Modern crashed building the first flat button. Modern buttons now use the Button state-texture APIs (white8x8 asset, recolored via Get*Texture) instead of a child texture on a "PUSHED" layer, which is not a valid draw layer on this client. UI-only; no wire or saved-variable change.
