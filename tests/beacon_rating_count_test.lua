@@ -18,7 +18,7 @@ T.test("W-19: BuildBeacon rides the review count as field 12", function()
     T.clean(world)
 end)
 
-T.test("W-19: a received beacon shows the count beside the rating", function()
+T.test("W-19: a received beacon shows the average without the ride count", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -31,6 +31,6 @@ T.test("W-19: a received beacon shows the count beside the rating", function()
         rating = 4.3, ratingCount = 12, seen = NS.Util.Now(),
     }
     ui:Refresh()
-    T.eq(ui.mageRows[1].ratingText.text, "4.3 (12 rides)", "the card shows the average with its ride count")
+    T.eq(ui.mageRows[1].ratingText.text, "4.3", "the card shows only the average, no ride count")
     T.clean(world)
 end)

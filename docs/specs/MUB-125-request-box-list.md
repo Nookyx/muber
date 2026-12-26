@@ -1,10 +1,21 @@
 # MUB-125: Find request box as a checkbox list
 
-Status: implemented on 0.18.0-beta.2, awaiting in-game confirmation.
-Filed 2026-12-25 from beta.1 playtest feedback (the current request
-box was confirmed working; the user wants a redesign of the same
-section). Decision (2026-12-25): option A, two-column list from the
-start, headings "Portal" / "Muber Eats".
+Status: beta.2 playtest confirmed the two-column list; feedback round
+implemented, unreleased. Filed 2026-12-25 from beta.1 playtest
+feedback (the current request box was confirmed working; the user
+wants a redesign of the same section). Decision (2026-12-25): option
+A, two-column list from the start, headings "Portal" / "Muber Eats".
+
+Feedback round (2026-12-26, beta.2): the Muber Eats column moves
+directly right of the portal rows (x=346), the Request Portal button
+rides the driver line at (470, -462), a driver offering neither Food
+nor Water gets a "No Food/Water offered" note in the first eats row,
+and the Latest request and rate rows move down (outgoing -594, rate
+-616) behind a grown box. The destination filter preselects its city
+on driver choice as well as on filter click. Driver rows select on
+any left click (city icons included); right click opens a native
+MenuUtil context menu with a single Whisper entry. Ratings show the
+average only (no "(x rides)" suffix).
 
 ## Requirement
 

@@ -6,7 +6,7 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-126
+Next ticket id: MUB-128
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -36,4 +36,6 @@ Next ticket id: MUB-126
 | MUB-105 | refactor | split Transport into Channel and PortalServices into Bookings | awaiting confirmation | analysis3/07 W-15 | Implemented offline (W-list); offline proof in the harness. In-game proof pending: section 28 combat (MUB-104) and/or two-client legs. |
 | MUB-111 | bug | hardening: jitter re-roll, dead condition, field counts, 250-byte Unpack, accept print | awaiting confirmation | analysis3/07 W-21 | Implemented offline (W-list); offline proof in the harness. In-game proof pending: section 28 combat (MUB-104) and/or two-client legs. |
 | MUB-112 | docs | process tiers in AGENTS.md: Tier 1 and Tier 2, no release skipping | awaiting confirmation | analysis3/07 W-22 | Implemented offline (W-list); offline proof in the harness. In-game proof pending: section 28 combat (MUB-104) and/or two-client legs. |
-| MUB-125 | design | Find request box as a checkbox list: portal rows plus a Muber Eats column, exclusive portal checks, request button disabled until a portal is checked | awaiting confirmation | MUB-125-request-box-list.md | Implemented (c83027c, two-column, "Portal" / "Muber Eats" headings); in-game proof pending on 0.18.0-beta.2. |
+| MUB-125 | design | Find request box as a checkbox list: portal rows plus a Muber Eats column, exclusive portal checks, request button disabled until a portal is checked | in progress | MUB-125-request-box-list.md | Beta.2 feedback round: eats column moves next to the portals, Request Portal rides the driver line, no-offer note, latest-request/rate rows sit clear, filter preselect works in either click order, row right-click Whisper menu, rating shows no ride count. Unreleased. |
+| MUB-126 | feature | available mages table: Food/Water icons and prices fit into the Portals column | in progress | MUB-126-mage-table-eats.md | Five packed cells (portals, food, water); note column moves to 690, rating/favorite tighten, no truncation. Unreleased. |
+| MUB-127 | bug | rune background layer invisible in every theme (Classic alpha 0, others 0.08) | in progress | - | Rune alpha 0.12 in all themes, Classic in a neutral tint. Unreleased. |

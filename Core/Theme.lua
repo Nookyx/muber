@@ -4,9 +4,9 @@
 -- InsetTint, BorderTint) multiply the BasicFrameTemplateWithInset
 -- textures via SetVertexColor; PanelFill, RowFill and Rune drive the
 -- boxed-panel fill, the data-row fill and the faint rune layer.
--- Classic reproduces today's literals exactly except the panel and row
--- fills, which back the select-a-driver box and the data rows at the
--- shared alphas in a dark neutral; its rune layer stays transparent.
+-- Classic reproduces today's literals except the panel and row fills
+-- (shared alphas in a dark neutral) and the rune layer, which every
+-- theme now fades in at the shared alpha.
 -- Layout tokens (the draft Find geometry) live with the tabs and
 -- are shared by every theme.
 local ADDON_NAME, NS = ...
@@ -24,7 +24,7 @@ local Themes = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "3FC7EB", Positive = "78c778", Negative = "cc7777",
             Warning = "ffcc66", Dim = "888888",
-            Hairline = { 1, 1, 1, 0.25 }, PanelFill = { 0, 0, 0, 0.45 }, PanelBorder = { 1, 1, 1, 0.25 }, RowFill = { 0, 0, 0, 0.35 }, Rune = { 1, 1, 1, 0 },
+            Hairline = { 1, 1, 1, 0.25 }, PanelFill = { 0, 0, 0, 0.45 }, PanelBorder = { 1, 1, 1, 0.25 }, RowFill = { 0, 0, 0, 0.35 }, Rune = { 0.7, 0.75, 0.85, 0.12 },
             Hover = { 1, 1, 1, 0.12 },
             WindowTint = { 1, 1, 1 }, InsetTint = { 1, 1, 1 }, BorderTint = { 1, 1, 1 },
         },
@@ -35,7 +35,7 @@ local Themes = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "7fb8ff", Positive = "7fd4a0", Negative = "d98a8a",
             Warning = "ffd98a", Dim = "9aa3b8",
-            Hairline = { 0.6, 0.7, 1, 0.35 }, PanelFill = { 0.08, 0.10, 0.20, 0.45 }, PanelBorder = { 0.6, 0.7, 1, 0.25 }, RowFill = { 0.08, 0.10, 0.20, 0.35 }, Rune = { 0.6, 0.7, 1, 0.08 },
+            Hairline = { 0.6, 0.7, 1, 0.35 }, PanelFill = { 0.08, 0.10, 0.20, 0.45 }, PanelBorder = { 0.6, 0.7, 1, 0.25 }, RowFill = { 0.08, 0.10, 0.20, 0.35 }, Rune = { 0.6, 0.7, 1, 0.12 },
             Hover = { 0.6, 0.7, 1, 0.12 },
             WindowTint = { 0.55, 0.65, 1 }, InsetTint = { 0.45, 0.55, 0.95 }, BorderTint = { 0.7, 0.8, 1 },
         },
@@ -46,7 +46,7 @@ local Themes = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "ffb27a", Positive = "9ed88a", Negative = "e08a6a",
             Warning = "ffcf7a", Dim = "b8a88c",
-            Hairline = { 1, 0.85, 0.6, 0.30 }, PanelFill = { 0.25, 0.18, 0.10, 0.45 }, PanelBorder = { 1, 0.85, 0.6, 0.25 }, RowFill = { 0.25, 0.18, 0.10, 0.35 }, Rune = { 1, 0.85, 0.6, 0.08 },
+            Hairline = { 1, 0.85, 0.6, 0.30 }, PanelFill = { 0.25, 0.18, 0.10, 0.45 }, PanelBorder = { 1, 0.85, 0.6, 0.25 }, RowFill = { 0.25, 0.18, 0.10, 0.35 }, Rune = { 1, 0.85, 0.6, 0.12 },
             Hover = { 1, 0.85, 0.6, 0.12 },
             WindowTint = { 1, 0.78, 0.5 }, InsetTint = { 1, 0.82, 0.55 }, BorderTint = { 1, 0.85, 0.6 },
         },
@@ -57,7 +57,7 @@ local Themes = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "6fd8ff", Positive = "8fe08f", Negative = "e08f8f",
             Warning = "ffe08a", Dim = "b8b8b8",
-            Hairline = { 1, 1, 1, 0.45 }, PanelFill = { 0, 0, 0, 0.55 }, PanelBorder = { 1, 1, 1, 0.35 }, RowFill = { 0, 0, 0, 0.35 }, Rune = { 1, 1, 1, 0.08 },
+            Hairline = { 1, 1, 1, 0.45 }, PanelFill = { 0, 0, 0, 0.55 }, PanelBorder = { 1, 1, 1, 0.35 }, RowFill = { 0, 0, 0, 0.35 }, Rune = { 1, 1, 1, 0.12 },
             Hover = { 1, 1, 1, 0.20 },
             WindowTint = { 0.6, 0.6, 0.6 }, InsetTint = { 0.55, 0.55, 0.55 }, BorderTint = { 1, 1, 1 },
         },

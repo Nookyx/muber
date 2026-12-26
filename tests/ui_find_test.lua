@@ -183,8 +183,8 @@ T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE price
     -- column, so three FREE cells never overlap.
     local pitch = row.cells[2].icon.points[1][4] - row.cells[1].icon.points[1][4]
     T.ok(pitch < 68, "the cell pitch tightened below the old 68px")
-    T.ok(row.cells[3].icon.points[1][4] + 20 + 4 + 38 < row.noteText.points[1][4],
-        "three FREE cells still fit before the Note column")
+    T.ok(row.cells[5].icon.points[1][4] + 20 + 4 + 38 < row.noteText.points[1][4],
+        "five FREE cells still fit before the Note column")
     T.clean(world)
 end)
 
@@ -218,11 +218,12 @@ T.test("MUB-79: the portal icons carry a city-name hover tooltip", function()
     T.clean(world)
 end)
 
-T.test("MUB-80: clicking the Find mage name opens a whisper", function()
-    -- The name carries a transparent child button (the favButton pattern)
-    -- whose click hands the listing's whisper address to ChatFrameUtil.
-    -- SendTell, which only preps the chat edit box for the player to send,
-    -- so this is not a protected send and needs no chat-lockdown deferral.
+T.test("right-clicking a Find mage row opens a Whisper context menu; left click only selects", function()
+    -- The row takes both buttons: left selects the driver (like every
+    -- other column), right opens the native MenuUtil context menu whose
+    -- single Whisper entry preps a chat whisper through ChatFrameUtil.
+    -- SendTell only preps the edit box, so this is not a protected send.
+    -- The name no longer carries a whisper child button.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -231,20 +232,38 @@ T.test("MUB-80: clicking the Find mage name opens a whisper", function()
     local ui = openWindow(client)
 
     injectListings(client, {
-        { name = "Test A", whisperAddress = "TestA-Realm", zone = "Stormwind City", prices = {} },
+        { name = "Test A", whisperAddress = "TestA-Realm", zone = "Stormwind City", prices = { SW = 5, IF = 3 } },
     })
     ui:Refresh()
     local row = ui.mageRows[1]
+    T.eq(row.nameButton, nil, "the Find row carries no name whisper button")
+    T.eq(row.clicksRegistered[1], "LeftButtonUp", "the row registers left clicks")
+    T.eq(row.clicksRegistered[2], "RightButtonUp", "the row registers right clicks")
 
-    T.ok(row.nameButton, "the Find row carries a name click button")
-    row.nameButton:RunScript("OnClick")
-    T.eq(whispered, "TestA-Realm", "the whisper targets the listing's whisper address")
+    -- Left click selects and never whispers.
+    row:RunScript("OnClick", "LeftButton")
+    T.eq(ui.selectedMage, "Test A", "left click selects the driver")
+    T.eq(whispered, nil, "left click does not whisper")
+
+    -- Right click opens the menu and selects nothing new.
+    row:RunScript("OnClick", "RightButton")
+    T.eq(#(row.contextMenuButtons or {}), 1, "the context menu carries one entry")
+    T.eq(row.contextMenuButtons[1].text, "Whisper", "the context menu entry reads Whisper")
+    T.eq(whispered, nil, "opening the menu does not whisper yet")
+    row.contextMenuButtons[1].func()
+    T.eq(whispered, "TestA-Realm", "the Whisper entry targets the listing's whisper address")
+
+    -- Clicking a city icon in the row selects the driver too.
+    ui.selectedMage = nil
+    row.cells[1].hover:RunScript("OnClick")
+    T.eq(ui.selectedMage, "Test A", "clicking a city icon selects the driver")
 
     -- Without a whisper address the display name is the fallback target.
     injectListings(client, { { name = "Test B", zone = "Stormwind City", prices = {} } })
     ui:Refresh()
     row = ui.mageRows[1]
-    row.nameButton:RunScript("OnClick")
+    row:RunScript("OnClick", "RightButton")
+    row.contextMenuButtons[1].func()
     T.eq(whispered, "Test B", "without an address the whisper falls back to the display name")
     T.clean(world)
 end)
@@ -260,7 +279,7 @@ T.test("listing rows show the driver's average rating", function()
     local ui = openWindow(client)
 
     injectListings(client, {
-        { name = "Rated Mage", prices = { SW = 5 }, rating = 4.7 },
+        { name = "Rated Mage", prices = { SW = 5 }, rating = 4.7, ratingCount = 3 },
         { name = "Plain Mage", prices = { SW = 5 } },
     })
     ui:Refresh()
@@ -273,12 +292,12 @@ T.test("listing rows show the driver's average rating", function()
     end
     T.ok(ratedRow and ratedRow.shown, "the rated mage is listed")
     T.ok(ratedRow.ratingIcon.shown, "the rated mage shows the star")
-    T.eq(ratedRow.ratingText.text, "4.7", "the row shows the average to one decimal")
+    T.eq(ratedRow.ratingText.text, "4.7", "the row shows the average to one decimal, with no ride count")
     T.eq(ratedRow.ratingIcon.vertexColor[1], 1, "the rated star keeps the natural tint")
     T.ok(plainRow and plainRow.shown, "the unrated mage is listed")
     T.ok(plainRow.ratingIcon.shown, "an unrated driver shows the star")
     T.eq(plainRow.ratingIcon.vertexColor[1], 0.4, "the unrated star is dimmed grey")
-    T.eq(plainRow.ratingText.text, "(no rating)", "the unrated row carries the label")
+    T.eq(plainRow.ratingText.text, "No rating", "the unrated row carries the label")
     T.eq(plainRow.ratingText.textColor[1], 136 / 255, "the label renders in the grey placeholder tone")
     T.clean(world)
 end)
@@ -439,6 +458,8 @@ T.test("the destination filter narrows the list and preselects the city", functi
     T.ok(ui.filterButtons[1].border.parts[1].shown, "\"All\" is selected again")
     T.clean(world)
 end)
+
+
 
 T.test("the status line reports the network state and listing count", function()
     local world = T.newWorld()
@@ -534,8 +555,8 @@ T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE price
     -- column, so three FREE cells never overlap.
     local pitch = row.cells[2].icon.points[1][4] - row.cells[1].icon.points[1][4]
     T.ok(pitch < 68, "the cell pitch tightened below the old 68px")
-    T.ok(row.cells[3].icon.points[1][4] + 20 + 4 + 38 < row.noteText.points[1][4],
-        "three FREE cells still fit before the Note column")
+    T.ok(row.cells[5].icon.points[1][4] + 20 + 4 + 38 < row.noteText.points[1][4],
+        "five FREE cells still fit before the Note column")
     T.clean(world)
 end)
 
@@ -569,11 +590,12 @@ T.test("MUB-79: the portal icons carry a city-name hover tooltip", function()
     T.clean(world)
 end)
 
-T.test("MUB-80: clicking the Find mage name opens a whisper", function()
-    -- The name carries a transparent child button (the favButton pattern)
-    -- whose click hands the listing's whisper address to ChatFrameUtil.
-    -- SendTell, which only preps the chat edit box for the player to send,
-    -- so this is not a protected send and needs no chat-lockdown deferral.
+T.test("right-clicking a Find mage row opens a Whisper context menu; left click only selects", function()
+    -- The row takes both buttons: left selects the driver (like every
+    -- other column), right opens the native MenuUtil context menu whose
+    -- single Whisper entry preps a chat whisper through ChatFrameUtil.
+    -- SendTell only preps the edit box, so this is not a protected send.
+    -- The name no longer carries a whisper child button.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -582,20 +604,38 @@ T.test("MUB-80: clicking the Find mage name opens a whisper", function()
     local ui = openWindow(client)
 
     injectListings(client, {
-        { name = "Test A", whisperAddress = "TestA-Realm", zone = "Stormwind City", prices = {} },
+        { name = "Test A", whisperAddress = "TestA-Realm", zone = "Stormwind City", prices = { SW = 5, IF = 3 } },
     })
     ui:Refresh()
     local row = ui.mageRows[1]
+    T.eq(row.nameButton, nil, "the Find row carries no name whisper button")
+    T.eq(row.clicksRegistered[1], "LeftButtonUp", "the row registers left clicks")
+    T.eq(row.clicksRegistered[2], "RightButtonUp", "the row registers right clicks")
 
-    T.ok(row.nameButton, "the Find row carries a name click button")
-    row.nameButton:RunScript("OnClick")
-    T.eq(whispered, "TestA-Realm", "the whisper targets the listing's whisper address")
+    -- Left click selects and never whispers.
+    row:RunScript("OnClick", "LeftButton")
+    T.eq(ui.selectedMage, "Test A", "left click selects the driver")
+    T.eq(whispered, nil, "left click does not whisper")
+
+    -- Right click opens the menu and selects nothing new.
+    row:RunScript("OnClick", "RightButton")
+    T.eq(#(row.contextMenuButtons or {}), 1, "the context menu carries one entry")
+    T.eq(row.contextMenuButtons[1].text, "Whisper", "the context menu entry reads Whisper")
+    T.eq(whispered, nil, "opening the menu does not whisper yet")
+    row.contextMenuButtons[1].func()
+    T.eq(whispered, "TestA-Realm", "the Whisper entry targets the listing's whisper address")
+
+    -- Clicking a city icon in the row selects the driver too.
+    ui.selectedMage = nil
+    row.cells[1].hover:RunScript("OnClick")
+    T.eq(ui.selectedMage, "Test A", "clicking a city icon selects the driver")
 
     -- Without a whisper address the display name is the fallback target.
     injectListings(client, { { name = "Test B", zone = "Stormwind City", prices = {} } })
     ui:Refresh()
     row = ui.mageRows[1]
-    row.nameButton:RunScript("OnClick")
+    row:RunScript("OnClick", "RightButton")
+    row.contextMenuButtons[1].func()
     T.eq(whispered, "Test B", "without an address the whisper falls back to the display name")
     T.clean(world)
 end)
@@ -611,7 +651,7 @@ T.test("listing rows show the driver's average rating", function()
     local ui = openWindow(client)
 
     injectListings(client, {
-        { name = "Rated Mage", prices = { SW = 5 }, rating = 4.7 },
+        { name = "Rated Mage", prices = { SW = 5 }, rating = 4.7, ratingCount = 3 },
         { name = "Plain Mage", prices = { SW = 5 } },
     })
     ui:Refresh()
@@ -624,12 +664,12 @@ T.test("listing rows show the driver's average rating", function()
     end
     T.ok(ratedRow and ratedRow.shown, "the rated mage is listed")
     T.ok(ratedRow.ratingIcon.shown, "the rated mage shows the star")
-    T.eq(ratedRow.ratingText.text, "4.7", "the row shows the average to one decimal")
+    T.eq(ratedRow.ratingText.text, "4.7", "the row shows the average to one decimal, with no ride count")
     T.eq(ratedRow.ratingIcon.vertexColor[1], 1, "the rated star keeps the natural tint")
     T.ok(plainRow and plainRow.shown, "the unrated mage is listed")
     T.ok(plainRow.ratingIcon.shown, "an unrated driver shows the star")
     T.eq(plainRow.ratingIcon.vertexColor[1], 0.4, "the unrated star is dimmed grey")
-    T.eq(plainRow.ratingText.text, "(no rating)", "the unrated row carries the label")
+    T.eq(plainRow.ratingText.text, "No rating", "the unrated row carries the label")
     T.eq(plainRow.ratingText.textColor[1], 136 / 255, "the label renders in the grey placeholder tone")
     T.clean(world)
 end)
@@ -790,6 +830,7 @@ T.test("the destination filter narrows the list and preselects the city", functi
     T.ok(ui.filterButtons[1].border.parts[1].shown, "\"All\" is selected again")
     T.clean(world)
 end)
+
 
 T.test("the status line reports the network state and listing count", function()
     local world = T.newWorld()
@@ -869,7 +910,7 @@ T.test("listing rows show the driver's average rating", function()
     local ui = openWindow(client)
 
     injectListings(client, {
-        { name = "Rated Mage", prices = { SW = 5 }, rating = 4.7 },
+        { name = "Rated Mage", prices = { SW = 5 }, rating = 4.7, ratingCount = 3 },
         { name = "Plain Mage", prices = { SW = 5 } },
     })
     ui:Refresh()
@@ -882,12 +923,12 @@ T.test("listing rows show the driver's average rating", function()
     end
     T.ok(ratedRow and ratedRow.shown, "the rated mage is listed")
     T.ok(ratedRow.ratingIcon.shown, "the rated mage shows the star")
-    T.eq(ratedRow.ratingText.text, "4.7", "the row shows the average to one decimal")
+    T.eq(ratedRow.ratingText.text, "4.7", "the row shows the average to one decimal, with no ride count")
     T.eq(ratedRow.ratingIcon.vertexColor[1], 1, "the rated star keeps the natural tint")
     T.ok(plainRow and plainRow.shown, "the unrated mage is listed")
     T.ok(plainRow.ratingIcon.shown, "an unrated driver shows the star")
     T.eq(plainRow.ratingIcon.vertexColor[1], 0.4, "the unrated star is dimmed grey")
-    T.eq(plainRow.ratingText.text, "(no rating)", "the unrated row carries the label")
+    T.eq(plainRow.ratingText.text, "No rating", "the unrated row carries the label")
     T.eq(plainRow.ratingText.textColor[1], 136 / 255, "the label renders in the grey placeholder tone")
     T.clean(world)
 end)
@@ -1048,6 +1089,7 @@ T.test("the destination filter narrows the list and preselects the city", functi
     T.ok(ui.filterButtons[1].border.parts[1].shown, "\"All\" is selected again")
     T.clean(world)
 end)
+
 
 T.test("the status line reports the network state and listing count", function()
     local world = T.newWorld()
@@ -1497,7 +1539,7 @@ T.test("MUB-54: the Find tab bottom carries the manual sentence", function()
     T.ok(ui.manualNote.text:find("Portal casting, grouping, and payment remain manual.", 1, true),
         "the note carries the moved sentence")
     T.eq(ui.manualNote.points[1][4], 12, "the note sits on the content's left margin")
-    T.eq(ui.manualNote.points[1][5], -633, "the note sits below the request box, inside the content")
+    T.eq(ui.manualNote.points[1][5], -638, "the note sits below the grown request box")
     T.clean(world)
 end)
 
@@ -1524,19 +1566,23 @@ T.test("MUB-81: the request box carries a golden Select Portal label on row two"
     T.eq(ui.portalHeading.textColor[2], 0.82, "the heading text is gold green")
     T.eq(ui.portalHeading.textColor[3], 0, "the heading text is gold blue")
     T.ok(ui.eatsHeading.text:find("Muber Eats", 1, true), "the right heading reads Muber Eats")
-    T.eq(ui.eatsHeading.points[1][4], 634, "the Muber Eats heading heads the right column")
+    T.eq(ui.eatsHeading.points[1][4], 346, "the Muber Eats heading heads the column right of the portals")
     T.eq(ui.eatsHeading.points[1][5], -478, "the Muber Eats heading shares the heading row")
 
-    -- The portal rows and the request button sit under the headings.
+    -- The portal rows sit under the headings at a 28px pitch; the
+    -- request button rides the driver line at the top of the box.
     T.eq(ui.requestPortalRows[1].check.points[1][5], -498, "the first portal row sits under its heading")
-    T.eq(ui.requestButton.points[1][5], -528, "the request button centres on the rows")
-    T.eq(ui.foodCheck.points[1][4], 634, "the food check sits in the Muber Eats column")
-    T.eq(ui.outgoingInfo.points[1][5], -582, "the outgoing line shifted down")
+    T.eq(ui.requestPortalRows[2].check.points[1][5], -526, "portal rows run at a 28px pitch")
+    T.eq(ui.requestButton.points[1][4], 470, "the request button sits right of the driver line")
+    T.eq(ui.requestButton.points[1][5], -462, "the request button shares the driver line row")
+    T.eq(ui.foodCheck.points[1][4], 346, "the food check sits in the Muber Eats column")
+    T.eq(ui.outgoingInfo.points[1][5], -594, "the outgoing line sits clear below the portal rows")
 
-    -- The rate row keeps its place and still clears the box bottom (-629).
-    T.eq(ui.rateStars[1].points[1][5], -605, "the rate row did not move")
-    T.eq(ui.rateLabel.points[1][5], -608, "the rate label did not move")
-    T.ok(ui.rateStars[1].points[1][5] - 20 > -629, "the stars still clear the box bottom")
+    -- The rate row sits below the outgoing line and still clears the
+    -- grown box bottom (-634).
+    T.eq(ui.rateStars[1].points[1][5], -613, "the stars sit with the rate row")
+    T.eq(ui.rateLabel.points[1][5], -616, "the rate label sits below the outgoing line")
+    T.ok(ui.rateStars[1].points[1][5] - 20 > -634, "the stars still clear the box bottom")
     T.clean(world)
 end)
 

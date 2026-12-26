@@ -1049,13 +1049,13 @@ T.test("MUB-54: the request box is a hairline border with padded content", funct
     T.eq(box.borders[1].points[1][4], 12, "the box starts at the content's left margin")
     T.eq(box.borders[1].points[1][5], -454, "the box top sits below the note line")
     T.eq(box.borders[1].width, 1228, "the box spans the content width")
-    T.eq(box.borders[2].points[1][5], -629, "the box bottom clears the rate row")
+    T.eq(box.borders[2].points[1][5], -634, "the box bottom clears the rate row")
 
     -- The content inside the box clears the border with the 12px inset.
     T.eq(ui.selectedInfo.points[1][4], 24, "the header text insets from the border")
     T.eq(ui.requestPortalRows[1].check.points[1][4], 24, "the portal checks inset too")
-    T.eq(ui.foodCheck.points[1][4], 634, "the Muber Eats check sits in the right column")
-    T.eq(ui.requestButton.points[1][4], 430, "the request button sits between the columns")
+    T.eq(ui.foodCheck.points[1][4], 346, "the Muber Eats check sits in the column right of the portals")
+    T.eq(ui.requestButton.points[1][4], 470, "the request button sits right of the driver line")
     T.eq(ui.outgoingInfo.points[1][4], 24, "the latest-request line insets too")
 
     -- The y layout: the header (-462) through the latest request (-582,
@@ -1064,8 +1064,8 @@ T.test("MUB-54: the request box is a hairline border with padded content", funct
     -- (bottom -629); the rate row insets from the border like every other
     -- control in the box.
     T.eq(ui.selectedInfo.points[1][5], -462, "the header sits inside the box top")
-    T.eq(ui.outgoingInfo.points[1][5], -582, "the latest-request line sits inside the box")
-    T.eq(ui.rateLabel.points[1][5], -608, "the rate row sits inside the box")
+    T.eq(ui.outgoingInfo.points[1][5], -594, "the latest-request line sits inside the box")
+    T.eq(ui.rateLabel.points[1][5], -616, "the rate row sits inside the box")
     T.eq(ui.rateLabel.points[1][4], 24, "the rate row insets from the border")
     T.clean(world)
 end)

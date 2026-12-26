@@ -62,10 +62,18 @@ local NOTE_COL_MAX_CHARS = ConstantsMod.NoteMaxChars
 -- The rating column sits between the note column and the Favorite toggle:
 -- the driver's average rating, so every user sees every driver's score
 -- while browsing, not only the favorites they track.
-local RATING_COL_X, RATING_ICON_SIZE = 1006, 16
--- The Favorite toggle left-aligns on its column like every other cell; the
--- header above it reaches the x=1240 right margin.
-local FAV_COL_X = 1164
+-- The rating column tightens right of the note column (the Portals
+-- column carries up to five cells: three portals, food, water); the
+-- unrated placeholder shortens to "No rating" so it clears the
+-- favorite toggle.
+local RATING_COL_X, RATING_ICON_SIZE = 1128, 16
+-- The Favorite toggle left-aligns on its column like every other cell;
+-- its header starts at the x=1208 margin and its text stays inside the
+-- window.
+local FAV_COL_X = 1196
+-- Row cells: three portal slots plus food and water, packed in offer
+-- order into one shared pool.
+local CELL_MAX = 5
 -- The status value reserves the width of the longest connected string
 -- ("Connected NNN drivers") so the chain pinned to the right margin
 -- never moves between states, even while the value reads the shorter
@@ -76,8 +84,8 @@ local STATUS_VALUE_WIDTH = 230
 -- Eats checks (right column), split by a vertical hairline. Rows run
 -- top to down at one pitch under their gold headings; each row is a
 -- check, an icon and a label naming the city in full with its price.
-local PORTAL_ROW_TOP, PORTAL_ROW_PITCH, PORTAL_MAX = -498, 30, 3
-local EATS_COLUMN_X = 634
+local PORTAL_ROW_TOP, PORTAL_ROW_PITCH, PORTAL_MAX = -498, 28, 3
+local EATS_COLUMN_X = 346
 
 -- The request box (MUB-51/MUB-54): the border outline behind the request
 -- section, from the header through the rate row (the rate row sits inside
@@ -126,11 +134,40 @@ local function TruncateNote(note)
     return note:sub(1, NOTE_COL_MAX_CHARS - 3) .. "..."
 end
 
+-- Select a driver: a fresh selection starts with no portal and no Muber
+-- Eats checked, except that an active destination filter preselects its
+-- city when the listing offers it (the filter is an explicit choice,
+-- however the driver was picked).
+local function SelectMage(name)
+    if not name then return end
+    UI.selectedMage = name
+    UI.selectedPortal, UI.findFood, UI.findWater = nil, nil, nil
+    local key = UtilMod.NameKey(name)
+    local listing = NS.State.listings[key]
+    if listing and UI.findFilter and listing.prices and listing.prices[UI.findFilter] ~= nil then
+        UI.selectedPortal = UI.findFilter
+    end
+    UI:Refresh()
+end
+
+-- The row's right-click context menu: the native MenuUtil menu, one
+-- Whisper entry prepping a chat whisper to the listing's address (the
+-- display name when the listing carries none). Guarded like every
+-- optional modern API; without MenuUtil a right click is a no-op.
+local function OpenRowContextMenu(row)
+    if type(MenuUtil) ~= "table" or type(MenuUtil.CreateContextMenu) ~= "function" then return end
+    MenuUtil.CreateContextMenu(row, function(_, rootDescription)
+        rootDescription:CreateButton("Whisper", function()
+            WidgetsMod.OpenWhisper(row.whisperName or row.mageName)
+        end)
+    end)
+end
+
 local function CreateMageRow(scrollChild, index)
     local row = CreateFrame("Button", nil, scrollChild)
     row:SetSize(ROW_WIDTH, ROW_HEIGHT)
     row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, 0)
-    row:RegisterForClicks("LeftButtonUp")
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
     AddRowHover(row)
 
@@ -146,39 +183,36 @@ local function CreateMageRow(scrollChild, index)
     -- max-length name onto a second line inside the 26px row.
     row.nameText:SetWordWrap(false)
 
-    -- The name doubles as the whisper target: a transparent child button over
-    -- the name column whose click opens a whisper (the favButton pattern - the
-    -- child consumes the click, so whispering does not also select the
-    -- driver). RefreshFind loads the whisper address onto the button.
-    row.nameButton = CreateFrame("Button", nil, row)
-    row.nameButton:SetSize(NAME_COL_WIDTH, ROW_HEIGHT)
-    row.nameButton:SetPoint("TOPLEFT", row, "TOPLEFT", NAME_COL_X, 0)
-    row.nameButton:RegisterForClicks("LeftButtonUp")
-    row.nameButton:SetScript("OnClick", SafeClick(function(self)
-        WidgetsMod.OpenWhisper(self.whisperName)
-    end))
-
+    -- The name is plain text: left click anywhere on the row selects
+    -- the driver, and right click opens the Whisper context menu
+    -- (OpenRowContextMenu). RefreshFind loads the whisper address
+    -- onto the row.
     row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.zoneText:SetPoint("LEFT", row, "LEFT", ZONE_COL_X, 0)
     row.zoneText:SetWidth(ZONE_COL_WIDTH)
     row.zoneText:SetJustifyH("LEFT")
 
     row.cells = {}
-    for slot = 1, PORTAL_MAX do
+    for slot = 1, CELL_MAX do
         local icon = row:CreateTexture(nil, "ARTWORK")
         icon:SetSize(PORTAL_ICON_SIZE, PORTAL_ICON_SIZE)
         icon:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -3)
         icon:Hide()
-        -- The city-name tooltip rides on a transparent hover frame over the
-        -- icon, not on the icon texture itself: a Texture is a visual-only
-        -- region with no mouse or script support, so EnableMouse/OnEnter on
-        -- it would error in the live client. The frame is the script region
-        -- that takes the mouse and carries the tooltip (the request box's
-        -- destination buttons split icon and button the same way).
-        local hover = CreateFrame("Frame", nil, row)
+        -- The cell-name tooltip rides on a transparent hover button over
+        -- the icon, not on the icon texture itself: a Texture is a
+        -- visual-only region with no mouse or script support, so
+        -- EnableMouse/OnEnter on it would error in the live client. The
+        -- button is the script region that takes the mouse, carries the
+        -- tooltip, and selects the driver on click like the rest of the
+        -- row (the request box's destination buttons split icon and
+        -- button the same way).
+        local hover = CreateFrame("Button", nil, row)
         hover:SetSize(PORTAL_ICON_SIZE, PORTAL_ICON_SIZE)
         hover:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -3)
-        hover:EnableMouse(true)
+        hover:RegisterForClicks("LeftButtonUp")
+        hover:SetScript("OnClick", SafeClick(function()
+            SelectMage(row.mageName)
+        end))
         hover:Hide()
         local price = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
         price:SetPoint("LEFT", icon, "RIGHT", 4, 0)
@@ -231,13 +265,14 @@ local function CreateMageRow(scrollChild, index)
     end))
 
     row.border = AddSelectionBorder(row, ROW_WIDTH, ROW_HEIGHT)
-    row:SetScript("OnClick", SafeClick(function(self)
-        if not self.mageName then return end
-        UI.selectedMage = self.mageName
-        -- A fresh selection starts unchecked: no portal and no Muber Eats
-        -- carry over from the previous driver.
-        UI.selectedPortal, UI.findFood, UI.findWater = nil, nil, nil
-        UI:Refresh()
+    row:SetScript("OnClick", SafeClick(function(self, button)
+        -- A click with no button argument (the harness drives bare
+        -- OnClick calls) reads as a left click.
+        if button == "RightButton" then
+            OpenRowContextMenu(self)
+        else
+            SelectMage(self.mageName)
+        end
     end))
     return row
 end
@@ -505,7 +540,7 @@ function UI:BuildFindTab(addTab)
     -- The vertical hairline between the portal rows and the Muber Eats
     -- column, spanning the rows like the My Portals divider.
     local requestColumnDivider = find:CreateTexture(nil, "ARTWORK")
-    requestColumnDivider:SetSize(1, 84)
+    requestColumnDivider:SetSize(1, PORTAL_ROW_PITCH * 2 + 24)
     requestColumnDivider:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X - 14, PORTAL_ROW_TOP)
     local dividerHairline = ThemeMod.Hairline()
     requestColumnDivider:SetColorTexture(dividerHairline[1], dividerHairline[2], dividerHairline[3], dividerHairline[4])
@@ -540,12 +575,12 @@ function UI:BuildFindTab(addTab)
     end
 
     -- The requester pays the listing's advertised price, so the
-    -- request button carries the destination alone, sitting between the
-    -- two columns at the middle row. It stays visible but disabled
-    -- until a portal check is ticked: food and water alone never
-    -- enable it. The OnClick guard below stays as defense for every
-    -- path a disabled button could still take.
-    self.requestButton = CreateButton(find, "Request Portal", 430, -528, 140, 26, function()
+    -- request button carries the destination alone, riding the driver
+    -- line at the top of the box right of the driver name. It stays
+    -- visible but disabled until a portal check is ticked: food and
+    -- water alone never enable it. The OnClick guard below stays as
+    -- defense for every path a disabled button could still take.
+    self.requestButton = CreateButton(find, "Request Portal", 470, -462, 140, 26, function()
         if UI.selectedMage and UI.selectedPortal then
             -- The ticked muberEats ride as the request flag.
             -- Only shown checks contribute (RefreshFind clears a hidden
@@ -610,9 +645,14 @@ function UI:BuildFindTab(addTab)
     self.waterCheck:Hide()
     self.findWaterIcon:Hide()
     self.findWaterLabel:Hide()
+    -- The no-offer note fills the Muber Eats column's first row when the
+    -- selected driver offers neither Food nor Water, so the column
+    -- never reads as an empty gap.
+    self.noEatsLabel = CreateLabel(find, "No Food/Water offered", EATS_COLUMN_X, PORTAL_ROW_TOP - 6, 200, "GameFontDisable")
+    self.noEatsLabel:Hide()
 
-    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, -582, LIST_WIDTH, "GameFontHighlight")
-    self.requestAgainButton = CreateButton(find, "Request again", 1100, -578, 116, 22, function()
+    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, -594, LIST_WIDTH, "GameFontHighlight")
+    self.requestAgainButton = CreateButton(find, "Request again", 1100, -590, 116, 22, function()
         local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
         -- Re-sends the latest request, but only while its driver is the
         -- one selected: the button is hidden otherwise, and this guard
@@ -631,7 +671,7 @@ function UI:BuildFindTab(addTab)
     -- stale row. The rate row sits inside the request box (box bottom
     -- -629), inset 12px from the border like every other control in the
     -- box; the stars at y=-605 end well above the content bottom.
-    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, -608, 104, "GameFontHighlight")
+    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, -616, 104, "GameFontHighlight")
     self.rateStars = {}
     -- MUB-47: the stars start dim and hovering star N colors stars
     -- 1..N back to natural. The dim is a vertex color, not alpha: the
@@ -651,7 +691,7 @@ function UI:BuildFindTab(addTab)
     for rating = 1, 5 do
         local star = CreateFrame("Button", nil, find, nil)
         star:SetSize(20, 20)
-        star:SetPoint("TOPLEFT", find, "TOPLEFT", 132 + (rating - 1) * 24, -605)
+        star:SetPoint("TOPLEFT", find, "TOPLEFT", 132 + (rating - 1) * 24, -613)
         local starTex = star:CreateTexture(nil, "ARTWORK")
         starTex:SetSize(20, 20)
         starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
@@ -679,17 +719,17 @@ function UI:BuildFindTab(addTab)
         self.rateStars[rating] = star
         star:Hide()
     end
-    self.rateRatedLabel = CreateLabel(find, "", 132, -608, 300, "GameFontHighlight")
+    self.rateRatedLabel = CreateLabel(find, "", 132, -616, 300, "GameFontHighlight")
     self.rateLabel:Hide()
     self.rateRatedLabel:Hide()
 
     -- The manual-portal caveat (MUB-54): moved from the Network footer to
     -- the bottom of the Find tab, where a rider reads it right after the
-    -- request and rate flow. Below the request box (bottom -629), on the
+    -- request and rate flow. Below the request box (bottom -634), on the
     -- content's left margin, inside the content bottom (-644).
     self.manualNote = CreateLabel(find,
         "Portal casting, grouping, and payment remain manual.",
-        12, -633, LIST_WIDTH, "GameFontDisable")
+        12, -638, LIST_WIDTH, "GameFontDisable")
 end
 
 function UI:RefreshFind()
@@ -857,39 +897,49 @@ function UI:RefreshFind()
         -- Mage blue on every driver name (MUB-60): the class color marks a
         -- person wherever a list identifies one.
         row.nameText:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(listing.name) .. "|r")
-        -- The name button whispers to the listing's address, else the name.
-        row.nameButton.whisperName = listing.whisperAddress or listing.name
+        -- The row's context menu whispers to the listing's address, else
+        -- the display name.
+        row.whisperName = listing.whisperAddress or listing.name
         row.zoneText:SetText(listing.zone or "Unknown")
         local selected = (self.selectedMage == listing.name)
         if selected then row.border:Show() else row.border:Hide() end
 
-        -- One icon plus price per offered portal, own faction only (beacons
-        -- are same-faction anyway; the check keeps injected listings honest).
+        -- One icon plus price per offered portal, own faction only
+        -- (beacons are same-faction anyway; the check keeps injected
+        -- listings honest), then Food and Water as extra cells in the
+        -- same shape, packed into the first free slots.
         local slot = 0
+        local function FillCell(icon, tooltip, price)
+            slot = slot + 1
+            local cell = row.cells[slot]
+            if not cell then return end
+            cell.icon:SetTexture(icon)
+            cell.icon:Show()
+            cell.hover:Show()
+            SetControlTooltip(cell.hover, tooltip)
+            if UtilMod.MuberEatsIsFree(price) then
+                cell.price:SetText(ThemeMod.PositiveCode() .. "FREE|r")
+            else
+                cell.price:SetText(ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r")
+            end
+            cell.price:Show()
+        end
         for _, portal in ipairs(ConstantsMod.Portals) do
             local price = listing.prices[portal.code]
             if price ~= nil and portal.faction == UtilMod.Faction() then
-                slot = slot + 1
-                local cell = row.cells[slot]
-                if cell then
-                    cell.icon:SetTexture(portal.icon)
-                    cell.icon:Show()
-                    cell.hover:Show()
-                    -- The hover frame explains which city it is on hover.
-                    SetControlTooltip(cell.hover, portal.name)
-                    if price == 0 then
-                        cell.price:SetText(ThemeMod.PositiveCode() .. "FREE|r")
-                    else
-                        cell.price:SetText(ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r")
-                    end
-                    cell.price:Show()
-                end
+                FillCell(portal.icon, portal.name, price)
             end
         end
-        for slot = slot + 1, #row.cells do
-            row.cells[slot].icon:Hide()
-            row.cells[slot].hover:Hide()
-            row.cells[slot].price:Hide()
+        if listing.food ~= nil then
+            FillCell(ConstantsMod.MuberEatsIcons.Food, "Food", listing.food)
+        end
+        if listing.water ~= nil then
+            FillCell(ConstantsMod.MuberEatsIcons.Water, "Water", listing.water)
+        end
+        for index = slot + 1, #row.cells do
+            row.cells[index].icon:Hide()
+            row.cells[index].hover:Hide()
+            row.cells[index].price:Hide()
         end
 
         -- The driver's beacon note (MUB-36), truncated and hidden
@@ -909,15 +959,13 @@ function UI:RefreshFind()
         if rating then
             row.ratingIcon:SetVertexColor(1, 1, 1)
             row.ratingText:SetTextColor(1, 1, 1)
-            if listing.ratingCount then
-                row.ratingText:SetText(string.format("%.1f (%d %s)", rating, listing.ratingCount, listing.ratingCount == 1 and "ride" or "rides"))
-            else
-                row.ratingText:SetText(string.format("%.1f", rating))
-            end
+            -- The average only: the ride count stays on the wire and in
+            -- the beacon, but the row shows the score alone.
+            row.ratingText:SetText(string.format("%.1f", rating))
         else
             row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
             row.ratingText:SetTextColor(ThemeMod.DimRGB()[1], ThemeMod.DimRGB()[2], ThemeMod.DimRGB()[3])
-            row.ratingText:SetText("(no rating)")
+            row.ratingText:SetText("No rating")
         end
         row.ratingIcon:Show()
         row.ratingText:Show()
@@ -956,8 +1004,7 @@ function UI:RefreshFind()
 
     -- Selection rules: a selection whose listing expired (ListingTTL) or is
     -- hidden by the destination filter is cleared; a selected portal the
-    -- listing no longer offers falls back to the filter city if offered,
-    -- else the first offered portal.
+    -- listing no longer offers clears instead of falling back.
     local selectedKey = self.selectedMage and UtilMod.NameKey(self.selectedMage)
     local selected = selectedKey and NS.State.listings[selectedKey]
     -- A listing that has left the state entirely (not-found drop,
@@ -1083,6 +1130,13 @@ function UI:RefreshFind()
         self.findWaterIcon:Hide()
         self.findWaterLabel:Hide()
         self.findWater = nil
+    end
+    -- A driver offering neither service gets the note in the first
+    -- eats row; any offer hides it.
+    if selected and selected.food == nil and selected.water == nil then
+        self.noEatsLabel:Show()
+    else
+        self.noEatsLabel:Hide()
     end
 
     -- Latest outgoing request, colored by status.

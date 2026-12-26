@@ -28,5 +28,5 @@ Layout.FindSectionPitch = 28 -- the in-scroll section header row height
 Layout.FindNameColX, Layout.FindNameColWidth = 0, 232
 Layout.FindZoneColX, Layout.FindZoneColWidth = 240, 118
 Layout.FindPortalColX, Layout.FindPortalIconSize, Layout.FindCellPitch = 366, 20, 62
-Layout.FindNoteColX, Layout.FindNoteColWidth = 566, 430
-Layout.FindRequestBoxTop, Layout.FindRequestBoxHeight = -454, 175
+Layout.FindNoteColX, Layout.FindNoteColWidth = 690, 430
+Layout.FindRequestBoxTop, Layout.FindRequestBoxHeight = -454, 180

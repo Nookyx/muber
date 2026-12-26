@@ -296,5 +296,6 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   here, and `docs/DECISIONS.md` holds only the current cycle. No
   history files are written. (2026-12-25 decision, DECISIONS.md)
 - Classic data rows backfill with a dark-neutral `RowFill` at 0.35 like
-  every other theme; only the rune layer stays transparent in Classic.
-  (MUB-123, 0.18.0-beta.1)
+  every other theme. The rune layer fades in at 0.12 alpha in every
+  theme (Classic in a neutral tint), not just the themed windows.
+  (MUB-123, MUB-127)

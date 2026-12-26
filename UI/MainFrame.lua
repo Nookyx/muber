@@ -282,8 +282,8 @@ function UI:Show()
         shadow:Show()
         self.shadowTex = shadow
         -- Faint rune motif behind the tab content, from the bundled star
-        -- texture. The theme owns its tint and alpha (Classic hides it),
-        -- so a themed window carries a motif without a new art asset.
+        -- texture. The theme owns its tint; every theme fades it in at the
+        -- shared alpha, so the window carries a motif without a new asset.
         local runeSize = math.floor(FRAME_WIDTH * 0.4)
         local rune = frame:CreateTexture(nil, "BACKGROUND")
         rune:SetSize(runeSize, runeSize)

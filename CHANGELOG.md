@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Find request box feedback round (MUB-125): the Muber Eats column sits directly right of the portal rows, the Request Portal button rides the driver line at the top of the box, a driver offering neither Food nor Water gets a "No Food/Water offered" note, and the Latest request and rate-the-ride rows sit clear below the portal rows. Picking a city filter preselects that city whether the filter or the driver is chosen first. Driver rows now select on any left click (including city icons); right-clicking a row opens a Whisper context menu. Ratings show the average only, with no ride count. UI-only; no wire or saved-variable change.
+- The available mages table now shows Food and Water as icon-plus-price cells in the Portals column, packed after the offered portals (MUB-126). The Note, Rating and Favorite columns shift right to make room; notes still render in full. UI-only; no wire or saved-variable change.
+- The rune background motif fades in at 0.12 alpha in every theme, including Classic (MUB-127). UI-only; no wire or saved-variable change.
+
 ## 0.18.0-beta.2
 
 - The Find request box is now a two-column checkbox list (MUB-125): portals run top to down under a gold "Portal" heading as `<checkbox> <icon> <City> (<price>g/FREE)`, Food and Water run the same way under a gold "Muber Eats" heading, split by a vertical hairline. Checking a portal deselects the others, and the Request Portal button stays visible but disabled until a portal is checked (food and water alone never enable it). Portals start unchecked for each driver. UI-only; no wire or saved-variable change.

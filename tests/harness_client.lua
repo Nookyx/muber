@@ -161,6 +161,26 @@ local function NewClient(world, name, opts)
         dropdown.menuSetSelected = setSelected
         dropdown.menuRegistered = true
     end
+    -- Context menus (MenuUtil.CreateContextMenu): the generator runs
+    -- against a recording description, so tests can inspect the entries
+    -- and invoke their callbacks, mirroring the live menu build.
+    function env.MenuUtil.CreateContextMenu(owner, generator)
+        local buttons = {}
+        local description = {
+            SetTag = function() end,
+            CreateTitle = function() end,
+            CreateButton = function(_, text, func)
+                buttons[#buttons + 1] = { text = text, func = func }
+                return {}
+            end,
+            CreateSeparator = function() end,
+        }
+        generator(owner, description)
+        if owner then
+            owner.contextMenuButtons = buttons
+            owner.contextMenuRegistered = true
+        end
+    end
     env.Menu = { GetManager = function()
         return { CloseMenus = function() end }
     end }
@@ -168,6 +188,11 @@ local function NewClient(world, name, opts)
     function env.CreateFrame(frameType, name, parent, template)
         local frame = H.NewControl(client, frameType, name)
         frame.template = template
+        -- Buttons (including CheckButtons) accept the mouse by default
+        -- in the client; only plain Frames need EnableMouse(true).
+        if frameType == "Button" or frameType == "CheckButton" or frameType == "DropdownButton" then
+            frame.mouseEnabled = true
+        end
         if frameType == "DropdownButton" then
             frame.menuOpen = false
             function frame:SetupMenu(generator) self.menuGenerator = generator end
