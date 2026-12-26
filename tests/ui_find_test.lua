@@ -174,9 +174,9 @@ T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE price
     ui:Refresh()
     local row = ui.mageRows[1]
 
-    T.eq(row.cells[1].icon.points[1][4], 458, "the first portal cell starts under the Portals header")
-    T.eq(row.cells[2].icon.points[1][4], 458 + 62, "the second cell sits one 62px pitch right")
-    T.eq(row.cells[3].icon.points[1][4], 458 + 124, "the third cell sits two pitches right")
+    T.eq(row.cells[1].icon.points[1][4], 448, "the first portal cell starts under the Portals header")
+    T.eq(row.cells[2].icon.points[1][4], 448 + 62, "the second cell sits one 62px pitch right")
+    T.eq(row.cells[3].icon.points[1][4], 448 + 124, "the third cell sits two pitches right")
 
     -- The tightened pitch still fits the widest price: the third cell's
     -- icon (20px) + 4px gap + the ~38px "FREE" price ends before the Note
@@ -547,9 +547,9 @@ T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE price
     ui:Refresh()
     local row = ui.mageRows[1]
 
-    T.eq(row.cells[1].icon.points[1][4], 458, "the first portal cell starts under the Portals header")
-    T.eq(row.cells[2].icon.points[1][4], 458 + 62, "the second cell sits one 62px pitch right")
-    T.eq(row.cells[3].icon.points[1][4], 458 + 124, "the third cell sits two pitches right")
+    T.eq(row.cells[1].icon.points[1][4], 448, "the first portal cell starts under the Portals header")
+    T.eq(row.cells[2].icon.points[1][4], 448 + 62, "the second cell sits one 62px pitch right")
+    T.eq(row.cells[3].icon.points[1][4], 448 + 124, "the third cell sits two pitches right")
 
     -- The tightened pitch still fits the widest price: the third cell's
     -- icon (20px) + 4px gap + the ~38px "FREE" price ends before the Note

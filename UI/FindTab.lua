@@ -41,9 +41,9 @@ local ROW_WIDTH = LIST_WIDTH
 -- CharacterCreate XML - so the longest display name is 12 + 1 space +
 -- 12 = 25 chars) at ~9.2px per char, with word wrap off so the line stays
 -- one line even where the font metrics run wide. The zone column is sized
--- for a 32-char zone name, the portal cell pitch is the tightest that keeps
+-- for the longest zone names (20 chars), the portal cell pitch is the tightest that keeps
 -- the three cells disjoint when every price reads "FREE" (the widest price,
--- ~38px: a 20px icon, a 4px gap and ~38px of price), the note column keeps
+-- ~38px: a 20px icon, a 2px gap and ~38px of price), the note column keeps
 -- the 48-char wire cap on one line, and the rating column keeps its place.
 -- The
 -- cells sit at the bare column x because the scroll frame places the rows
@@ -217,7 +217,7 @@ local function CreateMageRow(scrollChild, index)
         end))
         hover:Hide()
         local price = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        price:SetPoint("LEFT", icon, "RIGHT", 4, 0)
+        price:SetPoint("LEFT", icon, "RIGHT", 2, 0)
         price:SetJustifyH("LEFT")
         price:Hide()
         row.cells[#row.cells + 1] = { icon = icon, hover = hover, price = price }
