@@ -631,6 +631,22 @@ function UI:BuildFindTab(addTab)
     self.mageScroll = mageScroll
     self.mageScrollChild = mageScrollChild
     self.findSectionHeaders = {}
+    if LayoutMod.CurrentName() == "Cards" then
+        -- The grid starts below the filter rows and stops above the
+        -- fixed request card (window 492 in Modern, REQUEST_BOX_TOP
+        -- in Default), so the request card never scrolls away.
+        if modern then
+            mageScroll:SetSize(LIST_WIDTH, 262)
+            mageScroll:ClearAllPoints()
+            mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -118)
+        else
+            mageScroll:SetSize(LIST_WIDTH, -REQUEST_BOX_TOP - 98 - 12)
+            mageScroll:ClearAllPoints()
+            mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -98)
+        end
+        for _, header in ipairs(self.findHeaders) do header:Hide() end
+        self.findHeaderDivider:Hide()
+    end
 
     -- Rows are children of the scroll child and are created on demand by
     -- RefreshFind() (CreateMageRow above), so the pool covers any count.
@@ -870,6 +886,137 @@ function UI:BuildFindTab(addTab)
         12, modern and -612 or -638, LIST_WIDTH, "GameFontDisable")
 end
 
+-- Cards layout (MUB-134 Phase 4): one 388x144 card per listing in a
+-- two-column grid inside the same scroll frame. Built on demand like
+-- the table rows; RefreshFind renders them and hides the table rows.
+-- Internals per spec 6.5, card-relative TOPLEFT.
+local function CreateFindCard(scrollChild)
+    local geo = LayoutMod.Geometry(AppearanceMod.CurrentName(), "Cards")
+    local card = CreateFrame("Button", nil, scrollChild)
+    card:SetSize(geo.CardWidth, geo.CardHeight)
+    card:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    AddRowHover(card)
+    card.border = AddSelectionBorder(card, geo.CardWidth, geo.CardHeight)
+    card.icon = card:CreateTexture(nil, "ARTWORK")
+    card.icon:SetSize(32, 32)
+    card.icon:SetPoint("TOPLEFT", card, "TOPLEFT", 12, -12)
+    card.icon:SetTexture(ConstantsMod.MinimapIcons[UtilMod.Faction()] or ConstantsMod.MinimapIcons.Alliance)
+    card.nameText = CreateLabel(card, "", 56, -12, 320, "GameFontHighlight")
+    card.zoneText = CreateLabel(card, "", 56, -36, 320, "GameFontHighlight")
+    card.noteText = CreateLabel(card, "", 56, -58, 320, "GameFontDisable")
+    card.noteText:SetWordWrap(false)
+    card.chips = {}
+    for slot = 1, 5 do
+        local icon = card:CreateTexture(nil, "ARTWORK")
+        icon:SetSize(20, 20)
+        icon:SetPoint("TOPLEFT", card, "TOPLEFT", 12 + (slot - 1) * 28, -96)
+        icon:Hide()
+        local price = card:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        price:SetPoint("LEFT", icon, "RIGHT", 2, 0)
+        price:SetJustifyH("LEFT")
+        price:Hide()
+        card.chips[slot] = { icon = icon, price = price }
+    end
+    card.ratingIcon = card:CreateTexture(nil, "ARTWORK")
+    card.ratingIcon:SetSize(16, 16)
+    card.ratingIcon:SetPoint("TOPLEFT", card, "TOPLEFT", 300, -96)
+    card.ratingIcon:SetTexture(ConstantsMod.StarIcon)
+    card.ratingText = CreateLabel(card, "", 320, -96, 20, "GameFontHighlight")
+    card.ratingText:SetJustifyH("LEFT")
+    card.favButton = CreateFrame("Button", nil, card)
+    card.favButton:SetSize(20, 20)
+    card.favButton:SetPoint("TOPLEFT", card, "TOPLEFT", 344, -96)
+    card.favButton:RegisterForClicks("LeftButtonUp")
+    card.favIcon = card.favButton:CreateTexture(nil, "ARTWORK")
+    card.favIcon:SetSize(20, 20)
+    card.favIcon:SetPoint("CENTER", card.favButton, "CENTER")
+    card.favIcon:SetTexture(ConstantsMod.FavoriteIcon)
+    card.favButton:SetScript("OnClick", SafeClick(function(self)
+        if self.mageName then ServicesMod.ToggleFavorite(self.mageName) end
+    end))
+    card:SetScript("OnClick", SafeClick(function(self, button)
+        if button ~= "RightButton" then SelectMage(self.mageName) end
+    end))
+    return card
+end
+
+local function RenderFindCards(self, mages)
+    local geo = LayoutMod.Geometry(AppearanceMod.CurrentName(), "Cards")
+    self.findCards = self.findCards or {}
+    for index, listing in ipairs(mages) do
+        local card = self.findCards[index]
+        if not card then
+            card = CreateFindCard(self.mageScrollChild)
+            self.findCards[index] = card
+        end
+        local col, row = (index - 1) % 2, math.floor((index - 1) / 2)
+        card:ClearAllPoints()
+        card:SetPoint("TOPLEFT", self.mageScrollChild, "TOPLEFT", col * geo.CardPitchX, -row * geo.CardPitchY)
+        card.mageName = listing.name
+        card:Show()
+        card.nameText:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(listing.name) .. "|r")
+        card.zoneText:SetText(listing.zone or "Unknown")
+        if type(listing.note) == "string" and listing.note ~= "" then
+            card.noteText:SetText(TruncateNote(listing.note))
+            card.noteText:Show()
+        else
+            card.noteText:Hide()
+        end
+        local slot = 0
+        local function FillChip(icon, price)
+            slot = slot + 1
+            local chip = card.chips[slot]
+            if not chip then return end
+            chip.icon:SetTexture(icon)
+            chip.icon:Show()
+            if UtilMod.MuberEatsIsFree(price) then
+                chip.price:SetText(ThemeMod.PositiveCode() .. "FREE|r")
+            else
+                chip.price:SetText(ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r")
+            end
+            chip.price:Show()
+        end
+        for _, portal in ipairs(ConstantsMod.Portals) do
+            local price = listing.prices and listing.prices[portal.code]
+            if price ~= nil and portal.faction == UtilMod.Faction() then
+                FillChip(portal.icon, price)
+            end
+        end
+        if listing.food ~= nil then FillChip(ConstantsMod.MuberEatsIcons.Food, listing.food) end
+        if listing.water ~= nil then FillChip(ConstantsMod.MuberEatsIcons.Water, listing.water) end
+        for i = slot + 1, #card.chips do
+            card.chips[i].icon:Hide()
+            card.chips[i].price:Hide()
+        end
+        if listing.rating then
+            card.ratingIcon:SetVertexColor(1, 1, 1)
+            local ratingColor = AppearanceMod.IsModern() and ThemeMod.TextPrimary() or { 1, 1, 1 }
+            card.ratingText:SetTextColor(ratingColor[1], ratingColor[2], ratingColor[3])
+            card.ratingText:SetText(string.format("%.1f", listing.rating))
+        else
+            card.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
+            card.ratingText:SetTextColor(ThemeMod.DimRGB()[1], ThemeMod.DimRGB()[2], ThemeMod.DimRGB()[3])
+            card.ratingText:SetText("No rating")
+        end
+        card.ratingIcon:Show()
+        card.ratingText:Show()
+        local favorite = ServicesMod.IsFavorite(listing.name)
+        card.favButton.mageName = listing.name
+        local tint = favorite and 1 or 0.4
+        card.favIcon:SetVertexColor(tint, tint, tint)
+        SetControlTooltip(card.favButton, favorite
+            and ("Remove " .. listing.name .. " from your favorites.")
+            or ("Add " .. listing.name .. " to your favorites."))
+        if self.selectedMage == listing.name then card.border:Show() else card.border:Hide() end
+    end
+    for index = #mages + 1, #(self.findCards or {}) do
+        self.findCards[index].mageName = nil
+        self.findCards[index].favButton.mageName = nil
+        self.findCards[index]:Hide()
+    end
+    return math.ceil(#mages / 2) * geo.CardPitchY
+end
+
 function UI:RefreshFind()
     -- Status line: the Blizzard presence circle plus the connection text.
     -- Untinted atlases (colors baked into the art) instead of the
@@ -1025,9 +1172,17 @@ function UI:RefreshFind()
         if listing.zone == playerZone then hereCount = hereCount + 1 else awayCount = awayCount + 1 end
     end
 
-    local rows = self.mageRows
+    local cardsMode = LayoutMod.CurrentName() == "Cards"
     local rowIndex, yOffset, headerIndex = 0, 0, 0
+    if cardsMode then
+        -- Cards grid renders instead of the table rows; the shared
+        -- tail (hide unused rows/headers, size the child, selection
+        -- and request box) runs below on the zeroed counters.
+        yOffset = RenderFindCards(self, mages)
+    end
+    local rows = self.mageRows
     local currentGroup
+    if not cardsMode then
     for _, listing in ipairs(mages) do
         local group = listing.zone == playerZone and "here" or "away"
         if group ~= currentGroup then
@@ -1142,6 +1297,7 @@ function UI:RefreshFind()
             and ("Remove " .. listing.name .. " from your favorites.")
             or ("Add " .. listing.name .. " to your favorites."))
     end
+    end -- not cardsMode: the table-row pass above
     for index = rowIndex + 1, #rows do
         rows[index].mageName = nil
         rows[index].favButton.mageName = nil

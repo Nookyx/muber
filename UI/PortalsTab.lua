@@ -8,11 +8,12 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.PortalsTab", { "Core.Constants", "Core.Theme", "Core.Appearance", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.PortalsTab", { "Core.Constants", "Core.Theme", "Core.Appearance", "Core.Layout", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
 local AppearanceMod = NS.Mod("Core.Appearance")
+local LayoutMod = NS.Mod("Core.Layout")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local WidgetsMod = NS.Mod("UI.Widgets")
 local UI = NS.UI
@@ -82,6 +83,7 @@ function UI:BuildPortalsTab(addTab)
     self.portalRows = {}
     self.requestRows = {}
     local modern = AppearanceMod.IsModern()
+    local cards = LayoutMod.CurrentName() == "Cards"
     if UtilMod.IsMage() then
         local portals = addTab("portals", "My Portals", tabIcons.MyPortals)
 
@@ -159,6 +161,24 @@ function UI:BuildPortalsTab(addTab)
                 local holder = CreateFrame("Frame", nil, portals)
                 holder:SetSize(PORTAL_LIST_WIDTH, PORTAL_ROW_HEIGHT)
                 holder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)
+                if LayoutMod.CurrentName() == "Cards" then
+                    -- Offer card chrome: fill and hover now, 1px border
+                    -- strips sized for the 48px card height RefreshPortals
+                    -- gives the holder; the strips ride the holder.
+                    AddRowHover(holder)
+                    local borderColor = modern and ThemeMod.Border() or ThemeMod.Gold()
+                    local function cardStrip(w, h, point, relPoint, x, off)
+                        local tex = holder:CreateTexture(nil, "BORDER")
+                        tex:SetSize(w, h)
+                        tex:SetPoint(point, holder, relPoint, x, off)
+                        tex:SetColorTexture(borderColor[1], borderColor[2], borderColor[3], 1)
+                        tex:Show()
+                    end
+                    cardStrip(PORTAL_LIST_WIDTH, 1, "TOPLEFT", "TOPLEFT", 0, 0)
+                    cardStrip(PORTAL_LIST_WIDTH, 1, "BOTTOMLEFT", "BOTTOMLEFT", 0, 0)
+                    cardStrip(1, 48, "TOPLEFT", "TOPLEFT", 0, 0)
+                    cardStrip(1, 48, "TOPRIGHT", "TOPRIGHT", 0, 0)
+                end
 
                 local icon = holder:CreateTexture(nil, "ARTWORK")
                 icon:SetSize(PORTAL_ICON, PORTAL_ICON)
@@ -486,15 +506,29 @@ function UI:BuildPortalsTab(addTab)
         self.requestSeparator = separator
         self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -62, 300, "GameFontNormal")
         for index = 1, ConstantsMod.MaxVisibleRequests do
-            local y = -84 - ((index - 1) * REQUEST_ROW_PITCH)
+            local y = -84 - ((index - 1) * (cards and 52 or REQUEST_ROW_PITCH))
             local rowHolder = CreateFrame("Frame", nil, portals)
-            rowHolder:SetSize(PORTAL_LIST_WIDTH, 22)
+            rowHolder:SetSize(PORTAL_LIST_WIDTH, cards and 48 or 22)
             rowHolder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)
             -- The request rows are data rows like the Find listing and the
             -- favorites blocks: they take the mouse and carry the shared
             -- hover highlight (the child buttons still own their clicks).
             rowHolder:EnableMouse(true)
             AddRowHover(rowHolder)
+            if cards then
+                local borderColor = modern and ThemeMod.Border() or ThemeMod.Gold()
+                local function reqStrip(w, h, point, relPoint, x, off)
+                    local tex = rowHolder:CreateTexture(nil, "BORDER")
+                    tex:SetSize(w, h)
+                    tex:SetPoint(point, rowHolder, relPoint, x, off)
+                    tex:SetColorTexture(borderColor[1], borderColor[2], borderColor[3], 1)
+                    tex:Show()
+                end
+                reqStrip(PORTAL_LIST_WIDTH, 1, "TOPLEFT", "TOPLEFT", 0, 0)
+                reqStrip(PORTAL_LIST_WIDTH, 1, "BOTTOMLEFT", "BOTTOMLEFT", 0, 0)
+                reqStrip(1, 48, "TOPLEFT", "TOPLEFT", 0, 0)
+                reqStrip(1, 48, "TOPRIGHT", "TOPRIGHT", 0, 0)
+            end
             -- The label anchors LEFT-to-LEFT so its edge midpoint
             -- carries the row's vertical centre. Accept anchors 12px
             -- right of the label's right edge (LEFT-to-RIGHT, y 0), so
@@ -506,21 +540,49 @@ function UI:BuildPortalsTab(addTab)
             -- RefreshPortals() wires per-item Accept/Decline handlers
             -- before showing a row; the creation-time handlers are no-ops
             -- so a stale row index can never fire ReplyToRequest.
-            rowHolder.accept = CreateButton(rowHolder, "Accept", 0, 0, 72, 22, function() end)
+            rowHolder.accept = CreateButton(rowHolder, "Accept", 0, 0, 72, cards and 28 or 22, function() end)
             rowHolder.accept:ClearAllPoints()
             rowHolder.accept:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
-            rowHolder.decline = CreateButton(rowHolder, "Decline", 0, 0, 84, 22, function() end)
+            rowHolder.decline = CreateButton(rowHolder, "Decline", 0, 0, 84, cards and 28 or 22, function() end)
             rowHolder.decline:ClearAllPoints()
             rowHolder.decline:SetPoint("LEFT", rowHolder.accept, "RIGHT", 8, 0)
             self.requestRows[index] = rowHolder
         end
-        if modern then
+        if modern and not cards then
             -- Raised offer cards fitted to the shipped columns (Portals
             -- rows end at the Eats header at x 634). Request rows keep
             -- their SurfaceRaised row fills instead of a card, whose
             -- height would have to track the visible request count.
             WidgetsMod.CreateBoxedPanel(portals, 12, -434, 620, 118, nil)
             WidgetsMod.CreateBoxedPanel(portals, 632, -434, 604, 100, nil)
+        end
+        if cards then
+            -- Cards omit the header band; RefreshPortals repositions
+            -- the offer rows and shifts the whole form (Muber Eats,
+            -- default prices, driver note) below the last offer card.
+            for _, header in ipairs(self.portalHeaders) do header:Hide() end
+            self.portalHeaderDivider:Hide()
+            self.muberEatsLabel:Hide()
+            for _, header in ipairs(self.eatsHeaders) do header:Hide() end
+            self.columnDivider:Hide()
+            local formTop = modern and -560 or -553
+            local noteTop = modern and -588 or -581
+            self.cardsShiftTargets = {
+                { frame = self.defaultPriceCoin, x = 14, y = formTop },
+                { frame = self.defaultPriceEdit, x = 142, y = formTop },
+                { frame = self.freeCheck, x = 244, y = formTop },
+                { frame = self.eatsDefaultCoin, x = 634, y = -507 },
+                { frame = self.eatsDefaultEdit, x = 762, y = -507 },
+                { frame = self.eatsFreeCheck, x = 864, y = -507 },
+                { frame = self.foodIcon, x = 634, y = -445 },
+                { frame = self.offerFoodCheck, x = 716, y = -445 },
+                { frame = self.foodEdit, x = 762, y = -445 },
+                { frame = self.waterIcon, x = 634, y = -479 },
+                { frame = self.offerWaterCheck, x = 716, y = -479 },
+                { frame = self.waterEdit, x = 762, y = -479 },
+                { frame = self.noteIcon, x = 14, y = noteTop },
+                { frame = self.noteEdit, x = 132, y = noteTop },
+            }
         end
     end
 end
@@ -720,11 +782,31 @@ function UI:RefreshPortals()
     -- the title keeps the true count.
     local pending = ServicesMod.PendingIncoming()
     local pendingCount = #pending
-    local overflow = pendingCount > ConstantsMod.MaxVisibleRequests
-    local realCount = overflow and (ConstantsMod.MaxVisibleRequests - 1) or pendingCount
+    -- Cards caps visible request cards at 4 so the offer rows and the
+    -- shifted form always fit the content; Standard uses the full pool.
+    local cap = LayoutMod.CurrentName() == "Cards" and 4 or ConstantsMod.MaxVisibleRequests
+    if LayoutMod.CurrentName() == "Cards" and self.cardsShiftTargets then
+        local displayed = math.min(pendingCount, cap)
+        local offerTop = -84 - displayed * 52 - 12
+        for index, entry in ipairs(self.portalRows) do
+            local holder = entry.holder
+            holder:SetSize(PORTAL_LIST_WIDTH, 48)
+            holder:ClearAllPoints()
+            holder:SetPoint("TOPLEFT", holder:GetParent(), "TOPLEFT", 12, offerTop - (index - 1) * 52)
+            if holder.fillTex then holder.fillTex:SetSize(PORTAL_LIST_WIDTH, 48) end
+            if holder.highlightTex then holder.highlightTex:SetSize(PORTAL_LIST_WIDTH, 48) end
+        end
+        local shift = offerTop + 445
+        for _, target in ipairs(self.cardsShiftTargets) do
+            target.frame:ClearAllPoints()
+            target.frame:SetPoint("TOPLEFT", target.frame:GetParent(), "TOPLEFT", target.x, target.y + shift)
+        end
+    end
+    local overflow = pendingCount > cap
+    local realCount = overflow and (cap - 1) or pendingCount
     self.requestsTitle:SetText("Requests (" .. pendingCount .. ")")
     for index, row in ipairs(self.requestRows) do
-        if overflow and index == ConstantsMod.MaxVisibleRequests then
+        if overflow and index == cap then
             local hidden = pendingCount - (ConstantsMod.MaxVisibleRequests - 1)
             row.label:SetText(ThemeMod.PositiveCode() .. "+" .. hidden .. " more|r")
             row.accept:Hide()
