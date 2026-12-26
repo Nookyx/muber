@@ -1178,7 +1178,7 @@ InsetTint, BorderTint):
 
 | Palette | Mage | Positive | Negative | Warning | Dim | Hairline | PanelFill | RowFill | Hover | Rune | WindowTint | InsetTint | BorderTint |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Dark | 3FC7EB | 78c778 | cc7777 | ffcc66 | 888888 | 1,1,1,0.25 | 0,0,0,0.45 | 0,0,0,0.35 | 1,1,1,0.12 | 0.7,0.75,0.85,0.30 | 1,1,1 | 1,1,1 | 1,1,1 |
+| Dark | 3FC7EB | 78c778 | cc7777 | ffcc66 | 888888 | 1,1,1,0.25 | 0,0,0,0.55 | 0,0,0,0.45 | 1,1,1,0.12 | 0.7,0.75,0.85,0.30 | 0.55,0.55,0.55 | 0.5,0.5,0.5 | 0.7,0.7,0.7 |
 | Midnight | 7fb8ff | 7fd4a0 | d98a8a | ffd98a | 9aa3b8 | 0.6,0.7,1,0.35 | 0.08,0.10,0.20,0.45 | 0.08,0.10,0.20,0.35 | 0.6,0.7,1,0.12 | 0.6,0.7,1,0.30 | 0.55,0.65,1 | 0.45,0.55,0.95 | 0.7,0.8,1 |
 | Warm Tavern | ffb27a | 9ed88a | e08a6a | ffcf7a | b8a88c | 1,0.85,0.6,0.30 | 0.25,0.18,0.10,0.45 | 0.25,0.18,0.10,0.35 | 1,0.85,0.6,0.12 | 1,0.85,0.6,0.30 | 1,0.78,0.5 | 1,0.82,0.55 | 1,0.85,0.6 |
 | High Contrast | 6fd8ff | 8fe08f | e08f8f | ffe08a | b8b8b8 | 1,1,1,0.45 | 0,0,0,0.55 | 0,0,0,0.35 | 1,1,1,0.20 | 1,1,1,0.30 | 0.6,0.6,0.6 | 0.55,0.55,0.55 | 1,1,1 |
@@ -1188,10 +1188,10 @@ Contrast) for every palette. Light is proposed, not yet
 measured: Mage `2f6fde`, Positive `2e7d4f`, Negative
 `b34040`, Warning `b8860b`, Dim `6b7280`, Hairline
 `0.1,0.1,0.1,0.25`, PanelFill `1,1,1,0.6`, PanelBorder
-`0.1,0.1,0.1,0.25`, RowFill `1,1,1,0.45`, Hover
+`0.1,0.1,0.1,0.25`, RowFill `1,1,1,0.55`, Hover
 `0.18,0.43,0.87,0.12`, Rune `0.18,0.43,0.87,0.30`,
-WindowTint `0.95,0.95,0.95`, InsetTint `1,1,1`,
-BorderTint `0.8,0.8,0.8`. The Modern surface tokens are
+WindowTint `1,1,1`, InsetTint `1,1,1`,
+BorderTint `0.85,0.85,0.85`. The Modern surface tokens are
 in section 7. The generator script holds the same
 values as hex (`set_midnight`, `set_warm`, `set_light`,
 `set_dark_classic`, `set_midnight_classic`).
