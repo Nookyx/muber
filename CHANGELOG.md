@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.2
+
+- MUB-134 Phase 2: Appearance Modern now restyles the whole window in Standard layout: a flat surface shell with a header bar, a read-only status pill mirroring the Find status row, flat buttons and raised cards, uppercase Accent headers, and a three-band Find filter stack with 36px rows; Favorites, My Portals, Statistics and Settings take their Modern geometry too. The Dark theme is darkened so Dark and Light read as opposites instead of two shades of the same art. No wire or saved-variable change; Layout is still Standard only, other layout values rebuild with the Standard arrangement for now.
+
 ## 0.19.0-beta.1
 
 - MUB-134 Phase 1: the Settings Appearance section now has three dropdowns - Appearance (Default, Modern), Theme (Dark, Midnight, Warm Tavern, High Contrast, Light) and Layout (Standard, Sidebar, Cards, Split). Only the axes are in place: Dark is the renamed Classic theme, Light joins the palettes, and picking a value rebuilds the window; the Modern skin and the Sidebar, Cards and Split layouts land in the following phases. Saved variables: schemaVersion 21, new settings.appearance and settings.layout, saved theme "Classic" upgrades to "Dark". No wire change.
