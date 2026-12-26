@@ -6,7 +6,7 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-132
+Next ticket id: MUB-134
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -43,3 +43,5 @@ Next ticket id: MUB-132
 | MUB-129 | feature | Favorites filter row: search by name, Online only, Offering only, Rating select | awaiting confirmation | MUB-129-favorites-filters.md | Implemented per spec (runtime-only state, headers/scroll shift down). Shipped in 0.18.0-beta.4; in-game proof pending. |
 | MUB-130 | bug | playtest seed /run lines flaky (brace typos slip into chat writeups) | awaiting confirmation | - | tools/check.lua parses the seven seed lines from the playtest skill (loadstring, count, 255-char cap) Implemented: check 9 parses the seven seed lines (loadstring, count, 255-char cap); negative-tested. Shipped in 0.18.0-beta.4; in-game proof pending. |
 | MUB-131 | feature | dungeon swirl icon in front of the Main Frame header row ("Muber - Mage Uber") | awaiting confirmation | - | Same `dungeon` atlas as the TOC IconAtlas; 24px, midpoint-anchored right of the title text. UI-only.  Shipped in 0.18.0-beta.4; in-game proof pending. |
+| MUB-132 | feature | Requests tab: 0g renders green FREE and food/water show their price | open | - | Portal price 0 -> green FREE (not golden 0g); each requested eat shows its price (xg gold or green FREE) from the driver's own offer price. Display only; incoming record shape unchanged. |
+| MUB-133 | feature | My Portals: default price 0 shows FREE; free-portals check sets default to 0; Muber Eats gets a default price and a free checkbox | open | MUB-133-eats-default-free.md | Mirrors the portal default/free behaviour for Muber Eats (additive saved-variable fields, schema 20; wire shape unchanged). |

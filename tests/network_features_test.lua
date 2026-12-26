@@ -26,12 +26,12 @@ T.test("MUB-34: the beacon carries Muber Eats offers and they land on the listin
     T.ok(mageServices.SetMuberEatsPrice("water", "2"))
     T.settle(world)
     beacon = Beacons.BuildBeacon()
-    T.eq(beacon[8], "0", "checked food with an empty price rides as free")
+    T.eq(beacon[8], "1", "checked food with an empty price rides the eats default")
     T.eq(beacon[9], "2", "the water price rides as a string")
 
     local listing = customer.env.Muber.State.listings.testa
     T.ok(listing, "the customer has the listing")
-    T.eq(listing.food, "0", "the free food offer lands on the listing")
+    T.eq(listing.food, "1", "the food offer rides the eats default")
     T.eq(listing.water, "2", "the priced water offer lands on the listing")
 
     -- Unchecking an offer hides it from the wire.

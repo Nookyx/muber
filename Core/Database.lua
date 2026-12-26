@@ -105,6 +105,15 @@ function Database.Initialize()
     MuberDB.offerWater = not not MuberDB.offerWater
     MuberDB.foodPrice = UtilMod.SanitizeGoldText(MuberDB.foodPrice)
     MuberDB.waterPrice = UtilMod.SanitizeGoldText(MuberDB.waterPrice)
+    -- The Muber Eats default price and free switch (schema 20), sanitized
+    -- like the portal default. An empty own-price box falls back to the
+    -- default; the free switch stashes the previous default so unchecking
+    -- restores it. The stash fields survive only while their switch is on.
+    MuberDB.eatsDefaultPrice = UtilMod.ClampGold(MuberDB.eatsDefaultPrice, 1)
+    MuberDB.eatsFree = not not MuberDB.eatsFree
+    if MuberDB.eatsFreeStashDefaultPrice ~= nil then
+        MuberDB.eatsFreeStashDefaultPrice = UtilMod.ClampGold(MuberDB.eatsFreeStashDefaultPrice, 1)
+    end
 
     -- The driver note (schema 16). SanitizeNote is the single cap
     -- writer (whitespace collapse, the NoteMaxChars limit); a corrupt or
@@ -161,6 +170,9 @@ function Database.Initialize()
     if previousDefaultPrice == nil and previousPrice ~= nil then MuberDB.defaultPrice = previousPrice end
     MuberDB.defaultPrice = UtilMod.ClampGold(MuberDB.defaultPrice, 1)
     MuberDB.free = not not MuberDB.free
+    if MuberDB.freeStashDefaultPrice ~= nil then
+        MuberDB.freeStashDefaultPrice = UtilMod.ClampGold(MuberDB.freeStashDefaultPrice, 1)
+    end
     MuberDB.online = false -- Advertising always requires an explicit action after login.
     MuberDB.schemaVersion = ConstantsMod.Defaults.schemaVersion
 

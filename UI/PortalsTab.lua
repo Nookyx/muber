@@ -282,6 +282,12 @@ function UI:BuildPortalsTab(addTab)
         self.defaultPriceGLabel:ClearAllPoints()
         self.defaultPriceGLabel:SetPoint("LEFT", self.defaultPriceEdit, "RIGHT", 4, 0)
         self.defaultPriceGLabel:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
+        -- A 0 default replaces the "g" with a green FREE, same as the
+        -- portal and Muber Eats rows; RefreshPortals swaps the two.
+        self.defaultFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 186, -558, 50, "GameFontHighlight")
+        self.defaultFreeLabel:ClearAllPoints()
+        self.defaultFreeLabel:SetPoint("LEFT", self.defaultPriceEdit, "RIGHT", 4, 0)
+        self.defaultFreeLabel:Hide()
 
         self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.freeCheck:SetSize(24, 24)
@@ -345,9 +351,9 @@ function UI:BuildPortalsTab(addTab)
         self.offerFoodCheck:SetScript("OnClick", SafeClick(function()
             ServicesMod.SetMuberEats("food", not MuberDB.offerFood)
         end))
-        SetControlTooltip(self.offerFoodCheck, "Offer conjured food with your portals. 0 means free. Checking with an empty box sets the price to 0.")
+        SetControlTooltip(self.offerFoodCheck, "Offer conjured food with your portals. 0 means free. An empty price box uses the Muber Eats default price.")
         self.foodEdit = CreateNumericEditBox(portals, 40, MuberDB.foodPrice,
-            "Enter the food price in gold, up to two decimals. 0 means free.",
+            "Enter the food price in gold, up to two decimals. 0 means free. Leave empty to use the Muber Eats default price.",
             function(self, text)
                 if ServicesMod.SetMuberEatsPrice("food", text) then self.lastText = text end
             end)
@@ -377,9 +383,9 @@ function UI:BuildPortalsTab(addTab)
         self.offerWaterCheck:SetScript("OnClick", SafeClick(function()
             ServicesMod.SetMuberEats("water", not MuberDB.offerWater)
         end))
-        SetControlTooltip(self.offerWaterCheck, "Offer conjured water with your portals. 0 means free. Checking with an empty box sets the price to 0.")
+        SetControlTooltip(self.offerWaterCheck, "Offer conjured water with your portals. 0 means free. An empty price box uses the Muber Eats default price.")
         self.waterEdit = CreateNumericEditBox(portals, 40, MuberDB.waterPrice,
-            "Enter the water price in gold, up to two decimals. 0 means free.",
+            "Enter the water price in gold, up to two decimals. 0 means free. Leave empty to use the Muber Eats default price.",
             function(self, text)
                 if ServicesMod.SetMuberEatsPrice("water", text) then self.lastText = text end
             end)
@@ -392,6 +398,45 @@ function UI:BuildPortalsTab(addTab)
         self.waterFreeLabel:ClearAllPoints()
         self.waterFreeLabel:SetPoint("LEFT", self.waterEdit, "RIGHT", 4, 0)
         self.waterFreeLabel:Hide()
+
+        -- The Muber Eats default/free line, mirroring the portal
+        -- free/default line on the same -553 band but in the right
+        -- column: coin + label + box + "g" first, then the free check.
+        -- An empty Food/Water box falls back to this default; checking
+        -- the free switch sets the field to 0 (and sends it) and
+        -- unchecking restores the previous default.
+        self.eatsDefaultCoin = portals:CreateTexture(nil, "ARTWORK")
+        self.eatsDefaultCoin:SetSize(24, 24)
+        self.eatsDefaultCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -553)
+        self.eatsDefaultCoin:SetTexture(ConstantsMod.CoinIcon)
+        self.eatsDefaultLabel = CreateLabel(portals, "Default price", 668, -558, 90, "GameFontNormal")
+        self.eatsDefaultLabel:ClearAllPoints()
+        self.eatsDefaultLabel:SetPoint("LEFT", self.eatsDefaultCoin, "RIGHT", 10, 0)
+        self.eatsDefaultEdit = CreateNumericEditBox(portals, 40, MuberDB.eatsDefaultPrice,
+            "Enter the default Muber Eats price in gold, up to two decimals. 0 means free. A food or water price box with its own price ignores the default; an empty box uses it.",
+            function(self, text)
+                if ServicesMod.SetEatsDefaultPrice(text) then self.lastText = text end
+            end)
+        self.eatsDefaultEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 746, -553)
+        self.eatsDefaultGLabel = CreateLabel(portals, "g", 790, -558, 12, "GameFontHighlight")
+        self.eatsDefaultGLabel:ClearAllPoints()
+        self.eatsDefaultGLabel:SetPoint("LEFT", self.eatsDefaultEdit, "RIGHT", 4, 0)
+        self.eatsDefaultGLabel:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
+        self.eatsDefaultFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 790, -558, 50, "GameFontHighlight")
+        self.eatsDefaultFreeLabel:ClearAllPoints()
+        self.eatsDefaultFreeLabel:SetPoint("LEFT", self.eatsDefaultEdit, "RIGHT", 4, 0)
+        self.eatsDefaultFreeLabel:Hide()
+
+        self.eatsFreeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
+        self.eatsFreeCheck:SetSize(24, 24)
+        self.eatsFreeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 808, -553)
+        self.eatsFreeCheck:SetScript("OnClick", SafeClick(function()
+            ServicesMod.SetEatsFree(not MuberDB.eatsFree)
+        end))
+        SetControlTooltip(self.eatsFreeCheck, "List every offered Muber Eats at 0 gold. Unchecking restores your saved default price.")
+        self.eatsFreeLabel = CreateLabel(portals, "Free Muber Eats (all prices 0)", 832, -551, 220, "GameFontHighlight")
+        self.eatsFreeLabel:ClearAllPoints()
+        self.eatsFreeLabel:SetPoint("LEFT", self.eatsFreeCheck, "RIGHT", 4, 0)
 
         -- The single global driver note. The note row harmonizes with the
         -- rest of the tab: the 24px icon on the left margin at x=14
@@ -587,6 +632,22 @@ function UI:RefreshPortals()
 
     self.freeCheck:SetChecked(not not MuberDB.free)
 
+    -- The default-price box resyncs through the typing guard (the free
+    -- check writes the field too), and a 0 default swaps the "g" for a
+    -- green FREE, same as every other price row.
+    if self.defaultPriceEdit.lastText == nil or self.defaultPriceEdit:GetText() == self.defaultPriceEdit.lastText then
+        local price = UtilMod.FormatGold(MuberDB.defaultPrice)
+        self.defaultPriceEdit:SetText(price)
+        self.defaultPriceEdit.lastText = price
+    end
+    if UtilMod.MuberEatsIsFree(MuberDB.defaultPrice) then
+        self.defaultFreeLabel:Show()
+        self.defaultPriceGLabel:Hide()
+    else
+        self.defaultFreeLabel:Hide()
+        self.defaultPriceGLabel:Show()
+    end
+
     -- The Muber Eats offer checks mirror the DB (the same resync
     -- pattern as freeCheck and the portal checks). The price boxes keep the
     -- typing guard of the portal price boxes: a network refresh must never
@@ -603,23 +664,39 @@ function UI:RefreshPortals()
         self.waterEdit.lastText = MuberDB.waterPrice or ""
     end
     -- The green FREE marker mirrors the rider's free reading: it shows
-    -- while the offer stands AND its price reads free, taking the "g"
-    -- suffix's place, so a free offer never hides behind an unexplained
-    -- zero. SetMuberEats and SetMuberEatsPrice both Refresh, so checking
-    -- and committing keep it in sync.
-    if MuberDB.offerFood and UtilMod.MuberEatsIsFree(MuberDB.foodPrice) then
+    -- while the offer stands AND its effective price reads free (an own
+    -- 0, an empty box over a 0 default, or free mode), taking the "g"
+    -- suffix's place. The setters all Refresh, so checking and
+    -- committing keep it in sync.
+    if MuberDB.offerFood and UtilMod.MuberEatsIsFree(ServicesMod.EatsPrice("food")) then
         self.foodFreeLabel:Show()
         self.foodGLabel:Hide()
     else
         self.foodFreeLabel:Hide()
         self.foodGLabel:Show()
     end
-    if MuberDB.offerWater and UtilMod.MuberEatsIsFree(MuberDB.waterPrice) then
+    if MuberDB.offerWater and UtilMod.MuberEatsIsFree(ServicesMod.EatsPrice("water")) then
         self.waterFreeLabel:Show()
         self.waterGLabel:Hide()
     else
         self.waterFreeLabel:Hide()
         self.waterGLabel:Show()
+    end
+    -- The eats default line mirrors the portal default line: the box
+    -- resyncs through the typing guard and a 0 default swaps the "g"
+    -- for FREE.
+    self.eatsFreeCheck:SetChecked(not not MuberDB.eatsFree)
+    if self.eatsDefaultEdit.lastText == nil or self.eatsDefaultEdit:GetText() == self.eatsDefaultEdit.lastText then
+        local price = UtilMod.FormatGold(MuberDB.eatsDefaultPrice)
+        self.eatsDefaultEdit:SetText(price)
+        self.eatsDefaultEdit.lastText = price
+    end
+    if UtilMod.MuberEatsIsFree(MuberDB.eatsDefaultPrice) then
+        self.eatsDefaultFreeLabel:Show()
+        self.eatsDefaultGLabel:Hide()
+    else
+        self.eatsDefaultFreeLabel:Hide()
+        self.eatsDefaultGLabel:Show()
     end
     -- The note box carries the same typing guard: a beacon-driven
     -- refresh resyncs an untouched box, never an in-progress edit.
@@ -662,7 +739,7 @@ function UI:RefreshPortals()
             -- bring and what it earns before accepting. A free eats
             -- price renders green FREE like the portal price.
             local function eatsText(kind, label)
-                local price = MuberDB[kind == "food" and "foodPrice" or "waterPrice"]
+                local price = ServicesMod.EatsPrice(kind)
                 if UtilMod.MuberEatsIsFree(price) then
                     return " + " .. label .. " " .. ThemeMod.PositiveCode() .. "FREE|r"
                 end

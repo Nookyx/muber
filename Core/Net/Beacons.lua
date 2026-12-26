@@ -45,11 +45,14 @@ local function ChannelFlag()
     return (at and Now() - at < 180 and TransportMod.OnNetwork()) and "1" or "0"
 end
 
--- The wire price for one offered Muber Eats. "" (never priced)
--- rides as "0" (free); anything else rides verbatim so the raw text the
--- provider typed reaches the rider unchanged.
+-- The wire price for one offered Muber Eats, through the one
+-- effective-price reader: an own price rides verbatim so the raw text
+-- the provider typed reaches the rider unchanged; an empty box rides
+-- the eats default price.
 local function MuberEatsWirePrice(priceKey)
-    local price = MuberDB and MuberDB[priceKey]
+    if not MuberDB then return "0" end
+    local price = ServicesMod.EatsPrice(priceKey == "foodPrice" and "food" or "water")
+    if type(price) == "number" then return UtilMod.FormatGold(price) end
     if type(price) == "string" and price ~= "" then return price end
     return "0"
 end

@@ -533,16 +533,21 @@ T.test("MUB-34: My Portals Muber Eats rows offer food and water with a price", f
     T.eq(ui.waterFreeLabel.shown, false, "no FREE marker while water is unoffered")
     T.eq(ui.waterGLabel.shown, true, "the water g suffix shows while unoffered")
 
-    -- Checking food offers it; an empty box commits as 0, and the green
-    -- FREE marker takes the "g" suffix's place so the free state is
-    -- unmistakable (beta.5 feedback: the old "empty means free" wording
-    -- hid the state behind an unexplained zero).
+    -- Checking food offers it; an empty box falls back to the eats
+    -- default price (1g), so the "g" suffix stays and no FREE marker
+    -- shows. A 0 eats default swaps in the green FREE marker.
     ui.offerFoodCheck:RunScript("OnClick")
     T.eq(mage.env.MuberDB.offerFood, true, "checking offers food")
-    T.eq(mage.env.MuberDB.foodPrice, "0", "an empty box rides as free")
+    T.eq(mage.env.MuberDB.foodPrice, "", "an empty box stays empty and uses the default")
     T.eq(ui.offerFoodCheck:GetChecked(), true, "the refresh re-syncs the check")
-    T.eq(ui.foodFreeLabel.shown, true, "the FREE marker shows for a free offer")
+    T.eq(ui.foodFreeLabel.shown, false, "a default-priced offer shows no FREE marker")
+    T.eq(ui.foodGLabel.shown, true, "the g suffix stays for a default-priced offer")
+    ui.eatsDefaultEdit:SetText("0")
+    ui.eatsDefaultEdit:RunScript("OnEditFocusLost")
+    T.eq(ui.foodFreeLabel.shown, true, "the FREE marker shows at a 0 eats default")
     T.eq(ui.foodGLabel.shown, false, "the g suffix yields to the FREE marker")
+    ui.eatsDefaultEdit:SetText("1")
+    ui.eatsDefaultEdit:RunScript("OnEditFocusLost")
 
     -- Typing a price commits on focus loss; the raw sanitized text stores
     -- (not the FormatGold rendering), so "2.5" never becomes "2.50". The
@@ -569,9 +574,9 @@ T.test("MUB-34: My Portals Muber Eats rows offer food and water with a price", f
     -- The water mirrors with its own switch and box.
     ui.offerWaterCheck:RunScript("OnClick")
     T.eq(mage.env.MuberDB.offerWater, true, "checking offers water")
-    T.eq(mage.env.MuberDB.waterPrice, "0", "an empty water box rides as free")
-    T.eq(ui.waterFreeLabel.shown, true, "the water FREE marker shows for a free offer")
-    T.eq(ui.waterGLabel.shown, false, "the water g suffix yields to the FREE marker")
+    T.eq(mage.env.MuberDB.waterPrice, "", "an empty water box stays empty and uses the default")
+    T.eq(ui.waterFreeLabel.shown, false, "a default-priced water offer shows no FREE marker")
+    T.eq(ui.waterGLabel.shown, true, "the water g suffix stays for a default-priced offer")
     ui.waterEdit:SetText("2.5")
     ui.waterEdit:RunScript("OnEditFocusLost")
     T.eq(mage.env.MuberDB.waterPrice, "2.5", "the raw price text stores")

@@ -31,7 +31,7 @@ T.test("MuberDB initialized with defaults on ADDON_LOADED", function()
     T.settle(world)
     local db = client.env.MuberDB
     T.ok(type(db) == "table", "MuberDB is a table")
-    T.eq(db.schemaVersion, 19)
+    T.eq(db.schemaVersion, 20)
     T.eq(db.online, false)
     T.eq(db.free, false)
     T.eq(db.defaultPrice, 1)

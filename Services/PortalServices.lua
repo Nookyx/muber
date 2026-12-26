@@ -630,18 +630,76 @@ function Services.ResetPrice(portalCode)
     return true
 end
 
+-- The free-portals switch. Checking it sets the default price field
+-- to 0 (and broadcasts it); the previous default is stashed in the
+-- DB so unchecking restores it, reload included.
 function Services.SetFree(enabled)
-    MuberDB.free = not not enabled
+    enabled = not not enabled
+    if enabled and not MuberDB.free then
+        MuberDB.freeStashDefaultPrice = MuberDB.defaultPrice
+        MuberDB.defaultPrice = 0
+    elseif not enabled and MuberDB.free then
+        MuberDB.defaultPrice = MuberDB.freeStashDefaultPrice or 1
+        MuberDB.freeStashDefaultPrice = nil
+    end
+    MuberDB.free = enabled
     if MuberDB.online then Services.BroadcastListing(true) end
-    UtilMod.Print(MuberDB.free and "All listed portals are now free." or "Paid portal prices are active.")
+    UtilMod.Print(enabled and "All listed portals are now free." or "Paid portal prices are active.")
     NS.Mod("UI.MainFrame"):Refresh()
 end
 
--- The Muber Eats offer switches (kind "food" or "water"). Checking
--- normalizes an empty price to "0" (free) so the wire always carries a price
--- string when the offer stands; unchecking keeps the price string for the
--- next check. The beacon tail carries the offers; riders request them per
--- booking through RequestPortal's Muber Eats flag.
+-- The effective Muber Eats price for one kind: the own price string
+-- when non-empty, else the eats default price (a number). Every eats
+-- price reader (wire, FREE markers, request rows) goes through this,
+-- so an empty box means the default everywhere.
+function Services.EatsPrice(kind)
+    local priceKey = kind == "food" and "foodPrice" or kind == "water" and "waterPrice" or nil
+    if not priceKey then return nil end
+    local own = MuberDB[priceKey]
+    if type(own) == "string" and own ~= "" then return own end
+    return MuberDB.eatsDefaultPrice
+end
+
+-- The Muber Eats default price: the fallback for an empty own-price
+-- box. Same commit rules as the portal default (SetPrice(nil, ...)).
+function Services.SetEatsDefaultPrice(text)
+    local price = tonumber(text)
+    if not price or price < 0 or price > ConstantsMod.PriceMaxGold then
+        UtilMod.Print("Enter a gold price from 0 to " .. UtilMod.FormatGold(ConstantsMod.PriceMaxGold) ..
+            " (up to two decimals, e.g. 0.50).")
+        return false
+    end
+    MuberDB.eatsDefaultPrice = UtilMod.ClampGold(price)
+    UtilMod.Print("Default Muber Eats price set to " .. UtilMod.FormatGold(MuberDB.eatsDefaultPrice) .. "g.")
+    if MuberDB.online then Services.BroadcastListing(true) end
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+-- The Muber Eats free switch, mirroring SetFree: checking sets the
+-- eats default price field to 0 (and broadcasts it); unchecking
+-- restores the stashed previous default.
+function Services.SetEatsFree(enabled)
+    enabled = not not enabled
+    if enabled and not MuberDB.eatsFree then
+        MuberDB.eatsFreeStashDefaultPrice = MuberDB.eatsDefaultPrice
+        MuberDB.eatsDefaultPrice = 0
+    elseif not enabled and MuberDB.eatsFree then
+        MuberDB.eatsDefaultPrice = MuberDB.eatsFreeStashDefaultPrice or 1
+        MuberDB.eatsFreeStashDefaultPrice = nil
+    end
+    MuberDB.eatsFree = enabled
+    if MuberDB.online then Services.BroadcastListing(true) end
+    UtilMod.Print(enabled and "All offered Muber Eats are now free." or "Paid Muber Eats prices are active.")
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+-- The Muber Eats offer switches (kind "food" or "water"). An empty
+-- price box falls back to the eats default price (Services.EatsPrice);
+-- unchecking keeps the price string for the next check. The beacon
+-- tail carries the offers; riders request them per booking through
+-- RequestPortal's Muber Eats flag.
 function Services.SetMuberEats(kind, offered)
     local priceKey, offerKey, label
     if kind == "food" then
@@ -652,7 +710,6 @@ function Services.SetMuberEats(kind, offered)
         return false
     end
     MuberDB[offerKey] = not not offered
-    if MuberDB[offerKey] and MuberDB[priceKey] == "" then MuberDB[priceKey] = "0" end
     if MuberDB.online then Services.BroadcastListing(true) end
     UtilMod.Print(MuberDB[offerKey] and (label .. " will be offered with the portal service.")
         or (label .. " offer withdrawn."))

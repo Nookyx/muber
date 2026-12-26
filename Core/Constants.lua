@@ -286,10 +286,15 @@ NS.RequestSounds = {
 NS.DefaultRequestSoundKit = "IG_PLAYER_INVITE"
 
 NS.Defaults = {
-    schemaVersion = 19,
+    schemaVersion = 20,
     online = false,
     free = false,
     defaultPrice = 1,
+    -- The default prices stashed while a free switch is on, so
+    -- unchecking restores the previous default instead of losing it
+    -- (schema 20). nil while the switch is off.
+    freeStashDefaultPrice = nil,
+    eatsFreeStashDefaultPrice = nil,
     prices = {},
     -- The single global driver note (schema 16). One free-form line (max
     -- NS.NoteMaxChars) that rides the D beacon's field 10 and shows in the
@@ -309,6 +314,12 @@ NS.Defaults = {
     offerWater = false,
     foodPrice = "",
     waterPrice = "",
+    -- The Muber Eats default price (schema 20): an empty own-price box
+    -- falls back to it, mirroring the portal defaultPrice. eatsFree is
+    -- the Muber Eats free switch; checking it sets the default to 0
+    -- and restores the stashed previous default on uncheck.
+    eatsDefaultPrice = 1,
+    eatsFree = false,
     destinations = {},
     incoming = {},
     outgoing = {},
