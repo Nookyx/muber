@@ -81,6 +81,7 @@ T.test("MUB-134 Phase 2: Modern Find uses the three-band stack", function()
     T.eq(ui.requestButton:GetNormalTexture().colorTexture[1], 0.85, "primary button fills Accent")
     T.eq(ui.requestButton:GetHighlightTexture().colorTexture[4], 0.15, "flat hover is Accent at 0.15")
     T.eq(ui.requestButton:GetPushedTexture().colorTexture[4], 0.25, "flat pushed is Accent at 0.25")
+    T.eq(ui.requestButton:GetFontString().textColor[1], 0, "primary button text takes AccentText")
     T.clean(world)
 end)
 

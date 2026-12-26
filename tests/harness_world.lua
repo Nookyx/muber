@@ -132,6 +132,14 @@ function frameMeta:GetNormalTexture() return self._normalTex end
 function frameMeta:GetPushedTexture() return self._pushedTex end
 function frameMeta:GetHighlightTexture() return self._highlightTex end
 function frameMeta:GetDisabledTexture() return self._disabledTex end
+-- Buttons own one FontString for their label; cache it so the
+-- text color persists across SetText calls like on the client.
+function frameMeta:GetFontString()
+    if not self._fontString then
+        self._fontString = self:CreateFontString(nil, "OVERLAY")
+    end
+    return self._fontString
+end
 function frameMeta:SetColorTexture(...)
     -- Mirror the client: SetColorTexture needs colorR/G/B (alpha optional).
     -- Lua truncates a function call that is not the last argument to a single

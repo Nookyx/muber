@@ -138,7 +138,12 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
         if primary then
             normal:SetColorTexture(accent[1], accent[2], accent[3], 1)
             local accentText = ThemeMod.AccentText()
-            button:SetTextColor(accentText[1], accentText[2], accentText[3])
+            -- Buttons carry no SetTextColor of their own: the text
+            -- color lives on the button's FontString (SimpleButtonAPI).
+            local fontString = type(button.GetFontString) == "function" and button:GetFontString() or nil
+            if fontString then
+                fontString:SetTextColor(accentText[1], accentText[2], accentText[3])
+            end
         end
     else
         button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
