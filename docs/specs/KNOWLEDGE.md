@@ -291,6 +291,11 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   the SavedVariables file are dead on arrival. Playtest request seeds
   are runtime-only `/run` lines (favorites and stats still go through
   `tools/seed.lua`). (beta.11 feedback; tools/seed.lua, playtest skill)
+- Seed builds are local only: `Core/Seed.lua` auto-seeds on login via
+  the `playtestSeed` flag and re-seeds with `/muber seed`. The
+  `tools/seed-build` switch file (untracked, never packaged) keeps it
+  in local packages; both gates refuse it for non-prerelease versions,
+  so published releases always strip seed code. (MUB-130, beta.7)
 - `docs/archive/` was retired: closed proof and decision history are
   deleted on close (git history retains the text), durable facts move
   here, and `docs/DECISIONS.md` holds only the current cycle. No

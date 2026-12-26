@@ -69,3 +69,9 @@ Beta.4 feedback round (2026-12-26): the Zone column needs a
 32-char name ("Stranglethorn Vale" barely fit 118px) and the note
 column tightens. Zone width 118 to 210, portal cells 458, note
 776/312: the fifth cell's widest FREE price still clears the note.
+
+Beta.7 feedback round (2026-12-26): the note lives in the table's
+Note column (the under-list note line was removed in MUB-36); the
+Zone column (210px) reads too wide and the icon-to-price gap is
+tight. Zone 210 to 200, portal cells 458 to 448, note 776/322,
+cell price gap 4 to 2px; proof pending on the next beta.

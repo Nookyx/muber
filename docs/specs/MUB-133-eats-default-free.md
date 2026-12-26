@@ -85,3 +85,8 @@ strings untouched.
   checkbox on the -553 line, g/FREE anchors midpoint to the edit.
 - Both gates green; in-game proof on the next beta (My Portals tab,
   single client).
+
+Beta.7 feedback round (2026-12-26): the eats Default Price label
+overlapped its price box. The box moves 746 to 762 (label ends at
+758) and the free check 848 to 864 (FREE label ends at 856);
+proof pending on the next beta.
