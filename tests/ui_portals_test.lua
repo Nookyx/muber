@@ -380,7 +380,7 @@ T.test("MUB-40: the default price and the free-portals check share one left-colu
     T.eq(g.points[1][5], 0, "the g rides the box's vertical center")
 
     -- The check follows the price block and stays left of the divider.
-    T.eq(check.points[1][4], 204, "the free check follows the price block")
+    T.eq(check.points[1][4], 244, "the free check clears the default FREE label")
     T.eq(check.points[1][5], -553, "the check sits on the free/default line")
     T.ok(g.points[1][4] + g.width < check.points[1][4],
         "the price block stays left of the check")
@@ -495,8 +495,10 @@ T.test("MUB-9: the request row centres its text and buttons on the 22px row", fu
     T.eq(row.label.points[1][3], "LEFT", "left edge to left edge")
     T.eq(row.label.points[1][4], 0, "at the row's left edge")
     T.eq(row.label.points[1][5], 0, "on the row's vertical centre")
-    T.eq(row.accept.points[1][2], row.label, "Accept chains to the label's right edge")
-    T.eq(row.accept.points[1][3], "RIGHT", "from its right edge midpoint")
+    T.eq(row.accept.points[1][1], "TOPLEFT", "Accept anchors to the row holder")
+    T.eq(row.accept.points[1][2], row, "Accept is relative to its row")
+    T.eq(row.accept.points[1][4], 620, "Accept sits at a fixed x")
+    T.eq(row.accept.points[1][5], 0, "Accept rides the row top")
     T.eq(row.accept.height, 22, "the button is the row's full height")
     T.eq(row.decline.points[1][2], row.accept, "Decline chains to Accept")
     T.eq(row.decline.height, 22, "the button is the row's full height")

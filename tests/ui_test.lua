@@ -445,8 +445,8 @@ T.test("the window content spans the full width", function()
     -- row's right margin.
     local requestRow = ui.requestRows[1]
     T.eq(requestRow.label.width, nil, "the request label auto-sizes to its text")
-    T.eq(requestRow.accept.points[1][1], "LEFT", "Accept anchors to the label")
-    T.eq(requestRow.accept.points[1][2], requestRow.label, "Accept anchors to the request label")
+    T.eq(requestRow.accept.points[1][1], "TOPLEFT", "Accept anchors to the row holder")
+    T.eq(requestRow.accept.points[1][2], requestRow, "Accept is relative to its row")
     T.eq(requestRow.decline.points[1][1], "LEFT", "Decline anchors to the label row")
     T.eq(requestRow.decline.points[1][2], requestRow.accept, "Decline anchors to Accept")
 

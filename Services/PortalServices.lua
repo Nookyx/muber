@@ -660,6 +660,20 @@ function Services.EatsPrice(kind)
     return MuberDB.eatsDefaultPrice
 end
 
+-- The total a request costs: the portal price plus the price of
+-- each requested Muber Eats. The friendly whispers state this total,
+-- so the rider hears one number that matches the request row. The
+-- caller supplies the eats prices: the rider reads the listing's
+-- advertised food/water, the driver reads its own EatsPrice.
+local function RequestTotal(portalPrice, muberEats, foodPrice, waterPrice)
+    local total = tonumber(portalPrice) or 0
+    if muberEats then
+        if muberEats:find("F", 1, true) then total = total + (tonumber(foodPrice) or 0) end
+        if muberEats:find("W", 1, true) then total = total + (tonumber(waterPrice) or 0) end
+    end
+    return total
+end
+
 -- The Muber Eats default price: the fallback for an empty own-price
 -- box. Same commit rules as the portal default (SetPrice(nil, ...)).
 function Services.SetEatsDefaultPrice(text)
@@ -856,8 +870,10 @@ function Services.RequestPortal(mage, portalCode, muberEats)
     if muberEats then BumpStats("rider", "muberEatsRequested", portalCode) end
     UtilMod.Print("Portal request sent to " .. UtilMod.ShortName(mage) .. ".")
     -- A short friendly note so the mage knows the destination and
-    -- the price the requester pays. Plain chat, never the booking path.
-    ChatWhisper(target, "Hi! I'd like a portal to " .. portal.name .. ". Happy to pay " .. UtilMod.FormatGold(price) .. "g.")
+    -- the total the requester pays (portal plus requested eats).
+    -- Plain chat, never the booking path.
+    ChatWhisper(target, "Hi! I'd like a portal to " .. portal.name .. ". Happy to pay " ..
+        UtilMod.FormatGold(RequestTotal(price, muberEats, listing.food, listing.water)) .. "g.")
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
@@ -896,11 +912,13 @@ function Services.ReplyToRequest(requestOrIndex, accept)
             -- A booking that carried a Muber Eats request also counts
             -- as a Muber Eats served; a plain booking counts as the portal only.
             if muberEats then BumpStats("provider", "muberEats", portalCode) end
-            -- A short friendly reply with the destination and the price
-            -- the requester pays. Plain chat, never the booking path.
+            -- A short friendly reply with the destination and the total
+            -- the requester pays (portal plus requested eats). Plain
+            -- chat, never the booking path.
             local portal = ConstantsMod.PortalByCode[portalCode]
             ChatWhisper(customer, "Sure! Portal to " .. (portal and portal.name or portalCode) ..
-                " for " .. UtilMod.FormatGold(price or 0) .. "g.")
+                " for " .. UtilMod.FormatGold(RequestTotal(price, muberEats,
+                    Services.EatsPrice("food"), Services.EatsPrice("water"))) .. "g.")
             -- MUB-69: the invite rides with the accept, after the confirmation
             -- whisper, so the rider gets the invite and the terms together.
             -- The print follows the invite's real outcome: in combat the

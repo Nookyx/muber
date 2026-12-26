@@ -102,12 +102,13 @@ T.test("MUB-133: the Muber Eats default/free line mirrors the portal line", func
     ui:SelectTab("portals")
 
     T.eq(ui.eatsDefaultCoin.points[1][4], 634, "the eats coin fronts the right column")
-    T.eq(ui.eatsDefaultCoin.points[1][5], -553, "the eats default line rides the portal free/default band")
+    T.eq(ui.eatsDefaultCoin.points[1][5], -507, "the eats default line sits one gap below the water row")
     T.eq(ui.eatsDefaultEdit.points[1][4], 746, "the eats default box aligns with the food/water boxes")
-    T.eq(ui.eatsDefaultEdit.points[1][5], -553, "the eats default box sits on the line")
+    T.eq(ui.eatsDefaultEdit.points[1][5], -507, "the eats default box sits on the line")
     T.eq(ui.eatsDefaultFreeLabel.points[1][2], ui.eatsDefaultEdit, "the eats default FREE marker anchors to its box")
-    T.eq(ui.eatsFreeCheck.points[1][4], 808, "the eats free check follows the g position")
-    T.eq(ui.eatsFreeCheck.points[1][5], -553, "the eats free check sits on the line")
+    T.eq(ui.eatsFreeCheck.points[1][4], 848, "the eats free check clears the FREE label")
+    T.eq(ui.eatsFreeCheck.points[1][5], -507, "the eats free check sits on the line")
+    T.eq(ui.freeCheck.points[1][4], 244, "the portal free check clears the default FREE label")
     T.eq(ui.eatsFreeLabel.points[1][2], ui.eatsFreeCheck, "the eats free label anchors LEFT to its check")
 
     -- An empty food price falls back to the eats default: at default 0

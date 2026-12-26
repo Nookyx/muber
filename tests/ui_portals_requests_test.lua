@@ -39,6 +39,49 @@ T.test("MUB-132: a 0g request renders green FREE, a paid one keeps golden gold",
     T.clean(world)
 end)
 
+T.test("MUB-132: the row shows the total gold price before fixed-position buttons", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local NS = client.env.Muber
+    local db = client.env.MuberDB
+    db.foodPrice = "2"
+    db.waterPrice = "1"
+    inject(db, "Eats Rider", "SW", 3, "FW")
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+    ui:Refresh()
+
+    local text = ui.requestRows[1].label.text
+    T.ok(text:find("Total:", 1, true), "the row carries a total")
+    T.ok(text:find(NS.Constants.GoldCode .. "6g", 1, true), "the total is portal plus food plus water")
+    local row = ui.requestRows[1]
+    T.eq(row.accept.points[1][1], "TOPLEFT", "Accept anchors to the row holder")
+    T.eq(row.accept.points[1][2], row, "Accept is relative to its row")
+    T.eq(row.accept.points[1][4], 620, "Accept sits at a fixed x")
+    T.eq(row.accept.points[1][5], 0, "Accept rides the row top")
+    T.eq(row.decline.points[1][2], row.accept, "Decline chains to Accept")
+    T.eq(row.decline.points[1][4], 8, "Decline follows Accept at a fixed gap")
+    T.clean(world)
+end)
+
+T.test("MUB-132: a request whose total is zero shows a green FREE total", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local NS = client.env.Muber
+    local db = client.env.MuberDB
+    db.eatsDefaultPrice = 0
+    inject(db, "Free Rider", "SW", 0, "FW")
+    local ui = openWindow(client)
+    ui:SelectTab("portals")
+    ui:Refresh()
+    local text = ui.requestRows[1].label.text
+    T.ok(text:find("Total:", 1, true), "a free request still carries a total")
+    T.ok(text:find(NS.Theme.PositiveCode() .. "FREE", 1, true), "a zero total renders green FREE")
+    T.clean(world)
+end)
+
 T.test("MUB-132: requested food and water show the driver's own prices", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })

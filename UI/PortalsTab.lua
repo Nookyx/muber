@@ -291,7 +291,7 @@ function UI:BuildPortalsTab(addTab)
 
         self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.freeCheck:SetSize(24, 24)
-        self.freeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 204, -553)
+        self.freeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 244, -553)
         self.freeCheck:SetScript("OnClick", SafeClick(function()
             ServicesMod.SetFree(not MuberDB.free)
         end))
@@ -400,14 +400,14 @@ function UI:BuildPortalsTab(addTab)
         self.waterFreeLabel:Hide()
 
         -- The Muber Eats default/free line, mirroring the portal
-        -- free/default line on the same -553 band but in the right
+        -- free/default line on the same -507 band but in the right
         -- column: coin + label + box + "g" first, then the free check.
         -- An empty Food/Water box falls back to this default; checking
         -- the free switch sets the field to 0 (and sends it) and
         -- unchecking restores the previous default.
         self.eatsDefaultCoin = portals:CreateTexture(nil, "ARTWORK")
         self.eatsDefaultCoin:SetSize(24, 24)
-        self.eatsDefaultCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -553)
+        self.eatsDefaultCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -507)
         self.eatsDefaultCoin:SetTexture(ConstantsMod.CoinIcon)
         self.eatsDefaultLabel = CreateLabel(portals, "Default price", 668, -558, 90, "GameFontNormal")
         self.eatsDefaultLabel:ClearAllPoints()
@@ -417,7 +417,7 @@ function UI:BuildPortalsTab(addTab)
             function(self, text)
                 if ServicesMod.SetEatsDefaultPrice(text) then self.lastText = text end
             end)
-        self.eatsDefaultEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 746, -553)
+        self.eatsDefaultEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 746, -507)
         self.eatsDefaultGLabel = CreateLabel(portals, "g", 790, -558, 12, "GameFontHighlight")
         self.eatsDefaultGLabel:ClearAllPoints()
         self.eatsDefaultGLabel:SetPoint("LEFT", self.eatsDefaultEdit, "RIGHT", 4, 0)
@@ -429,7 +429,7 @@ function UI:BuildPortalsTab(addTab)
 
         self.eatsFreeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.eatsFreeCheck:SetSize(24, 24)
-        self.eatsFreeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 808, -553)
+        self.eatsFreeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 848, -507)
         self.eatsFreeCheck:SetScript("OnClick", SafeClick(function()
             ServicesMod.SetEatsFree(not MuberDB.eatsFree)
         end))
@@ -492,15 +492,13 @@ function UI:BuildPortalsTab(addTab)
             -- hover highlight (the child buttons still own their clicks).
             rowHolder:EnableMouse(true)
             AddRowHover(rowHolder)
-            -- The label auto-sizes to its text (MUB-9): the fixed 1052px
-            -- box left the buttons floating far past the end of a short
-            -- request. Accept and Decline anchor to the label's right edge
-            -- and travel with it, so the controls sit beside the text at
-            -- any request length. The label anchors LEFT-to-LEFT so its
-            -- edge midpoint carries the row's vertical centre: the text
-            -- centres on the 22px row instead of hanging at its top, and
-            -- the 22px buttons chained to its right edge midpoint centre
-            -- exactly on the row inside the hover highlight.
+            -- The label anchors LEFT-to-LEFT so its edge midpoint
+            -- carries the row's vertical centre. Accept and Decline
+            -- sit at a fixed x (620): far enough right that the longest
+            -- request text (25-char customer, Thunder Bluff, both
+            -- eats priced, plus the total) clears them, but not pushed
+            -- to the right edge, so the controls stay beside the data
+            -- instead of floating past a short request.
             rowHolder.label = CreateLabel(rowHolder, "", 0, 0, nil, "GameFontHighlight")
             rowHolder.label:ClearAllPoints()
             rowHolder.label:SetPoint("LEFT", rowHolder, "LEFT", 0, 0)
@@ -509,7 +507,7 @@ function UI:BuildPortalsTab(addTab)
             -- so a stale row index can never fire ReplyToRequest.
             rowHolder.accept = CreateButton(rowHolder, "Accept", 0, 0, 72, 22, function() end)
             rowHolder.accept:ClearAllPoints()
-            rowHolder.accept:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
+            rowHolder.accept:SetPoint("TOPLEFT", rowHolder, "TOPLEFT", 620, 0)
             rowHolder.decline = CreateButton(rowHolder, "Decline", 0, 0, 84, 22, function() end)
             rowHolder.decline:ClearAllPoints()
             rowHolder.decline:SetPoint("LEFT", rowHolder.accept, "RIGHT", 8, 0)
@@ -746,15 +744,31 @@ function UI:RefreshPortals()
                 return " + " .. label .. " " .. ConstantsMod.GoldCode .. UtilMod.FormatGold(tonumber(price)) .. "g|r"
             end
             local muberEatsNote = ""
+            local total = request.price or 0
             if request.muberEats then
-                if request.muberEats:find("F", 1, true) then muberEatsNote = muberEatsNote .. eatsText("food", "food") end
-                if request.muberEats:find("W", 1, true) then muberEatsNote = muberEatsNote .. eatsText("water", "water") end
+                if request.muberEats:find("F", 1, true) then
+                    muberEatsNote = muberEatsNote .. eatsText("food", "food")
+                    total = total + (tonumber(ServicesMod.EatsPrice("food")) or 0)
+                end
+                if request.muberEats:find("W", 1, true) then
+                    muberEatsNote = muberEatsNote .. eatsText("water", "water")
+                    total = total + (tonumber(ServicesMod.EatsPrice("water")) or 0)
+                end
+            end
+            -- The total (portal plus requested eats) closes the row,
+            -- before the fixed-position buttons. A zero total renders
+            -- green FREE like every other free price.
+            local totalText
+            if UtilMod.MuberEatsIsFree(total) then
+                totalText = "  Total: " .. ThemeMod.PositiveCode() .. "FREE|r"
+            else
+                totalText = "  Total: " .. ConstantsMod.GoldCode .. UtilMod.FormatGold(total) .. "g|r"
             end
             -- Mage blue on the customer name (MUB-60), like every other
             -- list that identifies a mage.
             row.label:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(request.customer) .. "|r  to " ..
                 (portal and portal.name or request.portalCode) .. "  " ..
-                priceText .. muberEatsNote)
+                priceText .. muberEatsNote .. totalText)
             row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
             row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
             SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")
