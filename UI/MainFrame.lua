@@ -10,11 +10,12 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-local UI = NS.Module("UI.MainFrame", { "Core.Constants", "Core.Layout", "Core.Util", "Services.PortalServices", "UI.Widgets" })
+local UI = NS.Module("UI.MainFrame", { "Core.Constants", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "UI.Widgets" })
 NS.UI = UI
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local LayoutMod = NS.Mod("Core.Layout")
+local AppearanceMod = NS.Mod("Core.Appearance")
 local ThemeMod = NS.Mod("Core.Theme")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local WidgetsMod = NS.Mod("UI.Widgets")
@@ -42,17 +43,24 @@ local CONTENT_HEIGHT = FRAME_HEIGHT + CONTENT_TOP - 12
 -- risk on Forever), 20x20 icon, label, hover highlight and a gold selected
 -- underline. The icon spec comes from Constants.TabIcons: a texture path or
 -- the per-faction portal atlas.
-local function CreateTabButton(parent, id, label, iconSpec, x)
+local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop)
+    tabHeight = tabHeight or TAB_HEIGHT
+    tabTop = tabTop or TAB_TOP
     local button = CreateFrame("Button", nil, parent)
-    button:SetSize(TAB_WIDTH, TAB_HEIGHT)
-    button:SetPoint("TOPLEFT", parent, "TOPLEFT", x, TAB_TOP)
+    button:SetSize(TAB_WIDTH, tabHeight)
+    button:SetPoint("TOPLEFT", parent, "TOPLEFT", x, tabTop)
     button:RegisterForClicks("LeftButtonUp")
 
     local highlight = button:CreateTexture(nil, "HIGHLIGHT")
-    highlight:SetSize(TAB_WIDTH, TAB_HEIGHT)
+    highlight:SetSize(TAB_WIDTH, tabHeight)
     highlight:SetPoint("TOPLEFT", button, "TOPLEFT")
-    local hoverColor = ThemeMod.Hover()
-    highlight:SetColorTexture(hoverColor[1], hoverColor[2], hoverColor[3], hoverColor[4])
+    if AppearanceMod.IsModern() then
+        local accent = ThemeMod.Accent()
+        highlight:SetColorTexture(accent[1], accent[2], accent[3], 0.12)
+    else
+        local hoverColor = ThemeMod.Hover()
+        highlight:SetColorTexture(hoverColor[1], hoverColor[2], hoverColor[3], hoverColor[4])
+    end
     -- Exposed so the full-width layout pass (after the last tab is added)
     -- can resize the highlight with the button.
     button.highlight = highlight
@@ -79,10 +87,15 @@ local function CreateTabButton(parent, id, label, iconSpec, x)
     local selectedBar = button:CreateTexture(nil, "ARTWORK")
     selectedBar:SetSize(TAB_WIDTH, 2)
     selectedBar:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT")
-    -- Index the gold components explicitly: an unpack(GoldColor) in a non-tail
-    -- position truncates to one value, which would hand SetColorTexture only
-    -- (gold[1], 1) and crash the window open on the client (MUB-67).
-    selectedBar:SetColorTexture(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3], 1)
+    if AppearanceMod.IsModern() then
+        local accent = ThemeMod.Accent()
+        selectedBar:SetColorTexture(accent[1], accent[2], accent[3], 1)
+    else
+        -- Index the gold components explicitly: an unpack(GoldColor) in a non-tail
+        -- position truncates to one value, which would hand SetColorTexture only
+        -- (gold[1], 1) and crash the window open on the client (MUB-67).
+        selectedBar:SetColorTexture(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3], 1)
+    end
     selectedBar:Hide()
 
     button:SetScript("OnClick", SafeClick(function() UI:SelectTab(id) end))
@@ -264,14 +277,50 @@ end
 function UI:Show()
     if not self.frame then
         frameCounter = frameCounter + 1
-        local frame = CreateFrame("Frame", "MuberMainFrame" .. frameCounter, UIParent, "BasicFrameTemplateWithInset")
-        -- The template inherits the default MEDIUM
-        -- strata, so other addons' frames covered the panel. DIALOG sits
-        -- above addon frames and their own raised strata, matching the
-        -- Blizzard popup layer the window should not hide under.
+        -- Geometry for this build: Modern and the layout axis move the
+        -- content frame and tab row; Default/Standard keeps the locals
+        -- above. Layouts other than Standard still share this shell in
+        -- Phase 2; their rail/grid builders land in later phases.
+        local modern = AppearanceMod.IsModern()
+        local geo = LayoutMod.CurrentGeometry()
+        local contentLeft, contentTop = geo.ContentLeft, geo.ContentTop
+        local contentWidth, contentHeight = geo.ContentWidth, geo.ContentHeight
+        local tabHeight, tabTop = geo.TabRowHeight, (modern and -56 or TAB_TOP)
+        local frame
+        if modern then
+            -- Plain frame, no Blizzard template: an opaque Surface fill,
+            -- a SurfaceBar header bar with a 1px Border foot, and the
+            -- flat status pill and x button built below.
+            frame = CreateFrame("Frame", "MuberMainFrame" .. frameCounter, UIParent)
+        else
+            frame = CreateFrame("Frame", "MuberMainFrame" .. frameCounter, UIParent, "BasicFrameTemplateWithInset")
+            -- The template inherits the default MEDIUM
+            -- strata, so other addons' frames covered the panel. DIALOG sits
+            -- above addon frames and their own raised strata, matching the
+            -- Blizzard popup layer the window should not hide under.
+            TintWindow(frame)
+        end
         frame:SetFrameStrata("DIALOG")
         frame:SetSize(FRAME_WIDTH, FRAME_HEIGHT)
-        TintWindow(frame)
+        if modern then
+            local surface = ThemeMod.Surface()
+            local surfaceFill = frame:CreateTexture(nil, "BACKGROUND")
+            surfaceFill:SetSize(FRAME_WIDTH, FRAME_HEIGHT)
+            surfaceFill:SetPoint("TOPLEFT", frame, "TOPLEFT")
+            surfaceFill:SetColorTexture(surface[1], surface[2], surface[3], 1)
+            self.surfaceFill = surfaceFill
+            local bar = ThemeMod.SurfaceBar()
+            local headerBar = frame:CreateTexture(nil, "BACKGROUND")
+            headerBar:SetSize(FRAME_WIDTH, 52)
+            headerBar:SetPoint("TOPLEFT", frame, "TOPLEFT")
+            headerBar:SetColorTexture(bar[1], bar[2], bar[3], 1)
+            local edge = ThemeMod.Border()
+            local headerEdge = frame:CreateTexture(nil, "BORDER")
+            headerEdge:SetSize(FRAME_WIDTH, 1)
+            headerEdge:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -52)
+            headerEdge:SetColorTexture(edge[1], edge[2], edge[3], 1)
+            self.modernHeaderBar = headerBar
+        end
         -- Drop shadow: a full-size black texture offset 2px down-right.
         -- Only the overhang peeks out past the frame art, the only shadow
         -- technique that works with plain textures. Theme-independent.
@@ -288,18 +337,22 @@ function UI:Show()
         -- window for now, yet the build and theme tokens stay in place
         -- so it can be drawn again without new plumbing. Show() here
         -- re-enables it.
-        local runeSize = math.floor(FRAME_WIDTH * 0.5)
-        local rune = frame:CreateTexture(nil, "ARTWORK")
-        rune:SetSize(runeSize, runeSize)
-        rune:SetPoint("CENTER", frame, "CENTER")
-        rune:SetTexture(ConstantsMod.StarIcon)
-        local runeColor = ThemeMod.Rune()
-        if type(rune.SetVertexColor) == "function" then
-            rune:SetVertexColor(runeColor[1], runeColor[2], runeColor[3])
+        if modern then
+            self.runeTex = nil
+        else
+            local runeSize = math.floor(FRAME_WIDTH * 0.5)
+            local rune = frame:CreateTexture(nil, "ARTWORK")
+            rune:SetSize(runeSize, runeSize)
+            rune:SetPoint("CENTER", frame, "CENTER")
+            rune:SetTexture(ConstantsMod.StarIcon)
+            local runeColor = ThemeMod.Rune()
+            if type(rune.SetVertexColor) == "function" then
+                rune:SetVertexColor(runeColor[1], runeColor[2], runeColor[3])
+            end
+            rune:SetAlpha(runeColor[4])
+            rune:Hide()
+            self.runeTex = rune
         end
-        rune:SetAlpha(runeColor[4])
-        rune:Hide()
-        self.runeTex = rune
         frame:SetPoint("CENTER")
         frame:SetMovable(true)
         frame:EnableMouse(true)
@@ -308,23 +361,64 @@ function UI:Show()
         frame:SetScript("OnDragStop", SafeClick(function(self) self:StopMovingOrSizing() end))
 
         local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        title:SetPoint("TOP", frame, "TOP", 0, -5)
+        if modern then
+            title:SetPoint("TOPLEFT", frame, "TOPLEFT", 16, -12)
+            local primary = ThemeMod.TextPrimary()
+            title:SetTextColor(primary[1], primary[2], primary[3])
+        else
+            title:SetPoint("TOP", frame, "TOP", 0, -5)
+        end
         title:SetText("Muber - Mage Uber")
         self.titleText = title
-        -- The dungeon swirl in front of the title: the same atlas the TOC
-        -- names as the addon-list IconAtlas. Its right edge anchors to the
-        -- title's left edge with a 0 y offset, so its vertical centre rides
-        -- the title's centre whatever the font metrics are. The SetAtlas
-        -- call is guarded: clients without Texture:SetAtlas (MUB-13) draw
-        -- nothing instead of erroring the window build.
-        local headerIcon = frame:CreateTexture(nil, "OVERLAY")
-        headerIcon:SetSize(24, 24)
-        headerIcon:SetPoint("RIGHT", title, "LEFT", -6, 0)
-        if headerIcon.SetAtlas then
-            pcall(headerIcon.SetAtlas, headerIcon, ConstantsMod.HeaderIcon, false)
+        if modern then
+            -- Status pill: a raised, bordered read-only mirror of the
+            -- Find status string (refreshed in RefreshFind). No controls.
+            local pill = CreateFrame("Frame", nil, frame)
+            pill:SetSize(160, 28)
+            pill:SetPoint("TOPLEFT", frame, "TOPLEFT", 1052, -12)
+            local raised = ThemeMod.SurfaceRaised()
+            local pillFill = pill:CreateTexture(nil, "BACKGROUND")
+            pillFill:SetSize(160, 28)
+            pillFill:SetPoint("TOPLEFT", pill, "TOPLEFT")
+            pillFill:SetColorTexture(raised[1], raised[2], raised[3], 1)
+            local edge = ThemeMod.Border()
+            local function pillStrip(w, h, point, x, y)
+                local tex = pill:CreateTexture(nil, "BORDER")
+                tex:SetSize(w, h)
+                tex:SetPoint(point, pill, point, x, y)
+                tex:SetColorTexture(edge[1], edge[2], edge[3], 1)
+            end
+            pillStrip(160, 1, "TOPLEFT", 0, 0)
+            pillStrip(160, 1, "BOTTOMLEFT", 0, 0)
+            pillStrip(1, 28, "TOPLEFT", 0, 0)
+            pillStrip(1, 28, "TOPRIGHT", 0, 0)
+            local pillText = pill:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            pillText:SetPoint("CENTER", pill, "CENTER")
+            pillText:SetText("Disconnected")
+            self.statusPill = pill
+            self.statusPillText = pillText
+            -- Flat x close button, built through the same flat factory.
+            self.closeButton = WidgetsMod.CreateButton(frame, "x", 1224, -12, 28, 28, function()
+                if not UtilMod.CanMutateUI() then return end
+                frame:Hide()
+            end, "Close the Muber window.")
+            self.headerIcon = nil
+        else
+            -- The dungeon swirl in front of the title: the same atlas the TOC
+            -- names as the addon-list IconAtlas. Its right edge anchors to the
+            -- title's left edge with a 0 y offset, so its vertical centre rides
+            -- the title's centre whatever the font metrics are. The SetAtlas
+            -- call is guarded: clients without Texture:SetAtlas (MUB-13) draw
+            -- nothing instead of erroring the window build.
+            local headerIcon = frame:CreateTexture(nil, "OVERLAY")
+            headerIcon:SetSize(24, 24)
+            headerIcon:SetPoint("RIGHT", title, "LEFT", -6, 0)
+            if headerIcon.SetAtlas then
+                pcall(headerIcon.SetAtlas, headerIcon, ConstantsMod.HeaderIcon, false)
+            end
+            headerIcon:Show()
+            self.headerIcon = headerIcon
         end
-        headerIcon:Show()
-        self.headerIcon = headerIcon
 
         -- The BasicFrameTemplateWithInset family ships its
         -- own CloseButton (UIPanelCloseButtonDefaultAnchors: RedButton-Exit
@@ -336,15 +430,17 @@ function UI:Show()
         -- which carries no lockdown gate - and the template's own anchors
         -- and art stay as the template placed them. The guard keeps this safe
         -- on clients whose template never defines a CloseButton.
-        local closeButton = frame.CloseButton
-        if closeButton then
-            closeButton:SetScript("OnClick", SafeClick(function()
-                if not UtilMod.CanMutateUI() then return end
-                frame:Hide()
-            end))
-            SetControlTooltip(closeButton, "Close the Muber window.")
+        if not modern then
+            local closeButton = frame.CloseButton
+            if closeButton then
+                closeButton:SetScript("OnClick", SafeClick(function()
+                    if not UtilMod.CanMutateUI() then return end
+                    frame:Hide()
+                end))
+                SetControlTooltip(closeButton, "Close the Muber window.")
+            end
+            self.closeButton = closeButton
         end
-        self.closeButton = closeButton
 
         -- Tab shell. One content frame per tab, built below the tab
         -- strip; the My Portals tab exists for Mages only (class cannot
@@ -354,11 +450,11 @@ function UI:Show()
         self.activeTab = "find"
         local tabIcons = ConstantsMod.TabIcons
         local function AddTab(id, label, iconSpec)
-            local x = CONTENT_LEFT + #self.tabOrder * (TAB_WIDTH + TAB_GAP)
-            local button, selectedBar = CreateTabButton(frame, id, label, iconSpec, x)
+            local x = contentLeft + #self.tabOrder * (TAB_WIDTH + TAB_GAP)
+            local button, selectedBar = CreateTabButton(frame, id, label, iconSpec, x, tabHeight, tabTop)
             local content = CreateFrame("Frame", nil, frame)
-            content:SetSize(CONTENT_WIDTH, CONTENT_HEIGHT)
-            content:SetPoint("TOPLEFT", frame, "TOPLEFT", CONTENT_LEFT, CONTENT_TOP)
+            content:SetSize(contentWidth, contentHeight)
+            content:SetPoint("TOPLEFT", frame, "TOPLEFT", contentLeft, contentTop)
             content:Hide()
             self.tabs[id] = { button = button, content = content, selectedBar = selectedBar }
             self.tabOrder[#self.tabOrder + 1] = id
@@ -406,14 +502,14 @@ function UI:Show()
         do
             local count = #self.tabOrder
             if count > 0 then
-                local tabWidth = math.floor((CONTENT_WIDTH - (count - 1) * TAB_GAP) / count)
+                local tabWidth = math.floor((contentWidth - (count - 1) * TAB_GAP) / count)
                 for index, id in ipairs(self.tabOrder) do
                     local entry = self.tabs[id]
-                    local x = CONTENT_LEFT + (index - 1) * (tabWidth + TAB_GAP)
+                    local x = contentLeft + (index - 1) * (tabWidth + TAB_GAP)
                     entry.button:ClearAllPoints()
-                    entry.button:SetPoint("TOPLEFT", frame, "TOPLEFT", x, TAB_TOP)
-                    entry.button:SetSize(tabWidth, TAB_HEIGHT)
-                    entry.button.highlight:SetSize(tabWidth, TAB_HEIGHT)
+                    entry.button:SetPoint("TOPLEFT", frame, "TOPLEFT", x, tabTop)
+                    entry.button:SetSize(tabWidth, tabHeight)
+                    entry.button.highlight:SetSize(tabWidth, tabHeight)
                     entry.selectedBar:SetSize(tabWidth, 2)
                 end
             end

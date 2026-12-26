@@ -7,10 +7,19 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-local Widgets = NS.Module("UI.Widgets", { "Core.Constants", "Core.Util", "Core.Theme" })
+local Widgets = NS.Module("UI.Widgets", { "Core.Constants", "Core.Util", "Core.Theme", "Core.Appearance" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
+local AppearanceMod = NS.Mod("Core.Appearance")
+
+-- Modern skin decisions are made once, at build time, from the saved
+-- appearance. Default appearance takes the shipped Blizzard-template
+-- paths below unchanged; Modern draws flat surfaces from Theme's
+-- surface tokens instead.
+local function modern()
+    return AppearanceMod.IsModern()
+end
 
 -- Wrap a click handler so a runtime error inside it prints a Muber line
 -- instead of surfacing as a Lua error mid-interaction. Every OnClick,
@@ -56,6 +65,10 @@ function Widgets.CreateLabel(parent, text, x, y, width, fontObject)
     if width then label:SetWidth(width) end
     label:SetJustifyH("LEFT")
     label:SetText(text or "")
+    if modern() then
+        local primary = ThemeMod.TextPrimary()
+        label:SetTextColor(primary[1], primary[2], primary[3])
+    end
     return label
 end
 
@@ -94,9 +107,38 @@ end
 
 -- Standard action button: UIPanelButtonTemplate at (x, y) with the click
 -- wrapped in SafeClick and a tooltip. Used for every plain button in the
--- window (tabs' actions, request answers, the favorites Remove).
-function Widgets.CreateButton(parent, text, x, y, width, height, callback, tooltip)
-    local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+-- window (tabs' actions, request answers, the favorites Remove). In
+-- Modern the same factory builds a plain Button whose child textures
+-- carry the SetColorTexture states: normal SurfaceRaised, hover Accent
+-- at 0.15, pushed Accent at 0.25. A primary button (the 9th argument,
+-- for the primary action of a form) fills Accent with AccentText.
+function Widgets.CreateButton(parent, text, x, y, width, height, callback, tooltip, primary)
+    local button
+    if modern() then
+        button = CreateFrame("Button", nil, parent)
+        local raised = ThemeMod.SurfaceRaised()
+        local accent = ThemeMod.Accent()
+        local normal = button:CreateTexture(nil, "BORDER")
+        normal:SetSize(width, height)
+        normal:SetPoint("TOPLEFT", button, "TOPLEFT")
+        normal:SetColorTexture(raised[1], raised[2], raised[3], 1)
+        local hover = button:CreateTexture(nil, "HIGHLIGHT")
+        hover:SetSize(width, height)
+        hover:SetPoint("TOPLEFT", button, "TOPLEFT")
+        hover:SetColorTexture(accent[1], accent[2], accent[3], 0.15)
+        local pushed = button:CreateTexture(nil, "PUSHED")
+        pushed:SetSize(width, height)
+        pushed:SetPoint("TOPLEFT", button, "TOPLEFT")
+        pushed:SetColorTexture(accent[1], accent[2], accent[3], 0.25)
+        if primary then
+            normal:SetColorTexture(accent[1], accent[2], accent[3], 1)
+            local accentText = ThemeMod.AccentText()
+            button:SetTextColor(accentText[1], accentText[2], accentText[3])
+        end
+        button.flatNormal, button.flatHover, button.flatPushed = normal, hover, pushed
+    else
+        button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    end
     button:SetSize(width, height)
     button:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
     button:SetText(text)
@@ -110,6 +152,12 @@ end
 -- header reads at the size of the status line. The caller draws the hairline
 -- divider below the header row, 6px clear of the first data row.
 function Widgets.AddHeader(parent, text, x, y, width)
+    if modern() then
+        local accent = ThemeMod.Accent()
+        local label = Widgets.CreateLabel(parent, (text or ""):upper(), x, y, width, "GameFontNormal")
+        label:SetTextColor(accent[1], accent[2], accent[3])
+        return label
+    end
     local label = Widgets.CreateLabel(parent, text, x, y, width, "GameFontNormal")
     label:SetTextColor(unpack(ThemeMod.Gold()))
     return label
@@ -208,14 +256,30 @@ end
 -- buttons and the destination filter buttons. Returns { Show, Hide }.
 function Widgets.AddSelectionBorder(control, width, height)
     local parts = {}
+    if modern() then
+        -- Selected backing under the Accent border, so a selected row or
+        -- filter chip reads as filled, not only outlined.
+        local backing = control:CreateTexture(nil, "BACKGROUND")
+        backing:SetSize(width, height)
+        backing:SetPoint("TOPLEFT", control, "TOPLEFT")
+        local raised = ThemeMod.SurfaceRaised()
+        backing:SetColorTexture(raised[1], raised[2], raised[3], 1)
+        backing:Hide()
+        parts[#parts + 1] = backing
+    end
     local function strip(w, h, point, relPoint, x, y)
         local tex = control:CreateTexture(nil, "BORDER")
         tex:SetSize(w, h)
         tex:SetPoint(point, control, relPoint or point, x or 0, y or 0)
-        -- Index the gold components explicitly: a non-tail unpack(GoldColor)
-        -- truncates to one value, which SetColorTexture rejects on the client.
-        local gold = ThemeMod.Gold()
-        tex:SetColorTexture(gold[1], gold[2], gold[3], 1)
+        if modern() then
+            local accent = ThemeMod.Accent()
+            tex:SetColorTexture(accent[1], accent[2], accent[3], 1)
+        else
+            -- Index the gold components explicitly: a non-tail unpack(GoldColor)
+            -- truncates to one value, which SetColorTexture rejects on the client.
+            local gold = ThemeMod.Gold()
+            tex:SetColorTexture(gold[1], gold[2], gold[3], 1)
+        end
         tex:Hide()
         parts[#parts + 1] = tex
     end
@@ -241,15 +305,25 @@ function Widgets.AddRowHover(row)
     local fill = row:CreateTexture(nil, "BACKGROUND")
     fill:SetSize(row:GetWidth(), row:GetHeight())
     fill:SetPoint("TOPLEFT", row, "TOPLEFT")
-    local rowFill = ThemeMod.RowFill()
-    fill:SetColorTexture(rowFill[1], rowFill[2], rowFill[3], rowFill[4])
+    if modern() then
+        local raised = ThemeMod.SurfaceRaised()
+        fill:SetColorTexture(raised[1], raised[2], raised[3], 1)
+    else
+        local rowFill = ThemeMod.RowFill()
+        fill:SetColorTexture(rowFill[1], rowFill[2], rowFill[3], rowFill[4])
+    end
     fill:Show()
     row.fillTex = fill
     local highlight = row:CreateTexture(nil, "HIGHLIGHT")
     highlight:SetSize(row:GetWidth(), row:GetHeight())
     highlight:SetPoint("TOPLEFT", row, "TOPLEFT")
-    local hover = ThemeMod.Hover()
-    highlight:SetColorTexture(hover[1], hover[2], hover[3], hover[4])
+    if modern() then
+        local accent = ThemeMod.Accent()
+        highlight:SetColorTexture(accent[1], accent[2], accent[3], 0.12)
+    else
+        local hover = ThemeMod.Hover()
+        highlight:SetColorTexture(hover[1], hover[2], hover[3], hover[4])
+    end
     highlight:Hide()
     row.highlightTex = highlight
     row:SetScript("OnEnter", function(self) self.highlightTex:Show() end)
@@ -268,14 +342,28 @@ end
 -- borders = { four textures } }.
 function Widgets.CreateBoxedPanel(parent, x, y, width, height, border)
     local box = {}
-    local panelFill = ThemeMod.PanelFill()
-    if panelFill[4] > 0 then
+    if modern() then
+        -- Raised card: opaque SurfaceRaised fill and a 1px Border strip,
+        -- replacing the hairline-bordered panel Default draws.
+        local raised = ThemeMod.SurfaceRaised()
         local fillTex = parent:CreateTexture(nil, "BACKGROUND")
         fillTex:SetSize(width, height)
         fillTex:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
-        fillTex:SetColorTexture(panelFill[1], panelFill[2], panelFill[3], panelFill[4])
+        fillTex:SetColorTexture(raised[1], raised[2], raised[3], 1)
         fillTex:Show()
         box.fill = fillTex
+        local edge = ThemeMod.Border()
+        border = { edge[1], edge[2], edge[3], 1 }
+    else
+        local panelFill = ThemeMod.PanelFill()
+        if panelFill[4] > 0 then
+            local fillTex = parent:CreateTexture(nil, "BACKGROUND")
+            fillTex:SetSize(width, height)
+            fillTex:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
+            fillTex:SetColorTexture(panelFill[1], panelFill[2], panelFill[3], panelFill[4])
+            fillTex:Show()
+            box.fill = fillTex
+        end
     end
     -- All four strips anchor TOPLEFT to the parent with computed offsets:
     -- the box's position is a TOPLEFT offset, and the parent's own height
