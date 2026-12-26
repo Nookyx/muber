@@ -85,7 +85,10 @@ function Database.Initialize()
     -- saved value is pre-mapped before validation, so an old
     -- save upgrades in place; the addon is still beta, so no
     -- wider migration is needed.
+    -- "Classic" pre-dates the Dark rename; "Light" pre-dates the
+    -- Classic restore. Both pre-map before validation.
     if settings.theme == "Classic" then settings.theme = "Dark" end
+    if settings.theme == "Light" then settings.theme = "Classic" end
     local knownTheme = false
     if type(settings.theme) == "string" then
         for _, name in ipairs(NS.Mod("Core.Theme").Names()) do

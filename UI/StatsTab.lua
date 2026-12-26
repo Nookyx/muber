@@ -106,15 +106,18 @@ function UI:BuildStatsTab(addTab)
     end
 
     -- Ride history (outgoing requests) below the two stat columns.
-    self.statsExtraHeader = AddHeader(stats, "Ride history", STATS_COLUMN_X.provider, modern and -392 or -300, 600)
+    -- Modern: the card starts at -380, so the header sits 12px below
+    -- its top (like the two stat cards) and the divider 16px below
+    -- the header; Default keeps its uncarded offsets.
+    self.statsExtraHeader = AddHeader(stats, "Ride history", STATS_COLUMN_X.provider, modern and -368 or -300, 600)
     local extraDivider = stats:CreateTexture(nil, "ARTWORK")
     extraDivider:SetSize(1228, 1)
-    extraDivider:SetPoint("TOPLEFT", stats, "TOPLEFT", 12, modern and -408 or -316)
+    extraDivider:SetPoint("TOPLEFT", stats, "TOPLEFT", 12, modern and -384 or -316)
     local hairline = ThemeMod.Hairline()
     extraDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.statsExtraLines = {}
     for index = 1, 8 do
-        local label = CreateLabel(stats, "", STATS_COLUMN_X.provider, (modern and -416 or -323) - (index - 1) * linePitch, 1228, "GameFontHighlight")
+        local label = CreateLabel(stats, "", STATS_COLUMN_X.provider, (modern and -392 or -323) - (index - 1) * linePitch, 1228, "GameFontHighlight")
         label:Hide()
         self.statsExtraLines[index] = label
     end

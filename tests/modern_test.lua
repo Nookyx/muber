@@ -101,7 +101,7 @@ T.test("MUB-134 Phase 2: Modern Statistics and Settings geometry", function()
     local _, ui = openModern(world, "M", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.statsHeaders.provider.points[1][5], -24, "Modern stats headers sit at tab -24")
     T.eq(ui.statsHeaders.provider.text, "AS A DRIVER", "Modern stats headers are uppercase Accent")
-    T.eq(ui.statsExtraHeader.points[1][5], -392, "Modern ride-history header sits at tab -392")
+    T.eq(ui.statsExtraHeader.points[1][5], -368, "Modern ride-history header sits inside its card at tab -368")
     T.eq(ui.settingsSectionHeaders.Network.text, "NETWORK", "Modern settings headers are uppercase")
     T.eq(ui.settingsSectionHeaders.Appearance.points[1][5] < ui.settingsSectionHeaders.Behavior.points[1][5], true,
         "settings cards stack in section order")

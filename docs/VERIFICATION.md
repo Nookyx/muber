@@ -352,3 +352,32 @@ Phases 3-5.
       than Light (frame art and fills), not two shades of one art.
 - [ ] Pick Appearance Default back: the Warcraft shell returns with
       its rune, gold headers and template buttons.
+
+## 31. 0.19.0-beta.5 Modern alignment and Classic restore (MUB-134 Phase 2 fix round)
+
+Single client A, out of combat. Seed build installed; use `/muber seed`
+after login. Beta.4 loaded without Lua errors, but Modern alignment,
+spacing and button text were reported broken, and Light was replaced
+by the restored Classic palette.
+
+- [ ] `/muber`, Settings: Appearance Modern, Layout Standard, Theme
+      Dark: every button shows its label (Scan, Request Portal,
+      Connect/Disconnect, Request again, Accept/Decline, Remove).
+      Tab labels and the status pill read clearly on the surface.
+- [ ] Find tab: the driver line and Request Portal button sit inside
+      the request card, on its first inner row; row 2 (Price, zone-only,
+      favorites-first, Rating) sits on one line with no label floating
+      above its dropdown. Headers, rows and the request card keep the
+      6px divider gap and no control overlaps or clips.
+- [ ] My Portals: the free-portals check aligns with the default-price
+      row; rune count and name read clearly. Statistics: the
+      ride-history header, divider and first line sit inside the
+      ride-history card. Settings: four cards, headers inside their
+      cards.
+- [ ] Theme Classic (the former Light, now restored): Appearance
+      Default, Layout Standard reads exactly like the pre-MUB-134
+      Classic window (full-brightness frame art, gold headers, panel
+      fills at their original alphas). In Modern, Classic reads as a
+      neutral mid-grey, lighter than Dark.
+- [ ] Appearance Default back with Theme Dark: the darkened Dark
+      palette returns, distinctly darker than Classic.

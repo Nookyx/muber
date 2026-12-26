@@ -46,7 +46,7 @@ T.test("the request box lists portals left and Muber Eats right, packed from the
     T.eq(ui.waterCheck.points[1][4], 346, "the lone water check takes the Muber Eats column, directly right of the portals")
     T.eq(ui.waterCheck.points[1][5], -498, "a lone water takes the first eats row")
     T.eq(ui.requestButton.points[1][4], 470, "the request button sits right of the driver line")
-    T.eq(ui.requestButton.points[1][5], -462, "the request button shares the driver line row at the top of the box")
+    T.eq(ui.requestButton.points[1][5], -466, "the request button shares the driver line row at the top of the box")
     T.eq(ui.requestColumnDivider.points[1][4], 332, "the hairline sits between the portal rows and the Muber Eats column")
     T.ok(not ui.noEatsLabel.shown, "the no-offer note hides while water is offered")
     injectListings(customer, {

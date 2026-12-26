@@ -1561,7 +1561,7 @@ T.test("MUB-81: the request box carries a golden Select Portal label on row two"
     local ui = openWindow(client)
 
     -- Row one is the driver line; row two carries the two gold column headings.
-    T.eq(ui.selectedInfo.points[1][5], -462, "the driver line stays on row one")
+    T.eq(ui.selectedInfo.points[1][5], -466, "the driver line stays on row one")
     T.ok(ui.portalHeading.text:find("Portal", 1, true), "the left heading reads Portal")
     T.eq(ui.portalHeading.points[1][4], 24, "the Portal heading sits on the box's left inset")
     T.eq(ui.portalHeading.points[1][5], -478, "the headings sit on row two, below the driver line")
@@ -1577,7 +1577,7 @@ T.test("MUB-81: the request box carries a golden Select Portal label on row two"
     T.eq(ui.requestPortalRows[1].check.points[1][5], -498, "the first portal row sits under its heading")
     T.eq(ui.requestPortalRows[2].check.points[1][5], -526, "portal rows run at a 28px pitch")
     T.eq(ui.requestButton.points[1][4], 470, "the request button sits right of the driver line")
-    T.eq(ui.requestButton.points[1][5], -462, "the request button shares the driver line row")
+    T.eq(ui.requestButton.points[1][5], -466, "the request button shares the driver line row")
     T.eq(ui.foodCheck.points[1][4], 346, "the food check sits in the Muber Eats column")
     T.eq(ui.outgoingInfo.points[1][5], -594, "the outgoing line sits clear below the portal rows")
 

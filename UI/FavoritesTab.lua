@@ -397,7 +397,8 @@ function UI:RefreshFavorites()
         -- placeholder (an offline driver has no fresh zone to show).
         if state.zone then
             row.zoneText:SetText(state.zone)
-            row.zoneText:SetTextColor(1, 1, 1)
+            local zoneColor = AppearanceMod.IsModern() and ThemeMod.TextPrimary() or { 1, 1, 1 }
+            row.zoneText:SetTextColor(zoneColor[1], zoneColor[2], zoneColor[3])
         else
             row.zoneText:SetText("Unknown")
             row.zoneText:SetTextColor(unpack(ThemeMod.DimRGB()))
@@ -410,7 +411,8 @@ function UI:RefreshFavorites()
         -- the column never renders a blank cell.
         if state.rating then
             row.ratingIcon:SetVertexColor(1, 1, 1)
-            row.ratingText:SetTextColor(1, 1, 1)
+            local ratingColor = AppearanceMod.IsModern() and ThemeMod.TextPrimary() or { 1, 1, 1 }
+            row.ratingText:SetTextColor(ratingColor[1], ratingColor[2], ratingColor[3])
             row.ratingText:SetText(string.format("%.1f", state.rating))
         elseif state.online then
             row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)

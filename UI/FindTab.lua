@@ -423,8 +423,9 @@ function UI:BuildFindTab(addTab)
         self.findFavFirstLabel:SetPoint("LEFT", self.findFavFirstCheck, "RIGHT", 4, 0)
         self.ratingLabel = AddHeader(find, "Rating", 0, 0, nil)
         self.ratingLabel:ClearAllPoints()
+        -- LEFT only: the label's midpoint rides the 24px check row
+        -- beside it (a second TOP anchor would lift it off the row).
         self.ratingLabel:SetPoint("LEFT", self.findFavFirstLabel, "RIGHT", 12, 0)
-        self.ratingLabel:SetPoint("TOP", find, "TOP", 0, -94)
         self.ratingDropdown = BuildFilterDropdown(find, self.ratingLabel, 6, -88, 90,
             { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
             function() return UI.findRatingFilter or "Any" end,
@@ -654,7 +655,9 @@ function UI:BuildFindTab(addTab)
         LIST_WIDTH, REQUEST_BOX_HEIGHT, ThemeMod.PanelBorder())
 
     -- Request panel inside the box, inset 12px from the border.
-    self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 24, modern and -330 or -462, 430, "GameFontHighlight")
+    -- The driver line is the card's first inner row, 12px below the
+    -- card top (Modern -392, Default -462): same offset in both.
+    self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 24, REQUEST_BOX_TOP - 12, 430, "GameFontHighlight")
     -- Two gold column headings under the driver line, one per request
     -- column (the same AddHeader gold as the Filter and column labels).
     -- They only make sense once a driver is selected, so they start
@@ -707,7 +710,7 @@ function UI:BuildFindTab(addTab)
     -- is ticked: food and
     -- water alone never enable it. The OnClick guard below stays as
     -- defense for every path a disabled button could still take.
-    self.requestButton = CreateButton(find, "Request Portal", 470, modern and -330 or -462, 140, 26, function()
+    self.requestButton = CreateButton(find, "Request Portal", 470, REQUEST_BOX_TOP - 12, 140, 26, function()
         if UI.selectedMage and UI.selectedPortal then
             -- The ticked muberEats ride as the request flag.
             -- Only shown checks contribute (RefreshFind clears a hidden
@@ -1097,7 +1100,10 @@ function UI:RefreshFind()
         local rating = listing.rating
         if rating then
             row.ratingIcon:SetVertexColor(1, 1, 1)
-            row.ratingText:SetTextColor(1, 1, 1)
+            -- A grounded rating reads in the primary text color (white
+            -- in Default, TextPrimary on Modern surfaces).
+            local ratingColor = AppearanceMod.IsModern() and ThemeMod.TextPrimary() or { 1, 1, 1 }
+            row.ratingText:SetTextColor(ratingColor[1], ratingColor[2], ratingColor[3])
             -- The average only: the ride count stays on the wire and in
             -- the beacon, but the row shows the score alone.
             row.ratingText:SetText(string.format("%.1f", rating))

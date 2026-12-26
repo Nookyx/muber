@@ -101,11 +101,11 @@ T.test("themes carry panel, row-fill and rune tokens; Classic backs rows in a da
     T.settle(world)
     local theme = client.env.Muber.Theme
     local classic = theme.Get("Classic")
-    T.eq(classic.PanelFill[4], 0.55, "Dark panel fill backs the select-a-driver box")
+    T.eq(classic.PanelFill[4], 0.45, "Classic panel fill backs the select-a-driver box at its original alpha")
     T.eq(classic.PanelFill[1], 0, "Classic panel fill is a dark neutral")
     T.eq(classic.PanelFill[2], 0, "Classic panel fill stays neutral in green")
     T.eq(classic.PanelFill[3], 0, "Classic panel fill stays neutral in blue")
-    T.eq(classic.RowFill[4], 0.45, "Dark row fill backs data rows")
+    T.eq(classic.RowFill[4], 0.35, "Classic row fill backs data rows at its original alpha")
     T.eq(classic.RowFill[1], 0, "Classic row fill is a dark neutral")
     T.eq(classic.RowFill[2], 0, "Classic row fill stays neutral in green")
     T.eq(classic.RowFill[3], 0, "Classic row fill stays neutral in blue")

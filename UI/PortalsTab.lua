@@ -118,11 +118,12 @@ function UI:BuildPortalsTab(addTab)
         self.runeCountLabel = portals:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         self.runeCountLabel:SetPoint("TOPRIGHT", portals, "TOPRIGHT", -12, -7)
         self.runeCountLabel:SetText("0")
-        self.runeCountLabel:SetTextColor(1, 1, 1)
+        local runeNameColor = modern and ThemeMod.TextPrimary() or { 1, 1, 1 }
+        self.runeCountLabel:SetTextColor(runeNameColor[1], runeNameColor[2], runeNameColor[3])
         self.runeNameLabel = portals:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         self.runeNameLabel:SetPoint("TOPRIGHT", self.runeCountLabel, "TOPLEFT", -6, 0)
         self.runeNameLabel:SetText("Rune of Portals:")
-        self.runeNameLabel:SetTextColor(1, 1, 1)
+        self.runeNameLabel:SetTextColor(runeNameColor[1], runeNameColor[2], runeNameColor[3])
         self.runeIcon = portals:CreateTexture(nil, "ARTWORK")
         self.runeIcon:SetSize(24, 24)
         -- Every My Portals icon harmonizes to 24px. The icon lifts so its
@@ -293,7 +294,7 @@ function UI:BuildPortalsTab(addTab)
 
         self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.freeCheck:SetSize(24, 24)
-        self.freeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 244, -553)
+        self.freeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 244, modern and -560 or -553)
         self.freeCheck:SetScript("OnClick", SafeClick(function()
             ServicesMod.SetFree(not MuberDB.free)
         end))
@@ -555,7 +556,8 @@ function UI:RefreshPortals()
     local runeCount, runeIcon = RuneInfo()
     self.runeCountLabel:SetText(tostring(runeCount))
     if runeCount > 3 then
-        self.runeCountLabel:SetTextColor(1, 1, 1)
+        local countColor = AppearanceMod.IsModern() and ThemeMod.TextPrimary() or { 1, 1, 1 }
+        self.runeCountLabel:SetTextColor(countColor[1], countColor[2], countColor[3])
     elseif runeCount > 0 then
         self.runeCountLabel:SetTextColor(
             ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])

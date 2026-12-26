@@ -135,15 +135,19 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
         local pushed = button:GetPushedTexture()
         pushed:SetAllPoints(button)
         pushed:SetColorTexture(accent[1], accent[2], accent[3], 0.25)
+        -- Buttons carry no SetTextColor of their own: the text color
+        -- lives on the button's FontString (SimpleButtonAPI). Every
+        -- Modern button gets one: AccentText on the accent-filled
+        -- primary, TextPrimary on the raised secondary, or the flat
+        -- text reads as the client's light default and vanishes on
+        -- bright surfaces.
+        local fontString = type(button.GetFontString) == "function" and button:GetFontString() or nil
+        if fontString then
+            local textColor = primary and ThemeMod.AccentText() or ThemeMod.TextPrimary()
+            fontString:SetTextColor(textColor[1], textColor[2], textColor[3])
+        end
         if primary then
             normal:SetColorTexture(accent[1], accent[2], accent[3], 1)
-            local accentText = ThemeMod.AccentText()
-            -- Buttons carry no SetTextColor of their own: the text
-            -- color lives on the button's FontString (SimpleButtonAPI).
-            local fontString = type(button.GetFontString) == "function" and button:GetFontString() or nil
-            if fontString then
-                fontString:SetTextColor(accentText[1], accentText[2], accentText[3])
-            end
         end
     else
         button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")

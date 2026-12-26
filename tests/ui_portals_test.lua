@@ -1078,7 +1078,7 @@ T.test("MUB-54: the request box is a hairline border with padded content", funct
     -- (-608) all sit inside the box, which grows to contain the rate row
     -- (bottom -629); the rate row insets from the border like every other
     -- control in the box.
-    T.eq(ui.selectedInfo.points[1][5], -462, "the header sits inside the box top")
+    T.eq(ui.selectedInfo.points[1][5], -466, "the header sits inside the box top")
     T.eq(ui.outgoingInfo.points[1][5], -594, "the latest-request line sits inside the box")
     T.eq(ui.rateLabel.points[1][5], -616, "the rate row sits inside the box")
     T.eq(ui.rateLabel.points[1][4], 24, "the rate row insets from the border")

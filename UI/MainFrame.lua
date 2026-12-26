@@ -78,6 +78,10 @@ local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop
     text:SetPoint("LEFT", button, "LEFT", 36, 0)
     text:SetJustifyH("LEFT")
     text:SetText(label)
+    if AppearanceMod.IsModern() then
+        local primary = ThemeMod.TextPrimary()
+        text:SetTextColor(primary[1], primary[2], primary[3])
+    end
     -- The label rides on the button so tests (and any future reader)
     -- can pin the visible tab text without touching the FontString; the
     -- FontString itself anchors the My Portals pending counter (MUB-9).
@@ -394,6 +398,8 @@ function UI:Show()
             pillStrip(1, 28, "TOPRIGHT", 0, 0)
             local pillText = pill:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
             pillText:SetPoint("CENTER", pill, "CENTER")
+            local primary = ThemeMod.TextPrimary()
+            pillText:SetTextColor(primary[1], primary[2], primary[3])
             pillText:SetText("Disconnected")
             self.statusPill = pill
             self.statusPillText = pillText

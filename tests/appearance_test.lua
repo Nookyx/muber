@@ -50,13 +50,18 @@ T.test("MUB-134: fresh database carries the axis defaults at schema 21", functio
     T.clean(world)
 end)
 
-T.test("MUB-134: a saved Classic theme pre-maps to Dark, bad axes fall back", function()
+T.test("MUB-134: a saved Light theme pre-maps to Classic, saved Classic stays Dark, bad axes fall back", function()
     local world = T.newWorld()
     local client = world:addClient("Alice", {
         db = { settings = { theme = "Classic", appearance = "Ultraviolet", layout = "Weird" } },
     })
     T.settle(world)
-    T.eq(client.env.MuberDB.settings.theme, "Dark", "saved Classic upgrades to Dark")
+    T.eq(client.env.MuberDB.settings.theme, "Dark", "saved pre-rename Classic upgrades to Dark")
+    local lightClient = world:addClient("Bob", {
+        db = { settings = { theme = "Light" } },
+    })
+    T.settle(world)
+    T.eq(lightClient.env.MuberDB.settings.theme, "Classic", "saved Light upgrades to Classic")
     T.eq(client.env.MuberDB.settings.appearance, "Default", "unknown appearance falls back")
     T.eq(client.env.MuberDB.settings.layout, "Standard", "unknown layout falls back")
     T.clean(world)
@@ -67,8 +72,8 @@ T.test("MUB-134: every palette carries the Modern surface tokens", function()
     local client = world:addClient("Solo")
     T.settle(world)
     local theme = client.env.Muber.Theme
-    T.eq(#theme.Names(), 5, "five palettes after Light joins")
-    T.eq(theme.Names()[5], "Light", "Light is the fifth palette")
+    T.eq(#theme.Names(), 5, "five palettes")
+    T.eq(theme.Names()[5], "Classic", "Classic is the fifth palette")
     for _, name in ipairs(theme.Names()) do
         local tokens = theme.Get(name)
         for _, key in ipairs({ "Surface", "SurfaceRaised", "SurfaceBar", "Border", "TextPrimary", "TextSecondary", "Accent", "AccentText" }) do
@@ -76,8 +81,14 @@ T.test("MUB-134: every palette carries the Modern surface tokens", function()
         end
     end
     T.eq(theme.Get("Dark").Surface[1], 0.078, "Dark surface matches the spec token")
-    T.eq(theme.Get("Light").Accent[3], 0.871, "Light accent matches the spec token")
-    T.eq(theme.Get("Classic").Positive, theme.Get("Dark").Positive, "Get(Classic) aliases to Dark")
+    -- Classic restores the original shipped literals: full-brightness
+    -- tints and the original panel/row alphas, distinct from Dark's
+    -- darkened set.
+    T.eq(theme.Get("Classic").WindowTint[1], 1, "Classic tints at full brightness")
+    T.eq(theme.Get("Classic").PanelFill[4], 0.45, "Classic panel fill at its original alpha")
+    T.eq(theme.Get("Classic").RowFill[4], 0.35, "Classic row fill at its original alpha")
+    T.eq(theme.Get("Light").WindowTint[1], 1, "Get(Light) aliases to Classic")
+    T.eq(theme.Get("Light").PanelFill[4], 0.45, "Get(Light) reads Classic tokens")
     T.clean(world)
 end)
 
