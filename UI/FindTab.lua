@@ -66,11 +66,12 @@ local NOTE_COL_MAX_CHARS = ConstantsMod.NoteMaxChars
 -- column carries up to five cells: three portals, food, water); the
 -- unrated placeholder shortens to "No rating" so it clears the
 -- favorite toggle.
-local RATING_COL_X, RATING_ICON_SIZE = 1128, 16
+-- The rating column sits right of the note column with room for the
+-- "No rating" placeholder between the star and the favorite toggle.
+local RATING_COL_X, RATING_ICON_SIZE = 1088, 16
 -- The Favorite toggle left-aligns on its column like every other cell;
--- its header starts at the x=1208 margin and its text stays inside the
--- window.
-local FAV_COL_X = 1196
+-- its header (x=1192, width 60) ends exactly on the content edge.
+local FAV_COL_X = 1180
 -- Row cells: three portal slots plus food and water, packed in offer
 -- order into one shared pool.
 local CELL_MAX = 5
@@ -226,6 +227,7 @@ local function CreateMageRow(scrollChild, index)
     row.noteText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.noteText:SetPoint("LEFT", row, "LEFT", NOTE_COL_X, 0)
     row.noteText:SetWidth(NOTE_COL_WIDTH)
+    row.noteText:SetWordWrap(false)
     row.noteText:SetJustifyH("LEFT")
     row.noteText:Hide()
 
@@ -474,7 +476,7 @@ function UI:BuildFindTab(addTab)
         AddHeader(find, "Rating", 12 + RATING_COL_X, -66, 80),
         -- Favorite over the toggle column: the header reaches the x=1240
         -- right margin.
-        AddHeader(find, "Favorite", 12 + FAV_COL_X, -66, 64),
+        AddHeader(find, "Favorite", 12 + FAV_COL_X, -66, 60),
     }
     local findHeaderDivider = find:CreateTexture(nil, "ARTWORK")
     findHeaderDivider:SetSize(LIST_WIDTH, 1)
@@ -577,7 +579,8 @@ function UI:BuildFindTab(addTab)
     -- The requester pays the listing's advertised price, so the
     -- request button carries the destination alone, riding the driver
     -- line at the top of the box right of the driver name. It stays
-    -- visible but disabled until a portal check is ticked: food and
+    -- hidden with no driver selected and disabled until a portal check
+    -- is ticked: food and
     -- water alone never enable it. The OnClick guard below stays as
     -- defense for every path a disabled button could still take.
     self.requestButton = CreateButton(find, "Request Portal", 470, -462, 140, 26, function()
@@ -593,7 +596,9 @@ function UI:BuildFindTab(addTab)
         end
     end)
     self.requestButton:SetEnabled(false)
-    self.requestButton:Show()
+    -- Hidden until a driver is selected (RefreshFind shows it, disabled,
+    -- for a selection with no portal checked yet).
+    self.requestButton:Hide()
 
     -- The Muber Eats request row. Each check shows only when the
     -- selected Driver offers that Muber Eats (RefreshFind gates on the
@@ -1192,11 +1197,14 @@ function UI:RefreshFind()
         self.rateRatedLabel:Hide()
     end
 
-    -- The request button stays visible but disables until a portal check
-    -- is ticked; food and water alone never enable it. SetEnabled is
-    -- lockdown-sensitive, so it applies only outside combat and the
-    -- next refresh re-applies it. The OnClick guard stays as defense
-    -- either way.
+    -- The request button shows only for a selected driver, and disables
+    -- until a portal check is ticked; food and water alone never enable
+    -- it. Show/Hide and SetEnabled are lockdown-sensitive, so they apply
+    -- only outside combat and the next refresh re-applies them. The
+    -- OnClick guard stays as defense either way.
     local canRequest = self.selectedMage ~= nil and self.selectedPortal ~= nil
-    if UtilMod.CanMutateUI() then self.requestButton:SetEnabled(canRequest) end
+    if UtilMod.CanMutateUI() then
+        if self.selectedMage then self.requestButton:Show() else self.requestButton:Hide() end
+        self.requestButton:SetEnabled(canRequest)
+    end
 end

@@ -284,8 +284,10 @@ function UI:Show()
         -- Faint rune motif behind the tab content, from the bundled star
         -- texture. The theme owns its tint; every theme fades it in at the
         -- shared alpha, so the window carries a motif without a new asset.
-        local runeSize = math.floor(FRAME_WIDTH * 0.4)
-        local rune = frame:CreateTexture(nil, "BACKGROUND")
+        -- ARTWORK, not BACKGROUND: a BACKGROUND child of the frame draws
+        -- under the template's InsetBg art, so the motif never showed.
+        local runeSize = math.floor(FRAME_WIDTH * 0.5)
+        local rune = frame:CreateTexture(nil, "ARTWORK")
         rune:SetSize(runeSize, runeSize)
         rune:SetPoint("CENTER", frame, "CENTER")
         rune:SetTexture(ConstantsMod.StarIcon)

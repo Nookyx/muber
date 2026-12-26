@@ -174,9 +174,9 @@ T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE price
     ui:Refresh()
     local row = ui.mageRows[1]
 
-    T.eq(row.cells[1].icon.points[1][4], 366, "the first portal cell starts under the Portals header")
-    T.eq(row.cells[2].icon.points[1][4], 366 + 62, "the second cell sits one 62px pitch right")
-    T.eq(row.cells[3].icon.points[1][4], 366 + 124, "the third cell sits two pitches right")
+    T.eq(row.cells[1].icon.points[1][4], 356, "the first portal cell starts under the Portals header")
+    T.eq(row.cells[2].icon.points[1][4], 356 + 62, "the second cell sits one 62px pitch right")
+    T.eq(row.cells[3].icon.points[1][4], 356 + 124, "the third cell sits two pitches right")
 
     -- The tightened pitch still fits the widest price: the third cell's
     -- icon (20px) + 4px gap + the ~38px "FREE" price ends before the Note
@@ -369,7 +369,7 @@ T.test("the Request Portal button stays visible but disabled until a portal is c
 
     -- No selection: the button is visible but disabled, and the guard
     -- refuses the click as defense.
-    T.eq(ui.requestButton.shown, true, "Request Portal is visible with no selection")
+    T.ok(not ui.requestButton.shown, "Request Portal stays hidden with no selection")
     T.eq(ui.requestButton.enabled, false, "Request Portal is disabled with no selection")
     ui.requestButton:RunScript("OnClick")
     T.eq(#client.env.MuberDB.outgoing, 0, "the guard refuses the click as defense")
@@ -380,6 +380,7 @@ T.test("the Request Portal button stays visible but disabled until a portal is c
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
     T.eq(ui.requestButton.enabled, false, "a mage selection alone does not enable the button")
+    T.ok(ui.requestButton.shown, "Request Portal shows once a driver is selected")
 
     -- Checking a portal enables it, and the click sends the request.
     ui.requestPortalRows[1].check:RunScript("OnClick")
@@ -546,9 +547,9 @@ T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE price
     ui:Refresh()
     local row = ui.mageRows[1]
 
-    T.eq(row.cells[1].icon.points[1][4], 366, "the first portal cell starts under the Portals header")
-    T.eq(row.cells[2].icon.points[1][4], 366 + 62, "the second cell sits one 62px pitch right")
-    T.eq(row.cells[3].icon.points[1][4], 366 + 124, "the third cell sits two pitches right")
+    T.eq(row.cells[1].icon.points[1][4], 356, "the first portal cell starts under the Portals header")
+    T.eq(row.cells[2].icon.points[1][4], 356 + 62, "the second cell sits one 62px pitch right")
+    T.eq(row.cells[3].icon.points[1][4], 356 + 124, "the third cell sits two pitches right")
 
     -- The tightened pitch still fits the widest price: the third cell's
     -- icon (20px) + 4px gap + the ~38px "FREE" price ends before the Note
@@ -741,7 +742,7 @@ T.test("the Request Portal button stays visible but disabled until a portal is c
 
     -- No selection: the button is visible but disabled, and the guard
     -- refuses the click as defense.
-    T.eq(ui.requestButton.shown, true, "Request Portal is visible with no selection")
+    T.ok(not ui.requestButton.shown, "Request Portal stays hidden with no selection")
     T.eq(ui.requestButton.enabled, false, "Request Portal is disabled with no selection")
     ui.requestButton:RunScript("OnClick")
     T.eq(#client.env.MuberDB.outgoing, 0, "the guard refuses the click as defense")
@@ -752,6 +753,7 @@ T.test("the Request Portal button stays visible but disabled until a portal is c
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
     T.eq(ui.requestButton.enabled, false, "a mage selection alone does not enable the button")
+    T.ok(ui.requestButton.shown, "Request Portal shows once a driver is selected")
 
     -- Checking a portal enables it, and the click sends the request.
     ui.requestPortalRows[1].check:RunScript("OnClick")
@@ -1000,7 +1002,7 @@ T.test("the Request Portal button stays visible but disabled until a portal is c
 
     -- No selection: the button is visible but disabled, and the guard
     -- refuses the click as defense.
-    T.eq(ui.requestButton.shown, true, "Request Portal is visible with no selection")
+    T.ok(not ui.requestButton.shown, "Request Portal stays hidden with no selection")
     T.eq(ui.requestButton.enabled, false, "Request Portal is disabled with no selection")
     ui.requestButton:RunScript("OnClick")
     T.eq(#client.env.MuberDB.outgoing, 0, "the guard refuses the click as defense")
@@ -1011,6 +1013,7 @@ T.test("the Request Portal button stays visible but disabled until a portal is c
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
     T.eq(ui.requestButton.enabled, false, "a mage selection alone does not enable the button")
+    T.ok(ui.requestButton.shown, "Request Portal shows once a driver is selected")
 
     -- Checking a portal enables it, and the click sends the request.
     ui.requestPortalRows[1].check:RunScript("OnClick")

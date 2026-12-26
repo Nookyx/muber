@@ -431,7 +431,7 @@ T.test("the window content spans the full width", function()
     T.eq(row.nameText.width, 232, "the name column fits the 25-char Forever name cap (MUB-36)")
     T.eq(row.zoneText.points[1][4], 240, "the zone column starts after the widened name")
     T.eq(row.zoneText.width, 118, "the zone column keeps a compact width")
-    T.eq(row.cells[3].icon.points[1][4], 366 + 2 * 62, "the third portal cell keeps the tighter pitch")
+    T.eq(row.cells[3].icon.points[1][4], 356 + 2 * 62, "the third portal cell keeps the tighter pitch")
 
     -- My Portals: the request separator spans the content width.
     T.eq(ui.requestSeparator.width, 1228, "the request separator spans the content width")

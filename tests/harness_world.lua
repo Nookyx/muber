@@ -191,7 +191,9 @@ function frameMeta:CreateFontString(name, layer, template)
     return fs
 end
 function frameMeta:CreateTexture(name, layer, template)
-    return NewControl(self.client, "Texture", name)
+    local tex = NewControl(self.client, "Texture", name)
+    tex.layer = layer
+    return tex
 end
 
 function frameMeta:SetMinMaxValues(min, max) self.minValue, self.maxValue = min, max end
