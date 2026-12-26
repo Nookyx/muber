@@ -324,3 +324,31 @@ Classic) and Light.
 - [ ] Pick each axis, then fully restart the client: the picks
       persist.
 
+
+## 30. 0.19.0-beta.2 Modern appearance, Standard layout (MUB-134 Phase 2)
+
+Single client A, out of combat. Seed build installed; listings and
+presence stay runtime-only, so use `/muber seed` after login (seeded
+listings expire after about 150 seconds). The Layout dropdown still
+rebuilds with the Standard arrangement: only Standard exists until
+Phases 3-5.
+
+- [ ] `/muber`, Settings tab: pick Appearance Modern, then Layout
+      Standard: the window rebuilds flat: header bar, status pill at
+      the top right, flat x close, Accent tab underline, no rune or
+      Warcraft frame art.
+- [ ] Find tab: status row with Connect/Disconnect stays above two
+      filter rows (search, chips and Scan on row 1; Price, zone-only,
+      favorites-first and Rating on row 2), headers uppercase Accent,
+      36px rows, request card below with a filled Accent Request
+      Portal button. The shell pill mirrors Connected/Disconnected.
+- [ ] Favorites, My Portals, Statistics, Settings tabs: raised cards,
+      48px Favorites rows with flat Remove buttons, My Portals offer
+      cards, Statistics two cards plus a ride-history card, Settings
+      four stacked cards with an Accent-bordered Appearance card.
+      Nothing overlaps or clips.
+- [ ] Theme Dark vs Light in Modern: Dark is near-black surfaces,
+      Light is near-white; in Default, Dark reads distinctly darker
+      than Light (frame art and fills), not two shades of one art.
+- [ ] Pick Appearance Default back: the Warcraft shell returns with
+      its rune, gold headers and template buttons.
