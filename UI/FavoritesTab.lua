@@ -68,7 +68,7 @@ local FAV_ZONE_X, FAV_ZONE_WIDTH = 25, 94
 -- past the star's left edge (the star is 12px, leaving a 2px gap).
 local FAV_RS_X = 263
 local FAV_RATING_ICON_SIZE = 12
--- "(no rating)" is the widest placeholder: 26px wrapped it into the
+-- "No rating" is the widest placeholder: 26px wrapped it into the
 -- line below, so the column carries 90px (clear of the note box at 380)
 -- and word wrap off.
 local FAV_RATING_TEXT_WIDTH = 90
@@ -288,7 +288,7 @@ function UI:RefreshFavorites()
         row.zoneText:Show()
         -- The rating line: a grounded rating with the natural-tint star; an
         -- online driver without a rating gets the dimmed star beside
-        -- "(no rating)" (the Find table's treatment); an offline driver gets
+        -- "No rating" (the Find table's treatment); an offline driver gets
         -- the dimmed star beside "Unknown". The star and text always show, so
         -- the column never renders a blank cell.
         if state.rating then
@@ -298,7 +298,7 @@ function UI:RefreshFavorites()
         elseif state.online then
             row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
             row.ratingText:SetTextColor(unpack(ThemeMod.DimRGB()))
-            row.ratingText:SetText("(no rating)")
+            row.ratingText:SetText("No rating")
         else
             row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
             row.ratingText:SetTextColor(unpack(ThemeMod.DimRGB()))

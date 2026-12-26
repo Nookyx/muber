@@ -272,7 +272,7 @@ T.test("listing rows show the driver's average rating", function()
     -- The rating rides beacon field 11 and is stored on every listing, so
     -- every user sees every driver's score while browsing - not only the
     -- favorites they track. A driver with no reviews yet shows the star
-    -- dimmed grey beside a "(no rating)" label, never a blank cell.
+    -- dimmed grey beside a "No rating" label, never a blank cell.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -644,7 +644,7 @@ T.test("listing rows show the driver's average rating", function()
     -- The rating rides beacon field 11 and is stored on every listing, so
     -- every user sees every driver's score while browsing - not only the
     -- favorites they track. A driver with no reviews yet shows the star
-    -- dimmed grey beside a "(no rating)" label, never a blank cell.
+    -- dimmed grey beside a "No rating" label, never a blank cell.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -903,7 +903,7 @@ T.test("listing rows show the driver's average rating", function()
     -- The rating rides beacon field 11 and is stored on every listing, so
     -- every user sees every driver's score while browsing - not only the
     -- favorites they track. A driver with no reviews yet shows the star
-    -- dimmed grey beside a "(no rating)" label, never a blank cell.
+    -- dimmed grey beside a "No rating" label, never a blank cell.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)

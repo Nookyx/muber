@@ -328,7 +328,7 @@ T.test("MUB-55 v2: the two-line driver block shows presence, location, rating an
 
     -- Abel: online without an offer - zone from presence, and the rating row
     -- never renders blank (MUB-87): the Find table's dimmed star beside
-    -- "(no rating)", with the explicit "Not Offering" status (the dot still
+    -- "No rating", with the explicit "Not Offering" status (the dot still
     -- reads online).
     T.eq(abel.presenceDot.atlas, "friends-status-online", "Abel's dot reads online")
     T.eq(abel.zoneText.text, "Thunder Bluff", "the presence zone shows")
@@ -337,7 +337,7 @@ T.test("MUB-55 v2: the two-line driver block shows presence, location, rating an
     T.ok(abel.ratingIcon.shown, "the no-rating row still shows the star (MUB-87)")
     T.eq(abel.ratingIcon.vertexColor[1], 0.4, "the no-rating star dims grey (MUB-87)")
     T.ok(abel.ratingText.shown, "the no-rating row still shows text (MUB-87)")
-    T.eq(abel.ratingText.text, "(no rating)", "the online row without a rating reads (no rating) (MUB-87)")
+    T.eq(abel.ratingText.text, "No rating", "the online row without a rating reads No rating (MUB-87)")
     T.eq(abel.ratingText.textColor[1], NS.Theme.DimRGB()[1], "the no-rating label uses the palette grey (MUB-87, F4)")
     T.eq(abel.offeringText.text, NS.Theme.DimCode() .. "Not Offering|r", "online without a listing reads Not Offering in the palette grey (F4)")
     T.ok(abel.offeringText.shown, "the offering status always shows (MUB-83)")
