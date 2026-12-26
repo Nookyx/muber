@@ -69,7 +69,7 @@ function Layout.Geometry(appearance, layout)
         ContentLeft = Layout.ContentLeft,
         ContentTop = Layout.ContentTop,
         ContentWidth = 1252,
-        ContentHeight = 656,
+        ContentHeight = 644,
         HeaderHeight = 0,
         TabRowHeight = Layout.TabHeight,
         Margin = 12,

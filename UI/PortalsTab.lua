@@ -8,10 +8,11 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.PortalsTab", { "Core.Constants", "Core.Theme", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.PortalsTab", { "Core.Constants", "Core.Theme", "Core.Appearance", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
+local AppearanceMod = NS.Mod("Core.Appearance")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local WidgetsMod = NS.Mod("UI.Widgets")
 local UI = NS.UI
@@ -80,6 +81,7 @@ function UI:BuildPortalsTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
     self.portalRows = {}
     self.requestRows = {}
+    local modern = AppearanceMod.IsModern()
     if UtilMod.IsMage() then
         local portals = addTab("portals", "My Portals", tabIcons.MyPortals)
 
@@ -101,7 +103,7 @@ function UI:BuildPortalsTab(addTab)
             -- click or a stale enabled state during lockdown.
             if not MuberDB.online and #ServicesMod.EnabledPortals() == 0 then return end
             ServicesMod.SetOnline(not MuberDB.online)
-        end, "Offer or stop offering portal services. Network presence is unaffected.")
+        end, "Offer or stop offering portal services. Network presence is unaffected.", modern and true or nil)
 
         -- Rune of Portals count, top-right of the header band (MUB-65): the
         -- item's own icon, a "Rune of Portals:" name label and the bag
@@ -265,7 +267,7 @@ function UI:BuildPortalsTab(addTab)
         -- it so the whole row keeps its gaps.
         self.defaultPriceCoin = portals:CreateTexture(nil, "ARTWORK")
         self.defaultPriceCoin:SetSize(24, 24)
-        self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -553)
+        self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, modern and -560 or -553)
         self.defaultPriceCoin:SetTexture(ConstantsMod.CoinIcon)
         self.defaultPriceLabel = CreateLabel(portals, "Default price", 48, -558, 90, "GameFontNormal")
         -- Midpoint-centered on the coin icon: a LEFT anchor takes the
@@ -277,7 +279,7 @@ function UI:BuildPortalsTab(addTab)
             function(self, text)
                 if ServicesMod.SetPrice(nil, text) then self.lastText = text end
             end)
-        self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 142, -553)
+        self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 142, modern and -560 or -553)
         self.defaultPriceGLabel = CreateLabel(portals, "g", 186, -558, 12, "GameFontHighlight")
         self.defaultPriceGLabel:ClearAllPoints()
         self.defaultPriceGLabel:SetPoint("LEFT", self.defaultPriceEdit, "RIGHT", 4, 0)
@@ -452,14 +454,14 @@ function UI:BuildPortalsTab(addTab)
         -- the selected listing.
         self.noteIcon = portals:CreateTexture(nil, "ARTWORK")
         self.noteIcon:SetSize(24, 24)
-        self.noteIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, -581)
+        self.noteIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, modern and -588 or -581)
         self.noteIcon:SetTexture(ConstantsMod.NoteIcon)
         self.noteEdit = CreateTextEditBox(portals, 360, MuberDB.note,
             "A note riders see when they select your listing (max 48 characters). Leave it empty for no note.",
             function(self, text)
                 if ServicesMod.SetNote(text) then self.lastText = text end
             end)
-        self.noteEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 132, -581)
+        self.noteEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 132, modern and -588 or -581)
         -- The label sits left of the box on the city-name x (48), vertically
         -- centred on the box: anchored LEFT to the box's left edge (its
         -- midpoint) and offset back by the box x minus 48 (132-48=84).
@@ -510,6 +512,14 @@ function UI:BuildPortalsTab(addTab)
             rowHolder.decline:ClearAllPoints()
             rowHolder.decline:SetPoint("LEFT", rowHolder.accept, "RIGHT", 8, 0)
             self.requestRows[index] = rowHolder
+        end
+        if modern then
+            -- Raised offer cards fitted to the shipped columns (Portals
+            -- rows end at the Eats header at x 634). Request rows keep
+            -- their SurfaceRaised row fills instead of a card, whose
+            -- height would have to track the visible request count.
+            WidgetsMod.CreateBoxedPanel(portals, 12, -434, 620, 118, nil)
+            WidgetsMod.CreateBoxedPanel(portals, 632, -434, 604, 100, nil)
         end
     end
 end

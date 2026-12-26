@@ -89,7 +89,7 @@ T.test("MUB-134: Geometry returns the Default/Standard source numbers", function
     T.eq(g.ContentLeft, 14, "Default content left")
     T.eq(g.ContentTop, -64, "Default content top")
     T.eq(g.ContentWidth, 1252, "Default content width")
-    T.eq(g.ContentHeight, 656, "Default content height")
+    T.eq(g.ContentHeight, 644, "Default content height")
     T.eq(g.FindListWidth, 1228, "Default Find list width")
     T.eq(g.FindViewport, 340, "Default Find viewport")
     T.eq(g.FindRowPitch, 30, "Default Find row pitch")

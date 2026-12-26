@@ -7,10 +7,11 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.StatsTab", { "Core.Constants", "Core.Theme", "Core.Util", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.StatsTab", { "Core.Constants", "Core.Theme", "Core.Appearance", "Core.Util", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
+local AppearanceMod = NS.Mod("Core.Appearance")
 local WidgetsMod = NS.Mod("UI.Widgets")
 local UI = NS.UI
 local CreateLabel = WidgetsMod.CreateLabel
@@ -54,14 +55,16 @@ function UI:BuildStatsTab(addTab)
     -- list changes. The tab sits ahead of Network; the tab id stays
     -- "stats", so selection and refresh dispatch are unchanged.
     local stats = addTab("stats", "Statistics", tabIcons.Stats)
+    local modern = AppearanceMod.IsModern()
+    local headerY, dividerY, firstRowY, linePitch = modern and -24 or -14, modern and -40 or -30, modern and -48 or -37, modern and 28 or STATS_LINE_PITCH
 
     -- MUB-56: gold column headers over hairline dividers, the same
     -- treatment the Find, My Portals and Favorites tables use. The side
     -- titles ("As a Driver" / "As a Rider") moved from the row pool into
     -- the headers.
     self.statsHeaders = {
-        provider = AddHeader(stats, "As a Driver", STATS_COLUMN_X.provider, -14, 300),
-        rider = AddHeader(stats, "As a Rider", STATS_COLUMN_X.rider, -14, 300),
+        provider = AddHeader(stats, "As a Driver", STATS_COLUMN_X.provider, headerY, 300),
+        rider = AddHeader(stats, "As a Rider", STATS_COLUMN_X.rider, headerY, 300),
     }
     self.statsHeaderDividers = {}
     for _, key in ipairs({ "provider", "rider" }) do
@@ -70,7 +73,7 @@ function UI:BuildStatsTab(addTab)
         -- The divider sits 16px below the header top edge (4px of clearance
         -- under the taller GameFontNormal header box), and the first data
         -- row starts 6px below the divider: the standard table gap.
-        divider:SetPoint("TOPLEFT", stats, "TOPLEFT", STATS_COIN_X[key], -30)
+        divider:SetPoint("TOPLEFT", stats, "TOPLEFT", STATS_COIN_X[key], dividerY)
         local hairline = ThemeMod.Hairline()
         divider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.statsHeaderDividers[key] = divider
@@ -81,7 +84,7 @@ function UI:BuildStatsTab(addTab)
     self.statsLineY = { provider = {}, rider = {} }
     for _, key in ipairs({ "provider", "rider" }) do
         for index = 1, STATS_LABELS_PER_COLUMN do
-            local y = -37 - (index - 1) * STATS_LINE_PITCH
+            local y = firstRowY - (index - 1) * linePitch
             local label = CreateLabel(stats, "", STATS_COLUMN_X[key], y,
                 STATS_LABEL_WIDTH, "GameFontHighlight")
             label:Hide()
@@ -103,17 +106,22 @@ function UI:BuildStatsTab(addTab)
     end
 
     -- Ride history (outgoing requests) below the two stat columns.
-    self.statsExtraHeader = AddHeader(stats, "Ride history", STATS_COLUMN_X.provider, -300, 600)
+    self.statsExtraHeader = AddHeader(stats, "Ride history", STATS_COLUMN_X.provider, modern and -392 or -300, 600)
     local extraDivider = stats:CreateTexture(nil, "ARTWORK")
     extraDivider:SetSize(1228, 1)
-    extraDivider:SetPoint("TOPLEFT", stats, "TOPLEFT", 12, -316)
+    extraDivider:SetPoint("TOPLEFT", stats, "TOPLEFT", 12, modern and -408 or -316)
     local hairline = ThemeMod.Hairline()
     extraDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.statsExtraLines = {}
     for index = 1, 8 do
-        local label = CreateLabel(stats, "", STATS_COLUMN_X.provider, -323 - (index - 1) * STATS_LINE_PITCH, 1228, "GameFontHighlight")
+        local label = CreateLabel(stats, "", STATS_COLUMN_X.provider, (modern and -416 or -323) - (index - 1) * linePitch, 1228, "GameFontHighlight")
         label:Hide()
         self.statsExtraLines[index] = label
+    end
+    if modern then
+        WidgetsMod.CreateBoxedPanel(stats, 12, -12, 604, 356, nil)
+        WidgetsMod.CreateBoxedPanel(stats, 632, -12, 604, 356, nil)
+        WidgetsMod.CreateBoxedPanel(stats, 12, -380, 1228, 192, nil)
     end
 end
 

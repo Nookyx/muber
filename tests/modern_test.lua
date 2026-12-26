@@ -1,0 +1,122 @@
+-- MUB-134 Phase 2: Modern appearance, Standard layout. The shell,
+-- flat widgets and per-tab Modern geometry. Default appearance is
+-- covered by the existing tab tests; here only Modern (and the
+-- Default absence of the pill) is asserted.
+
+local T = ...
+
+local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
+
+local function openModern(world, name, opts)
+    opts = opts or {}
+    opts.db = opts.db or {}
+    opts.db.settings = opts.db.settings or {}
+    opts.db.settings.appearance = "Modern"
+    local client = world:addClient(name or "Solo", opts)
+    T.settle(world)
+    client.env.SlashCmdList.MUBER("")
+    return client, client.env.Muber.UI
+end
+
+T.test("MUB-134 Phase 2: Modern shell is a plain frame with pill and flat x", function()
+    local world = T.newWorld()
+    local _, ui = openModern(world, "Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.eq(ui.frame.template, nil, "Modern shell uses no Blizzard template")
+    T.eq(ui.runeTex, nil, "Modern shell draws no rune layer")
+    T.eq(ui.headerIcon, nil, "Modern shell draws no header icon")
+    T.ok(ui.surfaceFill, "Modern shell draws a Surface fill")
+    T.ok(ui.statusPill, "Modern shell carries the status pill")
+    T.eq(ui.statusPill.width, 160, "pill is 160 wide")
+    T.eq(ui.statusPill.height, 28, "pill is 28 tall")
+    T.eq(ui.statusPill.points[1][4], 1052, "pill anchors at x 1052")
+    T.eq(ui.statusPill.points[1][5], -12, "pill anchors at y -12")
+    T.ok(ui.closeButton.flatNormal, "Modern close button is a flat button")
+    T.ok(ui.statusPillText.text:find("Connected", 1, true), "pill mirrors the connected status string")
+    T.clean(world)
+end)
+
+T.test("MUB-134 Phase 2: Modern content frame and tab row follow geometry", function()
+    local world = T.newWorld()
+    local _, ui = openModern(world)
+    local content = ui.tabs.find.content
+    T.eq(content.width, 1248, "Modern content is 1248 wide")
+    T.eq(content.height, 620, "Modern content is 620 tall")
+    T.eq(content.points[1][4], 16, "Modern content anchors at x 16")
+    T.eq(content.points[1][5], -100, "Modern content anchors at y -100")
+    local tabButton = ui.tabs.find.button
+    T.eq(tabButton.height, 34, "Modern tab row is 34 tall")
+    T.eq(tabButton.points[1][5], -56, "Modern tab row starts at y -56")
+    T.clean(world)
+end)
+
+T.test("MUB-134 Phase 2: Default shell has no status pill", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    client.env.SlashCmdList.MUBER("")
+    local ui = client.env.Muber.UI
+    T.eq(ui.statusPill, nil, "Default shell carries no status pill")
+    T.ok(ui.headerIcon, "Default shell keeps the header icon")
+    T.clean(world)
+end)
+
+T.test("MUB-134 Phase 2: Modern Find uses the three-band stack", function()
+    local world = T.newWorld()
+    local _, ui = openModern(world, "M", { spells = ALLIANCE_MAGE_SPELLS })
+    T.eq(ui.mageScroll.points[1][5], -138, "Modern mage list starts at tab -138")
+    T.eq(ui.mageScroll.height, 242, "Modern mage viewport is 242")
+    T.eq(ui.findSearchEdit.width, 494, "Modern search field is 494 wide")
+    T.eq(ui.findSearchEdit.height, 40, "Modern search field is 40 tall")
+    T.eq(ui.findSearchEdit.points[1][5], -42, "Modern search field sits on row 1")
+    T.eq(ui.priceDropdown.button.width, 110, "Price dropdown is 110 wide on row 2")
+    T.ok(ui.findHereOnlyCheck and ui.findFavFirstCheck, "row 2 carries both checks in Modern")
+    T.eq(ui.findHeaders[1].points[1][5], -124, "Modern headers sit at tab -124")
+    T.eq(ui.findHeaders[1].text, "MAGE", "Modern headers are uppercase")
+    T.eq(ui.requestBox.fill.points[1][5], -392, "Modern request card starts at tab -392")
+    T.eq(ui.requestBox.fill.height, 208, "Modern request card is 208 tall")
+    T.ok(ui.requestButton.flatNormal, "Request Portal is a flat button")
+    T.eq(ui.requestButton.flatNormal.colorTexture[1], 0.85, "primary button fills Accent")
+    T.eq(ui.requestButton.flatHover.colorTexture[4], 0.15, "flat hover is Accent at 0.15")
+    T.eq(ui.requestButton.flatPushed.colorTexture[4], 0.25, "flat pushed is Accent at 0.25")
+    T.clean(world)
+end)
+
+T.test("MUB-134 Phase 2: Modern Favorites band, viewport and rows", function()
+    local world = T.newWorld()
+    local _, ui = openModern(world, "M", { spells = ALLIANCE_MAGE_SPELLS })
+    T.eq(ui.favSearchEdit.width, 284, "Modern favorites search is 284 wide")
+    T.eq(ui.favSearchEdit.height, 40, "Modern favorites search is 40 tall")
+    T.eq(ui.favScroll.height, 531, "Modern favorites viewport is 531")
+    T.eq(ui.favScroll.points[1][5], -77, "Modern favorites scroll starts at tab -77")
+    T.eq(ui.favHeaders[1].points[1][5], -54, "Modern favorites headers sit at tab -54")
+    T.clean(world)
+end)
+
+T.test("MUB-134 Phase 2: Modern Statistics and Settings geometry", function()
+    local world = T.newWorld()
+    local _, ui = openModern(world, "M", { spells = ALLIANCE_MAGE_SPELLS })
+    T.eq(ui.statsHeaders.provider.points[1][5], -24, "Modern stats headers sit at tab -24")
+    T.eq(ui.statsHeaders.provider.text, "AS A DRIVER", "Modern stats headers are uppercase Accent")
+    T.eq(ui.statsExtraHeader.points[1][5], -392, "Modern ride-history header sits at tab -392")
+    T.eq(ui.settingsSectionHeaders.Network.text, "NETWORK", "Modern settings headers are uppercase")
+    T.eq(ui.settingsSectionHeaders.Appearance.points[1][5] < ui.settingsSectionHeaders.Behavior.points[1][5], true,
+        "settings cards stack in section order")
+    T.clean(world)
+end)
+
+T.test("MUB-134 Phase 2: Modern Find row pitch is 36 with 32-tall rows", function()
+    local world = T.newWorld()
+    local mage = world:addClient("Mage", { spells = ALLIANCE_MAGE_SPELLS })
+    mage.env.MuberDB = mage.env.MuberDB or {}
+    T.settle(world)
+    local client, ui = openModern(world, "Solo")
+    -- A listing row is created on refresh; drive one listing in via the
+    -- seed-free path: refresh with no listings still leaves no rows, so
+    -- assert the geometry constants the build read instead.
+    local geo = client.env.Muber.Layout.CurrentGeometry()
+    T.eq(geo.FindRowPitch, 36, "Modern Find pitch is 36")
+    T.eq(geo.FindRowHeight, 32, "Modern Find row height is 32")
+    T.eq(geo.FindViewport, 242, "Modern Find viewport is 242")
+    T.eq(geo.FindRequestCardTop, 492, "Modern request card top is window-absolute 492")
+    T.clean(world)
+end)

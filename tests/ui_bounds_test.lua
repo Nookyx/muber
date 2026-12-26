@@ -122,6 +122,33 @@ T.test("bounds: My Portals offer rows and Muber Eats checks stay inside the cont
     T.clean(world)
 end)
 
+T.test("bounds: Modern Find filter bands are disjoint and inside the Find content", function()
+    local world = T.newWorld()
+    local client = world:addClient("M", {
+        spells = ALLIANCE_MAGE_SPELLS,
+        db = { settings = { appearance = "Modern" } },
+    })
+    T.settle(world)
+    local ui = openWindow(client)
+    local row1, row2 = {}, {}
+    for _, entry in ipairs(ui.filterButtons) do row1[#row1 + 1] = entry.button end
+    row1[#row1 + 1] = ui.scanButton
+    row1[#row1 + 1] = ui.findSearchEdit
+    row2[#row2 + 1] = ui.priceDropdown.button
+    row2[#row2 + 1] = ui.findHereOnlyCheck
+    row2[#row2 + 1] = ui.findFavFirstCheck
+    row2[#row2 + 1] = ui.ratingDropdown.button
+    assertDisjoint(row1, "Modern Find row 1")
+    assertDisjoint(row2, "Modern Find row 2")
+    assertWithin(row1, ui.tabs.find.content, "Modern Find row 1")
+    assertWithin(row2, ui.tabs.find.content, "Modern Find row 2")
+    T.ok(not T.overlaps(T.rect(ui.mageScroll), T.rect(ui.requestBox.fill)),
+        "Modern mage list does not overlap the request card")
+    T.ok(T.within(T.rect(ui.statusPill), T.rect(ui.frame)),
+        "status pill stays inside the window")
+    T.clean(world)
+end)
+
 T.test("bounds: Settings switch rows are disjoint and inside the Settings content", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })

@@ -64,7 +64,8 @@ function UI:BuildSettingsTab(addTab)
     -- to its first row. The Network header has no previous section.
     local SECTION_TOP_GAP, SECTION_BOTTOM_GAP = 36, 20
     self.settingsSectionHeaders = {}
-    self.settingsSectionHeaders.Network = AddHeader(settings, "Network", 12, -12, SETTINGS_WIDTH)
+    local networkHeaderY = -12
+    self.settingsSectionHeaders.Network = AddHeader(settings, "Network", 12, networkHeaderY, SETTINGS_WIDTH)
     self.networkLines = {}
     for index = 1, 3 do
         self.networkLines[index] = CreateLabel(settings, "", 12, -12 - SECTION_BOTTOM_GAP - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlight")
@@ -78,7 +79,8 @@ function UI:BuildSettingsTab(addTab)
     -- auto-join switch joins at once when turned on (turning it off
     -- leaves an existing join alone - the switch gates automatic joins,
     -- it is not a disconnect).
-    self.settingsSectionHeaders.Behavior = AddHeader(settings, "Behavior", 12, -12 - SECTION_BOTTOM_GAP - 2 * 24 - SECTION_TOP_GAP, SETTINGS_WIDTH)
+    local behaviorHeaderY = -12 - SECTION_BOTTOM_GAP - 2 * 24 - SECTION_TOP_GAP
+    self.settingsSectionHeaders.Behavior = AddHeader(settings, "Behavior", 12, behaviorHeaderY, SETTINGS_WIDTH)
     local y = -12 - SECTION_BOTTOM_GAP - 2 * 24 - SECTION_TOP_GAP - SECTION_BOTTOM_GAP
     if UtilMod.IsMage() then
         self.requestSoundCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
@@ -142,7 +144,8 @@ function UI:BuildSettingsTab(addTab)
 
     -- y already stepped one row pitch below the last switch row; the
     -- heading needs SECTION_TOP_GAP below it, so step the difference.
-    self.settingsSectionHeaders.Appearance = AddHeader(settings, "Appearance", 12, y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH), SETTINGS_WIDTH)
+    local appearanceHeaderY = y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH)
+    self.settingsSectionHeaders.Appearance = AddHeader(settings, "Appearance", 12, appearanceHeaderY, SETTINGS_WIDTH)
     y = y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH) - SECTION_BOTTOM_GAP
     -- Appearance picker: the menu button reads the saved
     -- appearance and toggles a menu of Default and Modern.
@@ -168,7 +171,8 @@ function UI:BuildSettingsTab(addTab)
     -- anchors to the button there, once the button exists.
     self.layoutLabel = CreateLabel(settings, "Layout", 14, y + 2, 42, "GameFontHighlight")
 
-    self.settingsSectionHeaders.Diagnostics = AddHeader(settings, "Diagnostics", 12, y - SECTION_TOP_GAP, SETTINGS_WIDTH)
+    local diagnosticsHeaderY = y - SECTION_TOP_GAP
+    self.settingsSectionHeaders.Diagnostics = AddHeader(settings, "Diagnostics", 12, diagnosticsHeaderY, SETTINGS_WIDTH)
     -- The buttons and the footer sit below the last switch row, whatever
     -- its count was.
     y = y - SECTION_TOP_GAP - SECTION_BOTTOM_GAP
@@ -207,6 +211,31 @@ function UI:BuildSettingsTab(addTab)
     self:UpdateThemePopup()
     self:BuildLayoutPopup(settings, self.layoutButtonX, self.layoutButtonY)
     self:UpdateLayoutPopup()
+    if AppearanceMod.IsModern() then
+        -- Four raised cards, each 12px above its section header and
+        -- 12px above the next header (the last ends below the version
+        -- label). Drawn last on the BACKGROUND layer so controls stay
+        -- above the fills; the Appearance card takes an Accent border.
+        local function card(top, bottom)
+            return WidgetsMod.CreateBoxedPanel(settings, 12, top, SETTINGS_WIDTH, bottom - top, nil)
+        end
+        card(networkHeaderY - 12, behaviorHeaderY - 12)
+        card(behaviorHeaderY - 12, appearanceHeaderY - 12)
+        card(appearanceHeaderY - 12, diagnosticsHeaderY - 12)
+        card(diagnosticsHeaderY - 12, y - 88 + 24)
+        local accent = ThemeMod.Accent()
+        local cardH = (diagnosticsHeaderY - 12) - (appearanceHeaderY - 12)
+        local function accentStrip(w, hh, point, x, yy)
+            local tex = settings:CreateTexture(nil, "BORDER")
+            tex:SetSize(w, hh)
+            tex:SetPoint(point, settings, "TOPLEFT", x, yy)
+            tex:SetColorTexture(accent[1], accent[2], accent[3], 1)
+        end
+        accentStrip(SETTINGS_WIDTH, 1, "TOPLEFT", 12, appearanceHeaderY - 12)
+        accentStrip(SETTINGS_WIDTH, 1, "TOPLEFT", 12, appearanceHeaderY - 12 + cardH - 1)
+        accentStrip(1, cardH, "TOPLEFT", 12, appearanceHeaderY - 12)
+        accentStrip(1, cardH, "TOPLEFT", 12 + SETTINGS_WIDTH - 1, appearanceHeaderY - 12)
+    end
 end
 
 -- The theme menu: the native WowStyle1 dropdown in UI/Widgets.lua,

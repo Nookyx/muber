@@ -8,11 +8,12 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.FindTab", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.FindTab", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
 local LayoutMod = NS.Mod("Core.Layout")
+local AppearanceMod = NS.Mod("Core.Appearance")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local WidgetsMod = NS.Mod("UI.Widgets")
@@ -286,6 +287,16 @@ function UI:BuildFindTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
     local find = addTab("find", "Find a Portal", tabIcons.Find)
     self.findFrame = find
+    -- Geometry for this appearance, read once at build time. Modern
+    -- widens the list, grows the rows and moves the request card to a
+    -- window-absolute top; Default keeps the file-local defaults.
+    local modern = AppearanceMod.IsModern()
+    local geo = LayoutMod.CurrentGeometry()
+    LIST_WIDTH, LIST_VIEWPORT, ROW_PITCH, ROW_HEIGHT = geo.FindListWidth, geo.FindViewport, geo.FindRowPitch, geo.FindRowHeight
+    ROW_WIDTH = LIST_WIDTH
+    -- Modern geometry reports the request card window-absolute; the tab
+    -- frame starts at window y 100, so convert to tab-relative.
+    REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = (modern and -(geo.FindRequestCardTop - 100) or geo.FindRequestCardTop), geo.FindRequestCardHeight
 
     -- The status row reads as one labelled line (MUB-63) on the left:
     -- the golden "MuberNet Status:" label at the status font size, the
@@ -312,156 +323,265 @@ function UI:BuildFindTab(addTab)
     end, "Disconnect from MuberNet: stop all Muber traffic and stop offering portals. Reconnect here; offering restarts only from My Portals.")
     self.connectButton:ClearAllPoints()
     self.connectButton:SetPoint("LEFT", self.statusText, "RIGHT", 10, 0)
-    self.scanButton = CreateButton(find, "Scan", CONTENT_WIDTH - 88, -36, 76, 24, function() ServicesMod.ScanForMages() end,
-        "Ask the network for Drivers offering portals.")
-
-    -- Destination filter: "All" plus one city icon button per own-faction
-    -- portal. Exactly one is selected (gold border); the choice is not
-    -- saved and the window always opens on "All". The gold "Filters:" label
-    -- names the row and left-aligns with the table headers at x=12 (the
-    -- Mage column), so the row starts at the header margin with no indent
-    -- (MUB-8). The label text centres on the 24px button row (its top edge
-    -- sits 6px above the row centre for the GameFontNormal height), and the
-    -- buttons chain right of it: All 6px off the label, every city 6px off
-    -- the previous button, so the row keeps its pitch at any label width.
-    -- The separate TOP anchor holds every button on the row's top edge.
-    self.findFilter = nil
-    self.filterButtons = {}
-    self.filterLabel = AddHeader(find, "Filters:", 12, -42, nil)
-    local allButton = CreateButton(find, "All", 0, 0, 40, 24, function()
-        UI.findFilter = nil
-        UI:Refresh()
-    end, "Show every Driver, regardless of destination.")
-    allButton:ClearAllPoints()
-    allButton:SetPoint("LEFT", self.filterLabel, "RIGHT", 6, 0)
-    allButton:SetPoint("TOP", find, "TOP", 0, -36)
-    self.filterButtons[#self.filterButtons + 1] = {
-        code = nil, button = allButton, border = AddSelectionBorder(allButton, 40, 24),
-    }
-    for _, portal in ipairs(ConstantsMod.Portals) do
-        if portal.faction == UtilMod.Faction() then
-            -- The city button carries its portal code beside the icon
-            -- (MUB-84): the beta.5 playtest asked the filters to read their
-            -- destination without hovering for the tooltip. The button widens
-            -- to fit the 16px icon, a gap and the code; the icon sits left and
-            -- the label right of it, both centred on the 24px row, so nothing
-            -- overlaps or cramps and the chain keeps its 6px pitch.
-            local button = CreateFrame("Button", nil, find)
-            button:SetSize(50, 24)
-            local prev = self.filterButtons[#self.filterButtons].button
-            button:SetPoint("LEFT", prev, "RIGHT", 6, 0)
-            button:SetPoint("TOP", find, "TOP", 0, -36)
-            button:RegisterForClicks("LeftButtonUp")
-            local icon = button:CreateTexture(nil, "ARTWORK")
-            icon:SetSize(16, 16)
-            icon:SetPoint("LEFT", button, "LEFT", 3, 0)
-            icon:SetTexture(portal.icon)
-            local label = button:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-            label:SetPoint("LEFT", icon, "RIGHT", 3, 0)
-            label:SetJustifyH("LEFT")
-            label:SetText(portal.code)
-            local code = portal.code
-            button:SetScript("OnClick", SafeClick(function()
-                -- Selecting a city filters the list and preselects the
-                -- city in the request panel for the current selection.
-                UI.findFilter = code
-                local key = UI.selectedMage and UtilMod.NameKey(UI.selectedMage)
-                local listing = key and NS.State.listings[key]
-                if listing and listing.prices and listing.prices[code] ~= nil then
-                    UI.selectedPortal = code
-                end
-                UI:Refresh()
-            end))
-            SetControlTooltip(button, "Show only Drivers offering a portal to " .. portal.name .. ".")
-            self.filterButtons[#self.filterButtons + 1] = {
-                code = code, button = button, border = AddSelectionBorder(button, 50, 24),
-                icon = icon, label = label,
-            }
+    if modern then
+        -- Three bands (Appendix A.2): the status row above, row 1 with
+        -- the search field, destination chips and Scan on one 40px
+        -- line, row 2 with Price, the two checks and Rating chained
+        -- from the left margin. Same controls and state as Default.
+        self.scanButton = CreateButton(find, "Scan", geo.ContentWidth - 88, -42, 76, 40, function() ServicesMod.ScanForMages() end,
+            "Ask the network for Drivers offering portals.")
+        self.findFilter = nil
+        self.filterButtons = {}
+        self.findSearchEdit = CreateFrame("EditBox", nil, find, "InputBoxTemplate")
+        self.findSearchEdit:SetSize(494, 40)
+        self.findSearchEdit:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -42)
+        self.findSearchEdit:SetAutoFocus(false)
+        self.findSearchEdit:SetMaxLetters(48)
+        self.findSearchEdit:SetScript("OnEditFocusLost", SafeClick(function(self)
+            UI.findSearchQuery = self:GetText()
+            UI:Refresh()
+        end))
+        self.findSearchEdit:SetScript("OnTextChanged", SafeClick(function(self)
+            UI.findSearchQuery = self:GetText()
+            UI:Refresh()
+        end))
+        self.findSearchEdit:SetScript("OnEnterPressed", SafeClick(function(self)
+            UI.findSearchQuery = self:GetText()
+            UI:Refresh()
+            self:ClearFocus()
+        end))
+        SetControlTooltip(self.findSearchEdit, "Search drivers by name or zone.")
+        local chipX = 612
+        local allButton = CreateButton(find, "All", chipX, -42, 40, 40, function()
+            UI.findFilter = nil
+            UI:Refresh()
+        end, "Show every Driver, regardless of destination.")
+        chipX = chipX + 46
+        self.filterButtons[#self.filterButtons + 1] = {
+            code = nil, button = allButton, border = AddSelectionBorder(allButton, 40, 40),
+        }
+        for _, portal in ipairs(ConstantsMod.Portals) do
+            if portal.faction == UtilMod.Faction() then
+                local button = CreateFrame("Button", nil, find)
+                button:SetSize(40, 40)
+                button:SetPoint("TOPLEFT", find, "TOPLEFT", chipX, -42)
+                button:RegisterForClicks("LeftButtonUp")
+                local icon = button:CreateTexture(nil, "ARTWORK")
+                icon:SetSize(24, 24)
+                icon:SetPoint("CENTER", button, "CENTER")
+                icon:SetTexture(portal.icon)
+                local code = portal.code
+                button:SetScript("OnClick", SafeClick(function()
+                    UI.findFilter = code
+                    local key = UI.selectedMage and UtilMod.NameKey(UI.selectedMage)
+                    local listing = key and NS.State.listings[key]
+                    if listing and listing.prices and listing.prices[code] ~= nil then
+                        UI.selectedPortal = code
+                    end
+                    UI:Refresh()
+                end))
+                SetControlTooltip(button, "Show only Drivers offering a portal to " .. portal.name .. ".")
+                self.filterButtons[#self.filterButtons + 1] = {
+                    code = code, button = button, border = AddSelectionBorder(button, 40, 40),
+                    icon = icon,
+                }
+                chipX = chipX + 46
+            end
         end
+        -- Row 2, chained from the left margin on one 24px line.
+        local priceLabel = AddHeader(find, "Price", 12, -88, nil)
+        self.priceDropdown = BuildFilterDropdown(find, priceLabel, 6, -88, 110,
+            { { key = "Any", label = "Any" }, { key = "Free", label = "Free" }, { key = "1", label = "<=1g" }, { key = "2", label = "<=2g" } },
+            function() return (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any" end,
+            function(key) MuberDB.settings.findPriceFilter = key; UI:Refresh() end,
+            "Filter drivers by price: Any, Free, or at most 1g / 2g.")
+        self.findHereOnlyCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+        self.findHereOnlyCheck:SetSize(24, 24)
+        self.findHereOnlyCheck:ClearAllPoints()
+        self.findHereOnlyCheck:SetPoint("LEFT", self.priceDropdown.button, "RIGHT", 12, 0)
+        self.findHereOnlyCheck:SetPoint("TOP", find, "TOP", 0, -88)
+        self.findHereOnlyCheck:SetScript("OnClick", SafeClick(function()
+            UI.findHereOnly = not UI.findHereOnly
+            UI:Refresh()
+        end))
+        SetControlTooltip(self.findHereOnlyCheck, "Show only Drivers in your current zone.")
+        self.findHereOnlyLabel = CreateLabel(find, "In your zone only", 0, 0, 110, "GameFontHighlight")
+        self.findHereOnlyLabel:ClearAllPoints()
+        self.findHereOnlyLabel:SetPoint("LEFT", self.findHereOnlyCheck, "RIGHT", 4, 0)
+        self.findFavFirstCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+        self.findFavFirstCheck:SetSize(24, 24)
+        self.findFavFirstCheck:ClearAllPoints()
+        self.findFavFirstCheck:SetPoint("LEFT", self.findHereOnlyLabel, "RIGHT", 6, 0)
+        self.findFavFirstCheck:SetPoint("TOP", find, "TOP", 0, -88)
+        self.findFavFirstCheck:SetScript("OnClick", SafeClick(function()
+            UI.findFavoritesFirst = not UI.findFavoritesFirst
+            UI:Refresh()
+        end))
+        SetControlTooltip(self.findFavFirstCheck, "List favorite drivers before everyone else.")
+        self.findFavFirstLabel = CreateLabel(find, "Favorites first", 0, 0, 120, "GameFontHighlight")
+        self.findFavFirstLabel:ClearAllPoints()
+        self.findFavFirstLabel:SetPoint("LEFT", self.findFavFirstCheck, "RIGHT", 4, 0)
+        self.ratingLabel = AddHeader(find, "Rating", 0, 0, nil)
+        self.ratingLabel:ClearAllPoints()
+        self.ratingLabel:SetPoint("LEFT", self.findFavFirstLabel, "RIGHT", 12, 0)
+        self.ratingLabel:SetPoint("TOP", find, "TOP", 0, -94)
+        self.ratingDropdown = BuildFilterDropdown(find, self.ratingLabel, 6, -88, 90,
+            { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
+            function() return UI.findRatingFilter or "Any" end,
+            function(key) UI.findRatingFilter = key; UI:Refresh() end,
+            "Filter drivers by average rating.")
+    else
+        self.scanButton = CreateButton(find, "Scan", CONTENT_WIDTH - 88, -36, 76, 24, function() ServicesMod.ScanForMages() end,
+            "Ask the network for Drivers offering portals.")
+
+        -- Destination filter: "All" plus one city icon button per own-faction
+        -- portal. Exactly one is selected (gold border); the choice is not
+        -- saved and the window always opens on "All". The gold "Filters:" label
+        -- names the row and left-aligns with the table headers at x=12 (the
+        -- Mage column), so the row starts at the header margin with no indent
+        -- (MUB-8). The label text centres on the 24px button row (its top edge
+        -- sits 6px above the row centre for the GameFontNormal height), and the
+        -- buttons chain right of it: All 6px off the label, every city 6px off
+        -- the previous button, so the row keeps its pitch at any label width.
+        -- The separate TOP anchor holds every button on the row's top edge.
+        self.findFilter = nil
+        self.filterButtons = {}
+        self.filterLabel = AddHeader(find, "Filters:", 12, -42, nil)
+        local allButton = CreateButton(find, "All", 0, 0, 40, 24, function()
+            UI.findFilter = nil
+            UI:Refresh()
+        end, "Show every Driver, regardless of destination.")
+        allButton:ClearAllPoints()
+        allButton:SetPoint("LEFT", self.filterLabel, "RIGHT", 6, 0)
+        allButton:SetPoint("TOP", find, "TOP", 0, -36)
+        self.filterButtons[#self.filterButtons + 1] = {
+            code = nil, button = allButton, border = AddSelectionBorder(allButton, 40, 24),
+        }
+        for _, portal in ipairs(ConstantsMod.Portals) do
+            if portal.faction == UtilMod.Faction() then
+                -- The city button carries its portal code beside the icon
+                -- (MUB-84): the beta.5 playtest asked the filters to read their
+                -- destination without hovering for the tooltip. The button widens
+                -- to fit the 16px icon, a gap and the code; the icon sits left and
+                -- the label right of it, both centred on the 24px row, so nothing
+                -- overlaps or cramps and the chain keeps its 6px pitch.
+                local button = CreateFrame("Button", nil, find)
+                button:SetSize(50, 24)
+                local prev = self.filterButtons[#self.filterButtons].button
+                button:SetPoint("LEFT", prev, "RIGHT", 6, 0)
+                button:SetPoint("TOP", find, "TOP", 0, -36)
+                button:RegisterForClicks("LeftButtonUp")
+                local icon = button:CreateTexture(nil, "ARTWORK")
+                icon:SetSize(16, 16)
+                icon:SetPoint("LEFT", button, "LEFT", 3, 0)
+                icon:SetTexture(portal.icon)
+                local label = button:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+                label:SetPoint("LEFT", icon, "RIGHT", 3, 0)
+                label:SetJustifyH("LEFT")
+                label:SetText(portal.code)
+                local code = portal.code
+                button:SetScript("OnClick", SafeClick(function()
+                    -- Selecting a city filters the list and preselects the
+                    -- city in the request panel for the current selection.
+                    UI.findFilter = code
+                    local key = UI.selectedMage and UtilMod.NameKey(UI.selectedMage)
+                    local listing = key and NS.State.listings[key]
+                    if listing and listing.prices and listing.prices[code] ~= nil then
+                        UI.selectedPortal = code
+                    end
+                    UI:Refresh()
+                end))
+                SetControlTooltip(button, "Show only Drivers offering a portal to " .. portal.name .. ".")
+                self.filterButtons[#self.filterButtons + 1] = {
+                    code = code, button = button, border = AddSelectionBorder(button, 50, 24),
+                    icon = icon, label = label,
+                }
+            end
+        end
+
+        -- Single filter row, chained right of the city buttons on one 24px
+        -- line: the search field with its label, the price dropdown, the
+        -- two checkboxes and the rating dropdown. One row means nothing
+        -- overlaps or clips. The price filter persists in MuberDB.settings
+        -- (findPriceFilter); the search text and the checkboxes and rating
+        -- are runtime-only, so the window always opens with a clear search.
+        self.searchLabel = AddHeader(find, "Search", 0, 0, nil)
+        self.searchLabel:ClearAllPoints()
+        self.searchLabel:SetPoint("LEFT", self.filterButtons[#self.filterButtons].button, "RIGHT", 14, 0)
+        self.searchLabel:SetPoint("TOP", find, "TOP", 0, -42)
+        self.findSearchEdit = CreateFrame("EditBox", nil, find, "InputBoxTemplate")
+        self.findSearchEdit:SetSize(200, 24)
+        self.findSearchEdit:ClearAllPoints()
+        self.findSearchEdit:SetPoint("LEFT", self.searchLabel, "RIGHT", 6, 0)
+        self.findSearchEdit:SetPoint("TOP", find, "TOP", 0, -36)
+        self.findSearchEdit:SetAutoFocus(false)
+        self.findSearchEdit:SetMaxLetters(48)
+        self.findSearchEdit:SetScript("OnEditFocusLost", SafeClick(function(self)
+            UI.findSearchQuery = self:GetText()
+            UI:Refresh()
+        end))
+        self.findSearchEdit:SetScript("OnTextChanged", SafeClick(function(self)
+            UI.findSearchQuery = self:GetText()
+            UI:Refresh()
+        end))
+        self.findSearchEdit:SetScript("OnEnterPressed", SafeClick(function(self)
+            UI.findSearchQuery = self:GetText()
+            UI:Refresh()
+            self:ClearFocus()
+        end))
+        SetControlTooltip(self.findSearchEdit, "Search drivers by name or zone.")
+
+        local priceLabel = AddHeader(find, "Price", 0, 0, nil)
+        priceLabel:ClearAllPoints()
+        priceLabel:SetPoint("LEFT", self.findSearchEdit, "RIGHT", 12, 0)
+        priceLabel:SetPoint("TOP", find, "TOP", 0, -42)
+        self.priceDropdown = BuildFilterDropdown(find, priceLabel, 6, -36, 110,
+            { { key = "Any", label = "Any" }, { key = "Free", label = "Free" }, { key = "1", label = "<=1g" }, { key = "2", label = "<=2g" } },
+            function() return (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any" end,
+            function(key) MuberDB.settings.findPriceFilter = key; UI:Refresh() end,
+            "Filter drivers by price: Any, Free, or at most 1g / 2g.")
+
+        -- In-your-zone-only toggle: hides the Elsewhere group entirely.
+        self.findHereOnlyCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+        self.findHereOnlyCheck:SetSize(24, 24)
+        self.findHereOnlyCheck:ClearAllPoints()
+        self.findHereOnlyCheck:SetPoint("LEFT", self.priceDropdown.button, "RIGHT", 12, 0)
+        self.findHereOnlyCheck:SetPoint("TOP", find, "TOP", 0, -36)
+        self.findHereOnlyCheck:SetScript("OnClick", SafeClick(function()
+            UI.findHereOnly = not UI.findHereOnly
+            UI:Refresh()
+        end))
+        SetControlTooltip(self.findHereOnlyCheck, "Show only Drivers in your current zone.")
+        local hereOnlyLabel = CreateLabel(find, "In your zone only", 0, 0, 110, "GameFontHighlight")
+        hereOnlyLabel:ClearAllPoints()
+        hereOnlyLabel:SetPoint("LEFT", self.findHereOnlyCheck, "RIGHT", 4, 0)
+        self.findHereOnlyLabel = hereOnlyLabel
+
+        self.findFavFirstCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+        self.findFavFirstCheck:SetSize(24, 24)
+        self.findFavFirstCheck:ClearAllPoints()
+        self.findFavFirstCheck:SetPoint("LEFT", hereOnlyLabel, "RIGHT", 6, 0)
+        self.findFavFirstCheck:SetPoint("TOP", find, "TOP", 0, -36)
+        self.findFavFirstCheck:SetScript("OnClick", SafeClick(function()
+            UI.findFavoritesFirst = not UI.findFavoritesFirst
+            UI:Refresh()
+        end))
+        SetControlTooltip(self.findFavFirstCheck, "List favorite drivers before everyone else.")
+        local favFirstLabel = CreateLabel(find, "Favorites first", 0, 0, 120, "GameFontHighlight")
+        favFirstLabel:ClearAllPoints()
+        favFirstLabel:SetPoint("LEFT", self.findFavFirstCheck, "RIGHT", 4, 0)
+        self.findFavFirstLabel = favFirstLabel
+
+        self.ratingLabel = AddHeader(find, "Rating", 0, 0, nil)
+        self.ratingLabel:ClearAllPoints()
+        self.ratingLabel:SetPoint("LEFT", favFirstLabel, "RIGHT", 12, 0)
+        self.ratingLabel:SetPoint("TOP", find, "TOP", 0, -42)
+        self.ratingDropdown = BuildFilterDropdown(find, self.ratingLabel, 6, -36, 90,
+            { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
+            function() return UI.findRatingFilter or "Any" end,
+            function(key) UI.findRatingFilter = key; UI:Refresh() end,
+            "Filter drivers by average rating.")
     end
-
-    -- Single filter row, chained right of the city buttons on one 24px
-    -- line: the search field with its label, the price dropdown, the
-    -- two checkboxes and the rating dropdown. One row means nothing
-    -- overlaps or clips. The price filter persists in MuberDB.settings
-    -- (findPriceFilter); the search text and the checkboxes and rating
-    -- are runtime-only, so the window always opens with a clear search.
-    self.searchLabel = AddHeader(find, "Search", 0, 0, nil)
-    self.searchLabel:ClearAllPoints()
-    self.searchLabel:SetPoint("LEFT", self.filterButtons[#self.filterButtons].button, "RIGHT", 14, 0)
-    self.searchLabel:SetPoint("TOP", find, "TOP", 0, -42)
-    self.findSearchEdit = CreateFrame("EditBox", nil, find, "InputBoxTemplate")
-    self.findSearchEdit:SetSize(200, 24)
-    self.findSearchEdit:ClearAllPoints()
-    self.findSearchEdit:SetPoint("LEFT", self.searchLabel, "RIGHT", 6, 0)
-    self.findSearchEdit:SetPoint("TOP", find, "TOP", 0, -36)
-    self.findSearchEdit:SetAutoFocus(false)
-    self.findSearchEdit:SetMaxLetters(48)
-    self.findSearchEdit:SetScript("OnEditFocusLost", SafeClick(function(self)
-        UI.findSearchQuery = self:GetText()
-        UI:Refresh()
-    end))
-    self.findSearchEdit:SetScript("OnTextChanged", SafeClick(function(self)
-        UI.findSearchQuery = self:GetText()
-        UI:Refresh()
-    end))
-    self.findSearchEdit:SetScript("OnEnterPressed", SafeClick(function(self)
-        UI.findSearchQuery = self:GetText()
-        UI:Refresh()
-        self:ClearFocus()
-    end))
-    SetControlTooltip(self.findSearchEdit, "Search drivers by name or zone.")
-
-    local priceLabel = AddHeader(find, "Price", 0, 0, nil)
-    priceLabel:ClearAllPoints()
-    priceLabel:SetPoint("LEFT", self.findSearchEdit, "RIGHT", 12, 0)
-    priceLabel:SetPoint("TOP", find, "TOP", 0, -42)
-    self.priceDropdown = BuildFilterDropdown(find, priceLabel, 6, -36, 110,
-        { { key = "Any", label = "Any" }, { key = "Free", label = "Free" }, { key = "1", label = "<=1g" }, { key = "2", label = "<=2g" } },
-        function() return (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any" end,
-        function(key) MuberDB.settings.findPriceFilter = key; UI:Refresh() end,
-        "Filter drivers by price: Any, Free, or at most 1g / 2g.")
-
-    -- In-your-zone-only toggle: hides the Elsewhere group entirely.
-    self.findHereOnlyCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
-    self.findHereOnlyCheck:SetSize(24, 24)
-    self.findHereOnlyCheck:ClearAllPoints()
-    self.findHereOnlyCheck:SetPoint("LEFT", self.priceDropdown.button, "RIGHT", 12, 0)
-    self.findHereOnlyCheck:SetPoint("TOP", find, "TOP", 0, -36)
-    self.findHereOnlyCheck:SetScript("OnClick", SafeClick(function()
-        UI.findHereOnly = not UI.findHereOnly
-        UI:Refresh()
-    end))
-    SetControlTooltip(self.findHereOnlyCheck, "Show only Drivers in your current zone.")
-    local hereOnlyLabel = CreateLabel(find, "In your zone only", 0, 0, 110, "GameFontHighlight")
-    hereOnlyLabel:ClearAllPoints()
-    hereOnlyLabel:SetPoint("LEFT", self.findHereOnlyCheck, "RIGHT", 4, 0)
-    self.findHereOnlyLabel = hereOnlyLabel
-
-    self.findFavFirstCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
-    self.findFavFirstCheck:SetSize(24, 24)
-    self.findFavFirstCheck:ClearAllPoints()
-    self.findFavFirstCheck:SetPoint("LEFT", hereOnlyLabel, "RIGHT", 6, 0)
-    self.findFavFirstCheck:SetPoint("TOP", find, "TOP", 0, -36)
-    self.findFavFirstCheck:SetScript("OnClick", SafeClick(function()
-        UI.findFavoritesFirst = not UI.findFavoritesFirst
-        UI:Refresh()
-    end))
-    SetControlTooltip(self.findFavFirstCheck, "List favorite drivers before everyone else.")
-    local favFirstLabel = CreateLabel(find, "Favorites first", 0, 0, 120, "GameFontHighlight")
-    favFirstLabel:ClearAllPoints()
-    favFirstLabel:SetPoint("LEFT", self.findFavFirstCheck, "RIGHT", 4, 0)
-    self.findFavFirstLabel = favFirstLabel
-
-    self.ratingLabel = AddHeader(find, "Rating", 0, 0, nil)
-    self.ratingLabel:ClearAllPoints()
-    self.ratingLabel:SetPoint("LEFT", favFirstLabel, "RIGHT", 12, 0)
-    self.ratingLabel:SetPoint("TOP", find, "TOP", 0, -42)
-    self.ratingDropdown = BuildFilterDropdown(find, self.ratingLabel, 6, -36, 90,
-        { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
-        function() return UI.findRatingFilter or "Any" end,
-        function(key) UI.findRatingFilter = key; UI:Refresh() end,
-        "Filter drivers by average rating.")
 
     -- Column headers over the list, yellow, with a hairline divider
     -- between the header row and the first listing. Each header anchors
@@ -469,22 +589,23 @@ function UI:BuildFindTab(addTab)
     -- the header text starts at the same absolute x as the cells below.
     -- The section headers ("In your zone" / "Elsewhere") render inside
     -- the scroll child above each group, below these.
+    local headerY = modern and -124 or -66
     self.findHeaders = {
-        AddHeader(find, "Mage", 12 + NAME_COL_X, -66, NAME_COL_WIDTH),
-        AddHeader(find, "Zone", 12 + ZONE_COL_X, -66, ZONE_COL_WIDTH),
-        AddHeader(find, "Portals", 12 + PORTAL_COL_X, -66, 200),
-        AddHeader(find, "Note", 12 + NOTE_COL_X, -66, NOTE_COL_WIDTH),
-        AddHeader(find, "Rating", 12 + RATING_COL_X, -66, 80),
+        AddHeader(find, "Mage", 12 + NAME_COL_X, headerY, NAME_COL_WIDTH),
+        AddHeader(find, "Zone", 12 + ZONE_COL_X, headerY, ZONE_COL_WIDTH),
+        AddHeader(find, "Portals", 12 + PORTAL_COL_X, headerY, 200),
+        AddHeader(find, "Note", 12 + NOTE_COL_X, headerY, NOTE_COL_WIDTH),
+        AddHeader(find, "Rating", 12 + RATING_COL_X, headerY, 80),
         -- Favorite over the toggle column: the header reaches the x=1240
         -- right margin.
-        AddHeader(find, "Favorite", 12 + FAV_COL_X, -66, 60),
+        AddHeader(find, "Favorite", 12 + FAV_COL_X, headerY, 60),
     }
     local findHeaderDivider = find:CreateTexture(nil, "ARTWORK")
     findHeaderDivider:SetSize(LIST_WIDTH, 1)
     -- The divider sits 16px below the header top edge (4px of clearance
     -- under the taller GameFontNormal header box), and the first data row
     -- starts 6px below the divider: the standard table gap.
-    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -82)
+    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, modern and -132 or -82)
     local hairline = ThemeMod.Hairline()
     findHeaderDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.findHeaderDivider = findHeaderDivider
@@ -495,7 +616,7 @@ function UI:BuildFindTab(addTab)
     -- here, at creation time.
     local mageScroll = CreateFrame("ScrollFrame", nil, find, "UIPanelScrollFrameTemplate")
     mageScroll:SetSize(LIST_WIDTH, LIST_VIEWPORT)
-    mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -89)
+    mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, modern and -138 or -89)
     mageScroll:EnableMouseWheel(true)
     local mageScrollChild = CreateFrame("Frame", nil, mageScroll)
     mageScroll:SetScrollChild(mageScrollChild)
@@ -524,6 +645,8 @@ function UI:BuildFindTab(addTab)
     -- no-selection hint, so there is no state where the box would be empty.
     -- MUB-54 insets everything inside the box by 12px so the content clears
     -- the border.
+    -- Modern request card internals shift +62 with the box top.
+    if modern then PORTAL_ROW_TOP = -436 end
     -- The border reads the theme panel-border token at build time, so
     -- a theme rebuild (UI:Rebuild) repaints it like every other panel;
     -- the fill follows Theme.PanelFill the same way.
@@ -531,14 +654,14 @@ function UI:BuildFindTab(addTab)
         LIST_WIDTH, REQUEST_BOX_HEIGHT, ThemeMod.PanelBorder())
 
     -- Request panel inside the box, inset 12px from the border.
-    self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 24, -462, 430, "GameFontHighlight")
+    self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 24, modern and -330 or -462, 430, "GameFontHighlight")
     -- Two gold column headings under the driver line, one per request
     -- column (the same AddHeader gold as the Filter and column labels).
     -- They only make sense once a driver is selected, so they start
     -- hidden and RefreshFind toggles them with the selection.
-    self.portalHeading = AddHeader(find, "Portal", 24, -478, 120)
+    self.portalHeading = AddHeader(find, "Portal", 24, modern and -416 or -478, 120)
     self.portalHeading:Hide()
-    self.eatsHeading = AddHeader(find, "Muber Eats", EATS_COLUMN_X, -478, 120)
+    self.eatsHeading = AddHeader(find, "Muber Eats", EATS_COLUMN_X, modern and -416 or -478, 120)
     self.eatsHeading:Hide()
     -- The vertical hairline between the portal rows and the Muber Eats
     -- column, spanning the rows like the My Portals divider.
@@ -584,7 +707,7 @@ function UI:BuildFindTab(addTab)
     -- is ticked: food and
     -- water alone never enable it. The OnClick guard below stays as
     -- defense for every path a disabled button could still take.
-    self.requestButton = CreateButton(find, "Request Portal", 470, -462, 140, 26, function()
+    self.requestButton = CreateButton(find, "Request Portal", 470, modern and -330 or -462, 140, 26, function()
         if UI.selectedMage and UI.selectedPortal then
             -- The ticked muberEats ride as the request flag.
             -- Only shown checks contribute (RefreshFind clears a hidden
@@ -595,7 +718,7 @@ function UI:BuildFindTab(addTab)
             elseif UI.findWater then muberEats = "W" end
             ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal, muberEats)
         end
-    end)
+    end, nil, true)
     self.requestButton:SetEnabled(false)
     -- Hidden until a driver is selected (RefreshFind shows it, disabled,
     -- for a selection with no portal checked yet).
@@ -657,8 +780,8 @@ function UI:BuildFindTab(addTab)
     self.noEatsLabel = CreateLabel(find, "No Food/Water offered", EATS_COLUMN_X, PORTAL_ROW_TOP - 6, 200, "GameFontDisable")
     self.noEatsLabel:Hide()
 
-    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, -594, LIST_WIDTH, "GameFontHighlight")
-    self.requestAgainButton = CreateButton(find, "Request again", 1100, -590, 116, 22, function()
+    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, modern and -532 or -594, LIST_WIDTH, "GameFontHighlight")
+    self.requestAgainButton = CreateButton(find, "Request again", 1100, modern and -528 or -590, 116, 22, function()
         local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
         -- Re-sends the latest request, but only while its driver is the
         -- one selected: the button is hidden otherwise, and this guard
@@ -677,7 +800,7 @@ function UI:BuildFindTab(addTab)
     -- stale row. The rate row sits inside the request box (box bottom
     -- -629), inset 12px from the border like every other control in the
     -- box; the stars at y=-605 end well above the content bottom.
-    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, -616, 104, "GameFontHighlight")
+    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, modern and -554 or -616, 104, "GameFontHighlight")
     self.rateStars = {}
     -- MUB-47: the stars start dim and hovering star N colors stars
     -- 1..N back to natural. The dim is a vertex color, not alpha: the
@@ -697,7 +820,7 @@ function UI:BuildFindTab(addTab)
     for rating = 1, 5 do
         local star = CreateFrame("Button", nil, find, nil)
         star:SetSize(20, 20)
-        star:SetPoint("TOPLEFT", find, "TOPLEFT", 132 + (rating - 1) * 24, -613)
+        star:SetPoint("TOPLEFT", find, "TOPLEFT", 132 + (rating - 1) * 24, modern and -551 or -613)
         local starTex = star:CreateTexture(nil, "ARTWORK")
         starTex:SetSize(20, 20)
         starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
@@ -725,7 +848,7 @@ function UI:BuildFindTab(addTab)
         self.rateStars[rating] = star
         star:Hide()
     end
-    self.rateRatedLabel = CreateLabel(find, "", 132, -616, 300, "GameFontHighlight")
+    self.rateRatedLabel = CreateLabel(find, "", 132, modern and -554 or -616, 300, "GameFontHighlight")
     self.rateLabel:Hide()
     self.rateRatedLabel:Hide()
 
@@ -735,7 +858,7 @@ function UI:BuildFindTab(addTab)
     -- content's left margin, inside the content bottom (-644).
     self.manualNote = CreateLabel(find,
         "Portal casting, grouping, and payment remain manual.",
-        12, -638, LIST_WIDTH, "GameFontDisable")
+        12, modern and -612 or -638, LIST_WIDTH, "GameFontDisable")
 end
 
 function UI:RefreshFind()
@@ -765,6 +888,16 @@ function UI:RefreshFind()
     else
         self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Offline)
         self.statusText:SetText(ThemeMod.NegativeCode() .. "Disconnected|r")
+    end
+    -- The Modern shell pill mirrors this same reading, plain text only.
+    if self.statusPillText then
+        if TransportMod.instancePaused then
+            self.statusPillText:SetText("Paused")
+        elseif TransportMod.OnNetwork() then
+            self.statusPillText:SetText("Connected " .. #allListings .. " drivers")
+        else
+            self.statusPillText:SetText("Disconnected")
+        end
     end
     -- The toggle mirrors the channel state (MUB-63), including while
     -- paused: the client is still joined, so the button stays "Disconnect".
