@@ -26,7 +26,11 @@ Layout.FindViewport = 340
 Layout.FindRowPitch, Layout.FindRowHeight = 30, 26
 Layout.FindSectionPitch = 28 -- the in-scroll section header row height
 Layout.FindNameColX, Layout.FindNameColWidth = 0, 232
-Layout.FindZoneColX, Layout.FindZoneColWidth = 240, 118
-Layout.FindPortalColX, Layout.FindPortalIconSize, Layout.FindCellPitch = 356, 20, 62
-Layout.FindNoteColX, Layout.FindNoteColWidth = 680, 408
+-- The zone column carries a 32-char zone name ("Stranglethorn Vale"
+-- barely fit the old 118px); the portal cells shift right to make
+-- room and the note column tightens to the space left before the
+-- rating column, still clear of the fifth cell's widest FREE price.
+Layout.FindZoneColX, Layout.FindZoneColWidth = 240, 210
+Layout.FindPortalColX, Layout.FindPortalIconSize, Layout.FindCellPitch = 458, 20, 62
+Layout.FindNoteColX, Layout.FindNoteColWidth = 776, 312
 Layout.FindRequestBoxTop, Layout.FindRequestBoxHeight = -454, 180

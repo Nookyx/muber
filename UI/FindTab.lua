@@ -40,11 +40,12 @@ local ROW_WIDTH = LIST_WIDTH
 -- caps each name field at 12 letters - letters="12" in the client's own
 -- CharacterCreate XML - so the longest display name is 12 + 1 space +
 -- 12 = 25 chars) at ~9.2px per char, with word wrap off so the line stays
--- one line even where the font metrics run wide. The zone column keeps a
--- compact width, the portal cell pitch is the tightest that keeps the three
--- cells disjoint when every price reads "FREE" (the widest price, ~38px: a
--- 20px icon, a 4px gap and ~38px of price), the note column keeps the 48-char wire
--- cap with room to spare, and the rating column keeps its place. The
+-- one line even where the font metrics run wide. The zone column is sized
+-- for a 32-char zone name, the portal cell pitch is the tightest that keeps
+-- the three cells disjoint when every price reads "FREE" (the widest price,
+-- ~38px: a 20px icon, a 4px gap and ~38px of price), the note column keeps
+-- the 48-char wire cap on one line, and the rating column keeps its place.
+-- The
 -- cells sit at the bare column x because the scroll frame places the rows
 -- 12px right of the tab frame: the headers anchor at the list margin plus
 -- the same x, so header and cell share one absolute x per column.

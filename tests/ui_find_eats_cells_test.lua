@@ -35,8 +35,8 @@ T.test("MUB-126: food and water ride as extra cells after the portal cells", fun
     T.eq(#row.cells, 5, "the row builds five cells: three portals, food, water")
     T.ok(row.cells[4].icon.shown, "the food cell shows")
     T.ok(row.cells[5].icon.shown, "the water cell shows")
-    T.eq(row.cells[4].icon.points[1][4], 356 + 3 * 62, "food takes the fourth cell")
-    T.eq(row.cells[5].icon.points[1][4], 356 + 4 * 62, "water takes the fifth cell")
+    T.eq(row.cells[4].icon.points[1][4], 458 + 3 * 62, "food takes the fourth cell")
+    T.eq(row.cells[5].icon.points[1][4], 458 + 4 * 62, "water takes the fifth cell")
     local gold = client.env.Muber.Constants.GoldCode
     T.eq(row.cells[4].price.text, gold .. "2g|r", "food carries its price in gold")
     T.eq(row.cells[5].price.text, client.env.Muber.Theme.PositiveCode() .. "FREE|r",
@@ -90,8 +90,8 @@ T.test("MUB-126: the note column moves right but keeps the full 48-char note", f
     })
     local ui = openWindow(client)
     local row = ui.mageRows[1]
-    T.eq(row.noteText.points[1][4], 680, "the note column follows the five cells")
-    T.eq(row.noteText.width, 408, "the note column keeps its width")
+    T.eq(row.noteText.points[1][4], 776, "the note column follows the five cells")
+    T.eq(row.noteText.width, 312, "the note column keeps its width")
     T.eq(row.noteText.text, ("x"):rep(48), "a wire-max note still renders in full")
     T.eq(row.ratingIcon.points[1][4], 1088, "the rating column keeps room for its text")
     T.eq(row.favButton.points[1][4], 1180, "the favorite toggle tightens right of the rating")
