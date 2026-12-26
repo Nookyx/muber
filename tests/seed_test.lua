@@ -19,7 +19,7 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     local listings = NS.State.listings
     local count = 0
     for _ in pairs(listings) do count = count + 1 end
-    T.eq(count, 5, "five seeded listings")
+    T.eq(count, 14, "fourteen seeded listings, past the Find viewport")
     T.eq(listings["aaaaaaaaaaaabbbbbbbbbbbb"].zone, "Stranglethorn Vale", "the AAAA listing is in Stranglethorn Vale")
     T.eq(listings["freyjafrost"].prices.TB, 0, "Freyja offers Thunder Bluff free")
     local presenceCount = 0
@@ -38,7 +38,7 @@ T.test("the playtestSeed flag auto-seeds on login and clears itself", function()
     T.settle(world)
     local count = 0
     for _ in pairs(client.env.Muber.State.listings) do count = count + 1 end
-    T.eq(count, 5, "login with the flag seeds the listings")
+    T.eq(count, 14, "login with the flag seeds the listings")
     T.eq(#client.env.MuberDB.incoming, 6, "login with the flag seeds the incoming requests")
     T.eq(client.env.MuberDB.playtestSeed, false, "the flag clears so a reload does not re-seed")
     T.clean(world)
@@ -53,7 +53,7 @@ T.test("/muber seed re-applies the seed after the listings expire", function()
     client.env.SlashCmdList.MUBER("seed")
     local count = 0
     for _ in pairs(client.env.Muber.State.listings) do count = count + 1 end
-    T.eq(count, 5, "the command restores the listings")
+    T.eq(count, 14, "the command restores the listings")
     T.eq(#client.env.MuberDB.incoming, 6, "the command restores the incoming requests")
     T.clean(world)
 end)

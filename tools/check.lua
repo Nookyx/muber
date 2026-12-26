@@ -490,7 +490,7 @@ do
                 local listings = sandbox.Muber.State.listings
                 local count = 0
                 for _ in pairs(listings) do count = count + 1 end
-                if count ~= 5 then fail("seeded listings: %d, expected 5", count) end
+                if count ~= 14 then fail("seeded listings: %d, expected 14", count) end
                 if not (listings["aaaaaaaaaaaabbbbbbbbbbbb"] and listings["aaaaaaaaaaaabbbbbbbbbbbb"].zone == "Stranglethorn Vale") then
                     fail("seeded AAAA listing zone is not Stranglethorn Vale")
                 end
