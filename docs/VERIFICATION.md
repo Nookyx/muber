@@ -303,3 +303,24 @@ closed. Enable `/console taintLog 1` first, then:
       `PLAYER_REGEN_ENABLED` and the print reports the deferral.
 - [ ] After combat, `taintLog` shows no Muber-tainted protected call and
       the client is still on MuberNet without relogging.
+
+## 29. 0.19.0-beta.1 Settings axes (MUB-134 Phase 1)
+
+Single client A, out of combat. Phase 1 adds the three Settings
+dropdowns only: Appearance and Layout picks rebuild the window with
+the current Default skin (Modern, Sidebar, Cards and Split land in
+later phases), and the Theme dropdown now offers Dark (the renamed
+Classic) and Light.
+
+- [ ] `/muber`, Settings tab: Appearance, Theme and Layout rows show
+      Default, Dark, Standard.
+- [ ] Pick Theme Dark / Light / Midnight / Warm Tavern / High
+      Contrast: the window tints change and the pick survives
+      `/reload`.
+- [ ] Pick Appearance Modern, then Layout Cards: both rebuild and
+      return to Settings, but the window still looks Default (the
+      skin and layouts are later phases). Pick Default / Standard
+      back.
+- [ ] Pick each axis, then fully restart the client: the picks
+      persist.
+
