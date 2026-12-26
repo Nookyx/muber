@@ -157,6 +157,7 @@ function frameMeta:SetAtlas(atlas) self.atlas = atlas end
 function frameMeta:SetNormalAtlas(atlas) self.normalAtlas = atlas end
 function frameMeta:RegisterForClicks(...) self.clicksRegistered = { ... } end
 function frameMeta:GetText() return self.text end
+function frameMeta:SetTextColor(...) self.textColor = { ... } end
 function frameMeta:SetText(text) self.text = text; self:InvalidateLayout() end
 function frameMeta:SetFormattedText(format, ...)
     local text = string.format(tostring(format), ...)
@@ -252,6 +253,67 @@ function frameMeta:AddMessage(text)
     end
 end
 
+-- Kind gates, generated from the WoW Forever API index
+-- (tools/api-surface-forever.json): a method whose widget-API systems
+-- exclude the frame's kind returns nil through the metatable, exactly
+-- like the client, so `type(x.Method) == "function"` guards still work
+-- and a direct wrong-kind call errors instead of passing offline.
+-- Universal Frame/Region/Script methods are not gated. DropdownButton
+-- inherits the Button API. Regenerate the gates from the snapshot
+-- with tools/gen-api-surface.py when the index is refreshed.
+local KIND_GATES = {
+    SetTextColor = { FontString = true, EditBox = true },
+    SetWordWrap = { FontString = true },
+    SetAtlas = { Texture = true },
+    SetColorTexture = { Texture = true },
+    SetTexCoord = { Texture = true },
+    SetTexture = { Texture = true },
+    GetFontString = { Button = true },
+    GetDisabledTexture = { Button = true },
+    GetHighlightTexture = { Button = true },
+    GetNormalTexture = { Button = true },
+    GetPushedTexture = { Button = true },
+    GetTextHeight = { Button = true },
+    GetTextWidth = { Button = true },
+    RegisterForClicks = { Button = true },
+    SetDisabledTexture = { Button = true },
+    SetHighlightFontObject = { Button = true },
+    SetHighlightTexture = { Button = true },
+    SetNormalAtlas = { Button = true },
+    SetNormalFontObject = { Button = true },
+    SetNormalTexture = { Button = true },
+    SetPushedTexture = { Button = true },
+    GetChecked = { CheckButton = true },
+    SetChecked = { CheckButton = true },
+    ClearFocus = { EditBox = true },
+    SetAutoFocus = { EditBox = true },
+    SetMaxLetters = { EditBox = true },
+    SetNumeric = { EditBox = true },
+    GetValue = { Slider = true, StatusBar = true },
+    SetValue = { Slider = true, StatusBar = true },
+    SetMinMaxValues = { Slider = true, StatusBar = true },
+    AddMessage = { MessageFrame = true },
+    SetText = { FontString = true, Button = true, EditBox = true, Tooltip = true },
+    GetText = { FontString = true, Button = true, EditBox = true, Tooltip = true },
+    SetFont = { FontString = true, Button = true, EditBox = true },
+    SetFontObject = { FontString = true, Button = true, EditBox = true },
+    SetFormattedText = { FontString = true, Button = true },
+    SetJustifyH = { FontString = true, EditBox = true },
+    SetJustifyV = { FontString = true, EditBox = true },
+    Disable = { Button = true, CheckButton = true, EditBox = true, Slider = true },
+    Enable = { Button = true, CheckButton = true, EditBox = true, Slider = true },
+    IsEnabled = { Button = true, CheckButton = true, EditBox = true, Slider = true },
+    SetEnabled = { Button = true, CheckButton = true, EditBox = true, Slider = true },
+}
+local function gatedIndex(t, k)
+    local gate = KIND_GATES[k]
+    if gate then
+        local kind = t.kind == "DropdownButton" and "Button" or t.kind
+        if not gate[kind] then return nil end
+    end
+    return frameMeta[k]
+end
+
 NewControl = function(client, kind, name)
     local frame = setmetatable({
         client = client,
@@ -262,21 +324,13 @@ NewControl = function(client, kind, name)
         shown = false,
         children = {},
         enabled = true,
-    }, frameMeta)
+    }, { __index = gatedIndex })
     -- SetVertexColor is SimpleRegionAPI on the real client: it exists on
     -- regions and textures, not on Button or Frame. Attach it only to
     -- Texture-kind controls so tests cannot hide a Button call that would
     -- error in-game (the v0.11.0-beta.4 minimap playtest error).
     if kind == "Texture" then
         frame.SetVertexColor = function(self, ...) self.vertexColor = { ... } end
-    end
-    -- SetTextColor is SimpleFontStringAPI/SimpleEditBoxAPI on the real
-    -- client: FontStrings and EditBoxes only. A Button colors its text
-    -- through GetFontString(), so attach it only to those kinds; a
-    -- Button:SetTextColor call then errors here instead of crashing in
-    -- game (the 0.19.0-beta.4 Modern primary-button error).
-    if kind == "FontString" or kind == "EditBox" then
-        frame.SetTextColor = function(self, ...) self.textColor = { ... } end
     end
     -- Test option mirroring a client without Texture:SetAtlas (MUB-13
     -- fallback): shadow the inherited method with a non-function value so a

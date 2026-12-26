@@ -24,6 +24,24 @@ T.test("harness strictness: CreateTexture rejects a non-layer draw layer", funct
     T.clean(world)
 end)
 
+T.test("harness strictness: kind gates reject wrong-kind calls generally", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = client.env.Muber.UI
+    ui:Show()
+    -- A Texture has no checkbox state, a Button has no atlas, an
+    -- EditBox has no pushed texture: each must error like the client,
+    -- not just the two methods that crashed Modern once.
+    local tex = ui.frame:CreateTexture(nil, "ARTWORK")
+    T.eq(pcall(function() tex:SetChecked(true) end), false, "Texture:SetChecked errors")
+    T.eq(pcall(function() tex:SetAtlas("x") end), true, "Texture:SetAtlas is allowed")
+    T.eq(pcall(function() ui.tabs.find.button:SetAtlas("x") end), false, "Button:SetAtlas errors")
+    T.eq(pcall(function() ui.findSearchEdit:SetPushedTexture(130871) end), false, "EditBox:SetPushedTexture errors")
+    T.eq(pcall(function() ui.findSearchEdit:SetMaxLetters(10) end), true, "EditBox:SetMaxLetters is allowed")
+    T.clean(world)
+end)
+
 T.test("harness strictness: SetTextColor is FontString-only, not a Button method", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")

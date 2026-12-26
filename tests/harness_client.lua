@@ -98,7 +98,9 @@ local function NewClient(world, name, opts)
     world.clients[name] = client
 
     -- Chat frame surface.
-    env.DEFAULT_CHAT_FRAME = H.NewControl(client, "Frame", "DEFAULT_CHAT_FRAME")
+    -- Chat frames are MessageFrames on the client (AddMessage lives on
+    -- SimpleMessageFrameAPI), so model the kind that way.
+    env.DEFAULT_CHAT_FRAME = H.NewControl(client, "MessageFrame", "DEFAULT_CHAT_FRAME")
     env.ChatFrame1 = H.NewControl(client, "Frame", "ChatFrame1")
     env.ChatFrame2 = H.NewControl(client, "Frame", "ChatFrame2")
     env.ChatFrame3 = H.NewControl(client, "Frame", "ChatFrame3")
