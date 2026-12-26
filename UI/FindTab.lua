@@ -232,7 +232,7 @@ local function CreateMageRow(scrollChild, index)
     -- The driver's average rating: the bundled star beside the score, the
     -- same pair the Favorites rows draw. Every listing row carries the
     -- pair - a rated driver's star goes gold beside the average, an
-    -- unrated one dims the star grey beside a "(no rating)" label;
+    -- unrated one dims the star grey beside a "No rating" label;
     -- RefreshFind fills the tint and the text. The icon centers on the
     -- 26px row and the text centers on the icon, one vertical line.
     row.ratingIcon = row:CreateTexture(nil, "ARTWORK")
@@ -953,7 +953,7 @@ function UI:RefreshFind()
 
         -- The driver's average rating (beacon field 11), shown for every
         -- listing. A driver with no reviews yet gets the star dimmed
-        -- beside a "(no rating)" label, so a card never renders a
+        -- beside a "No rating" label, so a card never renders a
         -- blank rating cell.
         local rating = listing.rating
         if rating then
