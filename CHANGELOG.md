@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.0-beta.10
+
+- Beta.9 feedback round (MUB-132): request Accept and Decline follow the row text again, Accept 12px after the label, instead of a fixed x. UI-only; no wire or saved-variable change.
+- The playtest seed now offers free and mixed Muber Eats: Borin Stone (free food), Mogul Rex (free water), Pippa Vale (free food, priced water); the SavedVariables seed leaves both eats price boxes empty so checking "free Muber Eats" flips both kinds to FREE (MUB-132, MUB-133). Seed builds only.
+
 ## 0.18.0-beta.9
 
 - Beta.8 feedback round (MUB-133): the food and water price boxes align with the Muber Eats default price box (x=762). UI-only; no wire or saved-variable change.
