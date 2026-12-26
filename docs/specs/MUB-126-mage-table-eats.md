@@ -1,6 +1,6 @@
 # MUB-126: Food/Water icons and prices in the available mages table
 
-Status: beta.3 confirmed the cells; clipping feedback round implemented, unreleased. Filed 2026-12-26 from beta.2 playtest feedback. Distinct
+Status: beta.4 confirmed the clipping fix; zone/note re-balance implemented, unreleased. Filed 2026-12-26 from beta.2 playtest feedback. Distinct
 from MUB-125 (the selected driver's request box): this targets the
 driver list rows.
 
@@ -64,3 +64,8 @@ rating icon 1128 to 1088, favorite toggle 1196 to 1180 (header width
   note truncates at 32 chars.
 - Both gates green after the change; in-game proof on the next beta:
   seed a driver offering everything and check the row.
+
+Beta.4 feedback round (2026-12-26): the Zone column needs a
+32-char name ("Stranglethorn Vale" barely fit 118px) and the note
+column tightens. Zone width 118 to 210, portal cells 458, note
+776/312: the fifth cell's widest FREE price still clears the note.
