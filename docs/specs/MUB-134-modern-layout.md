@@ -620,7 +620,7 @@ only `ContentLeft`, `ContentTop`, `ContentWidth`, and
 | Margin, HeaderGap | 12, 6 | 12, 6 | 12, 6 | 12, 6 |
 | FindListWidth, FindViewport | 1228, 340 | 1248, 242 | 1032, 340 / 242 | grid: see below |
 | FindRowPitch, FindRowHeight | 30, 26 | 36, 32 | 30, 26 / 36, 32 | n/a |
-| FindRequestCardTop, Height | -454, 180 | window 492, h 208 | -454, 180 | window 492, h 208 (Cards) |
+| FindRequestCardTop, Height | -454, 180 | window 492, h 208 | -454, 180 / window 492, h 208 | window 492, h 208 (Cards) |
 | FavoritesRowPitch, Height | 46, 42 | 48, 44 | 46, 42 / 48, 44 | n/a |
 | SidebarWidth, RailTabHeight | - | - | 190, 48 | - |
 | CardWidth, CardHeight, CardPitchX, CardPitchY | - | - | - | 388, 144, 404, 160 |

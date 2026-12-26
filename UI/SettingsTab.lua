@@ -10,9 +10,11 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.SettingsTab", { "Core.Constants", "Core.Theme", "Services.PortalServices", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Diagnostics", "UI.Widgets", "UI.MainFrame" }, { "Core.Commands" })
+NS.Module("UI.SettingsTab", { "Core.Constants", "Core.Theme", "Core.Appearance", "Core.Layout", "Services.PortalServices", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Diagnostics", "UI.Widgets", "UI.MainFrame" }, { "Core.Commands" })
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
+local AppearanceMod = NS.Mod("Core.Appearance")
+local LayoutMod = NS.Mod("Core.Layout")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local PresenceMod = NS.Mod("Core.Net.Presence")
@@ -142,6 +144,14 @@ function UI:BuildSettingsTab(addTab)
     -- heading needs SECTION_TOP_GAP below it, so step the difference.
     self.settingsSectionHeaders.Appearance = AddHeader(settings, "Appearance", 12, y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH), SETTINGS_WIDTH)
     y = y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH) - SECTION_BOTTOM_GAP
+    -- Appearance picker: the menu button reads the saved
+    -- appearance and toggles a menu of Default and Modern.
+    self.appearanceButtonX, self.appearanceButtonY = 60, y
+    -- The menu button itself is built by BuildAppearancePopup below
+    -- (shared dropdown); only its position is recorded here. The
+    -- label anchors to the button there, once the button exists.
+    self.appearanceLabel = CreateLabel(settings, "Appearance", 14, y + 2, 42, "GameFontHighlight")
+    y = y - SETTINGS_ROW_PITCH
     -- Theme picker: the menu button reads the saved theme's label and
     -- toggles a menu of the built-in themes.
     self.themeButtonX, self.themeButtonY = 60, y
@@ -149,6 +159,14 @@ function UI:BuildSettingsTab(addTab)
     -- (shared dropdown); only its position is recorded here. The label
     -- anchors to the button there, once the button exists.
     self.themeLabel = CreateLabel(settings, "Theme", 14, y + 2, 42, "GameFontHighlight")
+    y = y - SETTINGS_ROW_PITCH
+    -- Layout picker: the menu button reads the saved layout and
+    -- toggles a menu of Standard, Sidebar, Cards and Split.
+    self.layoutButtonX, self.layoutButtonY = 60, y
+    -- The menu button itself is built by BuildLayoutPopup below
+    -- (shared dropdown); only its position is recorded here. The label
+    -- anchors to the button there, once the button exists.
+    self.layoutLabel = CreateLabel(settings, "Layout", 14, y + 2, 42, "GameFontHighlight")
 
     self.settingsSectionHeaders.Diagnostics = AddHeader(settings, "Diagnostics", 12, y - SECTION_TOP_GAP, SETTINGS_WIDTH)
     -- The buttons and the footer sit below the last switch row, whatever
@@ -183,8 +201,12 @@ function UI:BuildSettingsTab(addTab)
         self:BuildSoundPopup(settings, self.soundButtonX, self.soundButtonY)
         self:UpdateSoundPopup()
     end
+    self:BuildAppearancePopup(settings, self.appearanceButtonX, self.appearanceButtonY)
+    self:UpdateAppearancePopup()
     self:BuildThemePopup(settings, self.themeButtonX, self.themeButtonY)
     self:UpdateThemePopup()
+    self:BuildLayoutPopup(settings, self.layoutButtonX, self.layoutButtonY)
+    self:UpdateLayoutPopup()
 end
 
 -- The theme menu: the native WowStyle1 dropdown in UI/Widgets.lua,
@@ -220,6 +242,69 @@ end
 
 function UI:UpdateThemePopup()
     if self.themeDropdown then self.themeDropdown:refresh() end
+end
+
+-- The appearance menu: one radio row per appearance. Picking one
+-- saves MuberDB.settings.appearance and rebuilds the window
+-- (UI:Rebuild), because build-time skin cannot repaint through a
+-- plain refresh.
+function UI:BuildAppearancePopup(settings, x, y)
+    local options = {}
+    for _, name in ipairs(AppearanceMod.Names()) do
+        options[#options + 1] = { key = name, label = name }
+    end
+    local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, 200, options,
+        function() return AppearanceMod.CurrentName() end,
+        function(name) MuberDB.settings.appearance = name; UI:Rebuild() end,
+        "Choose the overall look. Modern is the flat app skin; Default keeps the Blizzard template skin. Layouts and themes work with either.",
+        { position = { x, y } })
+    self.appearanceDropdown = dropdown
+    self.appearanceMenuButton = dropdown.button
+    self.appearanceLabel:ClearAllPoints()
+    self.appearanceLabel:SetPoint("LEFT", dropdown.button, "LEFT", -46, 0)
+end
+
+function UI:ToggleAppearancePopup()
+    if self.appearanceDropdown then self.appearanceDropdown:toggle() end
+end
+
+function UI:HideAppearancePopup()
+    if self.appearanceDropdown then self.appearanceDropdown:close() end
+end
+
+function UI:UpdateAppearancePopup()
+    if self.appearanceDropdown then self.appearanceDropdown:refresh() end
+end
+
+-- The layout menu: one radio row per layout. Picking one saves
+-- MuberDB.settings.layout and rebuilds the window (UI:Rebuild),
+-- because geometry is decided once at build time.
+function UI:BuildLayoutPopup(settings, x, y)
+    local options = {}
+    for _, name in ipairs(LayoutMod.Names()) do
+        options[#options + 1] = { key = name, label = name }
+    end
+    local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, 200, options,
+        function() return LayoutMod.CurrentName() end,
+        function(name) MuberDB.settings.layout = name; UI:Rebuild() end,
+        "Choose how the lists are arranged. Every layout offers the same controls and behavior.",
+        { position = { x, y } })
+    self.layoutDropdown = dropdown
+    self.layoutMenuButton = dropdown.button
+    self.layoutLabel:ClearAllPoints()
+    self.layoutLabel:SetPoint("LEFT", dropdown.button, "LEFT", -46, 0)
+end
+
+function UI:ToggleLayoutPopup()
+    if self.layoutDropdown then self.layoutDropdown:toggle() end
+end
+
+function UI:HideLayoutPopup()
+    if self.layoutDropdown then self.layoutDropdown:close() end
+end
+
+function UI:UpdateLayoutPopup()
+    if self.layoutDropdown then self.layoutDropdown:refresh() end
 end
 
 -- The kit menu (MUB-68): the native WowStyle1 dropdown in
@@ -276,5 +361,7 @@ function UI:RefreshSettings()
     end
     self.autoJoinCheck:SetChecked(not settings or settings.autoJoin ~= false)
     self.showMinimapCheck:SetChecked(not settings or settings.showMinimap ~= false)
+    self:UpdateAppearancePopup()
     self:UpdateThemePopup()
+    self:UpdateLayoutPopup()
 end

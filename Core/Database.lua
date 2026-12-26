@@ -80,15 +80,32 @@ function Database.Initialize()
     end
     if not knownKit then settings.requestSoundKit = ConstantsMod.DefaultRequestSoundKit end
     -- The built-in theme must be one of Theme.Names(); a missing,
-    -- corrupt or unknown choice falls back to Classic, mirroring
-    -- the request-sound-kit sanitization above.
+    -- corrupt or unknown choice falls back to Dark, mirroring
+    -- the request-sound-kit sanitization above. The pre-rename
+    -- saved value is pre-mapped before validation, so an old
+    -- save upgrades in place; the addon is still beta, so no
+    -- wider migration is needed.
+    if settings.theme == "Classic" then settings.theme = "Dark" end
     local knownTheme = false
     if type(settings.theme) == "string" then
         for _, name in ipairs(NS.Mod("Core.Theme").Names()) do
             if name == settings.theme then knownTheme = true; break end
         end
     end
-    if not knownTheme then settings.theme = "Classic" end
+    if not knownTheme then settings.theme = "Dark" end
+    -- The appearance and layout axes (schema 21) sanitize the same way:
+    -- an unknown value falls back to Default / Standard.
+    local function sanitizeAxis(field, moduleName, fallback)
+        local known = false
+        if type(settings[field]) == "string" then
+            for _, name in ipairs(NS.Mod(moduleName).Names()) do
+                if name == settings[field] then known = true; break end
+            end
+        end
+        if not known then settings[field] = fallback end
+    end
+    sanitizeAxis("appearance", "Core.Appearance", "Default")
+    sanitizeAxis("layout", "Core.Layout", "Standard")
 
     -- Minimap button position (schema 12): sanitize the saved angle so a
     -- corrupt or out-of-range value can never break placement; fall back to

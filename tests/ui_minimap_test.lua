@@ -207,7 +207,7 @@ T.test("a schema 11 database without a minimap table migrates cleanly", function
     local client = world:addClient("Solo", { db = { schemaVersion = 11, online = true } })
     T.settle(world)
 
-    T.eq(client.env.MuberDB.schemaVersion, 20, "schema stamped to 20")
+    T.eq(client.env.MuberDB.schemaVersion, 21, "schema stamped to 21")
     T.eq(client.env.MuberDB.minimap.minimapPos,
         client.env.Muber.MinimapLayout.DefaultAngle, "default angle filled in")
     T.ok(client.env.Muber.MinimapButton.button, "button still created after migration")

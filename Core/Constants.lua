@@ -286,7 +286,7 @@ NS.RequestSounds = {
 NS.DefaultRequestSoundKit = "IG_PLAYER_INVITE"
 
 NS.Defaults = {
-    schemaVersion = 20,
+    schemaVersion = 21,
     online = false,
     free = false,
     defaultPrice = 1,
@@ -369,7 +369,9 @@ NS.Defaults = {
         requestSoundKit = NS.DefaultRequestSoundKit,
         autoJoin = true,
         showMinimap = true,
-        theme = "Classic",
+        theme = "Dark",
+        appearance = "Default",
+        layout = "Standard",
         findPriceFilter = "Any",
     },
     network = {

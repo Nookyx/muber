@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.1
+
+- MUB-134 Phase 1: the Settings Appearance section now has three dropdowns - Appearance (Default, Modern), Theme (Dark, Midnight, Warm Tavern, High Contrast, Light) and Layout (Standard, Sidebar, Cards, Split). Only the axes are in place: Dark is the renamed Classic theme, Light joins the palettes, and picking a value rebuilds the window; the Modern skin and the Sidebar, Cards and Split layouts land in the following phases. Saved variables: schemaVersion 21, new settings.appearance and settings.layout, saved theme "Classic" upgrades to "Dark". No wire change.
+
 ## 0.18.0-beta.10
 
 - Beta.9 feedback round (MUB-132): request Accept and Decline follow the row text again, Accept 12px after the label, instead of a fixed x. UI-only; no wire or saved-variable change.

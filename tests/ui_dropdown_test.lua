@@ -35,9 +35,9 @@ T.test("dropdowns are native WowStyle1 buttons with a registered radio menu", fu
     T.ok(ui.themeDropdown.button.menuRegistered, "the radio menu registered with MenuUtil")
     T.eq(#ui.themeDropdown.button.menuEntries, #client.env.Muber.Theme.Names(),
         "one radio entry per theme")
-    T.eq(ui.themeDropdown.button.menuEntries[1][1], "Classic", "the first entry is Classic")
-    T.eq(ui.themeMenuButton.text, "Classic", "the button reads the saved theme")
-    T.eq(ui.themeDropdown.button.menuIsSelected("Classic"), true, "the saved theme is selected")
+    T.eq(ui.themeDropdown.button.menuEntries[1][1], "Dark", "the first entry is Dark")
+    T.eq(ui.themeMenuButton.text, "Dark", "the button reads the saved theme")
+    T.eq(ui.themeDropdown.button.menuIsSelected("Dark"), true, "the saved theme is selected")
     T.eq(ui.themeDropdown.button.menuIsSelected("Midnight"), false, "other themes are unselected")
     T.clean(world)
 end)
@@ -147,10 +147,14 @@ T.test("MUB-119: Settings Theme label centers on the dropdown and section spacin
         "the Behavior header sits 36px below the last network line, separated from the previous section")
     T.eq(ui.showMinimapCheck.points[1][5] - headers.Appearance.points[1][5], 36,
         "the Appearance header sits 36px below the last switch row")
-    T.eq(headers.Appearance.points[1][5] - ui.themeMenuButton.points[1][5], 20,
-        "the theme row sits 20px below the Appearance header")
-    T.eq(ui.themeMenuButton.points[1][5] - headers.Diagnostics.points[1][5], 36,
-        "the Diagnostics header sits 36px below the theme row")
+    T.eq(headers.Appearance.points[1][5] - ui.appearanceMenuButton.points[1][5], 20,
+        "the appearance row sits 20px below the Appearance header")
+    T.eq(ui.appearanceMenuButton.points[1][5] - ui.themeMenuButton.points[1][5], 28,
+        "the theme row sits one row pitch below the appearance row")
+    T.eq(ui.themeMenuButton.points[1][5] - ui.layoutMenuButton.points[1][5], 28,
+        "the layout row sits one row pitch below the theme row")
+    T.eq(ui.layoutMenuButton.points[1][5] - headers.Diagnostics.points[1][5], 36,
+        "the Diagnostics header sits 36px below the layout row")
     T.eq(headers.Diagnostics.points[1][5] - ui.networkTestButton.points[1][5], 20,
         "the Diagnostics buttons sit 20px below their header")
     T.clean(world)

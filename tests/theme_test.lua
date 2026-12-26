@@ -19,7 +19,7 @@ T.test("W-06: Classic tokens equal today's literals and every theme resolves", f
             T.ok(tokens[key] ~= nil, name .. " resolves " .. key)
         end
     end
-    T.eq(theme.Get("No Such Theme").Positive, "78c778", "unknown theme falls back to Classic")
+    T.eq(theme.Get("No Such Theme").Positive, "78c778", "unknown theme falls back to Dark")
     T.clean(world)
 end)
 
@@ -41,11 +41,11 @@ T.test("MUB-121: every hex color token is exactly six digits, so |cff codes neve
     T.clean(world)
 end)
 
-T.test("W-06: a corrupt saved theme falls back to Classic on Initialize", function()
+T.test("W-06: a corrupt saved theme falls back to Dark on Initialize", function()
     local world = T.newWorld()
     local client = world:addClient("Alice", { db = { settings = { theme = "Rainbow" } } })
     T.settle(world)
-    T.eq(client.env.MuberDB.settings.theme, "Classic", "unknown saved theme sanitized")
+    T.eq(client.env.MuberDB.settings.theme, "Dark", "unknown saved theme sanitized")
     T.clean(world)
 end)
 
@@ -56,7 +56,7 @@ T.test("W-06: the theme dropdown saves the pick and repaints the menu label", fu
     client.env.SlashCmdList.MUBER("")
     local ui = client.env.Muber.UI
     T.ok(ui.themeMenuButton, "theme menu button exists")
-    T.eq(ui.themeMenuButton.text, "Classic", "menu reads the saved theme")
+    T.eq(ui.themeMenuButton.text, "Dark", "menu reads the saved theme")
     ui.themeDropdown:select("Midnight")
     T.eq(client.env.MuberDB.settings.theme, "Midnight", "pick persists")
     T.eq(ui.themeMenuButton.text, "Midnight", "menu label follows the pick")

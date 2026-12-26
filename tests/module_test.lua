@@ -9,7 +9,7 @@ T.test("all TOC modules register", function()
     -- 28 TOC files minus Core/Module.lua and Muber.lua, which never declare.
     local count = 0
     for _ in pairs(NS.Modules) do count = count + 1 end
-    T.eq(count, 27)
+    T.eq(count, 28)
     for _, name in ipairs({
         "Core.Constants", "Core.Theme", "Core.Layout", "Core.Util", "Core.Net.Channel", "Core.Protocol", "Core.Database",
         "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery",
@@ -31,7 +31,7 @@ T.test("MuberDB initialized with defaults on ADDON_LOADED", function()
     T.settle(world)
     local db = client.env.MuberDB
     T.ok(type(db) == "table", "MuberDB is a table")
-    T.eq(db.schemaVersion, 20)
+    T.eq(db.schemaVersion, 21)
     T.eq(db.online, false)
     T.eq(db.free, false)
     T.eq(db.defaultPrice, 1)
