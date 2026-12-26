@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.0-beta.6
+
+- MUB-134 Phase 3: the Sidebar layout puts the tabs in a 190px left rail (icon over label, status pinned at the rail bottom) with content starting at x 210, in both appearances; lists keep their Standard arrangement with compressed Find columns.
+- MUB-134 Phase 4: the Cards layout turns Find and Favorites into two-column card grids and My Portals request and offer rows into 48px cards, with the Find request card staying fixed below the grid. UI-only; no wire or saved-variable change.
+- MUB-134 Phase 5: the Split layout makes Find and Favorites master-detail panes (444px master, detail at x 460), with the Find detail reusing the selection state and Favorites gaining a runtime-only selection defaulting to the first favorite. No wire or saved-variable change.
+
 ## 0.19.0-beta.5
 
 - MUB-134 fix round: Modern buttons now show their labels (secondary flat buttons, tab labels and the status pill color their text from the theme), the Find driver line and Request Portal button sit inside the request card, the Statistics ride-history header sits inside its card, and the My Portals free check aligns with the default-price row. UI-only; no wire change.
