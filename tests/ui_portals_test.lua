@@ -497,7 +497,7 @@ T.test("MUB-9: the request row centres its text and buttons on the 22px row", fu
     T.eq(row.label.points[1][5], 0, "on the row's vertical centre")
     T.eq(row.accept.points[1][1], "TOPLEFT", "Accept anchors to the row holder")
     T.eq(row.accept.points[1][2], row, "Accept is relative to its row")
-    T.eq(row.accept.points[1][4], 620, "Accept sits at a fixed x")
+    T.eq(row.accept.points[1][4], 610, "Accept sits at the fixed worst-case x (92-char row plus a 12px gap)")
     T.eq(row.accept.points[1][5], 0, "Accept rides the row top")
     T.eq(row.accept.height, 22, "the button is the row's full height")
     T.eq(row.decline.points[1][2], row.accept, "Decline chains to Accept")

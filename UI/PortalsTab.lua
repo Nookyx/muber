@@ -494,11 +494,12 @@ function UI:BuildPortalsTab(addTab)
             AddRowHover(rowHolder)
             -- The label anchors LEFT-to-LEFT so its edge midpoint
             -- carries the row's vertical centre. Accept and Decline
-            -- sit at a fixed x (620): far enough right that the longest
-            -- request text (25-char customer, Thunder Bluff, both
-            -- eats priced, plus the total) clears them, but not pushed
-            -- to the right edge, so the controls stay beside the data
-            -- instead of floating past a short request.
+            -- sit at a fixed x (610): the longest request text (25-char
+            -- customer, Thunder Bluff, both eats at the 9.99g price cap,
+            -- plus the 29.97g total) runs 92 chars, about 598px at
+            -- 6.5px per char, so 610 leaves a 12px gap; short requests
+            -- still keep the buttons beside the data instead of pushed
+            -- to the right edge.
             rowHolder.label = CreateLabel(rowHolder, "", 0, 0, nil, "GameFontHighlight")
             rowHolder.label:ClearAllPoints()
             rowHolder.label:SetPoint("LEFT", rowHolder, "LEFT", 0, 0)
@@ -507,7 +508,7 @@ function UI:BuildPortalsTab(addTab)
             -- so a stale row index can never fire ReplyToRequest.
             rowHolder.accept = CreateButton(rowHolder, "Accept", 0, 0, 72, 22, function() end)
             rowHolder.accept:ClearAllPoints()
-            rowHolder.accept:SetPoint("TOPLEFT", rowHolder, "TOPLEFT", 620, 0)
+            rowHolder.accept:SetPoint("TOPLEFT", rowHolder, "TOPLEFT", 610, 0)
             rowHolder.decline = CreateButton(rowHolder, "Decline", 0, 0, 84, 22, function() end)
             rowHolder.decline:ClearAllPoints()
             rowHolder.decline:SetPoint("LEFT", rowHolder.accept, "RIGHT", 8, 0)

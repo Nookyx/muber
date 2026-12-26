@@ -58,7 +58,7 @@ T.test("MUB-132: the row shows the total gold price before fixed-position button
     local row = ui.requestRows[1]
     T.eq(row.accept.points[1][1], "TOPLEFT", "Accept anchors to the row holder")
     T.eq(row.accept.points[1][2], row, "Accept is relative to its row")
-    T.eq(row.accept.points[1][4], 620, "Accept sits at a fixed x")
+    T.eq(row.accept.points[1][4], 610, "Accept sits at the fixed worst-case x (92-char row plus a 12px gap)")
     T.eq(row.accept.points[1][5], 0, "Accept rides the row top")
     T.eq(row.decline.points[1][2], row.accept, "Decline chains to Accept")
     T.eq(row.decline.points[1][4], 8, "Decline follows Accept at a fixed gap")
