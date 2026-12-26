@@ -165,7 +165,6 @@ function frameMeta:SetFormattedText(format, ...)
 end
 function frameMeta:GetTextHeight() return 14 end
 function frameMeta:GetTextWidth() return #tostring(self.text or "") * 7 end
-function frameMeta:SetTextColor(...) self.textColor = { ... } end
 function frameMeta:SetFont(...) self.font = { ... } end
 function frameMeta:SetFontObject(...) self.fontObject = ... end
 function frameMeta:SetJustifyH(justify) self.justifyH = justify end
@@ -220,7 +219,17 @@ function frameMeta:CreateFontString(name, layer, template)
     if template then fs.fontObject = template end
     return fs
 end
+-- Draw layers are a closed set on the client: an unknown layer is a
+-- bad-argument error (the "PUSHED" Modern crash). Reject it here so a
+-- test that builds the window fails instead of passing offline.
+local VALID_DRAW_LAYERS = {
+    BACKGROUND = true, BORDER = true, ARTWORK = true,
+    HIGHLIGHT = true, OVERLAY = true, TOOLTIP = true,
+}
 function frameMeta:CreateTexture(name, layer, template)
+    if layer ~= nil and not VALID_DRAW_LAYERS[layer] then
+        error("bad argument #2 to 'CreateTexture' (invalid draw layer '" .. tostring(layer) .. "')", 2)
+    end
     local tex = NewControl(self.client, "Texture", name)
     tex.layer = layer
     return tex
@@ -260,6 +269,14 @@ NewControl = function(client, kind, name)
     -- error in-game (the v0.11.0-beta.4 minimap playtest error).
     if kind == "Texture" then
         frame.SetVertexColor = function(self, ...) self.vertexColor = { ... } end
+    end
+    -- SetTextColor is SimpleFontStringAPI/SimpleEditBoxAPI on the real
+    -- client: FontStrings and EditBoxes only. A Button colors its text
+    -- through GetFontString(), so attach it only to those kinds; a
+    -- Button:SetTextColor call then errors here instead of crashing in
+    -- game (the 0.19.0-beta.4 Modern primary-button error).
+    if kind == "FontString" or kind == "EditBox" then
+        frame.SetTextColor = function(self, ...) self.textColor = { ... } end
     end
     -- Test option mirroring a client without Texture:SetAtlas (MUB-13
     -- fallback): shadow the inherited method with a non-function value so a

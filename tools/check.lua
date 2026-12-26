@@ -18,8 +18,9 @@
 --                  can never ship dev-only files
 -- 9. seeds:         the /run seed lines in the muber-playtest skill
 -- 10. seed gate:    SeedBuild switch only on prerelease versions
---                  parse as Lua 5.1 and fit the 255-char chat cap, so a
---                  brace typo fails the gate instead of the playtest
+-- 11. draw layers:  CreateTexture literal layers must be real draw
+--                  layers (BACKGROUND/BORDER/ARTWORK/HIGHLIGHT/OVERLAY/
+--                  TOOLTIP); "PUSHED" and friends error on the client
 --
 -- Usage: lua5.1 tools/check.lua   (run from anywhere; paths resolve from the script)
 
@@ -530,6 +531,37 @@ do
         local found = false
         for _, path in ipairs(tocFiles) do if path == "Core/Seed.lua" then found = true end end
         if not found then fail("tools/seed-build is present but Muber.toc does not list Core/Seed.lua") end
+    end
+end
+
+-- ---------------------------------------------------------------------------
+-- 11. Draw layers: CreateTexture second arguments are a closed set
+-- ---------------------------------------------------------------------------
+-- The client rejects an unknown draw layer at call time (the "PUSHED"
+-- Modern crash). A text scan catches literal layers in every TOC file
+-- before tests run; the harness rejects the same call at runtime, so a
+-- non-literal layer still fails the test suite instead of shipping.
+do
+    local VALID_DRAW_LAYERS = {
+        BACKGROUND = true, BORDER = true, ARTWORK = true,
+        HIGHLIGHT = true, OVERLAY = true, TOOLTIP = true,
+    }
+    for _, path in ipairs(tocFiles) do
+        if path:match("%.lua$") then
+            local fh = io.open(rootDir .. "/" .. path, "r")
+            if fh then
+                local lineno = 0
+                for line in fh:lines() do
+                    lineno = lineno + 1
+                    for layer in line:gmatch("CreateTexture%s*%(%s*[^,]+,%s*\"([^\"]+)\"") do
+                        if not VALID_DRAW_LAYERS[layer] then
+                            fail("%s:%d: CreateTexture draw layer %q is not a real layer (valid: BACKGROUND, BORDER, ARTWORK, HIGHLIGHT, OVERLAY, TOOLTIP)", path, lineno, layer)
+                        end
+                    end
+                end
+                fh:close()
+            end
+        end
     end
 end
 

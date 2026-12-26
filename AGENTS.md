@@ -180,6 +180,16 @@ the local-file tools default to the first install found - retail - so pass
     tracker row and analysis spec; never file a new ticket for a
     follow-up on an existing one. A new id is only for a distinct problem
     or feature no live ticket covers (see the `muber-issues` skill, §0).
+19. The harness must reject what the client rejects. A permissive fake
+    turns a client-only crash into a green test suite (the Modern
+    `CreateTexture` "PUSHED" layer and `Button:SetTextColor` crashes
+    both passed offline). Gate kind-specific methods by frame kind in
+    `tests/harness_world.lua` (the `SetVertexColor` precedent),
+    validate closed-set arguments such as draw layers, and add a
+    `tools/check.lua` scan for the same class when a pattern is
+    decidable by text. Every in-game API crash becomes a
+    harness-strictness test plus, where decidable, a static check,
+    not just a fix.
 
 ## Module rules
 
