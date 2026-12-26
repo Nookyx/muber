@@ -230,6 +230,15 @@ the local-file tools default to the first install found - retail - so pass
   `Core/Constants.lua`) everywhere; never inline the gold triple.
 - Selectable data rows (a click selects or toggles something) carry the
   Find-tab hover highlight, the mage-row pattern; plain display rows do not.
+- New UI controls never overlap a neighbour or get cut off: place them
+  by origin token or sibling chain (never a raw literal), state their
+  container and worst-case size in a comment, and add or extend a
+  bounds assertion in `tests/ui_bounds_test.lua` proving they stay
+  inside their container and disjoint from the row's other controls.
+  Decorative children (row hover fills, selection borders, divider
+  strips) and scroll children are the only allowed exceptions, and
+  they must be named as such. Text fit is proven arithmetically from
+  pitch constants, never from a resolved label width.
 
 ## Testing rules
 

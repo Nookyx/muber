@@ -1,0 +1,134 @@
+-- No-overlap / no-cutoff geometry invariants (spec section 14.4).
+-- Rect resolution lives in tests/harness_rect.lua: it follows each
+-- frame's first anchor through the recorded point chain, so these
+-- tests assert resolved geometry, not anchor literals. Scroll
+-- children are excluded on purpose: they intentionally overflow
+-- the viewport. Decorative children (row hover fills, selection
+-- borders, divider strips) are excluded too: they overlap their
+-- host by design. What is asserted is the static controls a new
+-- UI addition would collide with: filter rows, request panels,
+-- offer rows, tab strip, and settings rows.
+-- Auto-sized labels resolve to zero width (the harness does not
+-- measure text), so chains through them shift downstream rects
+-- uniformly; disjointness and within-container checks survive
+-- that shift. Text fit is proven arithmetically elsewhere
+-- (ui_find_test.lua MUB-78), never from a resolved label width.
+
+local T = ...
+
+local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
+
+local function openWindow(client)
+    client.env.SlashCmdList.MUBER("")
+    return client.env.Muber.UI
+end
+
+local function assertDisjoint(frames, what)
+    local rects = {}
+    for i, frame in ipairs(frames) do
+        rects[i] = T.rect(frame)
+        T.ok(rects[i].right > rects[i].left and rects[i].bottom > rects[i].top,
+            what .. ": control " .. i .. " has a resolvable, sized rect")
+    end
+    for i = 1, #rects do
+        for j = i + 1, #rects do
+            T.ok(not T.overlaps(rects[i], rects[j]),
+                what .. ": controls " .. i .. " and " .. j .. " do not overlap")
+        end
+    end
+end
+
+local function assertWithin(frames, container, what)
+    local outer = T.rect(container)
+    for i, frame in ipairs(frames) do
+        T.ok(T.within(T.rect(frame), outer),
+            what .. ": control " .. i .. " stays inside its container")
+    end
+end
+
+T.test("bounds: the tab strip and content frames stay inside the window", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    local buttons, contents = {}, {}
+    for _, id in ipairs(ui.tabOrder) do
+        buttons[#buttons + 1] = ui.tabs[id].button
+        contents[#contents + 1] = ui.tabs[id].content
+    end
+    assertDisjoint(buttons, "tab strip")
+    assertWithin(buttons, ui.frame, "tab strip")
+    assertWithin(contents, ui.frame, "content frames")
+    T.clean(world)
+end)
+
+T.test("bounds: the Find filter row controls are disjoint and inside the Find content", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    local row = {}
+    for _, entry in ipairs(ui.filterButtons) do row[#row + 1] = entry.button end
+    row[#row + 1] = ui.scanButton
+    row[#row + 1] = ui.findSearchEdit
+    row[#row + 1] = ui.priceDropdown.button
+    row[#row + 1] = ui.findHereOnlyCheck
+    row[#row + 1] = ui.findFavFirstCheck
+    row[#row + 1] = ui.ratingDropdown.button
+    assertDisjoint(row, "Find filter row")
+    assertWithin(row, ui.tabs.find.content, "Find filter row")
+    T.clean(world)
+end)
+
+T.test("bounds: the Find request box and its controls stay inside the Find content", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    local controls = { ui.requestBox.borders[1], ui.requestBox.borders[2],
+        ui.requestBox.borders[3], ui.requestBox.borders[4] }
+    for _, entry in ipairs(ui.requestPortalRows) do
+        controls[#controls + 1] = entry.check
+    end
+    controls[#controls + 1] = ui.foodCheck
+    controls[#controls + 1] = ui.waterCheck
+    controls[#controls + 1] = ui.requestButton
+    assertWithin(controls, ui.tabs.find.content, "Find request box")
+    T.ok(T.rect(ui.requestPortalRows[1].check).top > T.rect(ui.requestBox.borders[1]).bottom,
+        "the first portal check sits below the request box top strip")
+    T.clean(world)
+end)
+
+T.test("bounds: My Portals offer rows and Muber Eats checks stay inside the content", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    local holders = {}
+    for _, entry in ipairs(ui.portalRows) do holders[#holders + 1] = entry.holder end
+    assertWithin(holders, ui.tabs.portals.content, "My Portals offer rows")
+    assertWithin({ ui.offerFoodCheck, ui.offerWaterCheck }, ui.tabs.portals.content, "Muber Eats checks")
+    T.ok(not T.overlaps(T.rect(ui.offerFoodCheck), T.rect(ui.offerWaterCheck)),
+        "food and water checks do not overlap")
+    -- Row holders span the full list width (they are row bands, and the
+    -- Muber Eats column shares their band), so the invariant that keeps
+    -- the columns honest is each control inside its own holder.
+    for i, entry in ipairs(ui.portalRows) do
+        T.ok(T.within(T.rect(entry.check), T.rect(entry.holder)),
+            "portal offer check " .. i .. " sits inside its row holder")
+        T.ok(T.within(T.rect(entry.priceEdit), T.rect(entry.holder)),
+            "portal price box " .. i .. " sits inside its row holder")
+    end
+    T.clean(world)
+end)
+
+T.test("bounds: Settings switch rows are disjoint and inside the Settings content", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = openWindow(client)
+    local rows = { ui.requestSoundCheck, ui.autoJoinCheck, ui.showMinimapCheck }
+    assertDisjoint(rows, "Settings switch rows")
+    assertWithin(rows, ui.tabs.settings.content, "Settings switch rows")
+    T.clean(world)
+end)
