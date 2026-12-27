@@ -137,12 +137,7 @@ local function HandleSlashCommand(input)
             .. "; faction: " .. tostring(UtilMod.Faction()))
         UtilMod.Print("Network channel: " .. tostring(NS.NetworkChannel) .. "; local channel ID: " .. tostring(TransportMod.channelID))
         UtilMod.Print("Automatic discovery: " .. DiscoveryMod.StatusText())
-        local restricted = "unknown"
-        if C_ChatInfo and C_ChatInfo.AreOutgoingAddonChatMessagesRestricted then
-            local ok, value = pcall(C_ChatInfo.AreOutgoingAddonChatMessagesRestricted)
-            if ok then restricted = tostring(value) end
-        end
-        UtilMod.Print("Outgoing addon messaging restriction flag (diagnostic only): " .. restricted)
+        UtilMod.Print("Outgoing addon messaging restriction flag (diagnostic only): " .. tostring(TransportMod.RestrictionFlag()))
         UtilMod.Print("Transport diagnostics: " .. TransportMod.DebugText())
         DiagnosticsMod.ReportInbound()
         -- The secret not-found counters belong here too, not only in
