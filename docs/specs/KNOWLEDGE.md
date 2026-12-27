@@ -212,6 +212,11 @@ House rules for this file:
   frame's x renders right of its header (the whole of ). Rule: anchor
   the header to the list left plus the column x, and put the cell at the
   column x inside the scroll child. (<version>-)
+- ESC closes a window only when its frame name is in `UISpecialFrames`:
+  `CloseSpecialWindows` (`UIParentPanelManager.lua`) hides every shown
+  entry in that list before the game menu opens. Addons register the
+  frame name on show; hidden entries are harmless since only shown
+  frames are hidden.
 
 ## Not-found goal: the "never visible" lines (clock-origin fix)
 
