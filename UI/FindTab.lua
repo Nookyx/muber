@@ -1172,12 +1172,22 @@ function UI:RefreshFind()
     for _, candidate in ipairs(MuberDB.outgoing) do
         if candidate.status == "Accepted" and not candidate.reviewed then pendingRide = candidate; break end
     end
-    local ratedRating = latest and latest.reviewed and tonumber(latest.rating) or nil
+    -- The newest reviewed ride, not the newest ride overall: a newer
+    -- Pending or Declined ride must not hide the rated state.
+    local ratedRating
+    for _, candidate in ipairs(MuberDB.outgoing) do
+        if candidate.reviewed and tonumber(candidate.rating) then ratedRating = tonumber(candidate.rating); break end
+    end
     if pendingRide then
+        -- Name the driver the stars will rate: with several Accepted
+        -- rides the target is the newest unrated one, and a bare
+        -- "Rate the ride:" leaves the rider guessing.
+        self.rateLabel:SetText("Rate " .. UtilMod.ShortName(pendingRide.mage) .. ":")
         self.rateLabel:Show()
         for _, star in ipairs(self.rateStars) do star:Show() end
         self.rateRatedLabel:Hide()
     elseif ratedRating then
+        self.rateLabel:SetText("Rate the ride:")
         self.rateLabel:Show()
         for _, star in ipairs(self.rateStars) do star:Hide() end
         self.rateRatedLabel:SetText("Rated " .. tostring(ratedRating) .. "/5")
