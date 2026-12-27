@@ -156,7 +156,10 @@ T.test("a rider's goodbye removes it from the rider table", function()
     T.settle(world)
 
     -- The rider queries the provider by whisper; the provider records it.
-    T.ok(rider.env.Muber.Net.Beacons.SendWhisperQuery("Test Beacon"))
+    -- Set up the inbound query at the Beacons boundary: Probe refuses a
+    -- peer heard on the channel recently, which the provider's hello
+    -- already did, so the whisper leg is exercised directly here.
+    provider.env.Muber.Net.Beacons.HeardQuery("Test Rider", { "Q", "1", "A" }, "WHISPER")
     T.settle(world)
     T.ok(provider.env.Muber.State.riders.testrider, "the querying client is recorded as a rider")
 

@@ -197,11 +197,6 @@ function Beacons.PingChannel(force)
     return TransportMod.SendChannel(fields, "channel:Q")
 end
 
-function Beacons.SendWhisperQuery(target)
-    local fields = { "Q", ProtocolModVersion, UtilMod.FactionCode() }
-    return TransportMod.SendWhisper(target, fields, "query:" .. string.lower(target))
-end
-
 function Beacons.HeardQuery(sender, fields, distribution)
     if fields[3] ~= UtilMod.FactionCode() then return end
     local now = Now()
@@ -265,10 +260,3 @@ function Beacons.Tick()
     end
 end
 
-function Beacons.StatusText()
-    local count, now = 0, Now()
-    for key, entry in pairs(riders) do
-        if now - (entry.at or 0) <= riderKeep then count = count + 1 else riders[key] = nil end
-    end
-    return string.format("%d recent whisper requester(s)", count)
-end
