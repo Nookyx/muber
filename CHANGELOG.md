@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.1-beta.2
+
+- Versioning restored from a clean slate: the wire protocol version and
+  the saved-variables schema both start at 1. There are no migrations
+  and no legacy name mappings; saved data and addon messages from
+  earlier versions are not read. Install this version fresh.
+
 ## 0.20.1-beta.1
 
 - Breaking clean slate: the saved-variables schema and migrations and the

@@ -5,7 +5,7 @@
 ## Category: Mage Services
 ## X-License: GPL-3.0-only
 ## Author: Muber contributors
-## Version: 0.20.1-beta.1
+## Version: 0.20.1-beta.2
 ## SavedVariablesPerCharacter: MuberDB
 
 Core/Module.lua
