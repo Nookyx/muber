@@ -746,14 +746,18 @@ function UI:RefreshFind()
     end
     -- The toggle mirrors the channel state, including while paused:
     -- the client is still joined, so the button stays "Disconnect".
-    if TransportMod.OnNetwork() then
-        self.connectButton:SetText("Disconnect")
-        SetControlTooltip(self.connectButton,
-            "Disconnect from MuberNet: stop all Muber traffic and stop offering portals. Reconnect here; offering restarts only from My Portals.")
-    else
-        self.connectButton:SetText("Connect")
-        SetControlTooltip(self.connectButton,
-            "Connect to MuberNet: resume presence and discovery traffic. Offering stays off until you restart it on My Portals.")
+    -- It is built with the Settings tab, which Refresh builds before
+    -- the first RefreshFind runs; guard anyway for a partial build.
+    if self.connectButton then
+        if TransportMod.OnNetwork() then
+            self.connectButton:SetText("Disconnect")
+            SetControlTooltip(self.connectButton,
+                "Disconnect from MuberNet: stop all Muber traffic and stop offering portals. Reconnect here; offering restarts only from My Portals.")
+        else
+            self.connectButton:SetText("Connect")
+            SetControlTooltip(self.connectButton,
+                "Connect to MuberNet: resume presence and discovery traffic. Offering stays off until you restart it on My Portals.")
+        end
     end
 
     -- Filter buttons: exactly one selected (gold border). The window always

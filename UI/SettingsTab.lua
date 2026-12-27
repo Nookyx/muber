@@ -4,7 +4,8 @@
 -- the methods live on the UI table (NS.UI) so the Refresh dispatch and
 -- the tests see them like every other tab's methods. The tab was the
 -- Network tab until the settings switches joined it (MUB-68). The
--- connect/leave toggle lives on the Find status row (MUB-63).
+-- Connect/Disconnect toggle lives in the Network section here (the
+-- header bubble is the read-only status mirror).
 
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
@@ -65,9 +66,18 @@ function UI:BuildSettingsTab(addTab)
     self.settingsSectionHeaders = {}
     local networkHeaderY = -12
     self.settingsSectionHeaders.Network = AddHeader(settings, "Network", 12, networkHeaderY, SETTINGS_WIDTH)
+    -- The Connect/Disconnect toggle leads the Network section; the
+    -- three status lines step down below it, one row pitch each.
+    self.connectButton = CreateButton(settings, "Connect", 12, -32, 130, 24, function()
+        if TransportMod.OnNetwork() then
+            NS.Mod("Core.Commands").Disconnect()
+        else
+            NS.Mod("Core.Commands").Connect()
+        end
+    end, "Connect to MuberNet.")
     self.networkLines = {}
     for index = 1, 3 do
-        self.networkLines[index] = CreateLabel(settings, "", 12, -12 - SECTION_BOTTOM_GAP - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlight")
+        self.networkLines[index] = CreateLabel(settings, "", 12, -12 - SECTION_BOTTOM_GAP - 24 - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlight")
     end
 
     -- The settings switches. Each row is a checkbox with its label
@@ -78,9 +88,9 @@ function UI:BuildSettingsTab(addTab)
     -- auto-join switch joins at once when turned on (turning it off
     -- leaves an existing join alone - the switch gates automatic joins,
     -- it is not a disconnect).
-    local behaviorHeaderY = -12 - SECTION_BOTTOM_GAP - 2 * 24 - SECTION_TOP_GAP
+    local behaviorHeaderY = -12 - SECTION_BOTTOM_GAP - 3 * 24 - SECTION_TOP_GAP
     self.settingsSectionHeaders.Behavior = AddHeader(settings, "Behavior", 12, behaviorHeaderY, SETTINGS_WIDTH)
-    local y = -12 - SECTION_BOTTOM_GAP - 2 * 24 - SECTION_TOP_GAP - SECTION_BOTTOM_GAP
+    local y = -12 - SECTION_BOTTOM_GAP - 3 * 24 - SECTION_TOP_GAP - SECTION_BOTTOM_GAP
     if UtilMod.IsMage() then
         self.requestSoundCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
         self.requestSoundCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
@@ -121,7 +131,7 @@ function UI:BuildSettingsTab(addTab)
         TransportMod.CheckChannel(MuberDB.settings.autoJoin)
         if NS.UI then NS.UI:Refresh() end
     end))
-    SetControlTooltip(self.autoJoinCheck, "Join MuberNet automatically when you log in. With this off, use the Connect button on the Find tab (or /muber connect) to join yourself.")
+    SetControlTooltip(self.autoJoinCheck, "Join MuberNet automatically when you log in. With this off, use the Connect button above (or /muber connect) to join yourself.")
     local autoJoinLabel = CreateLabel(settings, "Automatically join MuberNet on login", 42, y + 2, 560, "GameFontHighlight")
     autoJoinLabel:ClearAllPoints()
     autoJoinLabel:SetPoint("LEFT", self.autoJoinCheck, "RIGHT", 4, 0)
@@ -203,36 +213,16 @@ function UI:BuildSettingsTab(addTab)
     self:BuildThemePopup(settings, self.themeButtonX, self.themeButtonY)
     self:UpdateThemePopup()
     if AppearanceMod.IsModern() then
-        -- Four raised cards, each 12px above its section header and
-        -- 12px above the next header (the last ends 8px below the
-        -- version label). CreateBoxedPanel takes a positive height
-        -- measured downward from the top, so the height is top minus
-        -- bottom (the earlier bottom-minus-top passed a negative
-        -- height and only the hairlines drew). Drawn last on the
-        -- BACKGROUND layer so controls stay above the fills; the
-        -- Appearance card takes an Accent border.
-        local function card(top, bottom)
-            return WidgetsMod.CreateBoxedPanel(settings, 12, top, SETTINGS_WIDTH, top - bottom, nil)
-        end
-        self.settingsCards = {
-            network = card(networkHeaderY - 12, behaviorHeaderY - 12),
-            behavior = card(behaviorHeaderY - 12, appearanceHeaderY - 12),
-            appearance = card(appearanceHeaderY - 12, diagnosticsHeaderY - 12),
-            diagnostics = card(diagnosticsHeaderY - 12, y - 110),
-        }
-        local accent = ThemeMod.Accent()
-        local cardTop = appearanceHeaderY - 12
-        local cardH = cardTop - (diagnosticsHeaderY - 12)
-        local function accentStrip(w, hh, point, x, yy)
-            local tex = settings:CreateTexture(nil, "BORDER")
-            tex:SetSize(w, hh)
-            tex:SetPoint(point, settings, "TOPLEFT", x, yy)
-            tex:SetColorTexture(accent[1], accent[2], accent[3], 1)
-        end
-        accentStrip(SETTINGS_WIDTH, 1, "TOPLEFT", 12, cardTop)
-        accentStrip(SETTINGS_WIDTH, 1, "TOPLEFT", 12, cardTop + cardH - 1)
-        accentStrip(1, cardH, "TOPLEFT", 12, cardTop)
-        accentStrip(1, cardH, "TOPLEFT", 12 + SETTINGS_WIDTH - 1, cardTop)
+        -- One raised card for the whole tab: 12px above the Network
+        -- header, ending 8px below the version label, inset 4px on
+        -- the left and right of the content so no text or control
+        -- sits on the border. No inter-section dividers: the section
+        -- headers carry the grouping. Drawn last on the BACKGROUND
+        -- layer so controls stay above the fill. CreateBoxedPanel
+        -- takes a positive height measured downward from the top.
+        local cardTop = networkHeaderY - 12
+        local cardBottom = y - 96
+        self.settingsCard = WidgetsMod.CreateBoxedPanel(settings, 4, cardTop, 1240, cardTop - cardBottom, nil)
     end
 end
 

@@ -31,7 +31,12 @@ local AddHeader = WidgetsMod.AddHeader
 local STATS_LABELS_PER_COLUMN = 12
 -- Label columns sit past the coin margin: the coins own x=12 / x=640, the
 -- labels and headers align at +22. The dividers span the full column.
+-- Modern shifts the text 4px right so the icon's left edge lands on the
+-- divider x (divider inset 8 from each card edge), keeping icon, text
+-- and divider on one vertical line.
 local STATS_COLUMN_X = { provider = 34, rider = 662 }
+local STATS_MODERN_COLUMN_X = { provider = 38, rider = 658 }
+local STATS_MODERN_DIVIDER_X = { provider = 20, rider = 640 }
 local STATS_COIN_X = { provider = 12, rider = 640 }
 local STATS_LABEL_WIDTH = 566
 local STATS_LINE_PITCH = 22
@@ -62,9 +67,10 @@ function UI:BuildStatsTab(addTab)
     -- treatment the Find, My Portals and Favorites tables use. The side
     -- titles ("As a Driver" / "As a Rider") moved from the row pool into
     -- the headers.
+    local columnX = modern and STATS_MODERN_COLUMN_X or STATS_COLUMN_X
     self.statsHeaders = {
-        provider = AddHeader(stats, "As a Driver", STATS_COLUMN_X.provider, headerY, 300),
-        rider = AddHeader(stats, "As a Rider", STATS_COLUMN_X.rider, headerY, 300),
+        provider = AddHeader(stats, "As a Driver", columnX.provider, headerY, 300),
+        rider = AddHeader(stats, "As a Rider", columnX.rider, headerY, 300),
     }
     self.statsHeaderDividers = {}
     for _, key in ipairs({ "provider", "rider" }) do
@@ -76,7 +82,7 @@ function UI:BuildStatsTab(addTab)
         -- The divider sits 16px below the header top edge (4px of clearance
         -- under the taller GameFontNormal header box), and the first data
         -- row starts 6px below the divider: the standard table gap.
-        divider:SetPoint("TOPLEFT", stats, "TOPLEFT", modern and (STATS_COIN_X[key] + 8) or STATS_COIN_X[key], dividerY)
+        divider:SetPoint("TOPLEFT", stats, "TOPLEFT", modern and STATS_MODERN_DIVIDER_X[key] or STATS_COIN_X[key], dividerY)
         local hairline = ThemeMod.Hairline()
         divider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.statsHeaderDividers[key] = divider
@@ -88,7 +94,7 @@ function UI:BuildStatsTab(addTab)
     for _, key in ipairs({ "provider", "rider" }) do
         for index = 1, STATS_LABELS_PER_COLUMN do
             local y = firstRowY - (index - 1) * linePitch
-            local label = CreateLabel(stats, "", STATS_COLUMN_X[key], y,
+            local label = CreateLabel(stats, "", columnX[key], y,
                 STATS_LABEL_WIDTH, "GameFontHighlight")
             label:Hide()
             self.statsLines[key][index] = label
@@ -113,7 +119,7 @@ function UI:BuildStatsTab(addTab)
     -- starts 12px below at -344, so the header sits 12px below its
     -- top and the divider 16px below the header; Classic keeps its
     -- uncarded offsets.
-    self.statsExtraHeader = AddHeader(stats, "Ride History", STATS_COLUMN_X.provider, modern and -356 or -300, 600)
+    self.statsExtraHeader = AddHeader(stats, "Ride History", columnX.provider, modern and -356 or -300, 600)
     local extraDivider = stats:CreateTexture(nil, "ARTWORK")
     -- Inset 8px from the Modern card edges (12..1236); Classic keeps
     -- its full-width divider.
@@ -240,7 +246,7 @@ function UI:RefreshStats()
             for index = 1, #pool do
                 local line = column.lines[index]
                 if line then
-                    local x = (line.icon or line.atlas) and STATS_COLUMN_X[column.key] or STATS_COIN_X[column.key]
+                    local x = (line.icon or line.atlas) and (AppearanceMod.IsModern() and STATS_MODERN_COLUMN_X[column.key] or STATS_COLUMN_X[column.key]) or STATS_COIN_X[column.key]
                     pool[index]:ClearAllPoints()
                     pool[index]:SetPoint("TOPLEFT", pool[index]:GetParent(), "TOPLEFT", x, ys[index])
                     pool[index]:SetText(line.text)

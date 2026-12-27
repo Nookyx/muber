@@ -146,6 +146,33 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
             button:SetNormalFontObject("GameFontNormal")
             button:SetHighlightFontObject("GameFontHighlight")
         end
+        -- Disabled state: without a disabled texture the client falls
+        -- back to the normal texture, so a disabled Modern button
+        -- looks enabled. Dim the disabled texture and dim the label
+        -- text on disable, restoring it on enable.
+        if type(button.SetDisabledTexture) == "function" then
+            button:SetDisabledTexture(FLAT_STATE_ASSET)
+            local disabled = button:GetDisabledTexture()
+            if disabled then
+                disabled:SetAllPoints(button)
+                local dim = ThemeMod.DimRGB()
+                disabled:SetColorTexture(dim[1], dim[2], dim[3], 1)
+            end
+        end
+        button:SetScript("OnDisable", function(self)
+            local fs = type(self.GetFontString) == "function" and self:GetFontString() or nil
+            if fs then
+                local dim = ThemeMod.DimRGB()
+                fs:SetTextColor(dim[1], dim[2], dim[3])
+            end
+        end)
+        button:SetScript("OnEnable", function(self)
+            local fs = type(self.GetFontString) == "function" and self:GetFontString() or nil
+            if fs then
+                local textColor = primary and ThemeMod.AccentText() or ThemeMod.TextPrimary()
+                fs:SetTextColor(textColor[1], textColor[2], textColor[3])
+            end
+        end)
     else
         button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     end

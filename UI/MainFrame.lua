@@ -358,11 +358,13 @@ function UI:Show()
         frame:SetScript("OnDragStop", SafeClick(function(self) self:StopMovingOrSizing() end))
 
         -- One title placement for both appearances: TOPLEFT at x 46,
-        -- leaving 16px + 24px swirl + 6px gap on the left, in the
-        -- header band at -5. (A TOPLEFT at x 16 pushed the swirl off
-        -- the left edge of the window in Modern.)
+        -- leaving 16px + 24px swirl + 6px gap on the left. (A TOPLEFT
+        -- at x 16 pushed the swirl off the left edge of the window in
+        -- Modern.) Modern vertically centers the title in the 52px
+        -- header bar (midpoint -26: 24px font box at y -19); Classic
+        -- keeps the template header band at -5.
         local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        title:SetPoint("TOPLEFT", frame, "TOPLEFT", 46, -5)
+        title:SetPoint("TOPLEFT", frame, "TOPLEFT", 46, modern and -19 or -5)
         if modern then
             local primary = ThemeMod.TextPrimary()
             title:SetTextColor(primary[1], primary[2], primary[3])
@@ -431,18 +433,9 @@ function UI:Show()
         pillText:SetText("Disconnected")
         self.statusPill = pill
         self.statusPillText = pillText
-        self.connectButton = WidgetsMod.CreateButton(frame, "Connect", 0, 0, 110, pillHeight, function()
-            if NS.Mod("Core.Net.Transport").OnNetwork() then
-                NS.Mod("Core.Commands").Disconnect()
-            else
-                NS.Mod("Core.Commands").Connect()
-            end
-        end, "Connect to MuberNet.")
-        self.connectButton:ClearAllPoints()
-        -- RIGHT edge to the bubble's LEFT edge, 10px clear: the old
-        -- LEFT-to-RIGHT anchor started the button inside the bubble
-        -- and ran it off the right edge of the window.
-        self.connectButton:SetPoint("RIGHT", pill, "LEFT", -10, 0)
+        -- The Connect/Disconnect toggle lives in Settings (Network
+        -- section) in both appearances; the header bubble is the
+        -- read-only status mirror only.
         if modern then
             -- Flat x close button, built through the same flat factory.
             self.closeButton = WidgetsMod.CreateButton(frame, "x", 1224, -12, 28, 28, function()

@@ -69,7 +69,7 @@ function Layout.Geometry(appearance)
         g.HeaderHeight, g.TabRowHeight = 52, 34
         g.FindListWidth, g.FindViewport = 1248, 242
         g.FindRowPitch, g.FindRowHeight = 36, 32
-        g.FindRequestCardTop, g.FindRequestCardHeight = 492, 208
+        g.FindRequestCardTop, g.FindRequestCardHeight = 492, 196
         g.FavoritesRowPitch, g.FavoritesRowHeight = 48, 44
     end
     return g

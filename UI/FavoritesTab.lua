@@ -169,23 +169,19 @@ local function CreateFavoriteRow(scrollChild, index)
     -- The remove icon: a 20x20 button in the remove column, 18px past the
     -- shortened note box, centered in the taller row. The child button
     -- consumes the click, so removing never touches the row itself.
-    if AppearanceMod.IsModern() then
-        row.removeButton = WidgetsMod.CreateButton(row, "Remove", FAV_REMOVE_X, -10, 84, 28, function(self)
-            if self.driverName then ServicesMod.ToggleFavorite(self.driverName) end
-        end, "Remove this driver from favorites.")
-    else
-        row.removeButton = CreateFrame("Button", nil, row)
-        row.removeButton:SetSize(20, 20)
-        row.removeButton:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_REMOVE_X, -11)
-        row.removeButton:RegisterForClicks("LeftButtonUp")
-        row.removeIcon = row.removeButton:CreateTexture(nil, "ARTWORK")
-        row.removeIcon:SetSize(20, 20)
-        row.removeIcon:SetPoint("CENTER", row.removeButton, "CENTER")
-        row.removeIcon:SetTexture(ConstantsMod.RemoveIcon)
-        row.removeButton:SetScript("OnClick", SafeClick(function(self)
-            if self.driverName then ServicesMod.ToggleFavorite(self.driverName) end
-        end))
-    end
+    -- Both appearances use the icon button; a plain text "Remove"
+    -- button in Modern read as a different control from Classic.
+    row.removeButton = CreateFrame("Button", nil, row)
+    row.removeButton:SetSize(20, 20)
+    row.removeButton:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_REMOVE_X, -11)
+    row.removeButton:RegisterForClicks("LeftButtonUp")
+    row.removeIcon = row.removeButton:CreateTexture(nil, "ARTWORK")
+    row.removeIcon:SetSize(20, 20)
+    row.removeIcon:SetPoint("CENTER", row.removeButton, "CENTER")
+    row.removeIcon:SetTexture(ConstantsMod.RemoveIcon)
+    row.removeButton:SetScript("OnClick", SafeClick(function(self)
+        if self.driverName then ServicesMod.ToggleFavorite(self.driverName) end
+    end))
 
     -- The hairline that divides this block from the block below it, at the
     -- block's bottom edge; the last block's divider hides in

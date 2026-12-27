@@ -159,3 +159,22 @@ T.test("bounds: Settings switch rows are disjoint and inside the Settings conten
     assertWithin(rows, ui.tabs.settings.content, "Settings switch rows")
     T.clean(world)
 end)
+
+T.test("bounds: the Settings Connect toggle and Modern single card stay inside the Settings content", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", {
+        spells = ALLIANCE_MAGE_SPELLS,
+        db = { settings = { appearance = "Modern" } },
+    })
+    T.settle(world)
+    local ui = openWindow(client)
+    ui:SelectTab("settings")
+    T.ok(ui.connectButton, "Settings carries the Connect/Disconnect toggle")
+    assertWithin({ ui.connectButton }, ui.tabs.settings.content, "Settings Connect toggle")
+    T.ok(not T.overlaps(T.rect(ui.connectButton), T.rect(ui.networkLines[1])),
+        "the Connect toggle does not overlap the first status line")
+    T.ok(ui.settingsCard, "Modern Settings carries a single card")
+    assertWithin({ ui.settingsCard.fill }, ui.tabs.settings.content, "Modern Settings card")
+    T.ok(T.within(T.rect(ui.statusPill), T.rect(ui.frame)), "Modern status pill stays inside the window")
+    T.clean(world)
+end)
