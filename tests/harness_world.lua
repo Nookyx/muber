@@ -138,7 +138,10 @@ function frameMeta:GetDisabledTexture() return self._disabledTex end
 -- GetFontString() before that returns nil: a factory that colors
 -- the text before setting it silently colors nothing in game.
 function frameMeta:GetFontString()
-    if not self._hasText then return nil end
+    -- A plain Button also needs a font object (SetNormalFontObject or
+    -- a template's NormalFont): without one the client renders no
+    -- label at all, however often SetText ran.
+    if not self._hasText or not (self.normalFontObject or self.template) then return nil end
     if not self._fontString then
         self._fontString = self:CreateFontString(nil, "OVERLAY")
     end

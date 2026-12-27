@@ -190,6 +190,10 @@ local function NewClient(world, name, opts)
     function env.CreateFrame(frameType, name, parent, template)
         local frame = H.NewControl(client, frameType, name)
         frame.template = template
+        -- A templated button ships a NormalFont in its template, so its
+        -- label has a font object without SetNormalFontObject; a plain
+        -- Button does not (the beta.10 invisible-label bug).
+        if frameType == "Button" and template then frame.normalFontObject = "GameFontNormal" end
         -- Buttons (including CheckButtons) accept the mouse by default
         -- in the client; only plain Frames need EnableMouse(true).
         if frameType == "Button" or frameType == "CheckButton" or frameType == "DropdownButton" then

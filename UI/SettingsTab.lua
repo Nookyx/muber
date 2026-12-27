@@ -202,6 +202,38 @@ function UI:BuildSettingsTab(addTab)
     self:UpdateAppearancePopup()
     self:BuildThemePopup(settings, self.themeButtonX, self.themeButtonY)
     self:UpdateThemePopup()
+    if AppearanceMod.IsModern() then
+        -- Four raised cards, each 12px above its section header and
+        -- 12px above the next header (the last ends 8px below the
+        -- version label). CreateBoxedPanel takes a positive height
+        -- measured downward from the top, so the height is top minus
+        -- bottom (the earlier bottom-minus-top passed a negative
+        -- height and only the hairlines drew). Drawn last on the
+        -- BACKGROUND layer so controls stay above the fills; the
+        -- Appearance card takes an Accent border.
+        local function card(top, bottom)
+            return WidgetsMod.CreateBoxedPanel(settings, 12, top, SETTINGS_WIDTH, top - bottom, nil)
+        end
+        self.settingsCards = {
+            network = card(networkHeaderY - 12, behaviorHeaderY - 12),
+            behavior = card(behaviorHeaderY - 12, appearanceHeaderY - 12),
+            appearance = card(appearanceHeaderY - 12, diagnosticsHeaderY - 12),
+            diagnostics = card(diagnosticsHeaderY - 12, y - 110),
+        }
+        local accent = ThemeMod.Accent()
+        local cardTop = appearanceHeaderY - 12
+        local cardH = cardTop - (diagnosticsHeaderY - 12)
+        local function accentStrip(w, hh, point, x, yy)
+            local tex = settings:CreateTexture(nil, "BORDER")
+            tex:SetSize(w, hh)
+            tex:SetPoint(point, settings, "TOPLEFT", x, yy)
+            tex:SetColorTexture(accent[1], accent[2], accent[3], 1)
+        end
+        accentStrip(SETTINGS_WIDTH, 1, "TOPLEFT", 12, cardTop)
+        accentStrip(SETTINGS_WIDTH, 1, "TOPLEFT", 12, cardTop + cardH - 1)
+        accentStrip(1, cardH, "TOPLEFT", 12, cardTop)
+        accentStrip(1, cardH, "TOPLEFT", 12 + SETTINGS_WIDTH - 1, cardTop)
+    end
 end
 
 -- The theme menu: the native WowStyle1 dropdown in UI/Widgets.lua,

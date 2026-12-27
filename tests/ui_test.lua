@@ -422,7 +422,7 @@ T.test("the window content spans the full width", function()
     T.eq(ui.statusDot.points[1][2], ui.statusPill, "the dot anchors to the bubble")
     T.eq(ui.statusDot.points[1][5], 0, "the dot shares the bubble's vertical centre")
     T.eq(ui.statusPillText.points[1][2], ui.statusDot, "the bubble text chains right of the dot")
-    T.eq(ui.connectButton.points[1][1], "LEFT", "the toggle chains left of the bubble")
+    T.eq(ui.connectButton.points[1][1], "RIGHT", "the toggle anchors by its right edge")
     T.eq(ui.connectButton.points[1][2], ui.statusPill, "the toggle anchors to the bubble")
     T.eq(ui.connectButton.points[1][4], -10, "the toggle keeps its 10px gap to the bubble")
 

@@ -138,6 +138,14 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
         if primary then
             normal:SetColorTexture(accent[1], accent[2], accent[3], 1)
         end
+        -- A plain Button is a SimpleButton on this client: without a
+        -- template its label has no font object, so SetText alone
+        -- renders nothing. Give the label its fonts up front (the
+        -- template sets the same trio for UIPanelButtonTemplate).
+        if type(button.SetNormalFontObject) == "function" then
+            button:SetNormalFontObject("GameFontNormal")
+            button:SetHighlightFontObject("GameFontHighlight")
+        end
     else
         button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     end

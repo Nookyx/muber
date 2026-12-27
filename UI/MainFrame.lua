@@ -357,13 +357,15 @@ function UI:Show()
         frame:SetScript("OnDragStart", SafeClick(function(self) self:StartMoving() end))
         frame:SetScript("OnDragStop", SafeClick(function(self) self:StopMovingOrSizing() end))
 
+        -- One title placement for both appearances: TOPLEFT at x 46,
+        -- leaving 16px + 24px swirl + 6px gap on the left, in the
+        -- header band at -5. (A TOPLEFT at x 16 pushed the swirl off
+        -- the left edge of the window in Modern.)
         local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        title:SetPoint("TOPLEFT", frame, "TOPLEFT", 46, -5)
         if modern then
-            title:SetPoint("TOPLEFT", frame, "TOPLEFT", 16, -12)
             local primary = ThemeMod.TextPrimary()
             title:SetTextColor(primary[1], primary[2], primary[3])
-        else
-            title:SetPoint("TOP", frame, "TOP", 0, -5)
         end
         title:SetText("Muber - Mage Uber")
         self.titleText = title
@@ -386,25 +388,36 @@ function UI:Show()
         -- RefreshFind repaints the dot and the text from the channel
         -- state. The Connect/Disconnect toggle chains left of it, in
         -- the header, so it is one click away from every tab.
+        -- Modern gets the raised, bordered bubble on the 52px header
+        -- bar; Classic keeps the template's 24px title band, so its
+        -- bubble is borderless (dot + text only) and 22 tall at -1,
+        -- fitting the band instead of spilling into the inset.
+        local pillHeight, pillY = modern and 28 or 22, modern and -12 or -1
         local pill = CreateFrame("Frame", nil, frame)
-        pill:SetSize(176, 28)
-        pill:SetPoint("TOPLEFT", frame, "TOPLEFT", 1040, -12)
-        local raised = ThemeMod.SurfaceRaised()
-        local pillFill = pill:CreateTexture(nil, "BACKGROUND")
-        pillFill:SetSize(176, 28)
-        pillFill:SetPoint("TOPLEFT", pill, "TOPLEFT")
-        pillFill:SetColorTexture(raised[1], raised[2], raised[3], 1)
-        local edge = ThemeMod.Border()
-        local function pillStrip(w, h, point, x, y)
-            local tex = pill:CreateTexture(nil, "BORDER")
-            tex:SetSize(w, h)
-            tex:SetPoint(point, pill, point, x, y)
-            tex:SetColorTexture(edge[1], edge[2], edge[3], 1)
+        pill:SetSize(176, pillHeight)
+        pill:SetPoint("TOPLEFT", frame, "TOPLEFT", 1040, pillY)
+        if modern then
+            local raised = ThemeMod.SurfaceRaised()
+            local pillFill = pill:CreateTexture(nil, "BACKGROUND")
+            pillFill:SetSize(176, pillHeight)
+            pillFill:SetPoint("TOPLEFT", pill, "TOPLEFT")
+            pillFill:SetColorTexture(raised[1], raised[2], raised[3], 1)
+            self.statusPillFill = pillFill
+            local edge = ThemeMod.Border()
+            local function pillStrip(w, h, point, x, y)
+                local tex = pill:CreateTexture(nil, "BORDER")
+                tex:SetSize(w, h)
+                tex:SetPoint(point, pill, point, x, y)
+                tex:SetColorTexture(edge[1], edge[2], edge[3], 1)
+                return tex
+            end
+            self.statusPillStrips = {
+                pillStrip(176, 1, "TOPLEFT", 0, 0),
+                pillStrip(176, 1, "BOTTOMLEFT", 0, 0),
+                pillStrip(1, pillHeight, "TOPLEFT", 0, 0),
+                pillStrip(1, pillHeight, "TOPRIGHT", 0, 0),
+            }
         end
-        pillStrip(176, 1, "TOPLEFT", 0, 0)
-        pillStrip(176, 1, "BOTTOMLEFT", 0, 0)
-        pillStrip(1, 28, "TOPLEFT", 0, 0)
-        pillStrip(1, 28, "TOPRIGHT", 0, 0)
         local statusDot = pill:CreateTexture(nil, "ARTWORK")
         statusDot:SetSize(12, 12)
         statusDot:SetPoint("LEFT", pill, "LEFT", 6, 0)
@@ -418,7 +431,7 @@ function UI:Show()
         pillText:SetText("Disconnected")
         self.statusPill = pill
         self.statusPillText = pillText
-        self.connectButton = WidgetsMod.CreateButton(frame, "Connect", 0, 0, 110, 28, function()
+        self.connectButton = WidgetsMod.CreateButton(frame, "Connect", 0, 0, 110, pillHeight, function()
             if NS.Mod("Core.Net.Transport").OnNetwork() then
                 NS.Mod("Core.Commands").Disconnect()
             else
@@ -426,7 +439,10 @@ function UI:Show()
             end
         end, "Connect to MuberNet.")
         self.connectButton:ClearAllPoints()
-        self.connectButton:SetPoint("LEFT", pill, "RIGHT", -10, 0)
+        -- RIGHT edge to the bubble's LEFT edge, 10px clear: the old
+        -- LEFT-to-RIGHT anchor started the button inside the bubble
+        -- and ran it off the right edge of the window.
+        self.connectButton:SetPoint("RIGHT", pill, "LEFT", -10, 0)
         if modern then
             -- Flat x close button, built through the same flat factory.
             self.closeButton = WidgetsMod.CreateButton(frame, "x", 1224, -12, 28, 28, function()

@@ -51,11 +51,18 @@ T.test("harness strictness: SetTextColor is FontString-only, not a Button method
     local button = ui.tabs.find.button
     local ok = pcall(function() button:SetTextColor(1, 1, 1) end)
     T.eq(ok, false, "Button:SetTextColor errors like the client")
-    -- The FontString exists only after SetText, like the client.
+    -- The FontString exists only after SetText, and a plain Button
+    -- also needs a font object: without SetNormalFontObject the
+    -- client renders no label at all.
     local fresh = client.env.CreateFrame("Button", nil, ui.frame)
     T.eq(fresh:GetFontString(), nil, "GetFontString before SetText returns nil")
     fresh:SetText("Test")
+    T.eq(fresh:GetFontString(), nil, "a plain Button without a font object renders no label")
+    fresh:SetNormalFontObject("GameFontNormal")
     local okFont = pcall(function() fresh:GetFontString():SetTextColor(1, 1, 1) end)
-    T.eq(okFont, true, "the button's FontString takes SetTextColor once SetText ran")
+    T.eq(okFont, true, "the button's FontString takes SetTextColor once SetText and a font object are set")
+    local templated = client.env.CreateFrame("Button", nil, ui.frame, "UIPanelButtonTemplate")
+    templated:SetText("Test")
+    T.ok(templated:GetFontString(), "a templated button has its template's font object")
     T.clean(world)
 end)

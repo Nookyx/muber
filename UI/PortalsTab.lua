@@ -515,14 +515,17 @@ function UI:BuildPortalsTab(addTab)
             self.requestRows[index] = rowHolder
         end
         if modern then
-            -- One raised card covering the whole offer form, headers
-            -- through the Driver note row: 12px above the header band
-            -- and 8px below the note row (note top -588, 24px tall).
-            -- The vertical column divider inside still separates the
-            -- portal and Muber Eats columns. Request rows keep their
-            -- SurfaceRaised row fills instead of a card, whose height
-            -- would have to track the visible request count.
-            self.offerCard = WidgetsMod.CreateBoxedPanel(portals, 12, -434, 1224, 186, nil)
+            -- One raised card covering the whole offer form: 8px above
+            -- the header divider (-438) so the headings and their
+            -- divider sit inside it, and ending at -616, 4px below
+            -- the Driver note row (top -588, 24px tall) and 4px above
+            -- the content bottom, so the card never clamps to the
+            -- window edge. The vertical column divider inside still
+            -- separates the portal and Muber Eats columns. Request
+            -- rows keep their SurfaceRaised row fills instead of a
+            -- card, whose height would have to track the visible
+            -- request count.
+            self.offerCard = WidgetsMod.CreateBoxedPanel(portals, 12, -446, 1224, 170, nil)
         end
     end
 end
