@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.11
+
+- MUB-134 fix round: Modern Settings is one card for the whole tab with the section headers inside it and no inter-section dividers; the Connect/Disconnect toggle moves from the header into the Settings Network section in both appearances (the header bubble is now status-only); the Modern title is vertically centered in the header bar; disabled Modern buttons dim their texture and label instead of looking enabled; Modern Favorites rows use the remove icon like Classic; Modern Statistics rows and dividers align on one vertical line; the Find request card shrinks so the manual note no longer clamps against it; the My Portals Modern card gets clear top padding over the headings. UI-only; no wire or saved-variable change.
+
 ## 0.19.0-beta.10
 
 - MUB-134 fix round: Modern button labels render again (plain buttons now get a font object via `SetNormalFontObject`); the title and dungeon swirl share one placement inside the window in both appearances; the Classic header bubble is borderless and fits the 24px title band, and the Connect/Disconnect button anchors by its right edge to the bubble instead of running off the window. The My Portals Modern card now covers the header divider and stops above the window bottom, and Modern Settings regains filled section cards. UI-only; no wire or saved-variable change.
