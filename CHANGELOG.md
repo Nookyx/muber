@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.0-beta.25
+
+- MUB-134 fix round: the Find rate label now measures its text with `GetStringWidth`, so the stars hug the text for both short and 25-character names instead of over-reserving with a flat per-character pitch. The Statistics Ride History block shows the latest 10 entries under a heading that says so, in a taller Modern card that no longer clips the last row.
+- Combat window behavior: the window now closes in combat (hiding a plain frame is not a protected call), while opening in combat defers to combat end with a chat line. No wire or saved-variable change.
+
 ## 0.19.0-beta.24
 
 - MUB-134 fix round: the 25-character rate label no longer clips. Its character pitch rises from 7.5px to 10px (the 12px FRIZQT capital advance), and the seed's short rating driver is now a valid first+last name ("Al Bo"). Seed builds only: the ride history now plants twenty outgoing rides (reviewed or declined history behind the three rateable ones) so Statistics renders a full block, and the seeded "Freyja Frost" listing is renamed ("Tove Lind"). No wire or saved-variable change.
