@@ -17,7 +17,7 @@ local function openAppearance(world, appearance, opts)
     return client, client.env.Muber.UI
 end
 
-T.test("beta.10: Modern buttons carry a normal font object so their labels render", function()
+T.test("Modern buttons carry a normal font object so their labels render", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.scanButton.normalFontObject, "GameFontNormal", "Scan carries GameFontNormal")
@@ -26,7 +26,7 @@ T.test("beta.10: Modern buttons carry a normal font object so their labels rende
     T.clean(world)
 end)
 
-T.test("beta.10: the title and swirl share one placement inside the window in both appearances", function()
+T.test("the title and swirl share one placement inside the window in both appearances", function()
     for _, appearance in ipairs({ "Classic", "Modern" }) do
         local world = T.newWorld()
         local _, ui = openAppearance(world, appearance)
@@ -42,7 +42,7 @@ T.test("beta.10: the title and swirl share one placement inside the window in bo
     end
 end)
 
-T.test("beta.10: Classic bubble is borderless and fits the 24px header band", function()
+T.test("Classic bubble is borderless and fits the 24px header band", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Classic", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.statusPill.height, 22, "Classic bubble is 22 tall")
@@ -53,7 +53,7 @@ T.test("beta.10: Classic bubble is borderless and fits the 24px header band", fu
     T.clean(world)
 end)
 
-T.test("beta.10: Modern My Portals card covers the header divider and stops above the window bottom", function()
+T.test("Modern My Portals card covers the header divider and stops above the window bottom", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.offerCard.fill.points[1][5], -410, "the card starts above the header top")
@@ -61,6 +61,3 @@ T.test("beta.10: Modern My Portals card covers the header divider and stops abov
     T.eq(ui.offerCard.fill.points[1][5] - ui.offerCard.fill.height, -616, "the card bottom leaves a gap below the note row")
     T.clean(world)
 end)
-
--- (Superseded by beta.11: Modern Settings is now one card, not
--- per-section cards; see tests/beta11_test.lua.)

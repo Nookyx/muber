@@ -17,7 +17,7 @@ local function openAppearance(world, appearance, opts)
     return client, client.env.Muber.UI
 end
 
-T.test("beta.11: Modern title is vertically centered in the header bar", function()
+T.test("Modern title is vertically centered in the header bar", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern")
     T.eq(ui.titleText.points[1][4], 46, "Modern title keeps the swirl margin")
@@ -25,14 +25,14 @@ T.test("beta.11: Modern title is vertically centered in the header bar", functio
     T.clean(world)
 end)
 
-T.test("beta.11: Classic title stays in the template header band", function()
+T.test("Classic title stays in the template header band", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Classic")
     T.eq(ui.titleText.points[1][5], -5, "Classic title sits in the title band")
     T.clean(world)
 end)
 
-T.test("beta.11: Modern disabled buttons carry a dimmed disabled texture", function()
+T.test("Modern disabled buttons carry a dimmed disabled texture", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.scanButton.disabledTexture, 130871, "Scan carries the white8x8 disabled texture")
@@ -44,7 +44,7 @@ T.test("beta.11: Modern disabled buttons carry a dimmed disabled texture", funct
     T.clean(world)
 end)
 
-T.test("beta.11: Modern Favorites rows use the remove icon, not a text button", function()
+T.test("Modern Favorites rows use the remove icon, not a text button", function()
     local world = T.newWorld()
     local client, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     client.env.Muber.Services.ToggleFavorite("Zed Archer")
@@ -57,7 +57,7 @@ T.test("beta.11: Modern Favorites rows use the remove icon, not a text button", 
     T.clean(world)
 end)
 
-T.test("beta.11: Modern Stats dividers are inset 8px on both cards and rows start at the divider", function()
+T.test("Modern Stats dividers are inset 8px on both cards and rows start at the divider", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("stats")
@@ -70,7 +70,7 @@ T.test("beta.11: Modern Stats dividers are inset 8px on both cards and rows star
     T.clean(world)
 end)
 
-T.test("beta.11: Modern request card leaves a gap above the manual note", function()
+T.test("Modern request card leaves a gap above the manual note", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.requestBox.fill.height, 196, "Modern request card is 196 tall")
@@ -79,7 +79,7 @@ T.test("beta.11: Modern request card leaves a gap above the manual note", functi
     T.clean(world)
 end)
 
-T.test("beta.11: Modern My Portals card has clear top padding over the headings", function()
+T.test("Modern My Portals card has clear top padding over the headings", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.offerCard.fill.points[1][5], -410, "the card starts 12px above the header top")
@@ -87,7 +87,7 @@ T.test("beta.11: Modern My Portals card has clear top padding over the headings"
     T.clean(world)
 end)
 
-T.test("beta.11: Modern Settings is one card and Connect/Disconnect lives in Network", function()
+T.test("Modern Settings is one card and Connect/Disconnect lives in Network", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("settings")
@@ -101,7 +101,7 @@ T.test("beta.11: Modern Settings is one card and Connect/Disconnect lives in Net
     T.clean(world)
 end)
 
-T.test("beta.11: Classic Settings also carries the Connect/Disconnect toggle in Network", function()
+T.test("Classic Settings also carries the Connect/Disconnect toggle in Network", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Classic", { spells = ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("settings")

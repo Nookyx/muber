@@ -45,7 +45,7 @@ local function injectRequest(db, customer, portalCode, price)
 end
 
 -- ---------------------------------------------------------------------------
--- My Portals tab (MUB-9)
+-- My Portals tab
 -- ---------------------------------------------------------------------------
 
 T.test("the offering toggle flips the service state and its label", function()
@@ -92,12 +92,12 @@ T.test("the state label hints at learned portals when none are known", function(
 
     T.ok(ui.portalStateLabel.text:find("check a learned portal below", 1, true),
         "the no-learned-portals hint shows: " .. ui.portalStateLabel.text)
-    -- MUB-20: with nothing learned and nothing selected there is nothing to
-    -- offer, so the button disables; MUB-30: the native disabled grey-out is
+    -- with nothing learned and nothing selected there is nothing to
+    -- offer, so the button disables; : the native disabled grey-out is
     -- the only disabled cue. The OnClick guard stays as defense on top.
     T.eq(ui.onlineButton.enabled, false, "Start offering is disabled with nothing to offer")
     T.ok(ui.onlineButton.alpha == nil or ui.onlineButton.alpha == 1,
-        "the disabled button keeps the native grey-out, no alpha dimming (MUB-30)")
+        "the disabled button keeps the native grey-out, no alpha dimming")
     ui.onlineButton:RunScript("OnClick")
     T.eq(client.env.MuberDB.online, false, "the disabled button refuses the click as defense")
     T.eq(ui.onlineButton.text, "Start offering", "the refused click leaves the label alone")
@@ -206,7 +206,7 @@ T.test("price boxes show the default state, own prices and the reset path", func
     ui:SelectTab("portals")
     local sw = ui.portalRows[1]
 
-    -- The row carries no Reset button and no last-price affordance (MUB-40):
+    -- The row carries no Reset button and no last-price affordance:
     -- the box prefills the effective price, typing saves it, and emptying
     -- the box is the one reset path.
     T.eq(sw.resetButton, nil, "the row carries no Reset button")
@@ -245,7 +245,7 @@ T.test("price boxes show the default state, own prices and the reset path", func
     T.clean(world)
 end)
 
-T.test("MUB-24: the price box filters input to a decimal gold amount", function()
+T.test("the price box filters input to a decimal gold amount", function()
     -- SetNumeric(true) blocks "." and "," on Forever, so the box is a plain
     -- edit box with an OnTextChanged filter (Util.SanitizeGoldText) instead.
     local world = T.newWorld()
@@ -304,13 +304,13 @@ T.test("the default price box commits the new default on focus loss", function()
     T.clean(world)
 end)
 
--- MUB-43: the "Set default" button is gone, reversing MUB-28 on the user's
+-- the "Set default" button is gone, reversing on the user's
 -- explicit call. Every price box already commits on Enter or focus loss, so
 -- the button added no capability. The row keeps the coin, the label, the box
--- and the "g" (MUB-20 pins that geometry), and the single focus-loss commit
+-- and the "g" ( pins that geometry), and the single focus-loss commit
 -- path stays exactly as it was.
 
-T.test("MUB-43: the Set default button is gone and focus loss still commits", function()
+T.test("the Set default button is gone and focus loss still commits", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -335,16 +335,16 @@ T.test("MUB-43: the Set default button is gone and focus loss still commits", fu
     T.clean(world)
 end)
 
-T.test("MUB-40: the default price and the free-portals check share one left-column line", function()
+T.test("the default price and the free-portals check share one left-column line", function()
     -- Beta.5 playtest feedback: both controls live in the LEFT column (the
     -- right column holds only Muber Eats), the default price FIRST, the
     -- free-portals check after it. ONE line at the -553 band: coin + label
     -- + box + "g", then the 24px check with its label anchored to the
-    -- check's right edge. MUB-41 shrank the box from 52px to 40px, so the
-    -- "g" follows the narrower box. MUB-48 pushed the band down with the
-    -- header row; MUB-54 pushed it another 8px below the roomier 36px rows;
+    -- check's right edge. shrank the box from 52px to 40px, so the
+    -- "g" follows the narrower box. pushed the band down with the
+    -- header row; pushed it another 8px below the roomier 36px rows;
     -- the taller GameFontNormal headers pushed the divider (and the whole
-    -- table below it) another 4px in the beta.8 gap round.
+    -- table below it) another 4px in the gap round.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -367,13 +367,13 @@ T.test("MUB-40: the default price and the free-portals check share one left-colu
     T.eq(coin.width, 24, "the coin is the harmonized 24px size")
     T.eq(coin.points[1][4], 14, "the coin fronts the block at the left margin")
     T.eq(coin.points[1][5], -553, "the coin re-centers on the free/default line")
-    T.eq(label.points[1][1], "LEFT", "the label anchors LEFT to the coin (MUB-88)")
+    T.eq(label.points[1][1], "LEFT", "the label anchors LEFT to the coin")
     T.eq(label.points[1][2], coin, "the label anchors to the coin icon")
     T.eq(label.points[1][4], 10, "the label sits 10px right of the coin (x=48)")
     T.eq(label.points[1][5], 0, "the label rides the coin's vertical center")
     T.eq(box.points[1][4], 142, "the box follows the label")
     T.eq(box.points[1][5], -553, "the box sits on the coin/free-check line")
-    T.eq(box.width, 40, "the box is the MUB-41 40px width")
+    T.eq(box.width, 40, "the box is the 40px width")
     T.eq(g.points[1][1], "LEFT", "the default-price g anchors LEFT to its box")
     T.eq(g.points[1][2], box, "the default-price g anchors to the box")
     T.eq(g.points[1][4], 4, "the g sits right of the 40px box")
@@ -417,9 +417,9 @@ T.test("the free checkbox hides the price boxes behind a green FREE label", func
 end)
 
 T.test("the free portals label centers vertically on its checkbox", function()
-    -- MUB-20: the label anchors LEFT to the checkbox's RIGHT edge with no
+    -- the label anchors LEFT to the checkbox's RIGHT edge with no
     -- vertical offset, so its center lines up with the 24px checkbox instead
-    -- of drifting above it (beta.4 feedback).
+    -- of drifting above it ( feedback).
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -463,7 +463,7 @@ T.test("incoming requests live in their own titled section", function()
     T.eq(ui.requestsTitle.text, "Requests (1)", "the title counts one pending request")
     T.ok(ui.requestRows[1].shown, "the request row appears")
     T.ok(ui.requestRows[1].label.text:find("Test B", 1, true), "the row names the customer")
-    T.ok(ui.requestRows[1].label.text:find("|cff3FC7EB", 1, true), "the customer name rides in mage blue (MUB-60)")
+    T.ok(ui.requestRows[1].label.text:find("|cff3FC7EB", 1, true), "the customer name rides in mage blue")
     -- A Muber Eats-flagged request names the food and water on its row.
     client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
         customer = "Test C", portalCode = "IF", price = 0, status = "New", created = 0, muberEats = "FW",
@@ -472,11 +472,11 @@ T.test("incoming requests live in their own titled section", function()
     T.eq(ui.requestsTitle.text, "Requests (2)", "the title counts both pending requests")
     T.ok(ui.requestRows[2].label.text:find("+ food", 1, true), "the row names the food")
     T.ok(ui.requestRows[2].label.text:find("+ water", 1, true), "the row names the water")
-    T.ok(ui.requestRows[2].label.text:find("FREE", 1, true), "unpriced eats render free (MUB-132)")
+    T.ok(ui.requestRows[2].label.text:find("FREE", 1, true), "unpriced eats render free")
     T.clean(world)
 end)
 
-T.test("MUB-9: the request row centres its text and buttons on the 22px row", function()
+T.test("the request row centres its text and buttons on the 22px row", function()
     -- The label anchors LEFT-to-LEFT: its edge midpoint sits on the row's
     -- vertical centre, so the text centres on the 22px row instead of
     -- hanging at its top, and the 16px Accept/Decline buttons chained to
@@ -507,11 +507,11 @@ T.test("MUB-9: the request row centres its text and buttons on the 22px row", fu
 end)
 
 -- ---------------------------------------------------------------------------
--- Muber Eats (MUB-34): the mage offers conjured food/water with the
+-- Muber Eats: the mage offers conjured food/water with the
 -- service, the rider requests them alongside the portal.
 -- ---------------------------------------------------------------------------
 
-T.test("MUB-34: My Portals Muber Eats rows offer food and water with a price", function()
+T.test("My Portals Muber Eats rows offer food and water with a price", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -587,7 +587,7 @@ T.test("MUB-34: My Portals Muber Eats rows offer food and water with a price", f
     T.clean(world)
 end)
 
-T.test("MUB-37: the Find request row and the My Portals offer row own separate widgets", function()
+T.test("the Find request row and the My Portals offer row own separate widgets", function()
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -623,28 +623,28 @@ T.test("MUB-37: the Find request row and the My Portals offer row own separate w
     ui.mageRows[1]:RunScript("OnClick")
     T.ok(ui.findFoodIcon.shown, "the Find food icon shows when the listing offers food")
     T.ok(ui.findWaterIcon.shown, "the Find water icon shows when the listing offers water")
-    T.ok(ui.findFoodLabel and ui.findFoodLabel.text:find("FREE", 1, true), "the Find food price reads as FREE on the Find label (MUB-89)")
-    T.ok(ui.findFoodLabel and ui.findFoodLabel.text:find("78c778", 1, true), "the Find food price renders in the soft green (MUB-89)")
+    T.ok(ui.findFoodLabel and ui.findFoodLabel.text:find("FREE", 1, true), "the Find food price reads as FREE on the Find label")
+    T.ok(ui.findFoodLabel and ui.findFoodLabel.text:find("78c778", 1, true), "the Find food price renders in the soft green")
     T.ok(ui.findWaterLabel and ui.findWaterLabel.text:find("2g", 1, true), "the Find water price reads on the Find label")
     T.ok(ui.foodIcon.shown, "the offer food icon stays visible while the Find row shows")
     T.ok(ui.waterIcon.shown, "the offer water icon stays visible while the Find row shows")
     T.clean(world)
 end)
 
-T.test("MUB-37: the offer rows sit in the right column beside the portal rows", function()
+T.test("the offer rows sit in the right column beside the portal rows", function()
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = openWindow(mage)
     ui:SelectTab("portals")
 
-    -- MUB-40 moved the Muber Eats rows to the right column beside
-    -- the portal rows; MUB-52 shifted the column +100px with the resize.
+    -- moved the Muber Eats rows to the right column beside
+    -- the portal rows; shifted the column +100px with the resize.
     -- The icon-to-label gap matches the portals column's 10px: the 24px
     -- icon at x=634 ends at 658, the w44 name starts at 668 and ends at
     -- 712, the check follows at 716, the box at 746 and the "g" at 790.
     -- The food row aligns with the first portal row (top -445); the water
-    -- row sits one 34px pitch below it. MUB-48 moved the label into the
+    -- row sits one 34px pitch below it. moved the label into the
     -- header band (level with Portal / Offer / Price at -422).
     T.eq(ui.muberEatsLabel.points[1][4], 634, "the Muber Eats label heads the right column")
     T.eq(ui.muberEatsLabel.points[1][5], -422, "the label sits in the header band")
@@ -659,7 +659,7 @@ T.test("MUB-37: the offer rows sit in the right column beside the portal rows", 
     T.eq(ui.offerFoodCheck.points[1][5], -445, "the food check aligns with the portal row top")
     T.eq(ui.foodEdit.points[1][4], 762, "the food price box aligns with the default price box")
     T.eq(ui.foodEdit.points[1][5], -445, "the food box shares the check/icon line")
-    T.eq(ui.foodEdit.width, 40, "the food box is the MUB-41 40px width")
+    T.eq(ui.foodEdit.width, 40, "the food box is the 40px width")
     T.eq(ui.foodGLabel.points[1][2], ui.foodEdit, "the food g label anchors to its box")
     T.eq(ui.foodGLabel.points[1][4], 4, "the food g label follows the box at 4px")
     T.eq(ui.foodGLabel.points[1][5], 0, "the food g label shares the box's vertical center")
@@ -673,7 +673,7 @@ T.test("MUB-37: the offer rows sit in the right column beside the portal rows", 
     T.eq(ui.offerWaterCheck.points[1][5], -479, "the water check sits one pitch below the food check")
     T.eq(ui.waterEdit.points[1][4], 762, "the water price box aligns with the default price box")
     T.eq(ui.waterEdit.points[1][5], -479, "the water box shares the check/icon line")
-    T.eq(ui.waterEdit.width, 40, "the water box is the MUB-41 40px width")
+    T.eq(ui.waterEdit.width, 40, "the water box is the 40px width")
     T.eq(ui.waterGLabel.points[1][2], ui.waterEdit, "the water g label anchors to its box")
     T.eq(ui.waterGLabel.points[1][4], 4, "the water g label follows the box at 4px")
     T.eq(ui.waterGLabel.points[1][5], 0, "the water g label shares the box's vertical center")
@@ -697,11 +697,11 @@ T.test("MUB-37: the offer rows sit in the right column beside the portal rows", 
 end)
 
 -- ---------------------------------------------------------------------------
--- MUB-40/41/42: the two-column upper zone, the full-width note row and the
--- full-width Requests band (beta.4 playtest feedback).
+-- /41/42: the two-column upper zone, the full-width note row and the
+-- full-width Requests band ( playtest feedback).
 -- ---------------------------------------------------------------------------
 
-T.test("MUB-40: the divider spans the portal rows and stops above the free line", function()
+T.test("the divider spans the portal rows and stops above the free line", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -710,9 +710,9 @@ T.test("MUB-40: the divider spans the portal rows and stops above the free line"
 
     -- The vertical hairline separates the portal rows from the Muber Eats
     -- column and ends above the free/default line (-553), so that line and
-    -- the note line below run undivided. MUB-52 moved the column boundary
-    -- right with the resize; MUB-54 grew the divider with the roomier rows;
-    -- the beta.8 header round moved the whole table down 4px with it.
+    -- the note line below run undivided. moved the column boundary
+    -- right with the resize; grew the divider with the roomier rows;
+    -- the header round moved the whole table down 4px with it.
     T.ok(ui.columnDivider, "the upper zone carries a vertical divider")
     T.eq(ui.columnDivider.points[1][4], 620, "the divider sits between the two columns")
     T.eq(ui.columnDivider.points[1][5], -445, "the divider starts at the first portal row")
@@ -721,7 +721,7 @@ T.test("MUB-40: the divider spans the portal rows and stops above the free line"
     T.clean(world)
 end)
 
-T.test("MUB-41: every gold price box is 40px wide and the portal row reflows", function()
+T.test("every gold price box is 40px wide and the portal row reflows", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -747,7 +747,7 @@ T.test("MUB-41: every gold price box is 40px wide and the portal row reflows", f
     T.clean(world)
 end)
 
-T.test("MUB-42: the driver note row carries its icon and a cap-sized field", function()
+T.test("the driver note row carries its icon and a cap-sized field", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -757,7 +757,7 @@ T.test("MUB-42: the driver note row carries its icon and a cap-sized field", fun
     -- The note row harmonizes with the rest of the tab: the 24px icon on the
     -- left margin at x=14 (aligned with the coin and the portal icons), the
     -- label on the city-name x (48), and the box right of the label, sized
-    -- to the 48-char wire cap with buffer (MUB-76: the field ran ~1100px for
+    -- to the 48-char wire cap with buffer (the field ran ~1100px for
     -- a 48-char note).
     T.ok(ui.noteIcon, "the note row carries an icon")
     T.eq(ui.noteIcon.points[1][4], 14, "the note icon aligns with the coin and portal icons")
@@ -772,7 +772,7 @@ T.test("MUB-42: the driver note row carries its icon and a cap-sized field", fun
     T.eq(labelPoint[4], -84, "offset back to the city-name x")
     T.eq(labelPoint[5], 0, "and no vertical offset")
     T.eq(ui.noteEdit.points[1][4] + labelPoint[4], 48,
-        "the label lands on the city-name x (MUB-88)")
+        "the label lands on the city-name x")
 
     T.eq(ui.noteEdit.points[1][4], 132, "the editor starts right of the icon and label")
     T.eq(ui.noteEdit.points[1][5], -581, "the editor sits on the note row")
@@ -780,8 +780,8 @@ T.test("MUB-42: the driver note row carries its icon and a cap-sized field", fun
     T.clean(world)
 end)
 
-T.test("MUB-75: every gold g renders in the shared gold triple", function()
-    -- The beta.3 playtest caught the "g" suffix rendering white next to
+T.test("every gold g renders in the shared gold triple", function()
+    -- The playtest caught the "g" suffix rendering white next to
     -- the gold amount: the four g labels inherited the white highlight.
     -- Each must tint itself with Constants.GoldColor instead. The harness
     -- records textColor only when SetTextColor runs, so it is nil before
@@ -807,7 +807,7 @@ T.test("MUB-75: every gold g renders in the shared gold triple", function()
     T.clean(world)
 end)
 
-T.test("MUB-40: Requests fills the band below a full-width separator", function()
+T.test("Requests fills the band below a full-width separator", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -817,7 +817,7 @@ T.test("MUB-40: Requests fills the band below a full-width separator", function(
     -- The separator moved below the note row and spans the content; the
     -- title sits under it; the twelve-row pool starts at -84 with the 28px
     -- pitch and the last row ends well inside the resized content bottom.
-    -- MUB-77 opened the note-row-to-separator gap to 6px; the separator,
+    -- opened the note-row-to-separator gap to 6px; the separator,
     -- title and pool rise 8px with the note row's smaller icons (the note
     -- icon's bottom edge now ends 8px higher) so the 6px note-to-separator
     -- gap holds, keeping the 6px separator-to-title and the 22px title-to-row
@@ -834,7 +834,7 @@ T.test("MUB-40: Requests fills the band below a full-width separator", function(
     T.clean(world)
 end)
 
-T.test("MUB-48: both portal tables carry yellow headers over a hairline divider", function()
+T.test("both portal tables carry yellow headers over a hairline divider", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -863,7 +863,7 @@ T.test("MUB-48: both portal tables carry yellow headers over a hairline divider"
 
     -- My Portals: Portal / Offer / Price headers over the first row, the
     -- divider between them, and the rows start at -445 with the 36px pitch
-    -- (MUB-54: 32px rows plus a 4px gap; beta.8: 4px more for the taller
+    -- (32px rows plus a 4px gap; : 4px more for the taller
     -- headers and the 6px divider gap).
     ui:SelectTab("portals")
     T.eq(#ui.portalHeaders, 3, "the portal table carries three headers")
@@ -882,13 +882,13 @@ T.test("MUB-48: both portal tables carry yellow headers over a hairline divider"
     T.eq(ui.portalHeaderDivider.colorTexture[4], 0.25, "the portal divider uses the hairline treatment")
 
     T.eq(ui.portalRows[1].holder.points[1][5], -445, "the first portal row starts below the divider")
-    T.eq(ui.portalRows[2].holder.points[1][5], -445 - 36, "the rows keep the 36px pitch (MUB-54)")
+    T.eq(ui.portalRows[2].holder.points[1][5], -445 - 36, "the rows keep the 36px pitch")
     T.eq(ui.portalRows[3].holder.points[1][5], -445 - 72, "the last row ends above the free/default line")
     T.clean(world)
 end)
 
-T.test("MUB-77: the portal-row and rune icons harmonize their sizes", function()
-    -- MUB-77 harmonized the tab icons; MUB-88 settles every one of them at
+T.test("the portal-row and rune icons harmonize their sizes", function()
+    -- harmonized the tab icons; settles every one of them at
     -- the 24px band. The coin, food, water and note icons are pinned by
     -- their own tests; this pins the two that had no geometry pin: the
     -- portal-row icon (24px, recentered in the 32px row) and the rune icon
@@ -917,8 +917,8 @@ T.test("MUB-77: the portal-row and rune icons harmonize their sizes", function()
     T.clean(world)
 end)
 
-T.test("MUB-88: every My Portals icon is 24px and the left column aligns", function()
-    -- The beta.6 playtest confirmed the MUB-85 harmonization but preferred
+T.test("every My Portals icon is 24px and the left column aligns", function()
+    -- The playtest confirmed the harmonization but preferred
     -- the smaller 24px icons with tighter spacing. The per-control tests
     -- above pin each piece; this pins the harmonization as a whole so a
     -- future edit cannot drop one icon back to a different size or margin:
@@ -961,7 +961,7 @@ T.test("MUB-88: every My Portals icon is 24px and the left column aligns", funct
     T.clean(world)
 end)
 
-T.test("MUB-40: overflow requests collapse into a +N more line", function()
+T.test("overflow requests collapse into a +N more line", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -1029,12 +1029,12 @@ T.test("ResetPrice clears one portal's own price and rejects unknown codes", fun
     T.clean(world)
 end)
 
-T.test("MUB-54: the request box is a hairline border with padded content", function()
-    -- Beta.5 playtest (MUB-54 tweaks 2-4): the request box lost its dark
+T.test("the request box is a hairline border with padded content", function()
+    -- Beta.5 playtest ( tweaks 2-4): the request box lost its dark
     -- fill, its border took the divider hairline color (white @ 0.25), and
     -- everything inside the box gained a 12px left inset so the content
     -- clears the border. The box position and the y layout are unchanged
-    -- from MUB-51; the rate row below stays outside. Before the fix the box
+    -- from ; the rate row below stays outside. Before the fix the box
     -- still carried the #1f1a13 fill and the un-inset content.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
@@ -1085,7 +1085,7 @@ T.test("MUB-54: the request box is a hairline border with padded content", funct
     T.clean(world)
 end)
 
-T.test("MUB-128: a portal priced at 0 shows FREE in the g suffix's place, undimmed", function()
+T.test("a portal priced at 0 shows FREE in the g suffix's place, undimmed", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)

@@ -6,8 +6,8 @@
 -- Blizzard API is involved.
 --
 -- Usage:
---   lua5.1 tests/run.lua              # all tests
---   lua5.1 tests/run.lua "<filter>"   # test files whose name contains filter
+-- lua5.1 tests/run.lua # all tests
+-- lua5.1 tests/run.lua "<filter>" # test files whose name contains filter
 
 local scriptPath = (arg and arg[0]) or "tests/run.lua"
 local scriptDir = scriptPath:match("^(.*)[/\\][^/\\]*$") or "."
@@ -105,11 +105,11 @@ for _, test in ipairs(harness.tests) do
     local ok, err = pcall(test.Fn)
     if ok then
         passed = passed + 1
-        print(string.format("  ok    %s", test.Name))
+        print(string.format(" ok %s", test.Name))
     else
         failed = failed + 1
         failures[#failures + 1] = { Name = test.Name, Err = tostring(err) }
-        print(string.format("  FAIL  %s", test.Name))
+        print(string.format(" FAIL %s", test.Name))
     end
 end
 
@@ -117,7 +117,7 @@ if #failures > 0 then
     print("")
     for _, failure in ipairs(failures) do
         print("FAIL: " .. failure.Name)
-        print("      " .. (failure.Err:gsub("\n", "\n      ")))
+        print(" " .. (failure.Err:gsub("\n", "\n ")))
     end
 end
 

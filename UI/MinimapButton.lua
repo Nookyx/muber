@@ -129,7 +129,7 @@ function MinimapButton:ResetPosition()
     end
 end
 
--- MUB-68: the Show Minimap Button switch. Creates the button when the
+-- the Show Minimap Button switch. Creates the button when the
 -- switch is on (the login refresh and the Settings-tab toggle both call
 -- this), hides it when off. The button frame is not combat-protected, but
 -- the mutation still goes through the shared lockdown gate like every
@@ -166,7 +166,7 @@ function MinimapButton:Ensure()
     -- LibDBIcon recipe: the MinimapCluster is LOW
     -- strata and MinimapBackdrop draws above the Minimap frame, so a default
     -- button parented to Minimap renders half-covered by the compass ring.
-    -- MUB-53: HIGH strata (with the main frame) so addon frames that climbed
+    -- HIGH strata (with the main frame) so addon frames that climbed
     -- cannot cover it; level 8 matches what LibDBIcon-1.0 applies to its own
     -- buttons.
     button:SetFrameStrata("HIGH")

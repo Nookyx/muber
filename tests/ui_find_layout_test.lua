@@ -88,7 +88,7 @@ T.test("mage list scales past the old seven-row cap through the scroll area", fu
 
     -- ROW_PITCH and VIEWPORT mirror the Find tab geometry in UI/MainFrame
     -- (LIST_VIEWPORT grew 176 -> 280 with the 860x600 window, then 280 -> 262
-    -- with the MUB-36 note line, then 262 -> 340 with the MUB-52 resize).
+    -- with the note line, then 262 -> 340 with the resize).
     local ROW_PITCH, VIEWPORT, HEADER = 30, 340, 28
     local function manyNames(count)
         local list = {}

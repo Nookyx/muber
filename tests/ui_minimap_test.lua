@@ -32,14 +32,14 @@ T.test("minimap button uses the faction portal atlas anchored to the Minimap at 
 
     local aButton = alliance.env.Muber.MinimapButton.button
     T.ok(aButton, "alliance client has a minimap button")
-    -- MUB-13 beta.7 rework: the atlas art moved from the full-button
+    -- rework: the atlas art moved from the full-button
     -- SetNormalAtlas to the FDJ-style 20x20 icon child drawn with SetAtlas.
     local aIcon = alliance.env.Muber.MinimapButton.icon
     T.ok(aIcon, "the icon child exists")
     T.eq(aIcon.atlas, "mageportalalliance")
     T.eq(aButton.normalAtlas, nil, "the button itself no longer draws the atlas")
     T.eq(alliance.env.Muber.MinimapLayout.DefaultAngle, 225,
-        "MUB-19: the default angle is bottom-left, not the old top-right 45")
+        ": the default angle is bottom-left, not the old top-right 45")
     T.eq(aButton.points[1][1], "CENTER")
     T.eq(aButton.points[1][2], alliance.env.Minimap, "anchored to the Minimap frame")
     T.eq(aButton.points[1][3], "CENTER")
@@ -53,14 +53,14 @@ T.test("minimap button uses the faction portal atlas anchored to the Minimap at 
     T.clean(world)
 end)
 
--- MUB-13 beta.7 rework: the ForeverDungeonJournal composition (a background
+-- rework: the ForeverDungeonJournal composition (a background
 -- disc and an icon centered inside the 54x54 ring), with the ring re-anchored
 -- at TOPLEFT(-2,1) to center its off-center art and the icon enlarged to 22px.
--- The beta.10 playtest confirmed the ring and the enlarged glyph, but the icon
+-- The playtest confirmed the ring and the enlarged glyph, but the icon
 -- mass read 1px low, so the icon anchors CENTER(0, 1). The measured geometry
 -- and the FDJ recipe live in UI/MinimapButton.lua.
 
-T.test("MUB-13: the minimap button uses the FDJ background/icon/ring composition", function()
+T.test("the minimap button uses the FDJ background/icon/ring composition", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -81,25 +81,25 @@ T.test("MUB-13: the minimap button uses the FDJ background/icon/ring composition
 
     local icon = NS.MinimapButton.icon
     T.ok(icon, "an icon texture exists")
-    T.eq(icon.width, 22, "the icon is 22px wide, enlarged from the FDJ 20px recipe (MUB-13)")
-    T.eq(icon.height, 22, "the icon is 22px tall, enlarged from the FDJ 20px recipe (MUB-13)")
+    T.eq(icon.width, 22, "the icon is 22px wide, enlarged from the FDJ 20px recipe")
+    T.eq(icon.height, 22, "the icon is 22px tall, enlarged from the FDJ 20px recipe")
     T.eq(icon.points[1][1], "CENTER", "the icon centers on the button")
     T.eq(icon.points[1][2], button, "the icon anchors to the button")
     T.eq(icon.points[1][3], "CENTER", "the icon aligns center-to-center")
     T.eq(icon.points[1][4], 0, "the icon x offset stays 0")
-    T.eq(icon.points[1][5], 1, "the icon sits 1px up (beta.10 playtest: the glyph mass read 1px low)")
+    T.eq(icon.points[1][5], 1, "the icon sits 1px up ( playtest: the glyph mass read 1px low)")
     T.eq(icon.atlas, "mageportalalliance", "the icon draws the faction portal atlas")
     T.clean(world)
 end)
 
--- MUB-13: the press shrink, LibDBIcon-1.0's held-button behavior. Muber's
+-- the press shrink, LibDBIcon-1.0's held-button behavior. Muber's
 -- icon is drawn with SetAtlas (whole atlas cell), which leaves no room for
 -- LibDBIcon's zoom-out coord recipe, so the shrink comes from the texture
 -- size: IconSize idle, PressedIconSize held. Texture:SetSize is a region
 -- operation, not a protected frame operation, so it runs ungated like
 -- LibDBIcon's own handlers.
 
-T.test("MUB-13: the minimap icon shrinks while the mouse button is held", function()
+T.test("the minimap icon shrinks while the mouse button is held", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -130,12 +130,12 @@ T.test("MUB-13: the minimap icon shrinks while the mouse button is held", functi
     T.clean(world)
 end)
 
--- MUB-13: FDJ's guarded-SetAtlas pattern (Journal.lua
+-- FDJ's guarded-SetAtlas pattern (Journal.lua
 -- SetStepRowDungeonIcon): pcall the atlas draw, and when the API is missing
 -- or errors, fall back to the button's own full-button atlas art - the
--- beta.6 path, degraded but visible - instead of shipping an empty ring.
+-- path, degraded but visible - instead of shipping an empty ring.
 
-T.test("MUB-13: the icon falls back to button atlas art when SetAtlas is missing", function()
+T.test("the icon falls back to button atlas art when SetAtlas is missing", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { noTextureSetAtlas = true })
     T.settle(world)
@@ -153,7 +153,7 @@ T.test("MUB-13: the icon falls back to button atlas art when SetAtlas is missing
     T.clean(world)
 end)
 
--- MUB-13 regression: the own minimap button (no LibDBIcon) carries the classic
+-- regression: the own minimap button (no LibDBIcon) carries the classic
 -- tracking border ring: a 31x31 button and a 54x54 ring anchored TOPLEFT(-2, 1),
 -- the FDJ geometry with the x offset shifted to center the ring's off-center
 -- art (measured in UI/MinimapButton.lua). Named texture, so the harness
@@ -176,10 +176,10 @@ T.test("the own minimap button carries the classic tracking border ring", functi
     T.eq(border.points[1][1], "TOPLEFT", "the border anchors TOPLEFT")
     T.eq(border.points[1][2], button, "the border anchors to the button itself")
     T.eq(border.points[1][3], "TOPLEFT", "the border aligns with the button corner")
-    T.eq(border.points[1][4], -2, "the border sits 2px left: FDJ's -1 lands the hole 1.2px right of center; -2 centers it (MUB-13)")
+    T.eq(border.points[1][4], -2, "the border sits 2px left: FDJ's -1 lands the hole 1.2px right of center; -2 centers it")
     T.eq(border.points[1][5], 1, "the border sits 1px up, the FDJ offset")
 
-    -- MUB-15: the hover glow, the exact LibDBIcon r57 SetHighlightTexture
+    -- the hover glow, the exact LibDBIcon r57 SetHighlightTexture
     -- call with the 32x32 zoom-button highlight art (FileDataID 136477).
     T.eq(button.highlightTexture, 136477, "the button carries the zoom-button highlight glow")
     T.clean(world)
@@ -211,7 +211,7 @@ T.test("a schema 11 database without a minimap table migrates cleanly", function
     T.eq(client.env.MuberDB.minimap.minimapPos,
         client.env.Muber.MinimapLayout.DefaultAngle, "default angle filled in")
     T.ok(client.env.Muber.MinimapButton.button, "button still created after migration")
-    -- MUB-34: v11 saves predate the Muber Eats keys too; the sanitize pass
+    -- v11 saves predate the Muber Eats keys too; the sanitize pass
     -- must fill in the defaults instead of leaving nils.
     T.eq(client.env.MuberDB.offerFood, false, "food offer defaults to off")
     T.eq(client.env.MuberDB.foodPrice, "", "food price defaults to empty (free)")
@@ -309,14 +309,14 @@ T.test("minimap drag saves the angle but never re-anchors during lockdown", func
     T.clean(world)
 end)
 
--- MUB-16 regression: Muber must not rely on LibStub/LibDBIcon-1.0 being loaded
+-- regression: Muber must not rely on LibStub/LibDBIcon-1.0 being loaded
 -- by another addon. The old code probed LibStub inside Ensure() and, when it
 -- found LibDBIcon-1.0, handed the button to that library instead of drawing its
 -- own. That cross-addon dependency is gone: Muber always draws its own button
 -- and never calls LibStub at all. A recording fake LibStub that would hand back
 -- a usable library pins the removal.
 
-T.test("MUB-16: Muber never probes for LibStub/LibDBIcon", function()
+T.test("Muber never probes for LibStub/LibDBIcon", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     -- Installed between addClient (file load) and settle (PLAYER_LOGIN runs
@@ -394,7 +394,7 @@ T.test("minimap icon stays fully visible in both online states", function()
 end)
 
 T.test("minimap Refresh runs without error and no longer dims the icon", function()
-    -- Regression test for the v0.11.0-beta.4 playtest error: the button used
+    -- Regression test for the minimap playtest error: the button used
     -- SetVertexColor, which does not exist on Button in Forever (SimpleRegionAPI
     -- only). The harness no longer provides it on Button, so a direct, unwrapped
     -- Refresh() call errors before the fix and passes after. The
@@ -421,7 +421,7 @@ T.test("own minimap button escapes the LOW minimap cluster (LibDBIcon recipe)", 
     -- Beta.5 playtest: the minimap cluster is LOW strata and its
     -- backdrop art draws above the Minimap frame, so a default button parented
     -- to Minimap renders half-covered by the compass ring. The LibDBIcon
-    -- recipe lifts the own button out of the cluster; MUB-53 raised it from
+    -- recipe lifts the own button out of the cluster; raised it from
     -- MEDIUM to HIGH so addon frames that climbed with the main frame cannot
     -- cover it. Level 8 stays as LibDBIcon sets it. When LibDBIcon is
     -- installed it governs its own buttons instead.

@@ -21,7 +21,7 @@ local function openAppearance(world, appearance, opts)
     return openWindow(world, "Solo", opts)
 end
 
-T.test("beta.8: appearance names are Classic and Modern, Classic is default", function()
+T.test("appearance names are Classic and Modern, Classic is default", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -38,7 +38,7 @@ T.test("beta.8: appearance names are Classic and Modern, Classic is default", fu
     T.clean(world)
 end)
 
-T.test("beta.8: saved appearance Default migrates to Classic", function()
+T.test("saved appearance Default migrates to Classic", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { settings = { appearance = "Default" } } })
     T.settle(world)
@@ -46,7 +46,7 @@ T.test("beta.8: saved appearance Default migrates to Classic", function()
     T.clean(world)
 end)
 
-T.test("beta.8: theme names are Default, Midnight, Warm Tavern, Dark", function()
+T.test("theme names are Default, Midnight, Warm Tavern, Dark", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -60,7 +60,7 @@ T.test("beta.8: theme names are Default, Midnight, Warm Tavern, Dark", function(
     T.clean(world)
 end)
 
-T.test("beta.8: saved theme names migrate on load", function()
+T.test("saved theme names migrate on load", function()
     local world = T.newWorld()
     local cases = {
         { saved = "Classic", want = "Default" },
@@ -77,7 +77,7 @@ T.test("beta.8: saved theme names migrate on load", function()
     T.clean(world)
 end)
 
-T.test("beta.8: both appearances carry the header status bubble and connect toggle", function()
+T.test("both appearances carry the header status bubble and connect toggle", function()
     for _, appearance in ipairs({ "Classic", "Modern" }) do
         local world = T.newWorld()
         local _, ui = openAppearance(world, appearance, { spells = ALLIANCE_MAGE_SPELLS })
@@ -92,7 +92,7 @@ T.test("beta.8: both appearances carry the header status bubble and connect togg
     end
 end)
 
-T.test("beta.8: Modern header draws the dungeon swirl icon", function()
+T.test("Modern header draws the dungeon swirl icon", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern")
     T.ok(ui.headerIcon, "Modern header carries the dungeon swirl icon")
@@ -101,7 +101,7 @@ T.test("beta.8: Modern header draws the dungeon swirl icon", function()
     T.clean(world)
 end)
 
-T.test("beta.8: Modern Find uses one 24px filter row with a search label", function()
+T.test("Modern Find uses one 24px filter row with a search label", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.findSearchEdit.width, 200, "Modern search field matches Classic width")
@@ -115,7 +115,7 @@ T.test("beta.8: Modern Find uses one 24px filter row with a search label", funct
     T.clean(world)
 end)
 
-T.test("beta.8: Modern headers use gold text", function()
+T.test("Modern headers use gold text", function()
     local world = T.newWorld()
     local client, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     local gold = client.env.Muber.Theme.Gold()
@@ -125,7 +125,7 @@ T.test("beta.8: Modern headers use gold text", function()
     T.clean(world)
 end)
 
-T.test("beta.8: Modern Favorites filter row is 24px and the Rating/Status header does not wrap", function()
+T.test("Modern Favorites filter row is 24px and the Rating/Status header does not wrap", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.favSearchEdit.width, 200, "Modern favorites search matches Classic width")
@@ -138,7 +138,7 @@ T.test("beta.8: Modern Favorites filter row is 24px and the Rating/Status header
     T.clean(world)
 end)
 
-T.test("beta.8: Modern My Portals offer form is one card covering the Driver note", function()
+T.test("Modern My Portals offer form is one card covering the Driver note", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.ok(ui.offerCard, "Modern My Portals carries a single offer card")
@@ -149,7 +149,7 @@ T.test("beta.8: Modern My Portals offer form is one card covering the Driver not
     T.clean(world)
 end)
 
-T.test("beta.8: Modern Statistics rows use the Classic pitch and cards align", function()
+T.test("Modern Statistics rows use the Classic pitch and cards align", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.statsHeaderDividers.provider.width, 588, "provider divider fits inside its card")

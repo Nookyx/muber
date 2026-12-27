@@ -57,7 +57,7 @@ local function NewClient(world, name, opts)
         controls = {},
         chatTexts = {},
         sent = {},            -- every addon message this client sent
-        plainChats = {},      -- every plain-chat send (MUB-25/26 friendly whispers)
+        plainChats = {},      -- every plain-chat send (/26 friendly whispers)
         received = {},        -- every addon message delivered to this client
         registrations = {},
         channelList = {},
@@ -72,8 +72,8 @@ local function NewClient(world, name, opts)
         knownSpells = opts.spells or {},
         combat = opts.combat or false,
         instanceType = opts.instanceType, -- IsInInstance kind: "party"/"raid"/"pvp" or nil
-        zone = opts.zone or "Stormwind City", -- GetZoneText result (MUB-8 zone sort)
-        money = opts.money or 0,       -- GetMoney result, copper (MUB-32 payment watch)
+        zone = opts.zone or "Stormwind City", -- GetZoneText result ( zone sort)
+        money = opts.money or 0,       -- GetMoney result, copper ( payment watch)
         secretNotFound = opts.secretNotFound,
         notFoundQuotes = opts.notFoundQuotes, -- "unicode" wraps the name in UTF-8 curly quotes
         notFoundDelay = opts.notFoundDelay,   -- seconds before the not-found response arrives
@@ -117,7 +117,7 @@ local function NewClient(world, name, opts)
     env.UIPanelButtonTemplate = { Name = "UIPanelButtonTemplate" }
     env.InputBoxTemplate = { Name = "InputBoxTemplate" }
     env.BasicFrameTemplateWithInset = { Name = "BasicFrameTemplateWithInset" }
-    -- MUB-9: the offer and free-mode check buttons are built from this
+    -- the offer and free-mode check buttons are built from this
     -- template. It is pure art on Forever (no OnClick script, no auto-toggle);
     -- production toggles explicitly and the harness mirrors that contract.
     env.UICheckButtonTemplate = { Name = "UICheckButtonTemplate" }
@@ -134,7 +134,7 @@ local function NewClient(world, name, opts)
     client.cursorX, client.cursorY = 0, 0
     function env.GetCursorPosition() return client.cursorX, client.cursorY end
 
-    -- Secret-value representation (MUB-1): the real client can deliver some
+    -- Secret-value representation: the real client can deliver some
     -- chat event arguments as "secret" values that addons can neither read nor
     -- match; issecretvalue() returns true for them. The harness represents
     -- such values as tables flagged secret = true, keeping the would-be text
@@ -192,7 +192,7 @@ local function NewClient(world, name, opts)
         frame.template = template
         -- A templated button ships a NormalFont in its template, so its
         -- label has a font object without SetNormalFontObject; a plain
-        -- Button does not (the beta.10 invisible-label bug).
+        -- Button does not (the invisible-label bug).
         if frameType == "Button" and template then frame.normalFontObject = "GameFontNormal" end
         -- Buttons (including CheckButtons) accept the mouse by default
         -- in the client; only plain Frames need EnableMouse(true).
@@ -209,10 +209,10 @@ local function NewClient(world, name, opts)
         if frameType == "ScrollFrame" then
             H.InstallScrollFrame(frame, template)
         end
-        -- MUB-17: the BasicFrameTemplate family (BaseBasicFrameTemplate, the
+        -- the BasicFrameTemplate family (BaseBasicFrameTemplate, the
         -- ancestor of BasicFrameTemplateWithInset) ships its own CloseButton,
         -- visible by default. Model it so the addon wiring the template's
-        -- button (beta.7: no own duplicate, template's shown) is testable.
+        -- button (no own duplicate, template's shown) is testable.
         local templateName = type(template) == "table" and template.Name or template
         if templateName == "BasicFrameTemplateWithInset" then
             local close = H.NewControl(client, "Button")
@@ -276,7 +276,7 @@ local function NewClient(world, name, opts)
     -- harness's simple client: UnitClass -> className, classFilename,
     -- classID; UnitFullName -> name, realm; UnitFactionGroup -> group,
     -- factionTag. With nameSplit the client models the real Forever shape
-    -- (MUB-2 field probe 2026-12-18): UnitName and UnitFullName each return
+    -- ( field probe ): UnitName and UnitFullName each return
     -- (firstname, surname) as two values, and neither is the realm.
     local function NameParts()
         local first, last = client.playerName:match("^(%S+)%s+(%S+)$")
@@ -325,7 +325,7 @@ local function NewClient(world, name, opts)
     end
     function env.UnitIsPlayerControlled() return true end
 
-    -- Forever returns empty realm strings (MUB-2); the default client keeps
+    -- Forever returns empty realm strings; the default client keeps
     -- a realm so realm-carrying paths stay exercised.
     function env.GetMoney() return client.money end
     function env.GetRealmName() return client.nameSplit and "" or client.realm end
@@ -335,7 +335,7 @@ local function NewClient(world, name, opts)
     function env.GetSubZoneText() return "Mage District" end
     function env.GetRealZoneText() return "Stormwind City" end
 
-    -- Item data for the Rune of Portals count (MUB-64). opts.itemCounts maps
+    -- Item data for the Rune of Portals count. opts.itemCounts maps
     -- an item id to its bag count; an unknown id reads 0, mirroring the live
     -- API. GetItemInfoInstant returns the rune's own icon (a stable fake path
     -- stands in for the runtime fileID) unless opts.noItemIcons suppresses
@@ -509,7 +509,7 @@ local function NewClient(world, name, opts)
         return result
     end
 
-    -- Plain chat (MUB-25/26 friendly whispers). Production guards these with
+    -- Plain chat (/26 friendly whispers). Production guards these with
     -- C_ChatInfo.InChatMessagingLockdown and skips while locked, so the fake
     -- records every call unconditionally: a missing guard shows up as an
     -- unexpected plainChat.
@@ -588,7 +588,7 @@ local function NewClient(world, name, opts)
         return env.JoinTemporaryChannel(name)
     end
     function env.LeaveChannelByName(name)
-        -- MUB-21: the real client removes the channel and the remaining
+        -- the real client removes the channel and the remaining
         -- channels keep their display positions (entry[1] == index). The
         -- argument may carry the "N. " prefix the channel list shows.
         if type(name) ~= "string" then return end
@@ -660,7 +660,7 @@ local function NewClient(world, name, opts)
     function env.ClearCursor() end
     function env.GetCursorInfo() return nil end
     -- Sound kit ids are opaque; the client only needs the table to exist.
-    -- MUB-68 picks the request chime from Constants.RequestSounds, so the
+    -- picks the request chime from Constants.RequestSounds, so the
     -- fake carries every grounded kit (names must match the production
     -- list; tests compare symbolically against these ids).
     env.SOUNDKIT = {
@@ -690,7 +690,7 @@ local function NewClient(world, name, opts)
         client.sounds = client.sounds or {}
         client.sounds[#client.sounds + 1] = id
     end
-    -- Party invite (MUB-69): the legacy global the production invite falls
+    -- Party invite: the legacy global the production invite falls
     -- back to when C_PartyInfo is absent; records the invited name.
     function env.InviteUnit(name)
         client.invites = client.invites or {}
@@ -701,7 +701,7 @@ local function NewClient(world, name, opts)
     return client
 end
 
--- Simulate the player's purse changing (MUB-32): move client.money, then fire
+-- Simulate the player's purse changing: move client.money, then fire
 -- PLAYER_MONEY synchronously. The real client fires the event after the money
 -- changed and documents no payload, so addMoney fires without arguments and
 -- handlers must read GetMoney() themselves.
@@ -773,7 +773,7 @@ function H.clientMeta:systemText(text)
     }
 end
 
--- Simulate a system line that arrives as a secret value (MUB-1): the
+-- Simulate a system line that arrives as a secret value: the
 -- engine's filter wrapper skips every message filter on secret arguments
 -- (canaccessvalue gate), so the line is always displayed while the addon
 -- cannot read or match it.

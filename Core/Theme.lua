@@ -4,11 +4,10 @@
 -- InsetTint, BorderTint) multiply the BasicFrameTemplateWithInset
 -- textures via SetVertexColor; PanelFill, RowFill and Rune drive the
 -- boxed-panel fill, the data-row fill and the faint rune layer.
--- Default reproduces the original shipped literals (full-brightness
--- tints, panel and row fills at their original alphas). Every theme
--- fades the rune layer in at the shared alpha.
--- Layout tokens (the draft Find geometry) live with the tabs and
--- are shared by every theme.
+-- Default carries full-brightness tints and panel and row fills at
+-- their base alphas. Every theme fades the rune layer in at the
+-- shared alpha. Layout tokens live with the tabs and are shared by
+-- every theme.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
@@ -21,7 +20,7 @@ local Themes = {
     {
         -- The original shipped palette: the literals before the
         -- renames, so Classic appearance with Default reads exactly
-        -- like the pre-MUB-134 window. Its Modern surface set is a
+        -- like the previous window. Its Modern surface set is a
         -- neutral mid-grey, with a grey accent.
         name = "Default", label = "Default",
         tokens = {

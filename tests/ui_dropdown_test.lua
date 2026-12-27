@@ -100,7 +100,7 @@ T.test("the Find search box fires while typing and on Enter without saving it", 
     T.clean(world)
 end)
 
-T.test("MUB-118: the MenuUtil callback saves the pick when called as a plain function", function()
+T.test("the MenuUtil callback saves the pick when called as a plain function", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -117,7 +117,7 @@ T.test("MUB-118: the MenuUtil callback saves the pick when called as a plain fun
     T.clean(world)
 end)
 
-T.test("MUB-119: Find filter row labels read Filters:, Search and Rating", function()
+T.test("Find filter row labels read Filters:, Search and Rating", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -130,7 +130,7 @@ T.test("MUB-119: Find filter row labels read Filters:, Search and Rating", funct
     T.clean(world)
 end)
 
-T.test("MUB-119: Settings Theme label centers on the dropdown and section spacing is one row pitch", function()
+T.test("Settings Theme label centers on the dropdown and section spacing is one row pitch", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -158,7 +158,7 @@ T.test("MUB-119: Settings Theme label centers on the dropdown and section spacin
     T.clean(world)
 end)
 
-T.test("MUB-121/122: Portal Service is capitalized and there is no Accept all", function()
+T.test("/122: Portal Service is capitalized and there is no Accept all", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -170,7 +170,7 @@ T.test("MUB-121/122: Portal Service is capitalized and there is no Accept all", 
     T.clean(world)
 end)
 
-T.test("MUB-119: My Portals portal block sits lower and the Offer/Price headers do not collide", function()
+T.test("My Portals portal block sits lower and the Offer/Price headers do not collide", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)

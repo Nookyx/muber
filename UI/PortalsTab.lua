@@ -26,7 +26,7 @@ local CreateNumericEditBox = WidgetsMod.CreateNumericEditBox
 local AddRowHover = WidgetsMod.AddRowHover
 
 -- My Portals tab: portal rows and the requests section. The 36px pitch
--- leaves a 4px gap between the 32px rows (MUB-54: the zero-gap rows read
+-- leaves a 4px gap between the 32px rows (the zero-gap rows read
 -- clamped), keeping the three-row stack clear of the free/default line
 -- below, with room for the header band above.
 local PORTAL_ROW_PITCH, PORTAL_ROW_HEIGHT = 36, 32
@@ -85,7 +85,7 @@ function UI:BuildPortalsTab(addTab)
     if UtilMod.IsMage() then
         local portals = addTab("portals", "My Portals", tabIcons.MyPortals)
 
-        -- Gold "(N)" pending-request counter (MUB-9), beside the tab label:
+        -- Gold "(N)" pending-request counter, beside the tab label:
         -- the red corner badge read as an error state. RefreshBadge (the
         -- shell's, pcall-guarded like the tab refreshes) fills and shows it.
         local counter = self.tabs.portals.button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -105,7 +105,7 @@ function UI:BuildPortalsTab(addTab)
             ServicesMod.SetOnline(not MuberDB.online)
         end, "Offer or stop offering portal services. Network presence is unaffected.", modern and true or nil)
 
-        -- Rune of Portals count, top-right of the header band (MUB-65): the
+        -- Rune of Portals count, top-right of the header band: the
         -- item's own icon, a "Rune of Portals:" name label and the bag
         -- count. The colon follows the addon's label-value convention
         -- ("Portal Service:", "MuberNet Status:").
@@ -258,9 +258,9 @@ function UI:BuildPortalsTab(addTab)
         -- label + box + "g" - then the free-portals check with its
         -- label. Enter or focus loss commits; a portal with its own
         -- price ignores the default. The coin fronts the block, the
-        -- label and the "g" sit level on the line. MUB-54 pushed the
+        -- label and the "g" sit level on the line. pushed the
         -- band down 8px with the roomier portal rows, and again with the
-        -- taller headers in the beta.8 gap round.
+        -- taller headers in the gap round.
         -- The coin harmonizes with every other tab icon at 24px and puts the
         -- label on the city-name x (48): the 24px coin at x=14 ends at 38, a
         -- 10px gap lands the label on 48, exactly the portal-row
@@ -451,7 +451,7 @@ function UI:BuildPortalsTab(addTab)
         -- (aligned with the coin and the portal icons), the label on the
         -- city-name x (48) with the portals column's 10px icon-to-label
         -- gap, and the box right of the label, sized to the 48-char wire
-        -- cap with buffer instead of stretching across the tab (MUB-76: a
+        -- cap with buffer instead of stretching across the tab (a
         -- full-width field for a 48-character note read as empty space).
         -- The row rises 4px with the smaller icons to hold the coin's
         -- 4px clearance. The note cap (NoteMaxChars) rides with
@@ -569,7 +569,7 @@ function UI:RefreshPortals()
     -- The Rune of Portals count in the header: bag count between the item's
     -- own icon and its name label, both read guarded (RuneInfo). A failed
     -- read shows 0 with no icon. The count tiers by how many runes the bag
-    -- holds: the dusty-rose disconnect red (cc7777) at zero (MUB-65), so an
+    -- holds: the dusty-rose disconnect red (cc7777) at zero, so an
     -- empty bag stands out without another word; the shared gold at 1-3;
     -- white at 4+. Text and texture updates on the tab's own
     -- widgets, the same surface the portal rows already refresh on.
@@ -645,7 +645,7 @@ function UI:RefreshPortals()
         entry.check:SetChecked(not not MuberDB.destinations[portal.code])
         -- Unlearned rows keep the check visible but disabled: the native
         -- grey-out states it better than a hole in the row, and Button
-        -- :SetEnabled (which CheckButton inherits) works on Forever. The
+        --SetEnabled (which CheckButton inherits) works on Forever. The
         -- disabled check cannot be clicked in-game; SetDestination still
         -- refuses a stray script call as defense. Show is plain widget
         -- state and always applies; SetEnabled is lockdown-sensitive,
@@ -755,7 +755,7 @@ function UI:RefreshPortals()
             local item = request
             local portal = ConstantsMod.PortalByCode[request.portalCode]
             -- A free portal price renders green FREE, not a golden 0g;
-            -- a paid one keeps the shared gold (MUB-132).
+            -- a paid one keeps the shared gold.
             local priceText
             if UtilMod.MuberEatsIsFree(request.price or 0) then
                 priceText = ThemeMod.PositiveCode() .. "FREE|r"
@@ -794,7 +794,7 @@ function UI:RefreshPortals()
             else
                 totalText = "  Total: " .. ConstantsMod.GoldCode .. UtilMod.FormatGold(total) .. "g|r"
             end
-            -- Mage blue on the customer name (MUB-60), like every other
+            -- Mage blue on the customer name, like every other
             -- list that identifies a mage.
             row.label:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(request.customer) .. "|r  to " ..
                 (portal and portal.name or request.portalCode) .. "  " ..

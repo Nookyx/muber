@@ -11,7 +11,7 @@ local function openWindow(client)
     return client.env.Muber.UI
 end
 
-T.test("beta.19: the Driver Note label uses the standard white font object", function()
+T.test("the Driver Note label uses the standard white font object", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -20,7 +20,7 @@ T.test("beta.19: the Driver Note label uses the standard white font object", fun
     T.clean(world)
 end)
 
-T.test("beta.19: the seed plants several Accepted unrated rides ahead of the pending one", function()
+T.test("the seed plants several Accepted unrated rides ahead of the pending one", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -37,7 +37,7 @@ T.test("beta.19: the seed plants several Accepted unrated rides ahead of the pen
     T.clean(world)
 end)
 
-T.test("beta.19: rating the seeded rides drops each offline driver and advances", function()
+T.test("rating the seeded rides drops each offline driver and advances", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, sendResult = 12 })
     T.settle(world)

@@ -18,7 +18,7 @@ local function hasChatLine(world, needle)
     return false
 end
 
-T.test("beta.25: the rate label width is the measured string width plus padding", function()
+T.test("the rate label width is the measured string width plus padding", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -33,7 +33,7 @@ T.test("beta.25: the rate label width is the measured string width plus padding"
     T.clean(world)
 end)
 
-T.test("beta.25: the 25-char label also hugs its measured width", function()
+T.test("the 25-char label also hugs its measured width", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, sendResult = 12 })
     T.settle(world)
@@ -50,7 +50,7 @@ T.test("beta.25: the 25-char label also hugs its measured width", function()
     T.clean(world)
 end)
 
-T.test("beta.25: ride history shows the latest ten with a heading that says so", function()
+T.test("ride history shows the latest ten with a heading that says so", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -65,7 +65,7 @@ T.test("beta.25: ride history shows the latest ten with a heading that says so",
     T.clean(world)
 end)
 
-T.test("beta.25: the Modern ride-history card is tall enough for ten rows", function()
+T.test("the Modern ride-history card is tall enough for ten rows", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, db = { settings = { appearance = "Modern" } } })
     T.settle(world)
@@ -77,7 +77,7 @@ T.test("beta.25: the Modern ride-history card is tall enough for ten rows", func
     T.clean(world)
 end)
 
-T.test("beta.25: the window closes in combat and opening defers with a chat line", function()
+T.test("the window closes in combat and opening defers with a chat line", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)

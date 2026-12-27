@@ -9,20 +9,20 @@ T.test("fresh database gets defaults", function()
     T.eq(db.schemaVersion, 21)
     T.eq(db.defaultPrice, 1)
     T.eq(db.earnings, 0)
-    T.eq(db.stats.provider.portals, 0) -- MUB-33 stats root
+    T.eq(db.stats.provider.portals, 0) -- stats root
     T.eq(db.stats.rider.gold, 0)
     T.eq(db.online, false)
     T.eq(db.free, false)
-    T.eq(db.offerFood, false) -- MUB-34 Muber Eats offers
+    T.eq(db.offerFood, false) -- Muber Eats offers
     T.eq(db.offerWater, false)
     T.eq(db.foodPrice, "")
     T.eq(db.waterPrice, "")
-    T.eq(db.note, "") -- MUB-36 driver note
-    T.eq(type(db.favorites), "table", "MUB-45 favorites table exists")
+    T.eq(db.note, "") -- driver note
+    T.eq(type(db.favorites), "table", " favorites table exists")
     T.clean(world)
 end)
 
-T.test("MUB-45: favorite records are sanitized on Initialize", function()
+T.test("favorite records are sanitized on Initialize", function()
     -- Corrupt or nameless records can never reach the Favorites tab, and
     -- each note goes through SanitizeNote (the same cap writer as the
     -- global driver note).
@@ -30,7 +30,7 @@ T.test("MUB-45: favorite records are sanitized on Initialize", function()
     local world = T.newWorld()
     local client = world:addClient("Alice", { db = {
         favorites = {
-            good = { name = "Bob Builder", note = "  fast   teleports  " },
+            good = { name = "Bob Builder", note = " fast teleports " },
             nameless = { note = "no name here" },
             broken = "not a table",
             longnote = { name = "Cara Cave", note = long },
@@ -50,8 +50,8 @@ T.test("MUB-45: favorite records are sanitized on Initialize", function()
     T.clean(world)
 end)
 
-T.test("MUB-45: favorites re-key by NameKey so duplicate saves merge", function()
-    -- The beta.14 feedback saw two rows for one driver: a seed keyed the
+T.test("favorites re-key by NameKey so duplicate saves merge", function()
+    -- The feedback saw two rows for one driver: a seed keyed the
     -- favorites table by the raw display name while the toggle keys by
     -- NameKey (lowercase, no spaces or dashes). Initialize re-keys every
     -- record under its NameKey and merges duplicates, keeping a non-empty
@@ -135,7 +135,7 @@ T.test("schemaVersion is stamped and network tables exist", function()
     T.clean(world)
 end)
 
-T.test("MUB-24: a decimal defaultPrice survives Initialize", function()
+T.test("a decimal defaultPrice survives Initialize", function()
     local world = T.newWorld()
     local client = world:addClient("Alice", { db = { defaultPrice = 0.5 } })
     T.settle(world)
@@ -143,8 +143,8 @@ T.test("MUB-24: a decimal defaultPrice survives Initialize", function()
     T.clean(world)
 end)
 
-T.test("MUB-23: legacy tip fields on saved requests rename to price", function()
-    -- The request rider changed meaning (MUB-23): the field keeps its place
+T.test("legacy tip fields on saved requests rename to price", function()
+    -- The request rider changed meaning: the field keeps its place
     -- in saved records but is renamed, so old tip data reads as the price
     -- and the stale key never lingers.
     local world = T.newWorld()

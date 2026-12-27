@@ -1,4 +1,4 @@
--- Find request box tests (MUB-125): the two-column portal check list
+-- Find request box tests: the two-column portal check list
 -- and the Muber Eats column, plus the column-heading visibility rule.
 
 local T = ...
@@ -84,9 +84,9 @@ T.test("the latest request and rate row sit clear of the portal rows", function(
     T.clean(world)
 end)
 
-T.test("MUB-86: the golden Select Portal label shows only with a mage selected", function()
-    -- MUB-81 added the golden "Select Portal and optional Services:" label as
-    -- a fixed second row. The beta.6 playtest asked for it to appear only
+T.test("the golden Select Portal label shows only with a mage selected", function()
+    -- added the golden "Select Portal and optional Services:" label as
+    -- a fixed second row. The playtest asked for it to appear only
     -- when there is a driver to pick a portal from: with no selection the
     -- label hides, selecting a listing shows it, and a selection that stops
     -- resolving (the listing withdraws) hides it again.

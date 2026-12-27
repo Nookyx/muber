@@ -207,7 +207,7 @@ NS.NoteIcon = "Interface\\Icons\\inv_misc_note_04"
 NS.RuneOfPortalsId = 17032
 
 -- The star used by the Find-tab rate-driver row: original Muber-drawn art
--- bundled at Media/Star.tga (MUB-58). FDJ's golden star reads better than
+-- bundled at Media/Star.tga. FDJ's golden star reads better than
 -- the old Blizzard icon but its texture is unlicensed, so Muber draws its
 -- own; a future replacement only swaps the file at the same path. The same
 -- art is drawn for all five rating buttons. UI-only art, the wire never
@@ -252,7 +252,7 @@ for _, portal in ipairs(NS.Portals) do
     NS.PortalByName[string.lower(portal.name)] = portal
 end
 
--- Request chime options (MUB-68): the player-selectable sounds for the
+-- Request chime options: the player-selectable sounds for the
 -- new-request chime, as { label, kit } pairs in Settings-popup order. The
 -- pool is the vanilla-to-Cata notification family: every kit originates in
 -- the classic era (no MoP/Legion-and-later additions), fits the

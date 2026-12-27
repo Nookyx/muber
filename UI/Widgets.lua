@@ -439,7 +439,7 @@ end
 
 -- Panel box: an optional Theme.PanelFill fill plus four 1px border
 -- strips in the given color ({ r, g, b, a }, 0..1), anchored TOPLEFT to
--- the parent at (x, y). The Find tab's request section uses it: MUB-54
+-- the parent at (x, y). The Find tab's request section uses it:
 -- took the dark fill off Classic (its PanelFill alpha is 0, so no fill
 -- texture is created and the box stays border-only), while themed
 -- windows get the soft panel fill. The strips and fill stay visible,

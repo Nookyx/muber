@@ -1,11 +1,11 @@
--- MUB-34/35/36: Muber Eats offers and requests, the driver note and the
+-- /35/36: Muber Eats offers and requests, the driver note and the
 -- rider rating, from beacon to listing to stats. Everything runs
 -- through the module boundary.
 local T = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
-T.test("MUB-34: the beacon carries Muber Eats offers and they land on the listing", function()
+T.test("the beacon carries Muber Eats offers and they land on the listing", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -43,7 +43,7 @@ T.test("MUB-34: the beacon carries Muber Eats offers and they land on the listin
     T.clean(world)
 end)
 
-T.test("MUB-36: the beacon carries the driver note and it lands on the listing", function()
+T.test("the beacon carries the driver note and it lands on the listing", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -92,14 +92,14 @@ T.test("MUB-36: the beacon carries the driver note and it lands on the listing",
     T.clean(world)
 end)
 
-T.test("MUB-36: the note sanitizes at the service boundary and packs within the cap", function()
+T.test("the note sanitizes at the service boundary and packs within the cap", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     world:addClient("B")
     T.settle(world)
 
     local mageServices = mage.env.Muber.Services
-    T.ok(mageServices.SetNote("  back\talley   teleports  "))
+    T.ok(mageServices.SetNote(" back\talley teleports "))
     T.eq(mage.env.MuberDB.note, "back alley teleports",
         "tabs and repeated spaces collapse, the ends trim")
 
@@ -116,7 +116,7 @@ T.test("MUB-36: the note sanitizes at the service boundary and packs within the 
     T.clean(world)
 end)
 
-T.test("MUB-132: the friendly whispers state the total price including Muber Eats", function()
+T.test("the friendly whispers state the total price including Muber Eats", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -140,7 +140,7 @@ T.test("MUB-132: the friendly whispers state the total price including Muber Eat
     T.clean(world)
 end)
 
-T.test("MUB-34: a Muber Eats request lands on the booking and counts on both sides", function()
+T.test("a Muber Eats request lands on the booking and counts on both sides", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -173,7 +173,7 @@ T.test("MUB-34: a Muber Eats request lands on the booking and counts on both sid
     T.clean(world)
 end)
 
-T.test("MUB-35: a rider's rating lands after an accepted ride and counts once", function()
+T.test("a rider's rating lands after an accepted ride and counts once", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -191,7 +191,7 @@ T.test("MUB-35: a rider's rating lands after an accepted ride and counts once", 
     T.eq(customer.env.MuberDB.outgoing[1].status, "Accepted")
 
     -- The rating rides as a whisper-only S packet; the driver folds it into
-    -- the MUB-33 stats (global count and points only, no per-city row).
+    -- the stats (global count and points only, no per-city row).
     T.ok(customerServices.SendReview(4), "the rating sends after acceptance")
     T.settle(world)
     T.eq(mage.env.MuberDB.stats.provider.reviewsReceived, 1, "the driver's review count bumps")
@@ -211,7 +211,7 @@ T.test("MUB-35: a rider's rating lands after an accepted ride and counts once", 
     T.clean(world)
 end)
 
-T.test("MUB-35: an invalid or premature rating is refused", function()
+T.test("an invalid or premature rating is refused", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -237,7 +237,7 @@ T.test("MUB-35: an invalid or premature rating is refused", function()
     T.clean(world)
 end)
 
-T.test("MUB-35: a rating from a rider with no matching ride is counted but not attributed", function()
+T.test("a rating from a rider with no matching ride is counted but not attributed", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     world:addClient("B")
@@ -272,7 +272,7 @@ T.test("MUB-35: a rating from a rider with no matching ride is counted but not a
     T.clean(world)
 end)
 
-T.test("MUB-35: a cross-faction rating packet never reaches the driver", function()
+T.test("a cross-faction rating packet never reaches the driver", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local horde = world:addClient("H", { faction = "Horde" })
@@ -293,7 +293,7 @@ T.test("MUB-35: a cross-faction rating packet never reaches the driver", functio
     T.clean(world)
 end)
 
-T.test("MUB-55: the beacon carries the driver's average rating as field 11", function()
+T.test("the beacon carries the driver's average rating as field 11", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")

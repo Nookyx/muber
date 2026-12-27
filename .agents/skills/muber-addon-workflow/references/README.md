@@ -20,7 +20,7 @@ truth. Pointers from the steering files:
 
 These four files come from the wow-forever-addon-creator project:
 https://github.com/toresoysal/wow-forever-addon-creator (commit
-`832b5502b9bea7b8c7a93310b6b35fe51c721dec`, 2026-11-26), path
+`832b5502b9bea7b8c7a93310b6b35fe51c721dec`), path
 `skills/wow-forever-addon-creator/references/`.
 
 Upstream is MIT-licensed:

@@ -29,7 +29,7 @@ local SetControlTooltip = WidgetsMod.SetControlTooltip
 -- anchors everything to the content frames with these values.
 -- ---------------------------------------------------------------------------
 
--- The window is 1280x720 (MUB-52): the 860x600 frame crowded every column
+-- The window is 1280x720: the 860x600 frame crowded every column
 -- once the favorites list and the request box arrived. The content frames
 -- below scale with these two numbers.
 local FRAME_WIDTH, FRAME_HEIGHT = LayoutMod.FrameWidth, LayoutMod.FrameHeight
@@ -84,7 +84,7 @@ local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop
     end
     -- The label rides on the button so tests (and any future reader)
     -- can pin the visible tab text without touching the FontString; the
-    -- FontString itself anchors the My Portals pending counter (MUB-9).
+    -- FontString itself anchors the My Portals pending counter.
     button.label = label
     button.labelText = text
 
@@ -97,7 +97,7 @@ local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop
     else
         -- Index the gold components explicitly: an unpack(GoldColor) in a non-tail
         -- position truncates to one value, which would hand SetColorTexture only
-        -- (gold[1], 1) and crash the window open on the client (MUB-67).
+        -- (gold[1], 1) and crash the window open on the client.
         selectedBar:SetColorTexture(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3], 1)
     end
     selectedBar:Hide()
@@ -151,8 +151,7 @@ function UI:Rebuild()
 end
 
 -- Gold "(N)" counter beside the My Portals tab label: the number of
--- pending incoming requests (MUB-9, replacing the red corner badge, which
--- read as an error state). Updated on every refresh; the only hint that a
+-- pending incoming requests. Updated on every refresh; the only hint that a
 -- Mage has work to do, since the window always opens on Find.
 function UI:RefreshBadge()
     local tab = self.tabs and self.tabs.portals
@@ -167,7 +166,7 @@ function UI:RefreshBadge()
 end
 
 -- The tab dispatch: the display name for diagnostics plus the refresh method
--- each tab file owns. MUB-59: Refresh() runs the tab counter and the tab refresh
+-- each tab file owns. : Refresh() runs the tab counter and the tab refresh
 -- under separate pcalls, so one widget's failure can never abort the panel or
 -- surface from the control the user happened to click; the diagnostic names
 -- the tab that failed.
@@ -382,7 +381,7 @@ function UI:Show()
         -- names as the addon-list IconAtlas. Its right edge anchors to the
         -- title's left edge with a 0 y offset, so its vertical centre rides
         -- the title's centre whatever the font metrics are. The SetAtlas
-        -- call is guarded: clients without Texture:SetAtlas (MUB-13) draw
+        -- call is guarded: clients without Texture:SetAtlas draw
         -- nothing instead of erroring the window build.
         local headerIcon = frame:CreateTexture(nil, "OVERLAY")
         headerIcon:SetSize(24, 24)
@@ -507,7 +506,7 @@ function UI:Show()
         -- ----- Favorites tab (everyone: riders favorite drivers, and a
         -- mage may favorite other drivers too). Built in
         -- UI/FavoritesTab.lua; local-only, the list never rides the wire.
-        -- MUB-57 moved it after My Portals, so the strip reads find,
+        -- moved it after My Portals, so the strip reads find,
         -- portals, favorites, stats, settings. -----
         self:BuildFavoritesTab(AddTab)
 
@@ -520,7 +519,7 @@ function UI:Show()
         -- switches and the self-test and help buttons. -----
         self:BuildSettingsTab(AddTab)
 
-        -- Full-width tab strip (MUB-46): every tab shares the content width
+        -- Full-width tab strip: every tab shares the content width
         -- evenly, so the strip always spans CONTENT_WIDTH whether there are
         -- four tabs (non-mage: Find, Favorites, Statistics, Settings) or five
         -- (mage adds My Portals). The count is only final after the last

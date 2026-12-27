@@ -16,7 +16,7 @@ them. Code rules live in `AGENTS.md`.
 - `docs/specs/ISSUES.md`: the live tracker. The writeup is built from the
   rows whose status is `awaiting confirmation` or `blocked`.
 - `docs/VERIFICATION.md`: the manual checklist (live sections only; the
-  numbers are stable and may gap) and the dated results table. Every
+  numbers are stable and may gap) and the results table. Every
   writeup step must trace to a checklist section or a spec's own procedure.
   Closed proof sections are deleted, not archived; propose steps only from
   live sections.
@@ -35,7 +35,7 @@ test. The user authorized this copy step.
    `/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/Muber`,
    then copy the unzipped `Muber` folder into its place. Delete-then-copy,
    not overwrite-in-place: an in-place overwrite once left a stale asset
-   behind and raised a TOC error at the next login (MUB-61; KNOWLEDGE.md).
+   behind and raised a TOC error at the next login (; KNOWLEDGE.md).
 4. Verify `Media/Star.tga` and the TOC's Lua files are present in the
    installed folder, then tell the user to fully restart the client: files
    added to the TOC need a restart, `/reload` is not enough.
@@ -49,8 +49,8 @@ with the user if a session suggests it changed):
   learnable at 40). Everything that needs a learned portal (price boxes,
   offer flow, D beacons, provider rows) is blocked on A.
 - Client B: **trial account** (`restrictionFlag=true`): cannot whisper and
-  its sends do not reach A. Two-way presence, riders (MUB-4), not-found
-  correlation (MUB-1) and the provider/request flow (MUB-8/9 outstanding
+  its sends do not reach A. Two-way presence, riders , not-found
+  correlation and the provider/request flow (/9 outstanding
   parts) stay blocked.
 - Everything else - window UI, tabs, minimap button, status indicator,
   filters, empty states, icon probes - is testable on A alone, out of combat.
@@ -228,7 +228,7 @@ When the user reports what they saw:
 - **Genuinely new problems** (not feedback on a ticket already tracked):
   file them per `muber-issues` §0 (next MUB id, tracker row, spec when
   the root cause is not grounded).
-- Record the session in the docs/VERIFICATION.md results table: date, client
+- Record the session in the docs/VERIFICATION.md results table: client
   setup, version under test, per-section outcome, and any constraint
   changes (for example "portal learned", "non-trial second account
   available"). The table is append-only; never rewrite past rows.
@@ -242,7 +242,7 @@ After every round, remove what recent fixes superseded:
 - Checklist rows for tickets confirmed this round leave the live file per
   `muber-issues` §3 step 5 (deleted at close, not left as dead
   checkboxes). Unchecked rows for tickets that are confirmed gone prune
-  the same way; the confirmation belongs in the dated results-table row.
+  the same way; the confirmation belongs in the results-table row.
 - A whole checklist section is deleted when its last unchecked row is
   resolved and every ticket it references is closed. Never leave an
   all-checked section live, and never renumber the surviving sections:

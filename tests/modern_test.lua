@@ -1,4 +1,4 @@
--- MUB-134 Phase 2: Modern appearance, Standard layout. The shell,
+-- Phase 2: Modern appearance, Standard layout. The shell,
 -- flat widgets and per-tab Modern geometry. Default appearance is
 -- covered by the existing tab tests; here only Modern (and the
 -- Default absence of the pill) is asserted.
@@ -18,7 +18,7 @@ local function openModern(world, name, opts)
     return client, client.env.Muber.UI
 end
 
-T.test("MUB-134 Phase 2: Modern shell is a plain frame with pill and flat x", function()
+T.test(" Phase 2: Modern shell is a plain frame with pill and flat x", function()
     local world = T.newWorld()
     local _, ui = openModern(world, "Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.frame.template, nil, "Modern shell uses no Blizzard template")
@@ -38,7 +38,7 @@ T.test("MUB-134 Phase 2: Modern shell is a plain frame with pill and flat x", fu
     T.clean(world)
 end)
 
-T.test("MUB-134 Phase 2: Modern content frame and tab row follow geometry", function()
+T.test(" Phase 2: Modern content frame and tab row follow geometry", function()
     local world = T.newWorld()
     local _, ui = openModern(world)
     local content = ui.tabs.find.content
@@ -52,7 +52,7 @@ T.test("MUB-134 Phase 2: Modern content frame and tab row follow geometry", func
     T.clean(world)
 end)
 
-T.test("MUB-134 Phase 2: Classic shell carries the status bubble too", function()
+T.test(" Phase 2: Classic shell carries the status bubble too", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -65,7 +65,7 @@ T.test("MUB-134 Phase 2: Classic shell carries the status bubble too", function(
     T.clean(world)
 end)
 
-T.test("MUB-134 Phase 2: Modern Find uses the single filter row", function()
+T.test(" Phase 2: Modern Find uses the single filter row", function()
     local world = T.newWorld()
     local client, ui = openModern(world, "M", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.mageScroll.points[1][5], -89, "Modern mage list starts at tab -89")
@@ -88,7 +88,7 @@ T.test("MUB-134 Phase 2: Modern Find uses the single filter row", function()
     T.clean(world)
 end)
 
-T.test("MUB-134 Phase 2: Modern Favorites band, viewport and rows", function()
+T.test(" Phase 2: Modern Favorites band, viewport and rows", function()
     local world = T.newWorld()
     local _, ui = openModern(world, "M", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.favSearchEdit.width, 200, "Modern favorites search is 200 wide")
@@ -99,7 +99,7 @@ T.test("MUB-134 Phase 2: Modern Favorites band, viewport and rows", function()
     T.clean(world)
 end)
 
-T.test("MUB-134 Phase 2: Modern Statistics and Settings geometry", function()
+T.test(" Phase 2: Modern Statistics and Settings geometry", function()
     local world = T.newWorld()
     local _, ui = openModern(world, "M", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.statsHeaders.provider.points[1][5], -24, "Modern stats headers sit at tab -24")
@@ -111,7 +111,7 @@ T.test("MUB-134 Phase 2: Modern Statistics and Settings geometry", function()
     T.clean(world)
 end)
 
-T.test("MUB-134 Phase 2: Modern Find row pitch matches Classic (30, 26 tall)", function()
+T.test(" Phase 2: Modern Find row pitch matches Classic (30, 26 tall)", function()
     local world = T.newWorld()
     local mage = world:addClient("Mage", { spells = ALLIANCE_MAGE_SPELLS })
     mage.env.MuberDB = mage.env.MuberDB or {}

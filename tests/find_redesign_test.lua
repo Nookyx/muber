@@ -58,7 +58,7 @@ T.test("W-16: price filter Any, Free, and ceilings use the cheapest offer", func
     T.clean(world)
 end)
 
-T.test("MUB-122: the selected driver line carries no usual price", function()
+T.test("the selected driver line carries no usual price", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)

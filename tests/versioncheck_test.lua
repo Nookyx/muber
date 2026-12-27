@@ -1,4 +1,4 @@
--- MUB-22: outdated-addon version warning, FDJ messaging model. Peers on
+-- outdated-addon version warning, FDJ messaging model. Peers on
 -- MuberNet exchange the "V" packet kind. Only a bare "X.Y" or "X.Y.Z"
 -- version participates: a suffixed (beta) version sends nothing, warns about
 -- nothing, and is ignored in peers. The newer side answers an older peer's
@@ -24,10 +24,10 @@ local function Warnings(client)
     return out
 end
 
-T.test("MUB-22: a suffixed own version sends nothing and warns about nothing", function()
+T.test("a suffixed own version sends nothing and warns about nothing", function()
     local world = T.newWorld()
     local client = world:addClient("Beta")
-    client.env.Muber.Version = "9.9.9-beta.1"
+    client.env.Muber.Version = "9.9.9-"
     T.settle(world)
 
     -- The login scan and every broadcast are gated: a beta client does not
@@ -46,14 +46,14 @@ T.test("MUB-22: a suffixed own version sends nothing and warns about nothing", f
     T.clean(world)
 end)
 
-T.test("MUB-22: a peer on a suffixed version is ignored", function()
+T.test("a peer on a suffixed version is ignored", function()
     local world = T.newWorld()
     local client = world:addClient("Pure")
     client.env.Muber.Version = "1.0.0"
     T.settle(world)
 
     local count = #VersionPackets(client)
-    client.env.Muber.Net.VersionCheck.Receive("Test Beta", { "V", "1", "A", "2.0.0-beta.1" })
+    client.env.Muber.Net.VersionCheck.Receive("Test Beta", { "V", "1", "A", "2.0.0-" })
     T.settle(world)
     T.eq(#Warnings(client), 0, "a suffixed peer version warns nothing")
     T.eq(next(client.env.MuberDB.versionNotified), nil, "a suffixed peer is not recorded")
@@ -61,7 +61,7 @@ T.test("MUB-22: a peer on a suffixed version is ignored", function()
     T.clean(world)
 end)
 
-T.test("MUB-22: only the newer peer answers, the older side never replies", function()
+T.test("only the newer peer answers, the older side never replies", function()
     local world = T.newWorld()
     local old = world:addClient("Old")
     old.env.Muber.Version = "1.0.0"
@@ -76,7 +76,7 @@ T.test("MUB-22: only the newer peer answers, the older side never replies", func
     T.eq(#warns, 1, "the outdated client is warned exactly once")
     T.ok(warns[1]:find("2.0.0", 1, true), "the warning names the newer version")
     T.ok(warns[1]:find("1.0.0", 1, true), "the warning names the local version")
-    -- MUB-22 beta.8 playtest wording: the line points at CurseForge instead
+    -- playtest wording: the line points at CurseForge instead
     -- of asking the peer for the version.
     T.ok(warns[1]:find("Muber Version 2.0.0 is available (you have 1.0.0). Update on CurseForge.", 1, true),
         "the warning carries the CurseForge wording verbatim: " .. warns[1])
@@ -98,7 +98,7 @@ T.test("MUB-22: only the newer peer answers, the older side never replies", func
     T.clean(world)
 end)
 
-T.test("MUB-22: same-version peers stay fully silent", function()
+T.test("same-version peers stay fully silent", function()
     local world = T.newWorld()
     local a = world:addClient("Same1")
     a.env.Muber.Version = "1.0.0"
@@ -115,7 +115,7 @@ T.test("MUB-22: same-version peers stay fully silent", function()
     T.clean(world)
 end)
 
-T.test("MUB-22: warn-once per peer and version, expired memory re-warns, a changed version re-warns, an older peer draws a reply", function()
+T.test("warn-once per peer and version, expired memory re-warns, a changed version re-warns, an older peer draws a reply", function()
     local world = T.newWorld()
     local client = world:addClient("Mid")
     client.env.Muber.Version = "1.0.0"
@@ -162,7 +162,7 @@ T.test("MUB-22: warn-once per peer and version, expired memory re-warns, a chang
     T.clean(world)
 end)
 
-T.test("MUB-22: the login scan re-warns known newer peers and prunes stale records", function()
+T.test("the login scan re-warns known newer peers and prunes stale records", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     client.env.Muber.Version = "1.0.0"
@@ -177,7 +177,7 @@ T.test("MUB-22: the login scan re-warns known newer peers and prunes stale recor
     db.versionNotified["testfresh"] = { version = "2.0.0", at = now - 3600 }
     db.versionNotified["testexpired"] = { version = "2.0.0", at = now - rememberFor - 60 }
     db.versionNotified["teststale"] = { version = "0.0.1", at = now - 60 }
-    db.versionNotified["testsuffix"] = { version = "2.0.0-beta.1", at = now - 60 }
+    db.versionNotified["testsuffix"] = { version = "2.0.0-", at = now - 60 }
     db.versionNotified["testcorrupt"] = "not a table"
 
     -- Past the login broadcast throttle so the scan's own broadcast is due.
@@ -196,7 +196,7 @@ T.test("MUB-22: the login scan re-warns known newer peers and prunes stale recor
     T.clean(world)
 end)
 
-T.test("MUB-22: the login scan runs 8 seconds after PLAYER_LOGIN", function()
+T.test("the login scan runs 8 seconds after PLAYER_LOGIN", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     client.env.Muber.Version = "1.0.0"
@@ -209,7 +209,7 @@ T.test("MUB-22: the login scan runs 8 seconds after PLAYER_LOGIN", function()
     T.clean(world)
 end)
 
-T.test("MUB-22: roster growth broadcasts the version, a shrink does not", function()
+T.test("roster growth broadcasts the version, a shrink does not", function()
     local world = T.newWorld()
     local size = 1
     local client = world:addClient("Solo")
@@ -243,7 +243,7 @@ T.test("MUB-22: roster growth broadcasts the version, a shrink does not", functi
     T.clean(world)
 end)
 
-T.test("MUB-22: network disabled and /muber disconnect gate version broadcasts", function()
+T.test("network disabled and /muber disconnect gate version broadcasts", function()
     local world = T.newWorld()
     local off = world:addClient("Off", { db = { network = { enabled = false } } })
     off.env.Muber.Version = "1.0.0"
@@ -256,7 +256,7 @@ T.test("MUB-22: network disabled and /muber disconnect gate version broadcasts",
     T.settle(world)
     T.ok(#VersionPackets(on) >= 1, "the enabled client broadcasts at login")
 
-    -- MUB-21: disconnect must keep the version traffic off the channel too.
+    -- disconnect must keep the version traffic off the channel too.
     on.env.Muber.Services.Disconnect()
     local count = #VersionPackets(on)
     world:advance(11)

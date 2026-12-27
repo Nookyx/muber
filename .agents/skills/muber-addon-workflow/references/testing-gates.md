@@ -55,7 +55,7 @@ An arm whose gate cannot run here (no luacheck, no `--ui-source`) is reported as
 ## Writing project gates (patterns that worked)
 
 - **Break by exact text**: each arm is `(name, file, old, new)` and asserts `old` occurs exactly once, so the arm cannot silently stop applying after a refactor.
-- **Known-answer scenario for math-heavy code**: give the code a fake world with a known answer and require it to recover that answer (Range Rings 0.2.0 reconstructs a known camera homography to < 0.01 px from four simulated navigation samples), then break each step of the pipeline (axis scale, perspective divide, unit conversion) and require red.
+- **Known-answer scenario for math-heavy code**: give the code a fake world with a known answer and require it to recover that answer (Range Rings <version> reconstructs a known camera homography to < 0.01 px from four simulated navigation samples), then break each step of the pipeline (axis scale, perspective divide, unit conversion) and require red.
 - **XML gate**: well-formed, and every tag and attribute appears somewhere in Blizzard's XML.
 - **Isolated load per addon** in a fresh Lua state: catches one addon relying on another's globals.
 - **Copy equals source** when one tree generates several addons.

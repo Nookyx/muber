@@ -1,8 +1,7 @@
--- Shared geometry tokens. One home for the shell and Find-tab
--- numbers that several files used to restate as file-local
--- literals, so the proposed Find layout lands as token values
--- instead of hand-positioned literals. Layout tokens are shared
--- by every theme; themes change color and alpha only.
+-- Shared geometry tokens: the shell and Find-tab numbers that more
+-- than one file reads, kept in one home instead of file-local
+-- literals. Layout tokens are shared by every theme; themes change
+-- color and alpha only.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS

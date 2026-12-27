@@ -10,7 +10,7 @@ local function openWindow(client)
     return client.env.Muber.UI
 end
 
-T.test("beta.20: the seeded short name keeps the label on one line with the stars right after it", function()
+T.test("the seeded short name keeps the label on one line with the stars right after it", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -24,7 +24,7 @@ T.test("beta.20: the seeded short name keeps the label on one line with the star
     T.clean(world)
 end)
 
-T.test("beta.20: a maximum-length name shifts the stars right, still one line", function()
+T.test("a maximum-length name shifts the stars right, still one line", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, sendResult = 12 })
     T.settle(world)
@@ -40,7 +40,7 @@ T.test("beta.20: a maximum-length name shifts the stars right, still one line", 
     T.clean(world)
 end)
 
-T.test("beta.20: the Rated label chains off the reset label width", function()
+T.test("the Rated label chains off the reset label width", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)

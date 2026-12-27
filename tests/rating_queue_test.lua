@@ -16,7 +16,7 @@ local function ride(mage, status, reviewed, rating)
         status = status, reviewed = reviewed, rating = rating, created = 0 }
 end
 
-T.test("beta.17: the rate label names the seeded accepted driver", function()
+T.test("the rate label names the seeded accepted driver", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -26,7 +26,7 @@ T.test("beta.17: the rate label names the seeded accepted driver", function()
     T.clean(world)
 end)
 
-T.test("beta.17: with several accepted rides the label names the newest unrated one, then the next", function()
+T.test("with several accepted rides the label names the newest unrated one, then the next", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -45,7 +45,7 @@ T.test("beta.17: with several accepted rides the label names the newest unrated 
     T.clean(world)
 end)
 
-T.test("beta.17: a newer pending ride does not hide which accepted ride is rateable", function()
+T.test("a newer pending ride does not hide which accepted ride is rateable", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -60,7 +60,7 @@ T.test("beta.17: a newer pending ride does not hide which accepted ride is ratea
     T.clean(world)
 end)
 
-T.test("beta.17: a pending latest ride does not hide a rated older ride", function()
+T.test("a pending latest ride does not hide a rated older ride", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)

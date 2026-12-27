@@ -1,10 +1,10 @@
--- W-17: here-only filter, Stats history, and the MUB-122 removals.
+-- W-17: here-only filter, Stats history, and the removals.
 
 local T = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
-T.test("MUB-122: no benchmark and no batch accept remain", function()
+T.test("no benchmark and no batch accept remain", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)

@@ -1,7 +1,7 @@
 # MUB-4: beacon whispers keep going to logged-out riders
 
-Status: open, ready for implementation. Filed 2026-12-18 during the MUB-1
-root-cause work; analysis 2026-12-18 against commit `89da3ed`. Re-read each
+Status: open, ready for implementation. Filed during the MUB-1
+root-cause work; analysis against commit `89da3ed`. Re-read each
 file before editing.
 
 ## Requirement
@@ -27,7 +27,7 @@ the rider's goodbye packet.
 - `riders` is local to `Core/Net/Beacons.lua` (also exposed as
   `NS.State.riders`). The only pruning is the `RiderKeep` expiry inside
   `SendToRiders`, `Tick` and `StatusText`.
-- Since beta.14 the not-found line from a beacon whisper correlates:
+- Since the not-found line from a beacon whisper correlates:
   `Transport.SendRaw` records every WHISPER in `recentWhispers`,
   `Discovery.OnSystemMessage` matches the line, hides it and calls
   `Discovery.MarkOffline(name, "NOT_FOUND")`. `MarkOffline`
@@ -85,4 +85,4 @@ Keep tests short (`tests/network_test.lua`), failing before the fix:
 
 - Riders heard on MuberNet recently keep getting their whisper beacon; this
   ticket only stops whispers to riders who are gone (user decision
-  2026-12-18). Riders exist for clients the channel may not reach.
+  ). Riders exist for clients the channel may not reach.

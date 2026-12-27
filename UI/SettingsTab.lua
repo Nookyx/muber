@@ -2,8 +2,7 @@
 -- switches, the network self-test and the help footer. Split out of
 -- UI/MainFrame.lua so each tab owns its build and refresh in one file;
 -- the methods live on the UI table (NS.UI) so the Refresh dispatch and
--- the tests see them like every other tab's methods. The tab was the
--- Network tab until the settings switches joined it (MUB-68). The
+-- the tests see them like every other tab's methods. The
 -- Connect/Disconnect toggle lives in the Network section here (the
 -- header bubble is the read-only status mirror).
 
@@ -34,14 +33,14 @@ local UtilMod = NS.Mod("Core.Util")
 -- geometry.
 local SETTINGS_WIDTH = 1228
 
--- Sound picker width (MUB-68): the native menu button is 168px wide,
+-- Sound picker width: the native menu button is 168px wide,
 -- the kit menu itself is sized by the Menu manager from its rows.
 local SOUND_ITEM_W, SOUND_ITEM_PAD = 160, 4
 
 -- The settings switches (schema 18) persist per character in
 -- MuberDB.settings; Database.Initialize coerces every value to a
 -- boolean, so the refresh reads them with a plain ~= false test. The
--- rows are 28px apart; the sound switch and its kit picker (MUB-68) are
+-- rows are 28px apart; the sound switch and its kit picker are
 -- driver-only affordances, so a non-mage never reserves their space and
 -- the remaining rows move up (the class cannot change during a session,
 -- the same precedent as the My Portals tab).
@@ -107,7 +106,7 @@ function UI:BuildSettingsTab(addTab)
         label:SetPoint("LEFT", self.requestSoundCheck, "RIGHT", 4, 0)
         y = y - SETTINGS_ROW_PITCH
 
-        -- The kit picker (MUB-68): the menu button reads the saved kit's
+        -- The kit picker: the menu button reads the saved kit's
         -- label and toggles the menu below it; Play auditions the saved
         -- kit. Both sit on their own row, indented to the switch label,
         -- and push the remaining rows down for the mage only.
@@ -194,7 +193,7 @@ function UI:BuildSettingsTab(addTab)
     self.versionLabel:SetWordWrap(false)
     -- The old footer paragraph, moved here as wrapped grey help text.
     -- It explains the network concepts once, on the tab about them.
-    -- MUB-54 moved the "Portal casting, grouping, and payment remain
+    -- moved the "Portal casting, grouping, and payment remain
     -- manual." sentence to the bottom of the Find tab, where a rider reads
     -- it right after the request flow.
     local footer = CreateLabel(settings,
@@ -301,7 +300,7 @@ function UI:UpdateAppearancePopup()
     if self.appearanceDropdown then self.appearanceDropdown:refresh() end
 end
 
--- The kit menu (MUB-68): the native WowStyle1 dropdown in
+-- The kit menu: the native WowStyle1 dropdown in
 -- UI/Widgets.lua, one grounded kit per row. Picking one saves it
 -- and auditions it: hearing the chime is how the choice lands.
 -- The Menu manager closes it on select, re-click, click-away

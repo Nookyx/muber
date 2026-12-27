@@ -1,5 +1,5 @@
 -- Favorites tab tests: the list, the private notes, the remove icon and
--- the scroll clamping (MUB-45/49/55).
+-- the scroll clamping (/49/55).
 
 local T = ...
 
@@ -10,7 +10,7 @@ local function openWindow(client)
     return client.env.Muber.UI
 end
 
-T.test("MUB-45: the Favorites tab lists, notes and removes favorites", function()
+T.test("the Favorites tab lists, notes and removes favorites", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -55,7 +55,7 @@ T.test("MUB-45: the Favorites tab lists, notes and removes favorites", function(
     T.clean(world)
 end)
 
-T.test("MUB-45: SetFavoriteNote refuses a driver that is not a favorite", function()
+T.test("SetFavoriteNote refuses a driver that is not a favorite", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -68,8 +68,8 @@ T.test("MUB-45: SetFavoriteNote refuses a driver that is not a favorite", functi
     T.clean(world)
 end)
 
-T.test("MUB-74: a mutator Refresh repaints every tab, not just the active one", function()
-    -- The beta.3 playtest seeded favorites with the window open on another
+T.test("a mutator Refresh repaints every tab, not just the active one", function()
+    -- The playtest seeded favorites with the window open on another
     -- tab: the mutator's trailing Refresh() repainted only the active tab,
     -- so the favorite row only painted after a tab switch. Refresh() must
     -- repaint every built tab, so a data change is current from any tab.
@@ -91,10 +91,10 @@ T.test("MUB-74: a mutator Refresh repaints every tab, not just the active one", 
     T.clean(world)
 end)
 
-T.test("MUB-49: the favorites list scrolls and clamps like the Find list", function()
+T.test("the favorites list scrolls and clamps like the Find list", function()
     -- The favorites tab was reported as overflowing once the list grew. It
     -- already was a scroll frame; this test pins the behavior so a later
-    -- tab rewrite cannot silently drop it. The MUB-55 v2 two-line rows use
+    -- tab rewrite cannot silently drop it. The two-line rows use
     -- the 46px pitch; the viewport height is unchanged.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
@@ -131,16 +131,16 @@ T.test("MUB-49: the favorites list scrolls and clamps like the Find list", funct
     T.clean(world)
 end)
 
-T.test("MUB-55: the Favorites tab is a table with a remove icon column", function()
+T.test("the Favorites tab is a table with a remove icon column", function()
     -- Beta.5 playtest: the favorites rows were plain stacked controls and
-    -- the user called the MUB-50 left-edge Remove button odd. The tab
+    -- the user called the left-edge Remove button odd. The tab
     -- becomes a table like the others: gold column headers over a hairline
     -- divider, aligned name/note columns, and the remove control becomes an
-    -- icon button (revises MUB-50; the Find-row toggle keeps the chocolate
-    -- box icon). The beta.3 round moves the icon off the row's right edge:
-    -- every cell left-aligns with its header (MUB-72) and the note field
+    -- icon button (revises ; the Find-row toggle keeps the chocolate
+    -- box icon). The round moves the icon off the row's right edge:
+    -- every cell left-aligns with its header and the note field
     -- shrinks to the 48-char cap with the remove column following it
-    -- (MUB-76).
+    --.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -148,27 +148,27 @@ T.test("MUB-55: the Favorites tab is a table with a remove icon column", functio
     local ui = openWindow(client)
     ui:SelectTab("favorites")
 
-    -- Table headers over a hairline divider. MUB-83 adds the Rating/Status
+    -- Table headers over a hairline divider. adds the Rating/Status
     -- column between the name and Note: the two-line driver block reads the
     -- rating on line 1 and the offering status on line 2 under one header.
-    -- MUB-87 renames the name header Mage/Zone: the block carries name over
+    -- renames the name header Mage/Zone: the block carries name over
     -- location, so the header names both lines.
     T.eq(#ui.favHeaders, 4, "the favorites table carries four headers")
-    T.eq(ui.favHeaders[1].text, "Mage/Zone", "the name column header reads Mage/Zone (MUB-87)")
-    T.eq(ui.favHeaders[2].text, "Rating/Status", "the status column header reads Rating/Status (MUB-83)")
+    T.eq(ui.favHeaders[1].text, "Mage/Zone", "the name column header reads Mage/Zone")
+    T.eq(ui.favHeaders[2].text, "Rating/Status", "the status column header reads Rating/Status")
     T.eq(ui.favHeaders[3].text, "Note", "the note column header reads Note")
-    T.eq(ui.favHeaders[4].text, "Remove", "the remove column header reads Remove (MUB-70)")
+    T.eq(ui.favHeaders[4].text, "Remove", "the remove column header reads Remove")
     for index = 1, 4 do
         T.eq(ui.favHeaders[index].points[1][5], -48, "header " .. index .. " sits on the header row")
         T.eq(ui.favHeaders[index].textColor[1], 1, "header " .. index .. " is gold")
         T.eq(ui.favHeaders[index].textColor[2], 0.82, "header " .. index .. " keeps the selection gold")
     end
-    -- The Rating/Status header fronts the status column (MUB-83, shifted
-    -- right by MUB-82): the rating and offering cells sit at row-local 263,
+    -- The Rating/Status header fronts the status column (shifted
+    -- right by ): the rating and offering cells sit at row-local 263,
     -- the header at 12+263.
     T.eq(ui.favHeaders[2].points[1][4], 275, "the Rating/Status header starts at the status column")
     -- The Remove header left-aligns with the icon column like every cell
-    -- (MUB-72, shifted right by MUB-82): the icon sits at row-local
+    -- (shifted right by ): the icon sits at row-local
     -- 758..778, the content frame's 770..790 past the scroll frame's 12px
     -- offset; the 60px header box at x=770 starts its text on it.
     T.eq(ui.favHeaders[4].justifyH, "LEFT", "the Remove header left-aligns with the icon")
@@ -182,19 +182,19 @@ T.test("MUB-55: the Favorites tab is a table with a remove icon column", functio
     T.eq(ui.favScroll.points[1][5], -71, "the list starts below the divider")
     local row = ui.favRows[1]
     T.eq(row.nameText.points[1][4], 25, "the name sits past the presence dot at the list margin")
-    T.eq(row.nameText.width, 232, "the name column matches Find's width (MUB-82)")
+    T.eq(row.nameText.width, 232, "the name column matches Find's width")
     T.eq(row.noteEdit.points[1][4], 380, "the note column aligns with the Note header")
     T.eq(row.noteEdit.width, 360, "the note box is sized to the 48-char cap with buffer")
 
-    -- The columns align with the headers (MUB-72): the scroll frame's 12px
+    -- The columns align with the headers: the scroll frame's 12px
     -- offset puts a cell at row-local x twelve pixels right of the content
     -- frame, so the header at 12 + colX shares the cell's absolute x.
     T.eq(ui.favHeaders[3].points[1][4] - 12, row.noteEdit.points[1][4],
         "the Note header and the note box share one x")
     T.eq(row.nameText.points[1][4] + row.presenceDot.points[1][4] - row.presenceDot.width, 0,
         "the presence dot starts the name column at the list margin")
-    T.eq(row.ratingIcon.points[1][4], 263, "the rating star sits at the Rating/Status column (MUB-82)")
-    T.eq(row.offeringText.points[1][4], 263, "the offering status aligns under the rating (MUB-82)")
+    T.eq(row.ratingIcon.points[1][4], 263, "the rating star sits at the Rating/Status column")
+    T.eq(row.offeringText.points[1][4], 263, "the offering status aligns under the rating")
 
     -- The remove control is an icon button in its own column, not a text
     -- button on the row's right edge.
@@ -219,7 +219,7 @@ T.test("MUB-55: the Favorites tab is a table with a remove icon column", functio
     T.clean(world)
 end)
 
-T.test("MUB-55: FavoriteState reads offering, online and rating from the live tables", function()
+T.test("FavoriteState reads offering, online and rating from the live tables", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -270,8 +270,8 @@ T.test("MUB-55: FavoriteState reads offering, online and rating from the live ta
     T.clean(world)
 end)
 
-T.test("MUB-55 v2: the two-line driver block shows presence, location, rating and offering", function()
-    -- The beta.6 playtest rejected the single-line table ("still boring"):
+T.test(" v2: the two-line driver block shows presence, location, rating and offering", function()
+    -- The playtest rejected the single-line table ("still boring"):
     -- the name column becomes a two-line block (name over location) carrying
     -- the presence circle, the online/offline label, the rating and the
     -- offering indicator, all driven by Services.FavoriteState.
@@ -307,55 +307,55 @@ T.test("MUB-55 v2: the two-line driver block shows presence, location, rating an
     }
     ui:Refresh()
 
-    -- Zed: the offering block reads complete. MUB-83 drops the online/offline
+    -- Zed: the offering block reads complete. drops the online/offline
     -- text (the dot carries presence) and moves the rating onto line 1, with
     -- the offering status on line 2 under the Rating/Status column.
     T.eq(zed.presenceDot.atlas, "friends-status-online", "Zed's dot reads online")
     T.eq(zed.nameText.text, "|cff3FC7EBZed Archer|r", "the name rides in mage blue")
-    T.ok(zed.statusText == nil, "the online/offline label is gone (MUB-83)")
+    T.ok(zed.statusText == nil, "the online/offline label is gone")
     T.eq(zed.zoneText.text, "Orgrimmar", "the listing zone shows")
     T.ok(zed.zoneText.shown, "the zone shows while online")
     T.ok(zed.ratingIcon.shown and zed.ratingText.shown, "the rating shows with the star icon")
-    T.eq(zed.ratingText.points[1][5], -3, "the rating sits on line 1 (MUB-83)")
+    T.eq(zed.ratingText.points[1][5], -3, "the rating sits on line 1")
     T.eq(zed.ratingText.text, "4.5", "the rating renders to one decimal")
     T.eq(zed.ratingIcon.texture, client.env.Muber.Constants.StarIcon, "the rating star is the bundled art")
-    T.eq(zed.ratingIcon.vertexColor[1], 1, "the rated star keeps the natural tint (MUB-87)")
-    T.eq(zed.ratingText.textColor[1], 1, "the rated text renders white (MUB-87)")
-    T.eq(zed.zoneText.textColor[1], 1, "the grounded zone renders white (MUB-87)")
-    T.eq(zed.offeringText.points[1][5], -21, "the offering status sits on line 2 (MUB-83)")
+    T.eq(zed.ratingIcon.vertexColor[1], 1, "the rated star keeps the natural tint")
+    T.eq(zed.ratingText.textColor[1], 1, "the rated text renders white")
+    T.eq(zed.zoneText.textColor[1], 1, "the grounded zone renders white")
+    T.eq(zed.offeringText.points[1][5], -21, "the offering status sits on line 2")
     T.eq(zed.offeringText.text, "|cff78c778Offering|r", "the offering indicator reads green")
     T.ok(zed.offeringText.shown, "the offering indicator shows with a fresh listing")
 
     -- Abel: online without an offer - zone from presence, and the rating row
-    -- never renders blank (MUB-87): the Find table's dimmed star beside
+    -- never renders blank: the Find table's dimmed star beside
     -- "No rating", with the explicit "Not Offering" status (the dot still
     -- reads online).
     T.eq(abel.presenceDot.atlas, "friends-status-online", "Abel's dot reads online")
     T.eq(abel.zoneText.text, "Thunder Bluff", "the presence zone shows")
     T.ok(abel.zoneText.shown, "the zone shows while online")
-    T.eq(abel.zoneText.textColor[1], 1, "the grounded zone renders white (MUB-87)")
-    T.ok(abel.ratingIcon.shown, "the no-rating row still shows the star (MUB-87)")
-    T.eq(abel.ratingIcon.vertexColor[1], 0.4, "the no-rating star dims grey (MUB-87)")
-    T.ok(abel.ratingText.shown, "the no-rating row still shows text (MUB-87)")
-    T.eq(abel.ratingText.text, "No rating", "the online row without a rating reads No rating (MUB-87)")
-    T.eq(abel.ratingText.textColor[1], NS.Theme.DimRGB()[1], "the no-rating label uses the palette grey (MUB-87, F4)")
+    T.eq(abel.zoneText.textColor[1], 1, "the grounded zone renders white")
+    T.ok(abel.ratingIcon.shown, "the no-rating row still shows the star")
+    T.eq(abel.ratingIcon.vertexColor[1], 0.4, "the no-rating star dims grey")
+    T.ok(abel.ratingText.shown, "the no-rating row still shows text")
+    T.eq(abel.ratingText.text, "No rating", "the online row without a rating reads No rating")
+    T.eq(abel.ratingText.textColor[1], NS.Theme.DimRGB()[1], "the no-rating label uses the palette grey (F4)")
     T.eq(abel.offeringText.text, NS.Theme.DimCode() .. "Not Offering|r", "online without a listing reads Not Offering in the palette grey (F4)")
-    T.ok(abel.offeringText.shown, "the offering status always shows (MUB-83)")
+    T.ok(abel.offeringText.shown, "the offering status always shows")
 
-    -- Kara: nothing known - offline, and both rows still render (MUB-87):
+    -- Kara: nothing known - offline, and both rows still render:
     -- the zone and rating read "Unknown" in the placeholder tone beside the
     -- dimmed star, with the explicit Not Offering status.
     T.eq(kara.presenceDot.atlas, "friends-status-busy", "Kara's dot reads offline in red")
-    T.ok(kara.zoneText.shown, "the offline row still shows the zone line (MUB-87)")
-    T.eq(kara.zoneText.text, "Unknown", "the offline zone reads Unknown (MUB-87)")
-    T.eq(kara.zoneText.textColor[1], NS.Theme.DimRGB()[1], "the Unknown zone uses the palette grey (MUB-87, F4)")
-    T.ok(kara.ratingIcon.shown, "the offline row still shows the star (MUB-87)")
-    T.eq(kara.ratingIcon.vertexColor[1], 0.4, "the offline star dims grey (MUB-87)")
-    T.ok(kara.ratingText.shown, "the offline row still shows the rating line (MUB-87)")
-    T.eq(kara.ratingText.text, "Unknown", "the offline rating reads Unknown (MUB-87)")
-    T.eq(kara.ratingText.textColor[1], NS.Theme.DimRGB()[1], "the Unknown rating uses the palette grey (MUB-87, F4)")
-    T.eq(kara.offeringText.text, NS.Theme.DimCode() .. "Not Offering|r", "offline reads Not Offering in the palette grey (MUB-83, F4)")
-    T.ok(kara.offeringText.shown, "the offering status always shows (MUB-83)")
+    T.ok(kara.zoneText.shown, "the offline row still shows the zone line")
+    T.eq(kara.zoneText.text, "Unknown", "the offline zone reads Unknown")
+    T.eq(kara.zoneText.textColor[1], NS.Theme.DimRGB()[1], "the Unknown zone uses the palette grey (F4)")
+    T.ok(kara.ratingIcon.shown, "the offline row still shows the star")
+    T.eq(kara.ratingIcon.vertexColor[1], 0.4, "the offline star dims grey")
+    T.ok(kara.ratingText.shown, "the offline row still shows the rating line")
+    T.eq(kara.ratingText.text, "Unknown", "the offline rating reads Unknown")
+    T.eq(kara.ratingText.textColor[1], NS.Theme.DimRGB()[1], "the Unknown rating uses the palette grey (F4)")
+    T.eq(kara.offeringText.text, NS.Theme.DimCode() .. "Not Offering|r", "offline reads Not Offering in the palette grey (F4)")
+    T.ok(kara.offeringText.shown, "the offering status always shows")
 
     -- The note box centers on the two-line content block and the geometry
     -- constants hold.
@@ -364,7 +364,7 @@ T.test("MUB-55 v2: the two-line driver block shows presence, location, rating an
     T.clean(world)
 end)
 
-T.test("MUB-55 v3: the driver block aligns, divides and reads offline in red", function()
+T.test(" v3: the driver block aligns, divides and reads offline in red", function()
     -- Beta.7 playtest: the two-line block read off - the 12px dot sat beside
     -- the name at a hand-computed offset, the note box hung low in the row,
     -- the blocks ran together with no divider between them, and the offline
@@ -422,7 +422,7 @@ T.test("MUB-55 v3: the driver block aligns, divides and reads offline in red", f
     T.clean(world)
 end)
 
-T.test("MUB-80: clicking a favorite's name opens a whisper", function()
+T.test("clicking a favorite's name opens a whisper", function()
     -- The Favorites name button whispers to the favorite's live listing
     -- address when one stands, and falls back to the stored display name
     -- when the driver has no fresh listing.
@@ -475,7 +475,7 @@ T.test("F4: offline rating placeholders stay on line one in the palette grey", f
     T.clean(world)
 end)
 
-T.test("MUB-129: the Favorites filter row sits above the table", function()
+T.test("the Favorites filter row sits above the table", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -489,7 +489,7 @@ T.test("MUB-129: the Favorites filter row sits above the table", function()
     T.clean(world)
 end)
 
-T.test("MUB-129: Favorites filters by name, online, offering and rating", function()
+T.test("Favorites filters by name, online, offering and rating", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)

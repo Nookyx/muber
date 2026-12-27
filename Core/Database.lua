@@ -152,7 +152,7 @@ function Database.Initialize()
     -- dashes) so a save keyed by a raw display name - a seed or an older
     -- build - and the key the toggle writes are one record; two records for
     -- one driver would show two rows and a toggle that could not remove the
-    -- first (the beta.14 feedback). Duplicates merge, keeping a non-empty
+    -- first (the feedback). Duplicates merge, keeping a non-empty
     -- note.
     local oldFavorites = EnsureTable(MuberDB, "favorites")
     local favorites = {}

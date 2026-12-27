@@ -4,10 +4,11 @@ Overview of how issues (new features, bugs, and design questions) are
 handled. The full method is the `muber-issues` agent skill
 (`.agents/skills/muber-issues/SKILL.md`); AGENTS.md applies in full.
 
-- Every filed issue gets a unique ticket id (`MUB-1`, `MUB-2`, ...) that the
-  agent assigns. Ids are the primary key: never reused, and never taken from
-  the numbering of a list the issue arrived in, so those numbers stay free
-  for reuse.
+- Every filed issue gets a unique ticket id (sequential, of the form
+  `MUB-<number>`) that the agent assigns. Ids are the primary key: never
+  reused, and never taken from the numbering of a list the issue arrived
+  in, so those numbers stay free for reuse. Ticket ids belong in this
+  directory's tracking files only, never in code or other docs.
 - Live issues and their status are tracked in `ISSUES.md` in this directory,
   and only there. An issue leaves the tracker when the user confirms it is
   resolved; nothing is closed on the agent's own judgment.
@@ -19,12 +20,12 @@ handled. The full method is the `muber-issues` agent skill
   `CHANGELOG.md` at the repository root, and the full record stays in git
   history.
 
-## MUB-1
+## Not-found correlation
 
-MUB-1 (the "never visible" not-found goal) is in progress: beta.9 field
-data showed the lines are plain and matchable, and beta.10 shipped the
-correlation fix with split mismatch diagnostics. Its durable facts and
-the rejected designs live in `KNOWLEDGE.md`.
+The "never visible" not-found goal is in progress: field data showed
+the lines are plain and matchable, and the correlation fix shipped
+with split mismatch diagnostics. Its durable facts and the rejected
+designs live in `KNOWLEDGE.md`.
 
 `docs/` is dev-only (listed under `ignore:` in `.pkgmeta`), so none of this
 ships.

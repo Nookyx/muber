@@ -1,4 +1,4 @@
--- MUB-133: the default price 0 shows FREE, the free-portals check sets
+-- the default price 0 shows FREE, the free-portals check sets
 -- the default price field to 0 (and restores it), and Muber Eats gets
 -- a default price and a free checkbox mirroring the portal line.
 
@@ -11,7 +11,7 @@ local function openWindow(client)
     return client.env.Muber.UI
 end
 
-T.test("MUB-133: checking free portals sets the default price to 0 and restores it", function()
+T.test("checking free portals sets the default price to 0 and restores it", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -34,7 +34,7 @@ T.test("MUB-133: checking free portals sets the default price to 0 and restores 
     T.clean(world)
 end)
 
-T.test("MUB-133: EatsPrice falls back to the eats default, the wire follows", function()
+T.test("EatsPrice falls back to the eats default, the wire follows", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -61,7 +61,7 @@ T.test("MUB-133: EatsPrice falls back to the eats default, the wire follows", fu
     T.clean(world)
 end)
 
-T.test("MUB-133: the default-price row shows FREE at 0 and the free check drives the field", function()
+T.test("the default-price row shows FREE at 0 and the free check drives the field", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -92,7 +92,7 @@ T.test("MUB-133: the default-price row shows FREE at 0 and the free check drives
     T.clean(world)
 end)
 
-T.test("MUB-133: the Muber Eats default/free line mirrors the portal line", function()
+T.test("the Muber Eats default/free line mirrors the portal line", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)

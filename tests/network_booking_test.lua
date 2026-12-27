@@ -24,7 +24,7 @@ T.test("online mage is listed for a peer, and a booking round-trips", function()
     T.eq(listing.name, "Test A")
     T.ok(listing.prices.SW ~= nil, "listing advertises Stormwind")
 
-    -- The customer books Stormwind. MUB-23 removed the tip rider: the
+    -- The customer books Stormwind. removed the tip rider: the
     -- request carries the listing's advertised price (the default here),
     -- and the requester pays it.
     local customerServices = customer.env.Muber.Services
@@ -49,7 +49,7 @@ T.test("online mage is listed for a peer, and a booking round-trips", function()
     T.eq(outgoing[1].mage, "Test A")
     T.eq(outgoing[1].status, "Accepted")
 
-    -- MUB-25: the request carried a short friendly plain-chat note to the
+    -- the request carried a short friendly plain-chat note to the
     -- mage with the destination and the price the requester pays.
     T.eq(#customer.plainChats, 1, "the requester sent one friendly note")
     T.eq(customer.plainChats[1].chatType, "WHISPER")
@@ -57,7 +57,7 @@ T.test("online mage is listed for a peer, and a booking round-trips", function()
     T.ok(customer.plainChats[1].text:find("Stormwind", 1, true), "the note names the destination")
     T.ok(customer.plainChats[1].text:find("1g", 1, true), "the note states the price to pay")
 
-    -- MUB-26: the accept carried a short friendly plain-chat reply to the
+    -- the accept carried a short friendly plain-chat reply to the
     -- requester with the destination and the price.
     T.eq(#mage.plainChats, 1, "the mage sent one friendly reply")
     T.eq(mage.plainChats[1].chatType, "WHISPER")
@@ -67,7 +67,7 @@ T.test("online mage is listed for a peer, and a booking round-trips", function()
     T.clean(world)
 end)
 
-T.test("MUB-25/26: friendly notes skip while chat messaging is locked", function()
+T.test("/26: friendly notes skip while chat messaging is locked", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B", { chatMessagingLocked = true })
@@ -88,7 +88,7 @@ T.test("MUB-25/26: friendly notes skip while chat messaging is locked", function
     T.clean(world)
 end)
 
-T.test("MUB-25/26: a missing SendChatMessage global never breaks a request", function()
+T.test("/26: a missing SendChatMessage global never breaks a request", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -109,7 +109,7 @@ T.test("MUB-25/26: a missing SendChatMessage global never breaks a request", fun
     T.clean(world)
 end)
 
-T.test("MUB-32: a received payment whispers the rider a confirmation", function()
+T.test("a received payment whispers the rider a confirmation", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -124,7 +124,7 @@ T.test("MUB-32: a received payment whispers the rider a confirmation", function(
     T.settle(world)
     T.eq(mage.env.MuberDB.incoming[1].status, "Accepted")
 
-    -- The MUB-26 accept reply is already in the log; start from a clean slate.
+    -- The accept reply is already in the log; start from a clean slate.
     mage.plainChats = {}
 
     -- The rider pays the advertised 1g (10000 copper); PLAYER_MONEY fires and
@@ -155,7 +155,7 @@ T.test("MUB-32: a received payment whispers the rider a confirmation", function(
     T.clean(world)
 end)
 
-T.test("MUB-32: a sub-gold payment confirms with two decimals", function()
+T.test("a sub-gold payment confirms with two decimals", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -179,7 +179,7 @@ T.test("MUB-32: a sub-gold payment confirms with two decimals", function()
     T.clean(world)
 end)
 
-T.test("MUB-32: paying a booking marks the rider's outgoing request, silently", function()
+T.test("paying a booking marks the rider's outgoing request, silently", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     -- Starting purse so both spends below produce a real negative delta.
@@ -195,7 +195,7 @@ T.test("MUB-32: paying a booking marks the rider's outgoing request, silently", 
     T.settle(world)
     T.eq(customer.env.MuberDB.outgoing[1].status, "Accepted")
 
-    -- The MUB-25 request note is the only chat the rider sent so far.
+    -- The request note is the only chat the rider sent so far.
     T.eq(#customer.plainChats, 1)
 
     -- The rider hands over 1g; the outgoing record is marked, no wire traffic,
@@ -214,7 +214,7 @@ T.test("MUB-32: paying a booking marks the rider's outgoing request, silently", 
     T.clean(world)
 end)
 
-T.test("MUB-33: provider counters track accepted bookings and confirmed gold", function()
+T.test("provider counters track accepted bookings and confirmed gold", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B", { money = 50000 })
@@ -253,7 +253,7 @@ T.test("MUB-33: provider counters track accepted bookings and confirmed gold", f
     T.clean(world)
 end)
 
-T.test("MUB-33: rider counters track requests sent and accepted", function()
+T.test("rider counters track requests sent and accepted", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -286,7 +286,7 @@ T.test("MUB-33: rider counters track requests sent and accepted", function()
     T.clean(world)
 end)
 
-T.test("MUB-24: a sub-gold decimal price round-trips through the beacon", function()
+T.test("a sub-gold decimal price round-trips through the beacon", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -320,7 +320,7 @@ T.test("booking a portal the mage does not list is refused", function()
     local ok = customer.env.Muber.Services.RequestPortal("Test A", "UC")
     T.ok(not ok, "request for an unlisted destination fails")
     T.eq(#customer.env.MuberDB.outgoing, 0)
-    -- MUB-31: the refusal speaks the driver vocabulary.
+    -- the refusal speaks the driver vocabulary.
     local found = false
     for _, text in ipairs(world:visibleTexts("B")) do
         if text:find("That Driver does not advertise this destination.", 1, true) then found = true end

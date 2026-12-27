@@ -17,7 +17,7 @@ local function openAppearance(world, appearance, opts)
     return client, client.env.Muber.UI
 end
 
-T.test("beta.15: Default Price labels use the standard white font object", function()
+T.test("Default Price labels use the standard white font object", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Classic", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.defaultPriceLabel.fontObject, "GameFontHighlight", "portal Default Price label is white, not gold")
@@ -25,7 +25,7 @@ T.test("beta.15: Default Price labels use the standard white font object", funct
     T.clean(world)
 end)
 
-T.test("beta.15: a Classic Find build after a Modern build keeps its own row top", function()
+T.test("a Classic Find build after a Modern build keeps its own row top", function()
     local world = T.newWorld()
     local client, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.requestPortalRows[1].check.points[1][5], -436, "Modern portal rows start at -436")
@@ -39,7 +39,7 @@ T.test("beta.15: a Classic Find build after a Modern build keeps its own row top
     T.clean(world)
 end)
 
-T.test("beta.15: Settings leaves a gap between the Connect button and the status lines", function()
+T.test("Settings leaves a gap between the Connect button and the status lines", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Classic", { spells = ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("settings")
@@ -50,7 +50,7 @@ T.test("beta.15: Settings leaves a gap between the Connect button and the status
     T.clean(world)
 end)
 
-T.test("beta.15: the installed version sits above the grey presence footer", function()
+T.test("the installed version sits above the grey presence footer", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Classic", { spells = ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("settings")

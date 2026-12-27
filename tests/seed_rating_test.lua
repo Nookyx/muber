@@ -7,7 +7,7 @@ local T = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
-T.test("beta.16: the seed's latest outgoing ride is the Accepted, rateable one", function()
+T.test("the seed's latest outgoing ride is the Accepted, rateable one", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -24,7 +24,7 @@ T.test("beta.16: the seed's latest outgoing ride is the Accepted, rateable one",
     T.clean(world)
 end)
 
-T.test("beta.16: rating from the seeded state marks the latest ride reviewed", function()
+T.test("rating from the seeded state marks the latest ride reviewed", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)

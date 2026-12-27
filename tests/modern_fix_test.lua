@@ -1,4 +1,4 @@
--- Modern alignment and text fixes (MUB-134, beta.4 playtest feedback):
+-- Modern alignment and text fixes (playtest feedback):
 -- secondary flat buttons carry theme text, tab/pill text is themed,
 -- and request-card / ride-history internals sit inside their cards.
 

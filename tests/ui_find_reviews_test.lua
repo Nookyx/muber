@@ -1,5 +1,5 @@
 -- Find a Portal tab tests, part 2: the rate row and the rating stars
--- (MUB-35/47/58), including the bundled star art check. The listing, filter,
+-- (/47/58), including the bundled star art check. The listing, filter,
 -- selection, request, note, favorites toggle and tab-bottom note tests live
 -- in ui_find_test.lua.
 
@@ -13,11 +13,11 @@ local function openWindow(client)
 end
 
 -- ---------------------------------------------------------------------------
--- Reviews (MUB-35): after an accepted ride the rider rates the driver from
--- the Find tab; the rating folds into the MUB-33 provider stats.
+-- Reviews: after an accepted ride the rider rates the driver from
+-- the Find tab; the rating folds into the provider stats.
 -- ---------------------------------------------------------------------------
 
-T.test("MUB-35: the rider rates an accepted ride from the Find tab", function()
+T.test("the rider rates an accepted ride from the Find tab", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -67,7 +67,7 @@ T.test("MUB-35: the rider rates an accepted ride from the Find tab", function()
     T.clean(world)
 end)
 
-T.test("MUB-35: the rate row follows the reviewable state of the outgoing rides", function()
+T.test("the rate row follows the reviewable state of the outgoing rides", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -110,7 +110,7 @@ T.test("MUB-35: the rate row follows the reviewable state of the outgoing rides"
     T.clean(world)
 end)
 
-T.test("MUB-35: a pending ride never shows the rating stars (beta.14 regression)", function()
+T.test("a pending ride never shows the rating stars ( regression)", function()
     -- Beta.14 feedback: a seeded ride showed stars and the reporter read
     -- them as ungated. The gate only opens for an Accepted, unreviewed
     -- outgoing ride (the same predicate SendReview scans with); a ride that
@@ -137,7 +137,7 @@ T.test("MUB-35: a pending ride never shows the rating stars (beta.14 regression)
     T.clean(world)
 end)
 
-T.test("MUB-47: stars are dim by default and hover colors stars 1..N", function()
+T.test("stars are dim by default and hover colors stars 1..N", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -191,8 +191,8 @@ T.test("MUB-47: stars are dim by default and hover colors stars 1..N", function(
     T.clean(world)
 end)
 
-T.test("MUB-59: a tab refresh failure cannot surface from an unrelated control", function()
-    -- The beta.6 playtest reported a Lua error on the star click while the
+T.test("a tab refresh failure cannot surface from an unrelated control", function()
+    -- The playtest reported a Lua error on the star click while the
     -- remove icon worked. The star path is fully guarded, so the error had
     -- to come from a tab refresh surfacing through whatever control called
     -- UI:Refresh() (the star click is one of the few synchronous ones).
@@ -209,7 +209,7 @@ T.test("MUB-59: a tab refresh failure cannot surface from an unrelated control",
     ui:Refresh()
     T.ok(ui.rateStars[3].shown, "the stars show for a pending ride")
 
-    -- A Find tab refresh that throws (the simulated beta.6 failure shape).
+    -- A Find tab refresh that throws (the simulated failure shape).
     -- The star click must still rate, and the error must not surface as the
     -- generic "That action failed" from the clicked control.
     local originalFind = ui.RefreshFind
@@ -244,9 +244,9 @@ T.test("MUB-59: a tab refresh failure cannot surface from an unrelated control",
     T.clean(world)
 end)
 
-T.test("MUB-58: the rating stars use the bundled original star art", function()
-    -- The beta.5 playtest asked for the FDJ-style golden star. FDJ's texture
-    -- is unlicensed, so Muber draws its own and bundles it; the MUB-47 test
+T.test("the rating stars use the bundled original star art", function()
+    -- The playtest asked for the FDJ-style golden star. FDJ's texture
+    -- is unlicensed, so Muber draws its own and bundles it; the test
     -- above already proves the rate stars render Constants.StarIcon.
     local world = T.newWorld()
     local client = world:addClient("Solo")

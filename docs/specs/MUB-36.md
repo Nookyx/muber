@@ -1,13 +1,13 @@
 # MUB-36: driver note for riders
 
-Filed 2026-12-21. Status: **implemented, awaiting in-game confirmation**.
+Filed . Status: **implemented, awaiting in-game confirmation**.
 
 ## Requirement
 
 Drivers can set a note that riders see when browsing listings. The text
 field is size-limited.
 
-## Design revision (user-directed, 2026-12-21)
+## Design revision (user-directed)
 
 The original filing asked for a default note plus optional per-city notes.
 The user then asked to drop the per-city notes and keep ONE global note:
@@ -49,10 +49,10 @@ The byte math confirms the pivot was the right call:
   The list viewport shrinks (280 -> 262) to make room; the list still
   scrolls.
 - Older beta clients read fields 3-8 only and ignore the tail; breaking
-  them is accepted per the user's 2026-12-21 instruction (hard rule 13's
+  them is accepted per the user's instruction (hard rule 13's
   one-cycle compatibility does not bind the current betas).
 
-## Implementation plan (working notes, 2026-12-21)
+## Implementation plan (working notes)
 
 Verified facts and exact edit targets, recorded so the work can proceed
 without re-reading the codebase. Sub-tasks run in order; each ends with
@@ -86,7 +86,7 @@ refreshment offers..."):
   `listing.note` set.
 - Clearing: `SetNote("")` + unchecking offers -> `#beacon == 8` again and
   `listing.note == nil`.
-- Sanitization at the service boundary: `SetNote("  a\tb\u{001}c  ")`
+- Sanitization at the service boundary: `SetNote(" a\tb\u{001}c ")`
   stores collapsed text ("a b c"); a >64-char input stores exactly 64.
 - Byte budget: with a 64-char note set, `NS.Protocol.Pack(beacon)`
   returns non-nil (fields ride within the 250-byte cap; `Pack` caps
@@ -218,14 +218,14 @@ Run: `lua5.1 tests/run.lua "ui"` -> green.
   `docs/specs/ISSUES.md` row update (both spec files carry uncommitted
   edits from the design pivot; verify the ISSUES.md row before commit).
 
-### Sub-task 5: release 0.14.0-beta.3
+### Sub-task 5: release 0.14.0-
 
-- `docs/VERIFICATION.md`: add the beta.3 section (note round-trip A->B, note
+- `docs/VERIFICATION.md`: add the section (note round-trip A->B, note
   line in Find, 64-char cap, collision fix visual check).
 - Bump `NS.Version` (`Core/Constants.lua:10`), `Muber.toc` version,
   `CHANGELOG.md` new section (release commit is the only CHANGELOG touch).
 - `lua5.1 tools/package.lua` smoke; push main (7 unpushed feature commits
-  + MUB-36 + release); tag `v0.14.0-beta.3`; verify workflow + prerelease
+  + MUB-36 + release); tag `v0.14.0-`; verify workflow + prerelease
   via gh (muber-release skill).
 
 ### Sub-task 6: playtest writeup + handoff

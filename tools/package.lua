@@ -1,6 +1,6 @@
 -- Build the runtime release package from Muber.toc and verify it.
 --
--- Usage: lua5.1 tools/package.lua [output-dir] [release-label]   (default: dist)
+-- Usage: lua5.1 tools/package.lua [output-dir] [release-label] (default: dist)
 --
 -- The zip contains exactly what the addon needs to load in game: the TOC,
 -- the files it lists, plus README.md, LICENSE and NOTICE. Nothing else -
@@ -10,7 +10,7 @@
 --
 -- The zip is named Muber-<release-label>.zip. The label defaults to the
 -- TOC version; the release workflow passes the tag's version (e.g.
--- 0.11.0-beta.2) so a prerelease and the final release never share a
+-- <version>) so a prerelease and the final release never share a
 -- file name.
 --
 -- Also writes <output-dir>/release-notes.md: the CHANGELOG.md section for
@@ -25,7 +25,7 @@
 -- its TOC line are stripped, and published releases never carry
 -- seed code. The switch is hard-gated: a seed build for a
 -- non-prerelease version (no "-" in the version, e.g. a final
--- 0.18.0) aborts the build.
+-- <version>) aborts the build.
 
 local scriptPath = (arg and arg[0]) or "tools/package.lua"
 local scriptDir = scriptPath:match("^(.*)[/\\][^/\\]*$") or "."
@@ -73,7 +73,7 @@ do
     if fh then fh:close() seedBuild = true end
 end
 -- Hard gate: seed code may ship only in prerelease builds (a "-" in
--- the version, e.g. 0.18.0-beta.6). A final release with the switch
+-- the version, e.g. <version>). A final release with the switch
 -- on is a packaging error, never a silent inclusion. The gate checks
 -- both the TOC version and the release label (the tag), so a final
 -- label can never slip a seed build through on a beta TOC.
@@ -158,7 +158,8 @@ local function u32(v)
         math.floor(v / 16777216) % 256)
 end
 
--- Fixed MS-DOS timestamp (1980-01-01 00:00) so packages are reproducible.
+-- Fixed MS-DOS timestamp (the format's earliest value, midnight) so
+-- packages are reproducible.
 -- The game does not read zip timestamps.
 local DOS_TIME, DOS_DATE = 0x0000, 0x0021
 
@@ -286,7 +287,7 @@ for _, path in ipairs(tocFiles) do
 end
 -- Media assets are deliberately not listed in the TOC: the Forever client's
 -- TOC loader cannot open a non-Lua entry and raises "Couldn't open ..." at
--- every login (MUB-61). The packager ships them explicitly instead, so the
+-- every login. The packager ships them explicitly instead, so the
 -- runtime SetTexture paths in Core/Constants.lua keep resolving.
 for _, path in ipairs({ "Media/Star.tga", "Media/Remove.tga" }) do
     entries[#entries + 1] = { name = "Muber/" .. path, data = readFile(rootDir .. "/" .. path) }

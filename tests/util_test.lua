@@ -1,10 +1,10 @@
--- Player identity utilities under both client name shapes (MUB-2).
+-- Player identity utilities under both client name shapes.
 -- The nameSplit harness mode models the real Forever shape verified by the
--- 2026-12-18 field probe: UnitName/UnitFullName return (firstname, surname),
+-- field probe: UnitName/UnitFullName return (firstname, surname),
 -- the realm APIs return empty strings, and GetCurrentRegionName carries EU.
 local T = ...
 
-T.test("MUB-2: a Forever-split name yields the full-name key and no realm", function()
+T.test("a Forever-split name yields the full-name key and no realm", function()
     local world = T.newWorld()
     local client = world:addClient("Split", { playerName = "Tinks Ashbourne", nameSplit = true, region = "EU" })
     T.settle(world)
@@ -18,7 +18,7 @@ T.test("MUB-2: a Forever-split name yields the full-name key and no realm", func
     T.clean(world)
 end)
 
-T.test("MUB-2: a realm-carrying client still reports its realm and no region", function()
+T.test("a realm-carrying client still reports its realm and no region", function()
     -- Regression pin: dropping the UnitFullName realm fallback must not
     -- change behavior on clients that do carry a real realm.
     local world = T.newWorld()
@@ -32,10 +32,10 @@ T.test("MUB-2: a realm-carrying client still reports its realm and no region", f
     T.clean(world)
 end)
 
--- MUB-24: sub-gold decimal prices. The clamp keeps two decimals instead of
+-- sub-gold decimal prices. The clamp keeps two decimals instead of
 -- flooring, FormatGold renders every price display, and SanitizeGoldText is
 -- the edit-box input filter (SetNumeric(true) blocks "." and "," on Forever).
-T.test("MUB-24: ClampGold keeps two decimals and clamps the range", function()
+T.test("ClampGold keeps two decimals and clamps the range", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -55,7 +55,7 @@ T.test("MUB-24: ClampGold keeps two decimals and clamps the range", function()
     T.clean(world)
 end)
 
-T.test("MUB-24: FormatGold renders integers plainly and fractions with two decimals", function()
+T.test("FormatGold renders integers plainly and fractions with two decimals", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -88,7 +88,7 @@ T.test("the Muber Eats price rule reads free for empty, zero or unparseable pric
     T.clean(world)
 end)
 
-T.test("MUB-24: SanitizeGoldText keeps digits and one dot, at most two decimals", function()
+T.test("SanitizeGoldText keeps digits and one dot, at most two decimals", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)

@@ -8,7 +8,7 @@ packets, no whispers, no heartbeats, no beacons, no discovery rounds, no
 booking or review handling. The requester floated "maybe even force leave
 MuberNet". When the player leaves the instance, Muber resumes.
 
-Both design decisions are resolved (user, 2026-12-24):
+Both design decisions are resolved (user):
 
 1. Mechanism: gate traffic in code, stay joined to MuberNet (Option 1).
    No chat print on pause entry.

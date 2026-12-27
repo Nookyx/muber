@@ -1,4 +1,4 @@
--- Incoming request rows (MUB-132): a 0g portal price renders green FREE
+-- Incoming request rows: a 0g portal price renders green FREE
 -- and each requested Muber Eats shows the driver's own price.
 
 local T = ...
@@ -18,7 +18,7 @@ local function inject(db, customer, portalCode, price, muberEats)
     }
 end
 
-T.test("MUB-132: a 0g request renders green FREE, a paid one keeps golden gold", function()
+T.test("a 0g request renders green FREE, a paid one keeps golden gold", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -39,7 +39,7 @@ T.test("MUB-132: a 0g request renders green FREE, a paid one keeps golden gold",
     T.clean(world)
 end)
 
-T.test("MUB-132: the row shows the total gold price before the buttons", function()
+T.test("the row shows the total gold price before the buttons", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -66,7 +66,7 @@ T.test("MUB-132: the row shows the total gold price before the buttons", functio
     T.clean(world)
 end)
 
-T.test("MUB-132: a request whose total is zero shows a green FREE total", function()
+T.test("a request whose total is zero shows a green FREE total", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -83,7 +83,7 @@ T.test("MUB-132: a request whose total is zero shows a green FREE total", functi
     T.clean(world)
 end)
 
-T.test("MUB-132: requested food and water show the driver's own prices", function()
+T.test("requested food and water show the driver's own prices", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)

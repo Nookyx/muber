@@ -50,15 +50,15 @@ function frameMeta:SetWrapText(text) self.wrappedText = text end
 
 function frameMeta:SetScript(name, fn)
     -- The real client rejects click handlers on FontStrings ("script type not
-    -- supported by this object"); hover handlers are fine, so Blizzard's own
+ -- supported by this object"); hover handlers are fine, so Blizzard's own
     -- AddonList sets OnEnter/OnLeave on FontStrings (AddonList.lua:745). Mirror
     -- the rejection here so a FontString click bug fails the suite instead of
-    -- surfacing only on the live client (MUB-15).
+    -- surfacing only on the live client.
     if self.kind == "FontString" and name == "OnClick" then
         error("FontString:SetScript(): Cannot assign script handler for 'onclick' (script type not supported by this object)", 2)
     end
     -- Only Button (and its subclasses) supports OnClick: a plain Frame
-    -- rejects it the same way (beta.5 playtest, the dropdown dismiss).
+    -- rejects it the same way ( playtest, the dropdown dismiss).
     if self.kind == "Frame" and name == "OnClick" then
         error("Frame:SetScript(): Cannot assign script handler for 'onclick' (script type not supported by this object)", 2)
     end
@@ -151,7 +151,7 @@ function frameMeta:SetColorTexture(...)
     -- Mirror the client: SetColorTexture needs colorR/G/B (alpha optional).
     -- Lua truncates a function call that is not the last argument to a single
     -- value, so SetColorTexture(unpack(gold), 1) would pass only (gold[1], 1)
-    -- and the client rejects it (MUB-67, the beta.13 window-open crash).
+    -- and the client rejects it (the window-open crash).
     local r, g, b = ...
     if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then
         error("SetColorTexture needs colorR/G/B numbers", 2)
@@ -224,7 +224,7 @@ function frameMeta:ClearFocus() end
 function frameMeta:SetMovable(movable) self.movable = movable and true or false end
 function frameMeta:SetNumeric(numeric) self.numeric = numeric and true or false end
 function frameMeta:SetWordWrap(wrap) self.wordWrap = wrap and true or false end
--- CheckButton state (MUB-9). Forever's UICheckButtonTemplate does not
+-- CheckButton state. Forever's UICheckButtonTemplate does not
 -- auto-toggle, so state is only what production sets; default unchecked.
 function frameMeta:GetChecked() return self.checked and true or false end
 function frameMeta:SetChecked(checked) self.checked = checked and true or false end
@@ -350,11 +350,11 @@ NewControl = function(client, kind, name)
     -- SetVertexColor is SimpleRegionAPI on the real client: it exists on
     -- regions and textures, not on Button or Frame. Attach it only to
     -- Texture-kind controls so tests cannot hide a Button call that would
-    -- error in-game (the v0.11.0-beta.4 minimap playtest error).
+    -- error in-game (the minimap playtest error).
     if kind == "Texture" then
         frame.SetVertexColor = function(self, ...) self.vertexColor = { ... } end
     end
-    -- Test option mirroring a client without Texture:SetAtlas (MUB-13
+    -- Test option mirroring a client without Texture:SetAtlas (
     -- fallback): shadow the inherited method with a non-function value so a
     -- production guard like `icon.SetAtlas and pcall(icon.SetAtlas, ...)`
     -- short-circuits exactly like the real API-missing path. An unguarded

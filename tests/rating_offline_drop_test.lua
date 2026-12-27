@@ -25,7 +25,7 @@ local function textsContaining(world, needle)
     return found
 end
 
-T.test("beta.18: an offline driver's rating is dropped permanently with a chat line", function()
+T.test("an offline driver's rating is dropped permanently with a chat line", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { sendResult = 12 })
     T.settle(world)
@@ -42,7 +42,7 @@ T.test("beta.18: an offline driver's rating is dropped permanently with a chat l
     T.clean(world)
 end)
 
-T.test("beta.18: dropping the offline newest ride advances to the next unrated one", function()
+T.test("dropping the offline newest ride advances to the next unrated one", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { sendResult = 12 })
     T.settle(world)
@@ -59,7 +59,7 @@ T.test("beta.18: dropping the offline newest ride advances to the next unrated o
     T.clean(world)
 end)
 
-T.test("beta.18: a dropped ride stays dropped after a refresh", function()
+T.test("a dropped ride stays dropped after a refresh", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)

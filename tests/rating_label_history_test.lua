@@ -11,7 +11,7 @@ local function openWindow(client)
     return client.env.Muber.UI
 end
 
-T.test("beta.24: the seeded short name is a first+last name and the label is wide enough", function()
+T.test("the seeded short name is a first+last name and the label is wide enough", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -23,7 +23,7 @@ T.test("beta.24: the seeded short name is a first+last name and the label is wid
     T.clean(world)
 end)
 
-T.test("beta.24: the 25-char label keeps clearance from the stars at 10px/char", function()
+T.test("the 25-char label keeps clearance from the stars at 10px/char", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, sendResult = 12 })
     T.settle(world)
@@ -37,7 +37,7 @@ T.test("beta.24: the 25-char label keeps clearance from the stars at 10px/char",
     T.clean(world)
 end)
 
-T.test("beta.24: a filter change clears a selection that leaves the list, keeps one that stays", function()
+T.test("a filter change clears a selection that leaves the list, keeps one that stays", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -78,7 +78,7 @@ T.test("beta.24: a filter change clears a selection that leaves the list, keeps 
     T.clean(world)
 end)
 
-T.test("beta.24: ride history renders all eight slots when many rides exist", function()
+T.test("ride history renders all eight slots when many rides exist", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -98,7 +98,7 @@ T.test("beta.24: ride history renders all eight slots when many rides exist", fu
     T.clean(world)
 end)
 
-T.test("beta.24: the seed plants twenty outgoing rides for the history view", function()
+T.test("the seed plants twenty outgoing rides for the history view", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)

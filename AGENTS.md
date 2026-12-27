@@ -54,7 +54,7 @@ not per-agent duplicates: read it fully before changing code.
 | `.pkgmeta` | CurseForge automatic-packaging config. `tools/check.lua` fails when a new top-level path is neither runtime content nor listed under `ignore:`. |
 | `.github/workflows/release.yml` | Tag-triggered release: gates, package, publish the GitHub release that the CurseForge webhook imports. |
 | `docs/specs/` | Issue workflow docs: README (overview), `ISSUES.md` (live tracker), `MUB-*` analysis specs, `KNOWLEDGE.md` grounded facts (dev-only). |
-| `docs/archive/` | Retired 2026-12-25: no history files. Closed proof sections and decision-log entries are deleted on close; git history retains them and `docs/specs/KNOWLEDGE.md` holds the durable facts. Do not recreate it. |
+| `docs/archive/` | Retired: no history files. Closed proof sections and decision-log entries are deleted on close; git history retains them and `docs/specs/KNOWLEDGE.md` holds the durable facts. Do not recreate it. |
 | `docs/VERIFICATION.md` | The maintainer's in-game verification checklist for network and UI changes. |
 | `.agents/skills/muber-addon-workflow/` | Agent workflow skill and copied external references (see its `references/README.md` for attribution). |
 | `.agents/skills/muber-release/` | Release cockpit skill: version bump, gates, tagging, push, and `gh` verification around the release workflow. |
@@ -72,8 +72,8 @@ addons - ForeverDungeonJournal, MinimapButtonButton, Posty_Forever, Questie,
 Auctionator, Baganator, Prat-3.0, GatherLite, and others. They are valid
 reference material for feature implementations: read how a shipped addon
 builds a minimap button, a tooltip, or a settings row instead of guessing
-(ForeverDungeonJournal's composition is the precedent behind MUB-13 and
-MUB-22). They are read-only references: never modify them, never depend on
+(ForeverDungeonJournal's composition is the precedent). They are
+read-only references: never modify them, never depend on
 them at runtime (the Muber independence rule applies as it does to Wuber),
 and never copy their code into Muber.
 
@@ -193,6 +193,29 @@ the local-file tools default to the first install found - retail - so pass
     decidable by text. Every in-game API crash becomes a
     harness-strictness test plus, where decidable, a static check,
     not just a fix.
+20. No dates, no ticket ids, no release references outside tracking
+    docs, and no decision history in comments. The current code is the
+    single source of truth: never write a calendar date (`YYYY-MM-DD`),
+    a ticket id (`MUB-<number>`), or a partial release string
+    (`beta.N`, `alpha.N`, `rc.N`, or a bare numbered channel form) in
+    code, tests, tools, skills, workflow files, or any doc other than
+    the temporary tracking docs (`docs/specs/ISSUES.md`,
+    `docs/specs/MUB-*.md` analysis specs, `docs/VERIFICATION.md`).
+    Tracking docs may keep ticket ids and full version strings
+    (`<base>-<channel>.<number>`) only; partial strings stay banned
+    there too. The two live version values (`## Version:` in
+    `Muber.toc` and `NS.Version` in `Core/Constants.lua`) and test
+    fixtures that exercise version parsing are data, not references,
+    and stay. Comments state only a constraint or rationale the code
+    cannot show (lockdown, wire, client quirk): never narrate a
+    revised decision, a playtest outcome, or a "changed from X"
+    history, and never restate what the code already shows through
+    its signature, name, or obvious structure. A file header block
+    may describe the module; nothing else in a comment may carry
+    provenance. `tools/check.lua` scans code, tests and tools for
+    the decidable patterns (ticket ids, dates, partial release
+    strings, numbered `beta`/`alpha`/`rc` file names); the
+    decision-history ban is enforced by review.
 
 ## Module rules
 
@@ -212,9 +235,9 @@ the local-file tools default to the first install found - retail - so pass
   `Core/Database.lua` defaults and migration for new fields.
 - Comments carry the "why" (functional constraints, design rationale,
   measured client behavior), not the "when/which-ticket/which-version."
-  Ticket IDs, beta numbers, dates, and "changed from X" history live in
-  git, `docs/specs/ISSUES.md`, `docs/DECISIONS.md` and `CHANGELOG.md`;
-  keep them out of code comments so file reads stay lean.
+  Hard rule 20 bans dates, ticket ids and release references in
+  comments and bans decision-history narration; keep comments to
+  what the code cannot show, so file reads stay lean.
 
 ## UI layout rules
 
@@ -311,12 +334,11 @@ for the same base version takes the next suffix number).
   `<type>: <description>`, using a standard type (`feat`, `fix`, `docs`,
   `refactor`, `test`, `chore`, `perf`, `build`, `ci`, `style`, `revert`);
   mark a breaking change with `!` after the type or a `BREAKING CHANGE:`
-  footer. Keep the MUB ticket in the subject or a `Refs:` footer, e.g.
-  `feat: rework the My Portals offer rows (MUB-37)`. Apply to new commits;
-  do not rewrite existing history to retrofit it.
+  footer. Apply to new commits; do not rewrite existing history to
+  retrofit it.
 - One logical change per commit; do not commit unrelated churn.
 - Update `CHANGELOG.md` under a version heading when behavior changes.
-  Entries are 1-3 lines: ticket, player-facing change, wire/schema impact.
+  Entries are 1-3 lines: player-facing change, wire/schema impact.
   Implementation detail belongs in the commit and the specs.
 - Do not commit generated artifacts or anything under a local scratch
   directory.

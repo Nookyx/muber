@@ -19,10 +19,10 @@ local AddHeader = WidgetsMod.AddHeader
 
 -- The Stats tab. Two table columns (no charts: the harness frames have no
 -- texture surface and text is the proven surface), each with a gold header
--- over a hairline divider (MUB-56). Left: the driver side (accepted
+-- over a hairline divider. Left: the driver side (accepted
 -- portals, confirmed earnings, reviews, muberEats). Right: the rider side
 -- (requests, acceptances, spend, muberEats). Every stat row carries its own
--- icon in the column's left margin (MUB-56 v2): the coin for gold amounts,
+-- icon in the column's left margin: the coin for gold amounts,
 -- the bundled star for reviews, the portal art for portal counts, the note
 -- for requests - and the per-city rows carry the city portal icons. The
 -- city table lists every city of the player's own faction, always, so a
@@ -63,7 +63,7 @@ function UI:BuildStatsTab(addTab)
     local modern = AppearanceMod.IsModern()
     local headerY, dividerY, firstRowY, linePitch = modern and -24 or -14, modern and -40 or -30, modern and -48 or -37, STATS_LINE_PITCH
 
-    -- MUB-56: gold column headers over hairline dividers, the same
+    -- gold column headers over hairline dividers, the same
     -- treatment the Find, My Portals and Favorites tables use. The side
     -- titles ("As a Driver" / "As a Rider") moved from the row pool into
     -- the headers.
@@ -99,7 +99,7 @@ function UI:BuildStatsTab(addTab)
             label:Hide()
             self.statsLines[key][index] = label
             self.statsLineY[key][index] = y
-            -- The row icon rides the label's left margin (MUB-56 v2): one
+            -- The row icon rides the label's left margin: one
             -- icon per stat row, texture path or atlas name, set by
             -- RefreshStats. Hidden when the row is not a stat (the per-city
             -- subheader) or the pool slot is spare. The icon anchors
@@ -154,7 +154,7 @@ function UI:RefreshStats()
     -- simply hides.
     local factionAtlas = faction and ConstantsMod.MinimapIcons[faction]
 
-    -- Driver column rows. Every stat row carries its own icon (MUB-56 v2):
+    -- Driver column rows. Every stat row carries its own icon:
     -- the faction portal atlas for portal counts, the coin for gold, the
     -- bundled star for reviews, the conjured-food icon for Muber Eats.
     local providerLines = {

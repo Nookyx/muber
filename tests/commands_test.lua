@@ -98,7 +98,7 @@ T.test("unknown commands fall back to help", function()
     T.clean(world)
 end)
 
-T.test("MUB-2: /muber debug shows the region next to the realm identity", function()
+T.test("/muber debug shows the region next to the realm identity", function()
     -- Forever has no realm: the identity line must say so and carry the
     -- region (GetCurrentRegionName) instead of a surname-as-realm value.
     local world = T.newWorld()

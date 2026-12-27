@@ -15,7 +15,7 @@
 -- its anchor: FontStrings auto-size to their text in the client
 -- and the harness does not measure text, so text fit is proven
 -- arithmetically from pitch constants (see ui_find_test.lua
--- MUB-78), never from a resolved label width.
+-- ), never from a resolved label width.
 local H = ...
 
 local function anchorOf(rect, anchor)

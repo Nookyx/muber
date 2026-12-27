@@ -15,7 +15,7 @@ Marked **[m]** = measured in the Forever client by this skill's authors (field-n
 | `C_Spell.GetSpellTexture(secretID)` → `SetTexture` [m 14] | `string.find`/`gsub` on a secret string [m 18] |
 | duration objects → `StatusBar:SetTimerDuration`, `Cooldown:SetCooldownFromDurationObject` [m 2] | `SetCooldown(secretStart, secretDur)` from addon code [m 2] |
 
-Helpers: `issecretvalue(v)` [m], `canaccessvalue(v)` [d], `scrubsecretvalues(...)` and `C_Secrets.HasSecretRestrictions()` [d, Warcraft Wiki Patch 12.0.0 API changes]. Check they exist (`if issecretvalue and issecretvalue(v)`) when one codebase also targets older clients.
+Helpers: `issecretvalue(v)` [m], `canaccessvalue(v)` [d], `scrubsecretvalues(...)` and `C_Secrets.HasSecretRestrictions()` [d, Warcraft Wiki Patch <version> API changes]. Check they exist (`if issecretvalue and issecretvalue(v)`) when one codebase also targets older clients.
 
 ## Patterns
 

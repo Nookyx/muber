@@ -29,7 +29,7 @@ local function injectListings(client, listings)
     end
 end
 
-T.test("the Filter row left-aligns with the table headers (MUB-8)", function()
+T.test("the Filter row left-aligns with the table headers", function()
     -- The gold Filter label starts at the Mage header x=12 (no indent),
     -- its text vertically centred on the 24px button row; All chains 6px
     -- right of the label and every city chains 6px right of the previous
@@ -47,7 +47,7 @@ T.test("the Filter row left-aligns with the table headers (MUB-8)", function()
     T.ok(ui.filterLabel, "the Filter label exists")
     T.eq(ui.filterLabel.points[1][1], "TOPLEFT", "the label anchors to the content top-left")
     T.eq(ui.filterLabel.points[1][2], ui.tabs.find.content, "anchored to the Find content")
-    T.eq(ui.filterLabel.points[1][4], 12, "the label left edge sits at the header x=12 (MUB-8)")
+    T.eq(ui.filterLabel.points[1][4], 12, "the label left edge sits at the header x=12")
     T.eq(ui.filterLabel.points[1][5], -42, "the label text centres on the 24px button row")
 
     local all = ui.filterButtons[1]
@@ -71,8 +71,8 @@ T.test("the Filter row left-aligns with the table headers (MUB-8)", function()
     end
 end)
 
-T.test("MUB-84: the city filter buttons carry their portal code beside the icon", function()
-    -- The beta.5 playtest asked the filters to read their destinations: a
+T.test("the city filter buttons carry their portal code beside the icon", function()
+    -- The playtest asked the filters to read their destinations: a
     -- compact portal-code label (ORG/UC/TB for Horde) beside each city icon,
     -- instead of bare icons only a tooltip names. The button widens to fit
     -- the icon, a gap and the code; the icon and the label share the
@@ -107,10 +107,10 @@ T.test("MUB-84: the city filter buttons carry their portal code beside the icon"
 end)
 
 -- ---------------------------------------------------------------------------
--- Find a Portal tab (MUB-8)
+-- Find a Portal tab
 -- ---------------------------------------------------------------------------
 
--- MUB-31: the addon speaks one role vocabulary: drivers offer portals,
+-- the addon speaks one role vocabulary: drivers offer portals,
 -- riders request and use them. "Mage" stays for class facts and branding.
 
 T.test("the Find tab shows an empty state until a driver is offering", function()
@@ -123,9 +123,9 @@ T.test("the Find tab shows an empty state until a driver is offering", function(
     T.ok(ui.emptyState.text:find("No Drivers are offering portals right now", 1, true),
         "empty state explains the Scan fallback")
     T.eq(ui.emptyState.fontObject, "GameFontHighlight",
-        "the empty message uses the larger font (MUB-54 tweak 5)")
+        "the empty message uses the larger font ( tweak 5)")
     T.ok(ui.selectedInfo.text:find("Select a Driver above to request a portal.", 1, true),
-        "the no-selection hint uses the driver wording (MUB-31): " .. ui.selectedInfo.text)
+        "the no-selection hint uses the driver wording (): " .. ui.selectedInfo.text)
 
     injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
@@ -146,7 +146,7 @@ T.test("listing rows show name, zone, portal icons and prices", function()
     ui:Refresh()
     local row = ui.mageRows[1]
     T.ok(row.nameText.text:find("Test A", 1, true), "row names the mage")
-    T.ok(row.nameText.text:find("|cff3FC7EB", 1, true), "the driver name rides in mage blue (MUB-60)")
+    T.ok(row.nameText.text:find("|cff3FC7EB", 1, true), "the driver name rides in mage blue")
     T.eq(row.zoneText.text, "Thunder Bluff", "row shows the mage's zone")
 
     -- SW = 5g, IF = FREE, DN not offered.
@@ -159,8 +159,8 @@ T.test("listing rows show name, zone, portal icons and prices", function()
     T.clean(world)
 end)
 
-T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE prices still fit", function()
-    -- The beta.5 playtest found the 68px cell pitch still leaves too much
+T.test("the portal cells sit at the tightened pitch and three FREE prices still fit", function()
+    -- The playtest found the 68px cell pitch still leaves too much
     -- space between portal cells. The pitch tightens to 62px, the tightest
     -- that keeps three cells disjoint when every price reads "FREE" (the
     -- widest price, ~38px at GameFontHighlight): icon 20 + 4px gap + FREE 38
@@ -188,8 +188,8 @@ T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE price
     T.clean(world)
 end)
 
-T.test("MUB-79: the portal icons carry a city-name hover tooltip", function()
-    -- The beta.5 playtest asked for a city-name tooltip on each portal icon.
+T.test("the portal icons carry a city-name hover tooltip", function()
+    -- The playtest asked for a city-name tooltip on each portal icon.
     -- The icon texture stays visual-only: a Texture is not a script region, so
     -- EnableMouse/OnEnter on it would error in the live client. A transparent
     -- hover frame over the icon takes the mouse and carries the tooltip, and
@@ -332,18 +332,18 @@ T.test("selecting a row shows the portal check list, unchecked until a portal is
     T.ok(ui.requestPortalRows[2].check.checked, "second check ticks")
     T.eq(ui.requestButton.enabled, true, "checking a portal enables the request button")
 
-    -- The request button sends with the destination; MUB-23 removed the tip
+    -- The request button sends with the destination; removed the tip
     -- rider, so the request carries the listing's IF price (3).
     ui.requestButton:RunScript("OnClick")
     T.eq(#client.env.MuberDB.outgoing, 1, "an outgoing request was recorded")
     T.eq(client.env.MuberDB.outgoing[1].portalCode, "IF", "the request carries the chosen destination")
     T.eq(client.env.MuberDB.outgoing[1].price, 3, "the request carries the listed price")
     T.ok(ui.outgoingInfo.text:find("Latest request", 1, true), "the latest-request line updates")
-    T.ok(ui.outgoingInfo.text:find("|cff3FC7EB", 1, true), "the line carries the mage blue name (MUB-60)")
+    T.ok(ui.outgoingInfo.text:find("|cff3FC7EB", 1, true), "the line carries the mage blue name")
     T.ok(ui.outgoingInfo.text:find("Ironforge", 1, true), "the line names the destination")
     T.ok(ui.outgoingInfo.text:find("Pending", 1, true), "the line shows the pending status")
 
-    -- beta.5 color round: the outgoing request status follows the calm
+    -- color round: the outgoing request status follows the calm
     -- palette (soft green accepted, dusty rose declined).
     client.env.MuberDB.outgoing[1].status = "Accepted"
     ui:Refresh()
@@ -354,8 +354,8 @@ T.test("selecting a row shows the portal check list, unchecked until a portal is
     T.clean(world)
 end)
 
--- MUB-27: the request button must not be actionable without an offering mage
--- selected. The beta.5 playtest (MUB-54) asked for the button to be hidden
+-- the request button must not be actionable without an offering mage
+-- selected. The playtest asked for the button to be hidden
 -- entirely instead of greyed: a disabled button still drew a dead grey block
 -- inside the request box. RefreshFind shows it only with a selection; the
 -- OnClick guard stays as defense for every path a hidden button could still
@@ -408,7 +408,7 @@ T.test("an expired or filtered-out selection clears itself", function()
     ui:Refresh()
     T.eq(ui.selectedMage, nil, "expired selection clears")
     T.eq(ui.selectedPortal, nil, "expired destination clears")
-    -- MUB-27/MUB-54: the button follows the selection back down and hides.
+    -- the button follows the selection back down and hides.
     T.eq(ui.requestButton.enabled, false, "the request button disables again with the selection")
 
     -- Fresh listing, select again, then hide it behind the filter.
@@ -531,8 +531,8 @@ T.test("the status dot rides inside the header bubble", function()
     T.clean(world)
 end)
 
-T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE prices still fit", function()
-    -- The beta.5 playtest found the 68px cell pitch still leaves too much
+T.test("the portal cells sit at the tightened pitch and three FREE prices still fit", function()
+    -- The playtest found the 68px cell pitch still leaves too much
     -- space between portal cells. The pitch tightens to 62px, the tightest
     -- that keeps three cells disjoint when every price reads "FREE" (the
     -- widest price, ~38px at GameFontHighlight): icon 20 + 4px gap + FREE 38
@@ -560,8 +560,8 @@ T.test("MUB-78: the portal cells sit at the tightened pitch and three FREE price
     T.clean(world)
 end)
 
-T.test("MUB-79: the portal icons carry a city-name hover tooltip", function()
-    -- The beta.5 playtest asked for a city-name tooltip on each portal icon.
+T.test("the portal icons carry a city-name hover tooltip", function()
+    -- The playtest asked for a city-name tooltip on each portal icon.
     -- The icon texture stays visual-only: a Texture is not a script region, so
     -- EnableMouse/OnEnter on it would error in the live client. A transparent
     -- hover frame over the icon takes the mouse and carries the tooltip, and
@@ -704,18 +704,18 @@ T.test("selecting a row shows the portal check list, unchecked until a portal is
     T.ok(ui.requestPortalRows[2].check.checked, "second check ticks")
     T.eq(ui.requestButton.enabled, true, "checking a portal enables the request button")
 
-    -- The request button sends with the destination; MUB-23 removed the tip
+    -- The request button sends with the destination; removed the tip
     -- rider, so the request carries the listing's IF price (3).
     ui.requestButton:RunScript("OnClick")
     T.eq(#client.env.MuberDB.outgoing, 1, "an outgoing request was recorded")
     T.eq(client.env.MuberDB.outgoing[1].portalCode, "IF", "the request carries the chosen destination")
     T.eq(client.env.MuberDB.outgoing[1].price, 3, "the request carries the listed price")
     T.ok(ui.outgoingInfo.text:find("Latest request", 1, true), "the latest-request line updates")
-    T.ok(ui.outgoingInfo.text:find("|cff3FC7EB", 1, true), "the line carries the mage blue name (MUB-60)")
+    T.ok(ui.outgoingInfo.text:find("|cff3FC7EB", 1, true), "the line carries the mage blue name")
     T.ok(ui.outgoingInfo.text:find("Ironforge", 1, true), "the line names the destination")
     T.ok(ui.outgoingInfo.text:find("Pending", 1, true), "the line shows the pending status")
 
-    -- beta.5 color round: the outgoing request status follows the calm
+    -- color round: the outgoing request status follows the calm
     -- palette (soft green accepted, dusty rose declined).
     client.env.MuberDB.outgoing[1].status = "Accepted"
     ui:Refresh()
@@ -726,8 +726,8 @@ T.test("selecting a row shows the portal check list, unchecked until a portal is
     T.clean(world)
 end)
 
--- MUB-27: the request button must not be actionable without an offering mage
--- selected. The beta.5 playtest (MUB-54) asked for the button to be hidden
+-- the request button must not be actionable without an offering mage
+-- selected. The playtest asked for the button to be hidden
 -- entirely instead of greyed: a disabled button still drew a dead grey block
 -- inside the request box. RefreshFind shows it only with a selection; the
 -- OnClick guard stays as defense for every path a hidden button could still
@@ -780,7 +780,7 @@ T.test("an expired or filtered-out selection clears itself", function()
     ui:Refresh()
     T.eq(ui.selectedMage, nil, "expired selection clears")
     T.eq(ui.selectedPortal, nil, "expired destination clears")
-    -- MUB-27/MUB-54: the button follows the selection back down and hides.
+    -- the button follows the selection back down and hides.
     T.eq(ui.requestButton.enabled, false, "the request button disables again with the selection")
 
     -- Fresh listing, select again, then hide it behind the filter.
@@ -966,18 +966,18 @@ T.test("selecting a row shows the portal check list, unchecked until a portal is
     T.ok(ui.requestPortalRows[2].check.checked, "second check ticks")
     T.eq(ui.requestButton.enabled, true, "checking a portal enables the request button")
 
-    -- The request button sends with the destination; MUB-23 removed the tip
+    -- The request button sends with the destination; removed the tip
     -- rider, so the request carries the listing's IF price (3).
     ui.requestButton:RunScript("OnClick")
     T.eq(#client.env.MuberDB.outgoing, 1, "an outgoing request was recorded")
     T.eq(client.env.MuberDB.outgoing[1].portalCode, "IF", "the request carries the chosen destination")
     T.eq(client.env.MuberDB.outgoing[1].price, 3, "the request carries the listed price")
     T.ok(ui.outgoingInfo.text:find("Latest request", 1, true), "the latest-request line updates")
-    T.ok(ui.outgoingInfo.text:find("|cff3FC7EB", 1, true), "the line carries the mage blue name (MUB-60)")
+    T.ok(ui.outgoingInfo.text:find("|cff3FC7EB", 1, true), "the line carries the mage blue name")
     T.ok(ui.outgoingInfo.text:find("Ironforge", 1, true), "the line names the destination")
     T.ok(ui.outgoingInfo.text:find("Pending", 1, true), "the line shows the pending status")
 
-    -- beta.5 color round: the outgoing request status follows the calm
+    -- color round: the outgoing request status follows the calm
     -- palette (soft green accepted, dusty rose declined).
     client.env.MuberDB.outgoing[1].status = "Accepted"
     ui:Refresh()
@@ -988,8 +988,8 @@ T.test("selecting a row shows the portal check list, unchecked until a portal is
     T.clean(world)
 end)
 
--- MUB-27: the request button must not be actionable without an offering mage
--- selected. The beta.5 playtest (MUB-54) asked for the button to be hidden
+-- the request button must not be actionable without an offering mage
+-- selected. The playtest asked for the button to be hidden
 -- entirely instead of greyed: a disabled button still drew a dead grey block
 -- inside the request box. RefreshFind shows it only with a selection; the
 -- OnClick guard stays as defense for every path a hidden button could still
@@ -1042,7 +1042,7 @@ T.test("an expired or filtered-out selection clears itself", function()
     ui:Refresh()
     T.eq(ui.selectedMage, nil, "expired selection clears")
     T.eq(ui.selectedPortal, nil, "expired destination clears")
-    -- MUB-27/MUB-54: the button follows the selection back down and hides.
+    -- the button follows the selection back down and hides.
     T.eq(ui.requestButton.enabled, false, "the request button disables again with the selection")
 
     -- Fresh listing, select again, then hide it behind the filter.
@@ -1164,7 +1164,7 @@ T.test("the status dot rides inside the header bubble", function()
     T.clean(world)
 end)
 
-T.test("MUB-36: a max-length Forever name renders in full", function()
+T.test("a max-length Forever name renders in full", function()
     -- Forever's character creation caps each name field at 12 letters
     -- (letters="12" in the client's own CharacterCreate XML for both the
     -- first-name and surname boxes), so the longest display name is
@@ -1200,7 +1200,7 @@ T.test("mage rows list peers and a request round-trips through the window", func
     T.ok(row.shown, "mage row visible")
     T.ok(row.nameText.text:find("Test A", 1, true), "row names the mage")
 
-    -- Select the mage and request Stormwind. MUB-23: no offer box anymore;
+    -- Select the mage and request Stormwind. : no offer box anymore;
     -- the request carries the mage's advertised SW price (the default, 1g).
     row:RunScript("OnClick")
     T.eq(ui.selectedMage, "Test A")
@@ -1225,7 +1225,7 @@ T.test("mage rows list peers and a request round-trips through the window", func
     T.clean(world)
 end)
 
-T.test("MUB-34: the Find request row gates muberEats on the selected listing", function()
+T.test("the Find request row gates muberEats on the selected listing", function()
     local world = T.newWorld()
     local customer = world:addClient("B")
     T.settle(world)
@@ -1252,8 +1252,8 @@ T.test("MUB-34: the Find request row gates muberEats on the selected listing", f
     T.eq(ui.foodCheck.shown, true, "food shown when offered")
     T.eq(ui.waterCheck.shown, true, "water shown when offered")
     T.eq(ui.foodCheck:GetChecked(), false, "food starts unchecked")
-    T.ok(ui.findFoodLabel.text:find("FREE", 1, true), "the free food price reads as FREE on the label (MUB-89)")
-    T.ok(ui.findFoodLabel.text:find("78c778", 1, true), "the free food price renders in the soft green (MUB-89)")
+    T.ok(ui.findFoodLabel.text:find("FREE", 1, true), "the free food price reads as FREE on the label")
+    T.ok(ui.findFoodLabel.text:find("78c778", 1, true), "the free food price renders in the soft green")
     T.ok(ui.findWaterLabel.text:find("2g", 1, true), "the water price reads on the label")
 
     -- Ticking food records the rider-side request state and survives the
@@ -1277,7 +1277,7 @@ T.test("MUB-34: the Find request row gates muberEats on the selected listing", f
 end)
 
 
-T.test("MUB-34: a ticked Muber Eats rides the request and counts on both sides", function()
+T.test("a ticked Muber Eats rides the request and counts on both sides", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -1321,7 +1321,7 @@ T.test("MUB-34: a ticked Muber Eats rides the request and counts on both sides",
 end)
 
 -- ---------------------------------------------------------------------------
--- Service level: finder sort and price reset (MUB-8/9 test plans)
+-- Service level: finder sort and price reset (/9 test plans)
 -- ---------------------------------------------------------------------------
 
 T.test("ListingsForFinder puts the customer's zone first", function()
@@ -1395,11 +1395,11 @@ T.test("ListingsForFinder keeps expired listings out and free listings cheap", f
 end)
 
 -- ---------------------------------------------------------------------------
--- Driver note (MUB-36): one global note per driver, edited on My Portals and
+-- Driver note: one global note per driver, edited on My Portals and
 -- shown in the Find tab's driver area for the selected listing.
 -- ---------------------------------------------------------------------------
 
-T.test("MUB-36: the driver note editor commits on focus loss", function()
+T.test("the driver note editor commits on focus loss", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -1443,7 +1443,7 @@ T.test("MUB-36: the driver note editor commits on focus loss", function()
     T.clean(world)
 end)
 
-T.test("MUB-36: the Find tab shows each driver's note in the Note column", function()
+T.test("the Find tab shows each driver's note in the Note column", function()
     local world = T.newWorld()
     local customer = world:addClient("B")
     T.settle(world)
@@ -1473,7 +1473,7 @@ T.test("MUB-36: the Find tab shows each driver's note in the Note column", funct
     T.clean(world)
 end)
 
-T.test("MUB-36: a max-length note renders in full, never truncated", function()
+T.test("a max-length note renders in full, never truncated", function()
     -- The note column widens to the 48-char wire cap (NoteMaxChars), the
     -- cap every writer enforces, so a real note never truncates; the
     -- truncation remains only as a guard against over-cap data.
@@ -1490,11 +1490,11 @@ T.test("MUB-36: a max-length note renders in full, never truncated", function()
 end)
 
 -- ---------------------------------------------------------------------------
--- Favorites (MUB-45): local-only favorite drivers with a private note each,
+-- Favorites: local-only favorite drivers with a private note each,
 -- toggled from the Find tab rows and managed on the Favorites tab.
 -- ---------------------------------------------------------------------------
 
-T.test("MUB-45: the Find row toggle adds and removes favorites", function()
+T.test("the Find row toggle adds and removes favorites", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -1532,9 +1532,9 @@ T.test("MUB-45: the Find row toggle adds and removes favorites", function()
     T.clean(world)
 end)
 
-T.test("MUB-54: the Find tab bottom carries the manual sentence", function()
-    -- The beta.5 playtest moved "Portal casting, grouping, and payment
-    -- remain manual." out of the Network footer to the bottom of the Find
+T.test("the Find tab bottom carries the manual sentence", function()
+    -- The playtest moved "Portal casting, grouping, and payment
+ -- remain manual." out of the Network footer to the bottom of the Find
     -- tab, where a rider reads it right after the request flow.
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -1549,9 +1549,9 @@ T.test("MUB-54: the Find tab bottom carries the manual sentence", function()
     T.clean(world)
 end)
 
-T.test("MUB-81: the request box carries a golden Select Portal label on row two", function()
-    -- The beta.5 playtest asked for a golden "Select Portal and optional
-    -- Services:" label as the second row of the request box, below the
+T.test("the request box carries a golden Select Portal label on row two", function()
+    -- The playtest asked for a golden "Select Portal and optional
+ -- Services:" label as the second row of the request box, below the
     -- "Request a portal from <name>" line. The box cannot grow down (the
     -- manual note sits at the content floor) and the rate row already sits
     -- just above the box bottom, so the new row's height is absorbed by the

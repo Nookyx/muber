@@ -20,7 +20,7 @@ The overview lives in `docs/specs/README.md`; the code rules live in
   only for a distinct problem or feature that no existing live ticket
   covers. When in doubt whether it is the same issue, it is the same
   issue: update the existing row and say so in the reply.
-- Every filed issue gets a unique ticket id: `MUB-1`, `MUB-2`, and so on.
+- Every filed issue gets a unique ticket id: `MUB-<number>`, and so on.
   The id is the primary key for that issue for as long as it lives.
 - Take the next id from the `Next ticket id:` line at the top of
   `docs/specs/ISSUES.md`, then bump that line in the same edit. Ids are
@@ -106,7 +106,7 @@ The overview lives in `docs/specs/README.md`; the code rules live in
   5. Delete the ticket's proof rows from the live `docs/VERIFICATION.md`
      (and the whole checklist section when its last open ticket closes).
      Do not write history files: git history retains the deleted text,
-     the dated results table records the session outcome, and durable
+     the results table records the session outcome, and durable
      facts live in `docs/specs/KNOWLEDGE.md` (step 3). The live
      checklist keeps only items still awaiting a session.
 - Never delete an entry the user has not confirmed.

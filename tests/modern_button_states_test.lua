@@ -17,7 +17,7 @@ local function openAppearance(world, appearance, opts)
     return client, client.env.Muber.UI
 end
 
-T.test("beta.14: enabled Modern buttons use the dimmed base fill with contrast text", function()
+T.test("enabled Modern buttons use the dimmed base fill with contrast text", function()
     local world = T.newWorld()
     local client, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     local surface = client.env.Muber.Theme.Surface()
@@ -32,7 +32,7 @@ T.test("beta.14: enabled Modern buttons use the dimmed base fill with contrast t
     T.clean(world)
 end)
 
-T.test("beta.14: the disabled Modern button is a ghost, distinct from enabled", function()
+T.test("the disabled Modern button is a ghost, distinct from enabled", function()
     local world = T.newWorld()
     local client, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     local border = client.env.Muber.Theme.Border()
@@ -51,7 +51,7 @@ T.test("beta.14: the disabled Modern button is a ghost, distinct from enabled", 
     T.clean(world)
 end)
 
-T.test("beta.14: the Portals card keeps the header divider and icons inside it", function()
+T.test("the Portals card keeps the header divider and icons inside it", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.offerCard.fill.points[1][4], 8, "the card insets 8px from the content left")

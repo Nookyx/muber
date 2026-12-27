@@ -31,8 +31,8 @@ is broken and the maintainer explicitly approves the fallback.
 1. Bump `## Version:` in `Muber.toc` and `NS.Version` in `Core/Constants.lua`
    together, in the same commit - check 7 of `tools/check.lua` enforces the
    sync and fails if only one moved. Never reuse a released number. During
-   prereleases both carry the full suffix (Policy B: `0.11.0-beta.5`, not
-   `0.11.0`) so the in-game version print shows it; the final release drops
+   prereleases both carry the full suffix (Policy B: `<version>-`, not
+   `<version>`) so the in-game version print shows it; the final release drops
    the suffix.
 2. Add a `## <version>` section at the top of `CHANGELOG.md`, newest first.
    The workflow uses that section verbatim as the release body; for
@@ -40,7 +40,7 @@ is broken and the maintainer explicitly approves the fallback.
    back to the base version's section. The section must cover everything
    since the last release players got; read the diff for anything that
    talks to other players (wire format, payloads). Each entry is 1-3
-   lines: the ticket id, what changed for the player, and the
+   lines: what changed for the player, and the
    wire/schema impact if any. Implementation detail stays in the commits
    and specs; the changelog is read by players and by every future
    session, so long entries tax both. Longer historical entries stay
@@ -53,7 +53,7 @@ is broken and the maintainer explicitly approves the fallback.
 
 ```bash
 lua5.1 tools/package.lua dist                  # final: dist/Muber-<version>.zip
-lua5.1 tools/package.lua dist 0.11.0-beta.2    # prerelease label
+lua5.1 tools/package.lua dist <version>    # prerelease label
 ```
 
 - The zip is named `Muber-<label>.zip`; an empty or missing label falls back
@@ -101,14 +101,14 @@ then tag the pushed HEAD.
 - Final: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag version must
   equal the TOC version exactly or the workflow fails.
 - Prerelease: `git tag vX.Y.Z-<suffix>` - anything after the first dash
-  (`-alpha`, `-beta`, `-beta.2`, `-rc.1`, …) is accepted and marks the GitHub
+  (`-alpha`, `-beta`, `-`, `-`, …) is accepted and marks the GitHub
   release as a prerelease; CurseForge marks tags containing `alpha`/`beta`
   as beta files. Under Policy B the TOC and `NS.Version` must already carry
   the same suffix (the §1 bump) before tagging, or the exact-match check
   fails.
 - Prerelease numbering: each new prerelease for the same base version takes
-  the next suffix number (`-beta` → `-beta.2` → `-beta.3`); moving to a
-  later channel (`-alpha` → `-beta` → `-rc.1`) needs no number. Zip names
+  the next suffix number (`-beta` → `-` → `-`); moving to a
+  later channel (`-alpha` → `-beta` → `-`) needs no number. Zip names
   follow the tag, so artifacts never collide. Never re-cut or delete a
   published prerelease to "update" it - cut the next number instead (§6 is
   only for releases that never published or are fundamentally broken).
@@ -196,4 +196,4 @@ maintainer's approval.
 - Only push tags of the form `v<version>` or `v<version>-<suffix>`; any
   other shape fails the workflow or confuses CurseForge.
 - Never re-cut a published tag: a new prerelease for the same base version
-  takes the next suffix number (`-beta` → `-beta.2`), per §3.
+  takes the next suffix number (`-beta` → `-`), per §3.

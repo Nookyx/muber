@@ -23,7 +23,7 @@ T.test("W-06: Default tokens equal today's literals and every theme resolves", f
     T.clean(world)
 end)
 
-T.test("MUB-121: every hex color token is exactly six digits, so |cff codes never leak", function()
+T.test("every hex color token is exactly six digits, so |cff codes never leak", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)

@@ -1,5 +1,5 @@
 -- Stats tests: the zeroed-stats schema migration, corrupt counter
--- cleaning and the stats tab rows (MUB-33).
+-- cleaning and the stats tab rows.
 
 local T = ...
 
@@ -10,7 +10,7 @@ local function openWindow(client)
     return client.env.Muber.UI
 end
 
-T.test("a schema 13 database without stats migrates to zeroed stats (MUB-33)", function()
+T.test("a schema 13 database without stats migrates to zeroed stats", function()
     -- v13 saves predate the stats root; Initialize must fill in the default
     -- shape instead of erroring on the missing table.
     local world = T.newWorld()
@@ -27,7 +27,7 @@ T.test("a schema 13 database without stats migrates to zeroed stats (MUB-33)", f
     T.clean(world)
 end)
 
-T.test("corrupt stats counters and unknown per-city codes are cleaned (MUB-33)", function()
+T.test("corrupt stats counters and unknown per-city codes are cleaned", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = {
         stats = {
@@ -47,7 +47,7 @@ T.test("corrupt stats counters and unknown per-city codes are cleaned (MUB-33)",
     T.clean(world)
 end)
 
-T.test("the stats tab renders provider and rider tables from the counters (MUB-33/MUB-56)", function()
+T.test("the stats tab renders provider and rider tables from the counters (/)", function()
     local world = T.newWorld()
     local client = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS, db = {
         stats = {
@@ -66,7 +66,7 @@ T.test("the stats tab renders provider and rider tables from the counters (MUB-3
     local ui = openWindow(client)
     ui:SelectTab("stats")
 
-    -- MUB-56: each column becomes a table with a gold header over a
+    -- each column becomes a table with a gold header over a
     -- hairline divider; the side titles left the row pool for the headers.
     T.eq(ui.statsHeaders.provider.text, "As a Driver", "the provider column header")
     T.eq(ui.statsHeaders.rider.text, "As a Rider", "the rider column header")
@@ -103,7 +103,7 @@ T.test("the stats tab renders provider and rider tables from the counters (MUB-3
         "the per-city gold tail rides in the shared gold")
     T.ok(providerText:find("Ironforge: 1 portal, " .. client.env.Muber.Constants.GoldCode .. "0.50g", 1, true),
         providerText)
-    -- MUB-56 v2: the city table lists every own-faction city, always, so a
+    -- the city table lists every own-faction city, always, so a
     -- city without data still shows its zero row.
     T.ok(providerText:find("Darnassus: 0 portals, " .. client.env.Muber.Constants.GoldCode .. "0g", 1, true),
         providerText)
@@ -122,7 +122,7 @@ T.test("the stats tab renders provider and rider tables from the counters (MUB-3
         riderText)
     T.ok(not riderText:find("As a Rider", 1, true), "the rider title is no longer a pool row")
 
-    -- MUB-56 v2: every stat row carries its own icon; the per-city
+    -- every stat row carries its own icon; the per-city
     -- subheader carries none. Provider rows: 1 portals (faction portal
     -- atlas), 2 gold earned (coin), 3 average price earned (coin),
     -- 4 reviews (bundled star), 5 Muber Eats (conjured food), 6
@@ -159,8 +159,8 @@ T.test("the stats tab renders provider and rider tables from the counters (MUB-3
     T.clean(world)
 end)
 
-T.test("MUB-56 v2: the city table is faction-specific", function()
-    -- The beta.6 playtest: a Horde client must not show Alliance city stats
+T.test(" v2: the city table is faction-specific", function()
+    -- The playtest: a Horde client must not show Alliance city stats
     -- and vice versa. The filter runs at render time, so a stray per-city
     -- record from the other faction never reaches the table.
     local world = T.newWorld()
@@ -202,7 +202,7 @@ T.test("MUB-56 v2: the city table is faction-specific", function()
     T.clean(world)
 end)
 
-T.test("MUB-56 v3: the city rows align with the icons and the subheader shares the margin", function()
+T.test(" v3: the city rows align with the icons and the subheader shares the margin", function()
     -- Beta.7 playtest: the city rows carried a hand-computed two-space
     -- indent that pushed their text off the icon column, the icon hung
     -- above the text baseline, and the "Per city:" subheader started at

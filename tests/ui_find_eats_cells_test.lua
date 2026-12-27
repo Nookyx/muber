@@ -1,4 +1,4 @@
--- MUB-126: Food/Water icons and prices fit into the Portals column of
+-- Food/Water icons and prices fit into the Portals column of
 -- the available mages table, as extra icon-plus-price cells after the
 -- offered portals.
 
@@ -23,7 +23,7 @@ local function injectListings(client, listings)
     end
 end
 
-T.test("MUB-126: food and water ride as extra cells after the portal cells", function()
+T.test("food and water ride as extra cells after the portal cells", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -54,7 +54,7 @@ T.test("MUB-126: food and water ride as extra cells after the portal cells", fun
     T.clean(world)
 end)
 
-T.test("MUB-126: eats cells pack into the first free slots", function()
+T.test("eats cells pack into the first free slots", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -81,7 +81,7 @@ T.test("MUB-126: eats cells pack into the first free slots", function()
     T.clean(world)
 end)
 
-T.test("MUB-126: the note column moves right but keeps the full 48-char note", function()
+T.test("the note column moves right but keeps the full 48-char note", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)

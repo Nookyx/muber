@@ -84,7 +84,7 @@ T.test("slash commands are registered", function()
     T.clean(world)
 end)
 
-T.test("MUB-10: the WHO Mage search module is removed", function()
+T.test("the WHO Mage search module is removed", function()
     -- WHO discovery is gone: the module file is no longer in the TOC, so it
     -- never registers. Muber finds Mages through MuberNet and known contacts
     -- only. Saved WHO candidates are left to expire on their own (no migration).

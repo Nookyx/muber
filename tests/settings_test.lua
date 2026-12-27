@@ -1,4 +1,4 @@
--- Settings-tab behavior tests (MUB-68/69): the request chime, the
+-- Settings-tab behavior tests (/69): the request chime, the
 -- auto-join switch, the minimap switch and the auto-invite on accept.
 -- Everything runs through the module boundary or the widget scripts.
 
@@ -12,9 +12,9 @@ local function openWindow(client)
 end
 
 -- ---------------------------------------------------------------------------
--- MUB-69: the auto-invite rides with the accept.
+-- the auto-invite rides with the accept.
 
-T.test("MUB-69: accepting a request invites the requester", function()
+T.test("accepting a request invites the requester", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -41,9 +41,9 @@ T.test("MUB-69: accepting a request invites the requester", function()
 end)
 
 -- ---------------------------------------------------------------------------
--- MUB-68: the request chime.
+-- the request chime.
 
-T.test("MUB-68: a new request chimes for the driver and the switch silences it", function()
+T.test("a new request chimes for the driver and the switch silences it", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -66,7 +66,7 @@ T.test("MUB-68: a new request chimes for the driver and the switch silences it",
     T.clean(world)
 end)
 
-T.test("MUB-68: the saved kit chimes and an unknown kit falls back to the default", function()
+T.test("the saved kit chimes and an unknown kit falls back to the default", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
@@ -91,7 +91,7 @@ T.test("MUB-68: the saved kit chimes and an unknown kit falls back to the defaul
     T.clean(world)
 end)
 
-T.test("MUB-68: the Play audition ignores the switch and the non-mage refusal holds", function()
+T.test("the Play audition ignores the switch and the non-mage refusal holds", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -122,9 +122,9 @@ T.test("MUB-68: the Play audition ignores the switch and the non-mage refusal ho
 end)
 
 -- ---------------------------------------------------------------------------
--- MUB-68: the auto-join switch.
+-- the auto-join switch.
 
-T.test("MUB-68: the auto-join switch gates the automatic joins, manual connect still works", function()
+T.test("the auto-join switch gates the automatic joins, manual connect still works", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { settings = { autoJoin = false } } })
     T.settle(world)
@@ -147,7 +147,7 @@ T.test("MUB-68: the auto-join switch gates the automatic joins, manual connect s
     T.clean(world)
 end)
 
-T.test("MUB-68: the default client auto-joins MuberNet on login", function()
+T.test("the default client auto-joins MuberNet on login", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -160,9 +160,9 @@ T.test("MUB-68: the default client auto-joins MuberNet on login", function()
 end)
 
 -- ---------------------------------------------------------------------------
--- MUB-68: the minimap switch.
+-- the minimap switch.
 
-T.test("MUB-68: the minimap switch hides and shows the button", function()
+T.test("the minimap switch hides and shows the button", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { settings = { showMinimap = false } } })
     T.settle(world)
@@ -185,9 +185,9 @@ T.test("MUB-68: the minimap switch hides and shows the button", function()
 end)
 
 -- ---------------------------------------------------------------------------
--- MUB-68: settings persistence and sanitization.
+-- settings persistence and sanitization.
 
-T.test("MUB-68: settings default on and keep an explicit off", function()
+T.test("settings default on and keep an explicit off", function()
     local world = T.newWorld()
     local fresh = world:addClient("Fresh")
     T.settle(world)
@@ -236,11 +236,11 @@ T.test("MUB-68: settings default on and keep an explicit off", function()
 end)
 
 -- ---------------------------------------------------------------------------
--- MUB-68: the curated request-sound list. The chime pool is the
+-- the curated request-sound list. The chime pool is the
 -- vanilla-to-Cata notification family: nothing from later expansions, no
 -- pure menu or click sounds, default first.
 
-T.test("MUB-68: the sound list is the curated era-appropriate notification set", function()
+T.test("the sound list is the curated era-appropriate notification set", function()
     local world = T.newWorld()
     local client = world:addClient("A")
     T.settle(world)
@@ -291,9 +291,9 @@ T.test("MUB-68: the sound list is the curated era-appropriate notification set",
 end)
 
 -- ---------------------------------------------------------------------------
--- MUB-68: the Settings tab itself.
+-- the Settings tab itself.
 
-T.test("MUB-68: the Settings tab carries the three switches", function()
+T.test("the Settings tab carries the three switches", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -322,7 +322,7 @@ T.test("MUB-68: the Settings tab carries the three switches", function()
     T.clean(world)
 end)
 
-T.test("MUB-68: the sound picker offers the kit menu, the popup and the Play audition", function()
+T.test("the sound picker offers the kit menu, the popup and the Play audition", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -365,7 +365,7 @@ T.test("MUB-68: the sound picker offers the kit menu, the popup and the Play aud
     T.clean(world)
 end)
 
-T.test("MUB-68: the request-sound row is not built for a non-mage", function()
+T.test("the request-sound row is not built for a non-mage", function()
     local world = T.newWorld()
     local client = world:addClient("W", { class = "Warrior" })
     T.settle(world)

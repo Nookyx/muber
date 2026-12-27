@@ -1,4 +1,4 @@
--- MUB-134 Phase 1: Appearance and Theme axes, merged geometry,
+-- Phase 1: Appearance and Theme axes, merged geometry,
 -- surface tokens, and the schema 21 settings defaults.
 
 local T = ...
@@ -10,7 +10,7 @@ local function openSettings(world, client)
     return ui
 end
 
-T.test("MUB-134: Appearance names, Get fallback and IsModern", function()
+T.test("Appearance names, Get fallback and IsModern", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -27,7 +27,7 @@ T.test("MUB-134: Appearance names, Get fallback and IsModern", function()
     T.clean(world)
 end)
 
-T.test("MUB-134: fresh database carries the axis defaults at schema 21", function()
+T.test("fresh database carries the axis defaults at schema 21", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -37,7 +37,7 @@ T.test("MUB-134: fresh database carries the axis defaults at schema 21", functio
     T.clean(world)
 end)
 
-T.test("MUB-134: pre-rename theme and appearance values migrate, bad axes fall back", function()
+T.test("pre-rename theme and appearance values migrate, bad axes fall back", function()
     local world = T.newWorld()
     local client = world:addClient("Alice", {
         db = { settings = { theme = "Classic", appearance = "Ultraviolet" } },
@@ -53,7 +53,7 @@ T.test("MUB-134: pre-rename theme and appearance values migrate, bad axes fall b
     T.clean(world)
 end)
 
-T.test("MUB-134: every palette carries the Modern surface tokens", function()
+T.test("every palette carries the Modern surface tokens", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -77,7 +77,7 @@ T.test("MUB-134: every palette carries the Modern surface tokens", function()
     T.clean(world)
 end)
 
-T.test("MUB-134: Geometry returns the Default/Standard source numbers", function()
+T.test("Geometry returns the Default/Standard source numbers", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -96,7 +96,7 @@ T.test("MUB-134: Geometry returns the Default/Standard source numbers", function
     T.clean(world)
 end)
 
-T.test("MUB-134: Geometry Modern/Standard uses the flat shell numbers", function()
+T.test("Geometry Modern/Standard uses the flat shell numbers", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -116,7 +116,7 @@ T.test("MUB-134: Geometry Modern/Standard uses the flat shell numbers", function
     T.clean(world)
 end)
 
-T.test("MUB-134: Geometry returns Standard geometry per appearance, fresh each call", function()
+T.test("Geometry returns Standard geometry per appearance, fresh each call", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -139,7 +139,7 @@ T.test("MUB-134: Geometry returns Standard geometry per appearance, fresh each c
     T.clean(world)
 end)
 
-T.test("MUB-134: every palette carries the Modern surface tokens", function()
+T.test("every palette carries the Modern surface tokens", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -163,7 +163,7 @@ T.test("MUB-134: every palette carries the Modern surface tokens", function()
     T.clean(world)
 end)
 
-T.test("MUB-134: Geometry returns the Default/Standard source numbers", function()
+T.test("Geometry returns the Default/Standard source numbers", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -182,7 +182,7 @@ T.test("MUB-134: Geometry returns the Default/Standard source numbers", function
     T.clean(world)
 end)
 
-T.test("MUB-134: Geometry Modern/Standard uses the flat shell numbers", function()
+T.test("Geometry Modern/Standard uses the flat shell numbers", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -202,7 +202,7 @@ T.test("MUB-134: Geometry Modern/Standard uses the flat shell numbers", function
     T.clean(world)
 end)
 
-T.test("MUB-134: CurrentGeometry follows the saved appearance", function()
+T.test("CurrentGeometry follows the saved appearance", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { settings = { appearance = "Modern" } } })
     T.settle(world)
@@ -212,7 +212,7 @@ T.test("MUB-134: CurrentGeometry follows the saved appearance", function()
     T.clean(world)
 end)
 
-T.test("MUB-134: Settings builds Appearance and Theme dropdowns", function()
+T.test("Settings builds Appearance and Theme dropdowns", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -224,7 +224,7 @@ T.test("MUB-134: Settings builds Appearance and Theme dropdowns", function()
     T.clean(world)
 end)
 
-T.test("MUB-134: picking Appearance saves and rebuilds on Settings", function()
+T.test("picking Appearance saves and rebuilds on Settings", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)

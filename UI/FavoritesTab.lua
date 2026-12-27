@@ -1,4 +1,4 @@
--- Favorites tab (MUB-45): the locally saved list of favorite drivers with
+-- Favorites tab: the locally saved list of favorite drivers with
 -- a private note per driver. Split out of UI/MainFrame.lua so the main
 -- frame file stays under its size budget as tabs grow; the methods live
 -- on the UI table (NS.UI) so the Refresh dispatch and the tests see them
@@ -25,7 +25,7 @@ local SetControlTooltip = WidgetsMod.SetControlTooltip
 local AddRowHover = WidgetsMod.AddRowHover
 local UI = NS.UI
 
--- Row geometry (MUB-55 v2): every row carries two text lines, so the pitch
+-- Row geometry: every row carries two text lines, so the pitch
 -- grew from the Find tab's single-line 30px to 46px. The header band moved
 -- the viewport top down; the height still shows a full block of rows. Kept
 -- local on purpose: each tab file owns its own layout, and the Favorites
@@ -48,7 +48,7 @@ local FAV_NOTE_X = 380
 local FAV_NOTE_WIDTH = 360
 local FAV_REMOVE_X = 758
 
--- Two-line row internals. MUB-83 restructures the status block: line 1 is
+-- Two-line row internals. restructures the status block: line 1 is
 -- the identity plus the rating (dot, name, star + number), line 2 the live
 -- state (location, offering status). The online/offline label is gone - the
 -- presence dot carries presence - and the offering status reads "Offering"
@@ -103,7 +103,7 @@ local function CreateFavoriteRow(scrollChild, index)
 
     -- Line 1: the name in mage blue, the presence circle (the same
     -- friends-status atlas the Find status line uses) centered on the name
-    -- line through its anchor, and the rating. MUB-83 moved the rating up
+    -- line through its anchor, and the rating. moved the rating up
     -- from line 2 and dropped the online/offline label: the dot carries
     -- presence, so the rating now shares line 1 with the name.
     row.nameText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -195,7 +195,7 @@ local function CreateFavoriteRow(scrollChild, index)
 end
 
 -- Built once from UI:Show() after the My Portals tab, so the strip order
--- stays find, portals, favorites, stats, network (MUB-57). addTab is the
+-- stays find, portals, favorites, stats, network. addTab is the
 -- Show() closure that registers the tab and returns its content frame; the
 -- icon resolves through ConstantsMod.TabIcons.Favorites like the other tabs'.
 function UI:BuildFavoritesTab(addTab)
@@ -284,9 +284,9 @@ function UI:BuildFavoritesTab(addTab)
     -- treatment the Find and My Portals tables use. The Mage/Zone header
     -- fronts the two-line driver block (the name over the location; the
     -- presence dot starts the block at row-local x=0, so its header sits on
-    -- the 12px margin); the Rating/Status header (MUB-83) the rating +
+    -- the 12px margin); the Rating/Status header the rating +
     -- offering column; the Note header the note
-    -- column; the Remove header (MUB-70) the remove-icon column.
+    -- column; the Remove header the remove-icon column.
     -- Each header anchors at the content frame's 12px margin plus the
     -- column's row-local x, so the header text starts at the same absolute x
     -- as the cell below it: the scroll frame places the rows 12px right of

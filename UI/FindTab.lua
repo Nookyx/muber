@@ -33,7 +33,7 @@ local AddRowHover = WidgetsMod.AddRowHover
 local LIST_WIDTH = LayoutMod.FindListWidth
 -- The viewport still scrolls; a 340px viewport shows 11 rows of the 30px
 -- pitch. The band between the list and the request box keeps its spacing
--- after the note line moved into the Note column (MUB-36).
+-- after the note line moved into the Note column.
 local LIST_VIEWPORT = LayoutMod.FindViewport
 local ROW_PITCH, ROW_HEIGHT = LayoutMod.FindRowPitch, LayoutMod.FindRowHeight
 local ROW_WIDTH = LIST_WIDTH
@@ -53,9 +53,8 @@ local ROW_WIDTH = LIST_WIDTH
 local NAME_COL_X, NAME_COL_WIDTH = LayoutMod.FindNameColX, LayoutMod.FindNameColWidth
 local ZONE_COL_X, ZONE_COL_WIDTH = LayoutMod.FindZoneColX, LayoutMod.FindZoneColWidth
 local PORTAL_COL_X, PORTAL_ICON_SIZE, CELL_PITCH = LayoutMod.FindPortalColX, LayoutMod.FindPortalIconSize, LayoutMod.FindCellPitch
--- The Note column (MUB-36) carries the driver's beacon note (field 10).
--- The line that used to carry the selected driver's note above the
--- request box is gone; every row shows its own note here instead.
+-- The Note column carries the driver's beacon note (field 10);
+-- every row shows its own note here.
 local NOTE_COL_X, NOTE_COL_WIDTH = LayoutMod.FindNoteColX, LayoutMod.FindNoteColWidth
 -- The note cap is the wire cap (NoteMaxChars): every writer sanitizes to
 -- it, so TruncateNote never fires on a real note; it remains only as a
@@ -93,7 +92,7 @@ local EATS_COLUMN_X = 346
 -- rather than computed. The pitch fallback only fires where the
 -- accessor is missing, at 9.5px/char to cover the Forever
 -- display-name maximum of 25 chars (12-letter first name + space +
--- 12-letter surname, KNOWLEDGE.md MUB-36) at 12px FRIZQT capitals
+-- 12-letter surname) at 12px FRIZQT capitals
 -- (~9.4px advance).
 local RATE_LABEL_CHAR_PITCH, RATE_LABEL_GAP = 9.5, 8
 local function RateLabelWidth(label, text)
@@ -103,9 +102,9 @@ local function RateLabelWidth(label, text)
     return RATE_LABEL_CHAR_PITCH * #(text or "")
 end
 
--- The request box (MUB-51/MUB-54): the border outline behind the request
+-- The request box: the border outline behind the request
 -- section, from the header through the rate row (the rate row sits inside
--- the box; the box grew to contain it). MUB-54 took the dark fill off and
+-- the box; the box grew to contain it). took the dark fill off and
 -- moved the border to the divider hairline color (white @ 0.25) used across
 -- the tabs.
 local REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = LayoutMod.FindRequestBoxTop, LayoutMod.FindRequestBoxHeight
@@ -237,7 +236,7 @@ local function CreateMageRow(scrollChild, index)
         row.cells[#row.cells + 1] = { icon = icon, hover = hover, price = price }
     end
 
-    -- The driver's beacon note (MUB-36): single line, truncated to the
+    -- The driver's beacon note: single line, truncated to the
     -- column; RefreshFind hides it when the listing carries no note.
     row.noteText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.noteText:SetPoint("LEFT", row, "LEFT", NOTE_COL_X, 0)
@@ -319,7 +318,7 @@ function UI:BuildFindTab(addTab)
         -- saved and the window always opens on "All". The gold "Filters:" label
         -- names the row and left-aligns with the table headers at x=12 (the
         -- Mage column), so the row starts at the header margin with no indent
-        -- (MUB-8). The label text centres on the 24px button row (its top edge
+        -- The label text centres on the 24px button row (its top edge
         -- sits 6px above the row centre for the GameFontNormal height), and the
         -- buttons chain right of it: All 6px off the label, every city 6px off
         -- the previous button, so the row keeps its pitch at any label width.
@@ -340,7 +339,7 @@ function UI:BuildFindTab(addTab)
         for _, portal in ipairs(ConstantsMod.Portals) do
             if portal.faction == UtilMod.Faction() then
                 -- The city button carries its portal code beside the icon
-                -- (MUB-84): the beta.5 playtest asked the filters to read their
+                -- the playtest asked the filters to read their
                 -- destination without hovering for the tooltip. The button widens
                 -- to fit the 16px icon, a gap and the code; the icon sits left and
                 -- the label right of it, both centred on the 24px row, so nothing
@@ -518,11 +517,11 @@ function UI:BuildFindTab(addTab)
     self.emptyState:SetJustifyH("CENTER")
     self.emptyState:SetShown(false)
 
-    -- The request box (MUB-51/MUB-54): the hairline border around the whole
+    -- The request box: the hairline border around the whole
     -- request section. It spans the header through the rate row, which sits
     -- inside the box. Always shown: the section always carries the
     -- no-selection hint, so there is no state where the box would be empty.
-    -- MUB-54 insets everything inside the box by 12px so the content clears
+    -- insets everything inside the box by 12px so the content clears
     -- the border.
     -- Modern request card internals shift +62 with the box top.
     -- Build-local, never the file-local: assigning PORTAL_ROW_TOP
@@ -693,7 +692,7 @@ function UI:BuildFindTab(addTab)
     local resetWidth = RateLabelWidth(self.rateLabel, "Rate the ride:")
     self.rateLabel:SetWidth(resetWidth)
     self.rateStars = {}
-    -- MUB-47: the stars start dim and hovering star N colors stars
+    -- the stars start dim and hovering star N colors stars
     -- 1..N back to natural. The dim is a vertex color, not alpha: the
     -- star silhouette stays fully opaque. The art is a texture child
     -- rather than the button's normal texture because SetVertexColor
@@ -743,8 +742,8 @@ function UI:BuildFindTab(addTab)
     self.rateLabel:Hide()
     self.rateRatedLabel:Hide()
 
-    -- The manual-portal caveat (MUB-54): moved from the Network footer to
-    -- the bottom of the Find tab, where a rider reads it right after the
+    -- The manual-portal caveat at the bottom of the Find tab, where a
+    -- rider reads it right after the
     -- request and rate flow. Below the request box (bottom -634), on the
     -- content's left margin, inside the content bottom (-644).
     self.manualNote = CreateLabel(find,
@@ -926,7 +925,7 @@ function UI:RefreshFind()
         yOffset = yOffset + ROW_PITCH
         row.mageName = listing.name
         row:Show()
-        -- Mage blue on every driver name (MUB-60): the class color marks a
+        -- Mage blue on every driver name: the class color marks a
         -- person wherever a list identifies one.
         row.nameText:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(listing.name) .. "|r")
         -- The row's context menu whispers to the listing's address, else
@@ -974,7 +973,7 @@ function UI:RefreshFind()
             row.cells[index].price:Hide()
         end
 
-        -- The driver's beacon note (MUB-36), truncated and hidden
+        -- The driver's beacon note, truncated and hidden
         -- when the listing carries none.
         if type(listing.note) == "string" and listing.note ~= "" then
             row.noteText:SetText(TruncateNote(listing.note))

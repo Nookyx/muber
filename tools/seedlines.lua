@@ -1,7 +1,7 @@
 -- Playtest seed lines: render the /run set from Core/Seed.lua.
 --
 -- Usage:
---   lua5.1 tools/seedlines.lua
+-- lua5.1 tools/seedlines.lua
 --
 -- Prints the /run lines to paste after login (window open on Find)
 -- when testing a clean build. Playtest writeups paste this output

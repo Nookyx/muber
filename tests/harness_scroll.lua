@@ -6,8 +6,8 @@ local H = ...
 
 -- Mirrors Forever's UIPanelScrollFrameTemplate chain from
 -- Blizzard_SharedXML/SecureScrollTemplates.lua:
---   wheel -> ScrollBar:SetValue -> bar OnValueChanged -> frame
---   SetVerticalScroll -> OnVerticalScroll -> bar SetValue sync,
+-- wheel -> ScrollBar:SetValue -> bar OnValueChanged -> frame
+-- SetVerticalScroll -> OnVerticalScroll -> bar SetValue sync,
 -- and ScrollFrame_OnScrollRangeChanged clamps the value to the new range.
 -- The client fires OnScrollRangeChanged when the scroll child resizes; the
 -- harness fires it synchronously from wrapped SetSize/SetHeight so the bar

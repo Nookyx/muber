@@ -12,7 +12,7 @@
 -- measure text), so chains through them shift downstream rects
 -- uniformly; disjointness and within-container checks survive
 -- that shift. Text fit is proven arithmetically elsewhere
--- (ui_find_test.lua MUB-78), never from a resolved label width.
+-- (ui_find_test.lua ), never from a resolved label width.
 
 local T = ...
 

@@ -8,16 +8,16 @@
 -- Test files receive this table via varargs: `local T = ...`.
 --
 -- Public surface:
---   T.test(name, fn)      register a test
---   T.eq(actual, expected)
---   T.ok(value, message)
---   T.newWorld()          fresh world; T.settle/clean drive it
---   world:addClient(name, opts)
---   T.settle(world)       advance until the queue drains
---   T.clean(world)        no errors, no violations, packets within protocol cap
---   world:advance(seconds)
---   world:after(seconds, fn)
---   world:visibleTexts()
+-- T.test(name, fn) register a test
+-- T.eq(actual, expected)
+-- T.ok(value, message)
+-- T.newWorld() fresh world; T.settle/clean drive it
+-- world:addClient(name, opts)
+-- T.settle(world) advance until the queue drains
+-- T.clean(world) no errors, no violations, packets within protocol cap
+-- world:advance(seconds)
+-- world:after(seconds, fn)
+-- world:visibleTexts()
 
 local harness = {}
 local tests = {}

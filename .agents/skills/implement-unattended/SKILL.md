@@ -113,7 +113,7 @@ commit, push, tag, push the tag, and verify the workflow run and the
 release asset before declaring done.
 
 - A docs-only or skill-only session still gets a release, labeled
-  "internal" in the CHANGELOG (the 0.11.0-beta.8 precedent).
+  "internal" in the CHANGELOG (the <version>- precedent).
 - Never re-cut a published tag; the bump always produces a new version,
   and a new prerelease for the same base takes the next suffix number.
 - The tag-triggered workflow is the only publisher; never `gh release create`.
@@ -127,7 +127,7 @@ The final reply is the user's re-entry point and contains:
 - What was done, per requested task item.
 - The decisions made, compactly, pointing at `docs/DECISIONS.md`.
 - Anything left pending that needs the user (credentials, in-game
-  verification, a pick like the MUB-14 icon): stated as pending items with
+  verification, a pick like the icon): stated as pending items with
   what unblocks them, never as questions.
 - Release info: version, tag, workflow run, release URL - or the reason no
   release was cut.

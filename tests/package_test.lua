@@ -77,7 +77,7 @@ end)
 
 T.test("release zip contains the bundled media assets", function()
     -- Media is shipped by the packager's explicit list, not the TOC (the
-    -- client's TOC loader cannot open a non-Lua entry, MUB-61), so the zip
+    -- client's TOC loader cannot open a non-Lua entry), so the zip
     -- must carry the icons or the star and remove icon would not render.
     local names = packageAndListEntries("0.0.0-test")
     T.ok(names["Muber/Media/Star.tga"],

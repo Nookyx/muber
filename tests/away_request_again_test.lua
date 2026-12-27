@@ -31,7 +31,7 @@ T.test("W-20: request again re-sends the latest outgoing request", function()
     T.clean(world)
 end)
 
-T.test("MUB-124: request again hides with no selection, a different selection, or an accepted request", function()
+T.test("request again hides with no selection, a different selection, or an accepted request", function()
     local world = T.newWorld()
     local client = world:addClient("Rider", { faction = "Alliance" })
     T.settle(world)
@@ -68,7 +68,7 @@ T.test("MUB-124: request again hides with no selection, a different selection, o
     T.clean(world)
 end)
 
-T.test("MUB-124: a listing that vanishes clears the selection and hides request again", function()
+T.test("a listing that vanishes clears the selection and hides request again", function()
     -- A not-found whisper drops the listing (Discovery.MarkOffline), so the
     -- driver leaves the offering list after a request to a gone peer. The
     -- Refresh pass must clear the stale selection with it, or the

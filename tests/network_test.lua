@@ -100,7 +100,7 @@ T.test("offline beacon removes the listing", function()
     T.clean(world)
 end)
 
-T.test("MUB-4: beacon whispers to a gone rider stop after one not-found", function()
+T.test("beacon whispers to a gone rider stop after one not-found", function()
     -- A rider that logged out must not keep receiving beacon whispers for the
     -- whole RiderKeep window: its first not-found line takes the name offline,
     -- and SendToRiders must then skip and drop the rider. Before the fix the
@@ -142,7 +142,7 @@ T.test("MUB-4: beacon whispers to a gone rider stop after one not-found", functi
     T.clean(world)
 end)
 
-T.test("MUB-4: a rider's goodbye removes it from the rider table", function()
+T.test("a rider's goodbye removes it from the rider table", function()
     -- A rider that sends its goodbye is telling every provider it is leaving.
     -- The provider must forget it as a rider, not only as a contact: before
     -- the fix only Presence.ReceiveGoodbye ran and the module-local riders
@@ -167,7 +167,7 @@ T.test("MUB-4: a rider's goodbye removes it from the rider table", function()
     T.clean(world)
 end)
 
-T.test("MUB-5: goodbye whispers skip contacts not heard from recently", function()
+T.test("goodbye whispers skip contacts not heard from recently", function()
     -- /muber disconnect once whispered a goodbye to every saved contact
     -- filtered only by the 14-day PeerTTL, so a contact saved in an earlier
     -- session and not heard from since login earned a not-found line. A
@@ -208,7 +208,7 @@ T.test("MUB-5: goodbye whispers skip contacts not heard from recently", function
     T.eq(goodbyesTo("Stale Pal"), 0, "the stale contact is not whispered")
     T.clean(world)
 end)
-T.test("MUB-21: disconnect leaves MuberNet and /muber on rejoins", function()
+T.test("disconnect leaves MuberNet and /muber on rejoins", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)

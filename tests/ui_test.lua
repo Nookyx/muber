@@ -38,8 +38,8 @@ end
 
 T.test("mages get five tabs and non-mages get four, with no offering side", function()
     -- The My Portals tab is built only for Mages: class cannot change during
-    -- a session, so this stays a build-time branch. The Stats tab (MUB-33)
-    -- and the Favorites tab (MUB-45) exist for everyone: riders track
+    -- a session, so this stays a build-time branch. The Stats tab
+    -- and the Favorites tab exist for everyone: riders track
     -- requests, spend and favorite drivers too.
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
@@ -82,20 +82,20 @@ T.test("mages get five tabs and non-mages get four, with no offering side", func
     T.clean(world)
 end)
 
-T.test("MUB-38: the strip orders Statistics before Network and the tab is renamed", function()
+T.test("the strip orders Statistics before Network and the tab is renamed", function()
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = openWindow(mage)
 
-    -- The swap (user request 2026-12-21): Statistics takes the slot
-    -- Network used to hold and Network moves to the end. MUB-57 then moved
+    -- The swap (user request ): Statistics takes the slot
+    -- Network used to hold and Network moves to the end. then moved
     -- Favorites after My Portals, so the mage strip reads find, portals,
     -- favorites, stats, settings; Statistics still sits immediately before
     -- Network.
     T.eq(ui.tabOrder[1], "find", "Find stays first")
-    T.eq(ui.tabOrder[2], "portals", "My Portals sits second (MUB-57)")
-    T.eq(ui.tabOrder[3], "favorites", "Favorites sits after My Portals (MUB-57)")
+    T.eq(ui.tabOrder[2], "portals", "My Portals sits second")
+    T.eq(ui.tabOrder[3], "favorites", "Favorites sits after My Portals")
     T.eq(ui.tabOrder[4], "stats", "Statistics sits before Network")
     T.eq(ui.tabOrder[5], "settings", "Settings sits last")
     T.eq(ui.tabs.stats.button.label, "Statistics", "the tab reads Statistics, not Stats")
@@ -108,7 +108,7 @@ T.test("MUB-38: the strip orders Statistics before Network and the tab is rename
     T.clean(world)
 end)
 
-T.test("MUB-46: the tab strip fills the content width with even tabs", function()
+T.test("the tab strip fills the content width with even tabs", function()
     -- CONTENT_WIDTH is 1252 and TAB_GAP 6, so the even share is
     -- floor((1252 - (count-1)*6)/count): 245 for the mage's five tabs, 308
     -- for the non-mage's four. Every tab (and its highlight and selection
@@ -145,13 +145,13 @@ T.test("clicking a tab shows its content and hides the others", function()
     T.settle(world)
     local ui = openWindow(client)
 
-    -- The window always opens on Find (user decision 2026-12-18).
+    -- The window always opens on Find (user decision ).
     T.eq(ui.activeTab, "find", "the window opens on the Find tab")
     T.ok(ui.tabs.find.content.shown, "Find content visible")
     T.ok(not ui.tabs.portals.content.shown, "My Portals content hidden")
     T.ok(not ui.tabs.settings.content.shown, "Network content hidden")
     T.ok(ui.tabs.find.selectedBar.shown, "Find tab shows its selected bar")
-    -- MUB-67: the selection underline carries the full gold triple. An
+    -- the selection underline carries the full gold triple. An
     -- unpack(GoldColor) in a non-tail position truncated it to two components
     -- and crashed the window open on the client.
     T.eq(ui.tabs.find.selectedBar.colorTexture[3], 0, "the selection underline is gold (blue-free)")
@@ -193,10 +193,10 @@ T.test("combat lockdown blocks tab switches silently", function()
     T.clean(world)
 end)
 
-T.test("MUB-29: the Find status row toggle leaves and rejoins MuberNet", function()
+T.test("the Find status row toggle leaves and rejoins MuberNet", function()
     -- Beta.8 playtest: leaving and re-joining the network was slash-command
-    -- only, and the beta.7 toggle lived on the Network tab. The toggle now
-    -- sits on the Find status row (MUB-63) as Connect/Disconnect, mirroring
+    -- only, and the toggle lived on the Network tab. The toggle now
+    -- sits on the Find status row as Connect/Disconnect, mirroring
     -- /muber disconnect and /muber connect: leave goes silent and stops
     -- offering, rejoin restores presence but not offering (the My Portals
     -- toggle owns that). The Network tab keeps the self-test and help only.
@@ -238,7 +238,7 @@ T.test("MUB-29: the Find status row toggle leaves and rejoins MuberNet", functio
     T.clean(world)
 end)
 
-T.test("MUB-62: table headers carry the status font size and the shared gold", function()
+T.test("table headers carry the status font size and the shared gold", function()
     -- Beta.8 playtest: the table headers rendered one step smaller than the
     -- golden "Portal Service:" status text, and the selection gold triple was
     -- inlined at every call site. Every header now uses the status label's
@@ -272,7 +272,7 @@ T.test("MUB-62: table headers carry the status font size and the shared gold", f
     T.clean(world)
 end)
 
-T.test("MUB-62: every table divider leaves a 6px gap before the first data row", function()
+T.test("every table divider leaves a 6px gap before the first data row", function()
     -- Beta.8 playtest: the four table dividers sat 1-5px above the first
     -- data row; the rule is now a 6px gap on every tab. Measured as the
     -- distance from the divider's bottom edge (its 1px texture) to the first
@@ -303,7 +303,7 @@ T.test("MUB-62: every table divider leaves a 6px gap before the first data row",
     T.clean(world)
 end)
 
-T.test("MUB-62: selectable data rows light up under the mouse", function()
+T.test("selectable data rows light up under the mouse", function()
     -- Beta.8 playtest: the Find mage rows carried the hover highlight; the
     -- My Portals request rows and the Favorites rows are data rows too and
     -- join the same pattern (the Find row's white 0.12-alpha HIGHLIGHT
@@ -348,10 +348,10 @@ T.test("MUB-62: selectable data rows light up under the mouse", function()
     T.clean(world)
 end)
 
-T.test("MUB-54: the Help tooltip explains the commands and the manual sentence leaves the footer", function()
+T.test("the Help tooltip explains the commands and the manual sentence leaves the footer", function()
     -- Beta.5 playtest: the Help button's default tooltip ("Click to Help.")
     -- said nothing about what the help looks like, and the "Portal casting,
-    -- grouping, and payment remain manual." sentence moved to the bottom of
+ -- grouping, and payment remain manual." sentence moved to the bottom of
     -- the Find tab (ui_find_test pins its new home), leaving the footer
     -- about the network concepts only.
     local world = T.newWorld()
@@ -376,9 +376,9 @@ T.test("MUB-54: the Help tooltip explains the commands and the manual sentence l
     T.clean(world)
 end)
 
-T.test("MUB-52: the window is 1280x720 and content fits inside", function()
+T.test("the window is 1280x720 and content fits inside", function()
     -- The 860x600 window crowded every column once the favorites list and the
-    -- request box arrived; the resize batch (MUB-52) moves to an exact
+    -- request box arrived; the resize batch moves to an exact
     -- 1280x720 and redistributes the columns inside it.
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
@@ -392,12 +392,12 @@ T.test("MUB-52: the window is 1280x720 and content fits inside", function()
 end)
 
 T.test("the window content spans the full width", function()
-    -- MUB-18, beta.4 playtest: the old window underused its width. Every
+    -- , playtest: the old window underused its width. Every
     -- Find list element ended short of the Scan column, and the My Portals
     -- separator, the request rows and the Network text ended at that same
     -- short boundary. The content now reaches x=1240 (a 12px right margin
     -- inside the 1252px content frame) and Scan shares the city filter row,
-    -- right-aligned (user suggestion 2026-12-21).
+    -- right-aligned (user suggestion ).
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -432,7 +432,7 @@ T.test("the window content spans the full width", function()
     ui:Refresh()
     local row = ui.mageRows[1]
     T.eq(row.width, 1228, "the mage row spans the content width")
-    T.eq(row.nameText.width, 232, "the name column fits the 25-char Forever name cap (MUB-36)")
+    T.eq(row.nameText.width, 232, "the name column fits the 25-char Forever name cap")
     T.eq(row.zoneText.points[1][4], 240, "the zone column starts after the widened name")
     T.eq(row.zoneText.width, 200, "the zone column is tightened while still carrying the longest zone names")
     T.eq(row.cells[3].icon.points[1][4], 448 + 2 * 62, "the third portal cell keeps the tighter pitch")
@@ -444,7 +444,7 @@ T.test("the window content spans the full width", function()
     -- the row.
     injectRequest(mage.env.MuberDB, "Test B", "SW", 5)
     ui:Refresh()
-    -- MUB-9: the request label auto-sizes and the answer buttons anchor to
+    -- the request label auto-sizes and the answer buttons anchor to
     -- its right edge, so they travel with the text instead of pinning to the
     -- row's right margin.
     local requestRow = ui.requestRows[1]
@@ -463,7 +463,7 @@ T.test("the window content spans the full width", function()
 end)
 
 T.test("the My Portals tab carries a gold (N) counter with the pending request count", function()
-    -- MUB-9, beta.14 feedback: the red corner badge read as an error state;
+    -- , feedback: the red corner badge read as an error state;
     -- the count now reads as a gold "(N)" beside the tab label instead.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
@@ -510,7 +510,7 @@ T.test("close button hides the window even during combat lockdown", function()
 end)
 
 T.test("the window shows the template's close button, not a duplicate", function()
-    -- MUB-17 (beta.7): the addon wires the template's own CloseButton
+    -- the addon wires the template's own CloseButton
     -- (UIPanelCloseButtonDefaultAnchors, sized and anchored by its own
     -- OnLoad mixin) with a combat-gated OnClick, and leaves the
     -- template-provided anchors and art alone.
@@ -528,7 +528,7 @@ end)
 
 T.test("main frame sits above other addon frames (DIALOG strata)", function()
     -- Beta.5 playtest: other addons covered the Muber frame because
-    -- it inherited the default MEDIUM strata. The resize batch (MUB-53)
+    -- it inherited the default MEDIUM strata. The resize batch
     -- raises it one more step: DIALOG puts it above addon frames that also
     -- climbed to HIGH, below only Blizzard's FULLSCREEN and TOOLTIP layers.
     local world = T.newWorld()
@@ -541,7 +541,7 @@ end)
 
 T.test("a failing minimap refresh cannot take down the panel refresh", function()
     -- UI:Refresh() pcall-wraps the minimap refresh, so one
-    -- widget's failure can never abort the tab refreshes again (the beta.4
+    -- widget's failure can never abort the tab refreshes again (the
     -- single-point-of-failure pattern).
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -563,14 +563,14 @@ T.test("a failing minimap refresh cannot take down the panel refresh", function(
     T.clean(world)
 end)
 
--- MUB-15 regression: opening the window must complete the whole build. The
+-- regression: opening the window must complete the whole build. The
 -- original trigger (a FontString carrying an OnClick, rejected by the real
 -- client with "script type not supported by this object", aborting UI:Show
 -- midway so the Network tab was never created) disappeared with the
 -- last-price label it protected; the build-completion pins stay so any
 -- future widget that aborts the build mid-way fails here.
 
-T.test("MUB-15: opening the window builds every tab including Network", function()
+T.test("opening the window builds every tab including Network", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = { 10059 } })
     T.settle(world)

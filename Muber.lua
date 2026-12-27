@@ -35,7 +35,7 @@ local function StartMaintenance()
             -- Idempotent: retries only if the ADDON_LOADED install failed or
             -- the filter API was not available yet on this client build.
             NS.Transport.InstallFilters()
-            -- MUB-68: the maintenance ticker is an automatic join attempt;
+            -- the maintenance ticker is an automatic join attempt;
             -- the settings switch gates it like the login refresh does.
             NS.Transport.CheckChannel(NS.Transport.AutoJoinEnabled())
             NS.Net.Discovery.Maintain()
@@ -61,7 +61,7 @@ local function RefreshAfterLogin()
         if NS.UI then NS.UI:Refresh() end
         return
     end
-    -- MUB-68: the login refresh is the automatic join the settings switch
+    -- the login refresh is the automatic join the settings switch
     -- gates; an explicit Connect (Transport.Reconnect) is never gated.
     NS.Transport.CheckChannel(NS.Transport.AutoJoinEnabled())
     NS.Net.Discovery.RemoveSelfEntries()
@@ -90,7 +90,7 @@ local function HandleEvent(event, ...)
             NS.Net.Bootstrap.Initialize()
         end
         RefreshAfterLogin()
-        -- MUB-68: the settings switch decides whether the login creates
+        -- the settings switch decides whether the login creates
         -- the minimap button at all (UpdateVisibility handles both).
         if NS.MinimapButton then NS.MinimapButton:UpdateVisibility() end
         NS.Util.After(8, function() NS.Net.Discovery.WhisperRound("full", false) end, "initial discovery round")

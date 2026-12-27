@@ -157,7 +157,7 @@ local function OnJoined()
     NS.Mod("UI.MainFrame"):RequestRefresh()
 end
 
--- MUB-68: the auto-join switch lives in the settings root (schema 18).
+-- the auto-join switch lives in the settings root (schema 18).
 -- Every automatic join attempt (the login refresh, the maintenance ticker
 -- and the send-time retry below) asks this first; the explicit Reconnect
 -- path - the Connect command - is the user asking for it now and never

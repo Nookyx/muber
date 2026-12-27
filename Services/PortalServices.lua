@@ -145,7 +145,7 @@ local function ChatMessagingLocked()
     return false
 end
 
--- MUB-68: the driver-side chime for a new portal request. The Settings tab
+-- the driver-side chime for a new portal request. The Settings tab
 -- only builds the switch and the kit picker for Mages, and both persist per
 -- character; the sound APIs are guarded like every optional client surface,
 -- so a client without SOUNDKIT simply stays silent.
@@ -199,7 +199,7 @@ function Services.PlaySoundTest(kit)
     return PlaySoundKit(type(kit) == "string" and kit or Services.ResolveRequestSoundKit())
 end
 
--- MUB-69: the auto-invite on accept. C_PartyInfo.InviteUnit is the published
+-- the auto-invite on accept. C_PartyInfo.InviteUnit is the published
 -- entry point; the legacy global is the fallback where the namespace is
 -- missing. Wrapped in pcall (the client refuses invites in some contexts)
 -- and the accept whisper never depends on its outcome. Invites are
@@ -919,7 +919,7 @@ function Services.ReplyToRequest(requestOrIndex, accept)
             ChatWhisper(customer, "Sure! Portal to " .. (portal and portal.name or portalCode) ..
                 " for " .. UtilMod.FormatGold(RequestTotal(price, muberEats,
                     Services.EatsPrice("food"), Services.EatsPrice("water"))) .. "g.")
-            -- MUB-69: the invite rides with the accept, after the confirmation
+            -- the invite rides with the accept, after the confirmation
             -- whisper, so the rider gets the invite and the terms together.
             -- The print follows the invite's real outcome: in combat the
             -- invite is deferred, and a refused invite must not be claimed.

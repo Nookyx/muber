@@ -17,7 +17,7 @@ local function openAppearance(world, appearance, opts)
     return client, client.env.Muber.UI
 end
 
-T.test("beta.12: Modern Stats Per-city subheaders start at the divider x", function()
+T.test("Modern Stats Per-city subheaders start at the divider x", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("stats")
@@ -26,7 +26,7 @@ T.test("beta.12: Modern Stats Per-city subheaders start at the divider x", funct
     T.clean(world)
 end)
 
-T.test("beta.12: Modern Settings card pads the Network header and the version label", function()
+T.test("Modern Settings card pads the Network header and the version label", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("settings")
@@ -40,7 +40,7 @@ T.test("beta.12: Modern Settings card pads the Network header and the version la
     T.clean(world)
 end)
 
-T.test("beta.12: Modern Find rows match Classic pitch and height", function()
+T.test("Modern Find rows match Classic pitch and height", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.mageScroll.height, 302, "Modern viewport fills the space above the request card")
@@ -50,7 +50,7 @@ T.test("beta.12: Modern Find rows match Classic pitch and height", function()
     T.clean(world)
 end)
 
-T.test("beta.12: Modern Find geometry tokens equal Classic row metrics", function()
+T.test("Modern Find geometry tokens equal Classic row metrics", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { settings = { appearance = "Modern" } } })
     T.settle(world)
@@ -66,7 +66,7 @@ T.test("beta.12: Modern Find geometry tokens equal Classic row metrics", functio
     T.clean(world)
 end)
 
-T.test("beta.12: Modern secondary buttons contrast against the card fill", function()
+T.test("Modern secondary buttons contrast against the card fill", function()
     local world = T.newWorld()
     local client, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     local surface = client.env.Muber.Theme.Surface()

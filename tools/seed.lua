@@ -1,7 +1,7 @@
 -- Playtest seed injector for the SavedVariables file.
 --
 -- Usage:
---   lua5.1 tools/seed.lua <path-to-Muber.lua> [seed|clean]
+-- lua5.1 tools/seed.lua <path-to-Muber.lua> [seed|clean]
 --
 -- The client must be fully closed: WoW writes SavedVariables on logout,
 -- so editing the file while the client runs gets overwritten.

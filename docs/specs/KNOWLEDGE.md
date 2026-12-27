@@ -6,8 +6,9 @@ decisions whose reasoning would otherwise be lost.
 
 House rules for this file:
 
-- Keep entries tight: one fact, one to three lines, plus the source
-  (ticket id, CHANGELOG version, commit, or shipped-source file).
+- Keep entries tight: one fact, one to three lines. The fact
+  stands on its own; git history and the CHANGELOG carry the
+  provenance.
 - Do not duplicate what already has a home: AGENTS.md rules, the
   `.agents/skills/muber-addon-workflow/references/` pages (taint,
   combat, secret values, testing gates), CHANGELOG. Link instead.
@@ -24,65 +25,65 @@ House rules for this file:
   the callback is skipped silently and the line renders anyway from the
   client-side event data. `ChatFrame_AddMessageEventFilter` inserts into
   the same registry, so there is no alternative registration surface.
-  (MUB-1, beta.6/beta.7)
+  ()
 - `CHAT_MSG_ADDON` carries no guid and the client exposes no name-to-guid
-  API, so addons cannot build guid-based chat filters. (MUB-1, beta.7)
+  API, so addons cannot build guid-based chat filters. ()
 - `Interface\Icons\inv_12_mage_portal` exists in the Forever file index
-  (FileDataID 7294992) but does not render in game: the beta.7 addon list
-  showed the default question mark, and the 2026-12-19 icon probe showed
+  (FileDataID 7294992) but does not render in game: the addon list
+  showed the default question mark, and the icon probe showed
   nothing. Index presence does not imply in-game render. Verified surfaces:
   `## IconAtlas:` (TOC) and `SetNormalAtlas` (frames); file-path icons that
   render: `INV_Misc_Map_01`, `INV_Misc_Gear_01`, and the city portal icons
-  `spell_arcane_portal<city>` (on portal buttons since beta.4). The
+  `spell_arcane_portal<city>` (on portal buttons since ). The
   production `MinimapButtonIcon` was repointed to
   `Interface\Icons\spell_arcane_portalstormwind` on the same evidence
-  (MUB-11, 0.13.0-beta.1); that constant has had no consumer since MUB-16
-  (0.13.0-beta.4) removed the LibDBIcon path. The `dungeon` minimap atlas
-  (MUB-14, beta.8) renders as the addon-list icon after a full client
-  restart. (beta.7; MUB-11; MUB-16; MUB-14; 2026-12-19 playtest)
+  (<version>-); that constant has had no consumer since 
+  (<version>-) removed the LibDBIcon path. The `dungeon` minimap atlas
+  () renders as the addon-list icon after a full client
+  restart. (; ; playtest)
 - Forever has no `SetMotionScriptsWhileAllowed` and its CheckButtons have
   no `SetEnabled` (regular Buttons do); a mouse-disabled control can never
   show a tooltip (OnEnter never fires). Muber hides unlearned portal checks
-  entirely (MUB-20, beta.7) and disables the Request Portal button while
+  entirely () and disables the Request Portal button while
   nothing is selected, accepting that its tooltip does not show in that
   state; disabled buttons rely on the native grey-out, the extra SetAlpha
-  wash was removed (MUB-27 beta.9; MUB-30, 0.14.0-beta.1).
+  wash was removed ( ; <version>-).
   `SetEnabled`/`EnableMouse` are lockdown-sensitive and gated on
-  `Util.CanMutateUI`. (MUB-9, MUB-20, MUB-27, MUB-30)
-- Forever FontStrings accept `OnEnter`/`OnLeave` scripts but reject `OnClick` (the client raises "script type not supported by this object"); a clickable text label needs a transparent Button layered over the FontString. (MUB-15, 0.13.0-beta.3)
-- The `BasicFrameTemplate` family (`BaseBasicFrameTemplate`, the ancestor of `BasicFrameTemplateWithInset`) already ships a `CloseButton`; an addon that creates its own close button on top ends up with two overlapping X's. (MUB-17, 0.13.0-beta.4 playtest)
-- A plain `CreateFrame("Button", ...)` with no template is a SimpleButton: `SetText` alone renders no label, because the label has no font object. `SetNormalFontObject("GameFontNormal")` (plus `SetHighlightFontObject`) before `SetText` is required; `GetFontString()` returns nil until then, and coloring its text after `SetText` (the `UI/Widgets.lua` `CreateButton` Modern branch) is the only coloring path. Templated buttons ship a `NormalFont` in the template and need neither. The harness models this (`tests/harness_world.lua` `GetFontString`, `tests/harness_strictness_test.lua`); `tests/beta10_test.lua` pins the factory. (MUB-134, 0.19.0-beta.10)
+  `Util.CanMutateUI`. (, )
+- Forever FontStrings accept `OnEnter`/`OnLeave` scripts but reject `OnClick` (the client raises "script type not supported by this object"); a clickable text label needs a transparent Button layered over the FontString. (<version>-)
+- The `BasicFrameTemplate` family (`BaseBasicFrameTemplate`, the ancestor of `BasicFrameTemplateWithInset`) already ships a `CloseButton`; an addon that creates its own close button on top ends up with two overlapping X's. (<version>- playtest)
+- A plain `CreateFrame("Button", ...)` with no template is a SimpleButton: `SetText` alone renders no label, because the label has no font object. `SetNormalFontObject("GameFontNormal")` (plus `SetHighlightFontObject`) before `SetText` is required; `GetFontString()` returns nil until then, and coloring its text after `SetText` (the `UI/Widgets.lua` `CreateButton` Modern branch) is the only coloring path. Templated buttons ship a `NormalFont` in the template and need neither. The harness models this (`tests/harness_world.lua` `GetFontString`, `tests/harness_strictness_test.lua`); `tests/beta10_test.lua` pins the factory. (<version>-)
 - Frames have no `.width` / `.height` fields on the client: size lives
   behind `GetWidth()` / `GetHeight()`. The harness stores `self.width`
   and `self.height` on the frame table, so a direct field read passes
-  offline and crashes in game (beta.22 rate-row refresh). Runtime code
+  offline and crashes in game ( rate-row refresh). Runtime code
   must use the accessors or the value just passed to `SetWidth` /
   `SetHeight`; `tools/check.lua` check 13 bans the field reads in TOC
-  files. Tests may keep using the harness field. (MUB-134, 0.19.0-beta.23)
+  files. Tests may keep using the harness field. (<version>-)
 - Inline chat icon probes (`/run print("|T...|t")`, `|A:...|a`) are not
-  reliable evidence on Forever: the 2026-12-19 probes echoed the command
+  reliable evidence on Forever: the probes echoed the command
   text instead of rendering the escape sequences (a chat-frame or command
   entry quirk, not a texture verdict). Use the large-frame probe (a frame
   with `SetTexture`) or the `GetFileIDFromPath` / `GetAtlasInfo` dumps
-  instead. (2026-12-19 playtest, VERIFICATION.md results table)
+  instead. ( playtest, VERIFICATION.md results table)
 - MinimapButtonButton collects a frame only when `frame:GetName()` is
-  non-nil; unnamed addon frames are invisible to it. (beta.7)
-- No LibStub/LibDBIcon-1.0 dependency by design: MUB-16 (0.13.0-beta.4)
+  non-nil; unnamed addon frames are invisible to it. ()
+- No LibStub/LibDBIcon-1.0 dependency by design: (<version>-)
   removed the optional grouping path (a fragile cross-addon dependency that
   never engaged; hard rule 3 requires a dependency-free addon). Muber draws
   its own minimap button and names the frame so button-manager addons can
-  still list it. (MUB-16, 0.13.0-beta.4)
-- Minimap ring geometry (measured 2026-12-21): the FDJ ring atlas 136430
+  still list it. (<version>-)
+- Minimap ring geometry (measured ): the FDJ ring atlas 136430
   (64x64, drawn 54x54) has its hole bbox center off the cell center, and
   the `mageportalalliance` glyph mass centroid sits 0.675px left / 1.3px
   below it; WoW `SetPoint` offsetY is y-up. FDJ's own TOPLEFT(-1, 1) lands
   the hole 1.2px right of a 31x31 button's center; Muber's TOPLEFT(-2, 1)
-  centers the hole to within 0.2px. (MUB-13 revision 4)
+  centers the hole to within 0.2px. ( revision 4)
 - Forever's name APIs return two values: `UnitName`, `UnitFullName` and
   `UnitNameUnmodified` each return (firstname, surname); neither value
   alone is the display name and the second value is NOT a realm. The full
-  display name is firstname .. " " .. surname. (MUB-2, field probe
-  2026-12-18)
+  display name is firstname .. " " .. surname. (field probe
+  )
 - Character names on Forever are first name + surname, each field
   capped at 12 letters (`letters="12"` on BOTH the first-name and
   surname edit boxes in the client's own Blizzard_CharacterCreate
@@ -95,91 +96,91 @@ House rules for this file:
   stars hug the text at any length), and any keyed lookup goes
   through `NameKey` (lowercase, spaces and hyphens stripped), never
   a hand-typed key or a 12-char assumption. A shorter assumed cap
-  truncates real players (the beta.2 name column at 12 chars cut
-  the user's own 14-char name; the beta.20 rate row first budgeted
-  12, then 7.5px/char clipped an all-caps 25-char name). (MUB-36,
-  grounded 2026-12-23)
+  truncates real players (the name column at 12 chars cut
+  the user's own 14-char name; the rate row first budgeted
+  12, then 7.5px/char clipped an all-caps 25-char name). (
+  grounded )
 - Forever has no realm data: `GetRealmName` and `GetNormalizedRealmName`
   return empty strings and `GetRealmID` returns 0. Reading
   `UnitFullName[2]` as a realm yields the player's surname - that is
-  exactly the "Realm identity: Ashbourne" bug. (MUB-2)
+  exactly the "Realm identity: Ashbourne" bug. 
 - Forever player names contain no hyphens (no realm names either; the
-  user confirmed this on 2026-12-23). `Util.ShortName`'s
+  user confirmed this on ). `Util.ShortName`'s
   `gsub("%-.*$", "")` hyphen-strip is a realm-name-era artifact that is
   unreachable on real Forever names, so it stays a dormant quirk, not a
   bug; `Util.CleanPlayerName` still accepts hyphens inside tokens but no
-  real name exercises that. (2026-12-23)
+  real name exercises that. ()
 - Forever's geographic identity is `GetCurrentRegion` (3) /
   `GetCurrentRegionName` ("EU"). No client API exposes the faction
   ruleset (PVP/Normal/RP-PVP); `C_GameRules.GetActiveGameMode` /
   `GetCurrentGameModeRecordID` are content game modes, not rulesets.
   `Util.Ruleset()` therefore always returns nil on Forever and the
-  helper/seed registry accepts only GLOBAL data. (MUB-2)
+  helper/seed registry accepts only GLOBAL data. 
 - `UnitFactionGroup("player")` on Forever returns (faction, faction),
   e.g. "Horde", "Horde"; retail returns (group, race). Muber reads only
-  the first value. (MUB-2)
+  the first value. 
 - `Util.PlayerKey()` reads both `UnitName` return values and rejoins them,
   so on Forever it is the FULL-NAME key ("tinksashbourne"), not
-  first-name-only. (MUB-2, beta.12)
+  first-name-only. ()
 - The offline test harness default client returns a single full name from
   `UnitName` and (name, realm) from `UnitFullName`; the `nameSplit` client
   option models the real Forever shape ((firstname, surname), empty realm
-  strings, region name) and the MUB-2 regression tests run against it.
-  (MUB-2, beta.12)
+  strings, region name) and the regression tests run against it.
+  ()
 - `C_ChatInfo.RequestCanLocalWhisperTarget` and
   `CAN_LOCAL_WHISPER_TARGET_RESPONSE` exist on Forever per the API tools
-  (2026-12-18). The 2026-12-19 in-game probe was partial: the pcall
+  (). The in-game probe was partial: the pcall
   registration steps returned true, but the listener snippet failed with
   `'=' expected near '<eof>'` (chat input truncated the command) and no
   response event was ever observed, so the request/response path stays
-  unmeasured. MUB-6 closes as not feasible on API grounds instead: the
+  unmeasured. closes as not feasible on API grounds instead: the
   signature is GUID-only, the flag is `AllowedWhenUntainted`, and Forever
-  has no name-to-GUID API. (MUB-3 evaluation, MUB-6)
-- `UICheckButtonTemplate` exists on Forever (probe 2026-12-19 returned a
+  has no name-to-GUID API. ( evaluation)
+- `UICheckButtonTemplate` exists on Forever (probe returned a
   template table) and is pure art: no OnClick script and no auto-toggle,
   so production must toggle explicitly via `SetChecked`. The arrow glyph
-  `->` (U+2192) renders in the game font. (MUB-9, 0.13.0-beta.1)
+  `->` (U+2192) renders in the game font. (<version>-)
 - `C_ChatInfo.AreOutgoingAddonChatMessagesRestricted()` is true on a
   trial-account client: its sends are accepted into the outbox but never
   reach a peer, while a non-trial client on the same realm sends fine. The
   restriction tracks the account, not the realm (the API docs say
   realm-controlled). Two-way presence needs a non-trial second account.
-  (2026-12-19 playtest, 0.12.0-beta.1)
+  ( playtest, <version>-)
 - `LeaveChannelByName` is a bare legacy global on Forever: there is no
   `C_ChatInfo.LeaveChannelByName` variant, and Blizzard's own `/leave` and
   the ChannelList UI call the bare global with a plain name. A channel
   leave must also set a persistent flag the maintenance ticker honors, or
-  the 5s join retry re-joins behind the user's back. (MUB-21,
-  0.13.0-beta.7)
+  the 5s join retry re-joins behind the user's back. (
+  <version>-)
 - The chat command input caps every `/run` line at 255 characters: a longer
   snippet is truncated mid-token and the client raises a Lua syntax error
   (`'}' expected near '<eof>'`). Multi-step test injections must keep each
   `/run` line at or below 255 chars or deliver state through SavedVariables
-  edits instead. (2026-12-22 beta.5 playtest; the 2026-12-19
+  edits instead. ( playtest; the 
   `RequestCanLocalWhisperTarget` probe above hit the same truncation.)
 - Test seed commands that write `Muber.State.*` / `MuberDB.*` tables directly
   bypass the production mutators and their refresh calls, so the seeded state
   never reaches the rendered UI on its own. Every seed snippet therefore ends
   with a trailing `; Muber.UI:Refresh()` to force one redraw. Seed listings
   also expire with the normal ListingTTL, so a seeded proof must be run in the
-  same session it is typed. (2026-12-23 beta.1 feedback, section 22)
+  same session it is typed. ( feedback, section 22)
 - Seeded listings and favorites must be keyed by `Util.NameKey(display name)`,
   never by the raw name: production keys every state table by the canonical
   key and the selection and toggle paths resolve by NameKey, so a raw-name
-  key renders its row but breaks selection and removal (the beta.3 session's
+  key renders its row but breaks selection and removal (the session's
   max-name seed keyed "maxname" and the select-a-driver box stayed empty;
   seed-side only). A Lua table constructor's `name=value` field is a string
-  key, so a seed's `prices={ORG=2}` needs no quoting. (2026-12-24 beta.3
+  key, so a seed's `prices={ORG=2}` needs no quoting. ( 
   round)
 - The Forever client's TOC loader cannot open a non-Lua entry: listing a
   media asset in Muber.toc raises "Muber.toc:36 Couldn't open
   Interface/AddOns/Muber/Media/Star.tga" at every login, even though the
   file is a valid TGA, byte-identical in repo, zip and install, and the
   runtime SetTexture loads it fine. It is not a copy race - a clean
-  delete-then-copy install reproduced it on beta.12. Media must never be
+  delete-then-copy install reproduced it on . Media must never be
   listed in the TOC; it ships through tools/package.lua's explicit list
   (CurseForge's .pkgmeta ships it independently), and check.lua fails any
-  non-Lua TOC entry. (MUB-61, 2026-12-23; the earlier "load race" reading
+  non-Lua TOC entry. (; the earlier "load race" reading
   was wrong)
 - Lua truncates a function call that is not the last argument to a single
   value: SetColorTexture(unpack(gold), 1) passes only (gold[1], 1), and the
@@ -187,14 +188,14 @@ House rules for this file:
   SetColorTexture". Color components must be indexed explicitly
   (GoldColor[1], GoldColor[2], GoldColor[3]), never unpacked in a non-tail
   position; the harness SetColorTexture fake now requires colorR/G/B so this
-  class of bug fails tests offline. (MUB-67, 2026-12-23)
+  class of bug fails tests offline. ()
 - The star-click path was audited and found clean (no reachable Lua
-  error) and confirmed in game (beta.7 session): stars render, clicking
+  error) and confirmed in game ( session): stars render, clicking
   rates, no error. UI:Refresh() pcall-guards the badge and the active
   tab, so any widget failure prints "Muber's <Tab> tab refresh failed:
   ..." with the tab named instead of a bare error; that diagnostic plus
   `/muber debug` grounds any future refresh error in one report.
-  (MUB-59, closed)
+  (closed)
 - SOUNDKIT availability is not the fit criterion on Forever: modern kits
   (MoP and later) play fine on the Forever client - the user's criteria
   are era of origin and notification theme, never availability. For kit
@@ -204,38 +205,38 @@ House rules for this file:
   `Blizzard_SharedXML/Mainline/SoundKitConstants.lua` table is the only
   reliable name oracle, and a wrong name fails silently in game
   (`SOUNDKIT[kit]` nil, PlaySoundKit returns false), so every kit name
-  must be grounded against that table. (MUB-68, grounded 2026-12-23)
+  must be grounded against that table. (grounded )
 - Table headers and data cells must share an x origin: the Find/Favorites
   headers anchor to the tab frame while the rows sit in a scroll child the
   scroll frame places right of that anchor, so a cell anchored to the tab
-  frame's x renders right of its header (the whole of MUB-72). Rule: anchor
+  frame's x renders right of its header (the whole of ). Rule: anchor
   the header to the list left plus the column x, and put the cell at the
-  column x inside the scroll child. (MUB-72, 0.16.0-beta.5)
+  column x inside the scroll child. (<version>-)
 
-## MUB-1: the "never visible" not-found goal (beta.14: clock-origin fix)
+## Not-found goal: the "never visible" lines (clock-origin fix)
 
-Beta.9 field data settled the platform question: the not-found lines arrive
+ field data settled the platform question: the not-found lines arrive
 PLAIN, not as secret values, so addon-side suppression is viable; the
-secret-value chat-filter wall above is NOT what blocked MUB-1. Root cause
-(found 2026-12-18; present since the initial commit c19c867):
+secret-value chat-filter wall above is NOT what blocked . Root cause
+(found ; present since the initial commit c19c867):
 a clock-origin mismatch. `Transport.RememberWhisperAttempt` stamped whisper
 attempts with `GetTime()` (seconds since boot) while
 `NotFound.MatchRecentNotFound` correlated with `time()` (Unix epoch,
 ~1.8e9 larger), so the window test (`now - attempt.at <=
 WhisperNotFoundWindow`) was always false: no Muber not-found line was ever
-hidden and the reactive `NOT_FOUND` back-off never ran. Beta.14 stamps
+hidden and the reactive `NOT_FOUND` back-off never ran. stamps
 attempts (and the sweep) with `UtilMod.Now()`, the epoch clock every reader
 uses; Transport keeps `GetTime()` only for its internal pacing. The test
 harness models the two clock origins (`time() = GetTime() + a fixed
 offset`) so a cross-clock regression fails loudly. `WhisperNotFoundWindow`
 stays at the reasoned 60s.
 
-Caution: the beta.12/beta.13 "60-120s server latency" reading was an
+Caution: the "60-120s server latency" reading was an
 artifact of this mismatch, not a measurement - do not re-widen the window
-on that theory; the beta.12 drop in visible lines came from the B1
+on that theory; the drop in visible lines came from the B1
 freshness gate and SILENT/NO_REPLY budgets, not from the window.
 
-- User decision (beta.10): user-caused not-found lines stay visible; no
+- User decision (): user-caused not-found lines stay visible; no
   candidate-table fallback suppression.
 - Proactive back-off (N silent probes, then a 5/15/60 min schedule) was
   rejected by the user as insufficient: it delays but does not eliminate
@@ -253,71 +254,71 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
 
 ## Removed features
 
-- WHO Mage search removed in MUB-10 (2026-12-18): `/who` returned every
+- WHO Mage search removed in (): `/who` returned every
   online Mage, almost all without Muber, and probing them burned the shared
-  whisper budget (the beta.9 storm); MuberNet `H`/`D` traffic and verified
+  whisper budget (the storm); MuberNet `H`/`D` traffic and verified
   contacts already find Muber Mages. Do not re-add without this history.
-  (MUB-10, CHANGELOG 0.12.0-beta.1)
+  (CHANGELOG <version>-)
 
-## Whisper/not-found design prior art (MUB-3, closed)
+## Whisper/not-found design prior art
 
 - Wuber hides not-found lines with a claim-based CHAT_MSG_SYSTEM chat
   filter built from the client's own `ERR_CHAT_PLAYER_NOT_FOUND_S` format
   string (10 s window), plus a pre-send `RequestCanLocalWhisperTarget`
   check, freshness-gated targeting, and escalating back-off. Muber's
-  beta.11 (Option B) adopted the freshness gate, back-off, and
-  calibration; the pre-send check is deferred to MUB-6. (MUB-3 eval,
+   (Option B) adopted the freshness gate, back-off, and
+  calibration; the pre-send check is deferred to . ( eval,
   wuber@55fb4fc)
 
-## Goodbye freshness (MUB-5, closed)
+## Goodbye freshness
 
 - Goodbye whispers go only to verified contacts heard within `GoodbyeFresh`
-  (1800 s, user decision 2026-12-18); the channel G broadcast is unchanged.
+  (1800 s, user decision ); the channel G broadcast is unchanged.
   Stale goodbyes (contacts up to `PeerTTL` = 14 days old) provoked not-found
-  lines from peers who had long since logged out. (MUB-5,
-  CHANGELOG 0.12.0-beta.1)
+  lines from peers who had long since logged out. (
+  CHANGELOG <version>-)
 
-## Driver/rider vocabulary (MUB-31, closed)
+## Driver/rider vocabulary
 
 - Player-facing wording uses driver for the mages offering portals and rider
   for the users who request and use them; "Mage" stays for the class fact
   (the non-mage line, class gating) and branding (window title, minimap
   tooltip). Internal identifiers keep their historical names. New
-  player-facing text must follow the convention. (MUB-31, 0.14.0-beta.2)
+  player-facing text must follow the convention. (<version>-)
 
 ## Beta wire compatibility (user instruction)
 
 - Muber is not released: beta builds may break older beta builds, so hard
   rule 13's one-release-cycle wire compatibility does not bind beta wire
   changes. Design each wire change on its own merits. Revisit at the first
-  stable release. (2026-12-21 user instruction)
+  stable release. ( user instruction)
 
-## Driver rating display (MUB-64, closed)
+## Driver rating display
 
 - The rating rides beacon field 11 and is stored on every listing, so the
   Find rows render each driver's star + one-decimal average for every user
   (UI-only, no extra packet); an unrated driver shows one dimmed grey star
-  beside "(no rating)" - the five-star alternative was rejected 2026-12-23.
-  The driver's own rating stays in Statistics. (MUB-64, CHANGELOG
-  0.15.0-beta.9/beta.12, da6b432)
+  beside "(no rating)" - the five-star alternative was rejected .
+  The driver's own rating stays in Statistics. (CHANGELOG
+  <version>-, da6b432)
 
-## Close-out and seeding (2026-12-25 beta.18 session)
+## Close-out and seeding
 
 - `Database.Initialize` expires every `New` incoming and `Pending`
   outgoing record on login by design, so pending requests seeded into
   the SavedVariables file are dead on arrival. Playtest request seeds
   are runtime-only `/run` lines (favorites and stats still go through
-  `tools/seed.lua`). (beta.11 feedback; tools/seed.lua, playtest skill)
+  `tools/seed.lua`). ( feedback; tools/seed.lua, playtest skill)
 - Seed builds are local only: `Core/Seed.lua` auto-seeds on login via
   the `playtestSeed` flag and re-seeds with `/muber seed`. The
   `tools/seed-build` switch file (untracked, never packaged) keeps it
   in local packages; both gates refuse it for non-prerelease versions,
-  so published releases always strip seed code. (MUB-130, beta.7)
+  so published releases always strip seed code. ()
 - `docs/archive/` was retired: closed proof and decision history are
   deleted on close (git history retains the text), durable facts move
   here, and `docs/DECISIONS.md` holds only the current cycle. No
-  history files are written. (2026-12-25 decision, DECISIONS.md)
+  history files are written. ( decision, DECISIONS.md)
 - Classic data rows backfill with a dark-neutral `RowFill` at 0.35 like
   every other theme. The rune layer is built and themed at 0.30 alpha
   in every theme (Classic in a neutral tint) but hidden; drawing it
-  again is a one-line Show() in `UI/MainFrame.lua`. (MUB-123, MUB-127)
+  again is a one-line Show() in `UI/MainFrame.lua`. ()
