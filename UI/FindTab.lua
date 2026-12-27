@@ -76,13 +76,6 @@ local RATING_COL_X, RATING_ICON_SIZE = 1088, 16
 local FAV_COL_X = 1180
 -- Row cells: three portal slots plus food and water, packed in offer
 -- order into one shared pool.
-local CELL_MAX = 5
--- Find tab request panel: portal check rows (left column) and Muber
--- Eats checks (right column), split by a vertical hairline. Rows run
--- top to down at one pitch under their gold headings; each row is a
--- check, an icon and a label naming the city in full with its price.
-local PORTAL_ROW_TOP, PORTAL_ROW_PITCH, PORTAL_MAX = -498, 28, 3
-local EATS_COLUMN_X = 346
 
 -- Rate row geometry: the label width is the measured width of the
 -- actual text (GetStringWidth, plus 4px of padding), and the stars
