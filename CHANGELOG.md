@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.13
+
+- MUB-134 fix round: the Modern Settings card now starts above the Network heading and the My Portals card covers the Portal/Muber Eats headings, their divider and the first icon row (both card tops had a sign error that placed them below the content they frame); every Modern button carries a 1px Border outline so it delineates against the window background as well as card fills; primary buttons pick a black or white label by Accent luminance instead of a fixed white, and the disabled state dims the button's own base color with contrast text; Accept/Decline are 16px tall inside their 22px request rows. UI-only; no wire or saved-variable change.
+
 ## 0.19.0-beta.12
 
 - MUB-134 fix round: Modern Find rows now use the Classic 30px pitch and 26px height with a taller viewport (10 full rows, the most that fits above the request card), and the list width shrinks so the scrollbar stays inside the window; Modern secondary buttons use the darker Surface fill so Accept/Decline and Connect/Disconnect read as buttons on card fills; the Modern Settings card gets 20px above the Network heading and clears the version label at the bottom; Modern Statistics "Per city" subheaders align with the divider. UI-only; no wire or saved-variable change.
