@@ -95,12 +95,22 @@ use an env var or a TOC switch for it, and never commit the switch.
 
 **The tag must point at a commit that contains the current workflow file**:
 Actions runs the workflow from the tagged commit, not from `main`. A tag on
-an older commit runs the older workflow - or none at all. Push `main` first,
-then tag the pushed HEAD.
+an older commit runs the older workflow - or none at all. Tag the local
+HEAD, then push the tag first and `main` second.
 
-- Final: `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag version must
+Push order matters for CurseForge: its webhook listens for `push` events
+and builds the newest tag it can see when it handles a delivery. Pushing
+`main` first fires a delivery before the tag exists, so CurseForge builds
+the previous tag and then dedupes the repeat; pushing the tag first makes
+the first delivery build the new release and the `main` delivery a no-op.
+The tag push does not need `main` pushed first: GitHub accepts a tag for a
+commit that is not on any branch yet, and the workflow checks out the tag.
+If the `main` push fails after the tag went out, the release still ships
+from the tag; re-push `main` to catch it up.
+
+- Final: `git tag vX.Y.Z && git push origin vX.Y.Z && git push origin main`. The tag version must
   equal the TOC version exactly or the workflow fails.
-- Prerelease: `git tag vX.Y.Z-<suffix>` - anything after the first dash
+- Prerelease: `git tag vX.Y.Z-<suffix> && git push origin vX.Y.Z-<suffix> && git push origin main` - anything after the first dash
   (`-alpha`, `-beta`, `-`, `-`, …) is accepted and marks the GitHub
   release as a prerelease; CurseForge marks tags containing `alpha`/`beta`
   as beta files. Under Policy B the TOC and `NS.Version` must already carry
