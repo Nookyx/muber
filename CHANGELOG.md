@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.17
+
+- MUB-134 fix round: the Find rate row now names the driver the stars will rate ("Rate <driver>:"), advancing newest-first through several Accepted unrated rides, and the "Rated N/5" state reads the newest reviewed ride instead of hiding behind a newer Pending request. UI-only; no wire or saved-variable change.
+
 ## 0.19.0-beta.16
 
 - MUB-134 fix round: the playtest seed now puts the Accepted ride first (the latest outgoing request), so the "Latest request" line and the rating stars point at the same driver instead of the stars rating an older accepted ride while the latest line showed a pending one. The rating gate itself was already correct: stars and `SendReview` only ever open for an Accepted, unreviewed ride. Seed-build only; no wire or saved-variable change.
