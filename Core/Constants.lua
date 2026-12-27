@@ -371,7 +371,6 @@ NS.Defaults = {
         showMinimap = true,
         theme = "Dark",
         appearance = "Default",
-        layout = "Standard",
         findPriceFilter = "Any",
     },
     network = {

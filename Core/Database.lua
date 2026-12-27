@@ -96,8 +96,8 @@ function Database.Initialize()
         end
     end
     if not knownTheme then settings.theme = "Dark" end
-    -- The appearance and layout axes (schema 21) sanitize the same way:
-    -- an unknown value falls back to Default / Standard.
+    -- The appearance axis (schema 21) sanitizes the same way: an
+    -- unknown value falls back to Default.
     local function sanitizeAxis(field, moduleName, fallback)
         local known = false
         if type(settings[field]) == "string" then
@@ -108,7 +108,6 @@ function Database.Initialize()
         if not known then settings[field] = fallback end
     end
     sanitizeAxis("appearance", "Core.Appearance", "Default")
-    sanitizeAxis("layout", "Core.Layout", "Standard")
 
     -- Minimap button position (schema 12): sanitize the saved angle so a
     -- corrupt or out-of-range value can never break placement; fall back to

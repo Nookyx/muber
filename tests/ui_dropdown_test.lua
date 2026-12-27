@@ -151,10 +151,8 @@ T.test("MUB-119: Settings Theme label centers on the dropdown and section spacin
         "the appearance row sits 20px below the Appearance header")
     T.eq(ui.appearanceMenuButton.points[1][5] - ui.themeMenuButton.points[1][5], 28,
         "the theme row sits one row pitch below the appearance row")
-    T.eq(ui.themeMenuButton.points[1][5] - ui.layoutMenuButton.points[1][5], 28,
-        "the layout row sits one row pitch below the theme row")
-    T.eq(ui.layoutMenuButton.points[1][5] - headers.Diagnostics.points[1][5], 36,
-        "the Diagnostics header sits 36px below the layout row")
+    T.eq(ui.themeMenuButton.points[1][5] - headers.Diagnostics.points[1][5], 64,
+        "the Diagnostics header sits one row pitch and the section gap below the theme row")
     T.eq(headers.Diagnostics.points[1][5] - ui.networkTestButton.points[1][5], 20,
         "the Diagnostics buttons sit 20px below their header")
     T.clean(world)
