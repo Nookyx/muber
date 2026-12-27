@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.0-beta.1
+
+- No behavior change: new version line. The ESC window close shipped in
+  the previous beta. No wire or saved-variable change.
+
 ## 0.19.0-beta.28
 
 - Pressing ESC now closes the main window instead of opening the game
