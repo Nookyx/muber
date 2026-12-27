@@ -141,8 +141,8 @@ T.test("MUB-119: Settings Theme label centers on the dropdown and section spacin
     T.eq(ui.themeLabel.points[1][5], 0, "the Theme label rides the button's vertical center, no hand-computed font offset")
     local headers = ui.settingsSectionHeaders
     T.eq(headers.Network.points[1][5], -12, "the Network header stays at the top")
-    T.eq(headers.Network.points[1][5] - ui.networkLines[1].points[1][5], 44,
-        "the first network line sits below the header and the Connect button row")
+    T.eq(headers.Network.points[1][5] - ui.networkLines[1].points[1][5], 52,
+        "the first network line sits below the header, the Connect button row and its 8px gap")
     T.eq(ui.networkLines[3].points[1][5] - headers.Behavior.points[1][5], 36,
         "the Behavior header sits 36px below the last network line, separated from the previous section")
     T.eq(ui.showMinimapCheck.points[1][5] - headers.Appearance.points[1][5], 36,

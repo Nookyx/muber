@@ -368,7 +368,7 @@ T.test("MUB-54: the Help tooltip explains the commands and the manual sentence l
     T.ok(ui.networkFooter, "the Network tab stores the footer handle")
     T.ok(ui.versionLabel, "the Diagnostics section stores a version label handle")
     T.eq(ui.versionLabel.text, "Installed version: " .. client.env.Muber.Constants.Version, "the version label reads the installed version")
-    T.ok(ui.versionLabel.points[1][5] < ui.networkFooter.points[1][5], "the version label sits below the footer")
+    T.ok(ui.versionLabel.points[1][5] > ui.networkFooter.points[1][5], "the version label sits above the footer")
     T.ok(not ui.networkFooter.text:find("remain manual", 1, true),
         "the manual sentence left the footer")
     T.ok(ui.networkFooter.text:find("second Muber client", 1, true),

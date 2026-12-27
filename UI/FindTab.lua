@@ -506,7 +506,12 @@ function UI:BuildFindTab(addTab)
     -- MUB-54 insets everything inside the box by 12px so the content clears
     -- the border.
     -- Modern request card internals shift +62 with the box top.
-    if modern then PORTAL_ROW_TOP = -436 end
+    -- Build-local, never the file-local: assigning PORTAL_ROW_TOP
+    -- permanently would leak the Modern value into the next Classic
+    -- build and push the rows above the Classic box top. RefreshFind
+    -- reads self.requestRowTop for the same reason.
+    local rowTop = modern and -436 or PORTAL_ROW_TOP
+    self.requestRowTop = rowTop
     -- The border reads the theme panel-border token at build time, so
     -- a theme rebuild (UI:Rebuild) repaints it like every other panel;
     -- the fill follows Theme.PanelFill the same way.
@@ -529,7 +534,7 @@ function UI:BuildFindTab(addTab)
     -- column, spanning the rows like the My Portals divider.
     local requestColumnDivider = find:CreateTexture(nil, "ARTWORK")
     requestColumnDivider:SetSize(1, PORTAL_ROW_PITCH * 2 + 24)
-    requestColumnDivider:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X - 14, PORTAL_ROW_TOP)
+    requestColumnDivider:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X - 14, rowTop)
     local dividerHairline = ThemeMod.Hairline()
     requestColumnDivider:SetColorTexture(dividerHairline[1], dividerHairline[2], dividerHairline[3], dividerHairline[4])
     requestColumnDivider:Hide()
@@ -542,7 +547,7 @@ function UI:BuildFindTab(addTab)
     for index = 1, PORTAL_MAX do
         local check = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
         check:SetSize(24, 24)
-        check:SetPoint("TOPLEFT", find, "TOPLEFT", 24, PORTAL_ROW_TOP - (index - 1) * PORTAL_ROW_PITCH)
+        check:SetPoint("TOPLEFT", find, "TOPLEFT", 24, rowTop - (index - 1) * PORTAL_ROW_PITCH)
         check:SetScript("OnClick", SafeClick(function(self)
             if not self.portalCode then return end
             UI.selectedPortal = (UI.selectedPortal == self.portalCode) and nil or self.portalCode
@@ -596,7 +601,7 @@ function UI:BuildFindTab(addTab)
     -- checks from the first row, so a lone water takes the top row.
     self.foodCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
     self.foodCheck:SetSize(24, 24)
-    self.foodCheck:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X, PORTAL_ROW_TOP)
+    self.foodCheck:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X, rowTop)
     self.foodCheck:SetScript("OnClick", SafeClick(function()
         UI.findFood = not UI.findFood
         UI:Refresh()
@@ -617,7 +622,7 @@ function UI:BuildFindTab(addTab)
     self.findFoodLabel:SetPoint("LEFT", self.findFoodIcon, "RIGHT", 8, 0)
     self.waterCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
     self.waterCheck:SetSize(24, 24)
-    self.waterCheck:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X, PORTAL_ROW_TOP - PORTAL_ROW_PITCH)
+    self.waterCheck:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X, rowTop - PORTAL_ROW_PITCH)
     self.waterCheck:SetScript("OnClick", SafeClick(function()
         UI.findWater = not UI.findWater
         UI:Refresh()
@@ -639,7 +644,7 @@ function UI:BuildFindTab(addTab)
     -- The no-offer note fills the Muber Eats column's first row when the
     -- selected driver offers neither Food nor Water, so the column
     -- never reads as an empty gap.
-    self.noEatsLabel = CreateLabel(find, "No Food/Water offered", EATS_COLUMN_X, PORTAL_ROW_TOP - 6, 200, "GameFontDisable")
+    self.noEatsLabel = CreateLabel(find, "No Food/Water offered", EATS_COLUMN_X, rowTop - 6, 200, "GameFontDisable")
     self.noEatsLabel:Hide()
 
     self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, modern and -532 or -594, LIST_WIDTH, "GameFontHighlight")
@@ -1093,7 +1098,7 @@ function UI:RefreshFind()
                 or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.food) .. "g|r")) .. ")")
         self.findFoodLabel:Show()
         self.foodCheck:ClearAllPoints()
-        self.foodCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", EATS_COLUMN_X, PORTAL_ROW_TOP - eatsRow * PORTAL_ROW_PITCH)
+        self.foodCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", EATS_COLUMN_X, self.requestRowTop - eatsRow * PORTAL_ROW_PITCH)
         eatsRow = eatsRow + 1
         -- The check mirrors the rider-side flag (the same resync pattern as
         -- the free and destination checks): the harness does not toggle on
@@ -1114,7 +1119,7 @@ function UI:RefreshFind()
                 or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.water) .. "g|r")) .. ")")
         self.findWaterLabel:Show()
         self.waterCheck:ClearAllPoints()
-        self.waterCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", EATS_COLUMN_X, PORTAL_ROW_TOP - eatsRow * PORTAL_ROW_PITCH)
+        self.waterCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", EATS_COLUMN_X, self.requestRowTop - eatsRow * PORTAL_ROW_PITCH)
         self.waterCheck:SetChecked(not not self.findWater)
     else
         self.waterCheck:Hide()

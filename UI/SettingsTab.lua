@@ -75,9 +75,11 @@ function UI:BuildSettingsTab(addTab)
             NS.Mod("Core.Commands").Connect()
         end
     end, "Connect to MuberNet.")
+    -- 8px of breathing room below the 24px Connect button (-32..-56)
+    -- so the status lines do not sit flush against it.
     self.networkLines = {}
     for index = 1, 3 do
-        self.networkLines[index] = CreateLabel(settings, "", 12, -12 - SECTION_BOTTOM_GAP - 24 - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlight")
+        self.networkLines[index] = CreateLabel(settings, "", 12, -12 - SECTION_BOTTOM_GAP - 24 - 8 - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlight")
     end
 
     -- The settings switches. Each row is a checkbox with its label
@@ -88,9 +90,9 @@ function UI:BuildSettingsTab(addTab)
     -- auto-join switch joins at once when turned on (turning it off
     -- leaves an existing join alone - the switch gates automatic joins,
     -- it is not a disconnect).
-    local behaviorHeaderY = -12 - SECTION_BOTTOM_GAP - 3 * 24 - SECTION_TOP_GAP
+    local behaviorHeaderY = -12 - SECTION_BOTTOM_GAP - 3 * 24 - 8 - SECTION_TOP_GAP
     self.settingsSectionHeaders.Behavior = AddHeader(settings, "Behavior", 12, behaviorHeaderY, SETTINGS_WIDTH)
-    local y = -12 - SECTION_BOTTOM_GAP - 3 * 24 - SECTION_TOP_GAP - SECTION_BOTTOM_GAP
+    local y = -12 - SECTION_BOTTOM_GAP - 3 * 24 - 8 - SECTION_TOP_GAP - SECTION_BOTTOM_GAP
     if UtilMod.IsMage() then
         self.requestSoundCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
         self.requestSoundCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
@@ -184,6 +186,12 @@ function UI:BuildSettingsTab(addTab)
     self.networkHelpButton = CreateButton(settings, "Help", 130, y, 80, 26, function() NS.Mod("Core.Commands").Help() end,
         "Show the slash-command help in chat: window, connect, pricing, scan, peers and status commands.")
 
+    -- The installed version first, directly under the Diagnostics
+    -- buttons, then the grey presence explanation below it. The
+    -- footer wraps to two lines at SETTINGS_WIDTH; the Modern card
+    -- bottom (y - 112) still clears its end.
+    self.versionLabel = CreateLabel(settings, "Installed version: " .. ConstantsMod.Version, 12, y - 48, 300, "GameFontHighlight")
+    self.versionLabel:SetWordWrap(false)
     -- The old footer paragraph, moved here as wrapped grey help text.
     -- It explains the network concepts once, on the tab about them.
     -- MUB-54 moved the "Portal casting, grouping, and payment remain
@@ -191,15 +199,9 @@ function UI:BuildSettingsTab(addTab)
     -- it right after the request flow.
     local footer = CreateLabel(settings,
         "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery.",
-        12, y - 48, SETTINGS_WIDTH, "GameFontDisable")
+        12, y - 68, SETTINGS_WIDTH, "GameFontDisable")
     footer:SetWordWrap(true)
     self.networkFooter = footer
-    -- The installed version, at the bottom of the Diagnostics
-    -- section, below the footer. The footer wraps to two lines at
-    -- SETTINGS_WIDTH, so the label sits a full line below its end
-    -- with no clipping against it.
-    self.versionLabel = CreateLabel(settings, "Installed version: " .. ConstantsMod.Version, 12, y - 88, 300, "GameFontHighlight")
-    self.versionLabel:SetWordWrap(false)
 
     -- The kit menu is built last so it stacks above every sibling (the
     -- network test buttons sit inside its footprint), and only for a mage,

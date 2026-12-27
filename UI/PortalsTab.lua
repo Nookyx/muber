@@ -270,7 +270,10 @@ function UI:BuildPortalsTab(addTab)
         self.defaultPriceCoin:SetSize(24, 24)
         self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, modern and -560 or -553)
         self.defaultPriceCoin:SetTexture(ConstantsMod.CoinIcon)
-        self.defaultPriceLabel = CreateLabel(portals, "Default price", 48, -558, 90, "GameFontNormal")
+        -- GameFontHighlight, not GameFontNormal: the Normal font
+        -- object's client default color is gold, and this label is
+        -- plain body text (Modern recolors it anyway).
+        self.defaultPriceLabel = CreateLabel(portals, "Default price", 48, -558, 90, "GameFontHighlight")
         -- Midpoint-centered on the coin icon: a LEFT anchor takes the
         -- label's vertical center from the icon's, no font offset.
         self.defaultPriceLabel:ClearAllPoints()
@@ -412,7 +415,9 @@ function UI:BuildPortalsTab(addTab)
         self.eatsDefaultCoin:SetSize(24, 24)
         self.eatsDefaultCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -507)
         self.eatsDefaultCoin:SetTexture(ConstantsMod.CoinIcon)
-        self.eatsDefaultLabel = CreateLabel(portals, "Default price", 668, -558, 90, "GameFontNormal")
+        -- GameFontHighlight, not GameFontNormal (gold by default):
+        -- plain body text, like the portal column's label.
+        self.eatsDefaultLabel = CreateLabel(portals, "Default price", 668, -558, 90, "GameFontHighlight")
         self.eatsDefaultLabel:ClearAllPoints()
         self.eatsDefaultLabel:SetPoint("LEFT", self.eatsDefaultCoin, "RIGHT", 10, 0)
         self.eatsDefaultEdit = CreateNumericEditBox(portals, 40, MuberDB.eatsDefaultPrice,
