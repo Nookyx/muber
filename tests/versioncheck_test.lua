@@ -37,8 +37,8 @@ T.test("a suffixed own version sends nothing and warns about nothing", function(
 
     -- Heard packets from both a newer and an older peer change nothing.
     local vc = client.env.Muber.Net.VersionCheck
-    vc.Receive("Test New", { "V", "A", "99.0.0" })
-    vc.Receive("Test Old", { "V", "A", "0.0.1" })
+    vc.Receive("Test New", { "V", "1", "A", "99.0.0" })
+    vc.Receive("Test Old", { "V", "1", "A", "0.0.1" })
     T.settle(world)
     T.eq(#Warnings(client), 0, "a beta client warns about nothing")
     T.eq(next(client.env.MuberDB.versionNotified), nil, "no peer is recorded")
@@ -53,7 +53,7 @@ T.test("a peer on a suffixed version is ignored", function()
     T.settle(world)
 
     local count = #VersionPackets(client)
-    client.env.Muber.Net.VersionCheck.Receive("Test Beta", { "V", "A", "2.0.0-" })
+    client.env.Muber.Net.VersionCheck.Receive("Test Beta", { "V", "1", "A", "2.0.0-" })
     T.settle(world)
     T.eq(#Warnings(client), 0, "a suffixed peer version warns nothing")
     T.eq(next(client.env.MuberDB.versionNotified), nil, "a suffixed peer is not recorded")
@@ -127,13 +127,13 @@ T.test("warn-once per peer and version, expired memory re-warns, a changed versi
     local rememberFor = 3 * 24 * 60 * 60
 
     -- Hearing the newer peer's version warns once and records it.
-    vc.Receive("Test New", { "V", "A", "2.0.0" })
+    vc.Receive("Test New", { "V", "1", "A", "2.0.0" })
     T.eq(#Warnings(client), 1, "the outdated client is warned")
     local record = db.versionNotified["testnew"]
     T.ok(record and record.version == "2.0.0", "the peer version is recorded")
 
     -- Hearing the same fresh version again only refreshes the memory.
-    vc.Receive("Test New", { "V", "A", "2.0.0" })
+    vc.Receive("Test New", { "V", "1", "A", "2.0.0" })
     T.eq(#Warnings(client), 1, "the same version does not warn twice")
 
     -- A memory older than the 3-day window re-warns on the next hearing.
@@ -142,19 +142,19 @@ T.test("warn-once per peer and version, expired memory re-warns, a changed versi
     local before = db.versionNotified["testnew"].at
     db.versionNotified["testnew"].at = util.Now() - rememberFor - 60
     world:advance(1)
-    vc.Receive("Test New", { "V", "A", "2.0.0" })
+    vc.Receive("Test New", { "V", "1", "A", "2.0.0" })
     T.eq(#Warnings(client), 2, "the expired memory re-warns")
     T.ok(db.versionNotified["testnew"].at > before, "the re-warn refreshes the memory")
 
     -- A different, newer version re-warns and replaces the record.
-    vc.Receive("Test New", { "V", "A", "3.0.0" })
+    vc.Receive("Test New", { "V", "1", "A", "3.0.0" })
     T.eq(#Warnings(client), 3, "a changed version re-warns")
     T.eq(db.versionNotified["testnew"].version, "3.0.0", "the record follows the peer")
 
     -- An older peer draws no warning and no record, but a jittered reply
     -- with our own version.
     local count = #VersionPackets(client)
-    vc.Receive("Test Slowpoke", { "V", "A", "0.0.1" })
+    vc.Receive("Test Slowpoke", { "V", "1", "A", "0.0.1" })
     T.settle(world)
     T.eq(#Warnings(client), 3, "an older version does not warn")
     T.eq(db.versionNotified["testslowpoke"], nil, "an older peer is not recorded")

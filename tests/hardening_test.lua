@@ -10,7 +10,7 @@ T.test("W-21: Unpack rejects packets over 250 bytes instead of truncating them",
     local P = client.env.Muber.Protocol
     local long = "D~1~A~Stormwind City~SW:1~" .. string.rep("x", 260)
     T.eq(P.Unpack(long), nil, "an over-long packet is rejected")
-    T.ok(P.Unpack("D~A~0.1.0~1~Stormwind City~SW:1"), "a well-formed beacon still unpacks")
+    T.ok(P.Unpack("D~1~A~0.1.0~1~Stormwind City~SW:1"), "a well-formed beacon still unpacks")
     T.clean(world)
 end)
 
@@ -19,7 +19,7 @@ T.test("W-21: Unpack rejects a hello missing its active flag", function()
     local client = world:addClient("Solo")
     T.settle(world)
     local P = client.env.Muber.Protocol
-    T.eq(P.Unpack("H~A~Stormwind City~MAGE~60"), nil, "a five-field hello is malformed")
-    T.ok(P.Unpack("H~A~Stormwind City~MAGE~60~1"), "a six-field hello unpacks")
+    T.eq(P.Unpack("H~1~A~Stormwind City~MAGE~60"), nil, "a six-field hello is malformed")
+    T.ok(P.Unpack("H~1~A~Stormwind City~MAGE~60~1"), "a seven-field hello unpacks")
     T.clean(world)
 end)

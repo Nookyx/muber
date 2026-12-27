@@ -29,7 +29,7 @@ local function BuildHello(active)
         if ok then level = UtilMod.Num(value, 0, 100) or 0 end
     end
     return {
-        "H", UtilMod.FactionCode(),
+        "H", ConstantsMod.ProtocolVersion, UtilMod.FactionCode(),
         UtilMod.ZoneName(), UtilMod.PlayerClassToken() or "UNKNOWN",
         tostring(level or 0), active and "1" or "0",
     }
@@ -65,7 +65,7 @@ end
 
 function Presence.SendGoodbye()
     if not MuberDB or not MuberDB.network then return false end
-    local fields = { "G", UtilMod.FactionCode() }
+    local fields = { "G", ConstantsMod.ProtocolVersion, UtilMod.FactionCode() }
     local sent = 0
     if TransportMod.OnNetwork() and TransportMod.SendChannel(fields, "channel:G") then sent = sent + 1 end
 
@@ -105,8 +105,8 @@ function Presence.SetEnabled(enabled)
 end
 
 function Presence.Receive(sender, fields, distribution)
-    if fields[2] ~= UtilMod.FactionCode() then return false end
-    local active = fields[6] == "1" -- only an explicit "1" is active; a short hello is malformed, not online
+    if fields[3] ~= UtilMod.FactionCode() then return false end
+    local active = fields[7] == "1" -- only an explicit "1" is active; a short hello is malformed, not online
     if not active then
         if NS.State and NS.State.presence then NS.State.presence[UtilMod.NameKey(sender)] = nil end
         NS.Mod("Core.Net.Discovery").ForgetDirect(sender)
@@ -116,10 +116,10 @@ function Presence.Receive(sender, fields, distribution)
 
     local entry = {
         name = sender,
-        faction = fields[2],
-        zone = fields[3] or "Unknown",
-        class = fields[4] or "UNKNOWN",
-        level = tonumber(fields[5]) or 0,
+        faction = fields[3],
+        zone = fields[4] or "Unknown",
+        class = fields[5] or "UNKNOWN",
+        level = tonumber(fields[6]) or 0,
         seen = Now(),
         via = distribution,
     }
@@ -135,7 +135,7 @@ function Presence.Receive(sender, fields, distribution)
 end
 
 function Presence.ReceiveGoodbye(sender, fields)
-    if fields[2] ~= UtilMod.FactionCode() then return false end
+    if fields[3] ~= UtilMod.FactionCode() then return false end
     local key = UtilMod.NameKey(sender)
     if NS.State and NS.State.presence then NS.State.presence[key] = nil end
     if NS.State and NS.State.listings then NS.State.listings[key] = nil end

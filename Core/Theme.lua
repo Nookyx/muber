@@ -18,9 +18,7 @@ local ConstantsMod = NS.Mod("Core.Constants")
 
 local Themes = {
     {
-        -- The original shipped palette: the literals before the
-        -- renames, so Classic appearance with Default reads exactly
-        -- like the previous window. Its Modern surface set is a
+        -- The base palette. Its Modern surface set is a
         -- neutral mid-grey, with a grey accent.
         name = "Default", label = "Default",
         tokens = {
@@ -97,17 +95,7 @@ function Theme.Label(name)
     return Themes[1].label
 end
 
--- Pre-rename saved values read as their rename everywhere, so a save
--- written while a palette carried an old name keeps working even if
--- it slips past Database.Initialize's pre-mapping.
-local function alias(name)
-    if name == "Classic" or name == "Light" then return "Default" end
-    if name == "High Contrast" then return "Dark" end
-    return name
-end
-
 function Theme.Get(name)
-    name = alias(name)
     for _, entry in ipairs(Themes) do
         if entry.name == name then return entry.tokens end
     end
@@ -123,7 +111,7 @@ function Theme.Current()
 end
 
 function Theme.CurrentName()
-    local saved = alias(MuberDB and MuberDB.settings and MuberDB.settings.theme)
+    local saved = MuberDB and MuberDB.settings and MuberDB.settings.theme
     for _, entry in ipairs(Themes) do
         if entry.name == saved then return saved end
     end

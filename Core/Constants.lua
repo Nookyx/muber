@@ -8,6 +8,7 @@ NS.Constants = Constants
 
 NS.Name = ADDON_NAME or "Muber"
 NS.Version = "0.20.1-beta.1"
+NS.ProtocolVersion = "1" -- wire field-layout gate; Inbox drops version mismatches.
 NS.AddonMessagePrefix = "MUBER" -- Intentionally distinct from Wuber's WUBER prefix.
 NS.InterfaceVersion = 16001
 NS.NetworkChannel = "MuberNet" -- Muber's own hidden channel; independent from WuberNet.
@@ -285,6 +286,7 @@ NS.RequestSounds = {
 NS.DefaultRequestSoundKit = "IG_PLAYER_INVITE"
 
 NS.Defaults = {
+    schemaVersion = 1,
     online = false,
     free = false,
     defaultPrice = 1,
@@ -385,6 +387,7 @@ NS.Defaults = {
 
 -- Public module data for dependency-declared consumers.
 Constants.Version = NS.Version
+Constants.ProtocolVersion = NS.ProtocolVersion
 Constants.AddonMessagePrefix = NS.AddonMessagePrefix
 Constants.InterfaceVersion = NS.InterfaceVersion
 Constants.NetworkChannel = NS.NetworkChannel

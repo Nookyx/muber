@@ -13,6 +13,7 @@ local PresenceMod = NS.Mod("Core.Net.Presence")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
 local BootstrapMod = NS.Mod("Core.Net.Bootstrap")
 local ConstantsMod = NS.Mod("Core.Constants")
+local ProtocolModVersion = ConstantsMod.ProtocolVersion
 
 local function PrefixRegistered()
     local api = C_ChatInfo and C_ChatInfo.IsAddonMessagePrefixRegistered
@@ -25,12 +26,12 @@ end
 
 local function LocalProtocolTest()
     local packet = ProtocolMod.Pack({
-        "H", UtilMod.Faction() == "Alliance" and "A" or "H",
+        "H", ProtocolModVersion, UtilMod.Faction() == "Alliance" and "A" or "H",
         UtilMod.ZoneName(), UtilMod.PlayerClassToken() or "UNKNOWN", "37", "1",
     })
     if not packet then return false end
     local fields = ProtocolMod.Unpack(packet)
-    return fields ~= nil and fields[1] == "H" and fields[6] == "1"
+    return fields ~= nil and fields[1] == "H" and fields[2] == ProtocolModVersion and fields[7] == "1"
 end
 
 local function Age(at)

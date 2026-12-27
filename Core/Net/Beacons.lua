@@ -15,6 +15,7 @@ local TransportMod = NS.Mod("Core.Net.Transport")
 local PresenceMod = NS.Mod("Core.Net.Presence")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
 local ServicesMod = NS.Mod("Services.PortalServices")
+local ProtocolModVersion = ConstantsMod.ProtocolVersion
 
 local riderKeep = ConstantsMod.Network.RiderKeep
 local queryQuiet = ConstantsMod.Network.QueryQuiet
@@ -73,45 +74,46 @@ function Beacons.BuildBeacon()
     local summary = ServicesMod.PortalSummary()
     if summary == "" then return nil end
     local fields = {
-        "D", UtilMod.FactionCode(), NS.Version,
+        "D", ProtocolModVersion, UtilMod.FactionCode(), NS.Version,
         ChannelFlag(), UtilMod.ZoneName(), summary,
     }
-    -- The additive Muber Eats tail. Field 7 is food, field 8
+    -- The additive Muber Eats tail. Field 8 is food, field 9
     -- water: "" when the driver offers nothing, "0" when offered free,
     -- else the provider's price string. Both fields ride together once
     -- either offer stands, so the tail shape stays stable; with neither
-    -- offered the beacon keeps exactly six fields.
+    -- offered the beacon keeps exactly seven fields.
     --
-    -- Field 9 is the single global driver note ("" never rides:
+    -- Field 10 is the single global driver note ("" never rides:
     -- empty means no note). When the note rides without Muber Eats offers,
-    -- fields 7/8 ride as "" placeholders so the tail slots stay contiguous
-    -- (no nil holes before field 9); with nothing configured at all the
-    -- beacon stays at six fields, exactly as before.
+    -- fields 8/9 ride as "" placeholders so the tail slots stay contiguous
+    -- (no nil holes before field 10); with nothing configured at all the
+    -- beacon stays at seven fields, exactly as before.
     local offerFood = MuberDB and MuberDB.offerFood
     local offerWater = MuberDB and MuberDB.offerWater
     local note = MuberDB and MuberDB.note
     if type(note) ~= "string" or note == "" then note = nil end
     if offerFood or offerWater then
-        fields[7] = offerFood and MuberEatsWirePrice("foodPrice") or ""
-        fields[8] = offerWater and MuberEatsWirePrice("waterPrice") or ""
+        fields[8] = offerFood and MuberEatsWirePrice("foodPrice") or ""
+        fields[9] = offerWater and MuberEatsWirePrice("waterPrice") or ""
     elseif note then
-        fields[7] = ""
         fields[8] = ""
+        fields[9] = ""
     end
-    if note then fields[9] = note end
-    -- Field 10 is the driver's average rating ("" never rides: no reviews
+    if note then fields[10] = note end
+    -- Field 11 is the driver's average rating ("" never rides: no reviews
     -- means the field is simply absent). When it rides without the offers or
     -- note, the earlier tail slots ride as "" placeholders so the tail stays
-    -- contiguous (no nil holes before field 10).
+    -- contiguous (no nil holes before field 11).
     local rating = RatingWire()
     if rating then
-        if not fields[7] then fields[7] = "" end
         if not fields[8] then fields[8] = "" end
         if not fields[9] then fields[9] = "" end
-        fields[10] = rating
-        -- Field 11 is the review count behind the average (additive:
-        -- a beacon without it renders the bare average as before).
-        fields[11] = tostring(tonumber(MuberDB.stats.provider.reviewsReceived) or 0)
+        if not fields[10] then fields[10] = "" end
+        fields[11] = rating
+        -- Field 12 is the review count behind the average (additive:
+        -- older clients ignore it, and a beacon without it renders the
+        -- bare average as before).
+        fields[12] = tostring(tonumber(MuberDB.stats.provider.reviewsReceived) or 0)
     end
     return fields
 end
@@ -178,7 +180,7 @@ end
 
 function Beacons.SendOffline()
     if TransportMod and TransportMod.CancelQueuedPrefix then TransportMod.CancelQueuedPrefix("channel:D") end
-    local fields = { "X", UtilMod.FactionCode() }
+    local fields = { "X", ProtocolModVersion, UtilMod.FactionCode() }
     local channelOK = TransportMod.SendChannel(fields, "channel:X")
     local whisperCount = SendToRiders(fields, 24)
     lastBeaconSignature = nil
@@ -191,17 +193,17 @@ function Beacons.PingChannel(force)
     local now = Now()
     if not force and now - lastChannelQueryAt < ConstantsMod.Network.QueryQuiet then return false end
     lastChannelQueryAt = now
-    local fields = { "Q", UtilMod.FactionCode() }
+    local fields = { "Q", ProtocolModVersion, UtilMod.FactionCode() }
     return TransportMod.SendChannel(fields, "channel:Q")
 end
 
 function Beacons.SendWhisperQuery(target)
-    local fields = { "Q", UtilMod.FactionCode() }
+    local fields = { "Q", ProtocolModVersion, UtilMod.FactionCode() }
     return TransportMod.SendWhisper(target, fields, "query:" .. string.lower(target))
 end
 
 function Beacons.HeardQuery(sender, fields, distribution)
-    if fields[2] ~= UtilMod.FactionCode() then return end
+    if fields[3] ~= UtilMod.FactionCode() then return end
     local now = Now()
     if distribution == "WHISPER" then
         local key = UtilMod.NameKey(sender) or string.lower(sender)

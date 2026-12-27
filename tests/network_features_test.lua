@@ -15,7 +15,7 @@ T.test("the beacon carries Muber Eats offers and they land on the listing", func
     T.settle(world)
     local Beacons = mage.env.Muber.Net.Beacons
     local beacon = Beacons.BuildBeacon()
-    T.eq(#beacon, 6, "nothing rides before the muberEats are configured")
+    T.eq(#beacon, 7, "nothing rides before the muberEats are configured")
 
     -- The My Portals checkboxes are the only writers of the offer state; the
     -- service setter broadcasts the new beacon, so the customer hears it the
@@ -26,8 +26,8 @@ T.test("the beacon carries Muber Eats offers and they land on the listing", func
     T.ok(mageServices.SetMuberEatsPrice("water", "2"))
     T.settle(world)
     beacon = Beacons.BuildBeacon()
-    T.eq(beacon[7], "1", "checked food with an empty price rides the eats default")
-    T.eq(beacon[8], "2", "the water price rides as a string")
+    T.eq(beacon[8], "1", "checked food with an empty price rides the eats default")
+    T.eq(beacon[9], "2", "the water price rides as a string")
 
     local listing = customer.env.Muber.State.listings.testa
     T.ok(listing, "the customer has the listing")
@@ -53,16 +53,16 @@ T.test("the beacon carries the driver note and it lands on the listing", functio
     T.settle(world)
     local Beacons = mage.env.Muber.Net.Beacons
     local beacon = Beacons.BuildBeacon()
-    T.eq(#beacon, 6, "nothing rides before the note is set")
+    T.eq(#beacon, 7, "nothing rides before the note is set")
 
     local mageServices = mage.env.Muber.Services
     T.ok(mageServices.SetNote("Back alley teleports"))
     T.settle(world)
     beacon = Beacons.BuildBeacon()
-    T.eq(#beacon, 9, "the note rides with placeholder Muber Eats fields")
-    T.eq(beacon[7], "", "the Muber Eats slot rides empty with only a note")
-    T.eq(beacon[8], "", "the water slot rides empty with only a note")
-    T.eq(beacon[9], "Back alley teleports", "the note rides as field 9")
+    T.eq(#beacon, 10, "the note rides with placeholder Muber Eats fields")
+    T.eq(beacon[8], "", "the Muber Eats slot rides empty with only a note")
+    T.eq(beacon[9], "", "the water slot rides empty with only a note")
+    T.eq(beacon[10], "Back alley teleports", "the note rides as field 10")
 
     local listing = customer.env.Muber.State.listings.testa
     T.ok(listing, "the customer has the listing")
@@ -73,9 +73,9 @@ T.test("the beacon carries the driver note and it lands on the listing", functio
     T.ok(mageServices.SetMuberEatsPrice("water", "2"))
     T.settle(world)
     beacon = Beacons.BuildBeacon()
-    T.eq(#beacon, 9, "note and offers ride together")
-    T.eq(beacon[8], "2", "the water price keeps its slot")
-    T.eq(beacon[9], "Back alley teleports", "the note keeps its slot")
+    T.eq(#beacon, 10, "note and offers ride together")
+    T.eq(beacon[9], "2", "the water price keeps its slot")
+    T.eq(beacon[10], "Back alley teleports", "the note keeps its slot")
     listing = customer.env.Muber.State.listings.testa
     T.eq(listing.food, nil, "no food offer is invented")
     T.eq(listing.water, "2", "the water offer still lands")
@@ -86,7 +86,7 @@ T.test("the beacon carries the driver note and it lands on the listing", functio
     T.ok(mageServices.SetMuberEats("water", false))
     T.settle(world)
     beacon = Beacons.BuildBeacon()
-    T.eq(#beacon, 6, "a cleared note rides nothing")
+    T.eq(#beacon, 7, "a cleared note rides nothing")
     listing = customer.env.Muber.State.listings.testa
     T.eq(listing.note, nil, "a cleared note disappears from the listing")
     T.clean(world)
@@ -303,7 +303,7 @@ T.test("the beacon carries the driver's average rating as field 11", function()
     T.settle(world)
     local Beacons = mage.env.Muber.Net.Beacons
     local beacon = Beacons.BuildBeacon()
-    T.eq(#beacon, 6, "no rating rides before the first review")
+    T.eq(#beacon, 7, "no rating rides before the first review")
 
     -- Fold a rating locally, the way HandleReview does: two reviews,
     -- seven points, an average of 3.5.
@@ -312,12 +312,12 @@ T.test("the beacon carries the driver's average rating as field 11", function()
     T.ok(mage.env.Muber.Services.BroadcastListing(true))
     T.settle(world)
     beacon = Beacons.BuildBeacon()
-    T.eq(#beacon, 11, "the rating rides alone with placeholder tail slots")
-    T.eq(beacon[7], "", "the food slot rides empty with only a rating")
-    T.eq(beacon[8], "", "the water slot rides empty with only a rating")
-    T.eq(beacon[9], "", "the note slot rides empty with only a rating")
-    T.eq(beacon[10], "3.5", "the average rides as one decimal")
-    T.eq(beacon[11], "2", "the review count rides as field 11")
+    T.eq(#beacon, 12, "the rating rides alone with placeholder tail slots")
+    T.eq(beacon[8], "", "the food slot rides empty with only a rating")
+    T.eq(beacon[9], "", "the water slot rides empty with only a rating")
+    T.eq(beacon[10], "", "the note slot rides empty with only a rating")
+    T.eq(beacon[11], "3.5", "the average rides as one decimal")
+    T.eq(beacon[12], "2", "the review count rides as field 12")
 
     local listing = customer.env.Muber.State.listings.testa
     T.ok(listing, "the customer has the listing")

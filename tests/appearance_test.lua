@@ -1,5 +1,5 @@
 -- Phase 1: Appearance and Theme axes, merged geometry,
--- surface tokens, and the schema 21 settings defaults.
+-- surface tokens, and the settings defaults.
 
 local T = ...
 
@@ -31,6 +31,7 @@ T.test("fresh database carries the axis defaults", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
+    T.eq(client.env.MuberDB.schemaVersion, 1, "schema stamped to 1")
     T.eq(client.env.MuberDB.settings.theme, "Default", "theme defaults to Default")
     T.eq(client.env.MuberDB.settings.appearance, "Classic", "appearance defaults to Classic")
     T.clean(world)
@@ -71,7 +72,7 @@ T.test("every palette carries the Modern surface tokens", function()
     T.eq(theme.Get("Default").WindowTint[1], 1, "Default tints at full brightness")
     T.eq(theme.Get("Default").PanelFill[4], 0.45, "Default panel fill at its original alpha")
     T.eq(theme.Get("Default").RowFill[4], 0.35, "Default row fill at its original alpha")
-    T.eq(theme.Get("Light").WindowTint[1], 1, "Get(Light) aliases to Default")
+    T.eq(theme.Get("Light").WindowTint[1], 1, "Get(Light) falls back to Default")
     T.eq(theme.Get("Light").PanelFill[4], 0.45, "Get(Light) reads Default tokens")
     T.clean(world)
 end)
@@ -157,7 +158,7 @@ T.test("every palette carries the Modern surface tokens", function()
     T.eq(theme.Get("Default").WindowTint[1], 1, "Default tints at full brightness")
     T.eq(theme.Get("Default").PanelFill[4], 0.45, "Default panel fill at its original alpha")
     T.eq(theme.Get("Default").RowFill[4], 0.35, "Default row fill at its original alpha")
-    T.eq(theme.Get("Light").WindowTint[1], 1, "Get(Light) aliases to Default")
+    T.eq(theme.Get("Light").WindowTint[1], 1, "Get(Light) falls back to Default")
     T.eq(theme.Get("Light").PanelFill[4], 0.45, "Get(Light) reads Default tokens")
     T.clean(world)
 end)

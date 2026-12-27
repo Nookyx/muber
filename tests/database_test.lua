@@ -6,6 +6,7 @@ T.test("fresh database gets defaults", function()
     local client = world:addClient("Alice")
     T.settle(world)
     local db = client.env.MuberDB
+    T.eq(db.schemaVersion, 1)
     T.eq(db.defaultPrice, 1)
     T.eq(db.earnings, 0)
     T.eq(db.stats.provider.portals, 0) -- stats root

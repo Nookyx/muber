@@ -1,4 +1,6 @@
--- SavedVariables lifecycle: defaults plus shape sanitization on load.
+-- SavedVariables lifecycle: defaults plus shape sanitization on load,
+-- stamped with the current schema version. A future schema bump adds its
+-- migration here; there are no legacy migrations yet.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
@@ -172,6 +174,7 @@ function Database.Initialize()
         MuberDB.freeStashDefaultPrice = UtilMod.ClampGold(MuberDB.freeStashDefaultPrice, 1)
     end
     MuberDB.online = false -- Advertising always requires an explicit action after login.
+    MuberDB.schemaVersion = ConstantsMod.Defaults.schemaVersion
 
     -- Unanswered requests do not survive a login: incoming "New" and
     -- outgoing "Pending" records expire, settled ones are kept.

@@ -23,11 +23,8 @@ function Appearance.Names()
 end
 
 -- The canonical name for a saved value: an unknown or missing value
--- reads as Classic, the shipped appearance. The pre-rename name
--- "Default" reads as Classic, so a save written before the rename
--- keeps working even if it slips past Database.Initialize.
+-- reads as Classic, the shipped appearance.
 function Appearance.Get(name)
-    if name == "Default" then name = "Classic" end
     for _, entry in ipairs(Appearances) do
         if entry.name == name then return entry.name end
     end
