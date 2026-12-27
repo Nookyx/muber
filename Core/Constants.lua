@@ -6,17 +6,14 @@ _G.Muber = NS
 local Constants = NS.Module("Core.Constants", {})
 NS.Constants = Constants
 
-NS.Name = ADDON_NAME or "Muber"
 NS.Version = "0.20.1-beta.5"
 NS.ProtocolVersion = "1" -- wire field-layout gate; Inbox drops version mismatches.
 NS.AddonMessagePrefix = "MUBER" -- Intentionally distinct from Wuber's WUBER prefix.
-NS.InterfaceVersion = 16001
 NS.NetworkChannel = "MuberNet" -- Muber's own hidden channel; independent from WuberNet.
 NS.ListingTTL = 150
 NS.WhisperListingTTL = 660
 NS.HeartbeatSeconds = 60
 NS.BeaconJitterSeconds = 10
-NS.ScanReplyCooldown = 15
 NS.RequestLimit = 25
 -- The My Portals Requests pool size. The band fits ten 28px rows from
 -- -248 down to the -524 content bottom; when more requests are pending the
@@ -28,12 +25,9 @@ NS.NoteMaxChars = 48 -- the driver note's text cap (input box and SanitizeNote).
 NS.ZoneMaxChars = 48 -- zone name cap; a longer zone truncates to this and never errors.
 NS.PriceMaxGold = 9.99 -- highest gold price; portals run single-digit gold or sub-gold cents.
 NS.Network = {
-    DriverTTL = 150,
-    WhisperDriverTTL = 660,
     RiderKeep = 330,
     QueryQuiet = 15,
     QueryRoundMax = 8,
-    QueryRoundStep = 1,
     QueryCap = 16,
     QueryCapWindow = 70,
     QueryGap = 45,
@@ -233,10 +227,6 @@ NS.PresenceDots = {
     Paused = "friends-status-away",
 }
 
--- Mage blue: the mage class color (#3FC7EB) that every list carries for
--- driver and customer names, so a mage name reads the same wherever one
--- identifies a person. UI-only; the wire never reads it.
-NS.MageNameColor = "|cff3FC7EB"
 
 -- The selection gold (#ffd100): the table headers, the selection borders and
 -- the tab underline all carry it, and every gold amount in the UI renders in
@@ -389,7 +379,6 @@ NS.Defaults = {
 Constants.Version = NS.Version
 Constants.ProtocolVersion = NS.ProtocolVersion
 Constants.AddonMessagePrefix = NS.AddonMessagePrefix
-Constants.InterfaceVersion = NS.InterfaceVersion
 Constants.NetworkChannel = NS.NetworkChannel
 Constants.ListingTTL = NS.ListingTTL
 Constants.WhisperListingTTL = NS.WhisperListingTTL
@@ -402,7 +391,6 @@ function Constants.ListingTTLFor(listing)
 end
 Constants.HeartbeatSeconds = NS.HeartbeatSeconds
 Constants.BeaconJitterSeconds = NS.BeaconJitterSeconds
-Constants.ScanReplyCooldown = NS.ScanReplyCooldown
 Constants.RequestLimit = NS.RequestLimit
 Constants.MaxVisibleRequests = NS.MaxVisibleRequests
 Constants.MaxAddonMessageLength = NS.MaxAddonMessageLength
@@ -429,6 +417,5 @@ Constants.FavoriteIcon = NS.FavoriteIcon
 Constants.RemoveIcon = NS.RemoveIcon
 Constants.PresenceTTL = NS.PresenceTTL
 Constants.PresenceDots = NS.PresenceDots
-Constants.MageNameColor = NS.MageNameColor
 Constants.GoldColor = NS.GoldColor
 Constants.GoldCode = NS.GoldCode
