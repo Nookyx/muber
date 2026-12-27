@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.20
+
+- MUB-134 fix round: the Find rate label no longer wraps. Its width is computed from the actual text length (7px per character) with wrapping disabled, and the five stars reposition from that width, so the row stays one clean line "Rate <driver>: <stars>" hugging short names and shifting right only as far as long names need. The seed's first two Accepted rides now use a short name ("Al") and a maximum-length 12-character name ("Qwertyuiop12") to verify both ends in game. UI-only; no wire or saved-variable change.
+
 ## 0.19.0-beta.19
 
 - MUB-134 fix round: the "Driver note" label on My Portals is white instead of the gold-by-default font object. The playtest seed now plants three Accepted unrated rides (Seed Mages 2, 3 and 4) ahead of the Pending one, so rating them in game exercises the offline-drop advance: each artificial driver is unreachable, so each rating prints the offline line and the queue moves to the next. Seed-build only; no wire or saved-variable change.
