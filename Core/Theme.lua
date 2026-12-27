@@ -30,8 +30,8 @@ local Themes = {
             WindowTint = { 1, 1, 1 }, InsetTint = { 1, 1, 1 }, BorderTint = { 1, 1, 1 },
             Surface = { 0.137, 0.137, 0.137 }, SurfaceRaised = { 0.204, 0.204, 0.204 },
             SurfaceBar = { 0.165, 0.165, 0.165 }, Border = { 0.45, 0.45, 0.45 },
-            TextPrimary = { 0.95, 0.95, 0.95 }, TextSecondary = { 0.72, 0.72, 0.72 },
-            Accent = { 0.9, 0.9, 0.9 }, AccentText = { 0, 0, 0 },
+            TextPrimary = { 0.95, 0.95, 0.95 },
+            Accent = { 0.9, 0.9, 0.9 },
         },
     },
     {
@@ -45,8 +45,8 @@ local Themes = {
             WindowTint = { 0.55, 0.65, 1 }, InsetTint = { 0.45, 0.55, 0.95 }, BorderTint = { 0.7, 0.8, 1 },
             Surface = { 0.055, 0.075, 0.125 }, SurfaceRaised = { 0.137, 0.184, 0.322 },
             SurfaceBar = { 0.086, 0.114, 0.200 }, Border = { 0.200, 0.251, 0.431 },
-            TextPrimary = { 0.91, 0.925, 0.96 }, TextSecondary = { 0.604, 0.639, 0.722 },
-            Accent = { 0.498, 0.722, 1 }, AccentText = { 1, 1, 1 },
+            TextPrimary = { 0.91, 0.925, 0.96 },
+            Accent = { 0.498, 0.722, 1 },
         },
     },
     {
@@ -60,8 +60,8 @@ local Themes = {
             WindowTint = { 1, 0.78, 0.5 }, InsetTint = { 1, 0.82, 0.55 }, BorderTint = { 1, 0.85, 0.6 },
             Surface = { 0.102, 0.078, 0.055 }, SurfaceRaised = { 0.204, 0.149, 0.090 },
             SurfaceBar = { 0.165, 0.125, 0.075 }, Border = { 0.42, 0.322, 0.153 },
-            TextPrimary = { 0.96, 0.918, 0.839 }, TextSecondary = { 0.722, 0.666, 0.549 },
-            Accent = { 1, 0.812, 0.478 }, AccentText = { 1, 1, 1 },
+            TextPrimary = { 0.96, 0.918, 0.839 },
+            Accent = { 1, 0.812, 0.478 },
         },
     },
     {
@@ -75,8 +75,8 @@ local Themes = {
             WindowTint = { 0.6, 0.6, 0.6 }, InsetTint = { 0.55, 0.55, 0.55 }, BorderTint = { 1, 1, 1 },
             Surface = { 0.039, 0.039, 0.039 }, SurfaceRaised = { 0.122, 0.122, 0.122 },
             SurfaceBar = { 0.098, 0.098, 0.098 }, Border = { 0.45, 0.45, 0.45 },
-            TextPrimary = { 1, 1, 1 }, TextSecondary = { 0.72, 0.72, 0.72 },
-            Accent = { 1, 1, 1 }, AccentText = { 0, 0, 0 },
+            TextPrimary = { 1, 1, 1 },
+            Accent = { 1, 1, 1 },
         },
     },
 
@@ -153,6 +153,4 @@ function Theme.SurfaceRaised() return Theme.Current().SurfaceRaised end
 function Theme.SurfaceBar() return Theme.Current().SurfaceBar end
 function Theme.Border() return Theme.Current().Border end
 function Theme.TextPrimary() return Theme.Current().TextPrimary end
-function Theme.TextSecondary() return Theme.Current().TextSecondary end
 function Theme.Accent() return Theme.Current().Accent end
-function Theme.AccentText() return Theme.Current().AccentText end

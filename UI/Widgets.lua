@@ -125,8 +125,8 @@ end
 local FLAT_STATE_ASSET = 130871 -- interface/buttons/white8x8
 
 -- Black or white, whichever contrasts a fill: the shipped Accent
--- palettes are all bright, so a fixed white AccentText washed out
--- on the blue and amber accents. Luminance 0.5 is the split.
+-- palettes are all bright, so a fixed white label washed out on
+-- the blue and amber accents. Luminance 0.5 is the split.
 local function ContrastText(rgb)
     local luminance = 0.299 * rgb[1] + 0.587 * rgb[2] + 0.114 * rgb[3]
     if luminance > 0.5 then return { 0, 0, 0 } else return { 1, 1, 1 } end

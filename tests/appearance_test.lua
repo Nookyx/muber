@@ -62,7 +62,7 @@ T.test("every palette carries the Modern surface tokens", function()
     T.eq(theme.Names()[1], "Default", "Default is the first palette")
     for _, name in ipairs(theme.Names()) do
         local tokens = theme.Get(name)
-        for _, key in ipairs({ "Surface", "SurfaceRaised", "SurfaceBar", "Border", "TextPrimary", "TextSecondary", "Accent", "AccentText" }) do
+        for _, key in ipairs({ "Surface", "SurfaceRaised", "SurfaceBar", "Border", "TextPrimary", "Accent" }) do
             T.ok(tokens[key] ~= nil, name .. " carries " .. key)
         end
     end
