@@ -370,7 +370,6 @@ function Bookings.ReplyToRequest(requestOrIndex, accept)
         request.status = accept and "Accepted" or "Declined"
         request.responseTransport, request.updated = "ADDON", UtilMod.Now()
         if accept then
-            SoundsMod.PlayAcceptSound()
             PortalServicesMod.BumpStats("provider", "portals", portalCode)
             -- A booking that carried a Muber Eats request also counts
             -- as a Muber Eats served; a plain booking counts as the portal only.

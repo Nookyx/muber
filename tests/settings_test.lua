@@ -43,6 +43,27 @@ end)
 -- ---------------------------------------------------------------------------
 -- the request chime.
 
+T.test("accepting a request plays no chime", function()
+    local world = T.newWorld()
+    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local customer = world:addClient("B")
+    T.settle(world)
+
+    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.settle(world)
+    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.settle(world)
+    T.ok(mage.sounds and #mage.sounds >= 1, "the request chime played")
+
+    -- The accept itself is silent: only the incoming request chimes.
+    mage.sounds = {}
+    T.ok(mage.env.Muber.Services.ReplyToRequest(1, true))
+    T.settle(world)
+    T.eq(#mage.sounds, 0, "the accept played no sound")
+    T.eq(mage.env.Muber.Services.PlayAcceptSound, nil, "no accept-sound entry point")
+    T.clean(world)
+end)
+
 T.test("a new request chimes for the driver and the switch silences it", function()
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })

@@ -573,10 +573,6 @@ function Services.PlayRequestSound()
     return NS.Mod("Services.Sounds").PlayRequestSound()
 end
 
-function Services.PlayAcceptSound()
-    return NS.Mod("Services.Sounds").PlayAcceptSound()
-end
-
 function Services.PlaySoundTest(kit)
     return NS.Mod("Services.Sounds").PlaySoundTest(kit)
 end

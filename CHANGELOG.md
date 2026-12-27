@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Removed the accept chime: accepting a request is silent now. The
+  incoming-request chime (Settings request-sound kit) is unchanged.
+  No wire or saved-variable change.
+
 ## 0.20.1-beta.4
 
 - Internal: no behavior change. The booking flow and request-sound

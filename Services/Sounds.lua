@@ -47,16 +47,6 @@ function Sounds.PlayRequestSound()
     return PlaySoundKit(Sounds.ResolveRequestSoundKit())
 end
 
--- Distinct accept chime (Quest Complete) so an accepted booking
--- reads differently from the incoming-request chime. Same guards:
--- driver-only, the request-sound switch, guarded sound APIs.
-function Sounds.PlayAcceptSound()
-    if not UtilMod.IsMage() then return false end
-    local settings = MuberDB and MuberDB.settings
-    if not settings or not settings.requestSound then return false end
-    return PlaySoundKit("IG_QUEST_LIST_COMPLETE")
-end
-
 -- Audition for the Settings Play button: plays the given kit, or the
 -- resolved saved kit with none, regardless of the on/off switch, so the
 -- player can hear a candidate before choosing it.
