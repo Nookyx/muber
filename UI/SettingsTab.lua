@@ -213,15 +213,17 @@ function UI:BuildSettingsTab(addTab)
     self:BuildThemePopup(settings, self.themeButtonX, self.themeButtonY)
     self:UpdateThemePopup()
     if AppearanceMod.IsModern() then
-        -- One raised card for the whole tab: 12px above the Network
-        -- header, ending 8px below the version label, inset 4px on
-        -- the left and right of the content so no text or control
-        -- sits on the border. No inter-section dividers: the section
-        -- headers carry the grouping. Drawn last on the BACKGROUND
-        -- layer so controls stay above the fill. CreateBoxedPanel
-        -- takes a positive height measured downward from the top.
-        local cardTop = networkHeaderY - 12
-        local cardBottom = y - 96
+        -- One raised card for the whole tab: 20px above the Network
+        -- header so the heading sits clearly inside it, ending 24px
+        -- below the version label's top so the label clears the
+        -- bottom strip, inset 4px on the left and right of the
+        -- content so no text or control sits on the border. No
+        -- inter-section dividers: the section headers carry the
+        -- grouping. Drawn last on the BACKGROUND layer so controls
+        -- stay above the fill. CreateBoxedPanel takes a positive
+        -- height measured downward from the top.
+        local cardTop = networkHeaderY - 20
+        local cardBottom = y - 112
         self.settingsCard = WidgetsMod.CreateBoxedPanel(settings, 4, cardTop, 1240, cardTop - cardBottom, nil)
     end
 end

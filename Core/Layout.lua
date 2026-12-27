@@ -67,8 +67,16 @@ function Layout.Geometry(appearance)
         g.ContentLeft, g.ContentTop = 16, -100
         g.ContentWidth, g.ContentHeight = 1248, 620
         g.HeaderHeight, g.TabRowHeight = 52, 34
-        g.FindListWidth, g.FindViewport = 1248, 242
-        g.FindRowPitch, g.FindRowHeight = 36, 32
+        -- Row pitch and height match Classic exactly (30/26): the
+        -- taller Modern header and tab row already cost vertical
+        -- space, so inflating the rows only hid more listings.
+        -- The viewport fills from the list top (-89) to 1px above
+        -- the request card (-392): 10 full rows, the most the
+        -- Modern tab can show without clamping the card against
+        -- the manual note. The list width leaves the 16px
+        -- scrollbar inside the 1280 window (16 + 12 + 1228 + 16).
+        g.FindListWidth, g.FindViewport = 1228, 302
+        g.FindRowPitch, g.FindRowHeight = 30, 26
         g.FindRequestCardTop, g.FindRequestCardHeight = 492, 196
         g.FavoritesRowPitch, g.FavoritesRowHeight = 48, 44
     end

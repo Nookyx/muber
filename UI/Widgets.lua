@@ -121,14 +121,17 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
     local button
     if modern() then
         button = CreateFrame("Button", nil, parent)
-        local raised = ThemeMod.SurfaceRaised()
+        local surface = ThemeMod.Surface()
         local accent = ThemeMod.Accent()
         button:SetNormalTexture(FLAT_STATE_ASSET)
         button:SetHighlightTexture(FLAT_STATE_ASSET)
         button:SetPushedTexture(FLAT_STATE_ASSET)
         local normal = button:GetNormalTexture()
         normal:SetAllPoints(button)
-        normal:SetColorTexture(raised[1], raised[2], raised[3], 1)
+        -- Surface, one step darker than the SurfaceRaised a card
+        -- fills with: a secondary button on a card must read as a
+        -- button, not melt into the fill behind it.
+        normal:SetColorTexture(surface[1], surface[2], surface[3], 1)
         local hover = button:GetHighlightTexture()
         hover:SetAllPoints(button)
         hover:SetColorTexture(accent[1], accent[2], accent[3], 0.15)

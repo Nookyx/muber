@@ -246,7 +246,17 @@ function UI:RefreshStats()
             for index = 1, #pool do
                 local line = column.lines[index]
                 if line then
-                    local x = (line.icon or line.atlas) and (AppearanceMod.IsModern() and STATS_MODERN_COLUMN_X[column.key] or STATS_COLUMN_X[column.key]) or STATS_COIN_X[column.key]
+                    local x
+                    if line.icon or line.atlas then
+                        x = AppearanceMod.IsModern() and STATS_MODERN_COLUMN_X[column.key] or STATS_COLUMN_X[column.key]
+                    elseif AppearanceMod.IsModern() then
+                        -- Icon-less subheaders ("Per city:") start on
+                        -- the divider line in Modern, not on the coin
+                        -- margin left of it.
+                        x = STATS_MODERN_DIVIDER_X[column.key]
+                    else
+                        x = STATS_COIN_X[column.key]
+                    end
                     pool[index]:ClearAllPoints()
                     pool[index]:SetPoint("TOPLEFT", pool[index]:GetParent(), "TOPLEFT", x, ys[index])
                     pool[index]:SetText(line.text)
