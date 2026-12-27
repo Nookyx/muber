@@ -236,13 +236,13 @@ T.test("MUB-56 v3: the city rows align with the icons and the subheader shares t
     T.eq(ui.statsLines.rider[5].points[1][4], 640, "the rider subheader shares the icon margin")
 
     -- The icon centers vertically on the label line through its anchor:
-    -- CENTER-to-LEFT of the label, its center 14px left of the label's
-    -- left edge (the 16px icon then starts on the coin margin).
+    -- CENTER-to-LEFT of the label, its center 10px left of the label's
+    -- left edge (the 16px icon then clears the Modern card border).
     local icon = ui.statsIcons.provider[2]
     T.eq(icon.points[1][1], "CENTER", "the icon centers on the label line")
     T.eq(icon.points[1][2], ui.statsLines.provider[2], "the icon anchors to its label")
     T.eq(icon.points[1][3], "LEFT", "the icon sits left of the label text")
-    T.eq(icon.points[1][4], -14, "the icon center clears the label by its half-width")
+    T.eq(icon.points[1][4], -10, "the icon center clears the label by its half-width")
     T.eq(icon.points[1][5], 0, "the icon shares the label's vertical centre")
     T.clean(world)
 end)

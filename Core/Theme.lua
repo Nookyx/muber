@@ -4,10 +4,9 @@
 -- InsetTint, BorderTint) multiply the BasicFrameTemplateWithInset
 -- textures via SetVertexColor; PanelFill, RowFill and Rune drive the
 -- boxed-panel fill, the data-row fill and the faint rune layer.
--- Classic reproduces the original shipped literals (full-brightness
--- tints, panel and row fills at their original alphas); Dark is the
--- darkened variant of the same neutral palette. Every theme fades
--- the rune layer in at the shared alpha.
+-- Default reproduces the original shipped literals (full-brightness
+-- tints, panel and row fills at their original alphas). Every theme
+-- fades the rune layer in at the shared alpha.
 -- Layout tokens (the draft Find geometry) live with the tabs and
 -- are shared by every theme.
 local ADDON_NAME, NS = ...
@@ -20,18 +19,22 @@ local ConstantsMod = NS.Mod("Core.Constants")
 
 local Themes = {
     {
-        name = "Dark", label = "Dark",
+        -- The original shipped palette: the literals before the
+        -- renames, so Classic appearance with Default reads exactly
+        -- like the pre-MUB-134 window. Its Modern surface set is a
+        -- neutral mid-grey, with a grey accent.
+        name = "Default", label = "Default",
         tokens = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "3FC7EB", Positive = "78c778", Negative = "cc7777",
             Warning = "ffcc66", Dim = "888888",
-            Hairline = { 1, 1, 1, 0.25 }, PanelFill = { 0, 0, 0, 0.55 }, PanelBorder = { 1, 1, 1, 0.25 }, RowFill = { 0, 0, 0, 0.45 }, Rune = { 0.7, 0.75, 0.85, 0.30 },
+            Hairline = { 1, 1, 1, 0.25 }, PanelFill = { 0, 0, 0, 0.45 }, PanelBorder = { 1, 1, 1, 0.25 }, RowFill = { 0, 0, 0, 0.35 }, Rune = { 0.7, 0.75, 0.85, 0.30 },
             Hover = { 1, 1, 1, 0.12 },
-            WindowTint = { 0.55, 0.55, 0.55 }, InsetTint = { 0.5, 0.5, 0.5 }, BorderTint = { 0.7, 0.7, 0.7 },
-            Surface = { 0.078, 0.078, 0.078 }, SurfaceRaised = { 0.137, 0.137, 0.137 },
-            SurfaceBar = { 0.122, 0.122, 0.122 }, Border = { 0.35, 0.35, 0.35 },
-            TextPrimary = { 0.93, 0.93, 0.93 }, TextSecondary = { 0.65, 0.65, 0.65 },
-            Accent = { 0.85, 0.85, 0.85 }, AccentText = { 0, 0, 0 },
+            WindowTint = { 1, 1, 1 }, InsetTint = { 1, 1, 1 }, BorderTint = { 1, 1, 1 },
+            Surface = { 0.137, 0.137, 0.137 }, SurfaceRaised = { 0.204, 0.204, 0.204 },
+            SurfaceBar = { 0.165, 0.165, 0.165 }, Border = { 0.45, 0.45, 0.45 },
+            TextPrimary = { 0.95, 0.95, 0.95 }, TextSecondary = { 0.72, 0.72, 0.72 },
+            Accent = { 0.9, 0.9, 0.9 }, AccentText = { 0, 0, 0 },
         },
     },
     {
@@ -65,7 +68,7 @@ local Themes = {
         },
     },
     {
-        name = "High Contrast", label = "High Contrast",
+        name = "Dark", label = "Dark",
         tokens = {
             Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
             Mage = "6fd8ff", Positive = "8fe08f", Negative = "e08f8f",
@@ -79,26 +82,7 @@ local Themes = {
             Accent = { 1, 1, 1 }, AccentText = { 0, 0, 0 },
         },
     },
-    {
-        -- The original Classic palette: the shipped literals before it
-        -- was renamed Dark, so Default appearance with Classic reads
-        -- exactly like the pre-MUB-134 window. Its Modern surface set
-        -- is a neutral mid-grey, lighter than Dark's near-black set
-        -- (the old full-brightness tints), with a grey accent.
-        name = "Classic", label = "Classic",
-        tokens = {
-            Gold = ConstantsMod.GoldColor, GoldCode = ConstantsMod.GoldCode,
-            Mage = "3FC7EB", Positive = "78c778", Negative = "cc7777",
-            Warning = "ffcc66", Dim = "888888",
-            Hairline = { 1, 1, 1, 0.25 }, PanelFill = { 0, 0, 0, 0.45 }, PanelBorder = { 1, 1, 1, 0.25 }, RowFill = { 0, 0, 0, 0.35 }, Rune = { 0.7, 0.75, 0.85, 0.30 },
-            Hover = { 1, 1, 1, 0.12 },
-            WindowTint = { 1, 1, 1 }, InsetTint = { 1, 1, 1 }, BorderTint = { 1, 1, 1 },
-            Surface = { 0.137, 0.137, 0.137 }, SurfaceRaised = { 0.204, 0.204, 0.204 },
-            SurfaceBar = { 0.165, 0.165, 0.165 }, Border = { 0.45, 0.45, 0.45 },
-            TextPrimary = { 0.95, 0.95, 0.95 }, TextSecondary = { 0.72, 0.72, 0.72 },
-            Accent = { 0.9, 0.9, 0.9 }, AccentText = { 0, 0, 0 },
-        },
-    },
+
 }
 
 function Theme.Names()
@@ -114,11 +98,17 @@ function Theme.Label(name)
     return Themes[1].label
 end
 
--- The pre-rename saved value reads as its rename everywhere, so a
--- save written while the palette was called Light keeps working even
--- if it slips past Database.Initialize's pre-mapping.
+-- Pre-rename saved values read as their rename everywhere, so a save
+-- written while a palette carried an old name keeps working even if
+-- it slips past Database.Initialize's pre-mapping.
+local function alias(name)
+    if name == "Classic" or name == "Light" then return "Default" end
+    if name == "High Contrast" then return "Dark" end
+    return name
+end
+
 function Theme.Get(name)
-    if name == "Light" then name = "Classic" end
+    name = alias(name)
     for _, entry in ipairs(Themes) do
         if entry.name == name then return entry.tokens end
     end
@@ -126,7 +116,7 @@ function Theme.Get(name)
 end
 
 -- The saved theme, sanitized by Database.Initialize against Names();
--- an unknown or missing value reads as Dark here as well, so a
+-- an unknown or missing value reads as Default here as well, so a
 -- corrupt save can never leave the UI token-less.
 function Theme.Current()
     local saved = MuberDB and MuberDB.settings and MuberDB.settings.theme
@@ -134,8 +124,7 @@ function Theme.Current()
 end
 
 function Theme.CurrentName()
-    local saved = MuberDB and MuberDB.settings and MuberDB.settings.theme
-    if saved == "Light" then saved = "Classic" end
+    local saved = alias(MuberDB and MuberDB.settings and MuberDB.settings.theme)
     for _, entry in ipairs(Themes) do
         if entry.name == saved then return saved end
     end

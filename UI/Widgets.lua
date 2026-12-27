@@ -135,17 +135,6 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
         local pushed = button:GetPushedTexture()
         pushed:SetAllPoints(button)
         pushed:SetColorTexture(accent[1], accent[2], accent[3], 0.25)
-        -- Buttons carry no SetTextColor of their own: the text color
-        -- lives on the button's FontString (SimpleButtonAPI). Every
-        -- Modern button gets one: AccentText on the accent-filled
-        -- primary, TextPrimary on the raised secondary, or the flat
-        -- text reads as the client's light default and vanishes on
-        -- bright surfaces.
-        local fontString = type(button.GetFontString) == "function" and button:GetFontString() or nil
-        if fontString then
-            local textColor = primary and ThemeMod.AccentText() or ThemeMod.TextPrimary()
-            fontString:SetTextColor(textColor[1], textColor[2], textColor[3])
-        end
         if primary then
             normal:SetColorTexture(accent[1], accent[2], accent[3], 1)
         end
@@ -155,6 +144,22 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
     button:SetSize(width, height)
     button:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
     button:SetText(text)
+    if modern() then
+        -- Buttons carry no SetTextColor of their own: the text color
+        -- lives on the button's FontString (SimpleButtonAPI). Color it
+        -- only after SetText: the client creates the FontString on the
+        -- first SetText, so GetFontString() before that returns nil
+        -- and the color silently lands nowhere. Every Modern button
+        -- gets one: AccentText on the accent-filled primary,
+        -- TextPrimary on the raised secondary, or the flat text
+        -- reads as the client's light default and vanishes on
+        -- bright surfaces.
+        local fontString = type(button.GetFontString) == "function" and button:GetFontString() or nil
+        if fontString then
+            local textColor = primary and ThemeMod.AccentText() or ThemeMod.TextPrimary()
+            fontString:SetTextColor(textColor[1], textColor[2], textColor[3])
+        end
+    end
     button:SetScript("OnClick", Widgets.SafeClick(callback))
     Widgets.SetControlTooltip(button, tooltip or ("Click to " .. tostring(text) .. "."))
     return button
@@ -166,9 +171,12 @@ end
 -- divider below the header row, 6px clear of the first data row.
 function Widgets.AddHeader(parent, text, x, y, width)
     if modern() then
-        local accent = ThemeMod.Accent()
+        -- Modern headers keep the shared gold (the Classic skin's
+        -- header color), uppercased for the flat look; the Accent
+        -- stays for interactive controls, not for headings.
         local label = Widgets.CreateLabel(parent, (text or ""):upper(), x, y, width, "GameFontNormal")
-        label:SetTextColor(accent[1], accent[2], accent[3])
+        local gold = ThemeMod.Gold()
+        label:SetTextColor(gold[1], gold[2], gold[3])
         return label
     end
     local label = Widgets.CreateLabel(parent, text, x, y, width, "GameFontNormal")

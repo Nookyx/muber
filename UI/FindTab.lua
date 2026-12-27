@@ -77,12 +77,6 @@ local FAV_COL_X = 1180
 -- Row cells: three portal slots plus food and water, packed in offer
 -- order into one shared pool.
 local CELL_MAX = 5
--- The status value reserves the width of the longest connected string
--- ("Connected NNN drivers") so the chain pinned to the right margin
--- never moves between states, even while the value reads the shorter
--- "Disconnected" (MUB-63).
-local STATUS_VALUE_WIDTH = 230
-
 -- Find tab request panel: portal check rows (left column) and Muber
 -- Eats checks (right column), split by a vertical hairline. Rows run
 -- top to down at one pitch under their gold headings; each row is a
@@ -298,140 +292,6 @@ function UI:BuildFindTab(addTab)
     -- frame starts at window y 100, so convert to tab-relative.
     REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = (modern and -(geo.FindRequestCardTop - 100) or geo.FindRequestCardTop), geo.FindRequestCardHeight
 
-    -- The status row reads as one labelled line (MUB-63) on the left:
-    -- the golden "MuberNet Status:" label at the status font size, the
-    -- state value right of it, and the Connect/Disconnect toggle right
-    -- of the value. The presence circle anchors RIGHT-to-LEFT on the
-    -- label: the label's LEFT edge midpoint is its vertical centre, so
-    -- the circle stays centred at any font height. The label
-    -- auto-sizes to its text; the value reserves the longest connected
-    -- string's width (STATUS_VALUE_WIDTH) instead, so the toggle right
-    -- of it never moves between states.
-    self.muberNetLabel = AddHeader(find, "MuberNet Status:", 37, -6, nil)
-    self.statusDot = find:CreateTexture(nil, "ARTWORK")
-    self.statusDot:SetSize(19, 19)
-    self.statusDot:SetPoint("RIGHT", self.muberNetLabel, "LEFT", -6, 0)
-    self.statusText = CreateLabel(find, "Not connected to MuberNet", 0, 0, STATUS_VALUE_WIDTH, "GameFontNormal")
-    self.statusText:ClearAllPoints()
-    self.statusText:SetPoint("LEFT", self.muberNetLabel, "RIGHT", 6, 0)
-    self.connectButton = CreateButton(find, "Disconnect", 0, 0, 110, 24, function()
-        if TransportMod.OnNetwork() then
-            NS.Mod("Core.Commands").Disconnect()
-        else
-            NS.Mod("Core.Commands").Connect()
-        end
-    end, "Disconnect from MuberNet: stop all Muber traffic and stop offering portals. Reconnect here; offering restarts only from My Portals.")
-    self.connectButton:ClearAllPoints()
-    self.connectButton:SetPoint("LEFT", self.statusText, "RIGHT", 10, 0)
-    if modern then
-        -- Three bands (Appendix A.2): the status row above, row 1 with
-        -- the search field, destination chips and Scan on one 40px
-        -- line, row 2 with Price, the two checks and Rating chained
-        -- from the left margin. Same controls and state as Default.
-        self.scanButton = CreateButton(find, "Scan", geo.ContentWidth - 88, -42, 76, 40, function() ServicesMod.ScanForMages() end,
-            "Ask the network for Drivers offering portals.")
-        self.findFilter = nil
-        self.filterButtons = {}
-        self.findSearchEdit = CreateFrame("EditBox", nil, find, "InputBoxTemplate")
-        self.findSearchEdit:SetSize(494, 40)
-        self.findSearchEdit:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -42)
-        self.findSearchEdit:SetAutoFocus(false)
-        self.findSearchEdit:SetMaxLetters(48)
-        self.findSearchEdit:SetScript("OnEditFocusLost", SafeClick(function(self)
-            UI.findSearchQuery = self:GetText()
-            UI:Refresh()
-        end))
-        self.findSearchEdit:SetScript("OnTextChanged", SafeClick(function(self)
-            UI.findSearchQuery = self:GetText()
-            UI:Refresh()
-        end))
-        self.findSearchEdit:SetScript("OnEnterPressed", SafeClick(function(self)
-            UI.findSearchQuery = self:GetText()
-            UI:Refresh()
-            self:ClearFocus()
-        end))
-        SetControlTooltip(self.findSearchEdit, "Search drivers by name or zone.")
-        local chipX = 612
-        local allButton = CreateButton(find, "All", chipX, -42, 40, 40, function()
-            UI.findFilter = nil
-            UI:Refresh()
-        end, "Show every Driver, regardless of destination.")
-        chipX = chipX + 46
-        self.filterButtons[#self.filterButtons + 1] = {
-            code = nil, button = allButton, border = AddSelectionBorder(allButton, 40, 40),
-        }
-        for _, portal in ipairs(ConstantsMod.Portals) do
-            if portal.faction == UtilMod.Faction() then
-                local button = CreateFrame("Button", nil, find)
-                button:SetSize(40, 40)
-                button:SetPoint("TOPLEFT", find, "TOPLEFT", chipX, -42)
-                button:RegisterForClicks("LeftButtonUp")
-                local icon = button:CreateTexture(nil, "ARTWORK")
-                icon:SetSize(24, 24)
-                icon:SetPoint("CENTER", button, "CENTER")
-                icon:SetTexture(portal.icon)
-                local code = portal.code
-                button:SetScript("OnClick", SafeClick(function()
-                    UI.findFilter = code
-                    local key = UI.selectedMage and UtilMod.NameKey(UI.selectedMage)
-                    local listing = key and NS.State.listings[key]
-                    if listing and listing.prices and listing.prices[code] ~= nil then
-                        UI.selectedPortal = code
-                    end
-                    UI:Refresh()
-                end))
-                SetControlTooltip(button, "Show only Drivers offering a portal to " .. portal.name .. ".")
-                self.filterButtons[#self.filterButtons + 1] = {
-                    code = code, button = button, border = AddSelectionBorder(button, 40, 40),
-                    icon = icon,
-                }
-                chipX = chipX + 46
-            end
-        end
-        -- Row 2, chained from the left margin on one 24px line.
-        local priceLabel = AddHeader(find, "Price", 12, -88, nil)
-        self.priceDropdown = BuildFilterDropdown(find, priceLabel, 6, -88, 110,
-            { { key = "Any", label = "Any" }, { key = "Free", label = "Free" }, { key = "1", label = "<=1g" }, { key = "2", label = "<=2g" } },
-            function() return (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any" end,
-            function(key) MuberDB.settings.findPriceFilter = key; UI:Refresh() end,
-            "Filter drivers by price: Any, Free, or at most 1g / 2g.")
-        self.findHereOnlyCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
-        self.findHereOnlyCheck:SetSize(24, 24)
-        self.findHereOnlyCheck:ClearAllPoints()
-        self.findHereOnlyCheck:SetPoint("LEFT", self.priceDropdown.button, "RIGHT", 12, 0)
-        self.findHereOnlyCheck:SetPoint("TOP", find, "TOP", 0, -88)
-        self.findHereOnlyCheck:SetScript("OnClick", SafeClick(function()
-            UI.findHereOnly = not UI.findHereOnly
-            UI:Refresh()
-        end))
-        SetControlTooltip(self.findHereOnlyCheck, "Show only Drivers in your current zone.")
-        self.findHereOnlyLabel = CreateLabel(find, "In your zone only", 0, 0, 110, "GameFontHighlight")
-        self.findHereOnlyLabel:ClearAllPoints()
-        self.findHereOnlyLabel:SetPoint("LEFT", self.findHereOnlyCheck, "RIGHT", 4, 0)
-        self.findFavFirstCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
-        self.findFavFirstCheck:SetSize(24, 24)
-        self.findFavFirstCheck:ClearAllPoints()
-        self.findFavFirstCheck:SetPoint("LEFT", self.findHereOnlyLabel, "RIGHT", 6, 0)
-        self.findFavFirstCheck:SetPoint("TOP", find, "TOP", 0, -88)
-        self.findFavFirstCheck:SetScript("OnClick", SafeClick(function()
-            UI.findFavoritesFirst = not UI.findFavoritesFirst
-            UI:Refresh()
-        end))
-        SetControlTooltip(self.findFavFirstCheck, "List favorite drivers before everyone else.")
-        self.findFavFirstLabel = CreateLabel(find, "Favorites first", 0, 0, 120, "GameFontHighlight")
-        self.findFavFirstLabel:ClearAllPoints()
-        self.findFavFirstLabel:SetPoint("LEFT", self.findFavFirstCheck, "RIGHT", 4, 0)
-        self.ratingLabel = AddHeader(find, "Rating", 0, 0, nil)
-        self.ratingLabel:ClearAllPoints()
-        -- LEFT only: the label's midpoint rides the 24px check row
-        -- beside it (a second TOP anchor would lift it off the row).
-        self.ratingLabel:SetPoint("LEFT", self.findFavFirstLabel, "RIGHT", 12, 0)
-        self.ratingDropdown = BuildFilterDropdown(find, self.ratingLabel, 6, -88, 90,
-            { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
-            function() return UI.findRatingFilter or "Any" end,
-            function(key) UI.findRatingFilter = key; UI:Refresh() end,
-            "Filter drivers by average rating.")
-    else
         self.scanButton = CreateButton(find, "Scan", CONTENT_WIDTH - 88, -36, 76, 24, function() ServicesMod.ScanForMages() end,
             "Ask the network for Drivers offering portals.")
 
@@ -582,7 +442,6 @@ function UI:BuildFindTab(addTab)
             function() return UI.findRatingFilter or "Any" end,
             function(key) UI.findRatingFilter = key; UI:Refresh() end,
             "Filter drivers by average rating.")
-    end
 
     -- Column headers over the list, yellow, with a hairline divider
     -- between the header row and the first listing. Each header anchors
@@ -590,7 +449,7 @@ function UI:BuildFindTab(addTab)
     -- the header text starts at the same absolute x as the cells below.
     -- The section headers ("In your zone" / "Elsewhere") render inside
     -- the scroll child above each group, below these.
-    local headerY = modern and -124 or -66
+    local headerY = -66
     self.findHeaders = {
         AddHeader(find, "Mage", 12 + NAME_COL_X, headerY, NAME_COL_WIDTH),
         AddHeader(find, "Zone", 12 + ZONE_COL_X, headerY, ZONE_COL_WIDTH),
@@ -606,7 +465,7 @@ function UI:BuildFindTab(addTab)
     -- The divider sits 16px below the header top edge (4px of clearance
     -- under the taller GameFontNormal header box), and the first data row
     -- starts 6px below the divider: the standard table gap.
-    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, modern and -132 or -82)
+    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -82)
     local hairline = ThemeMod.Hairline()
     findHeaderDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.findHeaderDivider = findHeaderDivider
@@ -617,7 +476,7 @@ function UI:BuildFindTab(addTab)
     -- here, at creation time.
     local mageScroll = CreateFrame("ScrollFrame", nil, find, "UIPanelScrollFrameTemplate")
     mageScroll:SetSize(LIST_WIDTH, LIST_VIEWPORT)
-    mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, modern and -138 or -89)
+    mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -89)
     mageScroll:EnableMouseWheel(true)
     local mageScrollChild = CreateFrame("Frame", nil, mageScroll)
     mageScroll:SetScrollChild(mageScrollChild)
@@ -861,49 +720,32 @@ function UI:BuildFindTab(addTab)
     -- content's left margin, inside the content bottom (-644).
     self.manualNote = CreateLabel(find,
         "Portal casting, grouping, and payment remain manual.",
-        12, modern and -612 or -638, LIST_WIDTH, "GameFontDisable")
+        12, modern and -600 or -638, LIST_WIDTH, "GameFontDisable")
 end
 
 function UI:RefreshFind()
-    -- Status line: the Blizzard presence circle plus the connection text.
-    -- Untinted atlases (colors baked into the art) instead of the
-    -- old neon SetColorTexture square; same mapping as Blizzard's
-    -- SocialUIUtil presence icons. N counts every current listing and
-    -- ignores the destination filter. The Connect/Disconnect toggle right
-    -- of the value mirrors the channel state (MUB-63): the label and the
-    -- tooltip flip with it, and the tooltip keeps explaining why network
-    -- presence and portal offering are separate controls. The instance
-    -- pause takes precedence over both readings: while paused
-    -- inside a dungeon, raid or battleground the yellow away dot reads
-    -- "temporarily off", never the red offline one, and the toggle keeps
-    -- mirroring the channel, because the client stays joined while paused.
+    -- The header status bubble: the Blizzard presence circle (untinted
+    -- atlases, colors baked into the art) plus the connection text, the
+    -- single indicator for both appearances. N counts every current
+    -- listing and ignores the destination filter. The instance pause
+    -- takes precedence over both readings: while paused inside a
+    -- dungeon, raid or battleground the yellow away dot reads
+    -- "Paused", never the red offline one, and the Connect/Disconnect
+    -- toggle keeps mirroring the channel, because the client stays
+    -- joined while paused.
     local allListings = ServicesMod.ListingsSorted()
     if TransportMod.instancePaused then
         self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Paused)
-        -- Yellow, the same colour the booking rows use for Pending and
-        -- Queued: the pause is a waiting state, not a failure.
-        self.statusText:SetText("|cffffff00Paused - Disabled in Instances|r")
+        self.statusPillText:SetText("Paused")
     elseif TransportMod.OnNetwork() then
         self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Online)
-        -- Green, the same colour the My Portals offering-state label uses
-        -- for OFFERING, so both tabs read the same state the same way.
-        self.statusText:SetText(ThemeMod.PositiveCode() .. "Connected " .. #allListings .. " drivers|r")
+        self.statusPillText:SetText("Connected (" .. #allListings .. " drivers)")
     else
         self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Offline)
-        self.statusText:SetText(ThemeMod.NegativeCode() .. "Disconnected|r")
+        self.statusPillText:SetText("Disconnected")
     end
-    -- The Modern shell pill mirrors this same reading, plain text only.
-    if self.statusPillText then
-        if TransportMod.instancePaused then
-            self.statusPillText:SetText("Paused")
-        elseif TransportMod.OnNetwork() then
-            self.statusPillText:SetText("Connected " .. #allListings .. " drivers")
-        else
-            self.statusPillText:SetText("Disconnected")
-        end
-    end
-    -- The toggle mirrors the channel state (MUB-63), including while
-    -- paused: the client is still joined, so the button stays "Disconnect".
+    -- The toggle mirrors the channel state, including while paused:
+    -- the client is still joined, so the button stays "Disconnect".
     if TransportMod.OnNetwork() then
         self.connectButton:SetText("Disconnect")
         SetControlTooltip(self.connectButton,

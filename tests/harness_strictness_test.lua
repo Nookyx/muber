@@ -51,7 +51,11 @@ T.test("harness strictness: SetTextColor is FontString-only, not a Button method
     local button = ui.tabs.find.button
     local ok = pcall(function() button:SetTextColor(1, 1, 1) end)
     T.eq(ok, false, "Button:SetTextColor errors like the client")
-    local okFont = pcall(function() button:GetFontString():SetTextColor(1, 1, 1) end)
-    T.eq(okFont, true, "the button's FontString takes SetTextColor")
+    -- The FontString exists only after SetText, like the client.
+    local fresh = client.env.CreateFrame("Button", nil, ui.frame)
+    T.eq(fresh:GetFontString(), nil, "GetFontString before SetText returns nil")
+    fresh:SetText("Test")
+    local okFont = pcall(function() fresh:GetFontString():SetTextColor(1, 1, 1) end)
+    T.eq(okFont, true, "the button's FontString takes SetTextColor once SetText ran")
     T.clean(world)
 end)

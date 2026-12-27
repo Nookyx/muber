@@ -414,16 +414,17 @@ T.test("the window content spans the full width", function()
     T.eq(scan.width, 76, "Scan width")
     T.eq(scan.points[1][4] + scan.width, 1240, "Scan's right edge reaches the right margin")
 
-    -- Status row (MUB-63): the golden "MuberNet Status:" label, the value
-    -- text right of it, the 19px dot anchored to the label, and the
-    -- Connect/Disconnect toggle right of the value.
-    T.eq(ui.muberNetLabel.width, nil, "the status label auto-sizes to its text (MUB-63)")
-    T.eq(ui.statusDot.width, 19, "the status dot is the native 19px circle")
-    T.eq(ui.statusDot.height, 19, "the status dot is square")
-    T.eq(ui.statusText.width, 230, "the status value reserves the connected string's width so the toggle never moves (MUB-63)")
-    T.eq(ui.statusText.points[1][5], 0, "the value centers on the label line")
-    T.eq(ui.statusText.fontObject, "GameFontNormal", "the status value uses the larger font")
-    T.ok(ui.connectButton, "the status row carries the connect toggle")
+    -- Status bubble: the presence dot and text inside one top-right
+    -- bubble, with the Connect/Disconnect toggle chaining left of it.
+    T.eq(ui.statusDot.width, 12, "the bubble dot is 12px")
+    T.eq(ui.statusDot.height, 12, "the bubble dot is square")
+    T.eq(ui.statusDot.points[1][1], "LEFT", "the dot anchors by its left edge")
+    T.eq(ui.statusDot.points[1][2], ui.statusPill, "the dot anchors to the bubble")
+    T.eq(ui.statusDot.points[1][5], 0, "the dot shares the bubble's vertical centre")
+    T.eq(ui.statusPillText.points[1][2], ui.statusDot, "the bubble text chains right of the dot")
+    T.eq(ui.connectButton.points[1][1], "LEFT", "the toggle chains left of the bubble")
+    T.eq(ui.connectButton.points[1][2], ui.statusPill, "the toggle anchors to the bubble")
+    T.eq(ui.connectButton.points[1][4], -10, "the toggle keeps its 10px gap to the bubble")
 
     -- Find list: the scroll area, the rows and the columns reach the margin.
     T.eq(ui.mageScroll.width, 1228, "the mage list spans the content width")

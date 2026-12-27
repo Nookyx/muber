@@ -134,7 +134,11 @@ function frameMeta:GetHighlightTexture() return self._highlightTex end
 function frameMeta:GetDisabledTexture() return self._disabledTex end
 -- Buttons own one FontString for their label; cache it so the
 -- text color persists across SetText calls like on the client.
+-- The client creates the FontString on the first SetText, so
+-- GetFontString() before that returns nil: a factory that colors
+-- the text before setting it silently colors nothing in game.
 function frameMeta:GetFontString()
+    if not self._hasText then return nil end
     if not self._fontString then
         self._fontString = self:CreateFontString(nil, "OVERLAY")
     end
@@ -158,7 +162,7 @@ function frameMeta:SetNormalAtlas(atlas) self.normalAtlas = atlas end
 function frameMeta:RegisterForClicks(...) self.clicksRegistered = { ... } end
 function frameMeta:GetText() return self.text end
 function frameMeta:SetTextColor(...) self.textColor = { ... } end
-function frameMeta:SetText(text) self.text = text; self:InvalidateLayout() end
+function frameMeta:SetText(text) self.text = text; self._hasText = true; self:InvalidateLayout() end
 function frameMeta:SetFormattedText(format, ...)
     local text = string.format(tostring(format), ...)
     self.text = text

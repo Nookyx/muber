@@ -48,10 +48,10 @@ end)
 T.test("Modern Statistics ride-history header and divider sit inside their card", function()
     local world = T.newWorld()
     local _, ui = openModern(world, "Solo", { spells = ALLIANCE_MAGE_SPELLS })
-    -- Card top is tab -380; header 12px below it, first line 12px below
+    -- Card top is tab -344; header 12px below it, first line 12px below
     -- the divider (16px below the header).
-    T.eq(ui.statsExtraHeader.points[1][5], -368, "ride-history header inside the card")
-    T.eq(ui.statsExtraLines[1].points[1][5], -392, "first ride-history line inside the card")
+    T.eq(ui.statsExtraHeader.points[1][5], -356, "ride-history header inside the card")
+    T.eq(ui.statsExtraLines[1].points[1][5], -380, "first ride-history line inside the card")
     T.clean(world)
 end)
 

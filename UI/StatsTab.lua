@@ -56,7 +56,7 @@ function UI:BuildStatsTab(addTab)
     -- "stats", so selection and refresh dispatch are unchanged.
     local stats = addTab("stats", "Statistics", tabIcons.Stats)
     local modern = AppearanceMod.IsModern()
-    local headerY, dividerY, firstRowY, linePitch = modern and -24 or -14, modern and -40 or -30, modern and -48 or -37, modern and 28 or STATS_LINE_PITCH
+    local headerY, dividerY, firstRowY, linePitch = modern and -24 or -14, modern and -40 or -30, modern and -48 or -37, STATS_LINE_PITCH
 
     -- MUB-56: gold column headers over hairline dividers, the same
     -- treatment the Find, My Portals and Favorites tables use. The side
@@ -69,11 +69,14 @@ function UI:BuildStatsTab(addTab)
     self.statsHeaderDividers = {}
     for _, key in ipairs({ "provider", "rider" }) do
         local divider = stats:CreateTexture(nil, "ARTWORK")
-        divider:SetSize(600, 1)
+        -- Inset 8px from each Modern card edge (provider card 12..616,
+        -- rider card 632..1236) so the divider never runs past its
+        -- card. Classic keeps its full 600px divider at the coin x.
+        divider:SetSize(modern and 588 or 600, 1)
         -- The divider sits 16px below the header top edge (4px of clearance
         -- under the taller GameFontNormal header box), and the first data
         -- row starts 6px below the divider: the standard table gap.
-        divider:SetPoint("TOPLEFT", stats, "TOPLEFT", STATS_COIN_X[key], dividerY)
+        divider:SetPoint("TOPLEFT", stats, "TOPLEFT", modern and (STATS_COIN_X[key] + 8) or STATS_COIN_X[key], dividerY)
         local hairline = ThemeMod.Hairline()
         divider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.statsHeaderDividers[key] = divider
@@ -99,32 +102,35 @@ function UI:BuildStatsTab(addTab)
             -- taller line than GameFontHighlight has).
             local icon = stats:CreateTexture(nil, "ARTWORK")
             icon:SetSize(16, 16)
-            icon:SetPoint("CENTER", label, "LEFT", -14, 0)
+            icon:SetPoint("CENTER", label, "LEFT", -10, 0)
             icon:Hide()
             self.statsIcons[key][index] = icon
         end
     end
 
     -- Ride history (outgoing requests) below the two stat columns.
-    -- Modern: the card starts at -380, so the header sits 12px below
-    -- its top (like the two stat cards) and the divider 16px below
-    -- the header; Default keeps its uncarded offsets.
-    self.statsExtraHeader = AddHeader(stats, "Ride history", STATS_COLUMN_X.provider, modern and -368 or -300, 600)
+    -- Modern: the stat cards end at -332 and the ride-history card
+    -- starts 12px below at -344, so the header sits 12px below its
+    -- top and the divider 16px below the header; Classic keeps its
+    -- uncarded offsets.
+    self.statsExtraHeader = AddHeader(stats, "Ride history", STATS_COLUMN_X.provider, modern and -356 or -300, 600)
     local extraDivider = stats:CreateTexture(nil, "ARTWORK")
-    extraDivider:SetSize(1228, 1)
-    extraDivider:SetPoint("TOPLEFT", stats, "TOPLEFT", 12, modern and -384 or -316)
+    -- Inset 8px from the Modern card edges (12..1236); Classic keeps
+    -- its full-width divider.
+    extraDivider:SetSize(modern and 1208 or 1228, 1)
+    extraDivider:SetPoint("TOPLEFT", stats, "TOPLEFT", modern and 20 or 12, modern and -372 or -316)
     local hairline = ThemeMod.Hairline()
     extraDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.statsExtraLines = {}
     for index = 1, 8 do
-        local label = CreateLabel(stats, "", STATS_COLUMN_X.provider, (modern and -392 or -323) - (index - 1) * linePitch, 1228, "GameFontHighlight")
+        local label = CreateLabel(stats, "", STATS_COLUMN_X.provider, (modern and -380 or -323) - (index - 1) * linePitch, 1228, "GameFontHighlight")
         label:Hide()
         self.statsExtraLines[index] = label
     end
     if modern then
-        WidgetsMod.CreateBoxedPanel(stats, 12, -12, 604, 356, nil)
-        WidgetsMod.CreateBoxedPanel(stats, 632, -12, 604, 356, nil)
-        WidgetsMod.CreateBoxedPanel(stats, 12, -380, 1228, 192, nil)
+        WidgetsMod.CreateBoxedPanel(stats, 12, -12, 604, 320, nil)
+        WidgetsMod.CreateBoxedPanel(stats, 632, -12, 604, 320, nil)
+        WidgetsMod.CreateBoxedPanel(stats, 12, -344, 1224, 200, nil)
     end
 end
 

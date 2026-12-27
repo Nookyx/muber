@@ -1043,11 +1043,11 @@ T.test("MUB-54: the request box is a hairline border with padded content", funct
 
     local box = ui.requestBox
     T.ok(box, "the request section carries a box handle")
-    -- Dark backs the box in a dark neutral at 0.55 alpha; the border
+    -- Default backs the box in a dark neutral at 0.45 alpha; the border
     -- still takes the divider hairline color.
     T.ok(box.fill, "the box carries a backfill")
-    T.eq(box.fill.colorTexture[1], 0, "the Dark fill is black")
-    T.eq(box.fill.colorTexture[4], 0.55, "the Dark fill sits at 0.55 alpha")
+    T.eq(box.fill.colorTexture[1], 0, "the Default fill is black")
+    T.eq(box.fill.colorTexture[4], 0.45, "the Default fill sits at 0.45 alpha")
 
     -- Four 1px border strips in the divider hairline color.
     T.eq(#box.borders, 4, "the box carries four border strips")

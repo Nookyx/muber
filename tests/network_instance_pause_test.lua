@@ -170,16 +170,13 @@ T.test("the Find status line shows the paused state with the away dot", function
     local ui = openWindow(mage)
 
     enterInstance(world, mage, "pvp")
-    T.ok(ui.statusText.text:find("Paused - Disabled in Instances", 1, true),
-        "the paused status is shown: " .. tostring(ui.statusText.text))
-    T.ok(ui.statusText.text:find("ffffff00", 1, true),
-        "the paused text uses the waiting yellow: " .. tostring(ui.statusText.text))
+    T.eq(ui.statusPillText.text, "Paused", "the bubble shows the paused state")
     T.eq(ui.statusDot.atlas, "friends-status-away", "the away dot, not the red offline one")
     T.eq(ui.connectButton.text, "Disconnect", "the toggle still mirrors the channel state")
 
     leaveInstance(world, mage)
-    T.ok(ui.statusText.text:find("Connected ", 1, true),
-        "the status returns to connected: " .. tostring(ui.statusText.text))
+    T.ok(ui.statusPillText.text:find("Connected", 1, true),
+        "the bubble returns to connected: " .. tostring(ui.statusPillText.text))
     T.eq(ui.statusDot.atlas, "friends-status-online", "the online dot returns")
     T.clean(world)
 end)

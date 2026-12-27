@@ -225,10 +225,10 @@ function UI:BuildFavoritesTab(addTab)
     self.favSearchLabel:SetPoint("LEFT", self.favFilterLabel, "RIGHT", 6, 0)
     self.favSearchLabel:SetPoint("TOP", favorites, "TOP", 0, -12)
     self.favSearchEdit = CreateFrame("EditBox", nil, favorites, "InputBoxTemplate")
-    self.favSearchEdit:SetSize(modern and 284 or 200, modern and 40 or 24)
+    self.favSearchEdit:SetSize(200, 24)
     self.favSearchEdit:ClearAllPoints()
     self.favSearchEdit:SetPoint("LEFT", self.favSearchLabel, "RIGHT", 6, 0)
-    self.favSearchEdit:SetPoint("TOP", favorites, "TOP", 0, modern and -6 or -6)
+    self.favSearchEdit:SetPoint("TOP", favorites, "TOP", 0, -6)
     self.favSearchEdit:SetAutoFocus(false)
     self.favSearchEdit:SetMaxLetters(48)
     self.favSearchEdit:SetScript("OnEditFocusLost", SafeClick(function(self)
@@ -250,7 +250,7 @@ function UI:BuildFavoritesTab(addTab)
     self.favOnlineCheck:SetSize(24, 24)
     self.favOnlineCheck:ClearAllPoints()
     self.favOnlineCheck:SetPoint("LEFT", self.favSearchEdit, "RIGHT", 12, 0)
-    self.favOnlineCheck:SetPoint("TOP", favorites, "TOP", 0, modern and -14 or -6)
+    self.favOnlineCheck:SetPoint("TOP", favorites, "TOP", 0, -6)
     self.favOnlineCheck:SetScript("OnClick", SafeClick(function()
         UI.favOnlineOnly = not UI.favOnlineOnly
         UI:Refresh()
@@ -264,7 +264,7 @@ function UI:BuildFavoritesTab(addTab)
     self.favOfferingCheck:SetSize(24, 24)
     self.favOfferingCheck:ClearAllPoints()
     self.favOfferingCheck:SetPoint("LEFT", self.favOnlineLabel, "RIGHT", 12, 0)
-    self.favOfferingCheck:SetPoint("TOP", favorites, "TOP", 0, modern and -14 or -6)
+    self.favOfferingCheck:SetPoint("TOP", favorites, "TOP", 0, -6)
     self.favOfferingCheck:SetScript("OnClick", SafeClick(function()
         UI.favOfferingOnly = not UI.favOfferingOnly
         UI:Refresh()
@@ -278,7 +278,7 @@ function UI:BuildFavoritesTab(addTab)
     self.favRatingLabel:ClearAllPoints()
     self.favRatingLabel:SetPoint("LEFT", self.favOfferingLabel, "RIGHT", 12, 0)
     self.favRatingLabel:SetPoint("TOP", favorites, "TOP", 0, -12)
-    self.favRatingDropdown = WidgetsMod.CreateDropdown(favorites, self.favRatingLabel, 6, modern and -14 or -6, modern and 120 or 90,
+    self.favRatingDropdown = WidgetsMod.CreateDropdown(favorites, self.favRatingLabel, 6, -6, 90,
         { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
         function() return UI.favRatingFilter or "Any" end,
         function(key) UI.favRatingFilter = key; UI:Refresh() end,
@@ -297,24 +297,27 @@ function UI:BuildFavoritesTab(addTab)
     -- the content frame, and a header drawn on the content frame at the bare
     -- column x would sit 12px left of its cell.
     self.favHeaders = {
-        AddHeader(favorites, "Mage/Zone", FAV_NAME_X, modern and -54 or -48, FAV_NAME_WIDTH),
-        AddHeader(favorites, "Rating/Status", 12 + FAV_RS_X, modern and -54 or -48, 90),
-        AddHeader(favorites, "Note", 12 + FAV_NOTE_X, modern and -54 or -48, 400),
-        AddHeader(favorites, "Remove", 12 + FAV_REMOVE_X, modern and -54 or -48, 60),
+        AddHeader(favorites, "Mage/Zone", FAV_NAME_X, -48, FAV_NAME_WIDTH),
+        AddHeader(favorites, "Rating/Status", 12 + FAV_RS_X, -48, 120),
+        AddHeader(favorites, "Note", 12 + FAV_NOTE_X, -48, 400),
+        AddHeader(favorites, "Remove", 12 + FAV_REMOVE_X, -48, 60),
     }
+    -- "RATING/STATUS" uppercased is the widest header text; keep it on
+    -- one line inside its 120px width instead of folding.
+    self.favHeaders[2]:SetWordWrap(false)
     local favHeaderDivider = favorites:CreateTexture(nil, "ARTWORK")
     favHeaderDivider:SetSize(FAV_LIST_WIDTH, 1)
     -- The divider sits 16px below the header top edge (4px of clearance
     -- under the taller GameFontNormal header box), and the list starts 6px
     -- below the divider: the standard table gap.
-    favHeaderDivider:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, modern and -70 or -64)
+    favHeaderDivider:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -64)
     local hairline = ThemeMod.Hairline()
     favHeaderDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.favHeaderDivider = favHeaderDivider
 
     local favScroll = CreateFrame("ScrollFrame", nil, favorites, "UIPanelScrollFrameTemplate")
     favScroll:SetSize(FAV_LIST_WIDTH, FAV_VIEWPORT)
-    favScroll:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, modern and -77 or -71)
+    favScroll:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -71)
     favScroll:EnableMouseWheel(true)
     local favScrollChild = CreateFrame("Frame", nil, favScroll)
     favScroll:SetScrollChild(favScrollChild)

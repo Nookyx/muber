@@ -147,8 +147,10 @@ function UI:BuildSettingsTab(addTab)
     self.settingsSectionHeaders.Appearance = AddHeader(settings, "Appearance", 12, appearanceHeaderY, SETTINGS_WIDTH)
     y = y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH) - SECTION_BOTTOM_GAP
     -- Appearance picker: the menu button reads the saved
-    -- appearance and toggles a menu of Default and Modern.
-    self.appearanceButtonX, self.appearanceButtonY = 60, y
+    -- appearance and toggles a menu of Classic and Modern. The button
+    -- sits at x 120 so its label, anchored 108px left of it, starts
+    -- on the 12px margin with room for "Appearance" in full.
+    self.appearanceButtonX, self.appearanceButtonY = 120, y
     -- The menu button itself is built by BuildAppearancePopup below
     -- (shared dropdown); only its position is recorded here. The
     -- label anchors to the button there, once the button exists.
@@ -156,7 +158,7 @@ function UI:BuildSettingsTab(addTab)
     y = y - SETTINGS_ROW_PITCH
     -- Theme picker: the menu button reads the saved theme's label and
     -- toggles a menu of the built-in themes.
-    self.themeButtonX, self.themeButtonY = 60, y
+    self.themeButtonX, self.themeButtonY = 120, y
     -- The menu button itself is built by BuildThemePopup below
     -- (shared dropdown); only its position is recorded here. The label
     -- anchors to the button there, once the button exists.
@@ -200,31 +202,6 @@ function UI:BuildSettingsTab(addTab)
     self:UpdateAppearancePopup()
     self:BuildThemePopup(settings, self.themeButtonX, self.themeButtonY)
     self:UpdateThemePopup()
-    if AppearanceMod.IsModern() then
-        -- Four raised cards, each 12px above its section header and
-        -- 12px above the next header (the last ends below the version
-        -- label). Drawn last on the BACKGROUND layer so controls stay
-        -- above the fills; the Appearance card takes an Accent border.
-        local function card(top, bottom)
-            return WidgetsMod.CreateBoxedPanel(settings, 12, top, SETTINGS_WIDTH, bottom - top, nil)
-        end
-        card(networkHeaderY - 12, behaviorHeaderY - 12)
-        card(behaviorHeaderY - 12, appearanceHeaderY - 12)
-        card(appearanceHeaderY - 12, diagnosticsHeaderY - 12)
-        card(diagnosticsHeaderY - 12, y - 88 + 24)
-        local accent = ThemeMod.Accent()
-        local cardH = (diagnosticsHeaderY - 12) - (appearanceHeaderY - 12)
-        local function accentStrip(w, hh, point, x, yy)
-            local tex = settings:CreateTexture(nil, "BORDER")
-            tex:SetSize(w, hh)
-            tex:SetPoint(point, settings, "TOPLEFT", x, yy)
-            tex:SetColorTexture(accent[1], accent[2], accent[3], 1)
-        end
-        accentStrip(SETTINGS_WIDTH, 1, "TOPLEFT", 12, appearanceHeaderY - 12)
-        accentStrip(SETTINGS_WIDTH, 1, "TOPLEFT", 12, appearanceHeaderY - 12 + cardH - 1)
-        accentStrip(1, cardH, "TOPLEFT", 12, appearanceHeaderY - 12)
-        accentStrip(1, cardH, "TOPLEFT", 12 + SETTINGS_WIDTH - 1, appearanceHeaderY - 12)
-    end
 end
 
 -- The theme menu: the native WowStyle1 dropdown in UI/Widgets.lua,
@@ -247,7 +224,8 @@ function UI:BuildThemePopup(settings, x, y)
     -- its vertical center from the control's vertical center, with no
     -- hand-computed font offset (the rule for every control+label pair).
     self.themeLabel:ClearAllPoints()
-    self.themeLabel:SetPoint("LEFT", dropdown.button, "LEFT", -46, 0)
+    self.themeLabel:SetWidth(100)
+    self.themeLabel:SetPoint("LEFT", dropdown.button, "LEFT", -108, 0)
 end
 
 function UI:ToggleThemePopup()
@@ -274,12 +252,13 @@ function UI:BuildAppearancePopup(settings, x, y)
     local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, 200, options,
         function() return AppearanceMod.CurrentName() end,
         function(name) MuberDB.settings.appearance = name; UI:Rebuild() end,
-        "Choose the overall look. Modern is the flat app skin; Default keeps the Blizzard template skin. Themes work with either.",
+        "Choose the overall look. Modern is the flat app skin; Classic keeps the Blizzard template skin. Themes work with either.",
         { position = { x, y } })
     self.appearanceDropdown = dropdown
     self.appearanceMenuButton = dropdown.button
     self.appearanceLabel:ClearAllPoints()
-    self.appearanceLabel:SetPoint("LEFT", dropdown.button, "LEFT", -46, 0)
+    self.appearanceLabel:SetWidth(100)
+    self.appearanceLabel:SetPoint("LEFT", dropdown.button, "LEFT", -108, 0)
 end
 
 function UI:ToggleAppearancePopup()

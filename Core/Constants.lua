@@ -369,8 +369,8 @@ NS.Defaults = {
         requestSoundKit = NS.DefaultRequestSoundKit,
         autoJoin = true,
         showMinimap = true,
-        theme = "Dark",
-        appearance = "Default",
+        theme = "Default",
+        appearance = "Classic",
         findPriceFilter = "Any",
     },
     network = {

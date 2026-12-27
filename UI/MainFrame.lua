@@ -281,10 +281,8 @@ end
 function UI:Show()
     if not self.frame then
         frameCounter = frameCounter + 1
-        -- Geometry for this build: Modern and the layout axis move the
-        -- content frame and tab row; Default/Standard keeps the locals
-        -- above. Layouts other than Standard still share this shell in
-        -- Phase 2; their rail/grid builders land in later phases.
+        -- Geometry for this build: Modern moves the content frame and
+        -- tab row; Classic keeps the locals above.
         local modern = AppearanceMod.IsModern()
         local geo = LayoutMod.CurrentGeometry()
         local contentLeft, contentTop = geo.ContentLeft, geo.ContentTop
@@ -318,11 +316,6 @@ function UI:Show()
             headerBar:SetSize(FRAME_WIDTH, 52)
             headerBar:SetPoint("TOPLEFT", frame, "TOPLEFT")
             headerBar:SetColorTexture(bar[1], bar[2], bar[3], 1)
-            local edge = ThemeMod.Border()
-            local headerEdge = frame:CreateTexture(nil, "BORDER")
-            headerEdge:SetSize(FRAME_WIDTH, 1)
-            headerEdge:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -52)
-            headerEdge:SetColorTexture(edge[1], edge[2], edge[3], 1)
             self.modernHeaderBar = headerBar
         end
         -- Drop shadow: a full-size black texture offset 2px down-right.
@@ -374,56 +367,72 @@ function UI:Show()
         end
         title:SetText("Muber - Mage Uber")
         self.titleText = title
-        if modern then
-            -- Status pill: a raised, bordered read-only mirror of the
-            -- Find status string (refreshed in RefreshFind). No controls.
-            local pill = CreateFrame("Frame", nil, frame)
-            pill:SetSize(160, 28)
-            pill:SetPoint("TOPLEFT", frame, "TOPLEFT", 1052, -12)
-            local raised = ThemeMod.SurfaceRaised()
-            local pillFill = pill:CreateTexture(nil, "BACKGROUND")
-            pillFill:SetSize(160, 28)
-            pillFill:SetPoint("TOPLEFT", pill, "TOPLEFT")
-            pillFill:SetColorTexture(raised[1], raised[2], raised[3], 1)
-            local edge = ThemeMod.Border()
-            local function pillStrip(w, h, point, x, y)
-                local tex = pill:CreateTexture(nil, "BORDER")
-                tex:SetSize(w, h)
-                tex:SetPoint(point, pill, point, x, y)
-                tex:SetColorTexture(edge[1], edge[2], edge[3], 1)
+        -- The dungeon swirl in front of the title: the same atlas the TOC
+        -- names as the addon-list IconAtlas. Its right edge anchors to the
+        -- title's left edge with a 0 y offset, so its vertical centre rides
+        -- the title's centre whatever the font metrics are. The SetAtlas
+        -- call is guarded: clients without Texture:SetAtlas (MUB-13) draw
+        -- nothing instead of erroring the window build.
+        local headerIcon = frame:CreateTexture(nil, "OVERLAY")
+        headerIcon:SetSize(24, 24)
+        headerIcon:SetPoint("RIGHT", title, "LEFT", -6, 0)
+        if headerIcon.SetAtlas then
+            pcall(headerIcon.SetAtlas, headerIcon, ConstantsMod.HeaderIcon, false)
+        end
+        headerIcon:Show()
+        self.headerIcon = headerIcon
+        -- Status bubble: the single connection indicator for both
+        -- appearances, top right, with the presence dot inside it.
+        -- RefreshFind repaints the dot and the text from the channel
+        -- state. The Connect/Disconnect toggle chains left of it, in
+        -- the header, so it is one click away from every tab.
+        local pill = CreateFrame("Frame", nil, frame)
+        pill:SetSize(176, 28)
+        pill:SetPoint("TOPLEFT", frame, "TOPLEFT", 1040, -12)
+        local raised = ThemeMod.SurfaceRaised()
+        local pillFill = pill:CreateTexture(nil, "BACKGROUND")
+        pillFill:SetSize(176, 28)
+        pillFill:SetPoint("TOPLEFT", pill, "TOPLEFT")
+        pillFill:SetColorTexture(raised[1], raised[2], raised[3], 1)
+        local edge = ThemeMod.Border()
+        local function pillStrip(w, h, point, x, y)
+            local tex = pill:CreateTexture(nil, "BORDER")
+            tex:SetSize(w, h)
+            tex:SetPoint(point, pill, point, x, y)
+            tex:SetColorTexture(edge[1], edge[2], edge[3], 1)
+        end
+        pillStrip(176, 1, "TOPLEFT", 0, 0)
+        pillStrip(176, 1, "BOTTOMLEFT", 0, 0)
+        pillStrip(1, 28, "TOPLEFT", 0, 0)
+        pillStrip(1, 28, "TOPRIGHT", 0, 0)
+        local statusDot = pill:CreateTexture(nil, "ARTWORK")
+        statusDot:SetSize(12, 12)
+        statusDot:SetPoint("LEFT", pill, "LEFT", 6, 0)
+        self.statusDot = statusDot
+        local pillText = pill:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        pillText:SetPoint("LEFT", statusDot, "RIGHT", 6, 0)
+        pillText:SetWidth(146)
+        pillText:SetJustifyH("LEFT")
+        local pillTextColor = modern and ThemeMod.TextPrimary() or { 1, 1, 1 }
+        pillText:SetTextColor(pillTextColor[1], pillTextColor[2], pillTextColor[3])
+        pillText:SetText("Disconnected")
+        self.statusPill = pill
+        self.statusPillText = pillText
+        self.connectButton = WidgetsMod.CreateButton(frame, "Connect", 0, 0, 110, 28, function()
+            if NS.Mod("Core.Net.Transport").OnNetwork() then
+                NS.Mod("Core.Commands").Disconnect()
+            else
+                NS.Mod("Core.Commands").Connect()
             end
-            pillStrip(160, 1, "TOPLEFT", 0, 0)
-            pillStrip(160, 1, "BOTTOMLEFT", 0, 0)
-            pillStrip(1, 28, "TOPLEFT", 0, 0)
-            pillStrip(1, 28, "TOPRIGHT", 0, 0)
-            local pillText = pill:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-            pillText:SetPoint("CENTER", pill, "CENTER")
-            local primary = ThemeMod.TextPrimary()
-            pillText:SetTextColor(primary[1], primary[2], primary[3])
-            pillText:SetText("Disconnected")
-            self.statusPill = pill
-            self.statusPillText = pillText
+        end, "Connect to MuberNet.")
+        self.connectButton:ClearAllPoints()
+        self.connectButton:SetPoint("LEFT", pill, "RIGHT", -10, 0)
+        if modern then
             -- Flat x close button, built through the same flat factory.
             self.closeButton = WidgetsMod.CreateButton(frame, "x", 1224, -12, 28, 28, function()
                 if not UtilMod.CanMutateUI() then return end
                 frame:Hide()
             end, "Close the Muber window.")
-            self.headerIcon = nil
-        else
-            -- The dungeon swirl in front of the title: the same atlas the TOC
-            -- names as the addon-list IconAtlas. Its right edge anchors to the
-            -- title's left edge with a 0 y offset, so its vertical centre rides
-            -- the title's centre whatever the font metrics are. The SetAtlas
-            -- call is guarded: clients without Texture:SetAtlas (MUB-13) draw
-            -- nothing instead of erroring the window build.
-            local headerIcon = frame:CreateTexture(nil, "OVERLAY")
-            headerIcon:SetSize(24, 24)
-            headerIcon:SetPoint("RIGHT", title, "LEFT", -6, 0)
-            if headerIcon.SetAtlas then
-                pcall(headerIcon.SetAtlas, headerIcon, ConstantsMod.HeaderIcon, false)
-            end
-            headerIcon:Show()
-            self.headerIcon = headerIcon
         end
 
         -- The BasicFrameTemplateWithInset family ships its

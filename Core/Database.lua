@@ -80,24 +80,27 @@ function Database.Initialize()
     end
     if not knownKit then settings.requestSoundKit = ConstantsMod.DefaultRequestSoundKit end
     -- The built-in theme must be one of Theme.Names(); a missing,
-    -- corrupt or unknown choice falls back to Dark, mirroring
-    -- the request-sound-kit sanitization above. The pre-rename
-    -- saved value is pre-mapped before validation, so an old
-    -- save upgrades in place; the addon is still beta, so no
-    -- wider migration is needed.
-    -- "Classic" pre-dates the Dark rename; "Light" pre-dates the
-    -- Classic restore. Both pre-map before validation.
-    if settings.theme == "Classic" then settings.theme = "Dark" end
-    if settings.theme == "Light" then settings.theme = "Classic" end
+    -- corrupt or unknown choice falls back to Default, mirroring
+    -- the request-sound-kit sanitization above. Pre-rename saved
+    -- values pre-map before validation, so an old save upgrades in
+    -- place; the addon is still beta, so no wider migration is
+    -- needed. "Classic" and "Light" become Default; "High Contrast"
+    -- becomes Dark. A saved "Dark" keeps its name and now reads the
+    -- High Contrast tokens (old and new saves share the string, so
+    -- no pre-map can tell them apart).
+    if settings.theme == "Classic" or settings.theme == "Light" then settings.theme = "Default" end
+    if settings.theme == "High Contrast" then settings.theme = "Dark" end
     local knownTheme = false
     if type(settings.theme) == "string" then
         for _, name in ipairs(NS.Mod("Core.Theme").Names()) do
             if name == settings.theme then knownTheme = true; break end
         end
     end
-    if not knownTheme then settings.theme = "Dark" end
+    if not knownTheme then settings.theme = "Default" end
     -- The appearance axis (schema 21) sanitizes the same way: an
-    -- unknown value falls back to Default.
+    -- unknown value falls back to Classic, and the pre-rename
+    -- "Default" appearance pre-maps to Classic before validation.
+    if settings.appearance == "Default" then settings.appearance = "Classic" end
     local function sanitizeAxis(field, moduleName, fallback)
         local known = false
         if type(settings[field]) == "string" then
@@ -107,7 +110,7 @@ function Database.Initialize()
         end
         if not known then settings[field] = fallback end
     end
-    sanitizeAxis("appearance", "Core.Appearance", "Default")
+    sanitizeAxis("appearance", "Core.Appearance", "Classic")
 
     -- Minimap button position (schema 12): sanitize the saved angle so a
     -- corrupt or out-of-range value can never break placement; fall back to

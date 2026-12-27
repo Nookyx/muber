@@ -462,7 +462,7 @@ end)
 
 
 
-T.test("the status line reports the network state and listing count", function()
+T.test("the header bubble reports the network state and listing count", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -470,65 +470,64 @@ T.test("the status line reports the network state and listing count", function()
 
     local connected = client.env.Muber.Transport.OnNetwork()
     if connected then
-        T.ok(ui.statusText.text:find("Connected ", 1, true),
-            "connected status shown: " .. tostring(ui.statusText.text))
-        T.ok(ui.statusText.text:find("Connected 0 drivers", 1, true), "listing count starts at zero")
-        -- The online text carries the same green the My Portals offering
-        -- state uses, so both tabs colour a live service identically.
-        T.ok(ui.statusText.text:find("78c778", 1, true),
-            "the online text uses the offering green: " .. tostring(ui.statusText.text))
+        T.ok(ui.statusPillText.text:find("Connected", 1, true),
+            "connected status shown: " .. tostring(ui.statusPillText.text))
+        T.ok(ui.statusPillText.text:find("Connected (0 drivers)", 1, true), "listing count starts at zero")
         injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
         ui:Refresh()
-        T.ok(ui.statusText.text:find("Connected 1 drivers", 1, true), "listing count follows the list")
+        T.ok(ui.statusPillText.text:find("Connected (1 drivers)", 1, true), "listing count follows the list")
     else
-        T.ok(ui.statusText.text:find("Disconnected", 1, true), "disconnected status shown")
+        T.eq(ui.statusPillText.text, "Disconnected", "disconnected status shown")
     end
-    -- MUB-21, beta.4 playtest: the indicator was a neon SetColorTexture
-    -- square; it is now Blizzard's own presence circle from the friends
-    -- frame, used untinted (the soft colors are baked into the art), same
-    -- as Blizzard_SocialUIShared/SocialUIUtil.lua's presence map.
     local expectedAtlas = connected
         and client.env.Muber.Constants.PresenceDots.Online
         or client.env.Muber.Constants.PresenceDots.Offline
     T.eq(ui.statusDot.atlas, expectedAtlas, "the indicator is the Blizzard presence circle")
     T.ok(not ui.statusDot.colorTexture, "the indicator is not tinted with a raw color")
 
-    -- beta.5 color round: force the offline state (the harness client is
-    -- always joined to MuberNet) and pin the calmer text palette: dusty
-    -- rose, not the neon ffff5555.
     for index, entry in ipairs(client.channelList) do
         if entry[2] == client.env.Muber.NetworkChannel then client.channelList[index] = nil end
     end
     ui:Refresh()
-    T.ok(ui.statusText.text:find("cc7777", 1, true),
-        "the offline text uses the dusty rose: " .. tostring(ui.statusText.text))
-    T.ok(not ui.statusText.text:find("ff5555", 1, true), "the offline text is not neon")
+    T.eq(ui.statusPillText.text, "Disconnected", "the offline bubble reads Disconnected")
     T.eq(ui.statusDot.atlas, client.env.Muber.Constants.PresenceDots.Offline,
         "the offline indicator is the shared red circle")
     T.clean(world)
 end)
 
-T.test("the status dot is vertically centred on the status label", function()
-    -- The 19px circle anchored TOPLEFT at a hand-computed offset read low
-    -- against GameFontNormal in game: the offset assumed a taller line than
-    -- the font has. Anchoring the dot's RIGHT edge to the label's LEFT
-    -- edge midpoint keeps the circle centred on the text at any font
-    -- height. The row sits on the left, label then value then toggle.
+T.test("the status dot rides inside the header bubble", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
 
     local point = ui.statusDot.points[1]
-    T.eq(point[1], "RIGHT", "the dot anchors by its right edge")
-    T.eq(point[2], ui.muberNetLabel, "the dot anchors to the status label itself")
-    T.eq(point[3], "LEFT", "the label's LEFT edge midpoint is the label's vertical centre")
-    T.eq(point[4], -6, "the dot keeps its 6px gap to the label")
-    T.eq(point[5], 0, "the dot shares the label's vertical centre")
-    T.eq(ui.statusDot:GetNumPoints(), 1, "the dot carries exactly one anchor")
-    T.eq(ui.connectButton.points[1][1], "LEFT", "the toggle chains right of the value")
-    T.eq(ui.connectButton.points[1][2], ui.statusText, "the toggle anchors to the value")
-    T.eq(ui.connectButton.points[1][4], 10, "the toggle keeps its 10px gap to the value")
+    T.eq(point[1], "LEFT", "the dot anchors by its left edge")
+    T.eq(point[2], ui.statusPill, "the dot anchors to the bubble")
+    T.eq(point[4], 6, "the dot keeps its 6px gap to the bubble edge")
+    T.eq(point[5], 0, "the dot shares the bubble's vertical centre")
+    T.eq(ui.statusPillText.points[1][2], ui.statusDot, "the bubble text chains right of the dot")
+    T.eq(ui.connectButton.points[1][1], "LEFT", "the toggle chains left of the bubble")
+    T.eq(ui.connectButton.points[1][2], ui.statusPill, "the toggle anchors to the bubble")
+    T.eq(ui.connectButton.points[1][4], -10, "the toggle keeps its 10px gap to the bubble")
+    T.clean(world)
+end)
+
+T.test("the status dot rides inside the header bubble", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    local point = ui.statusDot.points[1]
+    T.eq(point[1], "LEFT", "the dot anchors by its left edge")
+    T.eq(point[2], ui.statusPill, "the dot anchors to the bubble")
+    T.eq(point[4], 6, "the dot keeps its 6px gap to the bubble edge")
+    T.eq(point[5], 0, "the dot shares the bubble's vertical centre")
+    T.eq(ui.statusPillText.points[1][2], ui.statusDot, "the bubble text chains right of the dot")
+    T.eq(ui.connectButton.points[1][1], "LEFT", "the toggle chains left of the bubble")
+    T.eq(ui.connectButton.points[1][2], ui.statusPill, "the toggle anchors to the bubble")
+    T.eq(ui.connectButton.points[1][4], -10, "the toggle keeps its 10px gap to the bubble")
     T.clean(world)
 end)
 
@@ -834,7 +833,7 @@ T.test("the destination filter narrows the list and preselects the city", functi
 end)
 
 
-T.test("the status line reports the network state and listing count", function()
+T.test("the header bubble reports the network state and listing count", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -842,62 +841,64 @@ T.test("the status line reports the network state and listing count", function()
 
     local connected = client.env.Muber.Transport.OnNetwork()
     if connected then
-        T.ok(ui.statusText.text:find("Connected ", 1, true),
-            "connected status shown: " .. tostring(ui.statusText.text))
-        T.ok(ui.statusText.text:find("Connected 0 drivers", 1, true), "listing count starts at zero")
-        -- The online text carries the same green the My Portals offering
-        -- state uses, so both tabs colour a live service identically.
-        T.ok(ui.statusText.text:find("78c778", 1, true),
-            "the online text uses the offering green: " .. tostring(ui.statusText.text))
+        T.ok(ui.statusPillText.text:find("Connected", 1, true),
+            "connected status shown: " .. tostring(ui.statusPillText.text))
+        T.ok(ui.statusPillText.text:find("Connected (0 drivers)", 1, true), "listing count starts at zero")
         injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
         ui:Refresh()
-        T.ok(ui.statusText.text:find("Connected 1 drivers", 1, true), "listing count follows the list")
+        T.ok(ui.statusPillText.text:find("Connected (1 drivers)", 1, true), "listing count follows the list")
     else
-        T.ok(ui.statusText.text:find("Disconnected", 1, true), "disconnected status shown")
+        T.eq(ui.statusPillText.text, "Disconnected", "disconnected status shown")
     end
-    -- MUB-21, beta.4 playtest: the indicator was a neon SetColorTexture
-    -- square; it is now Blizzard's own presence circle from the friends
-    -- frame, used untinted (the soft colors are baked into the art), same
-    -- as Blizzard_SocialUIShared/SocialUIUtil.lua's presence map.
     local expectedAtlas = connected
         and client.env.Muber.Constants.PresenceDots.Online
         or client.env.Muber.Constants.PresenceDots.Offline
     T.eq(ui.statusDot.atlas, expectedAtlas, "the indicator is the Blizzard presence circle")
     T.ok(not ui.statusDot.colorTexture, "the indicator is not tinted with a raw color")
 
-    -- beta.5 color round: force the offline state (the harness client is
-    -- always joined to MuberNet) and pin the calmer text palette: dusty
-    -- rose, not the neon ffff5555.
     for index, entry in ipairs(client.channelList) do
         if entry[2] == client.env.Muber.NetworkChannel then client.channelList[index] = nil end
     end
     ui:Refresh()
-    T.ok(ui.statusText.text:find("cc7777", 1, true),
-        "the offline text uses the dusty rose: " .. tostring(ui.statusText.text))
-    T.ok(not ui.statusText.text:find("ff5555", 1, true), "the offline text is not neon")
+    T.eq(ui.statusPillText.text, "Disconnected", "the offline bubble reads Disconnected")
     T.eq(ui.statusDot.atlas, client.env.Muber.Constants.PresenceDots.Offline,
         "the offline indicator is the shared red circle")
     T.clean(world)
 end)
 
-T.test("the status dot is vertically centred on the status label", function()
-    -- The 19px circle anchored TOPLEFT at a hand-computed offset read low
-    -- against GameFontNormal in game: the offset assumed a taller line than
-    -- the font has. Anchoring the dot's RIGHT edge to the label's LEFT
-    -- edge midpoint keeps the circle centred on the text at any font
-    -- height. The row sits on the left, label then value then toggle.
+T.test("the status dot rides inside the header bubble", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
 
     local point = ui.statusDot.points[1]
-    T.eq(point[1], "RIGHT", "the dot anchors by its right edge")
-    T.eq(point[2], ui.muberNetLabel, "the dot anchors to the status label itself")
-    T.eq(point[3], "LEFT", "the label's LEFT edge midpoint is the label's vertical centre")
-    T.eq(point[4], -6, "the dot keeps its 6px gap to the label")
-    T.eq(point[5], 0, "the dot shares the label's vertical centre")
-    T.eq(ui.statusDot:GetNumPoints(), 1, "the dot carries exactly one anchor")
+    T.eq(point[1], "LEFT", "the dot anchors by its left edge")
+    T.eq(point[2], ui.statusPill, "the dot anchors to the bubble")
+    T.eq(point[4], 6, "the dot keeps its 6px gap to the bubble edge")
+    T.eq(point[5], 0, "the dot shares the bubble's vertical centre")
+    T.eq(ui.statusPillText.points[1][2], ui.statusDot, "the bubble text chains right of the dot")
+    T.eq(ui.connectButton.points[1][1], "LEFT", "the toggle chains left of the bubble")
+    T.eq(ui.connectButton.points[1][2], ui.statusPill, "the toggle anchors to the bubble")
+    T.eq(ui.connectButton.points[1][4], -10, "the toggle keeps its 10px gap to the bubble")
+    T.clean(world)
+end)
+
+T.test("the status dot rides inside the header bubble", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    local point = ui.statusDot.points[1]
+    T.eq(point[1], "LEFT", "the dot anchors by its left edge")
+    T.eq(point[2], ui.statusPill, "the dot anchors to the bubble")
+    T.eq(point[4], 6, "the dot keeps its 6px gap to the bubble edge")
+    T.eq(point[5], 0, "the dot shares the bubble's vertical centre")
+    T.eq(ui.statusPillText.points[1][2], ui.statusDot, "the bubble text chains right of the dot")
+    T.eq(ui.connectButton.points[1][1], "LEFT", "the toggle chains left of the bubble")
+    T.eq(ui.connectButton.points[1][2], ui.statusPill, "the toggle anchors to the bubble")
+    T.eq(ui.connectButton.points[1][4], -10, "the toggle keeps its 10px gap to the bubble")
     T.clean(world)
 end)
 
@@ -1094,7 +1095,7 @@ T.test("the destination filter narrows the list and preselects the city", functi
 end)
 
 
-T.test("the status line reports the network state and listing count", function()
+T.test("the header bubble reports the network state and listing count", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -1102,62 +1103,64 @@ T.test("the status line reports the network state and listing count", function()
 
     local connected = client.env.Muber.Transport.OnNetwork()
     if connected then
-        T.ok(ui.statusText.text:find("Connected ", 1, true),
-            "connected status shown: " .. tostring(ui.statusText.text))
-        T.ok(ui.statusText.text:find("Connected 0 drivers", 1, true), "listing count starts at zero")
-        -- The online text carries the same green the My Portals offering
-        -- state uses, so both tabs colour a live service identically.
-        T.ok(ui.statusText.text:find("78c778", 1, true),
-            "the online text uses the offering green: " .. tostring(ui.statusText.text))
+        T.ok(ui.statusPillText.text:find("Connected", 1, true),
+            "connected status shown: " .. tostring(ui.statusPillText.text))
+        T.ok(ui.statusPillText.text:find("Connected (0 drivers)", 1, true), "listing count starts at zero")
         injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
         ui:Refresh()
-        T.ok(ui.statusText.text:find("Connected 1 drivers", 1, true), "listing count follows the list")
+        T.ok(ui.statusPillText.text:find("Connected (1 drivers)", 1, true), "listing count follows the list")
     else
-        T.ok(ui.statusText.text:find("Disconnected", 1, true), "disconnected status shown")
+        T.eq(ui.statusPillText.text, "Disconnected", "disconnected status shown")
     end
-    -- MUB-21, beta.4 playtest: the indicator was a neon SetColorTexture
-    -- square; it is now Blizzard's own presence circle from the friends
-    -- frame, used untinted (the soft colors are baked into the art), same
-    -- as Blizzard_SocialUIShared/SocialUIUtil.lua's presence map.
     local expectedAtlas = connected
         and client.env.Muber.Constants.PresenceDots.Online
         or client.env.Muber.Constants.PresenceDots.Offline
     T.eq(ui.statusDot.atlas, expectedAtlas, "the indicator is the Blizzard presence circle")
     T.ok(not ui.statusDot.colorTexture, "the indicator is not tinted with a raw color")
 
-    -- beta.5 color round: force the offline state (the harness client is
-    -- always joined to MuberNet) and pin the calmer text palette: dusty
-    -- rose, not the neon ffff5555.
     for index, entry in ipairs(client.channelList) do
         if entry[2] == client.env.Muber.NetworkChannel then client.channelList[index] = nil end
     end
     ui:Refresh()
-    T.ok(ui.statusText.text:find("cc7777", 1, true),
-        "the offline text uses the dusty rose: " .. tostring(ui.statusText.text))
-    T.ok(not ui.statusText.text:find("ff5555", 1, true), "the offline text is not neon")
+    T.eq(ui.statusPillText.text, "Disconnected", "the offline bubble reads Disconnected")
     T.eq(ui.statusDot.atlas, client.env.Muber.Constants.PresenceDots.Offline,
         "the offline indicator is the shared red circle")
     T.clean(world)
 end)
 
-T.test("the status dot is vertically centred on the status label", function()
-    -- The 19px circle anchored TOPLEFT at a hand-computed offset read low
-    -- against GameFontNormal in game: the offset assumed a taller line than
-    -- the font has. Anchoring the dot's RIGHT edge to the label's LEFT
-    -- edge midpoint keeps the circle centred on the text at any font
-    -- height. The row sits on the left, label then value then toggle.
+T.test("the status dot rides inside the header bubble", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
 
     local point = ui.statusDot.points[1]
-    T.eq(point[1], "RIGHT", "the dot anchors by its right edge")
-    T.eq(point[2], ui.muberNetLabel, "the dot anchors to the status label itself")
-    T.eq(point[3], "LEFT", "the label's LEFT edge midpoint is the label's vertical centre")
-    T.eq(point[4], -6, "the dot keeps its 6px gap to the label")
-    T.eq(point[5], 0, "the dot shares the label's vertical centre")
-    T.eq(ui.statusDot:GetNumPoints(), 1, "the dot carries exactly one anchor")
+    T.eq(point[1], "LEFT", "the dot anchors by its left edge")
+    T.eq(point[2], ui.statusPill, "the dot anchors to the bubble")
+    T.eq(point[4], 6, "the dot keeps its 6px gap to the bubble edge")
+    T.eq(point[5], 0, "the dot shares the bubble's vertical centre")
+    T.eq(ui.statusPillText.points[1][2], ui.statusDot, "the bubble text chains right of the dot")
+    T.eq(ui.connectButton.points[1][1], "LEFT", "the toggle chains left of the bubble")
+    T.eq(ui.connectButton.points[1][2], ui.statusPill, "the toggle anchors to the bubble")
+    T.eq(ui.connectButton.points[1][4], -10, "the toggle keeps its 10px gap to the bubble")
+    T.clean(world)
+end)
+
+T.test("the status dot rides inside the header bubble", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = openWindow(client)
+
+    local point = ui.statusDot.points[1]
+    T.eq(point[1], "LEFT", "the dot anchors by its left edge")
+    T.eq(point[2], ui.statusPill, "the dot anchors to the bubble")
+    T.eq(point[4], 6, "the dot keeps its 6px gap to the bubble edge")
+    T.eq(point[5], 0, "the dot shares the bubble's vertical centre")
+    T.eq(ui.statusPillText.points[1][2], ui.statusDot, "the bubble text chains right of the dot")
+    T.eq(ui.connectButton.points[1][1], "LEFT", "the toggle chains left of the bubble")
+    T.eq(ui.connectButton.points[1][2], ui.statusPill, "the toggle anchors to the bubble")
+    T.eq(ui.connectButton.points[1][4], -10, "the toggle keeps its 10px gap to the bubble")
     T.clean(world)
 end)
 

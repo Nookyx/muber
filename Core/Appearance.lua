@@ -1,4 +1,4 @@
--- Appearance axis: Default (the shipped Blizzard-template skin) or
+-- Appearance axis: Classic (the shipped Blizzard-template skin) or
 -- Modern (the flat, token-skinned skin). An appearance changes skin
 -- only; it owns no geometry and never changes which controls exist.
 -- Layout geometry lives in Core/Layout.lua, color in Core/Theme.lua,
@@ -12,7 +12,7 @@ local Appearance = NS.Module("Core.Appearance", { "Core.Constants" })
 NS.Appearance = Appearance
 
 local Appearances = {
-    { name = "Default" },
+    { name = "Classic" },
     { name = "Modern" },
 }
 
@@ -23,8 +23,11 @@ function Appearance.Names()
 end
 
 -- The canonical name for a saved value: an unknown or missing value
--- reads as Default, the shipped appearance.
+-- reads as Classic, the shipped appearance. The pre-rename name
+-- "Default" reads as Classic, so a save written before the rename
+-- keeps working even if it slips past Database.Initialize.
 function Appearance.Get(name)
+    if name == "Default" then name = "Classic" end
     for _, entry in ipairs(Appearances) do
         if entry.name == name then return entry.name end
     end
