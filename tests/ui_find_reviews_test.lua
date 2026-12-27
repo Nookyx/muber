@@ -1,7 +1,7 @@
 -- Find a Portal tab tests, part 2: the rate row and the rating stars
 -- (/47/58), including the bundled star art check. The listing, filter,
 -- selection, request, note, favorites toggle and tab-bottom note tests live
--- in ui_find_test.lua.
+-- in the other ui_find_*_test.lua files.
 
 local T = ...
 
