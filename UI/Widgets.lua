@@ -109,14 +109,29 @@ end
 -- wrapped in SafeClick and a tooltip. Used for every plain button in the
 -- window (tabs' actions, request answers, the favorites Remove). In
 -- Modern the same factory builds a plain Button whose state textures
--- carry the SetColorTexture states: normal SurfaceRaised, hover Accent
--- at 0.15, pushed Accent at 0.25. The states go through the Button
--- state-texture APIs with the shipped white8x8 asset, recolored via
--- Get*Texture(): "PUSHED" is not a frame draw layer, so a child
--- CreateTexture with that layer errors on the client. A primary button
--- (the 9th argument, for the primary action of a form) fills Accent
--- with AccentText.
+-- carry the SetColorTexture states: normal Surface (one step darker
+-- than the SurfaceRaised a card fills with, so a button on a card
+-- reads as a button), hover Accent at 0.15, pushed Accent at 0.25,
+-- plus a 1px Border outline so the button delineates even where
+-- its fill matches the window background. The states go through
+-- the Button state-texture APIs with the shipped white8x8 asset,
+-- recolored via Get*Texture(): "PUSHED" is not a frame draw layer,
+-- so a child CreateTexture with that layer errors on the client.
+-- A primary button (the 9th argument, for the primary action of a
+-- form) fills Accent with a contrast-picked text color.
 local FLAT_STATE_ASSET = 130871 -- interface/buttons/white8x8
+
+-- Black or white, whichever contrasts a fill: the shipped Accent
+-- palettes are all bright, so a fixed white AccentText washed out
+-- on the blue and amber accents. Luminance 0.5 is the split.
+local function ContrastText(rgb)
+    local luminance = 0.299 * rgb[1] + 0.587 * rgb[2] + 0.114 * rgb[3]
+    if luminance > 0.5 then return { 0, 0, 0 } else return { 1, 1, 1 } end
+end
+
+local function Dimmed(rgb, factor)
+    return { rgb[1] * factor, rgb[2] * factor, rgb[3] * factor }
+end
 function Widgets.CreateButton(parent, text, x, y, width, height, callback, tooltip, primary)
     local button
     if modern() then
@@ -151,28 +166,31 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
         end
         -- Disabled state: without a disabled texture the client falls
         -- back to the normal texture, so a disabled Modern button
-        -- looks enabled. Dim the disabled texture and dim the label
-        -- text on disable, restoring it on enable.
+        -- looks enabled. The disabled fill is the button's own base
+        -- color dimmed (Accent for the primary, Surface for the
+        -- secondary) and the text takes the contrast color for that
+        -- dimmed fill, so disabled reads as a darker, distinct
+        -- button instead of vanishing into the card behind it.
+        local disabledFill = primary and Dimmed(accent, 0.45) or Dimmed(surface, 0.55)
         if type(button.SetDisabledTexture) == "function" then
             button:SetDisabledTexture(FLAT_STATE_ASSET)
             local disabled = button:GetDisabledTexture()
             if disabled then
                 disabled:SetAllPoints(button)
-                local dim = ThemeMod.DimRGB()
-                disabled:SetColorTexture(dim[1], dim[2], dim[3], 1)
+                disabled:SetColorTexture(disabledFill[1], disabledFill[2], disabledFill[3], 1)
             end
         end
         button:SetScript("OnDisable", function(self)
             local fs = type(self.GetFontString) == "function" and self:GetFontString() or nil
             if fs then
-                local dim = ThemeMod.DimRGB()
-                fs:SetTextColor(dim[1], dim[2], dim[3])
+                local textColor = ContrastText(disabledFill)
+                fs:SetTextColor(textColor[1], textColor[2], textColor[3])
             end
         end)
         button:SetScript("OnEnable", function(self)
             local fs = type(self.GetFontString) == "function" and self:GetFontString() or nil
             if fs then
-                local textColor = primary and ThemeMod.AccentText() or ThemeMod.TextPrimary()
+                local textColor = primary and ContrastText(accent) or ThemeMod.TextPrimary()
                 fs:SetTextColor(textColor[1], textColor[2], textColor[3])
             end
         end)
@@ -188,15 +206,33 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
         -- only after SetText: the client creates the FontString on the
         -- first SetText, so GetFontString() before that returns nil
         -- and the color silently lands nowhere. Every Modern button
-        -- gets one: AccentText on the accent-filled primary,
-        -- TextPrimary on the raised secondary, or the flat text
+        -- gets one: a contrast-picked color on the accent-filled
+        -- primary, TextPrimary on the secondary, or the flat text
         -- reads as the client's light default and vanishes on
         -- bright surfaces.
         local fontString = type(button.GetFontString) == "function" and button:GetFontString() or nil
         if fontString then
-            local textColor = primary and ThemeMod.AccentText() or ThemeMod.TextPrimary()
+            local textColor = primary and ContrastText(ThemeMod.Accent()) or ThemeMod.TextPrimary()
             fontString:SetTextColor(textColor[1], textColor[2], textColor[3])
         end
+        -- A 1px Border outline: the fill alone cannot delineate a
+        -- button whose normal color matches the window background
+        -- behind it. Decorative children on the BORDER layer, drawn
+        -- after the state textures.
+        local edge = ThemeMod.Border()
+        local function outlineStrip(w, h, point, x, y)
+            local tex = button:CreateTexture(nil, "BORDER")
+            tex:SetSize(w, h)
+            tex:SetPoint(point, button, point, x, y)
+            tex:SetColorTexture(edge[1], edge[2], edge[3], 1)
+            return tex
+        end
+        button.borderStrips = {
+            outlineStrip(width, 1, "TOPLEFT", 0, 0),
+            outlineStrip(width, 1, "BOTTOMLEFT", 0, 0),
+            outlineStrip(1, height, "TOPLEFT", 0, 0),
+            outlineStrip(1, height, "TOPRIGHT", 0, 0),
+        }
     end
     button:SetScript("OnClick", Widgets.SafeClick(callback))
     Widgets.SetControlTooltip(button, tooltip or ("Click to " .. tostring(text) .. "."))

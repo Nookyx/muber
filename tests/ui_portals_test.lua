@@ -479,7 +479,7 @@ end)
 T.test("MUB-9: the request row centres its text and buttons on the 22px row", function()
     -- The label anchors LEFT-to-LEFT: its edge midpoint sits on the row's
     -- vertical centre, so the text centres on the 22px row instead of
-    -- hanging at its top, and the 22px Accept/Decline buttons chained to
+    -- hanging at its top, and the 16px Accept/Decline buttons chained to
     -- the label's RIGHT edge midpoint centre exactly on the row inside
     -- the hover highlight.
     local world = T.newWorld()
@@ -500,9 +500,9 @@ T.test("MUB-9: the request row centres its text and buttons on the 22px row", fu
     T.eq(row.accept.points[1][3], "RIGHT", "Accept sits right of the label text")
     T.eq(row.accept.points[1][4], 12, "Accept sits 12px after the label text")
     T.eq(row.accept.points[1][5], 0, "Accept rides the label's vertical centre")
-    T.eq(row.accept.height, 22, "the button is the row's full height")
+    T.eq(row.accept.height, 16, "Accept sits inside the 22px row")
     T.eq(row.decline.points[1][2], row.accept, "Decline chains to Accept")
-    T.eq(row.decline.height, 22, "the button is the row's full height")
+    T.eq(row.decline.height, 16, "Decline sits inside the 22px row")
     T.clean(world)
 end)
 

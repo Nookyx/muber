@@ -144,8 +144,8 @@ T.test("beta.8: Modern My Portals offer form is one card covering the Driver not
     T.ok(ui.offerCard, "Modern My Portals carries a single offer card")
     T.eq(ui.offerCard.fill.width, 1224, "the offer card spans both columns")
     T.eq(ui.offerCard.fill.points[1][4], 12, "the offer card starts at the left margin")
-    T.eq(ui.offerCard.fill.points[1][5], -454, "the offer card starts above the header divider")
-    T.eq(ui.offerCard.fill.height, 162, "the offer card reaches past the Driver note row")
+    T.eq(ui.offerCard.fill.points[1][5], -410, "the offer card starts above the header top")
+    T.eq(ui.offerCard.fill.height, 206, "the offer card reaches past the Driver note row")
     T.clean(world)
 end)
 

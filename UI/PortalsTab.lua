@@ -499,25 +499,28 @@ function UI:BuildPortalsTab(addTab)
             -- carries the row's vertical centre. Accept anchors 12px
             -- right of the label's right edge (LEFT-to-RIGHT, y 0), so
             -- the buttons follow the row text instead of sitting at a
-            -- fixed x; Decline chains 8px right of Accept.
+            -- fixed x; Decline chains 8px right of Accept. The
+            -- buttons are 16 tall in the 22-tall row, so they sit
+            -- inside the row fill instead of cutting through it.
             rowHolder.label = CreateLabel(rowHolder, "", 0, 0, nil, "GameFontHighlight")
             rowHolder.label:ClearAllPoints()
             rowHolder.label:SetPoint("LEFT", rowHolder, "LEFT", 0, 0)
             -- RefreshPortals() wires per-item Accept/Decline handlers
             -- before showing a row; the creation-time handlers are no-ops
             -- so a stale row index can never fire ReplyToRequest.
-            rowHolder.accept = CreateButton(rowHolder, "Accept", 0, 0, 72, 22, function() end)
+            rowHolder.accept = CreateButton(rowHolder, "Accept", 0, 0, 72, 16, function() end)
             rowHolder.accept:ClearAllPoints()
             rowHolder.accept:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
-            rowHolder.decline = CreateButton(rowHolder, "Decline", 0, 0, 84, 22, function() end)
+            rowHolder.decline = CreateButton(rowHolder, "Decline", 0, 0, 84, 16, function() end)
             rowHolder.decline:ClearAllPoints()
             rowHolder.decline:SetPoint("LEFT", rowHolder.accept, "RIGHT", 8, 0)
             self.requestRows[index] = rowHolder
         end
         if modern then
-            -- One raised card covering the whole offer form: 16px
-            -- above the header divider (-438) so the headings and
-            -- their divider sit clearly inside it, and ending at
+            -- One raised card covering the whole offer form: 12px
+            -- above the header top (-422) so the headings, their
+            -- divider (-438) and the first icon row (holder top
+            -- -445, icon top -449) sit inside it, and ending at
             -- -616, 4px below the Driver note row (top -588, 24px
             -- tall) and 4px above the content bottom, so the card
             -- never clamps to the window edge. The vertical column
@@ -525,7 +528,7 @@ function UI:BuildPortalsTab(addTab)
             -- Eats columns. Request rows keep their SurfaceRaised
             -- row fills instead of a card, whose height would have
             -- to track the visible request count.
-            self.offerCard = WidgetsMod.CreateBoxedPanel(portals, 12, -454, 1224, 162, nil)
+            self.offerCard = WidgetsMod.CreateBoxedPanel(portals, 12, -410, 1224, 206, nil)
         end
     end
 end

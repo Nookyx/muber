@@ -31,8 +31,8 @@ T.test("beta.12: Modern Settings card pads the Network header and the version la
     local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("settings")
     local cardTop = ui.settingsCard.fill.points[1][5]
-    T.eq(cardTop, -32, "the card starts 20px above the Network header")
-    T.ok(cardTop < ui.settingsSectionHeaders.Network.points[1][5],
+    T.eq(cardTop, -4, "the card starts 8px above the Network header")
+    T.ok(cardTop > ui.settingsSectionHeaders.Network.points[1][5],
         "the Network header sits inside the card")
     local cardBottom = cardTop - ui.settingsCard.fill.height
     T.ok(cardBottom < ui.versionLabel.points[1][5] - 14,
