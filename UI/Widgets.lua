@@ -109,16 +109,19 @@ end
 -- wrapped in SafeClick and a tooltip. Used for every plain button in the
 -- window (tabs' actions, request answers, the favorites Remove). In
 -- Modern the same factory builds a plain Button whose state textures
--- carry the SetColorTexture states: normal Surface (one step darker
--- than the SurfaceRaised a card fills with, so a button on a card
--- reads as a button), hover Accent at 0.15, pushed Accent at 0.25,
--- plus a 1px Border outline so the button delineates even where
--- its fill matches the window background. The states go through
--- the Button state-texture APIs with the shipped white8x8 asset,
--- recolored via Get*Texture(): "PUSHED" is not a frame draw layer,
--- so a child CreateTexture with that layer errors on the client.
+-- carry the SetColorTexture states: the enabled fill is the
+-- button's base color dimmed (Accent for a primary, Surface for a
+-- secondary) with a contrast-picked label, hover and pushed tint
+-- the fill toward the Accent, and a 1px Border outline delineates
+-- the button on any background. The disabled state is a
+-- deliberately different ghost: a translucent Border fill, Dim
+-- text and a dimmed outline, so enabled and disabled can never be
+-- mistaken for each other. The states go through the Button
+-- state-texture APIs with the shipped white8x8 asset, recolored
+-- via Get*Texture(): "PUSHED" is not a frame draw layer, so a
+-- child CreateTexture with that layer errors on the client.
 -- A primary button (the 9th argument, for the primary action of a
--- form) fills Accent with a contrast-picked text color.
+-- form) dims the Accent instead of the Surface.
 local FLAT_STATE_ASSET = 130871 -- interface/buttons/white8x8
 
 -- Black or white, whichever contrasts a fill: the shipped Accent
@@ -143,19 +146,18 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
         button:SetPushedTexture(FLAT_STATE_ASSET)
         local normal = button:GetNormalTexture()
         normal:SetAllPoints(button)
-        -- Surface, one step darker than the SurfaceRaised a card
-        -- fills with: a secondary button on a card must read as a
-        -- button, not melt into the fill behind it.
-        normal:SetColorTexture(surface[1], surface[2], surface[3], 1)
+        -- The enabled fill is the base color dimmed (Accent for the
+        -- primary, Surface for the secondary): dark enough to read
+        -- as a button against both the window background and a
+        -- SurfaceRaised card, with a contrast-picked label.
+        local normalFill = primary and Dimmed(accent, 0.45) or Dimmed(surface, 0.55)
+        normal:SetColorTexture(normalFill[1], normalFill[2], normalFill[3], 1)
         local hover = button:GetHighlightTexture()
         hover:SetAllPoints(button)
-        hover:SetColorTexture(accent[1], accent[2], accent[3], 0.15)
+        hover:SetColorTexture(accent[1], accent[2], accent[3], primary and 0.45 or 0.30)
         local pushed = button:GetPushedTexture()
         pushed:SetAllPoints(button)
-        pushed:SetColorTexture(accent[1], accent[2], accent[3], 0.25)
-        if primary then
-            normal:SetColorTexture(accent[1], accent[2], accent[3], 1)
-        end
+        pushed:SetColorTexture(accent[1], accent[2], accent[3], primary and 0.65 or 0.45)
         -- A plain Button is a SimpleButton on this client: without a
         -- template its label has no font object, so SetText alone
         -- renders nothing. Give the label its fonts up front (the
@@ -166,33 +168,40 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
         end
         -- Disabled state: without a disabled texture the client falls
         -- back to the normal texture, so a disabled Modern button
-        -- looks enabled. The disabled fill is the button's own base
-        -- color dimmed (Accent for the primary, Surface for the
-        -- secondary) and the text takes the contrast color for that
-        -- dimmed fill, so disabled reads as a darker, distinct
-        -- button instead of vanishing into the card behind it.
-        local disabledFill = primary and Dimmed(accent, 0.45) or Dimmed(surface, 0.55)
+        -- looks enabled. The disabled look is a ghost, not a dimmer
+        -- version of enabled: a translucent Border fill, Dim text
+        -- and a dimmed outline. The outline strips are created after
+        -- SetText, so the handlers recolor self.borderStrips when
+        -- they fire, not at build time.
+        local border = ThemeMod.Border()
+        local dim = ThemeMod.DimRGB()
         if type(button.SetDisabledTexture) == "function" then
             button:SetDisabledTexture(FLAT_STATE_ASSET)
             local disabled = button:GetDisabledTexture()
             if disabled then
                 disabled:SetAllPoints(button)
-                disabled:SetColorTexture(disabledFill[1], disabledFill[2], disabledFill[3], 1)
+                disabled:SetColorTexture(border[1], border[2], border[3], 0.25)
+            end
+        end
+        local function setOutline(self, rgb, alpha)
+            if self.borderStrips then
+                for _, strip in ipairs(self.borderStrips) do
+                    strip:SetColorTexture(rgb[1], rgb[2], rgb[3], alpha)
+                end
             end
         end
         button:SetScript("OnDisable", function(self)
             local fs = type(self.GetFontString) == "function" and self:GetFontString() or nil
-            if fs then
-                local textColor = ContrastText(disabledFill)
-                fs:SetTextColor(textColor[1], textColor[2], textColor[3])
-            end
+            if fs then fs:SetTextColor(dim[1], dim[2], dim[3]) end
+            setOutline(self, dim, 0.6)
         end)
         button:SetScript("OnEnable", function(self)
             local fs = type(self.GetFontString) == "function" and self:GetFontString() or nil
             if fs then
-                local textColor = primary and ContrastText(accent) or ThemeMod.TextPrimary()
+                local textColor = ContrastText(normalFill)
                 fs:SetTextColor(textColor[1], textColor[2], textColor[3])
             end
+            setOutline(self, border, 1)
         end)
     else
         button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
@@ -206,13 +215,13 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
         -- only after SetText: the client creates the FontString on the
         -- first SetText, so GetFontString() before that returns nil
         -- and the color silently lands nowhere. Every Modern button
-        -- gets one: a contrast-picked color on the accent-filled
-        -- primary, TextPrimary on the secondary, or the flat text
-        -- reads as the client's light default and vanishes on
-        -- bright surfaces.
+        -- gets the contrast color for its dimmed enabled fill, or
+        -- the flat text reads as the client's light default and
+        -- vanishes on bright surfaces.
         local fontString = type(button.GetFontString) == "function" and button:GetFontString() or nil
         if fontString then
-            local textColor = primary and ContrastText(ThemeMod.Accent()) or ThemeMod.TextPrimary()
+            local base = primary and ThemeMod.Accent() or ThemeMod.Surface()
+            local textColor = ContrastText(Dimmed(base, primary and 0.45 or 0.55))
             fontString:SetTextColor(textColor[1], textColor[2], textColor[3])
         end
         -- A 1px Border outline: the fill alone cannot delineate a

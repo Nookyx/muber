@@ -71,8 +71,8 @@ T.test("beta.12: Modern secondary buttons contrast against the card fill", funct
     local client, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     local surface = client.env.Muber.Theme.Surface()
     local raised = client.env.Muber.Theme.SurfaceRaised()
-    T.eq(ui.scanButton:GetNormalTexture().colorTexture[1], surface[1],
-        "secondary button normal fill uses Surface, not the card's SurfaceRaised")
+    T.ok(math.abs(ui.scanButton:GetNormalTexture().colorTexture[1] - surface[1] * 0.55) < 0.01,
+        "secondary button normal fill is dimmed Surface, not the card's SurfaceRaised")
     T.ok(surface[1] ~= raised[1] or surface[2] ~= raised[2] or surface[3] ~= raised[3],
         "Surface differs from SurfaceRaised in the current theme")
     T.clean(world)

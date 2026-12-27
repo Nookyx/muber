@@ -29,34 +29,35 @@ T.test("beta.13: Modern buttons carry a Border outline so they read on any fill"
     T.clean(world)
 end)
 
-T.test("beta.13: primary button text contrasts against a bright Accent", function()
+T.test("beta.13: primary button text contrasts against its dimmed Accent fill", function()
     local world = T.newWorld()
     local _, ui = openAppearance(world, "Modern", {
         spells = ALLIANCE_MAGE_SPELLS,
         db = { settings = { appearance = "Modern", theme = "Midnight" } },
     })
     local fs = ui.requestButton:GetFontString()
-    T.eq(fs.textColor[1], 0, "Midnight primary text is dark on the bright blue accent")
-    T.eq(fs.textColor[2], 0, "Midnight primary text is dark on the bright blue accent")
-    T.eq(fs.textColor[3], 0, "Midnight primary text is dark on the bright blue accent")
+    T.eq(fs.textColor[1], 1, "Midnight primary text contrasts the dimmed blue fill")
+    T.eq(fs.textColor[2], 1, "Midnight primary text contrasts the dimmed blue fill")
+    T.eq(fs.textColor[3], 1, "Midnight primary text contrasts the dimmed blue fill")
     T.clean(world)
 end)
 
-T.test("beta.13: the disabled primary state dims the fill and contrasts the text", function()
+T.test("beta.13: the disabled primary state is a distinct ghost", function()
     local world = T.newWorld()
     local client, ui = openAppearance(world, "Modern", {
         spells = ALLIANCE_MAGE_SPELLS,
         db = { settings = { appearance = "Modern", theme = "Midnight" } },
     })
-    local accent = client.env.Muber.Theme.Accent()
+    local border = client.env.Muber.Theme.Border()
+    local dim = client.env.Muber.Theme.DimRGB()
     local disabled = ui.requestButton:GetDisabledTexture()
-    T.ok(math.abs(disabled.colorTexture[1] - accent[1] * 0.45) < 0.01,
-        "disabled fill is the dimmed accent")
+    T.ok(math.abs(disabled.colorTexture[1] - border[1]) < 0.01, "disabled fill is the Border color")
+    T.eq(disabled.colorTexture[4], 0.25, "disabled fill is translucent")
     ui.requestButton:GetScript("OnDisable")(ui.requestButton)
     local fs = ui.requestButton:GetFontString()
-    T.eq(fs.textColor[1], 1, "disabled text is white on the dimmed fill")
+    T.eq(fs.textColor[1], dim[1], "disabled text uses Dim")
     ui.requestButton:GetScript("OnEnable")(ui.requestButton)
-    T.eq(fs.textColor[1], 0, "re-enabled text returns to the contrast color")
+    T.eq(fs.textColor[1], 1, "re-enabled text returns to the contrast color")
     T.clean(world)
 end)
 

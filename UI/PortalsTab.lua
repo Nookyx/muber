@@ -528,7 +528,12 @@ function UI:BuildPortalsTab(addTab)
             -- Eats columns. Request rows keep their SurfaceRaised
             -- row fills instead of a card, whose height would have
             -- to track the visible request count.
-            self.offerCard = WidgetsMod.CreateBoxedPanel(portals, 12, -410, 1224, 206, nil)
+            -- The card is inset 8px left and 4px right of the
+            -- content (8..1244 of 1248): the portal icons sit at
+            -- x 14, clear of the border, and the header divider and
+            -- row holders end at 1240, inside the card's right
+            -- edge instead of crossing it.
+            self.offerCard = WidgetsMod.CreateBoxedPanel(portals, 8, -410, 1236, 206, nil)
         end
     end
 end

@@ -17,13 +17,12 @@ local function openModern(world, name, opts)
     return client, client.env.Muber.UI
 end
 
-T.test("Modern secondary buttons color their text with TextPrimary", function()
+T.test("Modern buttons color their text by contrast against the dimmed fill", function()
     local world = T.newWorld()
     local client, ui = openModern(world, "Solo", { spells = ALLIANCE_MAGE_SPELLS })
-    local primary = client.env.Muber.Theme.TextPrimary()
-    T.eq(ui.scanButton:GetFontString().textColor[1], primary[1], "Scan text uses TextPrimary")
-    T.eq(ui.scanButton:GetFontString().textColor[2], primary[2], "Scan text green channel uses TextPrimary")
-    T.eq(ui.requestButton:GetFontString().textColor[1], 0, "primary Request Portal text uses AccentText")
+    T.eq(ui.scanButton:GetFontString().textColor[1], 1, "Scan text contrasts the dimmed Surface fill")
+    T.eq(ui.scanButton:GetFontString().textColor[2], 1, "Scan text green channel contrasts the dimmed fill")
+    T.eq(ui.requestButton:GetFontString().textColor[1], 1, "primary Request Portal text contrasts the dimmed Accent")
     T.clean(world)
 end)
 
