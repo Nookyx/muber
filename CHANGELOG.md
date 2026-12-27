@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.14
+
+- MUB-134 fix round: enabled Modern buttons now use the dimmed-base fill with contrast text (Accent dimmed for primaries, Surface dimmed for secondaries) and hover/pushed tints toward the Accent, while the disabled state becomes a distinct ghost: translucent Border fill, Dim text and a dimmed outline, so enabled and disabled can never be mistaken for each other. The My Portals Modern card widens to x 8..1244 so the header divider and row holders end inside it and the portal icons clear the left border. UI-only; no wire or saved-variable change.
+
 ## 0.19.0-beta.13
 
 - MUB-134 fix round: the Modern Settings card now starts above the Network heading and the My Portals card covers the Portal/Muber Eats headings, their divider and the first icon row (both card tops had a sign error that placed them below the content they frame); every Modern button carries a 1px Border outline so it delineates against the window background as well as card fills; primary buttons pick a black or white label by Accent luminance instead of a fixed white, and the disabled state dims the button's own base color with contrast text; Accept/Decline are 16px tall inside their 22px request rows. UI-only; no wire or saved-variable change.
