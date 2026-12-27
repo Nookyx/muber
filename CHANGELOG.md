@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.0-beta.8
+
+- MUB-134 fix round: Appearance "Default" is now "Classic" and Theme "Classic" is now "Default" (the default combination is Classic appearance with Default theme); Theme "High Contrast" is now "Dark" and the old Dark palette is removed. Saved names migrate on load; a saved "Dark" now reads the High Contrast tokens. No wire change.
+- MUB-134 fix round: one status bubble in the top-right header in both appearances (presence dot inside, "Connected (N drivers)" / "Disconnected" / "Paused"), with the Connect/Disconnect button beside it on every tab; the duplicated Find status row is gone. Modern button text now renders (colored after SetText, when the button creates its label), Modern headers are gold again, stray Modern dividers are removed, and the Find/Favorites/Portals/Statistics Modern geometry now matches Classic pitches and keeps its boxes and dividers inside their cards. UI-only; no wire change.
+
 ## 0.19.0-beta.7
 
 - MUB-134: the Sidebar, Cards and Split layouts from beta.6 are removed; only the Standard layout remains. The Layout picker is gone from Settings (Appearance and Theme remain), and a saved layout from beta.6 no longer changes the window. No wire or saved-variable change; the Modern appearance is unchanged.
