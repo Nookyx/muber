@@ -87,9 +87,12 @@ Seed.Incoming = {
     { customer = "AAAAAAAAAAAA BBBBBBBBBBBB", portalCode = "TB", price = 9.99, muberEats = "FW" },
 }
 
+-- Latest first (outgoing[1] is the newest): the Accepted ride leads
+-- so the "Latest request" line and the rate row point at the same
+-- driver; the Pending ride trails as the still-open request.
 Seed.Outgoing = {
-    { mage = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending" },
     { mage = "Seed Mage 2", portalCode = "UC", price = 3, status = "Accepted" },
+    { mage = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending" },
 }
 
 -- Apply the seed set to the runtime state: listings and presence in

@@ -44,8 +44,8 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     T.eq(maxRow.price, 9.99, "the worst-case row uses the 9.99g price cap")
     T.eq(maxRow.muberEats, "FW", "the worst-case row requests both eats")
     T.eq(#client.env.MuberDB.outgoing, 2, "two seeded outgoing requests")
-    T.eq(client.env.MuberDB.outgoing[1].status, "Pending", "the first outgoing ride is pending")
-    T.eq(client.env.MuberDB.outgoing[2].status, "Accepted", "the second outgoing ride is accepted")
+    T.eq(client.env.MuberDB.outgoing[1].status, "Accepted", "the latest outgoing ride is accepted, so the rate row and the Latest request line agree")
+    T.eq(client.env.MuberDB.outgoing[2].status, "Pending", "the older outgoing ride is pending")
     T.clean(world)
 end)
 
