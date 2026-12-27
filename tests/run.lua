@@ -98,6 +98,17 @@ for _, entry in ipairs(selected) do
     end
 end
 
+-- Test names are unique: a duplicate registration is a copied block,
+-- not coverage. Refuse to run, so a copy cannot hide behind a green suite.
+local seen = {}
+for _, test in ipairs(harness.tests) do
+    if seen[test.Name] then
+        io.stderr:write("duplicate test name: " .. test.Name .. "\n")
+        os.exit(1)
+    end
+    seen[test.Name] = true
+end
+
 -- Run.
 local passed, failed = 0, 0
 local failures = {}
