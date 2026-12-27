@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.0-beta.24
+
+- MUB-134 fix round: the 25-character rate label no longer clips. Its character pitch rises from 7.5px to 10px (the 12px FRIZQT capital advance), and the seed's short rating driver is now a valid first+last name ("Al Bo"). Seed builds only: the ride history now plants twenty outgoing rides (reviewed or declined history behind the three rateable ones) so Statistics renders a full block, and the seeded "Freyja Frost" listing is renamed ("Tove Lind"). No wire or saved-variable change.
+- MUB-135 feature: changing a Find filter (search, city, price, rating or here-only) now clears the current selection when the selected driver leaves the filtered list, keeping it when the driver still fits.
+
 ## 0.19.0-beta.23
 
 - MUB-134 fix round: the Find rate row no longer crashes on refresh. The stars and "Rated" label were positioned from a `.width` field that only exists in the test harness; they now use the width just computed for the label text, and `tools/check.lua` gained a check banning direct `.width`/`.height` field reads in runtime code. UI-only; no wire or saved-variable change.
