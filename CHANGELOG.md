@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.15
+
+- MUB-134 fix round: the two "Default price" labels on My Portals use the standard white font object instead of the gold-by-default one; a Classic Find build after a Modern build no longer inherits the Modern portal/Muber Eats row top (a file-local state leak that pushed the selection above the Classic request box); Settings leaves an 8px gap between the Connect/Disconnect button and the status lines, and the installed-version line sits above the grey presence footer. UI-only; no wire or saved-variable change.
+
 ## 0.19.0-beta.14
 
 - MUB-134 fix round: enabled Modern buttons now use the dimmed-base fill with contrast text (Accent dimmed for primaries, Surface dimmed for secondaries) and hover/pushed tints toward the Accent, while the disabled state becomes a distinct ghost: translucent Border fill, Dim text and a dimmed outline, so enabled and disabled can never be mistaken for each other. The My Portals Modern card widens to x 8..1244 so the header divider and row holders end inside it and the portal icons clear the left border. UI-only; no wire or saved-variable change.
