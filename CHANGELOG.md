@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.19
+
+- MUB-134 fix round: the "Driver note" label on My Portals is white instead of the gold-by-default font object. The playtest seed now plants three Accepted unrated rides (Seed Mages 2, 3 and 4) ahead of the Pending one, so rating them in game exercises the offline-drop advance: each artificial driver is unreachable, so each rating prints the offline line and the queue moves to the next. Seed-build only; no wire or saved-variable change.
+
 ## 0.19.0-beta.18
 
 - MUB-134 fix round: when a rating send fails because the driver is offline (SendAddonMessage result 12), Muber now prints a chat line naming the driver and permanently drops that pending rating, so the queue advances to the next unrated Accepted ride instead of head-of-line blocking. Transient failures (throttle, lockdown) still leave the rating pending for a retry. Saved-variable field `reviewSkipped` added to outgoing records; no wire change.
