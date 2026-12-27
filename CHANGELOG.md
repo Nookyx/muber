@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.19.0-beta.27
+
+- Internal cleanup: no behavior change. Ticket ids, calendar dates and
+  partial release strings were removed from code, tests, tools, docs and
+  skills, beta-named test files were renamed to what they test, and
+  `tools/check.lua` gained a scan that keeps them out. No wire or
+  saved-variable change.
+
 ## 0.19.0-beta.26
 
 - No code changes. A playtest confirmation closed the previous round and the implemented analysis and draft material was removed from the repository. No wire or saved-variable change.
