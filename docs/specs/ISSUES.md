@@ -6,7 +6,7 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-136
+Next ticket id: MUB-137
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -32,3 +32,4 @@ Next ticket id: MUB-136
 | MUB-105 | refactor | split Transport into Channel and PortalServices into Bookings | awaiting confirmation | W-15 | Implemented offline (W-list), harness-proven. Outstanding: in-game proof, VERIFICATION.md section 28. |
 | MUB-111 | bug | hardening: jitter re-roll, dead condition, field counts, 250-byte Unpack, accept print | awaiting confirmation | W-21 | Implemented offline (W-list), harness-proven. Outstanding: in-game proof, VERIFICATION.md section 28. |
 | MUB-112 | docs | process tiers in AGENTS.md: Tier 1 and Tier 2, no release skipping | awaiting confirmation | W-22 | Implemented in AGENTS.md. Awaiting maintainer sign-off on the process. |
+| MUB-136 | feature | ESC closes the main window instead of opening the game menu | in progress | - | Register the main frame name in UISpecialFrames on show so the client's ESC handling hides it. |

@@ -114,6 +114,20 @@ function UI:SetMinimapButton(button)
     if button and type(button.Refresh) == "function" then button:Refresh() end
 end
 
+-- ESC closes this window: the client hides shown frames named in
+-- UISpecialFrames before opening the game menu. Registration is by
+-- name and idempotent; a hidden entry is harmless because the client
+-- only hides frames that are shown.
+local function RegisterForEscapeClose(frame)
+    if type(UISpecialFrames) ~= "table" then return end
+    local name = frame:GetName()
+    if not name then return end
+    for _, entry in ipairs(UISpecialFrames) do
+        if entry == name then return end
+    end
+    UISpecialFrames[#UISpecialFrames + 1] = name
+end
+
 -- Show the given tab and hide the others. Combat lockdown blocks the switch
 -- silently, exactly like the close button.
 function UI:SelectTab(id)
@@ -550,6 +564,7 @@ function UI:Show()
         self.frame = frame
     end
 
+    RegisterForEscapeClose(self.frame)
     self.frame:Show()
     -- The window always opens on Find: the last
     -- tab is not remembered and pending requests do not switch a Mage to

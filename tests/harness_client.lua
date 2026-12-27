@@ -123,6 +123,9 @@ local function NewClient(world, name, opts)
     env.UICheckButtonTemplate = { Name = "UICheckButtonTemplate" }
 
     env.UIParent = H.NewControl(client, "Frame", "UIParent")
+    -- The client hides shown entries of this list on ESC; addons register
+    -- their frame names here so the game menu does not open instead.
+    env.UISpecialFrames = {}
     env.Minimap = H.NewControl(client, "Frame", "Minimap")
     -- A real size so angle-based placement math (half-width + radius) has
     -- something to work with; 140 matches the in-game default minimap frame.
