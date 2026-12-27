@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.12
+
+- MUB-134 fix round: Modern Find rows now use the Classic 30px pitch and 26px height with a taller viewport (10 full rows, the most that fits above the request card), and the list width shrinks so the scrollbar stays inside the window; Modern secondary buttons use the darker Surface fill so Accept/Decline and Connect/Disconnect read as buttons on card fills; the Modern Settings card gets 20px above the Network heading and clears the version label at the bottom; Modern Statistics "Per city" subheaders align with the divider. UI-only; no wire or saved-variable change.
+
 ## 0.19.0-beta.11
 
 - MUB-134 fix round: Modern Settings is one card for the whole tab with the section headers inside it and no inter-section dividers; the Connect/Disconnect toggle moves from the header into the Settings Network section in both appearances (the header bubble is now status-only); the Modern title is vertically centered in the header bar; disabled Modern buttons dim their texture and label instead of looking enabled; Modern Favorites rows use the remove icon like Classic; Modern Statistics rows and dividers align on one vertical line; the Find request card shrinks so the manual note no longer clamps against it; the My Portals Modern card gets clear top padding over the headings. UI-only; no wire or saved-variable change.
