@@ -94,8 +94,10 @@ Seed.Incoming = {
 -- answer, so each rating drops and the queue moves on). The
 -- Pending ride trails as the still-open request.
 Seed.Outgoing = {
-    { mage = "Seed Mage 2", portalCode = "UC", price = 3, status = "Accepted" },
-    { mage = "Seed Mage 3", portalCode = "TB", price = 2, status = "Accepted" },
+    -- Short and maximum-length (12-char) names lead, so the rate
+    -- row's name-adaptive star placement can be verified in game.
+    { mage = "Al", portalCode = "UC", price = 3, status = "Accepted" },
+    { mage = "Qwertyuiop12", portalCode = "TB", price = 2, status = "Accepted" },
     { mage = "Seed Mage 4", portalCode = "ORG", price = 1, status = "Accepted" },
     { mage = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending" },
 }

@@ -84,6 +84,13 @@ local CELL_MAX = 5
 local PORTAL_ROW_TOP, PORTAL_ROW_PITCH, PORTAL_MAX = -498, 28, 3
 local EATS_COLUMN_X = 346
 
+-- Rate row geometry: the label width is pitch times the actual
+-- text length (never a max-name buffer), and the stars chain off
+-- that width in RefreshFind, so the star block hugs short names
+-- and shifts right only as far as the name needs.
+local RATE_LABEL_CHAR_PITCH, RATE_LABEL_GAP = 7, 8
+local function RateLabelWidth(text) return RATE_LABEL_CHAR_PITCH * #text end
+
 -- The request box (MUB-51/MUB-54): the border outline behind the request
 -- section, from the header through the rate row (the rate row sits inside
 -- the box; the box grew to contain it). MUB-54 took the dark fill off and
@@ -667,7 +674,10 @@ function UI:BuildFindTab(addTab)
     -- stale row. The rate row sits inside the request box (box bottom
     -- -629), inset 12px from the border like every other control in the
     -- box; the stars at y=-605 end well above the content bottom.
-    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, modern and -554 or -616, 104, "GameFontHighlight")
+    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, modern and -554 or -616, RateLabelWidth("Rate the ride:"), "GameFontHighlight")
+    -- One clean line at any name length: the width is computed from
+    -- the actual text, and wrapping stays off as the backstop.
+    self.rateLabel:SetWordWrap(false)
     self.rateStars = {}
     -- MUB-47: the stars start dim and hovering star N colors stars
     -- 1..N back to natural. The dim is a vertex color, not alpha: the
@@ -687,7 +697,7 @@ function UI:BuildFindTab(addTab)
     for rating = 1, 5 do
         local star = CreateFrame("Button", nil, find, nil)
         star:SetSize(20, 20)
-        star:SetPoint("TOPLEFT", find, "TOPLEFT", 132 + (rating - 1) * 24, modern and -551 or -613)
+        star:SetPoint("TOPLEFT", find, "TOPLEFT", 24 + RateLabelWidth("Rate the ride:") + RATE_LABEL_GAP + (rating - 1) * 24, modern and -551 or -613)
         local starTex = star:CreateTexture(nil, "ARTWORK")
         starTex:SetSize(20, 20)
         starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
@@ -715,7 +725,7 @@ function UI:BuildFindTab(addTab)
         self.rateStars[rating] = star
         star:Hide()
     end
-    self.rateRatedLabel = CreateLabel(find, "", 132, modern and -554 or -616, 300, "GameFontHighlight")
+    self.rateRatedLabel = CreateLabel(find, "", 24 + RateLabelWidth("Rate the ride:") + RATE_LABEL_GAP, modern and -554 or -616, 300, "GameFontHighlight")
     self.rateLabel:Hide()
     self.rateRatedLabel:Hide()
 
@@ -1183,13 +1193,24 @@ function UI:RefreshFind()
     if pendingRide then
         -- Name the driver the stars will rate: with several Accepted
         -- rides the target is the newest unrated one, and a bare
-        -- "Rate the ride:" leaves the rider guessing.
-        self.rateLabel:SetText("Rate " .. UtilMod.ShortName(pendingRide.mage) .. ":")
+        -- "Rate the ride:" leaves the rider guessing. The label
+        -- width follows the actual name and the stars shift with
+        -- it, so the row stays one clean line at any name length.
+        local labelText = "Rate " .. UtilMod.ShortName(pendingRide.mage) .. ":"
+        self.rateLabel:SetText(labelText)
+        self.rateLabel:SetWidth(RateLabelWidth(labelText))
+        for index, star in ipairs(self.rateStars) do
+            star:ClearAllPoints()
+            star:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + self.rateLabel.width + RATE_LABEL_GAP + (index - 1) * 24, AppearanceMod.IsModern() and -551 or -613)
+            star:Show()
+        end
         self.rateLabel:Show()
-        for _, star in ipairs(self.rateStars) do star:Show() end
         self.rateRatedLabel:Hide()
     elseif ratedRating then
         self.rateLabel:SetText("Rate the ride:")
+        self.rateLabel:SetWidth(RateLabelWidth("Rate the ride:"))
+        self.rateRatedLabel:ClearAllPoints()
+        self.rateRatedLabel:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + self.rateLabel.width + RATE_LABEL_GAP, AppearanceMod.IsModern() and -554 or -616)
         self.rateLabel:Show()
         for _, star in ipairs(self.rateStars) do star:Hide() end
         self.rateRatedLabel:SetText("Rated " .. tostring(ratedRating) .. "/5")
