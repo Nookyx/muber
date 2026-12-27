@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.0-beta.28
+
+- Pressing ESC now closes the main window instead of opening the game
+  menu. No wire or saved-variable change.
+
 ## 0.19.0-beta.27
 
 - Internal cleanup: no behavior change. Ticket ids, calendar dates and
