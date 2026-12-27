@@ -6,7 +6,6 @@ _G.Muber = NS
 local Protocol = NS.Module("Core.Protocol", { "Core.Constants", "Core.Util" })
 NS.Protocol = Protocol
 local UtilMod = NS.Mod("Core.Util")
-local ConstantsMod = NS.Mod("Core.Constants")
 
 local MAX_BYTES = 250
 
@@ -24,8 +23,8 @@ function Protocol.Pack(fields)
     if type(fields) ~= "table" or type(fields[1]) ~= "string" then
         return nil, "packet must begin with a message kind"
     end
-    local encoded = { CleanField(fields[1], 1), CleanField(fields[2] or ConstantsMod.ProtocolVersion, 4) }
-    for index = 3, #fields do
+    local encoded = { CleanField(fields[1], 1) }
+    for index = 2, #fields do
         encoded[#encoded + 1] = CleanField(fields[index], 64)
     end
     local text = table.concat(encoded, "~")
@@ -35,7 +34,7 @@ end
 
 -- Minimum field counts per kind, from the senders: a short packet
 -- is malformed, not a partial message to guess at.
-local MIN_FIELDS = { H = 7, G = 3, V = 4, D = 7, X = 3, Q = 3, K = 3, R = 5, A = 3, N = 4, S = 4 }
+local MIN_FIELDS = { H = 6, G = 2, V = 3, D = 6, X = 2, Q = 2, K = 2, R = 4, A = 2, N = 3, S = 3 }
 
 function Protocol.Unpack(text)
     -- Reject over-long packets outright: truncating to MAX_BYTES (the
@@ -45,14 +44,13 @@ function Protocol.Unpack(text)
     if not text then return nil end
     local fields = {}
     for field in (text .. "~"):gmatch("(.-)~") do fields[#fields + 1] = field end
-    if #fields < 2 or not fields[1]:match("^[A-Z]$") or not fields[2]:match("^%d+$") then return nil end
-    if tonumber(fields[2]) > tonumber(ConstantsMod.ProtocolVersion) then return nil end
+    if #fields < 2 or not fields[1]:match("^[A-Z]$") then return nil end
     if MIN_FIELDS[fields[1]] and #fields < MIN_FIELDS[fields[1]] then return nil end
     return fields
 end
 
 function Protocol.Encode(kind, ...)
-    local fields = { kind, ConstantsMod.ProtocolVersion }
+    local fields = { kind }
     for index = 1, select("#", ...) do fields[#fields + 1] = select(index, ...) end
     return Protocol.Pack(fields)
 end

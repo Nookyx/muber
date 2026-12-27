@@ -27,7 +27,7 @@ function H.worldMeta:addClient(name, opts)
         end
     end
 
-    -- Pre-seed SavedVariables for migration tests. Database.Initialize runs
+    -- Pre-seed SavedVariables for initialization tests. Database.Initialize runs
     -- on ADDON_LOADED and reads MuberDB from the client env.
     if opts.db ~= nil then client.env.MuberDB = opts.db end
 

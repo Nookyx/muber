@@ -27,28 +27,27 @@ T.test("Appearance names, Get fallback and IsModern", function()
     T.clean(world)
 end)
 
-T.test("fresh database carries the axis defaults at schema 21", function()
+T.test("fresh database carries the axis defaults", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    T.eq(client.env.MuberDB.schemaVersion, 21, "schema stamped to 21")
     T.eq(client.env.MuberDB.settings.theme, "Default", "theme defaults to Default")
     T.eq(client.env.MuberDB.settings.appearance, "Classic", "appearance defaults to Classic")
     T.clean(world)
 end)
 
-T.test("pre-rename theme and appearance values migrate, bad axes fall back", function()
+T.test("unknown theme and appearance values fall back to defaults", function()
     local world = T.newWorld()
     local client = world:addClient("Alice", {
         db = { settings = { theme = "Classic", appearance = "Ultraviolet" } },
     })
     T.settle(world)
-    T.eq(client.env.MuberDB.settings.theme, "Default", "saved pre-rename Classic upgrades to Default")
+    T.eq(client.env.MuberDB.settings.theme, "Default", "unknown theme Classic falls back to Default")
     local lightClient = world:addClient("Bob", {
         db = { settings = { theme = "Light" } },
     })
     T.settle(world)
-    T.eq(lightClient.env.MuberDB.settings.theme, "Default", "saved Light upgrades to Default")
+    T.eq(lightClient.env.MuberDB.settings.theme, "Default", "unknown theme Light falls back to Default")
     T.eq(client.env.MuberDB.settings.appearance, "Classic", "unknown appearance falls back")
     T.clean(world)
 end)

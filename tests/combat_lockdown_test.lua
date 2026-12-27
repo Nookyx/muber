@@ -124,7 +124,7 @@ T.test("packet handlers coalesce through RequestRefresh instead of refreshing pe
     ui.RefreshFind = function(self) runs = runs + 1 return original(self) end
     local presence = client.env.Muber.Net.Presence
     for _, sender in ipairs({ "Peer One", "Peer Two", "Peer Three" }) do
-        T.ok(presence.Receive(sender, { "H", "1", "H", "", "", "", "1" }, "CHANNEL"))
+        T.ok(presence.Receive(sender, { "H", "H", "", "", "", "1" }, "CHANNEL"))
     end
     T.eq(runs, 0, "no synchronous tab refresh on packet receipt")
     T.settle(world)

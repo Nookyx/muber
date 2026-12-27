@@ -419,7 +419,7 @@ function Discovery.Probe(name, force, address, source)
     if now - (record.lastQueryAt or 0) < gap then return false end
 
     local faction = UtilMod.Faction() == "Alliance" and "A" or "H"
-    local fields = { "Q", ConstantsMod.ProtocolVersion, faction }
+    local fields = { "Q", faction }
     local ok = TransportMod.SendWhisper(record.address or record.whisperAddress or addr, fields, "query:" .. key)
     if ok then
         record.lastQueryAt = now
@@ -556,10 +556,10 @@ function Discovery.SendGossip(target, force)
     if CapLeft(gossipHistory, ConstantsMod.Network.GossipCap, ConstantsMod.Network.GossipCapWindow) <= 0 then return false end
     local names = GossipNames(display)
     if #names == 0 then return false end
-    local fields = { "K", ConstantsMod.ProtocolVersion, UtilMod.Faction() == "Alliance" and "A" or "H" }
+    local fields = { "K", UtilMod.Faction() == "Alliance" and "A" or "H" }
     for _, name in ipairs(names) do fields[#fields + 1] = name end
     local payload = ProtocolMod.Pack(fields)
-    while not payload and #fields > 3 do
+    while not payload and #fields > 2 do
         table.remove(fields)
         payload = ProtocolMod.Pack(fields)
     end
@@ -574,9 +574,9 @@ end
 
 function Discovery.ReceiveGossip(sender, fields)
     local faction = UtilMod.Faction() == "Alliance" and "A" or "H"
-    if fields[3] ~= faction then return 0 end
+    if fields[2] ~= faction then return 0 end
     local added, sourceName = 0, CleanName(sender)
-    for index = 4, math.min(#fields, 3 + ConstantsMod.Network.GossipNames) do
+    for index = 3, math.min(#fields, 2 + ConstantsMod.Network.GossipNames) do
         local name = CleanName(fields[index])
         if name and Discovery.Discover(name, "GOSSIP", sourceName, name) then added = added + 1 end
     end

@@ -1,6 +1,6 @@
 -- Minimap button tests: the atlas composition, drag and saved angle,
 -- lockdown gating, refresh resilience and the no-LibDBIcon guarantees,
--- plus the minimap-table schema migration.
+-- plus minimap-table initialization.
 
 local T = ...
 
@@ -200,19 +200,16 @@ T.test("a saved minimap angle survives Database.Initialize and re-anchors the bu
     T.clean(world)
 end)
 
-T.test("a schema 11 database without a minimap table migrates cleanly", function()
-    -- v11 saves have no minimap field; Initialize must not error and must
-    -- fill in the default.
+T.test("a database without a minimap table initializes cleanly", function()
+    -- A save without a minimap field must not error and must fill in the default.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { db = { schemaVersion = 11, online = true } })
+    local client = world:addClient("Solo", { db = { online = true } })
     T.settle(world)
 
-    T.eq(client.env.MuberDB.schemaVersion, 21, "schema stamped to 21")
     T.eq(client.env.MuberDB.minimap.minimapPos,
         client.env.Muber.MinimapLayout.DefaultAngle, "default angle filled in")
-    T.ok(client.env.Muber.MinimapButton.button, "button still created after migration")
-    -- v11 saves predate the Muber Eats keys too; the sanitize pass
-    -- must fill in the defaults instead of leaving nils.
+    T.ok(client.env.Muber.MinimapButton.button, "button still created after initialization")
+    -- A save without the Muber Eats keys gets the defaults instead of nils.
     T.eq(client.env.MuberDB.offerFood, false, "food offer defaults to off")
     T.eq(client.env.MuberDB.foodPrice, "", "food price defaults to empty (free)")
     T.eq(client.env.MuberDB.waterPrice, "", "water price defaults to empty (free)")

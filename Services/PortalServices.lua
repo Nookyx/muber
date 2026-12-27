@@ -287,7 +287,7 @@ local function FindIncoming(sender, portalCode)
 end
 
 local function SendUnavailable(sender, portalCode, reason)
-    SendWhisper(sender, { "N", ConstantsMod.ProtocolVersion, portalCode or "", reason or "Unavailable" },
+    SendWhisper(sender, { "N", portalCode or "", reason or "Unavailable" },
         "booking-unavailable:" .. string.lower(sender))
 end
 
@@ -299,16 +299,12 @@ end
 local lastRequestAt = {}
 
 local function HandleIncomingRequest(sender, fields, requestTransport)
-    -- Field 3 keeps its wire position but its meaning changed from
-    -- the customer's voluntary tip to the listing's advertised price (the
-    -- requester pays it). Old clients still send a tip there; reading it as
-    -- the price stays wire-compatible for one release cycle.
-    local portalCode, price = fields[3], UtilMod.ClampGold(fields[4], 0)
-    local requesterFaction = fields[5]
-    -- Field 6 carries the rider's Muber Eats request ("F", "W" or
+    local portalCode, price = fields[2], UtilMod.ClampGold(fields[3], 0)
+    local requesterFaction = fields[4]
+    -- Field 5 carries the rider's Muber Eats request ("F", "W" or
     -- "FW"); anything else (absent, empty, malformed) means nothing requested,
     -- so a bad flag can never sink the request itself.
-    local muberEats = fields[6]
+    local muberEats = fields[5]
     if muberEats ~= "F" and muberEats ~= "W" and muberEats ~= "FW" then muberEats = nil end
     local portal = ConstantsMod.PortalByCode[portalCode]
     if requesterFaction ~= UtilMod.FactionCode() then
@@ -460,22 +456,22 @@ function Services.OnPlayerMoney()
 end
 
 function Services.ReceiveBeacon(sender, fields, distribution)
-    local faction, version, channelFlag = fields[3], fields[4], fields[5]
-    local zone, summary = fields[6], fields[7]
+    local faction, version, channelFlag = fields[2], fields[3], fields[4]
+    local zone, summary = fields[5], fields[6]
     if faction ~= UtilMod.FactionCode() then return end
     local prices = ParsePortalSummary(summary)
     if next(prices) == nil then return end
 
     local identity = UtilMod.PlayerIdentity(sender)
     if not identity then return end
-    -- The additive Muber Eats tail. Field 8 is food, field 9
+    -- The additive Muber Eats tail. Field 7 is food, field 8
     -- water: "" (or absent) means the driver offers nothing, "0" means free.
-    -- Field 10 is the driver's single global note: "" (or absent)
-    -- means no note. Field 11 is the driver's average rating (absent with no
+    -- Field 9 is the driver's single global note: "" (or absent)
+    -- means no note. Field 10 is the driver's average rating (absent with no
     -- reviews): the Favorites rows show it while the listing stands. The
     -- listing table is replaced wholesale, so a withdrawn offer or note
     -- simply disappears from the listing on the next beacon.
-    local food, water, note = fields[8], fields[9], fields[10]
+    local food, water, note = fields[7], fields[8], fields[9]
     NS.State.listings[identity.canonicalKey] = {
         name = identity.displayName, canonicalKey = identity.canonicalKey,
         whisperAddress = identity.whisperAddress,
@@ -485,15 +481,15 @@ function Services.ReceiveBeacon(sender, fields, distribution)
         food = (type(food) == "string" and food ~= "") and food or nil,
         water = (type(water) == "string" and water ~= "") and water or nil,
         note = (type(note) == "string" and note ~= "") and note or nil,
-        rating = tonumber(fields[11]),
-        ratingCount = tonumber(fields[12]),
+        rating = tonumber(fields[10]),
+        ratingCount = tonumber(fields[11]),
     }
     DiscoveryMod.RememberMage(sender, distribution, sender)
     NS.Mod("UI.MainFrame"):RequestRefresh()
 end
 
 function Services.ReceiveOffline(sender, fields, distribution)
-    if fields[3] ~= UtilMod.FactionCode() then return end
+    if fields[2] ~= UtilMod.FactionCode() then return end
     local identity = UtilMod.PlayerIdentity(sender)
     if identity then NS.State.listings[identity.canonicalKey] = nil end
     DiscoveryMod.ForgetProvider(sender)
@@ -512,13 +508,12 @@ end
 
 function Services.HandleBookingMessage(sender, fields)
     local command = fields[1]
-    if fields[2] ~= ConstantsMod.ProtocolVersion then return end
     if command == "R" then
         HandleIncomingRequest(sender, fields, "ADDON")
     elseif command == "A" then
-        UpdateOutgoing(sender, "Accepted", fields[3])
+        UpdateOutgoing(sender, "Accepted", fields[2])
     elseif command == "N" then
-        UpdateOutgoing(sender, "Declined", fields[3], fields[4])
+        UpdateOutgoing(sender, "Declined", fields[2], fields[3])
     end
 end
 
@@ -848,13 +843,13 @@ function Services.RequestPortal(mage, portalCode, muberEats)
         return false
     end
     -- The rider may request the driver's conjured food and water.
-    -- The flag rides as wire field 6, only when something is requested
+    -- The flag rides as wire field 5, only when something is requested
     -- ("F", "W" or "FW"); anything else is ignored so a malformed flag can
     -- never sink the portal request itself.
     if muberEats ~= "F" and muberEats ~= "W" and muberEats ~= "FW" then muberEats = nil end
     local price = UtilMod.ClampGold(listing.prices[portalCode])
-    local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(price), UtilMod.FactionCode() }
-    if muberEats then fields[6] = muberEats end
+    local fields = { "R", portalCode, tostring(price), UtilMod.FactionCode() }
+    if muberEats then fields[5] = muberEats end
     local target = listing.whisperAddress or listing.name
     local sent, transport = SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R"), "ADDON"
     if not sent then
@@ -895,9 +890,9 @@ function Services.ReplyToRequest(requestOrIndex, accept)
 
     local fields
     if accept then
-        fields = { "A", ConstantsMod.ProtocolVersion, request.portalCode }
+        fields = { "A", request.portalCode }
     else
-        fields = { "N", ConstantsMod.ProtocolVersion, request.portalCode, "Driver declined" }
+        fields = { "N", request.portalCode, "Driver declined" }
     end
     -- The booking state advances only when the reply is actually
     -- accepted by the client (delivery callback), never on enqueue:
@@ -944,7 +939,7 @@ function Services.ReplyToRequest(requestOrIndex, accept)
 end
 
 -- The rider rates the driver once per accepted ride. The rating rides
--- as a whisper-only S packet {S, ver, rating, faction}; the driver
+-- as a whisper-only S packet {S, rating, faction}; the driver
 -- folds it into the stats (a global count and average, no per-city row,
 -- DECISIONS.md). The sender is matched by NameKey, never by a name carried in
 -- the payload (hard rule 12), and the record is only marked reviewed once the
@@ -958,7 +953,7 @@ function Services.SendReview(rating)
         if candidate.status == "Accepted" and not candidate.reviewed and not candidate.reviewSkipped then request = candidate; break end
     end
     if not request then return false end
-    local fields = { "S", ConstantsMod.ProtocolVersion, tostring(rating), UtilMod.FactionCode() }
+    local fields = { "S", tostring(rating), UtilMod.FactionCode() }
     local target = request.whisperAddress or request.mage
     -- Mark reviewed only on an accepted send, so a refused or
     -- merely queued rating never burns the ride. An unreachable
@@ -989,7 +984,7 @@ end
 -- but not attributed here (DECISIONS.md); the driver side also marks the matched
 -- record reviewed so a duplicate S packet can never double-count.
 function Services.HandleReview(sender, fields)
-    local rating = tonumber(fields[3])
+    local rating = tonumber(fields[2])
     if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return end
     rating = math.floor(rating)
     for _, request in ipairs(MuberDB.incoming) do

@@ -116,10 +116,10 @@ T.test("beacon whispers to a gone rider stop after one not-found", function()
     -- "Gone Rider" is not a client in the world, so the harness answers every
     -- whisper to it with a not-found line: the response the fix keys on.
     local Beacons = provider.env.Muber.Net.Beacons
-    Beacons.HeardQuery("Gone Rider", { "Q", "1", "A", "" }, "WHISPER")
+    Beacons.HeardQuery("Gone Rider", { "Q", "A" }, "WHISPER")
     T.settle(world)
 
-    -- Pack format is "K~V~..."; count D beacon whispers only. The H presence
+    -- Count D beacon whispers only. The H presence
     -- reply to the query is not a beacon and stays out of this count.
     local function beaconsTo(name)
         local count = 0

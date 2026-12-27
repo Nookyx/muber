@@ -18,7 +18,6 @@ local ServicesMod = NS.Mod("Services.PortalServices")
 local VersionCheckMod = NS.Mod("Core.Net.VersionCheck")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local ConstantsMod = NS.Mod("Core.Constants")
-local ProtocolModVersion = ConstantsMod.ProtocolVersion
 
 local CHANNEL_KINDS = { D = true, X = true, Q = true, H = true, G = true, V = true }
 local VALID_KINDS = {
@@ -29,14 +28,14 @@ local VALID_KINDS = {
 local function IsSameFactionPacket(kind, fields, sender)
     local faction = UtilMod.FactionCode()
     if faction == "" then return false end
-    if kind == "R" then return fields[5] == faction end
-    -- The review packet is {S, ver, rating, faction}, so the
-    -- faction code rides in field 4 (field 3 is the rating itself).
-    if kind == "S" then return fields[4] == faction end
+    if kind == "R" then return fields[4] == faction end
+    -- The review packet is {S, rating, faction}, so the faction code
+    -- rides in field 3 (field 2 is the rating itself).
+    if kind == "S" then return fields[3] == faction end
     if kind == "A" or kind == "N" then
-        return ServicesMod.HasPendingOutgoing(sender, fields[3])
+        return ServicesMod.HasPendingOutgoing(sender, fields[2])
     end
-    return fields[3] == faction
+    return fields[2] == faction
 end
 
 local function RecordSelfEcho(distribution)
@@ -104,9 +103,6 @@ function Inbox.OnAddonMessage(prefix, message, distribution, sender, target, zon
 
     local fields = ProtocolMod.Unpack(message)
     if not fields then return end
-    -- This build only defines protocol v1. Reject future versions in case a
-    -- newer peer changes the packet meaning while retaining the same prefix.
-    if fields[2] ~= ProtocolModVersion then return end
     local kind = fields[1]
     if not VALID_KINDS[kind] then return end
     if not IsSameFactionPacket(kind, fields, sender) then return end

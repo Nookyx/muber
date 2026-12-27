@@ -38,11 +38,11 @@ T.test("appearance names are Classic and Modern, Classic is default", function()
     T.clean(world)
 end)
 
-T.test("saved appearance Default migrates to Classic", function()
+T.test("saved unknown appearance falls back to Classic", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { settings = { appearance = "Default" } } })
     T.settle(world)
-    T.eq(client.env.MuberDB.settings.appearance, "Classic", "saved Default migrates to Classic")
+    T.eq(client.env.MuberDB.settings.appearance, "Classic", "unknown appearance Default falls back to Classic")
     T.clean(world)
 end)
 
@@ -60,19 +60,19 @@ T.test("theme names are Default, Midnight, Warm Tavern, Dark", function()
     T.clean(world)
 end)
 
-T.test("saved theme names migrate on load", function()
+T.test("saved theme names fall back when unknown", function()
     local world = T.newWorld()
     local cases = {
         { saved = "Classic", want = "Default" },
         { saved = "Light", want = "Default" },
-        { saved = "High Contrast", want = "Dark" },
+        { saved = "High Contrast", want = "Default" },
         { saved = "Dark", want = "Dark" },
     }
     for _, case in ipairs(cases) do
         local client = world:addClient("C" .. case.saved, { db = { settings = { theme = case.saved } } })
         T.settle(world)
         T.eq(client.env.MuberDB.settings.theme, case.want,
-            "saved theme " .. case.saved .. " migrates to " .. case.want)
+            "saved theme " .. case.saved .. " falls back to " .. case.want)
     end
     T.clean(world)
 end)

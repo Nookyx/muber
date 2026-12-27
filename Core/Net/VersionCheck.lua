@@ -66,7 +66,7 @@ local function SendVersion()
     if TransportMod.disconnected then return false end
     local faction = UtilMod.FactionCode()
     if faction == "" then return false end
-    return TransportMod.SendChannel({ "V", ConstantsMod.ProtocolVersion, faction, tostring(NS.Version) })
+    return TransportMod.SendChannel({ "V", faction, tostring(NS.Version) })
 end
 
 -- Announce our own version, throttled. The clock is the epoch one (Util.Now)
@@ -113,7 +113,7 @@ end
 
 function VersionCheck.Receive(sender, fields)
     if type(fields) ~= "table" then return end
-    local peerVersion = fields[4]
+    local peerVersion = fields[3]
     local peerParts = ParseVersion(peerVersion)
     if not peerParts then return end
     local localParts = ParseVersion(NS.Version)

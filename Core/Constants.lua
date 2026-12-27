@@ -8,7 +8,6 @@ NS.Constants = Constants
 
 NS.Name = ADDON_NAME or "Muber"
 NS.Version = "0.20.0-beta.1"
-NS.ProtocolVersion = "2" -- wire field-layout gate; Inbox drops version mismatches.
 NS.AddonMessagePrefix = "MUBER" -- Intentionally distinct from Wuber's WUBER prefix.
 NS.InterfaceVersion = 16001
 NS.NetworkChannel = "MuberNet" -- Muber's own hidden channel; independent from WuberNet.
@@ -286,26 +285,25 @@ NS.RequestSounds = {
 NS.DefaultRequestSoundKit = "IG_PLAYER_INVITE"
 
 NS.Defaults = {
-    schemaVersion = 21,
     online = false,
     free = false,
     defaultPrice = 1,
     -- The default prices stashed while a free switch is on, so
-    -- unchecking restores the previous default instead of losing it
-    -- (schema 20). nil while the switch is off.
+    -- unchecking restores the previous default instead of losing it.
+    -- nil while the switch is off.
     freeStashDefaultPrice = nil,
     eatsFreeStashDefaultPrice = nil,
     prices = {},
-    -- The single global driver note (schema 16). One free-form line (max
+    -- The single global driver note. One free-form line (max
     -- NS.NoteMaxChars) that rides the D beacon's field 10 and shows in the
     -- Find tab for the selected listing. Empty means "no note".
     note = "",
-    -- Favorite drivers (schema 17). Local-only: keyed by Util.NameKey, each
+    -- Favorite drivers. Local-only: keyed by Util.NameKey, each
     -- record is { name = display name, note = private note (max
     -- NS.NoteMaxChars) }. Favorites never ride the wire; they only order and
     -- annotate the local driver lists.
     favorites = {},
-    -- The Muber Eats offer switches and prices (schema 15). The boolean is
+    -- The Muber Eats offer switches and prices. The boolean is
     -- the offer switch; the string is the price when offered ("0" = free,
     -- "" = never priced; the check handler normalizes "" to "0" so the wire
     -- always carries a price when the offer stands). Unchecking keeps the
@@ -314,7 +312,7 @@ NS.Defaults = {
     offerWater = false,
     foodPrice = "",
     waterPrice = "",
-    -- The Muber Eats default price (schema 20): an empty own-price box
+    -- The Muber Eats default price: an empty own-price box
     -- falls back to it, mirroring the portal defaultPrice. eatsFree is
     -- the Muber Eats free switch; checking it sets the default to 0
     -- and restores the stashed previous default on uncheck.
@@ -324,7 +322,7 @@ NS.Defaults = {
     incoming = {},
     outgoing = {},
     earnings = 0,
-    -- Lifetime stats counters (schema 14). The provider side tracks accepted
+    -- Lifetime stats counters. The provider side tracks accepted
     -- bookings and confirmed earnings; the rider side tracks requests,
     -- acceptances and spend. Per-city rows are created on first use by
     -- Services.BumpStats and sanitized by Database.Initialize; the Stats tab
@@ -356,11 +354,11 @@ NS.Defaults = {
     -- running a newer version, as { [peerKey] = { version, at } } with `at`
     -- on the epoch clock. Core.Net.VersionCheck prunes and refreshes it on
     -- every Initialize and login scan; Database.Initialize drops corrupt
-    -- records. Added with a schemaVersion bump because it is a new root key.
+    -- records.
     versionNotified = {},
-    -- Settings switches (schema 18), persisted per character and shown on
+    -- Settings switches, persisted per character and shown on
     -- the Settings tab. requestSound chimes when a new portal request
-    -- lands (a driver-only affordance); requestSoundKit (schema 19) names
+    -- lands (a driver-only affordance); requestSoundKit names
     -- the SOUNDKIT it plays, one of NS.RequestSounds; autoJoin gates the
     -- automatic MuberNet join attempts (the manual Connect/Disconnect
     -- always work); showMinimap hides the minimap button while off.
@@ -387,7 +385,6 @@ NS.Defaults = {
 
 -- Public module data for dependency-declared consumers.
 Constants.Version = NS.Version
-Constants.ProtocolVersion = NS.ProtocolVersion
 Constants.AddonMessagePrefix = NS.AddonMessagePrefix
 Constants.InterfaceVersion = NS.InterfaceVersion
 Constants.NetworkChannel = NS.NetworkChannel

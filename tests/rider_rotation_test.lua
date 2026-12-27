@@ -16,7 +16,7 @@ T.test("W-09: rider heartbeats rotate past the first 24 names", function()
     for index = 1, 30 do
         local name = string.format("Rider%02d Test", index)
         names[index] = name
-        Beacons.HeardQuery(name, { "Q", "1", "A", "" }, "WHISPER")
+        Beacons.HeardQuery(name, { "Q", "A" }, "WHISPER")
     end
     T.settle(world)
     local function xRecipients()

@@ -291,16 +291,9 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   tooltip). Internal identifiers keep their historical names. New
   player-facing text must follow the convention. (<version>-)
 
-## Beta wire compatibility (user instruction)
-
-- Muber is not released: beta builds may break older beta builds, so hard
-  rule 13's one-release-cycle wire compatibility does not bind beta wire
-  changes. Design each wire change on its own merits. Revisit at the first
-  stable release. ( user instruction)
-
 ## Driver rating display
 
-- The rating rides beacon field 11 and is stored on every listing, so the
+- The rating rides beacon field 10 and is stored on every listing, so the
   Find rows render each driver's star + one-decimal average for every user
   (UI-only, no extra packet); an unrated driver shows one dimmed grey star
   beside "(no rating)" - the five-star alternative was rejected .

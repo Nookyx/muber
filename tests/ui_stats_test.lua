@@ -1,4 +1,4 @@
--- Stats tests: the zeroed-stats schema migration, corrupt counter
+-- Stats tests: zeroed-stats initialization, corrupt counter
 -- cleaning and the stats tab rows.
 
 local T = ...
@@ -10,15 +10,14 @@ local function openWindow(client)
     return client.env.Muber.UI
 end
 
-T.test("a schema 13 database without stats migrates to zeroed stats", function()
-    -- v13 saves predate the stats root; Initialize must fill in the default
-    -- shape instead of erroring on the missing table.
+T.test("a database without stats initializes to zeroed stats", function()
+    -- A save without the stats root gets the default shape instead of erroring.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { db = { schemaVersion = 13, online = true } })
+    local client = world:addClient("Solo", { db = { online = true } })
     T.settle(world)
 
     local stats = client.env.MuberDB.stats
-    T.ok(stats, "the stats root exists after migration")
+    T.ok(stats, "the stats root exists after initialization")
     T.eq(stats.provider.portals, 0, "provider counters start at zero")
     T.eq(stats.provider.gold, 0)
     T.eq(stats.rider.requests, 0, "rider counters start at zero")
