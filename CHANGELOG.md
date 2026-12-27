@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.9
+
+- MUB-134: Modern headings now use Title Case ("Mage", "As a Driver", "Network"), matching Classic, instead of ALL CAPS. UI-only; no wire or saved-variable change.
+
 ## 0.19.0-beta.8
 
 - MUB-134 fix round: Appearance "Default" is now "Classic" and Theme "Classic" is now "Default" (the default combination is Classic appearance with Default theme); Theme "High Contrast" is now "Dark" and the old Dark palette is removed. Saved names migrate on load; a saved "Dark" now reads the High Contrast tokens. No wire change.
