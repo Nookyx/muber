@@ -81,10 +81,6 @@ T.test("the Muber Eats price rule reads free for empty, zero or unparseable pric
     T.ok(util.MuberEatsIsFree(0), "zero reads free")
     T.ok(util.MuberEatsIsFree("abc"), "an unparseable price reads free")
     T.ok(not util.MuberEatsIsFree(5), "a real price is not free")
-    T.eq(util.MuberEatsPriceText(0), "free")
-    T.eq(util.MuberEatsPriceText(nil), "free")
-    T.eq(util.MuberEatsPriceText(5), "5g")
-    T.eq(util.MuberEatsPriceText(0.5), "0.50g")
     T.clean(world)
 end)
 

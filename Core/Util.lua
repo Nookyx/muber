@@ -309,14 +309,6 @@ function Util.MuberEatsIsFree(price)
     return not amount or amount <= 0
 end
 
--- The offered Muber Eats price as rider-facing text. A free price reads
--- "free"; anything else renders through the one price renderer (whole
--- gold whole, fractions two decimals).
-function Util.MuberEatsPriceText(price)
-    if Util.MuberEatsIsFree(price) then return "free" end
-    return Util.FormatGold(tonumber(price)) .. "g"
-end
-
 -- The price edit-box input filter. SetNumeric(true) blocks "." and
 -- "," on Forever, so the boxes are plain edit boxes and this keeps the text
 -- a gold amount while typing: digits plus at most one "." (a "," normalizes

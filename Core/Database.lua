@@ -71,35 +71,23 @@ function Database.Initialize()
     for _, field in ipairs({ "requestSound", "autoJoin", "showMinimap" }) do
         settings[field] = (settings[field] == nil) and true or not not settings[field]
     end
-    local knownKit = false
-    if type(settings.requestSoundKit) == "string" then
-        for _, entry in ipairs(ConstantsMod.RequestSounds or {}) do
-            if entry.kit == settings.requestSoundKit then knownKit = true; break end
-        end
-    end
-    if not knownKit then settings.requestSoundKit = ConstantsMod.DefaultRequestSoundKit end
-    -- The built-in theme must be one of Theme.Names(); a missing,
-    -- corrupt or unknown choice falls back to Default, mirroring
-    -- the request-sound-kit sanitization above.
-    local knownTheme = false
-    if type(settings.theme) == "string" then
-        for _, name in ipairs(NS.Mod("Core.Theme").Names()) do
-            if name == settings.theme then knownTheme = true; break end
-        end
-    end
-    if not knownTheme then settings.theme = "Default" end
-    -- The appearance axis sanitizes the same way: an unknown value
-    -- falls back to Classic.
-    local function sanitizeAxis(field, moduleName, fallback)
+    -- The request-sound kit, theme and appearance axes all sanitize
+    -- the same way: a missing, corrupt or unknown saved value falls
+    -- back to the default instead of reaching the UI.
+    local function sanitizeAxis(field, candidates, fallback)
         local known = false
         if type(settings[field]) == "string" then
-            for _, name in ipairs(NS.Mod(moduleName).Names()) do
+            for _, name in ipairs(candidates) do
                 if name == settings[field] then known = true; break end
             end
         end
         if not known then settings[field] = fallback end
     end
-    sanitizeAxis("appearance", "Core.Appearance", "Classic")
+    local kits = {}
+    for _, entry in ipairs(ConstantsMod.RequestSounds or {}) do kits[#kits + 1] = entry.kit end
+    sanitizeAxis("requestSoundKit", kits, ConstantsMod.DefaultRequestSoundKit)
+    sanitizeAxis("theme", NS.Mod("Core.Theme").Names(), "Default")
+    sanitizeAxis("appearance", NS.Mod("Core.Appearance").Names(), "Classic")
 
     -- Minimap button position: sanitize the saved angle so a
     -- corrupt or out-of-range value can never break placement; fall back to
