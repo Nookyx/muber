@@ -14,15 +14,12 @@ local TransportMod = NS.Mod("Core.Net.Transport")
 local PortalServicesMod = NS.Mod("Services.PortalServices")
 local SoundsMod = NS.Mod("Services.Sounds")
 
-local function SendWhisper(target, fields, key, onDone, onFail)
-    return TransportMod.SendWhisper(target, fields, key, onDone, onFail)
-end
 
 -- All addon protocol traffic uses the shared throttled addon-message outbox;
 -- Muber never carries protocol data in a normal chat line or a text-encoded
 -- booking. The only plain-chat sends are the courtesy whispers.
 local function SendBookingReply(target, fields, onDone)
-    return SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":" .. fields[1], onDone)
+    return TransportMod.SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":" .. fields[1], onDone)
 end
 
 -- The only plain-chat sends Muber makes, the two courtesy
@@ -89,7 +86,7 @@ local function FindIncoming(sender, portalCode)
 end
 
 local function SendUnavailable(sender, portalCode, reason)
-    SendWhisper(sender, { "N", ConstantsMod.ProtocolVersion, portalCode or "", reason or "Unavailable" },
+    TransportMod.SendWhisper(sender, { "N", ConstantsMod.ProtocolVersion, portalCode or "", reason or "Unavailable" },
         "booking-unavailable:" .. string.lower(sender))
 end
 
@@ -319,7 +316,7 @@ function Bookings.RequestPortal(mage, portalCode, muberEats)
     local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(price), UtilMod.FactionCode() }
     if muberEats then fields[6] = muberEats end
     local target = listing.whisperAddress or listing.name
-    local sent, transport = SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R"), "ADDON"
+    local sent, transport = TransportMod.SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R"), "ADDON"
     if not sent then
         UtilMod.Print("Portal request could not be sent through Muber's addon-message outbox. Try again when addon messaging is available.")
         return false
@@ -427,7 +424,7 @@ function Bookings.SendReview(rating)
     -- driver (TargetOffline) is the exception: the pending rating
     -- is dropped permanently, so it cannot head-of-line block the
     -- rest of the unrated list.
-    local sent = SendWhisper(target, fields, "review:" .. UtilMod.NameKey(target), function()
+    local sent = TransportMod.SendWhisper(target, fields, "review:" .. UtilMod.NameKey(target), function()
         request.reviewed, request.rating = true, rating
         UtilMod.Print("Rating sent to " .. UtilMod.ShortName(request.mage) .. ".")
         NS.Mod("UI.MainFrame"):Refresh()

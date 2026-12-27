@@ -10,12 +10,12 @@ T.test("encode and unpack round-trip", function()
     local client = world:addClient("Alice")
     local P = protocol(client)
 
-    local text, err = P.Encode("D", "A", "0.10.1", "1", "Stormwind City", "SW:1,IF:1,DN:1")
+    local text, err = P.Pack({ "D", "1", "A", "0.10.1", "1", "Stormwind City", "SW:1,IF:1,DN:1" })
     T.ok(text, "encode succeeded: " .. tostring(err))
     local fields = P.Unpack(text)
     T.ok(fields, "unpack succeeded")
     T.eq(fields[1], "D")
-    T.eq(fields[2], "1") -- Encode prepends the kind and the protocol version
+    T.eq(fields[2], "1") -- Pack carries the protocol version in field 2
     T.eq(fields[3], "A")
     T.eq(fields[6], "Stormwind City")
     T.eq(fields[7], "SW:1,IF:1,DN:1")

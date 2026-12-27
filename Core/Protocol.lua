@@ -51,8 +51,3 @@ function Protocol.Unpack(text)
     return fields
 end
 
-function Protocol.Encode(kind, ...)
-    local fields = { kind, ConstantsMod.ProtocolVersion }
-    for index = 1, select("#", ...) do fields[#fields + 1] = select(index, ...) end
-    return Protocol.Pack(fields)
-end

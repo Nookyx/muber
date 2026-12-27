@@ -252,7 +252,7 @@ T.test("a rating from a rider with no matching ride is counted but not attribute
     -- driver has no accepted ride from C to attribute it to (DECISIONS.md).
     local Util = stranger.env.Muber.Util
     local Protocol = stranger.env.Muber.Protocol
-    local wire = Protocol.Encode("S", "3", Util.FactionCode())
+    local wire = Protocol.Pack({ "S", "1", "3", Util.FactionCode() })
     stranger.env.C_ChatInfo_SendAddonMessage("MUBER", wire, "WHISPER", "Test A")
     world:flushPendingDeliveries()
 
@@ -283,7 +283,7 @@ T.test("a cross-faction rating packet never reaches the driver", function()
 
     local Util = horde.env.Muber.Util
     local Protocol = horde.env.Muber.Protocol
-    local wire = Protocol.Encode("S", "5", Util.FactionCode())
+    local wire = Protocol.Pack({ "S", "1", "5", Util.FactionCode() })
     horde.env.C_ChatInfo_SendAddonMessage("MUBER", wire, "WHISPER", "Test A")
     world:flushPendingDeliveries()
 
