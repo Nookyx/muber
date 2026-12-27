@@ -255,14 +255,6 @@ function UI:BuildThemePopup(settings, x, y)
     self.themeLabel:SetPoint("LEFT", dropdown.button, "LEFT", -108, 0)
 end
 
-function UI:ToggleThemePopup()
-    if self.themeDropdown then self.themeDropdown:toggle() end
-end
-
-function UI:HideThemePopup()
-    if self.themeDropdown then self.themeDropdown:close() end
-end
-
 function UI:UpdateThemePopup()
     if self.themeDropdown then self.themeDropdown:refresh() end
 end
@@ -286,14 +278,6 @@ function UI:BuildAppearancePopup(settings, x, y)
     self.appearanceLabel:ClearAllPoints()
     self.appearanceLabel:SetWidth(100)
     self.appearanceLabel:SetPoint("LEFT", dropdown.button, "LEFT", -108, 0)
-end
-
-function UI:ToggleAppearancePopup()
-    if self.appearanceDropdown then self.appearanceDropdown:toggle() end
-end
-
-function UI:HideAppearancePopup()
-    if self.appearanceDropdown then self.appearanceDropdown:close() end
 end
 
 function UI:UpdateAppearancePopup()
@@ -321,14 +305,6 @@ function UI:BuildSoundPopup(settings, x, y)
         { position = { x, y } })
     self.soundDropdown = dropdown
     self.soundMenuButton = dropdown.button
-end
-
-function UI:ToggleSoundPopup()
-    if self.soundDropdown then self.soundDropdown:toggle() end
-end
-
-function UI:HideSoundPopup()
-    if self.soundDropdown then self.soundDropdown:close() end
 end
 
 -- Sync the picker to the saved kit: the menu button reads the resolved
