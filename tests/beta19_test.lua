@@ -47,7 +47,7 @@ T.test("beta.19: rating the seeded rides drops each offline driver and advances"
     ui.rateStars[4]:RunScript("OnClick")
     T.settle(world)
     T.eq(client.env.MuberDB.outgoing[1].reviewSkipped, true, "the first offline rating is dropped")
-    T.eq(ui.rateLabel.text, "Rate Qwertyuiop12:", "the queue advances to the next accepted ride")
+    T.eq(ui.rateLabel.text, "Rate AAAAAAAAAAAA BBBBBBBBBBBB:", "the queue advances to the next accepted ride")
     ui.rateStars[4]:RunScript("OnClick")
     T.settle(world)
     T.eq(client.env.MuberDB.outgoing[2].reviewSkipped, true, "the second offline rating is dropped")

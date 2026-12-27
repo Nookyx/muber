@@ -82,7 +82,9 @@ House rules for this file:
   display name is 12 + 1 space + 12 = 25 chars. Any UI column sized for
   names must fit 25 chars; a shorter assumed cap truncates real players
   (the beta.2 name column at 12 chars cut the user's own 14-char name).
-  (MUB-36, grounded 2026-12-23)
+  The Find rate row budgets the same cap: its label width is a
+  per-character pitch over the full display name, so a 25-char name
+  still clears the stars. (MUB-36, grounded 2026-12-23)
 - Forever has no realm data: `GetRealmName` and `GetNormalizedRealmName`
   return empty strings and `GetRealmID` returns 0. Reading
   `UnitFullName[2]` as a realm yields the player's surname - that is

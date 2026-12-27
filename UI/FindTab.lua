@@ -87,8 +87,11 @@ local EATS_COLUMN_X = 346
 -- Rate row geometry: the label width is pitch times the actual
 -- text length (never a max-name buffer), and the stars chain off
 -- that width in RefreshFind, so the star block hugs short names
--- and shifts right only as far as the name needs.
-local RATE_LABEL_CHAR_PITCH, RATE_LABEL_GAP = 7, 8
+-- and shifts right only as far as the name needs. The pitch
+-- budgets the Forever display-name maximum of 25 chars (12-letter
+-- first name + space + 12-letter surname, KNOWLEDGE.md MUB-36),
+-- so the longest label keeps clearance from the stars.
+local RATE_LABEL_CHAR_PITCH, RATE_LABEL_GAP = 7.5, 8
 local function RateLabelWidth(text) return RATE_LABEL_CHAR_PITCH * #text end
 
 -- The request box (MUB-51/MUB-54): the border outline behind the request
