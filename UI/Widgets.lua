@@ -172,9 +172,11 @@ end
 function Widgets.AddHeader(parent, text, x, y, width)
     if modern() then
         -- Modern headers keep the shared gold (the Classic skin's
-        -- header color), uppercased for the flat look; the Accent
-        -- stays for interactive controls, not for headings.
-        local label = Widgets.CreateLabel(parent, (text or ""):upper(), x, y, width, "GameFontNormal")
+        -- header color) and the same Title Case as Classic; the
+        -- flat look comes from the shell and controls, not from
+        -- shouting headings. The Accent stays for interactive
+        -- controls, not for headings.
+        local label = Widgets.CreateLabel(parent, text or "", x, y, width, "GameFontNormal")
         local gold = ThemeMod.Gold()
         label:SetTextColor(gold[1], gold[2], gold[3])
         return label

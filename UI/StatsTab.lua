@@ -113,7 +113,7 @@ function UI:BuildStatsTab(addTab)
     -- starts 12px below at -344, so the header sits 12px below its
     -- top and the divider 16px below the header; Classic keeps its
     -- uncarded offsets.
-    self.statsExtraHeader = AddHeader(stats, "Ride history", STATS_COLUMN_X.provider, modern and -356 or -300, 600)
+    self.statsExtraHeader = AddHeader(stats, "Ride History", STATS_COLUMN_X.provider, modern and -356 or -300, 600)
     local extraDivider = stats:CreateTexture(nil, "ARTWORK")
     -- Inset 8px from the Modern card edges (12..1236); Classic keeps
     -- its full-width divider.
