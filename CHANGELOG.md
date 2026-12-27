@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.16
+
+- MUB-134 fix round: the playtest seed now puts the Accepted ride first (the latest outgoing request), so the "Latest request" line and the rating stars point at the same driver instead of the stars rating an older accepted ride while the latest line showed a pending one. The rating gate itself was already correct: stars and `SendReview` only ever open for an Accepted, unreviewed ride. Seed-build only; no wire or saved-variable change.
+
 ## 0.19.0-beta.15
 
 - MUB-134 fix round: the two "Default price" labels on My Portals use the standard white font object instead of the gold-by-default one; a Classic Find build after a Modern build no longer inherits the Modern portal/Muber Eats row top (a file-local state leak that pushed the selection above the Classic request box); Settings leaves an 8px gap between the Connect/Disconnect button and the status lines, and the installed-version line sits above the grey presence footer. UI-only; no wire or saved-variable change.
