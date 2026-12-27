@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.1-beta.3
+
+- Internal: docs only. A full refactoring audit (dead code, duplication,
+  test and lint growth, phased fix plan) is recorded in
+  `docs/REFACTORING-AUDIT.md`. No behavior change, no wire or
+  saved-variable change.
+
 ## 0.20.1-beta.2
 
 - Versioning restored from a clean slate: the wire protocol version and
