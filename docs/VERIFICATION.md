@@ -241,16 +241,13 @@ Record results below when run:
 
 | 2026-12-26 | WoW Forever (Interface 16001), Muber 0.18.0-beta.10 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | MUB-132 confirmed (Accept/Decline follow the row text again, no clipping on short or worst-case rows); MUB-133 confirmed (free Muber Eats flips the request rows to FREE, Find shows free/mixed eats). Both tickets closed. MUB-71 and MUB-104 not tested. Blocked: whisper totals, MUB-25/26/32, MUB-1, MUB-4, MUB-36 wire leg, provider legs (B trial, A has no portal spells). |
 
-## 24. 0.16.0-beta.4 round (MUB-71 instance pause)
+## 24. Instance pause (MUB-71, pending in-game)
 
-Version under test: 0.16.0-beta.4 (the beta.5 round re-runs these items on
-beta.5, which carries the beta.4 code unchanged). Install is a fresh folder
-copy (delete the old Muber folder, copy the unzipped one in) and then a FULL
-client restart. Client constraints as before: A is a level 38 Horde Mage with
-no portal spells learned; B is a trial whose sends never reach A. The MUB-71
-items need no portal spells and no second client, so they are the closable
-leg. The MUB-36 re-test left this section for the beta.5 round, which
-re-tests it with the widened name column and the corrected full seed set.
+Single client A, out of combat for the setup. Client A is a level 38 Horde
+Mage with no portal spells learned; B is a trial whose sends never reach A.
+The MUB-71 items need no portal spells and no second client, so they are
+the closable leg. This section has not been run in any session since
+beta.4.
 
 1. MUB-71 pause engages inside an instance. Before entering, open Find a
    Portal and note the status line (the normal Connected/Disconnected
@@ -276,16 +273,9 @@ re-tests it with the widened name column and the corrected full seed set.
    disconnected), then leave: the status returns to "Disconnected", not
    "Connected" - the pause never overrides the manual disconnect.
 5. Regression sweep: no Lua errors on load or tab switching; all five tabs
-   render; the Find status row and toggle behave as in the beta.2/3 rounds.
+   render; the Find status row and toggle behave as in recent rounds.
 
-## 27. MUB-71 instance pause (re-run of section 24)
-
-Version under test: 0.18.0-beta.1. The beta.7 batch items in this
-section were confirmed in the 2026-12-25 beta.11 session and their
-rows removed; only the instance pause remains, and it was not run
-in that session. Re-run section 24 items 1-5 as written.
-
-## 28. 0.17.0-beta.1 combat lockdown proof (MUB-104, pending in-game)
+## 28. Combat lockdown proof (MUB-104, pending in-game)
 
 The offline harness cannot prove these; each needs a live `taintLog` pass
 on Client A (Horde Mage) before the W-01..W-13 lockdown fixes count as
@@ -304,80 +294,42 @@ closed. Enable `/console taintLog 1` first, then:
 - [ ] After combat, `taintLog` shows no Muber-tainted protected call and
       the client is still on MuberNet without relogging.
 
-## 29. 0.19.0-beta.1 Settings axes (MUB-134 Phase 1)
+## 32. Seeded playtest: Modern/Classic final confirmation (MUB-134)
 
-Single client A, out of combat. Phase 1 adds the three Settings
-dropdowns only: Appearance and Layout picks rebuild the window with
-the current Default skin (Modern, Sidebar, Cards and Split land in
-later phases), and the Theme dropdown now offers Dark (the renamed
-Classic) and Light.
+Single client A (level 38 Horde Mage, no portal spells learned), out of
+combat. Seed build installed; open the window on Find and run `/muber
+seed` after login (seeded listings expire after about 150 seconds; re-run
+`/muber seed` if the list empties). The rate-row items use the seed's
+three Accepted unrated rides (short name, 25-char max name, then Seed
+Mage 4) and the offline-drop behavior: artificial drivers never answer,
+so each star click drops the rating with a chat line and advances.
 
-- [ ] `/muber`, Settings tab: Appearance, Theme and Layout rows show
-      Default, Dark, Standard.
-- [ ] Pick Theme Dark / Light / Midnight / Warm Tavern / High
-      Contrast: the window tints change and the pick survives
-      `/reload`.
-- [ ] Pick Appearance Modern, then Layout Cards: both rebuild and
-      return to Settings, but the window still looks Default (the
-      skin and layouts are later phases). Pick Default / Standard
-      back.
-- [ ] Pick each axis, then fully restart the client: the picks
-      persist.
-
-
-## 30. 0.19.0-beta.2 Modern appearance, Standard layout (MUB-134 Phase 2)
-
-Single client A, out of combat. Seed build installed; listings and
-presence stay runtime-only, so use `/muber seed` after login (seeded
-listings expire after about 150 seconds). The Layout dropdown still
-rebuilds with the Standard arrangement: only Standard exists until
-Phases 3-5.
-
-- [ ] `/muber`, Settings tab: pick Appearance Modern, then Layout
-      Standard: the window rebuilds flat: header bar, status pill at
-      the top right, flat x close, Accent tab underline, no rune or
-      Warcraft frame art.
-- [ ] Find tab: status row with Connect/Disconnect stays above two
-      filter rows (search, chips and Scan on row 1; Price, zone-only,
-      favorites-first and Rating on row 2), headers uppercase Accent,
-      36px rows, request card below with a filled Accent Request
-      Portal button. The shell pill mirrors Connected/Disconnected.
-- [ ] Favorites, My Portals, Statistics, Settings tabs: raised cards,
-      48px Favorites rows with flat Remove buttons, My Portals offer
-      cards, Statistics two cards plus a ride-history card, Settings
-      four stacked cards with an Accent-bordered Appearance card.
-      Nothing overlaps or clips.
-- [ ] Theme Dark vs Light in Modern: Dark is near-black surfaces,
-      Light is near-white; in Default, Dark reads distinctly darker
-      than Light (frame art and fills), not two shades of one art.
-- [ ] Pick Appearance Default back: the Warcraft shell returns with
-      its rune, gold headers and template buttons.
-
-## 31. 0.19.0-beta.5 Modern alignment and Classic restore (MUB-134 Phase 2 fix round)
-
-Single client A, out of combat. Seed build installed; use `/muber seed`
-after login. Beta.4 loaded without Lua errors, but Modern alignment,
-spacing and button text were reported broken, and Light was replaced
-by the restored Classic palette.
-
-- [ ] `/muber`, Settings: Appearance Modern, Layout Standard, Theme
-      Dark: every button shows its label (Scan, Request Portal,
-      Connect/Disconnect, Request again, Accept/Decline, Remove).
-      Tab labels and the status pill read clearly on the surface.
-- [ ] Find tab: the driver line and Request Portal button sit inside
-      the request card, on its first inner row; row 2 (Price, zone-only,
-      favorites-first, Rating) sits on one line with no label floating
-      above its dropdown. Headers, rows and the request card keep the
-      6px divider gap and no control overlaps or clips.
-- [ ] My Portals: the free-portals check aligns with the default-price
-      row; rune count and name read clearly. Statistics: the
-      ride-history header, divider and first line sit inside the
-      ride-history card. Settings: four cards, headers inside their
-      cards.
-- [ ] Theme Classic (the former Light, now restored): Appearance
-      Default, Layout Standard reads exactly like the pre-MUB-134
-      Classic window (full-brightness frame art, gold headers, panel
-      fills at their original alphas). In Modern, Classic reads as a
-      neutral mid-grey, lighter than Dark.
-- [ ] Appearance Default back with Theme Dark: the darkened Dark
-      palette returns, distinctly darker than Classic.
+- [ ] Settings: Appearance Classic/Modern and Theme Default/Dark/
+      Midnight/Warm Tavern picks persist after `/reload`. Modern
+      renders the flat shell (header bar, status pill top right, flat
+      close); Classic renders the template shell with gold headers.
+- [ ] Find: one filter row (search, city chips, Scan), gold Title
+      Case headers, 30px rows, scrollbar inside the window, request
+      card containing the selection and rate row.
+- [ ] Rate row: "Rate Al:" on one line with the stars tight to the
+      label. Click a star: an offline chat line prints and the label
+      advances to "Rate AAAAAAAAAAAA BBBBBBBBBBBB:" still on one line
+      with the stars clear of the text. Click again: "Rate Seed
+      Mage 4:". Click again: the rate row hides (only the Pending
+      ride remains).
+- [ ] My Portals: "Driver note" and both "Default price" labels are
+      white. The single card encloses both heading rows, the divider,
+      the first icon rows and the Driver note row. Accept/Decline sit
+      inset inside their request rows.
+- [ ] Settings (Modern): one card with the Network heading inside
+      its top; Connect/Disconnect in Network with a gap to the status
+      lines; the installed-version line sits above the grey presence
+      footer. Modern buttons carry outlines on window and card
+      backgrounds, and a disabled Request Portal flips to the pale
+      ghost.
+- [ ] Favorites (Modern): no wrapped RATING/STATUS heading; filter
+      labels align with their controls. Statistics (Modern): dividers
+      at x 20/640 and the "Per city" subheaders align to the divider.
+- [ ] Regression sweep: no Lua errors on load, seed, or tab
+      switches. Switching Appearance Modern to Classic keeps the
+      Find portal and Muber Eats checks inside the request box.

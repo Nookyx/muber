@@ -76,15 +76,21 @@ House rules for this file:
   alone is the display name and the second value is NOT a realm. The full
   display name is firstname .. " " .. surname. (MUB-2, field probe
   2026-12-18)
-- Forever's character creation caps each name field at 12 letters
-  (`letters="12"` on BOTH the first-name and surname edit boxes in the
-  client's own Blizzard_CharacterCreate Camelot XML), so the longest
-  display name is 12 + 1 space + 12 = 25 chars. Any UI column sized for
-  names must fit 25 chars; a shorter assumed cap truncates real players
-  (the beta.2 name column at 12 chars cut the user's own 14-char name).
-  The Find rate row budgets the same cap: its label width is a
-  per-character pitch over the full display name, so a 25-char name
-  still clears the stars. (MUB-36, grounded 2026-12-23)
+- Character names on Forever are first name + surname, each field
+  capped at 12 letters (`letters="12"` on BOTH the first-name and
+  surname edit boxes in the client's own Blizzard_CharacterCreate
+  Camelot XML), so the longest display name is 12 + 1 space + 12 =
+  25 chars, with no realm suffix and no hyphens. This cap applies
+  everywhere a player name is sized, truncated, keyed or displayed:
+  any UI column or label must fit 25 chars (the Find and Favorites
+  name columns are 232px at a per-character pitch, the Find rate-row
+  label prices the full display name at 7.5px/char so its stars
+  clear), and any keyed lookup goes through `NameKey` (lowercase,
+  spaces and hyphens stripped), never a hand-typed key or a 12-char
+  assumption. A shorter assumed cap truncates real players (the
+  beta.2 name column at 12 chars cut the user's own 14-char name;
+  the beta.20 rate row first budgeted 12). (MUB-36, grounded
+  2026-12-23)
 - Forever has no realm data: `GetRealmName` and `GetNormalizedRealmName`
   return empty strings and `GetRealmID` returns 0. Reading
   `UnitFullName[2]` as a realm yields the player's surname - that is
