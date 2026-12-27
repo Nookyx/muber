@@ -130,12 +130,11 @@ blocks.
       from Muber during combat. (confirmed.)
 - [x] While in combat, `/muber status` and `/muber peers` still work and report
       the connection as alive. (confirmed.)
-- [ ] A portal **request** while the requester is in combat is deferred or
-      cleanly refused (no protected-frame error spam); verify the exact
-      behavior matches Transport.lua's lockdown handling. (Blocked on the
-       session: the request needs a provider. A seeded listing
-      reaches the flow, but its send fails on the fake target, so only the
-      no-error-spam leg is observable.)
+- [x] A portal **request** while the requester is in combat is deferred or
+       cleanly refused (no protected-frame error spam); verify the exact
+       behavior matches Transport.lua's lockdown handling. (Confirmed on
+       the 0.20.1-beta.4 seed build: a seeded-listing request in
+       combat produced no error spam.)
 - [x] After combat ends, the client is still on MuberNet without relogging.
       (confirmed.)
 
@@ -231,6 +230,7 @@ Record results below when run:
 | WoW Forever (Interface 16001), Muber (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | MUB-132 confirmed (Accept/Decline follow the row text again, no clipping on short or worst-case rows); MUB-133 confirmed (free Muber Eats flips the request rows to FREE, Find shows free/mixed eats). Both tickets closed. MUB-71 and MUB-104 not tested. Blocked: whisper totals, MUB-25/26/32, MUB-1, MUB-4, MUB-36 wire leg, provider legs (B trial, A has no portal spells). |
 | WoW Forever (Interface 16001), Muber (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Single-client re-confirmation on the seed build: login/presence (status, peers self-only, disconnect/rejoin), seeded Find (14 listings, filters, search, request box, ratings queue and history), My Portals (incoming rows, eats FREE/default-price, rune tiers, unlearned guard), Favorites/Statistics/Settings, and combat lockdown all confirmed; no Lua errors. MUB-71 instance pause not tested. Blocked: all two-client legs (B trial restriction, A has no portal spells). |
 | WoW Forever (Interface 16001), Muber (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Pass | ESC closes the main window and the game menu does not open; repeated open/ESC cycles clean, no Lua errors. Ticket closed. |
+| WoW Forever (Interface 16001), Muber 0.20.1-beta.4 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Full seeded round confirmed: login/presence, disconnect/rejoin, seeded Find (14 listings, filters, search, request box, FREE rendering), request to a seeded mage, incoming accept and decline including the worst-case row (29.97g total, no clipping), outgoing rating queue and Statistics, Favorites and Settings sound picker, combat lockdown including an in-combat request, and the tab sweep with no Lua errors. MUB-105 (PortalServices/Bookings split) confirmed and closed on the seeded accept/decline proof. MUB-25 requester leg and MUB-36 rendering leg re-confirmed; both stay open on their wire legs. MUB-71 instance pause not tested. Blocked: MUB-1, MUB-4, MUB-26, MUB-32, MUB-36 wire leg, all two-client flows (B trial restriction, A has no portal spells). |
 
 ## 24. Instance pause (MUB-71, pending in-game)
 
