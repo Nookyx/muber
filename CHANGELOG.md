@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.23
+
+- MUB-134 fix round: the Find rate row no longer crashes on refresh. The stars and "Rated" label were positioned from a `.width` field that only exists in the test harness; they now use the width just computed for the label text, and `tools/check.lua` gained a check banning direct `.width`/`.height` field reads in runtime code. UI-only; no wire or saved-variable change.
+
 ## 0.19.0-beta.22
 
 - MUB-134 docs round: no behavior change. The tracker and verification checklist were audited to the current state (MUB-134 moved from open to awaiting confirmation; stale beta.1-beta.5 proof sections pruned), and the Forever name-cap fact was generalized in KNOWLEDGE.md so every name sizing, keying or display follows the 25-char first-plus-surname maximum.
