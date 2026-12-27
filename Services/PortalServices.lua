@@ -81,8 +81,8 @@ local function ParsePortalSummary(summary)
     return prices
 end
 
-local function SendWhisper(target, fields, key, onDone)
-    return TransportMod.SendWhisper(target, fields, key, onDone)
+local function SendWhisper(target, fields, key, onDone, onFail)
+    return TransportMod.SendWhisper(target, fields, key, onDone, onFail)
 end
 
 -- All addon protocol traffic uses the shared throttled addon-message outbox;
@@ -955,17 +955,26 @@ function Services.SendReview(rating)
     rating = math.floor(rating)
     local request
     for _, candidate in ipairs(MuberDB.outgoing) do
-        if candidate.status == "Accepted" and not candidate.reviewed then request = candidate; break end
+        if candidate.status == "Accepted" and not candidate.reviewed and not candidate.reviewSkipped then request = candidate; break end
     end
     if not request then return false end
     local fields = { "S", ConstantsMod.ProtocolVersion, tostring(rating), UtilMod.FactionCode() }
     local target = request.whisperAddress or request.mage
     -- Mark reviewed only on an accepted send, so a refused or
-    -- merely queued rating never burns the ride.
+    -- merely queued rating never burns the ride. An unreachable
+    -- driver (TargetOffline) is the exception: the pending rating
+    -- is dropped permanently, so it cannot head-of-line block the
+    -- rest of the unrated list.
     local sent = SendWhisper(target, fields, "review:" .. UtilMod.NameKey(target), function()
         request.reviewed, request.rating = true, rating
         UtilMod.Print("Rating sent to " .. UtilMod.ShortName(request.mage) .. ".")
         NS.Mod("UI.MainFrame"):Refresh()
+    end, function(reason)
+        if reason == "target offline" then
+            request.reviewSkipped = true
+            UtilMod.Print("Rating for " .. UtilMod.ShortName(request.mage) .. " could not be sent: the driver is offline. The pending rating was dropped.")
+            NS.Mod("UI.MainFrame"):Refresh()
+        end
     end)
     if not sent then
         UtilMod.Print("Rating could not be sent through Muber's addon-message outbox. Try again when addon messaging is available.")

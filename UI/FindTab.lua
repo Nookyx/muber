@@ -1170,7 +1170,9 @@ function UI:RefreshFind()
     -- can never print "Rated /5".
     local pendingRide
     for _, candidate in ipairs(MuberDB.outgoing) do
-        if candidate.status == "Accepted" and not candidate.reviewed then pendingRide = candidate; break end
+        -- reviewSkipped: the driver was offline when the rating was
+        -- sent, so the pending rating was dropped permanently.
+        if candidate.status == "Accepted" and not candidate.reviewed and not candidate.reviewSkipped then pendingRide = candidate; break end
     end
     -- The newest reviewed ride, not the newest ride overall: a newer
     -- Pending or Declined ride must not hide the rated state.

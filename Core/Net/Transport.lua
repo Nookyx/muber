@@ -230,6 +230,12 @@ local function SendRaw(distribution, target, payload)
         return true, "accepted"
     end
 
+    -- Result 12 is per-target: name it distinctly so callers can
+    -- tell an unreachable target apart from a broken route.
+    if value == 12 then
+        HardFailure("Target offline", 12)
+        return true, "target offline"
+    end
     HardFailure("SendAddonMessage returned " .. tostring(value), type(value) == "number" and value or nil)
     return true, "SendAddonMessage returned " .. tostring(value)
 end
@@ -307,8 +313,14 @@ function Transport.FlushQueue()
             tokens = tokens - 1
             if not retry and reason then Transport.lastError = reason end
             -- Delivery callbacks advance state only on an accepted send,
-            -- never on a terminal hard failure or a queue retry.
-            if reason == "accepted" and type(onDone) == "function" then pcall(onDone) end
+            -- never on a terminal hard failure or a queue retry. A
+            -- terminal failure notifies onFail instead, so a caller
+            -- can distinguish "target offline" from a broken route.
+            if reason == "accepted" then
+                if type(onDone) == "function" then pcall(onDone) end
+            elseif type(item.onFail) == "function" then
+                pcall(item.onFail, reason)
+            end
         end
         if Transport.cantSend then
             -- Keep listening; drop only priority 3 background traffic
@@ -326,7 +338,7 @@ function Transport.FlushQueue()
     end
 end
 
-local function Enqueue(distribution, target, payload, key, kind, onDone)
+local function Enqueue(distribution, target, payload, key, kind, onDone, onFail)
     -- The instance pause gates the single send chokepoint, so no
     -- route (channel or whisper) can transmit while paused.
     if Transport.instancePaused then return false, "paused inside an instance" end
@@ -343,6 +355,7 @@ local function Enqueue(distribution, target, payload, key, kind, onDone)
                 queued.payload = payload
                 queued.kind = kind
                 if type(onDone) == "function" then queued.onDone = onDone end
+                if type(onFail) == "function" then queued.onFail = onFail end
                 return true
             end
         end
@@ -367,7 +380,7 @@ local function Enqueue(distribution, target, payload, key, kind, onDone)
     -- enqueue attempt must not push the probe out.
     local item = {
         distribution = distribution, target = target, payload = payload, key = key,
-        kind = kind, priority = Priority(distribution, kind), tries = 0, onDone = onDone,
+        kind = kind, priority = Priority(distribution, kind), tries = 0, onDone = onDone, onFail = onFail,
     }
     local insertAt = #queue + 1
     for index = 1, #queue do
@@ -378,18 +391,18 @@ local function Enqueue(distribution, target, payload, key, kind, onDone)
     return true
 end
 
-function Transport.SendChannel(fields, key, onDone)
+function Transport.SendChannel(fields, key, onDone, onFail)
     local payload, reason = ProtocolMod.Pack(fields)
     if not payload then return false, reason end
     if not ChannelMod.ResolveChannel() then Transport.CheckChannel(Transport.AutoJoinEnabled()) end
     if not ChannelMod.ResolveChannel() then return false, "not joined to MuberNet" end
-    return Enqueue("CHANNEL", nil, payload, key, fields[1], onDone)
+    return Enqueue("CHANNEL", nil, payload, key, fields[1], onDone, onFail)
 end
 
-function Transport.SendWhisper(target, fields, key, onDone)
+function Transport.SendWhisper(target, fields, key, onDone, onFail)
     local payload, reason = ProtocolMod.Pack(fields)
     if not payload then return false, reason end
-    return Enqueue("WHISPER", target, payload, key, fields[1], onDone)
+    return Enqueue("WHISPER", target, payload, key, fields[1], onDone, onFail)
 end
 
 function Transport.CancelQueuedPrefix(prefix)
