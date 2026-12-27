@@ -471,7 +471,9 @@ function UI:BuildPortalsTab(addTab)
         -- The label sits left of the box on the city-name x (48), vertically
         -- centred on the box: anchored LEFT to the box's left edge (its
         -- midpoint) and offset back by the box x minus 48 (132-48=84).
-        self.noteLabel = CreateLabel(portals, "Driver note", 0, 0, 80, "GameFontNormal")
+        -- GameFontHighlight, not GameFontNormal (gold by default):
+        -- plain body text beside the note box.
+        self.noteLabel = CreateLabel(portals, "Driver note", 0, 0, 80, "GameFontHighlight")
         self.noteLabel:ClearAllPoints()
         self.noteLabel:SetPoint("LEFT", self.noteEdit, "LEFT", -84, 0)
 

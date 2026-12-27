@@ -147,6 +147,8 @@ the data lines:
 /run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 6",portalCode="UC",price=5,status="New",transport="ADDON",muberEats="FW",created=time()}; Muber.UI:Refresh()
 /run MuberDB.incoming[#MuberDB.incoming+1]={customer="AAAAAAAAAAAA BBBBBBBBBBBB",portalCode="TB",price=9.99,status="New",transport="ADDON",muberEats="FW",created=time()}; Muber.UI:Refresh()
 /run MuberDB.outgoing={{mage="Seed Mage 2",whisperAddress="Seed Mage 2",portalCode="UC",price=3,transport="ADDON",status="Accepted",created=time()}}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 3",whisperAddress="Seed Mage 3",portalCode="TB",price=2,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 4",whisperAddress="Seed Mage 4",portalCode="ORG",price=1,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
 /run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Pending",created=time()}; Muber.UI:Refresh()
 ```
 

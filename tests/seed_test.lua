@@ -43,9 +43,11 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     T.eq(maxRow.portalCode, "TB", "the worst-case row targets Thunder Bluff")
     T.eq(maxRow.price, 9.99, "the worst-case row uses the 9.99g price cap")
     T.eq(maxRow.muberEats, "FW", "the worst-case row requests both eats")
-    T.eq(#client.env.MuberDB.outgoing, 2, "two seeded outgoing requests")
+    T.eq(#client.env.MuberDB.outgoing, 4, "four seeded outgoing requests")
     T.eq(client.env.MuberDB.outgoing[1].status, "Accepted", "the latest outgoing ride is accepted, so the rate row and the Latest request line agree")
-    T.eq(client.env.MuberDB.outgoing[2].status, "Pending", "the older outgoing ride is pending")
+    T.eq(client.env.MuberDB.outgoing[2].status, "Accepted", "a second accepted ride waits behind the latest")
+    T.eq(client.env.MuberDB.outgoing[3].status, "Accepted", "a third accepted ride waits behind that")
+    T.eq(client.env.MuberDB.outgoing[4].status, "Pending", "the pending ride trails")
     T.clean(world)
 end)
 

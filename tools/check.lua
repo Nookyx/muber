@@ -509,8 +509,8 @@ do
                 if #sandbox.MuberDB.incoming ~= 7 then
                     fail("seeded incoming requests: %d, expected 7 (all price/eats combinations plus the worst-case row)", #sandbox.MuberDB.incoming)
                 end
-                if #sandbox.MuberDB.outgoing ~= 2 then
-                    fail("seeded outgoing requests: %d, expected 2", #sandbox.MuberDB.outgoing)
+                if #sandbox.MuberDB.outgoing ~= 4 then
+                    fail("seeded outgoing requests: %d, expected 4 (three accepted rides plus the pending one)", #sandbox.MuberDB.outgoing)
                 end
             end
         end

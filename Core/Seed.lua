@@ -87,11 +87,16 @@ Seed.Incoming = {
     { customer = "AAAAAAAAAAAA BBBBBBBBBBBB", portalCode = "TB", price = 9.99, muberEats = "FW" },
 }
 
--- Latest first (outgoing[1] is the newest): the Accepted ride leads
+-- Latest first (outgoing[1] is the newest): the Accepted rides lead
 -- so the "Latest request" line and the rate row point at the same
--- driver; the Pending ride trails as the still-open request.
+-- driver, and several Accepted unrated rides queue up so the
+-- offline-drop advance can be exercised (artificial names never
+-- answer, so each rating drops and the queue moves on). The
+-- Pending ride trails as the still-open request.
 Seed.Outgoing = {
     { mage = "Seed Mage 2", portalCode = "UC", price = 3, status = "Accepted" },
+    { mage = "Seed Mage 3", portalCode = "TB", price = 2, status = "Accepted" },
+    { mage = "Seed Mage 4", portalCode = "ORG", price = 1, status = "Accepted" },
     { mage = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending" },
 }
 
