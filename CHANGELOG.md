@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.26
+
+- No code changes. MUB-134 closed on its beta.25 playtest confirmation and the implemented analysis and draft material was removed from the repository. No wire or saved-variable change.
+
 ## 0.19.0-beta.25
 
 - MUB-134 fix round: the Find rate label now measures its text with `GetStringWidth`, so the stars hug the text for both short and 25-character names instead of over-reserving with a flat per-character pitch. The Statistics Ride History block shows the latest 10 entries under a heading that says so, in a taller Modern card that no longer clips the last row.
