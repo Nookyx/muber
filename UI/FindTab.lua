@@ -1200,20 +1200,22 @@ function UI:RefreshFind()
         -- width follows the actual name and the stars shift with
         -- it, so the row stays one clean line at any name length.
         local labelText = "Rate " .. UtilMod.ShortName(pendingRide.mage) .. ":"
+        local labelWidth = RateLabelWidth(labelText)
         self.rateLabel:SetText(labelText)
-        self.rateLabel:SetWidth(RateLabelWidth(labelText))
+        self.rateLabel:SetWidth(labelWidth)
         for index, star in ipairs(self.rateStars) do
             star:ClearAllPoints()
-            star:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + self.rateLabel.width + RATE_LABEL_GAP + (index - 1) * 24, AppearanceMod.IsModern() and -551 or -613)
+            star:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + labelWidth + RATE_LABEL_GAP + (index - 1) * 24, AppearanceMod.IsModern() and -551 or -613)
             star:Show()
         end
         self.rateLabel:Show()
         self.rateRatedLabel:Hide()
     elseif ratedRating then
+        local labelWidth = RateLabelWidth("Rate the ride:")
         self.rateLabel:SetText("Rate the ride:")
-        self.rateLabel:SetWidth(RateLabelWidth("Rate the ride:"))
+        self.rateLabel:SetWidth(labelWidth)
         self.rateRatedLabel:ClearAllPoints()
-        self.rateRatedLabel:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + self.rateLabel.width + RATE_LABEL_GAP, AppearanceMod.IsModern() and -554 or -616)
+        self.rateRatedLabel:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + labelWidth + RATE_LABEL_GAP, AppearanceMod.IsModern() and -554 or -616)
         self.rateLabel:Show()
         for _, star in ipairs(self.rateStars) do star:Hide() end
         self.rateRatedLabel:SetText("Rated " .. tostring(ratedRating) .. "/5")

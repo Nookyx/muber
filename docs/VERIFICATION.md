@@ -333,3 +333,7 @@ so each star click drops the rating with a chat line and advances.
 - [ ] Regression sweep: no Lua errors on load, seed, or tab
       switches. Switching Appearance Modern to Classic keeps the
       Find portal and Muber Eats checks inside the request box.
+- [ ] Beta.23 regression (rate-row width field crash): with the
+      seed applied, click an available mage in the listing, then
+      switch tabs away from and back to Find repeatedly. No
+      "Find a Portal tab refresh failed" chat line may appear.

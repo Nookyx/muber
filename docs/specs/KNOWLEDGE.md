@@ -52,6 +52,13 @@ House rules for this file:
 - Forever FontStrings accept `OnEnter`/`OnLeave` scripts but reject `OnClick` (the client raises "script type not supported by this object"); a clickable text label needs a transparent Button layered over the FontString. (MUB-15, 0.13.0-beta.3)
 - The `BasicFrameTemplate` family (`BaseBasicFrameTemplate`, the ancestor of `BasicFrameTemplateWithInset`) already ships a `CloseButton`; an addon that creates its own close button on top ends up with two overlapping X's. (MUB-17, 0.13.0-beta.4 playtest)
 - A plain `CreateFrame("Button", ...)` with no template is a SimpleButton: `SetText` alone renders no label, because the label has no font object. `SetNormalFontObject("GameFontNormal")` (plus `SetHighlightFontObject`) before `SetText` is required; `GetFontString()` returns nil until then, and coloring its text after `SetText` (the `UI/Widgets.lua` `CreateButton` Modern branch) is the only coloring path. Templated buttons ship a `NormalFont` in the template and need neither. The harness models this (`tests/harness_world.lua` `GetFontString`, `tests/harness_strictness_test.lua`); `tests/beta10_test.lua` pins the factory. (MUB-134, 0.19.0-beta.10)
+- Frames have no `.width` / `.height` fields on the client: size lives
+  behind `GetWidth()` / `GetHeight()`. The harness stores `self.width`
+  and `self.height` on the frame table, so a direct field read passes
+  offline and crashes in game (beta.22 rate-row refresh). Runtime code
+  must use the accessors or the value just passed to `SetWidth` /
+  `SetHeight`; `tools/check.lua` check 13 bans the field reads in TOC
+  files. Tests may keep using the harness field. (MUB-134, 0.19.0-beta.23)
 - Inline chat icon probes (`/run print("|T...|t")`, `|A:...|a`) are not
   reliable evidence on Forever: the 2026-12-19 probes echoed the command
   text instead of rendering the escape sequences (a chat-frame or command
