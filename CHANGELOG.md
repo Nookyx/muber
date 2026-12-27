@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.20.1-beta.5
 
 - Removed the accept chime: accepting a request is silent now. The
   incoming-request chime (Settings request-sound kit) is unchanged.
-  No wire or saved-variable change.
+- Internal: no other behavior change. The Find tab's driver rows and
+  request panel were split into their own modules behind the same
+  UI methods. No wire or saved-variable change.
 
 ## 0.20.1-beta.4
 
