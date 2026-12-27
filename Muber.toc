@@ -24,6 +24,7 @@ Core/Net/NotFound.lua
 Core/Net/Bootstrap.lua
 Services/PortalServices.lua
 Services/Sounds.lua
+Services/Bookings.lua
 Core/Net/Beacons.lua
 Core/Net/VersionCheck.lua
 Core/Net/Inbox.lua

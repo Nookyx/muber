@@ -1,0 +1,468 @@
+-- Booking flow for PortalServices: incoming and outgoing requests,
+-- replies, the payment watch, reviews, and the courtesy chat touches
+-- around a booking. PortalServices re-exports these entry points so
+-- existing callers keep using NS.Services.
+local ADDON_NAME, NS = ...
+NS = NS or _G.Muber or {}
+_G.Muber = NS
+
+local Bookings = NS.Module("Services.Bookings", { "Core.Constants", "Core.Util", "Core.Net.Transport", "Services.PortalServices", "Services.Sounds" }, { "UI.MainFrame" })
+NS.Bookings = Bookings
+local UtilMod = NS.Mod("Core.Util")
+local ConstantsMod = NS.Mod("Core.Constants")
+local TransportMod = NS.Mod("Core.Net.Transport")
+local PortalServicesMod = NS.Mod("Services.PortalServices")
+local SoundsMod = NS.Mod("Services.Sounds")
+
+local function SendWhisper(target, fields, key, onDone, onFail)
+    return TransportMod.SendWhisper(target, fields, key, onDone, onFail)
+end
+
+-- All addon protocol traffic uses the shared throttled addon-message outbox;
+-- Muber never carries protocol data in a normal chat line or a text-encoded
+-- booking. The only plain-chat sends are the courtesy whispers.
+local function SendBookingReply(target, fields, onDone)
+    return SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":" .. fields[1], onDone)
+end
+
+-- The only plain-chat sends Muber makes, the two courtesy
+-- touches around a booking (a note to the mage when a request goes out, a
+-- reply to the requester when the mage accepts). The booking protocol itself
+-- stays on the addon outbox. While chat messaging is locked the note is
+-- skipped, not queued: the outbox defers and retries the booking on its own,
+-- and a late plain chat would arrive out of order.
+local function ChatMessagingLocked()
+    local api = C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    if type(api) == "function" then
+        local ok, result = pcall(api)
+        if ok then return result == true end
+    end
+    return false
+end
+
+-- the auto-invite on accept. C_PartyInfo.InviteUnit is the published
+-- entry point; the legacy global is the fallback where the namespace is
+-- missing. Wrapped in pcall (the client refuses invites in some contexts)
+-- and the accept whisper never depends on its outcome. Invites are
+-- protected actions: during combat lockdown the invite defers to
+-- PLAYER_REGEN_ENABLED through the after-combat queue instead of firing
+-- and raising ADDON_ACTION_BLOCKED; pcall does not prevent that.
+-- Returns true when invited, "deferred" when queued, false on failure.
+local function InvitePlayerDirect(name)
+    local api = C_PartyInfo and type(C_PartyInfo.InviteUnit) == "function" and C_PartyInfo.InviteUnit or nil
+    if not api and type(InviteUnit) == "function" then api = InviteUnit end
+    if not api or type(name) ~= "string" or name == "" then return false end
+    local ok, result = pcall(api, name)
+    return ok and result ~= false
+end
+
+local function InvitePlayer(name)
+    if not UtilMod.CanMutateUI() then
+        if type(name) == "string" and name ~= "" then
+            UtilMod.AfterCombat("invite:" .. (UtilMod.NameKey(name) or name), function() InvitePlayerDirect(name) end)
+            return "deferred"
+        end
+        return false
+    end
+    return InvitePlayerDirect(name)
+end
+
+local function ChatWhisper(target, text)
+    if type(target) ~= "string" or target == "" then return end
+    if type(text) ~= "string" or text == "" then return end
+    if ChatMessagingLocked() then return end
+    if type(SendChatMessage) ~= "function" then return end
+    pcall(SendChatMessage, text, "WHISPER", nil, target)
+end
+
+local function TrimRequests()
+    while #MuberDB.incoming > ConstantsMod.RequestLimit do table.remove(MuberDB.incoming) end
+    while #MuberDB.outgoing > ConstantsMod.RequestLimit do table.remove(MuberDB.outgoing) end
+end
+
+local function FindIncoming(sender, portalCode)
+    local senderKey = UtilMod.NameKey(sender)
+    for _, request in ipairs(MuberDB.incoming) do
+        if UtilMod.NameKey(request.customer) == senderKey and
+            request.portalCode == portalCode and request.status == "New" then return request end
+    end
+end
+
+local function SendUnavailable(sender, portalCode, reason)
+    SendWhisper(sender, { "N", ConstantsMod.ProtocolVersion, portalCode or "", reason or "Unavailable" },
+        "booking-unavailable:" .. string.lower(sender))
+end
+
+-- Per-sender request throttle, mirroring the query quiet: one
+-- request per sender per QueryQuiet window, so a spamming or
+-- broken client cannot flood the driver's request pool. The
+-- throttle drops silently (no decline whisper back, which
+-- would amplify the flood).
+local lastRequestAt = {}
+
+local function HandleIncomingRequest(sender, fields, requestTransport)
+    -- Field 4 is the listing's advertised price (the requester pays it).
+    local portalCode, price = fields[3], UtilMod.ClampGold(fields[4], 0)
+    local requesterFaction = fields[5]
+    -- Field 6 carries the rider's Muber Eats request ("F", "W" or
+    -- "FW"); anything else (absent, empty, malformed) means nothing requested,
+    -- so a bad flag can never sink the request itself.
+    local muberEats = fields[6]
+    if muberEats ~= "F" and muberEats ~= "W" and muberEats ~= "FW" then muberEats = nil end
+    local portal = ConstantsMod.PortalByCode[portalCode]
+    if requesterFaction ~= UtilMod.FactionCode() then
+        SendUnavailable(sender, portalCode, "Different faction")
+        return false
+    end
+    if not portal or portal.faction ~= UtilMod.Faction() then
+        SendUnavailable(sender, portalCode, "Destination not available for your faction")
+        return false
+    end
+    if not UtilMod.IsMage() or not MuberDB.online then
+        SendUnavailable(sender, portalCode, "Driver is offline")
+        return false
+    end
+    if not MuberDB.destinations[portalCode] or PortalServicesMod.IsPortalLearned(portal) == false then
+        SendUnavailable(sender, portalCode, "Portal not listed")
+        return false
+    end
+    -- The claimed price is informational; payment is handled manually
+    -- in-game and must never be enforced by the addon.
+    local senderKey = UtilMod.NameKey(sender)
+    local now = UtilMod.Now()
+    if senderKey then
+        local window = lastRequestAt[senderKey]
+        if not window or now - window.at >= ConstantsMod.Network.QueryQuiet then
+            lastRequestAt[senderKey] = { at = now, count = 1 }
+        elseif window.count >= 3 then
+            return false
+        else
+            window.count = window.count + 1
+        end
+    end
+    if FindIncoming(sender, portalCode) then return true end
+
+    table.insert(MuberDB.incoming, 1, {
+        customer = sender, portalCode = portalCode, price = price, muberEats = muberEats,
+        status = "New", transport = requestTransport or "ADDON", created = now,
+    })
+    TrimRequests()
+    UtilMod.Print("Portal request: " .. UtilMod.ShortName(sender) .. " → " .. portal.name .. " (pays " .. UtilMod.FormatGold(price) .. "g).")
+    SoundsMod.PlayRequestSound()
+    NS.Mod("UI.MainFrame"):RequestRefresh()
+    return true
+end
+
+local function SamePlayer(a, b)
+    local aKey, bKey = UtilMod.NameKey(a), UtilMod.NameKey(b)
+    if aKey and bKey and aKey == bKey then return true end
+    return UtilMod.NameKey(UtilMod.ShortName(a)) == UtilMod.NameKey(UtilMod.ShortName(b))
+end
+
+local function UpdateOutgoing(sender, status, portalCode, reason)
+    for _, request in ipairs(MuberDB.outgoing) do
+        if SamePlayer(request.mage, sender) and request.portalCode == portalCode and
+            (request.status == "Pending" or request.status == "Queued") then
+            request.status, request.response, request.updated = status, reason, UtilMod.Now()
+            if status == "Accepted" then
+                PortalServicesMod.BumpStats("rider", "accepted", request.portalCode)
+                UtilMod.Print(UtilMod.ShortName(sender) .. " accepted. Join their party or invite them so they can open the portal.")
+            elseif status == "Declined" then
+                UtilMod.Print(UtilMod.ShortName(sender) .. " cannot provide that portal: " .. tostring(reason or "unavailable") .. ".")
+            end
+            NS.Mod("UI.MainFrame"):RequestRefresh()
+            return true
+        end
+    end
+    return false -- Ignore stale or spoofed replies that do not match a live booking.
+end
+
+-- Payment watch. PLAYER_MONEY is a synchronous event with no
+-- documented payload, so the handler reads GetMoney() through the secret-value
+-- guard and diffs against the cached previous value. The cache is
+-- runtime-only (NS.State.moneyWatch) and baselined at login.
+local function ReadMoney()
+    if type(GetMoney) ~= "function" then return nil end
+    local ok, raw = pcall(GetMoney)
+    if not ok then return nil end
+    return UtilMod.Plain(raw)
+end
+
+-- Pick the unpaid Accepted booking whose agreed price the delta
+-- plausibly pays: within 50% to 150% of the price, preferring the
+-- closest match. Any other delta (loot, vendors, mail, tips) is
+-- ignored on purpose; PLAYER_MONEY fires on every money change, so
+-- crediting the first booking whatever the delta was fabricated
+-- payment confirmations.
+local function BestPaymentMatch(requests, copper)
+    local best, bestDistance
+    for _, request in ipairs(requests) do
+        local price = tonumber(request.price) or 0
+        if request.status == "Accepted" and not request.paidAt and price > 0 then
+            local ratio = copper / (price * 10000)
+            if ratio >= 0.5 and ratio <= 1.5 then
+                local distance = math.abs(ratio - 1)
+                if not bestDistance or distance < bestDistance then
+                    best, bestDistance = request, distance
+                end
+            end
+        end
+    end
+    return best
+end
+
+-- Match received gold (copper) against a plausibly-paying accepted
+-- booking, mark it, and whisper the rider a confirmation.
+local function RecordPaymentReceived(copper)
+    if type(MuberDB) ~= "table" then return end
+    local request = BestPaymentMatch(MuberDB.incoming, copper)
+    if not request then return end
+    request.paidAt = UtilMod.Now()
+    local gold = copper / 10000
+    PortalServicesMod.BumpStats("provider", "gold", request.portalCode, gold)
+    ChatWhisper(request.customer, "Payment of " .. UtilMod.FormatGold(gold) ..
+        "g received. Thank you! Have a good ride with Muber and safe travels!")
+end
+
+-- Mark the rider's own spend against the most plausibly-paying
+-- accepted booking they have not paid for yet. Bookkeeping only;
+-- no wire traffic.
+local function RecordPaymentSent(copper)
+    if type(MuberDB) ~= "table" then return end
+    local request = BestPaymentMatch(MuberDB.outgoing, copper)
+    if not request then return end
+    request.paidAt = UtilMod.Now()
+    PortalServicesMod.BumpStats("rider", "gold", request.portalCode, copper / 10000)
+end
+
+-- Baseline the money cache once per session (login). Never diffs, so a
+-- re-call cannot turn a login-time money change into a false confirmation.
+function Bookings.WatchMoneyReset()
+    if not NS.State then NS.State = {} end
+    if NS.State.moneyWatch then return end
+    NS.State.moneyWatch = ReadMoney()
+end
+
+function Bookings.OnPlayerMoney()
+    if not NS.State then NS.State = {} end
+    local money = ReadMoney()
+    if type(money) ~= "number" then return end
+    local previous = NS.State.moneyWatch
+    NS.State.moneyWatch = money
+    if type(previous) ~= "number" then return end -- first observation baselines
+    local delta = money - previous
+    if delta > 0 then
+        RecordPaymentReceived(delta)
+    elseif delta < 0 then
+        RecordPaymentSent(-delta)
+    end
+end
+
+function Bookings.HasPendingOutgoing(sender, portalCode)
+    for _, request in ipairs(MuberDB and MuberDB.outgoing or {}) do
+        if SamePlayer(request.mage, sender) and request.portalCode == portalCode and
+            (request.status == "Pending" or request.status == "Queued") then
+            return true
+        end
+    end
+    return false
+end
+
+function Bookings.HandleBookingMessage(sender, fields)
+    local command = fields[1]
+    if fields[2] ~= ConstantsMod.ProtocolVersion then return end
+    if command == "R" then
+        HandleIncomingRequest(sender, fields, "ADDON")
+    elseif command == "A" then
+        UpdateOutgoing(sender, "Accepted", fields[3])
+    elseif command == "N" then
+        UpdateOutgoing(sender, "Declined", fields[3], fields[4])
+    end
+end
+
+-- The total a request costs: the portal price plus the price of
+-- each requested Muber Eats. The friendly whispers state this total,
+-- so the rider hears one number that matches the request row. The
+-- caller supplies the eats prices: the rider reads the listing's
+-- advertised food/water, the driver reads its own EatsPrice.
+local function RequestTotal(portalPrice, muberEats, foodPrice, waterPrice)
+    local total = tonumber(portalPrice) or 0
+    if muberEats then
+        if muberEats:find("F", 1, true) then total = total + (tonumber(foodPrice) or 0) end
+        if muberEats:find("W", 1, true) then total = total + (tonumber(waterPrice) or 0) end
+    end
+    return total
+end
+
+-- No tip rider anymore. The request carries the listing's advertised
+-- price for the destination (field 3 keeps its wire position), and the
+-- requester pays that price; the mage's per-city last-price memory stays a
+-- mage-side affordance only.
+function Bookings.RequestPortal(mage, portalCode, muberEats)
+    local portal = ConstantsMod.PortalByCode[portalCode]
+    local mageKey = UtilMod.NameKey(mage)
+    local listing = mageKey and NS.State.listings[mageKey]
+    if not mage or mage == "" or not portal or not listing or UtilMod.Now() - listing.seen > ConstantsMod.ListingTTLFor(listing) then
+        UtilMod.Print("Select a current Driver listing and destination first.")
+        return false
+    end
+    if listing.prices[portalCode] == nil then
+        UtilMod.Print("That Driver does not advertise this destination.")
+        return false
+    end
+    -- The rider may request the driver's conjured food and water.
+    -- The flag rides as wire field 6, only when something is requested
+    -- ("F", "W" or "FW"); anything else is ignored so a malformed flag can
+    -- never sink the portal request itself.
+    if muberEats ~= "F" and muberEats ~= "W" and muberEats ~= "FW" then muberEats = nil end
+    local price = UtilMod.ClampGold(listing.prices[portalCode])
+    local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(price), UtilMod.FactionCode() }
+    if muberEats then fields[6] = muberEats end
+    local target = listing.whisperAddress or listing.name
+    local sent, transport = SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R"), "ADDON"
+    if not sent then
+        UtilMod.Print("Portal request could not be sent through Muber's addon-message outbox. Try again when addon messaging is available.")
+        return false
+    end
+    table.insert(MuberDB.outgoing, 1, {
+        mage = listing.name, whisperAddress = target, portalCode = portalCode, price = price, transport = transport,
+        muberEats = muberEats, status = "Pending", created = UtilMod.Now(),
+    })
+    TrimRequests()
+    PortalServicesMod.BumpStats("rider", "requests", portalCode)
+    if muberEats then PortalServicesMod.BumpStats("rider", "muberEatsRequested", portalCode) end
+    UtilMod.Print("Portal request sent to " .. UtilMod.ShortName(mage) .. ".")
+    -- A short friendly note so the mage knows the destination and
+    -- the total the requester pays (portal plus requested eats).
+    -- Plain chat, never the booking path.
+    ChatWhisper(target, "Hi! I'd like a portal to " .. portal.name .. ". Happy to pay " ..
+        UtilMod.FormatGold(RequestTotal(price, muberEats, listing.food, listing.water)) .. "g.")
+    NS.Mod("UI.MainFrame"):Refresh()
+    return true
+end
+
+function Bookings.ReplyToRequest(requestOrIndex, accept)
+    local request
+    if type(requestOrIndex) == "table" then
+        request = requestOrIndex
+    else
+        local wanted, pending = tonumber(requestOrIndex) or 0, 0
+        for _, candidate in ipairs(MuberDB.incoming) do
+            if candidate.status == "New" then
+                pending = pending + 1
+                if pending == wanted then request = candidate; break end
+            end
+        end
+    end
+    if not request or request.status ~= "New" then return false end
+
+    local fields
+    if accept then
+        fields = { "A", ConstantsMod.ProtocolVersion, request.portalCode }
+    else
+        fields = { "N", ConstantsMod.ProtocolVersion, request.portalCode, "Driver declined" }
+    end
+    -- The booking state advances only when the reply is actually
+    -- accepted by the client (delivery callback), never on enqueue:
+    -- a queued accept is still a pending request until it goes out.
+    local customer, portalCode, price, muberEats = request.customer, request.portalCode, request.price, request.muberEats
+    local sent = SendBookingReply(request.customer, fields, function()
+        request.status = accept and "Accepted" or "Declined"
+        request.responseTransport, request.updated = "ADDON", UtilMod.Now()
+        if accept then
+            SoundsMod.PlayAcceptSound()
+            PortalServicesMod.BumpStats("provider", "portals", portalCode)
+            -- A booking that carried a Muber Eats request also counts
+            -- as a Muber Eats served; a plain booking counts as the portal only.
+            if muberEats then PortalServicesMod.BumpStats("provider", "muberEats", portalCode) end
+            -- A short friendly reply with the destination and the total
+            -- the requester pays (portal plus requested eats). Plain
+            -- chat, never the booking path.
+            local portal = ConstantsMod.PortalByCode[portalCode]
+            ChatWhisper(customer, "Sure! Portal to " .. (portal and portal.name or portalCode) ..
+                " for " .. UtilMod.FormatGold(RequestTotal(price, muberEats,
+                    PortalServicesMod.EatsPrice("food"), PortalServicesMod.EatsPrice("water"))) .. "g.")
+            -- the invite rides with the accept, after the confirmation
+            -- whisper, so the rider gets the invite and the terms together.
+            -- The print follows the invite's real outcome: in combat the
+            -- invite is deferred, and a refused invite must not be claimed.
+            local invited = InvitePlayer(customer)
+            if invited == "deferred" then
+                UtilMod.Print("Accepted " .. UtilMod.ShortName(customer) .. "; the invite will follow when combat ends. Casting remains manual.")
+            elseif invited then
+                UtilMod.Print("Accepted " .. UtilMod.ShortName(customer) .. " and invited them; casting remains manual.")
+            else
+                UtilMod.Print("Accepted " .. UtilMod.ShortName(customer) .. " but the invite could not be sent; invite them manually.")
+            end
+        else
+            UtilMod.Print("Declined " .. UtilMod.ShortName(customer) .. "'s request.")
+        end
+        NS.Mod("UI.MainFrame"):Refresh()
+    end)
+    if not sent then
+        UtilMod.Print("Could not send booking response. Request remains pending.")
+        return false
+    end
+    return true
+end
+
+-- The rider rates the driver once per accepted ride. The rating rides
+-- as a whisper-only S packet {S, ver, rating, faction}; the driver
+-- folds it into the stats (a global count and average, no per-city row,
+-- DECISIONS.md). The sender is matched by NameKey, never by a name carried in
+-- the payload (hard rule 12), and the record is only marked reviewed once the
+-- send succeeds, so a refused rating never burns the ride.
+function Bookings.SendReview(rating)
+    rating = tonumber(rating)
+    if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return false end
+    rating = math.floor(rating)
+    local request
+    for _, candidate in ipairs(MuberDB.outgoing) do
+        if candidate.status == "Accepted" and not candidate.reviewed and not candidate.reviewSkipped then request = candidate; break end
+    end
+    if not request then return false end
+    local fields = { "S", ConstantsMod.ProtocolVersion, tostring(rating), UtilMod.FactionCode() }
+    local target = request.whisperAddress or request.mage
+    -- Mark reviewed only on an accepted send, so a refused or
+    -- merely queued rating never burns the ride. An unreachable
+    -- driver (TargetOffline) is the exception: the pending rating
+    -- is dropped permanently, so it cannot head-of-line block the
+    -- rest of the unrated list.
+    local sent = SendWhisper(target, fields, "review:" .. UtilMod.NameKey(target), function()
+        request.reviewed, request.rating = true, rating
+        UtilMod.Print("Rating sent to " .. UtilMod.ShortName(request.mage) .. ".")
+        NS.Mod("UI.MainFrame"):Refresh()
+    end, function(reason)
+        if reason == "target offline" then
+            request.reviewSkipped = true
+            UtilMod.Print("Rating for " .. UtilMod.ShortName(request.mage) .. " could not be sent: the driver is offline. The pending rating was dropped.")
+            NS.Mod("UI.MainFrame"):Refresh()
+        end
+    end)
+    if not sent then
+        UtilMod.Print("Rating could not be sent through Muber's addon-message outbox. Try again when addon messaging is available.")
+        return false
+    end
+    return true
+end
+
+-- The driver side. Match the sender against a recorded accepted ride
+-- (NameKey, newest first) and fold the rating into the provider stats. A rider
+-- with no matching accepted incoming record is counted by the inbox diagnostics
+-- but not attributed here (DECISIONS.md); the driver side also marks the matched
+-- record reviewed so a duplicate S packet can never double-count.
+function Bookings.HandleReview(sender, fields)
+    local rating = tonumber(fields[3])
+    if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return end
+    rating = math.floor(rating)
+    for _, request in ipairs(MuberDB.incoming) do
+        if request.status == "Accepted" and not request.reviewed and SamePlayer(request.customer, sender) then
+            request.reviewed, request.rating = true, rating
+            PortalServicesMod.BumpStats("provider", "reviewsReceived", request.portalCode)
+            PortalServicesMod.BumpStats("provider", "reviewPoints", request.portalCode, rating)
+            UtilMod.Print(UtilMod.ShortName(sender) .. " rated the ride " .. rating .. "/5.")
+            NS.Mod("UI.MainFrame"):Refresh()
+            return
+        end
+    end
+end

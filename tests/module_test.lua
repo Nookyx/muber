@@ -6,16 +6,16 @@ T.test("all TOC modules register", function()
     local client = world:addClient("Alice")
     local NS = client.env.Muber
     T.ok(NS, "Muber namespace exists")
-    -- 31 TOC files minus Core/Module.lua and Muber.lua, which never declare.
+    -- 32 TOC files minus Core/Module.lua and Muber.lua, which never declare.
     local count = 0
     for _ in pairs(NS.Modules) do count = count + 1 end
-    T.eq(count, 29)
+    T.eq(count, 30)
     for _, name in ipairs({
         "Core.Constants", "Core.Theme", "Core.Layout", "Core.Util", "Core.Net.Channel", "Core.Protocol", "Core.Database",
         "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery",
         "Core.Net.NotFound", "Core.Net.Bootstrap", "Core.Net.Beacons",
         "Core.Net.VersionCheck", "Core.Net.Inbox", "Core.Net.Diagnostics",
-        "Services.PortalServices", "Services.Sounds",
+        "Services.PortalServices", "Services.Sounds", "Services.Bookings",
         "UI.Widgets", "UI.MainFrame", "UI.FindTab", "UI.FavoritesTab",
         "UI.PortalsTab", "UI.StatsTab", "UI.SettingsTab", "UI.MinimapButton",
         "Core.Commands",
