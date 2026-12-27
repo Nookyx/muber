@@ -23,6 +23,7 @@ Core/Net/Discovery.lua
 Core/Net/NotFound.lua
 Core/Net/Bootstrap.lua
 Services/PortalServices.lua
+Services/Sounds.lua
 Core/Net/Beacons.lua
 Core/Net/VersionCheck.lua
 Core/Net/Inbox.lua
