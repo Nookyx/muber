@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.18
+
+- MUB-134 fix round: when a rating send fails because the driver is offline (SendAddonMessage result 12), Muber now prints a chat line naming the driver and permanently drops that pending rating, so the queue advances to the next unrated Accepted ride instead of head-of-line blocking. Transient failures (throttle, lockdown) still leave the rating pending for a retry. Saved-variable field `reviewSkipped` added to outgoing records; no wire change.
+
 ## 0.19.0-beta.17
 
 - MUB-134 fix round: the Find rate row now names the driver the stars will rate ("Rate <driver>:"), advancing newest-first through several Accepted unrated rides, and the "Rated N/5" state reads the newest reviewed ride instead of hiding behind a newer Pending request. UI-only; no wire or saved-variable change.
