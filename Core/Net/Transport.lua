@@ -17,7 +17,6 @@ Transport.prefixRegistered = false
 Transport.joined = false
 Transport.disconnected = false
 Transport.instancePaused = false
-Transport.joinFails = 0
 Transport.warned = false
 Transport.sent = 0
 Transport.sentByRoute = { CHANNEL = 0, WHISPER = 0 }

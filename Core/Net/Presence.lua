@@ -50,7 +50,6 @@ function Presence.Announce(force, target)
     -- (delivery callback), not on enqueue.
     local function markSent()
         lastHelloAt = Now()
-        if NS.State then NS.State.lastPresenceSent = Now() end
     end
     local ok, reason
     if target then

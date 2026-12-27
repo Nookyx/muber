@@ -336,7 +336,6 @@ function UI:Show()
             headerBar:SetSize(FRAME_WIDTH, 52)
             headerBar:SetPoint("TOPLEFT", frame, "TOPLEFT")
             headerBar:SetColorTexture(bar[1], bar[2], bar[3], 1)
-            self.modernHeaderBar = headerBar
         end
         -- Drop shadow: a full-size black texture offset 2px down-right.
         -- Only the overhang peeks out past the frame art, the only shadow

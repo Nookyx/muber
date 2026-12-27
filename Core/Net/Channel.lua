@@ -2,7 +2,7 @@
 -- MuberNet join, leave, slot ordering, instance pause and chat-filter
 -- installation, split out of Core.Net.Transport (which owns the outbox).
 -- Public state stays on the Transport table (channelID, joined,
--- disconnected, instancePaused, joinFails, warned, prefixRegistered,
+-- disconnected, instancePaused, warned, prefixRegistered,
 -- filtersInstalled and its counters); Transport re-exports these
 -- functions as a facade, and callers keep using Transport.*. Channel
 -- reaches Transport lazily through NS.Modules because Transport
@@ -148,7 +148,6 @@ end
 
 local function OnJoined()
     T().joined = true
-    T().joinFails = 0
     T().warned = false
     NS.State.channelOthersAt = nil
     NS.Mod("Core.Net.Beacons").OnChannelJoined()
@@ -207,18 +206,15 @@ function Channel.CheckChannel(tryJoin)
     local ok, result = pcall(join, T().channelName)
     if not ok or result == false then
         joinFails = joinFails + 1
-        T().joinFails = joinFails
         T().lastError = tostring(result)
         return false
     end
     UtilMod.After(3, function()
         if Channel.CheckChannel(false) then
             joinFails = 0
-            T().joinFails = 0
-        else
+                else
             joinFails = joinFails + 1
-            T().joinFails = joinFails
-            if joinFails >= 2 and not T().warned then
+                if joinFails >= 2 and not T().warned then
                 T().warned = true
                 UtilMod.Print("Couldn't join MuberNet. Whisper discovery remains available; channel visibility may be limited.")
             end
@@ -266,7 +262,6 @@ function Channel.Reconnect()
     lastJoinTry = -100
     joinFails = 0
     waitSince = nil
-    T().joinFails = 0
     return Channel.CheckChannel(true)
 end
 

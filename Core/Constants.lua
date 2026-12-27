@@ -313,7 +313,6 @@ NS.Defaults = {
     destinations = {},
     incoming = {},
     outgoing = {},
-    earnings = 0,
     -- Lifetime stats counters. The provider side tracks accepted
     -- bookings and confirmed earnings; the rider side tracks requests,
     -- acceptances and spend. Per-city rows are created on first use by

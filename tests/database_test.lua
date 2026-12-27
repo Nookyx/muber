@@ -8,7 +8,6 @@ T.test("fresh database gets defaults", function()
     local db = client.env.MuberDB
     T.eq(db.schemaVersion, 1)
     T.eq(db.defaultPrice, 1)
-    T.eq(db.earnings, 0)
     T.eq(db.stats.provider.portals, 0) -- stats root
     T.eq(db.stats.rider.gold, 0)
     T.eq(db.online, false)
