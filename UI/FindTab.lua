@@ -84,16 +84,24 @@ local CELL_MAX = 5
 local PORTAL_ROW_TOP, PORTAL_ROW_PITCH, PORTAL_MAX = -498, 28, 3
 local EATS_COLUMN_X = 346
 
--- Rate row geometry: the label width is pitch times the actual
--- text length (never a max-name buffer), and the stars chain off
--- that width in RefreshFind, so the star block hugs short names
--- and shifts right only as far as the name needs. The pitch
--- budgets the Forever display-name maximum of 25 chars (12-letter
--- first name + space + 12-letter surname, KNOWLEDGE.md MUB-36)
--- at 12px FRIZQT capitals (~9.4px advance), so the longest label
--- keeps clearance from the stars instead of clipping.
-local RATE_LABEL_CHAR_PITCH, RATE_LABEL_GAP = 10, 8
-local function RateLabelWidth(text) return RATE_LABEL_CHAR_PITCH * #text end
+-- Rate row geometry: the label width is the measured width of the
+-- actual text (GetStringWidth, plus 4px of padding), and the stars
+-- chain off that width in RefreshFind, so the star block hugs
+-- short names and shifts right only as far as the name needs. A
+-- flat per-character pitch over-reserves for both ends (mixed case
+-- runs narrower than capitals), which is why the width is measured
+-- rather than computed. The pitch fallback only fires where the
+-- accessor is missing, at 9.5px/char to cover the Forever
+-- display-name maximum of 25 chars (12-letter first name + space +
+-- 12-letter surname, KNOWLEDGE.md MUB-36) at 12px FRIZQT capitals
+-- (~9.4px advance).
+local RATE_LABEL_CHAR_PITCH, RATE_LABEL_GAP = 9.5, 8
+local function RateLabelWidth(label, text)
+    if label and type(label.GetStringWidth) == "function" then
+        return math.ceil(label:GetStringWidth()) + 4
+    end
+    return RATE_LABEL_CHAR_PITCH * #(text or "")
+end
 
 -- The request box (MUB-51/MUB-54): the border outline behind the request
 -- section, from the header through the rate row (the rate row sits inside
@@ -678,10 +686,12 @@ function UI:BuildFindTab(addTab)
     -- stale row. The rate row sits inside the request box (box bottom
     -- -629), inset 12px from the border like every other control in the
     -- box; the stars at y=-605 end well above the content bottom.
-    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, modern and -554 or -616, RateLabelWidth("Rate the ride:"), "GameFontHighlight")
-    -- One clean line at any name length: the width is computed from
-    -- the actual text, and wrapping stays off as the backstop.
+    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, modern and -554 or -616, nil, "GameFontHighlight")
+    -- One clean line at any name length: the width is the measured
+    -- text width, and wrapping stays off as the backstop.
     self.rateLabel:SetWordWrap(false)
+    local resetWidth = RateLabelWidth(self.rateLabel, "Rate the ride:")
+    self.rateLabel:SetWidth(resetWidth)
     self.rateStars = {}
     -- MUB-47: the stars start dim and hovering star N colors stars
     -- 1..N back to natural. The dim is a vertex color, not alpha: the
@@ -701,7 +711,7 @@ function UI:BuildFindTab(addTab)
     for rating = 1, 5 do
         local star = CreateFrame("Button", nil, find, nil)
         star:SetSize(20, 20)
-        star:SetPoint("TOPLEFT", find, "TOPLEFT", 24 + RateLabelWidth("Rate the ride:") + RATE_LABEL_GAP + (rating - 1) * 24, modern and -551 or -613)
+        star:SetPoint("TOPLEFT", find, "TOPLEFT", 24 + resetWidth + RATE_LABEL_GAP + (rating - 1) * 24, modern and -551 or -613)
         local starTex = star:CreateTexture(nil, "ARTWORK")
         starTex:SetSize(20, 20)
         starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
@@ -729,7 +739,7 @@ function UI:BuildFindTab(addTab)
         self.rateStars[rating] = star
         star:Hide()
     end
-    self.rateRatedLabel = CreateLabel(find, "", 24 + RateLabelWidth("Rate the ride:") + RATE_LABEL_GAP, modern and -554 or -616, 300, "GameFontHighlight")
+    self.rateRatedLabel = CreateLabel(find, "", 24 + resetWidth + RATE_LABEL_GAP, modern and -554 or -616, 300, "GameFontHighlight")
     self.rateLabel:Hide()
     self.rateRatedLabel:Hide()
 
@@ -1216,8 +1226,8 @@ function UI:RefreshFind()
         -- width follows the actual name and the stars shift with
         -- it, so the row stays one clean line at any name length.
         local labelText = "Rate " .. UtilMod.ShortName(pendingRide.mage) .. ":"
-        local labelWidth = RateLabelWidth(labelText)
         self.rateLabel:SetText(labelText)
+        local labelWidth = RateLabelWidth(self.rateLabel, labelText)
         self.rateLabel:SetWidth(labelWidth)
         for index, star in ipairs(self.rateStars) do
             star:ClearAllPoints()
@@ -1227,8 +1237,8 @@ function UI:RefreshFind()
         self.rateLabel:Show()
         self.rateRatedLabel:Hide()
     elseif ratedRating then
-        local labelWidth = RateLabelWidth("Rate the ride:")
         self.rateLabel:SetText("Rate the ride:")
+        local labelWidth = RateLabelWidth(self.rateLabel, "Rate the ride:")
         self.rateLabel:SetWidth(labelWidth)
         self.rateRatedLabel:ClearAllPoints()
         self.rateRatedLabel:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + labelWidth + RATE_LABEL_GAP, AppearanceMod.IsModern() and -554 or -616)

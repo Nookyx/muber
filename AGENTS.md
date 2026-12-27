@@ -16,9 +16,12 @@ not per-agent duplicates: read it fully before changing code.
 - MUBER whispers gossip, offers, and booking traffic through the player's own
   client; it never automates the player.
 - The addon must remain playable under combat lockdown. While locked, it must
-  not create, show, hide, raise, move, resize, anchor, or otherwise modify
+  not create, show, raise, move, resize, anchor, or otherwise modify
   frames, and must never call `SetOwner`, `SetParent`, `SetPoint`,
-  `EnableMouse`, or `RegisterForDrag`.
+  `EnableMouse`, or `RegisterForDrag`. The one exception is hiding the
+  addon's own plain (non-secure) window frame to close it: `Hide` is not
+  a protected call. Opening the window defers to `PLAYER_REGEN_ENABLED`
+  with a chat line instead.
 
 ## Repository map
 

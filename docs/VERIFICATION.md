@@ -264,16 +264,6 @@ beta.4.
 5. Regression sweep: no Lua errors on load or tab switching; all five tabs
    render; the Find status row and toggle behave as in recent rounds.
 
-## 28. Combat lockdown proof (MUB-104, pending in-game)
-
-The offline harness cannot prove these; each needs a live `taintLog` pass
-on Client A (Horde Mage). The join/leave, window-open, hover and
-still-connected legs were confirmed on beta.23. Enable
-`/console taintLog 1` first, then:
-
-- [ ] In combat, accept a booking: the invite defers to
-      `PLAYER_REGEN_ENABLED` and the print reports the deferral.
-
 ## 32. Seeded playtest: Modern/Classic final confirmation (MUB-134)
 
 Single client A (level 38 Horde Mage, no portal spells learned), out of
@@ -286,15 +276,11 @@ never answer, so each star click drops the rating with a chat line and
 advances.
 
 - [ ] Rate row: "Rate Al Bo:" on one line with the stars tight to the
-      label. Click a star: an offline chat line prints and the label
-      advances to "Rate AAAAAAAAAAAA BBBBBBBBBBBB:" still on one line,
-      with the stars clear of the text (not clipped). Click again:
-      "Rate Seed Mage 4:". Click again: the rate row flips to the
-      "Rated 5/5" state from the seeded history.
-- [ ] Find selection vs filters (MUB-135): select a driver, then change
-      a filter (search, city, price, rating or here-only) so the driver
-      leaves the list: the selection, its portal and eats picks clear.
-      Change a filter that still includes the driver: the selection
-      stays.
-- [ ] Statistics: after `/muber seed`, the Ride History block shows
-      eight rows (the seeded history has twenty rides, newest first).
+      text (no empty gap). Click a star: an offline chat line prints
+      and the label advances to "Rate AAAAAAAAAAAA BBBBBBBBBBBB:"
+      still on one line, stars clear of the text but not over-reserved.
+      Click again: "Rate Seed Mage 4:". Click again: the rate row
+      flips to the "Rated 5/5" state from the seeded history.
+- [ ] Statistics: the Ride History heading reads "Ride History
+      (latest 10)" and, after `/muber seed`, ten rows render inside
+      the card (newest first; the tenth row clears the card bottom).

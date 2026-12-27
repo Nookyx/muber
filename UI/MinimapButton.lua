@@ -18,11 +18,11 @@ local UIMod = NS.Mod("UI.MainFrame")
 local layout = ConstantsMod.MinimapLayout
 
 local function ToggleWindow()
-    -- Toggling the window closed hides a frame, which combat lockdown blocks:
-    -- skip silently while locked. Opening mirrors the ungated /muber path.
+    -- Closing hides a plain non-secure frame, which is not a protected
+    -- call: allowed even in combat lockdown. Opening goes through
+    -- UI:Show, which defers (with a chat line) while locked.
     local frame = UIMod.frame
     if frame and frame:IsShown() then
-        if not UtilMod.CanMutateUI() then return end
         frame:Hide()
     else
         UIMod:Show()

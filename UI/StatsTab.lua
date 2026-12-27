@@ -119,7 +119,7 @@ function UI:BuildStatsTab(addTab)
     -- starts 12px below at -344, so the header sits 12px below its
     -- top and the divider 16px below the header; Classic keeps its
     -- uncarded offsets.
-    self.statsExtraHeader = AddHeader(stats, "Ride History", columnX.provider, modern and -356 or -300, 600)
+    self.statsExtraHeader = AddHeader(stats, "Ride History (latest 10)", columnX.provider, modern and -356 or -300, 600)
     local extraDivider = stats:CreateTexture(nil, "ARTWORK")
     -- Inset 8px from the Modern card edges (12..1236); Classic keeps
     -- its full-width divider.
@@ -128,7 +128,7 @@ function UI:BuildStatsTab(addTab)
     local hairline = ThemeMod.Hairline()
     extraDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.statsExtraLines = {}
-    for index = 1, 8 do
+    for index = 1, 10 do
         local label = CreateLabel(stats, "", STATS_COLUMN_X.provider, (modern and -380 or -323) - (index - 1) * linePitch, 1228, "GameFontHighlight")
         label:Hide()
         self.statsExtraLines[index] = label
@@ -136,7 +136,10 @@ function UI:BuildStatsTab(addTab)
     if modern then
         WidgetsMod.CreateBoxedPanel(stats, 12, -12, 604, 320, nil)
         WidgetsMod.CreateBoxedPanel(stats, 632, -12, 604, 320, nil)
-        WidgetsMod.CreateBoxedPanel(stats, 12, -344, 1224, 200, nil)
+        -- Ten rows at the 22px pitch run from -380 to -578; the card
+        -- bottom at -608 leaves 16px below the last row (the old 200px
+        -- card ended at -544, inside the eighth row).
+        self.statsExtraCard = WidgetsMod.CreateBoxedPanel(stats, 12, -344, 1224, 264, nil)
     end
 end
 

@@ -18,7 +18,7 @@ T.test("beta.24: the seeded short name is a first+last name and the label is wid
     local ui = openWindow(client)
     client.env.Muber.Seed.Apply()
     T.eq(ui.rateLabel.text, "Rate Al Bo:", "the latest accepted ride is a valid first+last short name")
-    T.eq(ui.rateLabel:GetWidth(), 10 * #ui.rateLabel.text, "the label width is 10px per character")
+    T.eq(ui.rateLabel:GetWidth(), math.ceil(ui.rateLabel:GetStringWidth()) + 4, "the label width is the measured string width plus padding")
     T.eq(ui.rateStars[1].points[1][4], 24 + ui.rateLabel:GetWidth() + 8, "the first star starts 8px after the label")
     T.clean(world)
 end)
@@ -32,7 +32,7 @@ T.test("beta.24: the 25-char label keeps clearance from the stars at 10px/char",
     ui.rateStars[4]:RunScript("OnClick")
     T.settle(world)
     T.eq(ui.rateLabel.text, "Rate AAAAAAAAAAAA BBBBBBBBBBBB:", "the 25-char name leads after the short one drops")
-    T.eq(ui.rateLabel:GetWidth(), 10 * #ui.rateLabel.text, "the label width tracks the max-length text at 10px/char")
+    T.eq(ui.rateLabel:GetWidth(), math.ceil(ui.rateLabel:GetStringWidth()) + 4, "the label width tracks the measured max-length text")
     T.ok(ui.rateStars[5].points[1][4] + 20 < 500, "the star block still sits well inside the request box")
     T.clean(world)
 end)
@@ -93,7 +93,7 @@ T.test("beta.24: ride history renders all eight slots when many rides exist", fu
     ui:SelectTab("stats")
     local shown = 0
     for _, label in ipairs(ui.statsExtraLines) do if label.shown then shown = shown + 1 end end
-    T.eq(shown, 8, "all eight ride-history slots render when twelve rides exist")
+    T.eq(shown, 10, "all ten ride-history slots render when twelve rides exist")
     T.ok(ui.statsExtraLines[1].text:find("History Mage 1", 1, true), "the newest ride leads the history")
     T.clean(world)
 end)
@@ -108,7 +108,7 @@ T.test("beta.24: the seed plants twenty outgoing rides for the history view", fu
     ui:SelectTab("stats")
     local shown = 0
     for _, label in ipairs(ui.statsExtraLines) do if label.shown then shown = shown + 1 end end
-    T.eq(shown, 8, "the seeded history fills every ride-history slot")
+    T.eq(shown, 10, "the seeded history fills every ride-history slot")
     T.ok(ui.statsExtraLines[1].text:find("Al Bo", 1, true), "the seeded history leads with the latest ride")
     T.clean(world)
 end)

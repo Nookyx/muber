@@ -496,7 +496,7 @@ end)
 -- Main window basics
 -- ---------------------------------------------------------------------------
 
-T.test("close button hides the window but not during combat lockdown", function()
+T.test("close button hides the window even during combat lockdown", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -505,10 +505,7 @@ T.test("close button hides the window but not during combat lockdown", function(
 
     client.env.SetInCombatLockdownForTests(true)
     ui.closeButton:RunScript("OnClick")
-    T.ok(ui.frame:IsShown(), "close is blocked during lockdown")
-    client.env.SetInCombatLockdownForTests(false)
-    ui.closeButton:RunScript("OnClick")
-    T.ok(not ui.frame:IsShown(), "close works out of combat")
+    T.ok(not ui.frame:IsShown(), "closing hides the plain window frame even in combat")
     T.clean(world)
 end)
 

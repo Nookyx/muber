@@ -279,6 +279,13 @@ local function TintWindow(frame)
 end
 
 function UI:Show()
+    -- Opening builds and shows frames, which lockdown blocks: defer it
+    -- to combat end and say so, instead of failing silently.
+    if not UtilMod.CanMutateUI() then
+        UtilMod.Print("Muber will open when combat ends.")
+        UtilMod.AfterCombat("show", function() self:Show() end)
+        return
+    end
     if not self.frame then
         frameCounter = frameCounter + 1
         -- Geometry for this build: Modern moves the content frame and
@@ -439,7 +446,8 @@ function UI:Show()
         if modern then
             -- Flat x close button, built through the same flat factory.
             self.closeButton = WidgetsMod.CreateButton(frame, "x", 1224, -12, 28, 28, function()
-                if not UtilMod.CanMutateUI() then return end
+                -- Closing hides a plain non-secure frame, which is not a
+                -- protected call: allowed even in combat lockdown.
                 frame:Hide()
             end, "Close the Muber window.")
         end
@@ -458,7 +466,8 @@ function UI:Show()
             local closeButton = frame.CloseButton
             if closeButton then
                 closeButton:SetScript("OnClick", SafeClick(function()
-                    if not UtilMod.CanMutateUI() then return end
+                    -- Closing hides a plain non-secure frame, which is not
+                    -- a protected call: allowed even in combat lockdown.
                     frame:Hide()
                 end))
                 SetControlTooltip(closeButton, "Close the Muber window.")

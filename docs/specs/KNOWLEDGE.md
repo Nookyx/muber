@@ -91,8 +91,8 @@ House rules for this file:
   everywhere a player name is sized, truncated, keyed or displayed:
   any UI column or label must fit 25 chars (the Find and Favorites
   name columns are 232px at a per-character pitch, the Find rate-row
-  label prices the full display name at 10px/char, the 12px FRIZQT
-  capital advance, so its stars clear), and any keyed lookup goes
+  label measures the full display name with `GetStringWidth` so its
+  stars hug the text at any length), and any keyed lookup goes
   through `NameKey` (lowercase, spaces and hyphens stripped), never
   a hand-typed key or a 12-char assumption. A shorter assumed cap
   truncates real players (the beta.2 name column at 12 chars cut

@@ -278,7 +278,7 @@ T.test("Stats shows ride history but no On Muber directory entries", function()
     db.outgoing = { { mage = "Seed Mage 2", portalCode = "UC", price = 3, status = "Accepted", created = NS.Util.Now() } }
     local ui = openWindow(client)
     ui:SelectTab("stats")
-    T.eq(ui.statsExtraHeader.text, "Ride History", "the extra section heads as ride history only")
+    T.eq(ui.statsExtraHeader.text, "Ride History (latest 10)", "the extra section heads as ride history with its cap")
     local joined = ""
     for _, label in ipairs(ui.statsExtraLines) do
         if label.shown then joined = joined .. "\n" .. label.text end

@@ -173,6 +173,21 @@ function frameMeta:SetFormattedText(format, ...)
 end
 function frameMeta:GetTextHeight() return 14 end
 function frameMeta:GetTextWidth() return #tostring(self.text or "") * 7 end
+-- Measured string width, modeled on 12px FRIZQT advances: capitals
+-- ~9.4px, lowercase and digits ~6.2px, space 3.4px, colon 4.2px,
+-- anything else 5.2px. Production code prices the rate label from
+-- this (the real client's GetStringWidth), never from a flat pitch.
+function frameMeta:GetStringWidth()
+    local width = 0
+    for char in tostring(self.text or ""):gmatch(".") do
+        if char:match("[A-Z]") then width = width + 9.4
+        elseif char:match("[a-z0-9]") then width = width + 6.2
+        elseif char == " " then width = width + 3.4
+        elseif char == ":" then width = width + 4.2
+        else width = width + 5.2 end
+    end
+    return width
+end
 function frameMeta:SetFont(...) self.font = { ... } end
 function frameMeta:SetFontObject(...) self.fontObject = ... end
 function frameMeta:SetJustifyH(justify) self.justifyH = justify end
