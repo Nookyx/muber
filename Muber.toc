@@ -5,7 +5,7 @@
 ## Category: Mage Services
 ## X-License: GPL-3.0-only
 ## Author: Muber contributors
-## Version: 0.19.0-beta.6
+## Version: 0.19.0-beta.5
 ## SavedVariablesPerCharacter: MuberDB
 
 Core/Module.lua
@@ -29,7 +29,6 @@ Core/Net/Inbox.lua
 Core/Net/Diagnostics.lua
 UI/Widgets.lua
 UI/MainFrame.lua
-UI/FindViews.lua
 UI/FindTab.lua
 UI/FavoritesTab.lua
 UI/PortalsTab.lua

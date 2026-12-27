@@ -8,7 +8,7 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.FindTab", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame", "UI.FindViews" })
+NS.Module("UI.FindTab", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
@@ -17,7 +17,6 @@ local AppearanceMod = NS.Mod("Core.Appearance")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local WidgetsMod = NS.Mod("UI.Widgets")
-local ViewsMod = NS.Mod("UI.FindViews")
 local UI = NS.UI
 local SafeClick = WidgetsMod.SafeClick
 local SetControlTooltip = WidgetsMod.SetControlTooltip
@@ -295,12 +294,6 @@ function UI:BuildFindTab(addTab)
     local geo = LayoutMod.CurrentGeometry()
     LIST_WIDTH, LIST_VIEWPORT, ROW_PITCH, ROW_HEIGHT = geo.FindListWidth, geo.FindViewport, geo.FindRowPitch, geo.FindRowHeight
     ROW_WIDTH = LIST_WIDTH
-    -- Sidebar narrows the list to 1032: compress the note column and
-    -- pull Rating/Favorite in so every column stays on the row.
-    if LIST_WIDTH < 1150 then
-        NOTE_COL_X, NOTE_COL_WIDTH = 730, 150
-        RATING_COL_X, FAV_COL_X = 880, 972
-    end
     -- Modern geometry reports the request card window-absolute; the tab
     -- frame starts at window y 100, so convert to tab-relative.
     REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = (modern and -(geo.FindRequestCardTop - 100) or geo.FindRequestCardTop), geo.FindRequestCardHeight
@@ -397,7 +390,6 @@ function UI:BuildFindTab(addTab)
         end
         -- Row 2, chained from the left margin on one 24px line.
         local priceLabel = AddHeader(find, "Price", 12, -88, nil)
-        self.priceLabel = priceLabel
         self.priceDropdown = BuildFilterDropdown(find, priceLabel, 6, -88, 110,
             { { key = "Any", label = "Any" }, { key = "Free", label = "Free" }, { key = "1", label = "<=1g" }, { key = "2", label = "<=2g" } },
             function() return (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any" end,
@@ -633,62 +625,6 @@ function UI:BuildFindTab(addTab)
     self.mageScroll = mageScroll
     self.mageScrollChild = mageScrollChild
     self.findSectionHeaders = {}
-    if LayoutMod.CurrentName() == "Cards" then
-        -- The grid starts below the filter rows and stops above the
-        -- fixed request card (window 492 in Modern, REQUEST_BOX_TOP
-        -- in Default), so the request card never scrolls away.
-        if modern then
-            mageScroll:SetSize(LIST_WIDTH, 262)
-            mageScroll:ClearAllPoints()
-            mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -118)
-        else
-            mageScroll:SetSize(LIST_WIDTH, -REQUEST_BOX_TOP - 98 - 12)
-            mageScroll:ClearAllPoints()
-            mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -98)
-        end
-        for _, header in ipairs(self.findHeaders) do header:Hide() end
-        self.findHeaderDivider:Hide()
-    end
-    if LayoutMod.CurrentName() == "Split" then
-        -- Master pane 444 wide below the filter rows; the detail pane
-        -- (built below, after the request box) takes x 460 onward.
-        local paneTop, paneHeight = modern and -156 or -80
-        paneHeight = modern and 444 or 552
-        mageScroll:SetSize(444, paneHeight)
-        mageScroll:ClearAllPoints()
-        mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, paneTop)
-        for _, header in ipairs(self.findHeaders) do header:Hide() end
-        self.findHeaderDivider:Hide()
-        if modern then
-            -- Destination chips move into a 32px row at the top of the
-            -- master pane; row 2 shifts below them, still full width.
-            for index, entry in ipairs(self.filterButtons) do
-                entry.button:ClearAllPoints()
-                entry.button:SetPoint("TOPLEFT", find, "TOPLEFT", 12 + (index - 1) * 46, -88)
-                entry.button:SetSize(40, 32)
-            end
-            if self.priceLabel then
-                self.priceLabel:ClearAllPoints()
-                self.priceLabel:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -126)
-            end
-            if self.priceDropdown and self.priceDropdown.button then
-                self.priceDropdown.button:ClearAllPoints()
-                self.priceDropdown.button:SetPoint("LEFT", self.priceLabel, "RIGHT", 6, 0)
-                self.priceDropdown.button:SetPoint("TOP", find, "TOP", 0, -126)
-            end
-            if self.findHereOnlyCheck and self.priceDropdown then
-                self.findHereOnlyCheck:ClearAllPoints()
-                self.findHereOnlyCheck:SetPoint("LEFT", self.priceDropdown.button, "RIGHT", 12, 0)
-                self.findHereOnlyCheck:SetPoint("TOP", find, "TOP", 0, -126)
-            end
-            if self.findFavFirstCheck and self.findHereOnlyLabel then
-                self.findFavFirstCheck:ClearAllPoints()
-                self.findFavFirstCheck:SetPoint("LEFT", self.findHereOnlyLabel, "RIGHT", 6, 0)
-                self.findFavFirstCheck:SetPoint("TOP", find, "TOP", 0, -126)
-            end
-        end
-        self.splitPaneTop, self.splitPaneHeight = paneTop, paneHeight
-    end
 
     -- Rows are children of the scroll child and are created on demand by
     -- RefreshFind() (CreateMageRow above), so the pool covers any count.
@@ -926,106 +862,6 @@ function UI:BuildFindTab(addTab)
     self.manualNote = CreateLabel(find,
         "Portal casting, grouping, and payment remain manual.",
         12, modern and -612 or -638, LIST_WIDTH, "GameFontDisable")
-    if LayoutMod.CurrentName() == "Split" then
-        -- Detail pane at x 460 (Geometry SplitDetailX), pane-relative
-        -- TOPLEFT internals per spec 6.6. The Standard request box
-        -- widgets hide: this pane owns the request controls in Split.
-        local d = CreateFrame("Frame", nil, find)
-        d:SetSize(772, self.splitPaneHeight)
-        d:SetPoint("TOPLEFT", find, "TOPLEFT", 460, self.splitPaneTop)
-        d.nameText = CreateLabel(d, "", 12, -12, 748, "GameFontHighlight")
-        d.subText = CreateLabel(d, "", 12, -36, 748, "GameFontHighlight")
-        d.ratingIcon = d:CreateTexture(nil, "ARTWORK")
-        d.ratingIcon:SetSize(16, 16)
-        d.ratingIcon:SetPoint("TOPLEFT", d, "TOPLEFT", 12, -58)
-        d.ratingIcon:SetTexture(ConstantsMod.StarIcon)
-        d.ratingText = CreateLabel(d, "", 32, -58, 100, "GameFontHighlight")
-        d.hairline = d:CreateTexture(nil, "ARTWORK")
-        d.hairline:SetSize(748, 1)
-        d.hairline:SetPoint("TOPLEFT", d, "TOPLEFT", 12, -82)
-        local hairline = ThemeMod.Hairline()
-        d.hairline:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
-        d.portalRows = {}
-        for index = 1, PORTAL_MAX do
-            local check = CreateFrame("CheckButton", nil, d, "UICheckButtonTemplate")
-            check:SetSize(24, 24)
-            check:SetPoint("TOPLEFT", d, "TOPLEFT", 12, -110 - (index - 1) * 28)
-            check:SetScript("OnClick", SafeClick(function(self)
-                if not self.portalCode then return end
-                UI.selectedPortal = (UI.selectedPortal == self.portalCode) and nil or self.portalCode
-                UI:Refresh()
-            end))
-            local icon = d:CreateTexture(nil, "ARTWORK")
-            icon:SetSize(24, 24)
-            icon:SetPoint("LEFT", check, "RIGHT", 8, 0)
-            local label = CreateLabel(d, "", 0, 0, 300, "GameFontHighlight")
-            label:ClearAllPoints()
-            label:SetPoint("LEFT", icon, "RIGHT", 8, 0)
-            check:Hide(); icon:Hide(); label:Hide()
-            d.portalRows[#d.portalRows + 1] = { check = check, icon = icon, label = label, portalCode = nil }
-        end
-        d.foodCheck = CreateFrame("CheckButton", nil, d, "UICheckButtonTemplate")
-        d.foodCheck:SetSize(24, 24)
-        d.foodCheck:SetPoint("TOPLEFT", d, "TOPLEFT", 460, -110)
-        d.foodCheck:SetScript("OnClick", SafeClick(function()
-            UI.findFood = not UI.findFood
-            UI:Refresh()
-        end))
-        d.findFoodIcon = d:CreateTexture(nil, "ARTWORK")
-        d.findFoodIcon:SetSize(24, 24)
-        d.findFoodIcon:SetPoint("LEFT", d.foodCheck, "RIGHT", 8, 0)
-        d.findFoodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
-        d.findFoodLabel = CreateLabel(d, "", 0, 0, 200, "GameFontHighlight")
-        d.findFoodLabel:ClearAllPoints()
-        d.findFoodLabel:SetPoint("LEFT", d.findFoodIcon, "RIGHT", 8, 0)
-        d.waterCheck = CreateFrame("CheckButton", nil, d, "UICheckButtonTemplate")
-        d.waterCheck:SetSize(24, 24)
-        d.waterCheck:SetPoint("TOPLEFT", d, "TOPLEFT", 460, -138)
-        d.waterCheck:SetScript("OnClick", SafeClick(function()
-            UI.findWater = not UI.findWater
-            UI:Refresh()
-        end))
-        d.findWaterIcon = d:CreateTexture(nil, "ARTWORK")
-        d.findWaterIcon:SetSize(24, 24)
-        d.findWaterIcon:SetPoint("LEFT", d.waterCheck, "RIGHT", 8, 0)
-        d.findWaterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
-        d.findWaterLabel = CreateLabel(d, "", 0, 0, 200, "GameFontHighlight")
-        d.findWaterLabel:ClearAllPoints()
-        d.findWaterLabel:SetPoint("LEFT", d.findWaterIcon, "RIGHT", 8, 0)
-        d.foodCheck:Hide(); d.findFoodIcon:Hide(); d.findFoodLabel:Hide()
-        d.waterCheck:Hide(); d.findWaterIcon:Hide(); d.findWaterLabel:Hide()
-        d.requestButton = CreateButton(d, "Request Portal", 12, -438, 188, 40, function()
-            if UI.selectedMage and UI.selectedPortal then
-                local muberEats
-                if UI.findFood and UI.findWater then muberEats = "FW"
-                elseif UI.findFood then muberEats = "F"
-                elseif UI.findWater then muberEats = "W" end
-                ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal, muberEats)
-            end
-        end, nil, true)
-        d.requestButton:SetEnabled(false)
-        d.requestButton:Hide()
-        self.splitDetail = d
-        if self.requestBox then
-            if self.requestBox.fill then self.requestBox.fill:Hide() end
-            for _, border in ipairs(self.requestBox.borders or {}) do border:Hide() end
-        end
-        self.selectedInfo:Hide()
-        self.portalHeading:Hide()
-        self.eatsHeading:Hide()
-        self.requestColumnDivider:Hide()
-        for _, entry in ipairs(self.requestPortalRows) do
-            entry.check:Hide(); entry.icon:Hide(); entry.label:Hide()
-        end
-        self.requestButton:Hide()
-        self.foodCheck:Hide(); self.findFoodIcon:Hide(); self.findFoodLabel:Hide()
-        self.waterCheck:Hide(); self.findWaterIcon:Hide(); self.findWaterLabel:Hide()
-        self.rateLabel:Hide()
-        for _, star in ipairs(self.rateStars or {}) do star:Hide() end
-        self.rateRatedLabel:Hide()
-        self.manualNote:Hide()
-        self.emptyState:Hide()
-    end
 end
 
 function UI:RefreshFind()
@@ -1064,16 +900,6 @@ function UI:RefreshFind()
             self.statusPillText:SetText("Connected " .. #allListings .. " drivers")
         else
             self.statusPillText:SetText("Disconnected")
-        end
-    end
-    -- The Sidebar rail status line mirrors the same reading.
-    if self.railStatusText then
-        if TransportMod.instancePaused then
-            self.railStatusText:SetText("Paused")
-        elseif TransportMod.OnNetwork() then
-            self.railStatusText:SetText("Connected " .. #allListings .. " drivers")
-        else
-            self.railStatusText:SetText("Disconnected")
         end
     end
     -- The toggle mirrors the channel state (MUB-63), including while
@@ -1183,20 +1009,9 @@ function UI:RefreshFind()
         if listing.zone == playerZone then hereCount = hereCount + 1 else awayCount = awayCount + 1 end
     end
 
-    local cardsMode = LayoutMod.CurrentName() == "Cards"
-    local splitMode = LayoutMod.CurrentName() == "Split"
-    local rowIndex, yOffset, headerIndex = 0, 0, 0
-    if cardsMode then
-        -- Cards grid renders instead of the table rows; the shared
-        -- tail (hide unused rows/headers, size the child, selection
-        -- and request box) runs below on the zeroed counters.
-        yOffset = ViewsMod.RenderCards(self, mages)
-    elseif splitMode then
-        yOffset = ViewsMod.RenderSplit(self, mages)
-    end
     local rows = self.mageRows
+    local rowIndex, yOffset, headerIndex = 0, 0, 0
     local currentGroup
-    if not cardsMode and not splitMode then
     for _, listing in ipairs(mages) do
         local group = listing.zone == playerZone and "here" or "away"
         if group ~= currentGroup then
@@ -1311,7 +1126,6 @@ function UI:RefreshFind()
             and ("Remove " .. listing.name .. " from your favorites.")
             or ("Add " .. listing.name .. " to your favorites."))
     end
-    end -- not cardsMode: the table-row pass above
     for index = rowIndex + 1, #rows do
         rows[index].mageName = nil
         rows[index].favButton.mageName = nil
@@ -1323,7 +1137,7 @@ function UI:RefreshFind()
 
     -- Size the scroll child to the used extent and clamp the offset so a
     -- shrunken list cannot leave the view scrolled past the last row.
-    self.mageScrollChild:SetSize(splitMode and 444 or LIST_WIDTH, yOffset)
+    self.mageScrollChild:SetSize(LIST_WIDTH, yOffset)
     self.emptyState:SetShown(#mages == 0)
 
     -- Clamp the offset so a shrunken list cannot leave the view

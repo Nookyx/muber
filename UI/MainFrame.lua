@@ -43,18 +43,16 @@ local CONTENT_HEIGHT = FRAME_HEIGHT + CONTENT_TOP - 12
 -- risk on Forever), 20x20 icon, label, hover highlight and a gold selected
 -- underline. The icon spec comes from Constants.TabIcons: a texture path or
 -- the per-faction portal atlas.
-local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop, sidebar)
+local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop)
     tabHeight = tabHeight or TAB_HEIGHT
     tabTop = tabTop or TAB_TOP
     local button = CreateFrame("Button", nil, parent)
-    -- Sidebar rail rows are 166x48 with the icon above the label;
-    -- the horizontal strip keeps the TAB_WIDTH x tabHeight shape.
-    button:SetSize(sidebar and 166 or TAB_WIDTH, sidebar and 48 or tabHeight)
+    button:SetSize(TAB_WIDTH, tabHeight)
     button:SetPoint("TOPLEFT", parent, "TOPLEFT", x, tabTop)
     button:RegisterForClicks("LeftButtonUp")
 
     local highlight = button:CreateTexture(nil, "HIGHLIGHT")
-    highlight:SetSize(sidebar and 166 or TAB_WIDTH, sidebar and 48 or tabHeight)
+    highlight:SetSize(TAB_WIDTH, tabHeight)
     highlight:SetPoint("TOPLEFT", button, "TOPLEFT")
     if AppearanceMod.IsModern() then
         local accent = ThemeMod.Accent()
@@ -69,11 +67,7 @@ local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop
 
     local icon = button:CreateTexture(nil, "ARTWORK")
     icon:SetSize(20, 20)
-    if sidebar then
-        icon:SetPoint("TOP", button, "TOP", 0, -6)
-    else
-        icon:SetPoint("LEFT", button, "LEFT", 10, 0)
-    end
+    icon:SetPoint("LEFT", button, "LEFT", 10, 0)
     if iconSpec.Texture then
         icon:SetTexture(iconSpec.Texture)
     elseif iconSpec.Atlas then
@@ -81,13 +75,8 @@ local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop
     end
 
     local text = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    if sidebar then
-        text:SetPoint("TOP", button, "TOP", 0, -32)
-        text:SetJustifyH("CENTER")
-    else
-        text:SetPoint("LEFT", button, "LEFT", 36, 0)
-        text:SetJustifyH("LEFT")
-    end
+    text:SetPoint("LEFT", button, "LEFT", 36, 0)
+    text:SetJustifyH("LEFT")
     text:SetText(label)
     if AppearanceMod.IsModern() then
         local primary = ThemeMod.TextPrimary()
@@ -100,13 +89,8 @@ local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop
     button.labelText = text
 
     local selectedBar = button:CreateTexture(nil, "ARTWORK")
-    if sidebar then
-        selectedBar:SetSize(2, 48)
-        selectedBar:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
-    else
-        selectedBar:SetSize(TAB_WIDTH, 2)
-        selectedBar:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT")
-    end
+    selectedBar:SetSize(TAB_WIDTH, 2)
+    selectedBar:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT")
     if AppearanceMod.IsModern() then
         local accent = ThemeMod.Accent()
         selectedBar:SetColorTexture(accent[1], accent[2], accent[3], 1)
@@ -144,17 +128,6 @@ function UI:SelectTab(id)
         local active = (tabId == id)
         entry.content:SetShown(active)
         if entry.selectedBar then entry.selectedBar:SetShown(active) end
-        -- Rail rows read their selection in the text as well as the
-        -- strip: Accent in Modern, gold in Default.
-        if entry.sidebar and entry.button.labelText then
-            if active then
-                local activeColor = AppearanceMod.IsModern() and ThemeMod.Accent() or ThemeMod.Gold()
-                entry.button.labelText:SetTextColor(activeColor[1], activeColor[2], activeColor[3])
-            elseif AppearanceMod.IsModern() then
-                local primary = ThemeMod.TextPrimary()
-                entry.button.labelText:SetTextColor(primary[1], primary[2], primary[3])
-            end
-        end
     end
     self:Refresh()
 end
@@ -394,10 +367,6 @@ function UI:Show()
         local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         if modern then
             title:SetPoint("TOPLEFT", frame, "TOPLEFT", 16, -12)
-        elseif LayoutMod.CurrentName() == "Sidebar" then
-            -- The rail owns the left edge: the title sits on the rail,
-            -- left-aligned, instead of centered over the content.
-            title:SetPoint("TOPLEFT", frame, "TOPLEFT", 12, -12)
             local primary = ThemeMod.TextPrimary()
             title:SetTextColor(primary[1], primary[2], primary[3])
         else
@@ -486,24 +455,14 @@ function UI:Show()
         self.tabOrder = {}
         self.activeTab = "find"
         local tabIcons = ConstantsMod.TabIcons
-        local sidebar = LayoutMod.CurrentName() == "Sidebar"
         local function AddTab(id, label, iconSpec)
-            local x, top
-            if sidebar then
-                -- Rail rows stack down the left edge, 166 wide, pitch 54
-                -- (48px row plus a 6px gap), starting 60px below the top
-                -- so the title sits above the first row.
-                x, top = 12, -60 - #self.tabOrder * 54
-            else
-                x = contentLeft + #self.tabOrder * (TAB_WIDTH + TAB_GAP)
-                top = tabTop
-            end
-            local button, selectedBar = CreateTabButton(frame, id, label, iconSpec, x, tabHeight, top, sidebar)
+            local x = contentLeft + #self.tabOrder * (TAB_WIDTH + TAB_GAP)
+            local button, selectedBar = CreateTabButton(frame, id, label, iconSpec, x, tabHeight, tabTop)
             local content = CreateFrame("Frame", nil, frame)
             content:SetSize(contentWidth, contentHeight)
             content:SetPoint("TOPLEFT", frame, "TOPLEFT", contentLeft, contentTop)
             content:Hide()
-            self.tabs[id] = { button = button, content = content, selectedBar = selectedBar, sidebar = sidebar }
+            self.tabs[id] = { button = button, content = content, selectedBar = selectedBar }
             self.tabOrder[#self.tabOrder + 1] = id
             return content
         end
@@ -546,48 +505,20 @@ function UI:Show()
         -- anchor to the button itself and follow automatically; only the
         -- button's own frame-relative anchor and the two full-width textures
         -- (highlight, selection bar) are set here.
-        if not sidebar then
-            do
-                local count = #self.tabOrder
-                if count > 0 then
-                    local tabWidth = math.floor((contentWidth - (count - 1) * TAB_GAP) / count)
-                    for index, id in ipairs(self.tabOrder) do
-                        local entry = self.tabs[id]
-                        local x = contentLeft + (index - 1) * (tabWidth + TAB_GAP)
-                        entry.button:ClearAllPoints()
-                        entry.button:SetPoint("TOPLEFT", frame, "TOPLEFT", x, tabTop)
-                        entry.button:SetSize(tabWidth, tabHeight)
-                        entry.button.highlight:SetSize(tabWidth, tabHeight)
-                        entry.selectedBar:SetSize(tabWidth, 2)
-                    end
+        do
+            local count = #self.tabOrder
+            if count > 0 then
+                local tabWidth = math.floor((contentWidth - (count - 1) * TAB_GAP) / count)
+                for index, id in ipairs(self.tabOrder) do
+                    local entry = self.tabs[id]
+                    local x = contentLeft + (index - 1) * (tabWidth + TAB_GAP)
+                    entry.button:ClearAllPoints()
+                    entry.button:SetPoint("TOPLEFT", frame, "TOPLEFT", x, tabTop)
+                    entry.button:SetSize(tabWidth, tabHeight)
+                    entry.button.highlight:SetSize(tabWidth, tabHeight)
+                    entry.selectedBar:SetSize(tabWidth, 2)
                 end
             end
-        else
-            -- Rail: a 1px divider at x 190 (Geometry SidebarWidth) and a
-            -- status line pinned to the rail bottom, mirroring the Find
-            -- status text. The divider color follows the appearance:
-            -- Border on Modern surfaces, Hairline on Default art.
-            local divider = frame:CreateTexture(nil, "BORDER")
-            divider:SetSize(1, FRAME_HEIGHT)
-            divider:SetPoint("TOPLEFT", frame, "TOPLEFT", 190, 0)
-            if modern then
-                local edge = ThemeMod.Border()
-                divider:SetColorTexture(edge[1], edge[2], edge[3], 1)
-            else
-                local hairline = ThemeMod.Hairline()
-                divider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
-            end
-            self.sidebarDivider = divider
-            local status = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-            status:SetPoint("TOPLEFT", frame, "TOPLEFT", 12, -684)
-            status:SetWidth(166)
-            status:SetJustifyH("LEFT")
-            status:SetText("Disconnected")
-            if modern then
-                local primary = ThemeMod.TextPrimary()
-                status:SetTextColor(primary[1], primary[2], primary[3])
-            end
-            self.railStatusText = status
         end
 
         self.frame = frame
