@@ -263,24 +263,3 @@ beta.4.
    "Connected" - the pause never overrides the manual disconnect.
 5. Regression sweep: no Lua errors on load or tab switching; all five tabs
    render; the Find status row and toggle behave as in recent rounds.
-
-## 32. Seeded playtest: Modern/Classic final confirmation (MUB-134)
-
-Single client A (level 38 Horde Mage, no portal spells learned), out of
-combat. Seed build installed; open the window on Find and run `/muber
-seed` after login (seeded listings expire after about 150 seconds; re-run
-`/muber seed` if the list empties). The rate-row items use the seed's
-three Accepted unrated rides (short first+last name, 25-char max name,
-then Seed Mage 4) and the offline-drop behavior: artificial drivers
-never answer, so each star click drops the rating with a chat line and
-advances.
-
-- [ ] Rate row: "Rate Al Bo:" on one line with the stars tight to the
-      text (no empty gap). Click a star: an offline chat line prints
-      and the label advances to "Rate AAAAAAAAAAAA BBBBBBBBBBBB:"
-      still on one line, stars clear of the text but not over-reserved.
-      Click again: "Rate Seed Mage 4:". Click again: the rate row
-      flips to the "Rated 5/5" state from the seeded history.
-- [ ] Statistics: the Ride History heading reads "Ride History
-      (latest 10)" and, after `/muber seed`, ten rows render inside
-      the card (newest first; the tenth row clears the card bottom).
