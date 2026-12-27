@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.7
+
+- MUB-134: the Sidebar, Cards and Split layouts from beta.6 are removed; only the Standard layout remains. The Layout picker is gone from Settings (Appearance and Theme remain), and a saved layout from beta.6 no longer changes the window. No wire or saved-variable change; the Modern appearance is unchanged.
+
 ## 0.19.0-beta.5
 
 - MUB-134 fix round: Modern buttons now show their labels (secondary flat buttons, tab labels and the status pill color their text from the theme), the Find driver line and Request Portal button sit inside the request card, the Statistics ride-history header sits inside its card, and the My Portals free check aligns with the default-price row. UI-only; no wire change.
