@@ -47,8 +47,8 @@ restriction (its sends never reach A) blocks them.
 Blocked: A is a level 38 Mage with no portal spells learned (portals become
 learnable at 40), so every item below needs a learned portal.
 
-- [ ] The SetDestination click guard still refuses any stray click on an
-      unlearned row and prints the guidance line.
+- [x] The SetDestination click guard still refuses any stray click on an
+      unlearned row and prints the guidance line. (confirmed on the seed build.)
 - [ ] `/muber price 5000` → the default price box shows 5000; portals without
       their own price show the grey default number and a "default" label.
 - [ ] Type a price into a portal's box and press Enter → the number turns
@@ -229,6 +229,7 @@ Record results below when run:
 | WoW Forever (Interface 16001), Muber (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | MUB-132 worst-case row confirmed at the fixed x, but the owner wants the label-following buttons back (restored); MUB-133 food/water alignment confirmed; the free-eats switch behaviour confirmed as intended (default only). Diagnostics installed-version label confirmed. MUB-71 and MUB-104 not tested. Blocked: whisper totals, MUB-25/26/32, MUB-1, MUB-4, MUB-36 wire leg, provider legs (B trial, A has no portal spells). |
 
 | WoW Forever (Interface 16001), Muber (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | MUB-132 confirmed (Accept/Decline follow the row text again, no clipping on short or worst-case rows); MUB-133 confirmed (free Muber Eats flips the request rows to FREE, Find shows free/mixed eats). Both tickets closed. MUB-71 and MUB-104 not tested. Blocked: whisper totals, MUB-25/26/32, MUB-1, MUB-4, MUB-36 wire leg, provider legs (B trial, A has no portal spells). |
+| WoW Forever (Interface 16001), Muber (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Single-client re-confirmation on the seed build: login/presence (status, peers self-only, disconnect/rejoin), seeded Find (14 listings, filters, search, request box, ratings queue and history), My Portals (incoming rows, eats FREE/default-price, rune tiers, unlearned guard), Favorites/Statistics/Settings, and combat lockdown all confirmed; no Lua errors. MUB-71 instance pause not tested. Blocked: all two-client legs (B trial restriction, A has no portal spells). |
 
 ## 24. Instance pause (MUB-71, pending in-game)
 
@@ -263,3 +264,10 @@ the closable leg. This section has not been run in any session since
    "Connected" - the pause never overrides the manual disconnect.
 5. Regression sweep: no Lua errors on load or tab switching; all five tabs
    render; the Find status row and toggle behave as in recent rounds.
+
+## 25. ESC close (MUB-136)
+
+- [ ] Open the main window, press ESC: the window closes and the game
+      menu does not open. Open it again and press ESC once more: it
+      closes again, with no Lua errors and no duplicate registration
+      (opening repeatedly must not stack entries).
