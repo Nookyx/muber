@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.1-beta.1
+
+- Breaking clean slate: the saved-variables schema and migrations and the
+  wire protocol version are gone. Saved data and addon messages from
+  earlier versions are not read; install this version fresh. No other
+  behavior change.
+
 ## 0.20.0-beta.1
 
 - No behavior change: new version line. The ESC window close shipped in
