@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.21
+
+- MUB-134 fix round: the seed's maximum-length rating driver is now a true Forever maximum, 25 chars (12-letter first name + space + 12-letter surname, "AAAAAAAAAAAA BBBBBBBBBBBB"), not 12. The rate-label character pitch is raised to 7.5px so the longest label keeps clearance from the stars. Seed-build only; no wire or saved-variable change.
+
 ## 0.19.0-beta.20
 
 - MUB-134 fix round: the Find rate label no longer wraps. Its width is computed from the actual text length (7px per character) with wrapping disabled, and the five stars reposition from that width, so the row stays one clean line "Rate <driver>: <stars>" hugging short names and shifting right only as far as long names need. The seed's first two Accepted rides now use a short name ("Al") and a maximum-length 12-character name ("Qwertyuiop12") to verify both ends in game. UI-only; no wire or saved-variable change.
