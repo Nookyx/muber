@@ -82,5 +82,5 @@ function Layout.Geometry(appearance)
 end
 
 function Layout.CurrentGeometry()
-    return Layout.Geometry(NS.Mod("Core.Appearance").CurrentName())
+    return Layout.Geometry(NS.Mod("Core.Appearance").Current())
 end

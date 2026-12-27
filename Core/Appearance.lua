@@ -36,9 +36,6 @@ function Appearance.Current()
     return Appearance.Get(saved)
 end
 
-function Appearance.CurrentName()
-    return Appearance.Current()
-end
 
 -- True when the given appearance (or the saved one, when omitted)
 -- is Modern. Build-time skin decisions read this once while a tab

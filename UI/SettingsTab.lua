@@ -241,7 +241,13 @@ function UI:BuildThemePopup(settings, x, y)
         options[#options + 1] = { key = name, label = ThemeMod.Label(name) }
     end
     local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, 200, options,
-        function() return ThemeMod.CurrentName() end,
+        function()
+            local saved = MuberDB and MuberDB.settings and MuberDB.settings.theme
+            for _, name in ipairs(ThemeMod.Names()) do
+                if name == saved then return saved end
+            end
+            return ThemeMod.Names()[1]
+        end,
         function(name) MuberDB.settings.theme = name; UI:Rebuild() end,
         "Choose the built-in color theme. Themes change colors only.",
         { position = { x, y } })
@@ -269,7 +275,7 @@ function UI:BuildAppearancePopup(settings, x, y)
         options[#options + 1] = { key = name, label = name }
     end
     local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, 200, options,
-        function() return AppearanceMod.CurrentName() end,
+        function() return AppearanceMod.Current() end,
         function(name) MuberDB.settings.appearance = name; UI:Rebuild() end,
         "Choose the overall look. Modern is the flat app skin; Classic keeps the Blizzard template skin. Themes work with either.",
         { position = { x, y } })

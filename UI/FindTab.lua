@@ -105,9 +105,6 @@ local CONTENT_WIDTH = 1252
 -- on re-click, click-away and ESC). setKey writes the choice and
 -- refreshes; RefreshFind re-syncs the button text through the
 -- returned refresh.
-local function BuildFilterDropdown(parent, anchor, gap, y, width, options, getKey, setKey, tooltip)
-    return WidgetsMod.CreateDropdown(parent, anchor, gap, y, width, options, getKey, setKey, tooltip)
-end
 
 -- Built once from UI:Show() through the addTab closure, which registers
 -- the tab and returns its content frame.
@@ -230,7 +227,7 @@ function UI:BuildFindTab(addTab)
         priceLabel:ClearAllPoints()
         priceLabel:SetPoint("LEFT", self.findSearchEdit, "RIGHT", 12, 0)
         priceLabel:SetPoint("TOP", find, "TOP", 0, -42)
-        self.priceDropdown = BuildFilterDropdown(find, priceLabel, 6, -36, 110,
+        self.priceDropdown = WidgetsMod.CreateDropdown(find, priceLabel, 6, -36, 110,
             { { key = "Any", label = "Any" }, { key = "Free", label = "Free" }, { key = "1", label = "<=1g" }, { key = "2", label = "<=2g" } },
             function() return (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any" end,
             function(key) MuberDB.settings.findPriceFilter = key; UI:Refresh() end,
@@ -271,7 +268,7 @@ function UI:BuildFindTab(addTab)
         self.ratingLabel:ClearAllPoints()
         self.ratingLabel:SetPoint("LEFT", favFirstLabel, "RIGHT", 12, 0)
         self.ratingLabel:SetPoint("TOP", find, "TOP", 0, -42)
-        self.ratingDropdown = BuildFilterDropdown(find, self.ratingLabel, 6, -36, 90,
+        self.ratingDropdown = WidgetsMod.CreateDropdown(find, self.ratingLabel, 6, -36, 90,
             { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
             function() return UI.findRatingFilter or "Any" end,
             function(key) UI.findRatingFilter = key; UI:Refresh() end,

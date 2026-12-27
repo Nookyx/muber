@@ -110,14 +110,6 @@ function Theme.Current()
     return Theme.Get(saved)
 end
 
-function Theme.CurrentName()
-    local saved = MuberDB and MuberDB.settings and MuberDB.settings.theme
-    for _, entry in ipairs(Themes) do
-        if entry.name == saved then return saved end
-    end
-    return Themes[1].name
-end
-
 local function code(hex) return "|cff" .. hex end
 
 function Theme.PositiveCode() return code(Theme.Current().Positive) end
