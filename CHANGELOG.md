@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0-beta.22
+
+- MUB-134 docs round: no behavior change. The tracker and verification checklist were audited to the current state (MUB-134 moved from open to awaiting confirmation; stale beta.1-beta.5 proof sections pruned), and the Forever name-cap fact was generalized in KNOWLEDGE.md so every name sizing, keying or display follows the 25-char first-plus-surname maximum.
+
 ## 0.19.0-beta.21
 
 - MUB-134 fix round: the seed's maximum-length rating driver is now a true Forever maximum, 25 chars (12-letter first name + space + 12-letter surname, "AAAAAAAAAAAA BBBBBBBBBBBB"), not 12. The rate-label character pitch is raised to 7.5px so the longest label keeps clearance from the stars. Seed-build only; no wire or saved-variable change.
