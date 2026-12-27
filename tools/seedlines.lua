@@ -124,9 +124,11 @@ function BuildLines()
         end
     end
     local function OutgoingEntry(entry)
-        return "{mage=" .. Quote(entry.mage) .. ",whisperAddress=" .. Quote(entry.mage) ..
+        local rendered = "{mage=" .. Quote(entry.mage) .. ",whisperAddress=" .. Quote(entry.mage) ..
             ",portalCode=" .. Quote(entry.portalCode) .. ",price=" .. tostring(entry.price) ..
-            ',transport="ADDON",status=' .. Quote(entry.status) .. ",created=time()}"
+            ',transport="ADDON",status=' .. Quote(entry.status) .. ",created=time()"
+        if entry.reviewed then rendered = rendered .. ",reviewed=true,rating=" .. tostring(entry.rating) end
+        return rendered .. "}"
     end
     lines[#lines + 1] = "/run MuberDB.outgoing={" .. OutgoingEntry(OUTGOING[1]) .. "}; Muber.UI:Refresh()"
     for index = 2, #OUTGOING do

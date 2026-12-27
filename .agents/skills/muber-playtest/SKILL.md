@@ -131,7 +131,7 @@ the data lines:
 ```
 /run MuberSeed=function(d) for _,e in ipairs(d) do Muber.State.listings[e[1]]={name=e[2],zone=e[3],prices=e[4],rating=e[5],ratingCount=e[6],note=e[7],food=e[8],water=e[9],seen=time()} end; Muber.UI:Refresh() end
 /run MuberSeed({{"aaaaaaaaaaaabbbbbbbbbbbb","AAAAAAAAAAAA BBBBBBBBBBBB","Stranglethorn Vale",{ORG=2,UC=3,TB=0},4.5,3,"Waits by the fire mast, whisper before casting",2,1}})
-/run MuberSeed({{"freyjafrost","Freyja Frost","Thunder Bluff",{ORG=0,UC=0,TB=0},nil,nil,nil,nil,nil},{"aaaaaaaaaaaacccccccccccc","AAAAAAAAAAAA CCCCCCCCCCCC","Thunder Bluff",{ORG=3,TB=0},4,2,nil,nil,nil}})
+/run MuberSeed({{"tovelind","Tove Lind","Thunder Bluff",{ORG=0,UC=0,TB=0},nil,nil,nil,nil,nil},{"aaaaaaaaaaaacccccccccccc","AAAAAAAAAAAA CCCCCCCCCCCC","Thunder Bluff",{ORG=3,TB=0},4,2,nil,nil,nil}})
 /run MuberSeed({{"zedarcher","Zed Archer","Thunder Bluff",{ORG=5},4,1,nil,nil,nil},{"karavane","Kara Vane","Orgrimmar",{TB=2},nil,nil,nil,nil,1}})
 /run MuberSeed({{"borinstone","Borin Stone","The Barrens",{ORG=1,UC=2},3.5,5,nil,0,nil},{"lyradawn","Lyra Dawn","Durotar",{ORG=0,TB=1},4,1,nil,nil,nil}})
 /run MuberSeed({{"mogulrex","Mogul Rex","Tirisfal Glades",{UC=4},2.5,2,nil,nil,0},{"pippavale","Pippa Vale","Silverpine Forest",{ORG=2,UC=2,TB=3},nil,nil,nil,0,1}})
@@ -146,10 +146,26 @@ the data lines:
 /run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 5",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="FW",created=time()}; Muber.UI:Refresh()
 /run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 6",portalCode="UC",price=5,status="New",transport="ADDON",muberEats="FW",created=time()}; Muber.UI:Refresh()
 /run MuberDB.incoming[#MuberDB.incoming+1]={customer="AAAAAAAAAAAA BBBBBBBBBBBB",portalCode="TB",price=9.99,status="New",transport="ADDON",muberEats="FW",created=time()}; Muber.UI:Refresh()
-/run MuberDB.outgoing={{mage="Al",whisperAddress="Al",portalCode="UC",price=3,transport="ADDON",status="Accepted",created=time()}}; Muber.UI:Refresh()
+/run MuberDB.outgoing={{mage="Al Bo",whisperAddress="Al Bo",portalCode="UC",price=3,transport="ADDON",status="Accepted",created=time()}}; Muber.UI:Refresh()
 /run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="AAAAAAAAAAAA BBBBBBBBBBBB",whisperAddress="AAAAAAAAAAAA BBBBBBBBBBBB",portalCode="TB",price=2,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
 /run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 4",whisperAddress="Seed Mage 4",portalCode="ORG",price=1,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
 /run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Pending",created=time()}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Zed Archer",whisperAddress="Zed Archer",portalCode="ORG",price=5,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=5}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Kara Vane",whisperAddress="Kara Vane",portalCode="TB",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Borin Stone",whisperAddress="Borin Stone",portalCode="UC",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=3}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Lyra Dawn",whisperAddress="Lyra Dawn",portalCode="TB",price=1,transport="ADDON",status="Declined",created=time()}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Mogul Rex",whisperAddress="Mogul Rex",portalCode="UC",price=4,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=2}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Pippa Vale",whisperAddress="Pippa Vale",portalCode="ORG",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=5}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Harg Stone",whisperAddress="Harg Stone",portalCode="TB",price=5,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Velda Quick",whisperAddress="Velda Quick",portalCode="ORG",price=3,transport="ADDON",status="Declined",created=time()}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Orlan Grey",whisperAddress="Orlan Grey",portalCode="ORG",price=1,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Sable Moon",whisperAddress="Sable Moon",portalCode="UC",price=1,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=5}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Thane Iron",whisperAddress="Thane Iron",portalCode="TB",price=1,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=3}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Tove Lind",whisperAddress="Tove Lind",portalCode="ORG",price=0,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 3",whisperAddress="Seed Mage 3",portalCode="TB",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=5}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 2",whisperAddress="Seed Mage 2",portalCode="UC",price=3,transport="ADDON",status="Declined",created=time()}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 5",whisperAddress="Seed Mage 5",portalCode="ORG",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 6",whisperAddress="Seed Mage 6",portalCode="TB",price=1,transport="ADDON",status="Declined",created=time()}; Muber.UI:Refresh()
 ```
 
 **Reset.** With the client fully closed, run the tool in `clean` mode

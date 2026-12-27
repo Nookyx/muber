@@ -89,9 +89,10 @@ local EATS_COLUMN_X = 346
 -- that width in RefreshFind, so the star block hugs short names
 -- and shifts right only as far as the name needs. The pitch
 -- budgets the Forever display-name maximum of 25 chars (12-letter
--- first name + space + 12-letter surname, KNOWLEDGE.md MUB-36),
--- so the longest label keeps clearance from the stars.
-local RATE_LABEL_CHAR_PITCH, RATE_LABEL_GAP = 7.5, 8
+-- first name + space + 12-letter surname, KNOWLEDGE.md MUB-36)
+-- at 12px FRIZQT capitals (~9.4px advance), so the longest label
+-- keeps clearance from the stars instead of clipping.
+local RATE_LABEL_CHAR_PITCH, RATE_LABEL_GAP = 10, 8
 local function RateLabelWidth(text) return RATE_LABEL_CHAR_PITCH * #text end
 
 -- The request box (MUB-51/MUB-54): the border outline behind the request
@@ -850,6 +851,21 @@ function UI:RefreshFind()
     end
     self.findVisible = {}
     for _, listing in ipairs(mages) do self.findVisible[#self.findVisible + 1] = listing.name end
+
+    -- A filter change that drops the selected driver from the final
+    -- filtered list clears the selection (and its portal and eats
+    -- picks); a driver who still passes every filter keeps it. The
+    -- final list is the one authority: destination, zone, rating,
+    -- price and search filters all apply before this check.
+    if self.selectedMage then
+        local stillVisible = false
+        for _, name in ipairs(self.findVisible) do
+            if UtilMod.NameKey(name) == UtilMod.NameKey(self.selectedMage) then stillVisible = true break end
+        end
+        if not stillVisible then
+            self.selectedMage, self.selectedPortal, self.findFood, self.findWater = nil, nil, nil, nil
+        end
+    end
 
     -- The filter controls re-sync from their stored values: dropdowns
     -- show the current choice, the checkboxes show the runtime toggles.

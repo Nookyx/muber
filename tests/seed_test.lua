@@ -21,7 +21,7 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     for _ in pairs(listings) do count = count + 1 end
     T.eq(count, 14, "fourteen seeded listings, past the Find viewport")
     T.eq(listings["aaaaaaaaaaaabbbbbbbbbbbb"].zone, "Stranglethorn Vale", "the AAAA listing is in Stranglethorn Vale")
-    T.eq(listings["freyjafrost"].prices.TB, 0, "Freyja offers Thunder Bluff free")
+    T.eq(listings["tovelind"].prices.TB, 0, "Tove offers Thunder Bluff free")
     local freeFood, freeWater, mixed = false, false, false
     for _, entry in pairs(listings) do
         if entry.food == 0 then freeFood = true end
@@ -43,7 +43,7 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     T.eq(maxRow.portalCode, "TB", "the worst-case row targets Thunder Bluff")
     T.eq(maxRow.price, 9.99, "the worst-case row uses the 9.99g price cap")
     T.eq(maxRow.muberEats, "FW", "the worst-case row requests both eats")
-    T.eq(#client.env.MuberDB.outgoing, 4, "four seeded outgoing requests")
+    T.eq(#client.env.MuberDB.outgoing, 20, "twenty seeded outgoing requests")
     T.eq(client.env.MuberDB.outgoing[1].status, "Accepted", "the latest outgoing ride is accepted, so the rate row and the Latest request line agree")
     T.eq(client.env.MuberDB.outgoing[2].status, "Accepted", "a second accepted ride waits behind the latest")
     T.eq(client.env.MuberDB.outgoing[3].status, "Accepted", "a third accepted ride waits behind that")

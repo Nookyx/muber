@@ -91,13 +91,14 @@ House rules for this file:
   everywhere a player name is sized, truncated, keyed or displayed:
   any UI column or label must fit 25 chars (the Find and Favorites
   name columns are 232px at a per-character pitch, the Find rate-row
-  label prices the full display name at 7.5px/char so its stars
-  clear), and any keyed lookup goes through `NameKey` (lowercase,
-  spaces and hyphens stripped), never a hand-typed key or a 12-char
-  assumption. A shorter assumed cap truncates real players (the
-  beta.2 name column at 12 chars cut the user's own 14-char name;
-  the beta.20 rate row first budgeted 12). (MUB-36, grounded
-  2026-12-23)
+  label prices the full display name at 10px/char, the 12px FRIZQT
+  capital advance, so its stars clear), and any keyed lookup goes
+  through `NameKey` (lowercase, spaces and hyphens stripped), never
+  a hand-typed key or a 12-char assumption. A shorter assumed cap
+  truncates real players (the beta.2 name column at 12 chars cut
+  the user's own 14-char name; the beta.20 rate row first budgeted
+  12, then 7.5px/char clipped an all-caps 25-char name). (MUB-36,
+  grounded 2026-12-23)
 - Forever has no realm data: `GetRealmName` and `GetNormalizedRealmName`
   return empty strings and `GetRealmID` returns 0. Reading
   `UnitFullName[2]` as a realm yields the player's surname - that is

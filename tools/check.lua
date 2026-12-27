@@ -504,8 +504,8 @@ do
                 if not (listings["aaaaaaaaaaaabbbbbbbbbbbb"] and listings["aaaaaaaaaaaabbbbbbbbbbbb"].zone == "Stranglethorn Vale") then
                     fail("seeded AAAA listing zone is not Stranglethorn Vale")
                 end
-                if not (listings["freyjafrost"] and listings["freyjafrost"].prices.TB == 0) then
-                    fail("seeded Freyja listing lost its free TB price")
+                if not (listings["tovelind"] and listings["tovelind"].prices.TB == 0) then
+                    fail("seeded Tove listing lost its free TB price")
                 end
                 local presenceCount = 0
                 for _ in pairs(sandbox.Muber.State.presence) do presenceCount = presenceCount + 1 end
@@ -513,8 +513,8 @@ do
                 if #sandbox.MuberDB.incoming ~= 7 then
                     fail("seeded incoming requests: %d, expected 7 (all price/eats combinations plus the worst-case row)", #sandbox.MuberDB.incoming)
                 end
-                if #sandbox.MuberDB.outgoing ~= 4 then
-                    fail("seeded outgoing requests: %d, expected 4 (three accepted rides plus the pending one)", #sandbox.MuberDB.outgoing)
+                if #sandbox.MuberDB.outgoing ~= 20 then
+                    fail("seeded outgoing requests: %d, expected 20 (three accepted rides plus the pending one, then ride history)", #sandbox.MuberDB.outgoing)
                 end
             end
         end

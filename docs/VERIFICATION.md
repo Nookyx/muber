@@ -45,16 +45,10 @@ restriction (its sends never reach A) blocks them.
 ## 3. Offer/price lifecycle (single client, My Portals tab)
 
 Blocked: A is a level 38 Mage with no portal spells learned (portals become
-learnable at 40), so every item below needs a learned portal except item 1's
-unlearned-row rendering, which the 2026-12-22 beta.1 session confirmed.
+learnable at 40), so every item below needs a learned portal.
 
-- [ ] The My Portals tab shows one row per learned own-faction portal with an
-      offer check, a price box, and the service state label at the top.
-      Unlearned portals show a grey name plus a separate "(unlearned)" marker,
-      no price box, and no offer check at all (MUB-20: the beta.2 dimmed and
-      mouse-disabled check was superseded); hovering the name explains the
-      missing spell. The SetDestination click guard still refuses any stray
-      click on an unlearned row and prints the guidance line.
+- [ ] The SetDestination click guard still refuses any stray click on an
+      unlearned row and prints the guidance line.
 - [ ] `/muber price 5000` → the default price box shows 5000; portals without
       their own price show the grey default number and a "default" label.
 - [ ] Type a price into a portal's box and press Enter → the number turns
@@ -116,14 +110,9 @@ unlearned-row rendering, which the 2026-12-22 beta.1 session confirmed.
 
 ## 6. Message limits and pacing
 
-Item 1 runs single-client (spam `/muber scan` and watch for chat errors).
 Items 2-4 need several peers or a channel rejection, which the test setup
 blocks.
 
-- [ ] Send many messages rapidly (spam `/muber scan` / price toggles, or have
-      many peers trigger beacons): no chat spam errors, no "message too long"
-      failures - the 250-byte limit plus coalescing must keep every send
-      under the limit.
 - [ ] With several peers connected, watch that D beacons are coalesced (no
       per-peer message floods) and `/muber status` shows sends succeeding with
       drops/hard-fails at 0.
@@ -278,21 +267,12 @@ beta.4.
 ## 28. Combat lockdown proof (MUB-104, pending in-game)
 
 The offline harness cannot prove these; each needs a live `taintLog` pass
-on Client A (Horde Mage) before the W-01..W-13 lockdown fixes count as
-closed. Enable `/console taintLog 1` first, then:
+on Client A (Horde Mage). The join/leave, window-open, hover and
+still-connected legs were confirmed on beta.23. Enable
+`/console taintLog 1` first, then:
 
-- [ ] In combat, join MuberNet (`/muber on` or leave/rejoin the channel):
-      no `ADDON_ACTION_BLOCKED` and no Lua errors.
-- [ ] In combat, leave MuberNet: no errors; the channel slot swap
-      defers and completes after combat.
-- [ ] In combat, open the main window with `/muber`: it opens after
-      combat (or without protected-frame errors), never mid-combat.
-- [ ] In combat, hover tabs, request rows and minimap button (tooltip
-      `SetOwner`): no `ADDON_ACTION_BLOCKED` spam.
 - [ ] In combat, accept a booking: the invite defers to
       `PLAYER_REGEN_ENABLED` and the print reports the deferral.
-- [ ] After combat, `taintLog` shows no Muber-tainted protected call and
-      the client is still on MuberNet without relogging.
 
 ## 32. Seeded playtest: Modern/Classic final confirmation (MUB-134)
 
@@ -300,40 +280,21 @@ Single client A (level 38 Horde Mage, no portal spells learned), out of
 combat. Seed build installed; open the window on Find and run `/muber
 seed` after login (seeded listings expire after about 150 seconds; re-run
 `/muber seed` if the list empties). The rate-row items use the seed's
-three Accepted unrated rides (short name, 25-char max name, then Seed
-Mage 4) and the offline-drop behavior: artificial drivers never answer,
-so each star click drops the rating with a chat line and advances.
+three Accepted unrated rides (short first+last name, 25-char max name,
+then Seed Mage 4) and the offline-drop behavior: artificial drivers
+never answer, so each star click drops the rating with a chat line and
+advances.
 
-- [ ] Settings: Appearance Classic/Modern and Theme Default/Dark/
-      Midnight/Warm Tavern picks persist after `/reload`. Modern
-      renders the flat shell (header bar, status pill top right, flat
-      close); Classic renders the template shell with gold headers.
-- [ ] Find: one filter row (search, city chips, Scan), gold Title
-      Case headers, 30px rows, scrollbar inside the window, request
-      card containing the selection and rate row.
-- [ ] Rate row: "Rate Al:" on one line with the stars tight to the
+- [ ] Rate row: "Rate Al Bo:" on one line with the stars tight to the
       label. Click a star: an offline chat line prints and the label
-      advances to "Rate AAAAAAAAAAAA BBBBBBBBBBBB:" still on one line
-      with the stars clear of the text. Click again: "Rate Seed
-      Mage 4:". Click again: the rate row hides (only the Pending
-      ride remains).
-- [ ] My Portals: "Driver note" and both "Default price" labels are
-      white. The single card encloses both heading rows, the divider,
-      the first icon rows and the Driver note row. Accept/Decline sit
-      inset inside their request rows.
-- [ ] Settings (Modern): one card with the Network heading inside
-      its top; Connect/Disconnect in Network with a gap to the status
-      lines; the installed-version line sits above the grey presence
-      footer. Modern buttons carry outlines on window and card
-      backgrounds, and a disabled Request Portal flips to the pale
-      ghost.
-- [ ] Favorites (Modern): no wrapped RATING/STATUS heading; filter
-      labels align with their controls. Statistics (Modern): dividers
-      at x 20/640 and the "Per city" subheaders align to the divider.
-- [ ] Regression sweep: no Lua errors on load, seed, or tab
-      switches. Switching Appearance Modern to Classic keeps the
-      Find portal and Muber Eats checks inside the request box.
-- [ ] Beta.23 regression (rate-row width field crash): with the
-      seed applied, click an available mage in the listing, then
-      switch tabs away from and back to Find repeatedly. No
-      "Find a Portal tab refresh failed" chat line may appear.
+      advances to "Rate AAAAAAAAAAAA BBBBBBBBBBBB:" still on one line,
+      with the stars clear of the text (not clipped). Click again:
+      "Rate Seed Mage 4:". Click again: the rate row flips to the
+      "Rated 5/5" state from the seeded history.
+- [ ] Find selection vs filters (MUB-135): select a driver, then change
+      a filter (search, city, price, rating or here-only) so the driver
+      leaves the list: the selection, its portal and eats picks clear.
+      Change a filter that still includes the driver: the selection
+      stays.
+- [ ] Statistics: after `/muber seed`, the Ride History block shows
+      eight rows (the seeded history has twenty rides, newest first).

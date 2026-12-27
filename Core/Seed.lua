@@ -38,7 +38,7 @@ Seed.Listings = {
       prices = { { "ORG", 2 }, { "UC", 3 }, { "TB", 0 } },
       rating = 4.5, ratingCount = 3,
       note = "Waits by the fire mast, whisper before casting", food = 2, water = 1 },
-    { name = "Freyja Frost", zone = "Thunder Bluff",
+    { name = "Tove Lind", zone = "Thunder Bluff",
       prices = { { "ORG", 0 }, { "UC", 0 }, { "TB", 0 } } },
     { name = "AAAAAAAAAAAA CCCCCCCCCCCC", zone = "Thunder Bluff",
       prices = { { "ORG", 3 }, { "TB", 0 } }, rating = 4, ratingCount = 2 },
@@ -92,15 +92,35 @@ Seed.Incoming = {
 -- driver, and several Accepted unrated rides queue up so the
 -- offline-drop advance can be exercised (artificial names never
 -- answer, so each rating drops and the queue moves on). The
--- Pending ride trails as the still-open request.
+-- Pending ride trails as the still-open request. Sixteen older
+-- rides (reviewed or declined, never in the rate queue) follow so
+-- Statistics shows a full ride-history block of many entries.
 Seed.Outgoing = {
     -- Short and maximum-length (25-char: 12-letter first name +
     -- space + 12-letter surname) names lead, so the rate row's
-    -- name-adaptive star placement can be verified in game.
-    { mage = "Al", portalCode = "UC", price = 3, status = "Accepted" },
+    -- name-adaptive star placement can be verified in game. The
+    -- short name is a valid first+last name, as every Forever
+    -- display name is.
+    { mage = "Al Bo", portalCode = "UC", price = 3, status = "Accepted" },
     { mage = "AAAAAAAAAAAA BBBBBBBBBBBB", portalCode = "TB", price = 2, status = "Accepted" },
     { mage = "Seed Mage 4", portalCode = "ORG", price = 1, status = "Accepted" },
     { mage = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending" },
+    { mage = "Zed Archer", portalCode = "ORG", price = 5, status = "Accepted", reviewed = true, rating = 5 },
+    { mage = "Kara Vane", portalCode = "TB", price = 2, status = "Accepted", reviewed = true, rating = 4 },
+    { mage = "Borin Stone", portalCode = "UC", price = 2, status = "Accepted", reviewed = true, rating = 3 },
+    { mage = "Lyra Dawn", portalCode = "TB", price = 1, status = "Declined" },
+    { mage = "Mogul Rex", portalCode = "UC", price = 4, status = "Accepted", reviewed = true, rating = 2 },
+    { mage = "Pippa Vale", portalCode = "ORG", price = 2, status = "Accepted", reviewed = true, rating = 5 },
+    { mage = "Harg Stone", portalCode = "TB", price = 5, status = "Accepted", reviewed = true, rating = 4 },
+    { mage = "Velda Quick", portalCode = "ORG", price = 3, status = "Declined" },
+    { mage = "Orlan Grey", portalCode = "ORG", price = 1, status = "Accepted", reviewed = true, rating = 4 },
+    { mage = "Sable Moon", portalCode = "UC", price = 1, status = "Accepted", reviewed = true, rating = 5 },
+    { mage = "Thane Iron", portalCode = "TB", price = 1, status = "Accepted", reviewed = true, rating = 3 },
+    { mage = "Tove Lind", portalCode = "ORG", price = 0, status = "Accepted", reviewed = true, rating = 4 },
+    { mage = "Seed Mage 3", portalCode = "TB", price = 2, status = "Accepted", reviewed = true, rating = 5 },
+    { mage = "Seed Mage 2", portalCode = "UC", price = 3, status = "Declined" },
+    { mage = "Seed Mage 5", portalCode = "ORG", price = 2, status = "Accepted", reviewed = true, rating = 4 },
+    { mage = "Seed Mage 6", portalCode = "TB", price = 1, status = "Declined" },
 }
 
 -- Apply the seed set to the runtime state: listings and presence in
@@ -143,11 +163,13 @@ function Seed.Apply()
     MuberDB.incoming = incoming
     local outgoing = {}
     for _, entry in ipairs(Seed.Outgoing) do
-        outgoing[#outgoing + 1] = {
+        local record = {
             mage = entry.mage, whisperAddress = entry.mage,
             portalCode = entry.portalCode, price = entry.price,
             transport = "ADDON", status = entry.status, created = now,
         }
+        if entry.reviewed then record.reviewed, record.rating = true, entry.rating end
+        outgoing[#outgoing + 1] = record
     end
     MuberDB.outgoing = outgoing
     if NS.UI then NS.UI:Refresh() end

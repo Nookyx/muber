@@ -26,7 +26,7 @@ T.test("beta.19: the seed plants several Accepted unrated rides ahead of the pen
     T.settle(world)
     openWindow(client)
     T.ok(client.env.Muber.Seed.Apply(), "the seed applies")
-    T.eq(#client.env.MuberDB.outgoing, 4, "four seeded outgoing requests")
+    T.eq(#client.env.MuberDB.outgoing, 20, "twenty seeded outgoing requests (the rate queue leads, history trails)")
     T.eq(client.env.MuberDB.outgoing[1].status, "Accepted", "the latest ride is accepted")
     T.eq(client.env.MuberDB.outgoing[2].status, "Accepted", "a second accepted ride waits behind it")
     T.eq(client.env.MuberDB.outgoing[3].status, "Accepted", "a third accepted ride waits behind that")
@@ -43,7 +43,7 @@ T.test("beta.19: rating the seeded rides drops each offline driver and advances"
     T.settle(world)
     local ui = openWindow(client)
     client.env.Muber.Seed.Apply()
-    T.eq(ui.rateLabel.text, "Rate Al:", "the latest accepted ride leads")
+    T.eq(ui.rateLabel.text, "Rate Al Bo:", "the latest accepted ride leads")
     ui.rateStars[4]:RunScript("OnClick")
     T.settle(world)
     T.eq(client.env.MuberDB.outgoing[1].reviewSkipped, true, "the first offline rating is dropped")
@@ -55,6 +55,9 @@ T.test("beta.19: rating the seeded rides drops each offline driver and advances"
     ui.rateStars[4]:RunScript("OnClick")
     T.settle(world)
     T.eq(client.env.MuberDB.outgoing[3].reviewSkipped, true, "the third offline rating is dropped")
-    T.ok(not ui.rateLabel.shown, "only the pending ride remains, so the rate row hides")
+    -- The rate queue is empty, but older reviewed rides exist, so the
+    -- row flips to the Rated state instead of hiding.
+    T.eq(ui.rateLabel.text, "Rate the ride:", "the rate queue is empty, so the label resets")
+    T.eq(ui.rateRatedLabel.text, "Rated 5/5", "the newest reviewed ride reports its rating")
     T.clean(world)
 end)

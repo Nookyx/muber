@@ -293,7 +293,7 @@ function UI:RefreshStats()
         end
     end
     for _, request in ipairs((type(MuberDB) == "table" and MuberDB.outgoing) or {}) do
-        if #extraLines >= 4 then break end
+        if #extraLines >= #(self.statsExtraLines or {}) then break end
         local portal = ConstantsMod.PortalByCode[request.portalCode]
         extraLines[#extraLines + 1] = "Ride: " .. tostring(request.mage or "?") .. " - " ..
             (portal and portal.name or request.portalCode) .. " - " .. tostring(request.status or "?") ..
