@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.1-beta.4
+
+- Internal: no behavior change. The booking flow and request-sound
+  playback were split out of the portal services module behind the
+  same entry points, and the test suite was deduplicated and split
+  by area. No wire or saved-variable change.
+
 ## 0.20.1-beta.3
 
 - Internal: docs only. A full refactoring audit (dead code, duplication,
