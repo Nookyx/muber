@@ -78,11 +78,10 @@ end)
 T.test("release zip contains the bundled media assets", function()
     -- Media is shipped by the packager's explicit list, not the TOC (the
     -- client's TOC loader cannot open a non-Lua entry), so the zip
-    -- must carry the icons or the remove icon would not render.
+    -- must carry the portal art.
     local names = packageAndListEntries("0.0.0-test")
     T.ok(not names["Muber/Media/Star.tga"], "the rating star is an atlas now; Star.tga must not ship")
-    T.ok(names["Muber/Media/Remove.tga"],
-        "Media/Remove.tga is missing from the release zip; the remove icon would not render")
+    T.ok(not names["Muber/Media/Remove.tga"], "the remove icon is an atlas now; Remove.tga must not ship")
     T.ok(names["Muber/Media/MuberPortal.tga"],
         "Media/MuberPortal.tga is missing from the release zip; the header and addon-list icon would not render")
 end)
@@ -99,7 +98,6 @@ T.test("release zip contains nothing outside the runtime set", function()
         if path ~= "Core/Seed.lua" then expected["Muber/" .. path] = true end
     end
     -- Media assets ship through the packager's explicit list, not the TOC.
-    expected["Muber/Media/Remove.tga"] = true
     expected["Muber/Media/MuberPortal.tga"] = true
     for name in pairs(names) do
         T.ok(expected[name], "unexpected file in release zip: " .. name)

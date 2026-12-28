@@ -39,7 +39,7 @@ T.test("Modern Favorites rows use the remove icon, not a text button", function(
     ui:SelectTab("favorites")
     local row = ui.favRows[1]
     T.ok(row.removeIcon, "Modern favorites rows carry the remove icon")
-    T.eq(row.removeIcon.texture, "Interface\\AddOns\\Muber\\Media\\Remove.tga", "the icon is the bundled Remove art")
+    T.eq(row.removeIcon.atlas, "uitools-icon-close", "the icon is the shared UI-tools close X")
     T.eq(row.removeButton.width, 20, "the remove control is the 20px icon button")
     T.eq(row.removeButton.text, nil, "the remove control carries no text label")
     T.clean(world)

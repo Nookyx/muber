@@ -127,6 +127,18 @@ T.test("the favorites list scrolls and clamps like the Find list", function()
     T.clean(world)
 end)
 
+T.test("the remove icon survives a client without Texture:SetAtlas", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { noTextureSetAtlas = true })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    client.env.Muber.Services.ToggleFavorite("Zed Archer")
+    ui:SelectTab("favorites")
+    T.ok(ui.favRows[1].removeIcon, "the remove icon builds without SetAtlas")
+    T.eq(ui.favRows[1].removeIcon.atlas, nil, "no atlas is recorded without SetAtlas")
+    T.clean(world)
+end)
+
 T.test("the Favorites tab is a table with a remove icon column", function()
     -- Beta.5 playtest: the favorites rows were plain stacked controls and
     -- the user called the left-edge Remove button odd. The tab
@@ -205,8 +217,9 @@ T.test("the Favorites tab is a table with a remove icon column", function()
     T.eq(remove.points[1][5], -11, "and centered in the two-line row")
     T.eq(ui.favHeaders[4].points[1][4] - 12, remove.points[1][4],
         "the Remove header and the icon share one x")
-    T.eq(row.removeIcon.texture, client.env.Muber.Constants.RemoveIcon,
-        "the icon is the bundled remove art")
+    T.eq(row.removeIcon.atlas, client.env.Muber.Constants.RemoveAtlas,
+        "the icon is the shared UI-tools close X")
+    T.eq(row.removeIcon.texture, nil, "the remove icon draws no texture")
 
     -- The icon still removes the favorite.
     remove:RunScript("OnClick")

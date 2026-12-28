@@ -180,11 +180,11 @@ NS.MinimapLayout = {
 -- never reads it and favorites never leave the local save.
 NS.FavoriteIcon = "Interface\\Icons\\INV_ValentinesBoxOfChocolates02"
 
--- The remove icon on the Favorites tab rows: original Muber-drawn art
--- bundled at Media/Remove.tga (a soft-red X on a transparent ground), the
--- same bundled-art pattern as the rating star. UI-only art; the wire never
--- reads it and removing a favorite is a local-save write.
-NS.RemoveIcon = "Interface\\AddOns\\Muber\\Media\\Remove.tga"
+-- The remove icon on the Favorites tab rows: the shared UI-tools
+-- close X, a white 20x20 cell on a transparent ground, drawn at its
+-- natural size. UI-only art; the wire never reads it and removing a
+-- favorite is a local-save write.
+NS.RemoveAtlas = "uitools-icon-close"
 
 -- The bundled portal art, shared by the addon list (the TOC's
 -- IconTexture), the header icon, the Offer Rides tab icon and the
@@ -469,7 +469,7 @@ Constants.RequestIcon = NS.RequestIcon
 Constants.Note01Icon = NS.Note01Icon
 Constants.RuneOfPortalsId = NS.RuneOfPortalsId
 Constants.FavoriteIcon = NS.FavoriteIcon
-Constants.RemoveIcon = NS.RemoveIcon
+Constants.RemoveAtlas = NS.RemoveAtlas
 Constants.PresenceTTL = NS.PresenceTTL
 Constants.PresenceDots = NS.PresenceDots
 Constants.GoldColor = NS.GoldColor

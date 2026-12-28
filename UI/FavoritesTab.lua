@@ -186,7 +186,11 @@ local function CreateFavoriteRow(scrollChild, index)
     row.removeIcon = row.removeButton:CreateTexture(nil, "ARTWORK")
     row.removeIcon:SetSize(20, 20)
     row.removeIcon:SetPoint("CENTER", row.removeButton, "CENTER")
-    row.removeIcon:SetTexture(ConstantsMod.RemoveIcon)
+    -- SetAtlas is optional on some clients; a missing call leaves the
+    -- button blank instead of erroring the row build.
+    if type(row.removeIcon.SetAtlas) == "function" then
+        pcall(row.removeIcon.SetAtlas, row.removeIcon, ConstantsMod.RemoveAtlas)
+    end
     row.removeButton:SetScript("OnClick", SafeClick(function(self)
         if self.driverName then ServicesMod.ToggleFavorite(self.driverName) end
     end))
