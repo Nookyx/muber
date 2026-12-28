@@ -9,6 +9,7 @@ NS.Net.Diagnostics = Diagnostics
 local UtilMod = NS.Mod("Core.Util")
 local ProtocolMod = NS.Mod("Core.Protocol")
 local TransportMod = NS.Mod("Core.Net.Transport")
+local ChannelMod = NS.Mod("Core.Net.Channel")
 local PresenceMod = NS.Mod("Core.Net.Presence")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
 local BootstrapMod = NS.Mod("Core.Net.Bootstrap")
@@ -156,10 +157,10 @@ function Diagnostics.ReportPeers()
 end
 
 function Diagnostics.Run()
-    TransportMod.CheckChannel(true)
+    ChannelMod.CheckChannel(true)
     local localOK = LocalProtocolTest()
     local prefixOK = PrefixRegistered()
-    local joined = TransportMod.OnNetwork()
+    local joined = ChannelMod.OnNetwork()
     local sentBefore = TransportMod.sent or 0
     local failedBefore = TransportMod.failed or 0
     local queueBefore = TransportMod.QueueLength()

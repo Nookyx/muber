@@ -197,7 +197,7 @@ T.test("the Find status row toggle leaves and rejoins MuberNet", function()
     T.ok(tip:find("offering", 1, true), "the tooltip explains the offering split")
 
     button:RunScript("OnClick")
-    T.ok(not NS.Transport.OnNetwork(), "the toggle leaves MuberNet")
+    T.ok(not NS.Net.Channel.OnNetwork(), "the toggle leaves MuberNet")
     T.eq(client.env.MuberDB.online, false, "leaving stops portal offering")
     T.eq(button.text, "Connect", "off the network the toggle offers to connect")
     button:RunScript("OnEnter")
@@ -206,10 +206,10 @@ T.test("the Find status row toggle leaves and rejoins MuberNet", function()
 
     -- The 5s maintenance ticker must not silently re-join while disconnected.
     T.settle(world)
-    T.ok(not NS.Transport.OnNetwork(), "the ticker does not re-join after the toggle leave")
+    T.ok(not NS.Net.Channel.OnNetwork(), "the ticker does not re-join after the toggle leave")
 
     button:RunScript("OnClick")
-    T.ok(NS.Transport.OnNetwork(), "the toggle rejoins MuberNet")
+    T.ok(NS.Net.Channel.OnNetwork(), "the toggle rejoins MuberNet")
     T.eq(button.text, "Disconnect", "the label flips back after rejoining")
     T.eq(client.env.MuberDB.online, false, "rejoining does not restart offering; that stays on My Portals")
     T.clean(world)

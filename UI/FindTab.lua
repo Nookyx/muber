@@ -16,6 +16,7 @@ local LayoutMod = NS.Mod("Core.Layout")
 local AppearanceMod = NS.Mod("Core.Appearance")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local TransportMod = NS.Mod("Core.Net.Transport")
+local ChannelMod = NS.Mod("Core.Net.Channel")
 local WidgetsMod = NS.Mod("UI.Widgets")
 local FindRowsMod = NS.Mod("UI.FindRows")
 local UI = NS.UI
@@ -347,7 +348,7 @@ function UI:RefreshFind()
     if TransportMod.instancePaused then
         self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Paused)
         self.statusPillText:SetText("Paused")
-    elseif TransportMod.OnNetwork() then
+    elseif ChannelMod.OnNetwork() then
         self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Online)
         self.statusPillText:SetText("Connected (" .. #allListings .. " drivers)")
     else
@@ -359,7 +360,7 @@ function UI:RefreshFind()
     -- It is built with the Settings tab, which Refresh builds before
     -- the first RefreshFind runs; guard anyway for a partial build.
     if self.connectButton then
-        if TransportMod.OnNetwork() then
+        if ChannelMod.OnNetwork() then
             self.connectButton:SetText("Disconnect")
             SetControlTooltip(self.connectButton,
                 "Disconnect from MuberNet: stop all Muber traffic and stop offering portals. Reconnect here; offering restarts only from My Portals.")

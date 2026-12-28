@@ -35,20 +35,8 @@ Transport.filterInstallFailures = 0
 Transport.lastFilterError = nil
 NS.Transport = Transport
 
--- Channel ownership lives in Core.Net.Channel (join, leave, slot
--- ordering, instance pause, filters); Transport re-exports its
--- public surface so existing callers keep using Transport.*.
-Transport.AutoJoinEnabled = function() return ChannelMod.AutoJoinEnabled() end
-Transport.CheckChannel = function(tryJoin) return ChannelMod.CheckChannel(tryJoin) end
-Transport.RefreshChannel = function() return ChannelMod.RefreshChannel() end
-Transport.Disconnect = function() return ChannelMod.Disconnect() end
-Transport.Reconnect = function() return ChannelMod.Reconnect() end
-Transport.EvaluateInstancePause = function() return ChannelMod.EvaluateInstancePause() end
-Transport.OnNetwork = function() return ChannelMod.OnNetwork() end
-Transport.IsOurChannelEvent = function(...) return ChannelMod.IsOurChannelEvent(...) end
-Transport.InstallFilters = function() return ChannelMod.InstallFilters() end
-Transport.OnChannelEvent = function() return ChannelMod.OnChannelEvent() end
-
+-- Channel ownership lives in Core.Net.Channel; callers use
+-- ChannelMod (NS.Net.Channel) directly, no re-export facade.
 local queue, tokens, lastRefill = {}, 4, nil
 
 -- Drop every queued item. Channel calls this on instance pause;
@@ -268,7 +256,7 @@ end
 local function Transmit(item)
     local target = item.target
     if item.distribution == "CHANNEL" then
-        Transport.CheckChannel(false)
+        ChannelMod.CheckChannel(false)
         target = ChannelMod.ResolveChannel() -- channel number may change between enqueue and send
         if not target then
             Transport.dropped = Transport.dropped + 1
@@ -382,7 +370,7 @@ end
 function Transport.SendChannel(fields, key, onDone, onFail)
     local payload, reason = ProtocolMod.Pack(fields)
     if not payload then return false, reason end
-    if not ChannelMod.ResolveChannel() then Transport.CheckChannel(Transport.AutoJoinEnabled()) end
+    if not ChannelMod.ResolveChannel() then ChannelMod.CheckChannel(ChannelMod.AutoJoinEnabled()) end
     if not ChannelMod.ResolveChannel() then return false, "not joined to MuberNet" end
     return Enqueue("CHANNEL", nil, payload, key, fields[1], onDone, onFail)
 end

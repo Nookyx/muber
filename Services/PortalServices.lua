@@ -11,7 +11,7 @@ NS.Services = Services
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ProtocolMod = NS.Mod("Core.Protocol")
-local TransportMod = NS.Mod("Core.Net.Transport")
+local ChannelMod = NS.Mod("Core.Net.Channel")
 local PresenceMod = NS.Mod("Core.Net.Presence")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
 
@@ -207,7 +207,7 @@ function Services.SetOnline(enabled)
         -- /muber on (or the Start offering button) also re-joins
         -- MuberNet after an explicit /muber disconnect. Reconnect is a
         -- no-op when the client is already on the channel.
-        TransportMod.Reconnect()
+        ChannelMod.Reconnect()
         -- Being connected to the Muber network does not require having portals.
         -- The network peer can help discovery even before learning Portal spells.
         local _, presenceAnnounced = PresenceMod.SetEnabled(true)
@@ -247,8 +247,8 @@ function Services.Disconnect()
     PresenceMod.SetEnabled(false)
     -- Leave the channel too, so the status indicator drops to
     -- offline and the client stops seeing MuberNet traffic. /muber on
-    -- re-joins (Services.SetOnline calls Transport.Reconnect).
-    TransportMod.Disconnect()
+    -- re-joins (Services.SetOnline calls Channel.Reconnect).
+    ChannelMod.Disconnect()
     UtilMod.Print("Disconnected from the Muber network. Type /muber on to re-join and offer portals.")
     NS.Mod("UI.MainFrame"):Refresh()
     return true

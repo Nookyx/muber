@@ -143,7 +143,7 @@ T.test("the header bubble reports the network state and listing count", function
     T.settle(world)
     local ui = H.openWindow(client)
 
-    local connected = client.env.Muber.Transport.OnNetwork()
+    local connected = client.env.Muber.Net.Channel.OnNetwork()
     if connected then
         T.ok(ui.statusPillText.text:find("Connected", 1, true),
             "connected status shown: " .. tostring(ui.statusPillText.text))

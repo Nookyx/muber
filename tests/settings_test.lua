@@ -153,7 +153,7 @@ T.test("the auto-join switch gates the automatic joins, manual connect still wor
     T.ok(not client.env.Muber.Transport.joined, "Transport reports not joined")
 
     -- The manual connect still joins.
-    T.ok(client.env.Muber.Transport.Reconnect(), "the manual connect joins")
+    T.ok(client.env.Muber.Net.Channel.Reconnect(), "the manual connect joins")
     joined = false
     for _, entry in ipairs(client.channelList) do
         if entry[2] == "MuberNet" then joined = true end

@@ -17,6 +17,7 @@ local BeaconsMod = NS.Mod("Core.Net.Beacons")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local VersionCheckMod = NS.Mod("Core.Net.VersionCheck")
 local TransportMod = NS.Mod("Core.Net.Transport")
+local ChannelMod = NS.Mod("Core.Net.Channel")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ProtocolModVersion = ConstantsMod.ProtocolVersion
 
@@ -112,7 +113,7 @@ function Inbox.OnAddonMessage(prefix, message, distribution, sender, target, zon
     if not IsSameFactionPacket(kind, fields, sender) then return end
 
     if distribution == "CHANNEL" then
-        if not TransportMod.IsOurChannelEvent(target, localID, channelName) then return end
+        if not ChannelMod.IsOurChannelEvent(target, localID, channelName) then return end
         if not CHANNEL_KINDS[kind] then return end
         NS.State.channelOthersAt = UtilMod.Now()
     end

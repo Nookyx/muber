@@ -12,6 +12,7 @@ local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ProtocolMod = NS.Mod("Core.Protocol")
 local TransportMod = NS.Mod("Core.Net.Transport")
+local ChannelMod = NS.Mod("Core.Net.Channel")
 local PresenceMod = NS.Mod("Core.Net.Presence")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
 local ServicesMod = NS.Mod("Services.PortalServices")
@@ -42,7 +43,7 @@ end
 
 local function ChannelFlag()
     local at = NS.State and NS.State.channelOthersAt
-    return (at and Now() - at < ConstantsMod.Network.ChannelFlagFresh and TransportMod.OnNetwork()) and "1" or "0"
+    return (at and Now() - at < ConstantsMod.Network.ChannelFlagFresh and ChannelMod.OnNetwork()) and "1" or "0"
 end
 
 -- The wire price for one offered Muber Eats, through the one
@@ -189,7 +190,7 @@ function Beacons.SendOffline()
 end
 
 function Beacons.PingChannel(force)
-    if not TransportMod.OnNetwork() then return false end
+    if not ChannelMod.OnNetwork() then return false end
     local now = Now()
     if not force and now - lastChannelQueryAt < ConstantsMod.Network.QueryQuiet then return false end
     lastChannelQueryAt = now

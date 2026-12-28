@@ -144,7 +144,7 @@ T.test("a manual disconnect survives the pause resume", function()
     local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local transport = mage.env.Muber.Transport
-    transport.Disconnect()
+    mage.env.Muber.Net.Channel.Disconnect()
     T.eq(transport.disconnected, true, "the manual disconnect holds")
 
     enterInstance(world, mage, "pvp")
@@ -153,7 +153,7 @@ T.test("a manual disconnect survives the pause resume", function()
 
     T.eq(transport.instancePaused, false, "the pause cleared")
     T.eq(transport.disconnected, true, "the manual disconnect still holds")
-    T.eq(transport.OnNetwork(), false, "no re-join behind the user's back")
+    T.eq(mage.env.Muber.Net.Channel.OnNetwork(), false, "no re-join behind the user's back")
     T.clean(world)
 end)
 

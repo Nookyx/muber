@@ -47,12 +47,13 @@ T.test("W-02: HideChannel defers in combat and StatusText has no channel side ef
     local client = world:addClient("Solo", { class = "MAGE", faction = "Horde" })
     T.settle(world)
     local transport = client.env.Muber.Transport
-    T.ok(transport.CheckChannel(true), "joins MuberNet out of combat")
+    local channel = client.env.Muber.Net.Channel
+    T.ok(channel.CheckChannel(true), "joins MuberNet out of combat")
     T.settle(world)
     client.env.SetInCombatLockdownForTests(true)
     local before = #(client.removedChannels or {})
     transport.StatusText()
-    transport.CheckChannel(false)
+    channel.CheckChannel(false)
     T.eq(#(client.removedChannels or {}), before, "no Blizzard chat-frame mutation in combat")
     client.env.SetInCombatLockdownForTests(false)
     client:fire("PLAYER_REGEN_ENABLED")

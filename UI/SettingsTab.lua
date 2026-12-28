@@ -16,6 +16,7 @@ local ThemeMod = NS.Mod("Core.Theme")
 local AppearanceMod = NS.Mod("Core.Appearance")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local TransportMod = NS.Mod("Core.Net.Transport")
+local ChannelMod = NS.Mod("Core.Net.Channel")
 local PresenceMod = NS.Mod("Core.Net.Presence")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
 local DiagnosticsMod = NS.Mod("Core.Net.Diagnostics")
@@ -68,7 +69,7 @@ function UI:BuildSettingsTab(addTab)
     -- The Connect/Disconnect toggle leads the Network section; the
     -- three status lines step down below it, one row pitch each.
     self.connectButton = CreateButton(settings, "Connect", 12, -32, 130, 24, function()
-        if TransportMod.OnNetwork() then
+        if ChannelMod.OnNetwork() then
             NS.Mod("Core.Commands").Disconnect()
         else
             NS.Mod("Core.Commands").Connect()
@@ -129,7 +130,7 @@ function UI:BuildSettingsTab(addTab)
         MuberDB.settings.autoJoin = not MuberDB.settings.autoJoin
         -- Apply at once: on joins MuberNet now; off keeps an existing
         -- join and only stops the automatic attempts.
-        TransportMod.CheckChannel(MuberDB.settings.autoJoin)
+        ChannelMod.CheckChannel(MuberDB.settings.autoJoin)
         if NS.UI then NS.UI:Refresh() end
     end))
     SetControlTooltip(self.autoJoinCheck, "Join MuberNet automatically when you log in. With this off, use the Connect button above (or /muber connect) to join yourself.")

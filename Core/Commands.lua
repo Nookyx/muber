@@ -11,6 +11,7 @@ local ServicesMod = NS.Mod("Services.PortalServices")
 local DiagnosticsMod = NS.Mod("Core.Net.Diagnostics")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
 local TransportMod = NS.Mod("Core.Net.Transport")
+local ChannelMod = NS.Mod("Core.Net.Channel")
 local UIMod = NS.Mod("UI.MainFrame")
 local MinimapMod = NS.Mod("UI.MinimapButton")
 
@@ -39,7 +40,7 @@ end
 -- Network tab toggle button. Reconnect also clears an explicit disconnect
 -- so presence can announce again.
 function Commands.Connect()
-    TransportMod.Reconnect()
+    ChannelMod.Reconnect()
     NS.Mod("Core.Net.Presence").SetEnabled(true)
     UtilMod.Print("Muber network presence enabled.")
     if UIMod then UIMod:Refresh() end
@@ -69,7 +70,7 @@ local function HandleSlashCommand(input)
     elseif command == "join" or command == "retry" then
         -- Reconnect clears an explicit disconnect; otherwise this is
         -- the same as the old CheckChannel(true) retry.
-        TransportMod.Reconnect()
+        ChannelMod.Reconnect()
         UtilMod.Print("Muber is checking its automatic MuberNet connection.")
     elseif command == "on" then
         ServicesMod.SetOnline(true)
@@ -131,7 +132,7 @@ local function HandleSlashCommand(input)
             UtilMod.Print("Usage: /muber minimap reset - restore the default minimap button position, or drag the button to move it.")
         end
     elseif command == "debug" then
-        TransportMod.RefreshChannel()
+        ChannelMod.RefreshChannel()
         UtilMod.Print("Realm identity: " .. tostring(UtilMod.RealmName() or "hidden by client")
             .. "; region: " .. tostring(UtilMod.RegionName() or "unknown")
             .. "; faction: " .. tostring(UtilMod.Faction()))

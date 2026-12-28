@@ -11,6 +11,7 @@ NS.Net.Presence = Presence
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local TransportMod = NS.Mod("Core.Net.Transport")
+local ChannelMod = NS.Mod("Core.Net.Channel")
 
 -- H presence heartbeats run on their own cadence, distinct from
 -- the D-beacon HeartbeatSeconds (60): presence is a low-frequency
@@ -58,7 +59,7 @@ function Presence.Announce(force, target)
     local ok, reason
     if target then
         ok, reason = TransportMod.SendWhisper(target, fields, "presence:" .. string.lower(target), markSent)
-    elseif TransportMod.OnNetwork() then
+    elseif ChannelMod.OnNetwork() then
         ok, reason = TransportMod.SendChannel(fields, "channel:H", markSent)
     else
         ok, reason = false, "not joined to MuberNet"
@@ -70,7 +71,7 @@ function Presence.SendGoodbye()
     if not MuberDB or not MuberDB.network then return false end
     local fields = { "G", ConstantsMod.ProtocolVersion, UtilMod.FactionCode() }
     local sent = 0
-    if TransportMod.OnNetwork() and TransportMod.SendChannel(fields, "channel:G") then sent = sent + 1 end
+    if ChannelMod.OnNetwork() and TransportMod.SendChannel(fields, "channel:G") then sent = sent + 1 end
 
     -- Only whisper a goodbye to a contact we heard from recently.
     -- ListPeers is sorted newest seenAt first, so filtering by GoodbyeFresh
@@ -155,7 +156,7 @@ end
 
 function Presence.Tick()
     if not Presence.IsEnabled() then return end
-    if not TransportMod.OnNetwork() then return end
+    if not ChannelMod.OnNetwork() then return end
     -- The jitter is drawn once when the due time is set (below and on
     -- Announce), not re-rolled every tick, so a near-miss cannot
     -- postpone the heartbeat indefinitely.

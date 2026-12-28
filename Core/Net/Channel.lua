@@ -3,10 +3,10 @@
 -- installation, split out of Core.Net.Transport (which owns the outbox).
 -- Public state stays on the Transport table (channelID, joined,
 -- disconnected, instancePaused, warned, prefixRegistered,
--- filtersInstalled and its counters); Transport re-exports these
--- functions as a facade, and callers keep using Transport.*. Channel
--- reaches Transport lazily through NS.Modules because Transport
--- hard-depends on Channel, not the other way round.
+-- filtersInstalled and its counters); callers use Channel directly
+-- (NS.Net.Channel). Channel reaches Transport lazily through
+-- NS.Modules because Transport hard-depends on Channel, not the
+-- other way round.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
@@ -180,7 +180,7 @@ function Channel.CheckChannel(tryJoin)
         NS.Mod("UI.MainFrame"):RequestRefresh()
     end
     -- An explicit disconnect keeps the client off MuberNet until the
-    -- user asks to re-join (Transport.Reconnect). Without this guard the
+    -- user asks to re-join (Channel.Reconnect). Without this guard the
     -- 5s maintenance ticker's CheckChannel(true), and SendChannel's join
     -- retry, would silently re-join behind the user's back.
     if T().disconnected then return false end
@@ -224,7 +224,7 @@ end
 -- keeps showing "Connected". The try-leave
 -- covers both name shapes the client accepts (bare name and the "N. "
 -- prefixed display name); the disconnected flag keeps CheckChannel from
--- re-joining until Transport.Reconnect() clears it.
+-- re-joining until Channel.Reconnect() clears it.
 function Channel.Disconnect()
     if type(LeaveChannelByName) == "function" then
         local names = { T().channelName }
@@ -288,7 +288,7 @@ function Channel.EvaluateInstancePause()
         -- re-announce, and re-broadcast the listing, which expired on peers
         -- (ListingTTL) while the pause was silent.
         if not T().disconnected then
-            Channel.CheckChannel(T().AutoJoinEnabled())
+            Channel.CheckChannel(Channel.AutoJoinEnabled())
         end
         NS.Mod("Core.Net.Presence").Announce(true)
         if MuberDB and MuberDB.online then
@@ -386,6 +386,6 @@ function Channel.OnChannelEvent()
     -- gate on the auto-join switch like every other automatic
     -- attempt; explicit Reconnect is the ungated user path.
     if T().instancePaused then return end
-    if not T().AutoJoinEnabled() then return end
+    if not Channel.AutoJoinEnabled() then return end
     Channel.CheckChannel(true)
 end

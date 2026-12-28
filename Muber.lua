@@ -25,7 +25,7 @@ local function StartMaintenance()
             -- Self-heal the instance pause every tick. The zone
             -- events cover entries and exits; the tick covers teleports and
             -- any missed event.
-            NS.Transport.EvaluateInstancePause()
+            NS.Net.Channel.EvaluateInstancePause()
             if NS.Transport.instancePaused then
                 -- Paused inside an instance: local bookkeeping only, no
                 -- network traffic of any kind.
@@ -34,10 +34,10 @@ local function StartMaintenance()
             end
             -- Idempotent: retries only if the ADDON_LOADED install failed or
             -- the filter API was not available yet on this client build.
-            NS.Transport.InstallFilters()
+            NS.Net.Channel.InstallFilters()
             -- the maintenance ticker is an automatic join attempt;
             -- the settings switch gates it like the login refresh does.
-            NS.Transport.CheckChannel(NS.Transport.AutoJoinEnabled())
+            NS.Net.Channel.CheckChannel(NS.Net.Channel.AutoJoinEnabled())
             NS.Net.Discovery.Maintain()
             NS.Net.Beacons.Tick()
             NS.Net.Presence.Tick()
@@ -51,7 +51,7 @@ end
 local function RefreshAfterLogin()
     -- Re-evaluate the pause here too, because this runs on login
     -- (possibly inside an instance) and on every world entry.
-    NS.Transport.EvaluateInstancePause()
+    NS.Net.Channel.EvaluateInstancePause()
     NS.Services.InitializeLearnedPortals()
     NS.Services.WatchMoneyReset()
     NS.Transport.RegisterPrefix()
@@ -62,8 +62,8 @@ local function RefreshAfterLogin()
         return
     end
     -- the login refresh is the automatic join the settings switch
-    -- gates; an explicit Connect (Transport.Reconnect) is never gated.
-    NS.Transport.CheckChannel(NS.Transport.AutoJoinEnabled())
+    -- gates; an explicit Connect (Channel.Reconnect) is never gated.
+    NS.Net.Channel.CheckChannel(NS.Net.Channel.AutoJoinEnabled())
     NS.Net.Discovery.RemoveSelfEntries()
     NS.Net.Discovery.WhisperRound("full", false)
     if NS.UI then NS.UI:Refresh() end
@@ -76,7 +76,7 @@ local function HandleEvent(event, ...)
         NS.Database.Initialize()
         NS.Transport.RegisterPrefix()
         NS.Services.InitializeLearnedPortals()
-        NS.Transport.InstallFilters()
+        NS.Net.Channel.InstallFilters()
         NS.Util.Print("Loaded v" .. NS.Version .. ". Type /muber to open the window.")
         if not NS.Util.IsMage() then
             NS.Util.Print("This character is not a Mage. You can find portal drivers, but cannot advertise services.")
@@ -111,14 +111,14 @@ local function HandleEvent(event, ...)
 
     elseif event == "CHANNEL_UI_UPDATE" or event == "CHAT_MSG_CHANNEL_NOTICE" or
         event == "CHAT_MSG_CHANNEL_NOTICE_USER" then
-        NS.Transport.OnChannelEvent()
+        NS.Net.Channel.OnChannelEvent()
         if NS.UI then NS.UI:RequestRefresh() end
 
     elseif event == "ZONE_CHANGED_NEW_AREA" then
         -- Re-evaluate the pause before the channel event, so the
         -- gated re-join check sees the fresh flag.
-        NS.Transport.EvaluateInstancePause()
-        NS.Transport.OnChannelEvent()
+        NS.Net.Channel.EvaluateInstancePause()
+        NS.Net.Channel.OnChannelEvent()
         if NS.UI then NS.UI:RequestRefresh() end
 
     elseif event == "SPELLS_CHANGED" then
