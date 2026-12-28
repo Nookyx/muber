@@ -34,8 +34,8 @@ T.test("F3: driver rows are single-row table cells under the column headers", fu
     T.eq(row.favButton.points[1][4], 1180, "the favorite toggle sits past the rating text")
     T.eq(#ui.findHeaders, 6, "the column headers are back")
     T.eq(ui.findHeaders[1].text, "Driver", "the first column header is Driver")
-    T.eq(ui.findHeaders[1].points[1][5], -94, "the headers sit on the header band")
-    T.eq(ui.findHeaderDivider.points[1][5], -110, "the divider sits below the headers")
+    T.eq(ui.findHeaders[1].points[1][5], -70, "the headers sit on the header band")
+    T.eq(ui.findHeaderDivider.points[1][5], -86, "the divider sits below the headers")
     T.ok(ui.findSectionHeaders[1] and ui.findSectionHeaders[1].shown, "a section header renders above the first group")
     T.clean(world)
 end)
@@ -67,7 +67,7 @@ T.test("driver list scales past the old seven-row cap through the scroll area", 
     -- ROW_PITCH and VIEWPORT mirror the Find tab geometry in UI/MainFrame
     -- (LIST_VIEWPORT grew 176 -> 280 with the 860x600 window, then 280 -> 262
     -- with the note line, then 262 -> 340 with the resize).
-    local ROW_PITCH, VIEWPORT, HEADER = 30, 312, 28
+    local ROW_PITCH, VIEWPORT, HEADER = 30, 336, 28
     local function manyNames(count)
         local list = {}
         for index = 1, count do list[#list + 1] = { name = "Mage" .. index, prices = { SW = 5 } } end

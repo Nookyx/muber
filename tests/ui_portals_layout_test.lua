@@ -246,13 +246,13 @@ T.test("both portal tables carry yellow headers over a hairline divider", functi
     T.eq(ui.findHeaders[6].text, "Favorite", "the favorite column header is Favorite")
     for index = 1, 6 do
         local header = ui.findHeaders[index]
-        T.eq(header.points[1][5], -94, "find header " .. index .. " sits on the header row")
+        T.eq(header.points[1][5], -70, "find header " .. index .. " sits on the header row")
         T.eq(header.textColor[1], 1, "find header " .. index .. " is gold")
         T.eq(header.textColor[2], 0.82, "find header " .. index .. " keeps the selection gold")
         T.eq(header.textColor[3], 0, "find header " .. index .. " has no blue")
     end
     T.eq(ui.findHeaderDivider.width, 1228, "the find divider spans the list width")
-    T.eq(ui.findHeaderDivider.points[1][5], -110, "the find divider sits below the headers")
+    T.eq(ui.findHeaderDivider.points[1][5], -86, "the find divider sits below the headers")
     T.eq(ui.findHeaderDivider.colorTexture[4], 0.25, "the find divider uses the hairline treatment")
 
     -- My Portals: Portal / Offer / Price headers over the first row, the

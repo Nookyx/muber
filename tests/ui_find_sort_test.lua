@@ -188,6 +188,26 @@ T.test("the second row carries the Sort dropdown and the Favorites-first checkbo
     T.clean(world)
 end)
 
+T.test("checkbox labels ride their checkbox vertical centre, and the rows sit one pitch up", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = H.openWindow(client)
+
+    -- Both checkbox labels carry a single LEFT anchor with y 0: the
+    -- label midpoint rides the checkbox midpoint, never a hand-computed
+    -- TOP offset that drifts with font height.
+    for _, label in ipairs({ ui.findHereOnlyLabel, ui.findFavFirstLabel }) do
+        T.eq(#label.points, 1, "the checkbox label carries one anchor only")
+        T.eq(label.points[1][1], "LEFT", "the checkbox label anchors LEFT")
+        T.eq(label.points[1][5], 0, "the checkbox label rides the checkbox centre")
+    end
+    T.eq(ui.sortLabel.text, "Sort:", "the sort row label carries the colon, like Filters:")
+    T.eq(ui.sortDropdown.button.points[2][5], -40, "the sort row sits 32px below the filter row top")
+    T.eq(ui.findHereOnlyCheck.points[2][5], -8, "the filter row sits one pitch up from its old place")
+    T.clean(world)
+end)
+
 T.test("the saved sort choice re-syncs the dropdown on refresh", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { settings = { findSort = "Name" } } })
