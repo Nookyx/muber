@@ -35,6 +35,7 @@ not per-agent duplicates: read it fully before changing code.
 | `Core/Seed.lua` | Playtest seed data and the `/muber seed` applicator; seed builds only. Fully self-contained (own login frame and slash wrapper), so production files carry no seed references. `tools/package.lua` strips it and its TOC line unless the dev-only `tools/seed-build` switch file exists, and hard-fails a seed build for a non-prerelease version. |
 | `Core/Protocol.lua` | MUBER codec; every addon message stays within 250 bytes. |
 | `Core/Net/Transport.lua` | Outbox pacing, channel checks, whisper traffic; channel slot swaps and chat/whisper sends gate on lockdown, and `HideChannel` defers via `Util.AfterCombat`. |
+| `Core/Net/Channel.lua` | Channel join/leave and channel slot swaps; the slot swap gates on `Util.CanMutateUI()` and the boot-time clock via `Util.BootTime`. |
 | `Core/Net/Presence.lua` | Hello/goodbye, heartbeats, offline tracking. |
 | `Core/Net/Discovery.lua` | Production discovery pipeline (drivers, riders, queries). |
 | `Core/Net/NotFound.lua` | Not-found correlation, chat-filter suppression and system-line diagnostics. |
@@ -113,10 +114,10 @@ the local-file tools default to the first install found - retail - so pass
    shipped form cannot do for the job. The classic `UIDropDownMenu`
    API does exist on WoW Forever (Blizzard_SharedXML loads its Mainline
    file), but its template is CharacterCreate glue art over three
-   shared single-column lists; the Muber dropdowns are therefore
-   hand-built on verified primitives (`BackdropTemplate`, radio-check
-   textures, `FULLSCREEN_DIALOG` strata and `UISpecialFrames`), and
-   every optional API is guarded with a type check per rule 5. Verify
+   shared single-column lists; the Muber dropdowns instead use
+   Blizzard's native `WowStyle1DropdownTemplate` with a `MenuUtil`
+   radio menu (`UI/Widgets.lua` `Widgets.CreateDropdown`), and every
+   optional API is guarded with a type check per rule 5. Verify
    templates and textures against the `wow` MCP Forever indexes
    (template search, UI source, file search) before claiming one
    exists or is gone; the API index misses shipped-UI globals.)
