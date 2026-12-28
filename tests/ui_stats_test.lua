@@ -85,22 +85,22 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
         return table.concat(parts, "\n")
     end
 
-    local providerText = statsText("driver")
-    T.ok(providerText:find("Accepted portals: 3", 1, true), providerText)
-    T.ok(providerText:find("Gold earned: " .. client.env.Muber.Constants.GoldCode .. "2.50g", 1, true),
-        "the earned amount rides in the shared gold: " .. providerText)
-    T.ok(providerText:find("Reviews received: 2 (avg 3.5/5)", 1, true), providerText)
-    T.ok(providerText:find("Muber Eats provided: 1", 1, true), providerText)
-    T.ok(providerText:find("Per city:", 1, true), providerText)
-    T.ok(providerText:find("Stormwind: 2 portals, " .. client.env.Muber.Constants.GoldCode .. "2g", 1, true),
+    local driverText = statsText("driver")
+    T.ok(driverText:find("Accepted portals: 3", 1, true), driverText)
+    T.ok(driverText:find("Gold earned: " .. client.env.Muber.Constants.GoldCode .. "2.50g", 1, true),
+        "the earned amount rides in the shared gold: " .. driverText)
+    T.ok(driverText:find("Reviews received: 2 (avg 3.5/5)", 1, true), driverText)
+    T.ok(driverText:find("Muber Eats provided: 1", 1, true), driverText)
+    T.ok(driverText:find("Per city:", 1, true), driverText)
+    T.ok(driverText:find("Stormwind: 2 portals, " .. client.env.Muber.Constants.GoldCode .. "2g", 1, true),
         "the per-city gold tail rides in the shared gold")
-    T.ok(providerText:find("Ironforge: 1 portal, " .. client.env.Muber.Constants.GoldCode .. "0.50g", 1, true),
-        providerText)
+    T.ok(driverText:find("Ironforge: 1 portal, " .. client.env.Muber.Constants.GoldCode .. "0.50g", 1, true),
+        driverText)
     -- the city table lists every own-faction city, always, so a
     -- city without data still shows its zero row.
-    T.ok(providerText:find("Darnassus: 0 portals, " .. client.env.Muber.Constants.GoldCode .. "0g", 1, true),
-        providerText)
-    T.ok(not providerText:find("As a Driver", 1, true), "the side title is no longer a pool row")
+    T.ok(driverText:find("Darnassus: 0 portals, " .. client.env.Muber.Constants.GoldCode .. "0g", 1, true),
+        driverText)
+    T.ok(not driverText:find("As a Driver", 1, true), "the side title is no longer a pool row")
 
     local riderText = statsText("rider")
     T.ok(riderText:find("Requests sent: 5", 1, true), riderText)
@@ -116,7 +116,7 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
     T.ok(not riderText:find("As a Rider", 1, true), "the rider title is no longer a pool row")
 
     -- every stat row carries its own icon; the per-city
-    -- subheader carries none. Provider rows: 1 portals (faction portal
+    -- subheader carries none. Driver rows: 1 portals (faction portal
     -- atlas), 2 gold earned (coin), 3 average price earned (coin),
     -- 4 reviews (bundled star), 5 Muber Eats (conjured food), 6
     -- subheader, 7-9 the city rows (city portal icons).
@@ -176,15 +176,15 @@ T.test(" v2: the city table is faction-specific", function()
         return table.concat(parts, "\n")
     end
 
-    local providerText = statsText("driver")
+    local driverText = statsText("driver")
     local gold = client.env.Muber.Constants.GoldCode
-    T.ok(providerText:find("Orgrimmar: 2 portals, " .. gold .. "2g", 1, true), providerText)
-    T.ok(providerText:find("Undercity: 0 portals, " .. gold .. "0g", 1, true), providerText)
-    T.ok(providerText:find("Thunder Bluff: 0 portals, " .. gold .. "0g", 1, true), providerText)
-    T.ok(not providerText:find("Stormwind", 1, true),
+    T.ok(driverText:find("Orgrimmar: 2 portals, " .. gold .. "2g", 1, true), driverText)
+    T.ok(driverText:find("Undercity: 0 portals, " .. gold .. "0g", 1, true), driverText)
+    T.ok(driverText:find("Thunder Bluff: 0 portals, " .. gold .. "0g", 1, true), driverText)
+    T.ok(not driverText:find("Stormwind", 1, true),
         "a stray Alliance per-city record never renders on a Horde client")
-    T.ok(not providerText:find("Ironforge", 1, true), "no Alliance city rows on a Horde client")
-    T.ok(not providerText:find("Darnassus", 1, true), "no Alliance city rows on a Horde client")
+    T.ok(not driverText:find("Ironforge", 1, true), "no Alliance city rows on a Horde client")
+    T.ok(not driverText:find("Darnassus", 1, true), "no Alliance city rows on a Horde client")
 
     local riderText = statsText("rider")
     T.ok(riderText:find("Orgrimmar: 0 requests, 0 accepted, " .. gold .. "0g", 1, true), riderText)
@@ -365,13 +365,13 @@ T.test("a driver who has never driven still sees the zeroed driver column", func
     ui:SelectTab("stats")
 
     T.eq(ui.statsHeaders.driver.text, "As a Driver", "the driver header shows for a driver")
-    local providerText = ""
+    local driverText = ""
     for _, label in ipairs(ui.statsLines.driver) do
-        if label.text and label.text ~= "" then providerText = providerText .. "\n" .. label.text end
+        if label.text and label.text ~= "" then driverText = driverText .. "\n" .. label.text end
     end
-    T.ok(providerText:find("Accepted portals: 0", 1, true), "zeroed driver rows render: " .. providerText)
-    T.ok(providerText:find("Gold earned:", 1, true), "the gold row renders: " .. providerText)
-    T.ok(providerText:find("Reviews received: 0", 1, true), "the reviews row renders: " .. providerText)
+    T.ok(driverText:find("Accepted portals: 0", 1, true), "zeroed driver rows render: " .. driverText)
+    T.ok(driverText:find("Gold earned:", 1, true), "the gold row renders: " .. driverText)
+    T.ok(driverText:find("Reviews received: 0", 1, true), "the reviews row renders: " .. driverText)
     T.eq(ui.statsExtraLines[1].text, "Today: 0 portals, 0g, 0 requests sent",
         "the Today line keeps both halves for a driver")
     T.clean(world)

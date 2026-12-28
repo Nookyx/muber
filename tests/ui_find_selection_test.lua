@@ -188,10 +188,10 @@ T.test("driver rows list peers and a request round-trips through the window", fu
     T.eq(#driver.env.MuberDB.incoming, 1, "driver received the request")
 
     -- The driver opens the window: the request waits on the My Portals tab.
-    local mageUI = H.openWindow(driver)
-    T.ok(mageUI.tabs.portals.countLabel.shown, "the tab counter hints at the pending request")
-    mageUI:SelectTab("portals")
-    local requestRow = mageUI.requestRows[1]
+    local driverUI = H.openWindow(driver)
+    T.ok(driverUI.tabs.portals.countLabel.shown, "the tab counter hints at the pending request")
+    driverUI:SelectTab("portals")
+    local requestRow = driverUI.requestRows[1]
     T.ok(requestRow.shown, "request row visible")
     T.ok(requestRow.label.text:find("Test B", 1, true), "request row names the rider")
     T.ok(requestRow.label.text:find("Stormwind", 1, true), "request row names the destination")

@@ -3,7 +3,7 @@
 local T, H = ...
 
 
-local function mageAndCustomer(world)
+local function driverAndRider(world)
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("B")
     T.settle(world)
@@ -14,7 +14,7 @@ end
 
 T.test("W-01: accept in combat defers the invite until PLAYER_REGEN_ENABLED", function()
     local world = T.newWorld()
-    local driver, rider = mageAndCustomer(world)
+    local driver, rider = driverAndRider(world)
     T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
 
@@ -33,7 +33,7 @@ end)
 
 T.test("W-01: accept out of combat still invites immediately", function()
     local world = T.newWorld()
-    local driver, rider = mageAndCustomer(world)
+    local driver, rider = driverAndRider(world)
     T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
     T.ok(driver.env.Muber.Services.ReplyToRequest(1, true))

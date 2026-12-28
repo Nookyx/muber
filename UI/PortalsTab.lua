@@ -354,7 +354,7 @@ function UI:BuildPortalsTab(addTab)
         divider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.columnDivider = divider
 
-        -- Muber Eats. The mage optionally offers conjured food
+        -- Muber Eats. The driver optionally offers conjured food
         -- and water with the portal service; each row is an offer check
         -- plus a price box. 0 means free, and while the offer stands and
         -- its price reads free a green FREE marker takes the "g" suffix's

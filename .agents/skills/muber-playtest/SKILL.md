@@ -73,10 +73,10 @@ with the user if a session suggests it changed):
 
 - Client A: level 38 Mage, **no portal spells learned** (portals become
   learnable at 40). Everything that needs a learned portal (price boxes,
-  offer flow, D beacons, provider rows) is blocked on A.
+  offer flow, D beacons, driver rows) is blocked on A.
 - Client B: **trial account** (`restrictionFlag=true`): cannot whisper and
   its sends do not reach A. Two-way presence, riders , not-found
-  correlation and the provider/request flow (/9 outstanding
+  correlation and the driver/request flow (/9 outstanding
   parts) stay blocked.
 - Everything else - window UI, tabs, minimap button, status indicator,
   filters, empty states, icon probes - is testable on A alone, out of combat.
@@ -214,7 +214,7 @@ above; keep them when extending either):
 
 - Horde only: client A is Horde, so every portal code is a Horde
   destination (ORG, UC, TB).
-- Several mages, including one that offers EVERYTHING: all three Horde
+- Several drivers, including one that offers EVERYTHING: all three Horde
   cities priced, food and water, a note near the 48-char cap and a
   rating, so every Find column, the selection box and the request panel
   carry data at once. Include the 25-char max name

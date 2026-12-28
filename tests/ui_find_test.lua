@@ -89,12 +89,12 @@ T.test("a ticked Muber Eats rides the request and counts on both sides", functio
 
     -- The driver sees the muberEats on the request row and accepting
     -- counts them alongside the portal.
-    local mageUI = H.openWindow(driver)
-    mageUI:SelectTab("portals")
-    T.ok(mageUI.requestRows[1].shown, "the request lands on My Portals")
-    T.ok(mageUI.requestRows[1].label.text:find("food", 1, true), "the row names the food request")
-    T.ok(mageUI.requestRows[1].label.text:find("water", 1, true), "the row names the water request")
-    mageUI.requestRows[1].accept:RunScript("OnClick")
+    local driverUI = H.openWindow(driver)
+    driverUI:SelectTab("portals")
+    T.ok(driverUI.requestRows[1].shown, "the request lands on My Portals")
+    T.ok(driverUI.requestRows[1].label.text:find("food", 1, true), "the row names the food request")
+    T.ok(driverUI.requestRows[1].label.text:find("water", 1, true), "the row names the water request")
+    driverUI.requestRows[1].accept:RunScript("OnClick")
     T.settle(world)
     T.eq(driver.env.MuberDB.stats.driver.muberEats, 1, "accepting counts the Muber Eats")
     T.eq(driver.env.MuberDB.stats.driver.portals, 1, "the portal counter still counts it")

@@ -14,7 +14,7 @@ confirmed.
 - `Accepted` is terminal. `Bookings.ReplyToRequest`
   (`Services/Bookings.lua:332`) moves a record to `Accepted` or
   `Declined` on delivery; nothing ever moves it further.
-- My Portals shows only `New` requests (`PendingIncoming`,
+- Offer Rides shows only `New` requests (`PendingIncoming`,
   `Services/PortalServices.lua:553`), so an accepted ride is
   invisible after acceptance.
 - Payment is heuristic: `Bookings.OnPlayerMoney`

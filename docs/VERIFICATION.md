@@ -42,7 +42,7 @@ restriction (its sends never reach A) blocks them.
       from peers after the presence timeout); `/muber on` rejoins cleanly.
       (confirmed; re-confirmed on with MUB-21.)
 
-## 3. Offer/price lifecycle (single client, My Portals tab)
+## 3. Offer/price lifecycle (single client, Offer Rides tab)
 
 Blocked: A is a level 38 Mage with no portal spells learned (portals become
 learnable at 40), so every item below needs a learned portal.
@@ -68,11 +68,11 @@ learnable at 40), so every item below needs a learned portal.
       (`/muber status` still shows connected) and other clients stop receiving
       this client's portal beacons; "Start offering" resumes.
 
-## 4. Two-client portal flow (A = requester, B = provider)
+## 4. Two-client portal flow (A = requester, B = driver)
 
-- [ ] B offers portals ("Start offering" on the My Portals tab, at least one
+- [ ] B offers portals ("Start offering" on the Offer Rides tab, at least one
       destination checked, a price set).
-- [ ] A's Find a Portal tab lists B as a provider (via provider-only D
+- [ ] A's Request a Ride tab lists B as a driver (via driver-only D
       beacons): the row shows B's name, zone, and one icon plus price per
       offered portal. The city filter buttons ("All" plus the own-faction
       portal icons) narrow the list to one destination.
@@ -82,7 +82,7 @@ learnable at 40), so every item below needs a learned portal.
       right edge, clear of the status line.
 - [ ] A selects B's row, picks a destination icon below the list (gold border
       marks the choice), optionally sets the offer, and clicks Request (or
-      uses the request flow) → B receives the request and the My Portals tab
+      uses the request flow) → B receives the request and the Offer Rides tab
       badge counts it.
 - [ ] `/muber accept <number>` on B → A gets the portal; A's portal actually
       opens/teleports correctly on the Forever client (Classic destination
@@ -96,16 +96,16 @@ learnable at 40), so every item below needs a learned portal.
 - [ ] Price shown to A matches B's current advertised price after B changes it
       with `/muber price` (update propagates without relogging).
 
-## 5. Negative tests (provider-only beacons, untrusted senders)
+## 5. Negative tests (driver-only beacons, untrusted senders)
 
-- [ ] Client C (non-Mage / not offering) never appears as a portal provider for
+- [ ] Client C (non-Mage / not offering) never appears as a portal driver for
       anyone, even if it sends channel chatter.
 - [ ] A client that only *requests* portals does not advertise itself as a
-      provider.
+      driver.
 - [ ] Requests/beacons appearing to come from a character not in B's verified
       contacts are treated as **unverified suggestions** only - they never
       auto-populate the trusted portal list (check `/muber peers` source
-      labels: verified contacts, direct clients, providers, unverified
+      labels: verified contacts, direct clients, drivers, unverified
       suggestions).
 
 ## 6. Message limits and pacing
@@ -119,7 +119,7 @@ blocks.
 - [ ] If a channel send is ever rejected (`cantSend` set), the transport falls
       back to whispers for known contacts and recovers when the channel works
       again - observable as WHISPER route counters increasing in status.
-- [ ] (MUB-4) As a provider, have a second client query you by whisper, then
+- [ ] (MUB-4) As a driver, have a second client query you by whisper, then
       log that client out: after the first not-found line, `/muber debug` shows
       at most one beacon whisper to the gone rider. A rider that sends a
       goodbye instead is dropped immediately and never beaconed again.
@@ -140,7 +140,7 @@ blocks.
 
 ## 11. Network features and prices (MUB-23, MUB-25/26)
 
-Provider legs need a learned portal; the level-38 client still has none
+Driver legs need a learned portal; the level-38 client still has none
 (portals become learnable at 40), so run the single-client and requester
 legs below. Client B's trial restriction
 blocks B's outgoing whispers, which affects the MUB-26 leg only; check it with
@@ -166,7 +166,7 @@ table below.
 Walk the features on the current published beta (install its zip and
 restart the client once). Client constraints as before: A is a level 38 Mage
 with no portal spells learned (portals become learnable at 40, so the
-provider legs that need a learned portal stay blocked); B is a trial account whose sends never reach A, so every
+driver legs that need a learned portal stay blocked); B is a trial account whose sends never reach A, so every
 rider-side confirmation needs A and B to see each other's traffic, which the
 trial restriction blocks. Everything below that says "B confirms" is expected
 to be blocked; the single-client legs (all of MUB-33, the MUB-36 editor and
@@ -300,7 +300,7 @@ no portal spells. Every item below was implemented and proven offline
    disconnected: request a seeded Find listing and watch `/muber
    debug` - `sent=` rises only on an accepted send, and the Find panel
    shows Pending only after acceptance, never before.
-3. MUB-99 (W-09) heartbeat rotation. Blocked: needs an online provider
+3. MUB-99 (W-09) heartbeat rotation. Blocked: needs an online driver
    and a whisper-capable rider so the heartbeat cap can be observed
    rotating past alphabetically-late riders. Offline cursor-rotation
    tests stand until a non-trial second account is available.
@@ -318,7 +318,7 @@ no portal spells. Every item below was implemented and proven offline
 - [ ] Rider cancels a pending request from the Find tab: the driver's
       pending row disappears and the rider's latest request reads
       `Cancelled`.
-- [ ] Driver cancels an accepted ride from My Portals: both sides read
+- [ ] Driver cancels an accepted ride from Offer Rides: both sides read
       `Cancelled` and no rating prompt appears for the rider.
 - [x] An unanswered request expires during the session (about five
       minutes) without a `/reload`: the rider gets a chat line, the
@@ -335,7 +335,7 @@ the guard itself.
       runes down to 3: a single "Low on Runes of Portals" chat line
       prints, offering continues, no repeat warnings at 2 or 1.
 - [ ] Drop to zero: a chat line says advertising is paused and
-      resumes automatically, the My Portals state line reads
+      resumes automatically, the Offer Rides state line reads
       `PAUSED - no Rune of Portals` on one line without wrapping or
       running into the rune count, and the button still reads
       Stop offering. Presence stays connected.

@@ -106,7 +106,7 @@ field injects directly; commit precedent at `:880-899`:
   the edit box declares `maxLetters == ConstantsMod.NoteMaxChars` (the
   harness stores it as `edit.maxLetters`).
 - Find tab: inject two listings, one with `note = "..."`, one without;
-  select the noted driver (`ui.selectedMage = ...; ui:Refresh()`) ->
+  select the noted driver (`ui.selectedDriver = ...; ui:Refresh()`) ->
   `ui.noteText` shown with text "Note: ..."; select the driver without a
   note -> hidden; no selection -> hidden.
 
@@ -156,7 +156,7 @@ green.
 
 ### Sub-task 3: UI (MainFrame)
 
-- `UI/MainFrame.lua:39`: `local LIST_VIEWPORT = 280` -> 262 (mageScroll
+- `UI/MainFrame.lua:39`: `local LIST_VIEWPORT = 280` -> 262 (driverScroll
   now spans -84..-346).
 - New `CreateTextEditBox(parent, width, initialValue, tooltip, onCommit)`
   after `CreateNumericEditBox` (`:133-160`): InputBoxTemplate, height 24,
@@ -262,7 +262,7 @@ Run: `lua5.1 tests/run.lua "ui"` -> green.
   button -207, refreshments label -238, food row -260..-286, drink row
   -290..-316; COLLIDING requests: separator -234, title -240, rows
   -262-(i-1)*28 (holder 808x22, label w620, accept 640, decline 718).
-- Find y-map: status -8/-10, filter/Scan -36, headers -66, mageScroll
+- Find y-map: status -8/-10, filter/Scan -36, headers -66, driverScroll
   (12,-84) 808xVIEWPORT, emptyState (12,-224) w808 centered,
   selectedInfo (12,-370) w430, destButtons -392 / prices -428,
   requestButton (170,-395) 140x26, food row -450..-474, drink row same,

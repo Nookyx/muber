@@ -44,7 +44,7 @@ House rules for this file:
 - Forever has no `SetMotionScriptsWhileAllowed` and its CheckButtons have
   no `SetEnabled` (regular Buttons do); a mouse-disabled control can never
   show a tooltip (OnEnter never fires). Muber hides unlearned portal checks
-  entirely () and disables the Request Portal button while
+  entirely () and disables the Request Ride button while
   nothing is selected, accepting that its tooltip does not show in that
   state; disabled buttons rely on the native grey-out, the extra SetAlpha
   wash was removed ( ; <version>-).

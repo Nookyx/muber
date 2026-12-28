@@ -181,7 +181,7 @@ function UI:RefreshStats()
     -- Driver column rows. Every stat row carries its own icon:
     -- the bundled portal for portal counts, the coin for gold, the
     -- bundled star for reviews, the conjured-food icon for Muber Eats.
-    local providerLines = {
+    local driverLines = {
         { text = "Accepted portals: " .. StatsCount(driver.portals), icon = ConstantsMod.HeaderIcon },
         { text = "Gold earned: " .. UtilMod.FormatGoldText(driver.gold),
             icon = ConstantsMod.CoinIcon },
@@ -190,7 +190,7 @@ function UI:RefreshStats()
     -- driver with no accepted portals has no average to show.
     local portalsDone = tonumber(driver.portals) or 0
     if portalsDone > 0 then
-        providerLines[#providerLines + 1] = {
+        driverLines[#driverLines + 1] = {
             text = "Average price earned: " .. UtilMod.FormatGoldText((tonumber(driver.gold) or 0) / portalsDone),
             icon = ConstantsMod.CoinIcon,
         }
@@ -198,22 +198,22 @@ function UI:RefreshStats()
     local reviews = tonumber(driver.reviewsReceived) or 0
     if reviews > 0 then
         local average = (tonumber(driver.reviewPoints) or 0) / reviews
-        providerLines[#providerLines + 1] = { text = "Reviews received: " .. reviews ..
+        driverLines[#driverLines + 1] = { text = "Reviews received: " .. reviews ..
             " (avg " .. string.format("%.1f", average) .. "/5)", icon = ConstantsMod.StarIcon }
     else
-        providerLines[#providerLines + 1] = { text = "Reviews received: 0", icon = ConstantsMod.StarIcon }
+        driverLines[#driverLines + 1] = { text = "Reviews received: 0", icon = ConstantsMod.StarIcon }
     end
-    providerLines[#providerLines + 1] = { text = "Muber Eats provided: " .. StatsCount(driver.muberEats),
+    driverLines[#driverLines + 1] = { text = "Muber Eats provided: " .. StatsCount(driver.muberEats),
         icon = ConstantsMod.MuberEatsIcons.Food }
     -- The per-city table: every city of the player's own faction, always
     -- shown (a zero row is a stat too), each with the city portal icon.
     if faction then
-        table.insert(providerLines, #providerLines + 1, { text = "Per city:" }) -- under the totals, above the rows
+        table.insert(driverLines, #driverLines + 1, { text = "Per city:" }) -- under the totals, above the rows
         for _, portal in ipairs(ConstantsMod.Portals) do
             if portal.faction == faction then
                 local row = driver.perCity and driver.perCity[portal.code]
                 local portals = tonumber(row and row.portals) or 0
-                providerLines[#providerLines + 1] = {
+                driverLines[#driverLines + 1] = {
                     text = portal.name .. ": " ..
                         StatsCount(portals) .. " " .. Plural(portals, "portal") ..
                         ", " .. UtilMod.FormatGoldText((row and row.gold) or 0),
@@ -268,7 +268,7 @@ function UI:RefreshStats()
     -- driver slot's geometry.
     local columns = {}
     if self.statsShowDriver then
-        columns[#columns + 1] = { key = "driver", lines = providerLines }
+        columns[#columns + 1] = { key = "driver", lines = driverLines }
     end
     columns[#columns + 1] = { key = "rider", lines = riderLines }
     for _, column in ipairs(columns) do

@@ -245,8 +245,8 @@ the local-file tools default to the first install found - retail - so pass
 - Every table header divider leaves a 6px gap before the first data row, on
   every tab.
 - Icon-plus-text rows center the icon and the text on one vertical line: the
-  My Portals food/water, default price and driver note pattern. Every
-  element of a data row shares that one vertical center: in My Portals
+  Offer Rides food/water, default price and driver note pattern. Every
+  element of a data row shares that one vertical center: in Offer Rides
   the city label, the "(unlearned)" marker, the Offer checkbox and the
   price box all sit centered on the row icon, never hand-offset with a
   TOPLEFT y that drifts above the icon.
@@ -266,7 +266,7 @@ the local-file tools default to the first install found - retail - so pass
 - Gold and price amounts render in the shared header gold (`NS.GoldColor`,
   `Core/Constants.lua`) everywhere; never inline the gold triple.
 - Selectable data rows (a click selects or toggles something) carry the
-  Find-tab hover highlight, the mage-row pattern; plain display rows do not.
+  Find-tab hover highlight, the driver-row pattern; plain display rows do not.
 - New UI controls never overlap a neighbour or get cut off: place them
   by origin token or sibling chain (never a raw literal), state their
   container and worst-case size in a comment, and add or extend a

@@ -6,7 +6,7 @@ file before editing.
 
 ## Requirement
 
-A provider Mage stops whispering beacons to a rider as soon as Muber knows
+A driver Mage stops whispering beacons to a rider as soon as Muber knows
 the rider is gone: after the first not-found line for that rider, or after
 the rider's goodbye packet.
 
@@ -22,7 +22,7 @@ the rider's goodbye packet.
   sorted by name. Callers:
   - `Beacons.SendBeacon` (`:78-98`) when the beacon changed or the heartbeat
     is due. `Beacons.Tick` (`:167-181`) calls it every `HeartbeatSeconds`
-    (60) plus 0-10 s jitter while the player is an online provider.
+    (60) plus 0-10 s jitter while the player is an online driver.
   - `Beacons.SendOffline` (`:100-108`), the `X` withdrawal.
 - `riders` is local to `Core/Net/Beacons.lua` (also exposed as
   `NS.State.riders`). The only pruning is the `RiderKeep` expiry inside
@@ -31,10 +31,10 @@ the rider's goodbye packet.
   `Transport.SendRaw` records every WHISPER in `recentWhispers`,
   `Discovery.OnSystemMessage` matches the line, hides it and calls
   `Discovery.MarkOffline(name, "NOT_FOUND")`. `MarkOffline`
-  (`Core/Net/Discovery.lua`) clears peers, direct, candidates and providers,
+  (`Core/Net/Discovery.lua`) clears peers, direct, candidates and drivers,
   but cannot reach `riders`.
 - A goodbye `G` (`Inbox` -> `Presence.ReceiveGoodbye`) forgets direct and
-  provider entries, but not the rider.
+  driver entries, but not the rider.
 - Net effect: a rider who logs out keeps getting a beacon whisper about every
   65 s for up to 330 s after their last query, so up to 5 wasted whispers,
   each producing a (hidden) not-found line and a `MarkOffline` call that
@@ -65,20 +65,20 @@ the rider's goodbye packet.
 
 Keep tests short (`tests/network_test.lua`), failing before the fix:
 
-- An online provider (Mage with portals, `/muber on`) receives
+- An online driver (Mage with portals, `/muber on`) receives
   `Beacons.HeardQuery("Gone Rider", { "Q", "1", <own faction code>, "" }, "WHISPER")`
   for a name that is not a client in the world, so the harness answers every
   whisper with a not-found line. Advance 300 s; whispers to "Gone Rider" in
   `client.sent` equal 1 (before the fix: about 5).
 - A second client sends a goodbye (`Presence.SetEnabled(false)` on it) after
-  querying the provider; `NS.State.riders` no longer holds it.
+  querying the driver; `NS.State.riders` no longer holds it.
 
 ## Gates
 
 - `lua5.1 tools/check.lua`, `lua5.1 tests/run.lua` (disposable Docker
   container, removed afterwards).
 - `CHANGELOG.md` entry at release time.
-- `docs/VERIFICATION.md` section 6: as a provider, have a second client query you
+- `docs/VERIFICATION.md` section 6: as a driver, have a second client query you
   and log out; `/muber debug` shows at most one whisper to it afterwards.
 
 ## Decisions

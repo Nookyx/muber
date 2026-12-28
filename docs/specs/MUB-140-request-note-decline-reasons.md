@@ -38,7 +38,7 @@ the rider receiving a bare `Driver declined`.
    booking, and plain-chat whispers are the courtesy layer only.
 
 Recommendation: option 1, rate 8/10. The rider note displays in the
-My Portals request row and in the accept whisper's context; it is
+Offer Rides request row and in the accept whisper's context; it is
 never stored beyond the request record.
 
 ## Wire and schema impact

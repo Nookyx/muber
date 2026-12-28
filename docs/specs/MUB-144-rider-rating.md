@@ -34,7 +34,7 @@ There are two packets, and no change to presence.
    presence freshness or logout history. No presence entry, no
    directory, no cache, and no persistence problem: every request
    carries the current average.
-4. Display: My Portals request rows currently render name,
+4. Display: Offer Rides request rows currently render name,
    destination, price and total (`UI/PortalsTab.lua:807-809`). A
    rating suffix appears there from the request fields, and
    Statistics shows the rider's own rating received. No rating is
@@ -56,14 +56,14 @@ a count, with no per-driver breakdown and no text.
   `S` packet, marked reviewed only when the send is accepted.
 - `Bookings.HandleReview` (`Services/Bookings.lua:441`) matches the
   sender by name key against an `Accepted`, unreviewed incoming
-  record, then bumps `provider.reviewsReceived` and
-  `provider.reviewPoints` and marks the record reviewed, so a
+  record, then bumps `driver.reviewsReceived` and
+  `driver.reviewPoints` and marks the record reviewed, so a
   duplicate packet cannot double-count.
 - The driver average rides in the `D` beacon as field 11, the count
   as field 12 (`Core/Net/Beacons.lua:104-118`), and is parsed into
   `listing.rating` and `listing.ratingCount`
   (`Services/PortalServices.lua:189-190`). The rating persists in
-  the driver's saved `stats.provider` counters, so it survives any
+  the driver's saved `stats.driver` counters, so it survives any
   logout; only the peer-side listing expires (150 seconds on the
   channel, 660 seconds by whisper).
 - The request packet `R` is `{R, version, portalCode, price,

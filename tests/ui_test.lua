@@ -37,12 +37,12 @@ T.test("drivers get five tabs and non-drivers get four, with no offering side", 
     local grunt = world:addClient("G", { class = "Warrior" })
     T.settle(world)
 
-    local mageUI = H.openWindow(driver)
-    T.eq(#mageUI.tabOrder, 5, "driver tab strip has five tabs")
-    T.ok(mageUI.tabs.find and mageUI.tabs.favorites and mageUI.tabs.portals
-        and mageUI.tabs.settings and mageUI.tabs.stats,
+    local driverUI = H.openWindow(driver)
+    T.eq(#driverUI.tabOrder, 5, "driver tab strip has five tabs")
+    T.ok(driverUI.tabs.find and driverUI.tabs.favorites and driverUI.tabs.portals
+        and driverUI.tabs.settings and driverUI.tabs.stats,
         "find, favorites, portals, settings and stats tabs all exist")
-    T.ok(mageUI.onlineButton, "the offering toggle lives on the My Portals tab")
+    T.ok(driverUI.onlineButton, "the offering toggle lives on the My Portals tab")
 
     local gruntUI = H.openWindow(grunt)
     T.eq(#gruntUI.tabOrder, 4, "non-driver tab strip has four tabs")
