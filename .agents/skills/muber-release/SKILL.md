@@ -80,6 +80,10 @@ iteration. Iterations on a local release (fixes and feedback) commit on
 top as ordinary commits and never bump again; they update the existing
 section in place whenever they change something player-visible, so the
 section always covers everything since the last *published* release.
+The section records the net change of the whole release, never a
+conversational history of revised decisions: an iteration that
+replaces or reverts an earlier one edits or deletes that entry, so
+each bullet describes the final behavior, not the path taken to it.
 Publishing a confirmed local release (§3) tags the current HEAD, which
 includes every iteration commit after the `chore(release)` commit, and
 needs no new bump or section: re-run both gates, confirm the section
