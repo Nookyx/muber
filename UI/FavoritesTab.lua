@@ -132,13 +132,13 @@ local function CreateFavoriteRow(scrollChild, index)
         end
     end))
 
-    -- The rating (bundled star plus the number) on line 1, left-aligned at the
-    -- Rating/Status column. It always shows: the star dims beside a
-    -- placeholder when the state cannot ground a rating.
+    -- The rating (Auction House star plus the number) on line 1,
+    -- left-aligned at the Rating/Status column. It always shows: the
+    -- off cell stands beside a placeholder when the state cannot
+    -- ground a rating.
     row.ratingIcon = row:CreateTexture(nil, "ARTWORK")
     row.ratingIcon:SetSize(FAV_RATING_ICON_SIZE, FAV_RATING_ICON_SIZE)
     row.ratingIcon:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RS_X, FAV_LINE1_Y - 1)
-    row.ratingIcon:SetTexture(ConstantsMod.StarIcon)
 
     row.ratingText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.ratingText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RS_X + 14, FAV_LINE1_Y)
@@ -392,8 +392,10 @@ function UI:RefreshFavorites()
         -- render blank (they fall back to muted placeholders when the state
         -- cannot ground a value); the offering status always shows.
         local state = ServicesMod.FavoriteState(record.name)
-        row.presenceDot:SetAtlas(state.online and ConstantsMod.PresenceDots.Online
-            or ConstantsMod.PresenceDots.Offline)
+        if type(row.presenceDot.SetAtlas) == "function" then
+            row.presenceDot:SetAtlas(state.online and ConstantsMod.PresenceDots.Online
+                or ConstantsMod.PresenceDots.Offline)
+        end
         row.nameText:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(record.name) .. "|r")
         -- The name button whispers to the live listing's address, else the name.
         row.nameButton.whisperName = state.whisperAddress or record.name
@@ -408,22 +410,20 @@ function UI:RefreshFavorites()
             row.zoneText:SetTextColor(unpack(ThemeMod.DimRGB()))
         end
         row.zoneText:Show()
-        -- The rating line: a grounded rating with the natural-tint star; an
-        -- online driver without a rating gets the dimmed star beside
-        -- "No rating" (the Find table's treatment); an offline driver gets
-        -- the dimmed star beside "Unknown". The star and text always show, so
-        -- the column never renders a blank cell.
+        -- The rating line: a grounded rating with the lit star; an
+        -- online driver without a rating gets the off cell beside
+        -- "No rating" (the Find table's treatment); an offline driver
+        -- gets the off cell beside "Unknown". The star and text always
+        -- show, so the column never renders a blank cell.
+        WidgetsMod.SetStar(row.ratingIcon, state.rating ~= nil)
         if state.rating then
-            row.ratingIcon:SetVertexColor(1, 1, 1)
             local ratingColor = AppearanceMod.IsModern() and ThemeMod.TextPrimary() or { 1, 1, 1 }
             row.ratingText:SetTextColor(ratingColor[1], ratingColor[2], ratingColor[3])
             row.ratingText:SetText(string.format("%.1f", state.rating))
         elseif state.online then
-            row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
             row.ratingText:SetTextColor(unpack(ThemeMod.DimRGB()))
             row.ratingText:SetText("No rating")
         else
-            row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
             row.ratingText:SetTextColor(unpack(ThemeMod.DimRGB()))
             row.ratingText:SetText("Unknown")
         end

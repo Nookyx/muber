@@ -274,7 +274,7 @@ end
 -- TOC loader cannot open a non-Lua entry and raises "Couldn't open ..." at
 -- every login. The packager ships them explicitly instead, so the
 -- runtime SetTexture paths in Core/Constants.lua keep resolving.
-for _, path in ipairs({ "Media/Star.tga", "Media/Remove.tga", "Media/MuberPortal.tga" }) do
+for _, path in ipairs({ "Media/Remove.tga", "Media/MuberPortal.tga" }) do
     entries[#entries + 1] = { name = "Muber/" .. path, data = readFile(rootDir .. "/" .. path) }
 end
 for _, name in ipairs({ "README.md", "LICENSE", "NOTICE" }) do

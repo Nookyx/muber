@@ -361,14 +361,16 @@ function UI:RefreshFind()
     -- toggle keeps mirroring the channel, because the client stays
     -- joined while paused.
     local allListings = ServicesMod.ListingsSorted()
+    local dotAtlas = TransportMod.instancePaused and ConstantsMod.PresenceDots.Paused
+        or (ChannelMod.OnNetwork() and ConstantsMod.PresenceDots.Online or ConstantsMod.PresenceDots.Offline)
+    -- SetAtlas is optional on some clients; a missing call must not
+    -- abort the rest of the refresh, so guard it like the other dots.
+    if type(self.statusDot.SetAtlas) == "function" then self.statusDot:SetAtlas(dotAtlas) end
     if TransportMod.instancePaused then
-        self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Paused)
         self.statusPillText:SetText("Paused")
     elseif ChannelMod.OnNetwork() then
-        self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Online)
         self.statusPillText:SetText("Connected (" .. #allListings .. " drivers)")
     else
-        self.statusDot:SetAtlas(ConstantsMod.PresenceDots.Offline)
         self.statusPillText:SetText("Disconnected")
     end
     -- The toggle mirrors the channel state, including while paused:
@@ -597,8 +599,8 @@ function UI:RefreshFind()
         -- beside a "No rating" label, so a card never renders a
         -- blank rating cell.
         local rating = listing.rating
+        WidgetsMod.SetStar(row.ratingIcon, rating ~= nil)
         if rating then
-            row.ratingIcon:SetVertexColor(1, 1, 1)
             -- A grounded rating reads in the primary text color (white
             -- in Default, TextPrimary on Modern surfaces).
             local ratingColor = AppearanceMod.IsModern() and ThemeMod.TextPrimary() or { 1, 1, 1 }
@@ -607,7 +609,6 @@ function UI:RefreshFind()
             -- the beacon, but the row shows the score alone.
             row.ratingText:SetText(string.format("%.1f", rating))
         else
-            row.ratingIcon:SetVertexColor(0.4, 0.4, 0.4)
             row.ratingText:SetTextColor(ThemeMod.DimRGB()[1], ThemeMod.DimRGB()[2], ThemeMod.DimRGB()[3])
             row.ratingText:SetText("No rating")
         end

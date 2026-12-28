@@ -37,7 +37,8 @@ T.test("the rider rates an accepted ride from the Find tab", function()
     T.ok(ui.rateLabel.shown, "the rate row appears after the ride is accepted")
     for index, star in ipairs(ui.rateStars) do
         T.ok(star.shown, "star " .. index .. " visible")
-        T.eq(star.starTex.texture, rider.env.Muber.Constants.StarIcon, "star " .. index .. " uses the star icon")
+        T.eq(star.starTex.atlas, rider.env.Muber.Constants.StarAtlasUnlit, "star " .. index .. " starts as the off cell")
+        T.eq(star.starTex.texture, nil, "star " .. index .. " draws no texture")
     end
     T.ok(not ui.rateRatedLabel.shown, "no rated label before the rating is sent")
 
@@ -143,38 +144,37 @@ T.test("stars are dim by default and hover colors stars 1..N", function()
     ui:Refresh()
     T.ok(ui.rateStars[1].shown and ui.rateStars[5].shown, "the stars show for a pending ride")
 
-    -- Default state: every star dim through a vertex color (alpha stays
-    -- untouched; the dim is the color, per the ticket).
-    local function dimOf(star)
-        local vc = star.starTex.vertexColor
-        return vc and vc[1] == 0.4 and vc[2] == 0.4 and vc[3] == 0.4
+    -- Default state: every star as the off cell.
+    local function offOf(star)
+        return star.starTex.atlas == client.env.Muber.Constants.StarAtlasUnlit
+    end
+    local function litOf(star)
+        return star.starTex.atlas == client.env.Muber.Constants.StarAtlasLit
     end
     for index, star in ipairs(ui.rateStars) do
-        T.ok(dimOf(star), "star " .. index .. " starts dim")
+        T.ok(offOf(star), "star " .. index .. " starts as the off cell")
     end
 
-    -- Hovering star 3 colors stars 1..3 natural and leaves 4..5 dim.
+    -- Hovering star 3 lights stars 1..3 and leaves 4..5 as the off cell.
     ui.rateStars[3]:RunScript("OnEnter")
     for index, star in ipairs(ui.rateStars) do
         if index <= 3 then
-            local vc = star.starTex.vertexColor
-            T.ok(vc[1] == 1 and vc[2] == 1 and vc[3] == 1, "star " .. index .. " colors up to the hover")
+            T.ok(litOf(star), "star " .. index .. " lights up to the hover")
         else
-            T.ok(dimOf(star), "star " .. index .. " stays dim past the hover")
+            T.ok(offOf(star), "star " .. index .. " stays as the off cell past the hover")
         end
     end
 
-    -- Leaving dims everything again.
+    -- Leaving turns every star back to the off cell.
     ui.rateStars[3]:RunScript("OnLeave")
     for index, star in ipairs(ui.rateStars) do
-        T.ok(dimOf(star), "star " .. index .. " dims on leave")
+        T.ok(offOf(star), "star " .. index .. " returns to the off cell on leave")
     end
 
-    -- Hovering the first star colors only star 1.
+    -- Hovering the first star lights only star 1.
     ui.rateStars[1]:RunScript("OnEnter")
-    local vc1 = ui.rateStars[1].starTex.vertexColor
-    T.ok(vc1[1] == 1 and vc1[2] == 1 and vc1[3] == 1, "star 1 colors on its own hover")
-    T.ok(dimOf(ui.rateStars[2]), "star 2 stays dim")
+    T.ok(litOf(ui.rateStars[1]), "star 1 lights on its own hover")
+    T.ok(offOf(ui.rateStars[2]), "star 2 stays as the off cell")
     ui.rateStars[1]:RunScript("OnLeave")
 
     -- The click still rates and the row still flips to "Rated 2/5".
@@ -238,15 +238,31 @@ T.test("a tab refresh failure cannot surface from an unrelated control", functio
     T.clean(world)
 end)
 
-T.test("the rating stars use the bundled original star art", function()
-    -- The playtest asked for the FDJ-style golden star. FDJ's texture
-    -- is unlicensed, so Muber draws its own and bundles it; the test
-    -- above already proves the rate stars render Constants.StarIcon.
+T.test("the rate row survives a client without Texture:SetAtlas", function()
+    -- SetStar guards the atlas call, so a client without SetAtlas
+    -- shows the rate row with blank stars instead of erroring.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { noTextureSetAtlas = true })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    client.env.MuberDB.outgoing[1] = { driver = "Test A", whisperAddress = "Test A", portalCode = "SW",
+        price = 1, status = "Accepted", created = 0 }
+    ui:Refresh()
+    T.ok(ui.rateStars[1].shown, "the stars show without SetAtlas")
+    T.eq(ui.rateStars[1].starTex.atlas, nil, "no atlas is recorded without SetAtlas")
+    T.clean(world)
+end)
+
+T.test("the rating stars use the Auction House atlas pair", function()
+    -- The star is the Auction House favorite pair, drawn at 20x18 and
+    -- 13x12 in game, so the rate row and rating cells use its cells.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
 
-    T.eq(client.env.Muber.Constants.StarIcon, "Interface\\AddOns\\Muber\\Media\\Star.tga",
-        "the star icon is the bundled Media/Star.tga, not a Blizzard icon")
+    T.eq(client.env.Muber.Constants.StarAtlasLit, "auctionhouse-icon-favorite",
+        "the lit star is the Auction House favorite atlas")
+    T.eq(client.env.Muber.Constants.StarAtlasUnlit, "auctionhouse-icon-favorite-off",
+        "the unlit star is the Auction House favorite-off atlas")
     T.clean(world)
 end)

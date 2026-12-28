@@ -239,13 +239,13 @@ NS.Note01Icon = "Interface\\Icons\\inv_misc_note_01"
 -- wire never reads it.
 NS.RuneOfPortalsId = 17032
 
--- The star used by the Find-tab rate-driver row: original Muber-drawn art
--- bundled at Media/Star.tga. FDJ's golden star reads better than
--- the old Blizzard icon but its texture is unlicensed, so Muber draws its
--- own; a future replacement only swaps the file at the same path. The same
--- art is drawn for all five rating buttons. UI-only art, the wire never
--- reads it.
-NS.StarIcon = "Interface\\AddOns\\Muber\\Media\\Star.tga"
+-- The rating star: the Auction House favorite pair on sheet 3046538
+-- (interface/auctionframe/auctionhouse.blp), the same cells the AH
+-- draws at 20x18 and 13x12. The lit cell is a filled gold star and
+-- the off cell a grey outline, so ratings read lit/unlit without a
+-- vertex dim. UI-only art, the wire never reads it.
+NS.StarAtlasLit = "auctionhouse-icon-favorite"
+NS.StarAtlasUnlit = "auctionhouse-icon-favorite-off"
 
 -- The presence freshness window in seconds for UI state queries: a presence
 -- entry older than this reads as offline. Matches the sweep window in
@@ -460,7 +460,8 @@ Constants.DefaultRequestSoundKit = NS.DefaultRequestSoundKit
 Constants.DefaultAcceptSoundKit = NS.DefaultAcceptSoundKit
 Constants.DefaultDeclineSoundKit = NS.DefaultDeclineSoundKit
 Constants.MuberEatsIcons = NS.MuberEatsIcons
-Constants.StarIcon = NS.StarIcon
+Constants.StarAtlasLit = NS.StarAtlasLit
+Constants.StarAtlasUnlit = NS.StarAtlasUnlit
 Constants.CoinIcon = NS.CoinIcon
 Constants.HeaderIcon = NS.HeaderIcon
 Constants.NoteIcon = NS.NoteIcon

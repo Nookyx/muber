@@ -237,19 +237,13 @@ function UI:BuildFindRequestPanel(find)
     local resetWidth = RateLabelWidth(self.rateLabel, "Rate the ride:")
     self.rateLabel:SetWidth(resetWidth)
     self.rateStars = {}
-    -- the stars start dim and hovering star N colors stars
-    -- 1..N back to natural. The dim is a vertex color, not alpha: the
-    -- star silhouette stays fully opaque. The art is a texture child
-    -- rather than the button's normal texture because SetVertexColor
-    -- lives on textures, not on Buttons.
-    local STAR_DIM = 0.4
+    -- The stars start as the off cell and hovering star N lights
+    -- stars 1..N. The art is a texture child rather than the
+    -- button's normal texture because SetAtlas lives on textures,
+    -- not on Buttons.
     local function PaintStars(hovered)
         for index, star in ipairs(self.rateStars) do
-            if index <= hovered then
-                star.starTex:SetVertexColor(1, 1, 1)
-            else
-                star.starTex:SetVertexColor(STAR_DIM, STAR_DIM, STAR_DIM)
-            end
+            WidgetsMod.SetStar(star.starTex, index <= hovered)
         end
     end
     for rating = 1, 5 do
@@ -259,8 +253,7 @@ function UI:BuildFindRequestPanel(find)
         local starTex = star:CreateTexture(nil, "ARTWORK")
         starTex:SetSize(20, 20)
         starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
-        starTex:SetTexture(ConstantsMod.StarIcon)
-        starTex:SetVertexColor(STAR_DIM, STAR_DIM, STAR_DIM)
+        WidgetsMod.SetStar(starTex, false)
         star.starTex = starTex
         star:RegisterForClicks("LeftButtonUp")
         star:SetScript("OnClick", SafeClick(function()

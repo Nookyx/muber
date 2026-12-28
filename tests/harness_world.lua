@@ -173,7 +173,11 @@ function frameMeta:SetColorTexture(...)
     -- A solid fill replaces any atlas art on the same texture.
     self.atlas = nil
 end
-function frameMeta:SetTexture(path) self.texture = path end
+function frameMeta:SetTexture(path)
+    self.texture = path
+    -- A texture replaces any atlas art on the same region.
+    self.atlas = nil
+end
 function frameMeta:SetTexCoord(...) self.texCoords = { ... } end
 -- Atlas natural sizes for the atlases the addon draws, from the
 -- Forever atlas index. With useAtlasSize the client resizes the
@@ -187,8 +191,9 @@ local ATLAS_SIZES = {
 }
 function frameMeta:SetAtlas(atlas, useAtlasSize)
     self.atlas = atlas
-    -- Atlas art replaces any solid fill on the same texture.
+    -- Atlas art replaces any solid fill or texture on the same region.
     self.colorTexture = nil
+    self.texture = nil
     if useAtlasSize and ATLAS_SIZES[atlas] then
         self.width, self.height = ATLAS_SIZES[atlas][1], ATLAS_SIZES[atlas][2]
     end

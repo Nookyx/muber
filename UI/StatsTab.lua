@@ -199,9 +199,9 @@ function UI:RefreshStats()
     if reviews > 0 then
         local average = (tonumber(driver.reviewPoints) or 0) / reviews
         driverLines[#driverLines + 1] = { text = "Reviews received: " .. reviews ..
-            " (avg " .. string.format("%.1f", average) .. "/5)", icon = ConstantsMod.StarIcon }
+            " (avg " .. string.format("%.1f", average) .. "/5)", atlas = ConstantsMod.StarAtlasLit }
     else
-        driverLines[#driverLines + 1] = { text = "Reviews received: 0", icon = ConstantsMod.StarIcon }
+        driverLines[#driverLines + 1] = { text = "Reviews received: 0", atlas = ConstantsMod.StarAtlasLit }
     end
     driverLines[#driverLines + 1] = { text = "Muber Eats provided: " .. StatsCount(driver.muberEats),
         icon = ConstantsMod.MuberEatsIcons.Food }
@@ -302,8 +302,10 @@ function UI:RefreshStats()
                             icon:SetTexture(line.icon)
                             icon:Show()
                         elseif line.atlas then
-                            icon:SetAtlas(line.atlas)
-                            icon:Show()
+                            if type(icon.SetAtlas) == "function" then
+                                local ok = pcall(icon.SetAtlas, icon, line.atlas)
+                                if ok then icon:Show() end
+                            end
                         else
                             icon:Hide()
                         end

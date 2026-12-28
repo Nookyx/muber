@@ -135,16 +135,16 @@ function FindRows.CreateDriverRow(scrollChild, index)
     row.noteText:SetJustifyH("LEFT")
     row.noteText:Hide()
 
-    -- The driver's average rating: the bundled star beside the score, the
-    -- same pair the Favorites rows draw. Every listing row carries the
-    -- pair - a rated driver's star goes gold beside the average, an
-    -- unrated one dims the star grey beside a "No rating" label;
-    -- RefreshFind fills the tint and the text. The icon centers on the
-    -- 26px row and the text centers on the icon, one vertical line.
+    -- The driver's average rating: the Auction House star beside the
+    -- score, the same pair the Favorites rows draw. Every listing row
+    -- carries the pair - a rated driver gets the lit star beside the
+    -- average, an unrated one the off cell beside a "No rating"
+    -- label; RefreshFind fills the atlas and the text. The icon
+    -- centers on the 26px row and the text centers on the icon, one
+    -- vertical line.
     row.ratingIcon = row:CreateTexture(nil, "ARTWORK")
     row.ratingIcon:SetSize(RATING_ICON_SIZE, RATING_ICON_SIZE)
     row.ratingIcon:SetPoint("TOPLEFT", row, "TOPLEFT", RATING_COL_X, -(geo.FindRowHeight - RATING_ICON_SIZE) / 2)
-    row.ratingIcon:SetTexture(ConstantsMod.StarIcon)
     row.ratingIcon:Hide()
     row.ratingText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.ratingText:SetPoint("LEFT", row.ratingIcon, "RIGHT", 4, 0)

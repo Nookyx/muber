@@ -85,6 +85,18 @@ function Widgets.CreateLabel(parent, text, x, y, width, fontObject)
     return label
 end
 
+-- Rating star: the Auction House lit/off atlas pair. No second
+-- argument, so each caller's explicit SetSize stands (useAtlasSize
+-- would resize the icon to the atlas's 40x36). The vertex color
+-- resets to white so a pooled icon never keeps a stale tint. A
+-- missing or erroring SetAtlas draws nothing rather than erroring:
+-- there is no bundled texture fallback for this art.
+function Widgets.SetStar(tex, lit)
+    if not tex or type(tex.SetAtlas) ~= "function" then return end
+    local ok = pcall(tex.SetAtlas, tex, lit and ConstantsMod.StarAtlasLit or ConstantsMod.StarAtlasUnlit)
+    if ok and type(tex.SetVertexColor) == "function" then tex:SetVertexColor(1, 1, 1, 1) end
+end
+
 -- ScrollBox + MinimalScrollBar pair for the tab lists. The scrollable
 -- child keeps the rows' existing parenting (rows anchor to it), the
 -- managed visibility behavior hides the bar when the content fits,
