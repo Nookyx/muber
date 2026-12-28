@@ -468,8 +468,8 @@ T.test("the minimap badge shows pending, then accepted, then hides on completion
     T.eq(badge.shown, true, "accepted keeps the badge")
     T.eq(badge.atlas, client.env.Muber.MinimapLayout.AcceptedAtlas, "accepted wears the checkmark atlas")
     T.eq(badge.vertexColor[2], 1, "accepted is green")
-    T.eq(badge.width, client.env.Muber.MinimapLayout.BadgeSize, "accepted stays at badge size")
-    T.eq(badge.height, client.env.Muber.MinimapLayout.BadgeSize, "accepted stays at badge height")
+    T.eq(badge.width, client.env.Muber.MinimapLayout.AcceptedBadgeSize, "accepted draws at its larger badge size")
+    T.eq(badge.height, client.env.Muber.MinimapLayout.AcceptedBadgeSize, "accepted draws at its larger badge height")
 
     -- Completion moves the record to Completed: the badge clears
     -- with no extra state.
