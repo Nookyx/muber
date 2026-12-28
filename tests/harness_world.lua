@@ -170,10 +170,16 @@ function frameMeta:SetColorTexture(...)
         error("SetColorTexture needs colorR/G/B numbers", 2)
     end
     self.colorTexture = { ... }
+    -- A solid fill replaces any atlas art on the same texture.
+    self.atlas = nil
 end
 function frameMeta:SetTexture(path) self.texture = path end
 function frameMeta:SetTexCoord(...) self.texCoords = { ... } end
-function frameMeta:SetAtlas(atlas) self.atlas = atlas end
+function frameMeta:SetAtlas(atlas)
+    self.atlas = atlas
+    -- Atlas art replaces any solid fill on the same texture.
+    self.colorTexture = nil
+end
 function frameMeta:SetNormalAtlas(atlas) self.normalAtlas = atlas end
 function frameMeta:RegisterForClicks(...) self.clicksRegistered = { ... } end
 function frameMeta:GetText() return self.text end

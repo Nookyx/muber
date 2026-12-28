@@ -32,8 +32,8 @@ T.test("acceptance chimes the accept kit and decline the decline kit for the rid
 
     requestAndAnswer(world, driver, rider, "IF", false)
     T.eq(#rider.sounds, 1, "decline played exactly one sound")
-    T.eq(rider.sounds[1], rider.env.SOUNDKIT.IG_QUEST_CANCEL,
-        "decline played the quest-failed kit")
+    T.eq(rider.sounds[1], rider.env.SOUNDKIT.IG_QUEST_LOG_ABANDON_QUEST,
+        "decline played the quest-abandoned kit")
     T.clean(world)
 end)
 
@@ -45,7 +45,7 @@ T.test("the response chime plays for a non-mage rider", function()
     T.eq(rider.sounds[1], rider.env.SOUNDKIT.IG_QUEST_LIST_COMPLETE,
         "a warrior rider heard the acceptance")
     requestAndAnswer(world, driver, rider, "IF", false)
-    T.eq(rider.sounds[1], rider.env.SOUNDKIT.IG_QUEST_CANCEL,
+    T.eq(rider.sounds[1], rider.env.SOUNDKIT.IG_QUEST_LOG_ABANDON_QUEST,
         "a warrior rider heard the decline")
     T.clean(world)
 end)
@@ -83,8 +83,8 @@ T.test("a corrupt response kit falls back to the default", function()
     rider.env.MuberDB.settings.declineSoundKit = "NOT_A_KIT"
 
     requestAndAnswer(world, driver, rider, "IF", false)
-    T.eq(rider.sounds[1], rider.env.SOUNDKIT.IG_QUEST_CANCEL,
-        "an unknown decline kit fell back to the quest-failed default")
+    T.eq(rider.sounds[1], rider.env.SOUNDKIT.IG_QUEST_LOG_ABANDON_QUEST,
+        "an unknown decline kit fell back to the quest-abandoned default")
     T.clean(world)
 end)
 
@@ -135,7 +135,7 @@ T.test("response settings default on with the quest kits", function()
         "responseSound defaults on")
     T.eq(client.env.MuberDB.settings.acceptSoundKit, "IG_QUEST_LIST_COMPLETE",
         "acceptSoundKit defaults to quest complete")
-    T.eq(client.env.MuberDB.settings.declineSoundKit, "IG_QUEST_CANCEL",
-        "declineSoundKit defaults to the failed-quest kit")
+    T.eq(client.env.MuberDB.settings.declineSoundKit, "IG_QUEST_LOG_ABANDON_QUEST",
+        "declineSoundKit defaults to the quest-abandoned kit")
     T.clean(world)
 end)

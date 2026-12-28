@@ -9,7 +9,8 @@
 - Clients on different versions will not see each other until both are
   updated.
 - When a driver accepts or declines your request, you hear a distinct
-  chime for each outcome, and the minimap button shows a clock while
+  chime for each outcome (the decline chime uses the quest-abandoned
+  sound by default), and the minimap button shows an amber dot while
   your request waits and a checkmark once a ride is accepted. The
   Settings tab lets you pick both sounds and turn the alerts off.
 - You can whisper a rider straight from a request by clicking their

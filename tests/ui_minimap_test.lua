@@ -454,8 +454,9 @@ T.test("the minimap badge shows pending, then accepted, then hides on completion
     db.outgoing = { { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending", created = 0 } }
     badgeState(client)
     T.eq(badge.shown, true, "pending shows the badge")
-    T.eq(badge.atlas, client.env.Muber.MinimapLayout.PendingAtlas, "pending wears the clock atlas")
-    T.eq(badge.vertexColor[1], 1, "pending is amber")
+    T.eq(badge.atlas, nil, "pending uses no atlas art")
+    T.eq(badge.colorTexture[1], 1, "pending is a solid amber dot")
+    T.eq(badge.colorTexture[2], 0.82, "pending dot keeps the amber green")
 
     db.outgoing[1].status = "Accepted"
     badgeState(client)
@@ -488,8 +489,8 @@ T.test("accepted wins over pending and decline or cancel hides the badge", funct
 
     db.outgoing[2].status = "Declined"
     badgeState(client)
-    T.eq(badge.atlas, client.env.Muber.MinimapLayout.PendingAtlas,
-        "declining the accepted ride falls back to pending")
+    T.eq(badge.colorTexture[1], 1,
+        "declining the accepted ride falls back to the pending dot")
 
     db.outgoing[1].status = "Cancelled"
     badgeState(client)
@@ -515,5 +516,32 @@ T.test("the minimap tooltip counts pending and accepted rides", function()
     local joined = table.concat(parts, "\n")
     T.ok(joined:find("1 pending", 1, true), "tooltip counts the pending ride: " .. joined)
     T.ok(joined:find("1 accepted", 1, true), "tooltip counts the accepted ride: " .. joined)
+    T.clean(world)
+end)
+
+T.test("emptying the outgoing list hides the badge and clears the tooltip counts", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local db = client.env.MuberDB
+    db.outgoing = {
+        { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending", created = 0 },
+        { driver = "Al Bo", portalCode = "UC", price = 3, status = "Accepted", created = 0 },
+    }
+    local badge = badgeState(client)
+    T.eq(badge.shown, true, "badge shows with waiting and accepted rides")
+
+    db.outgoing = {}
+    badge = badgeState(client)
+    T.eq(badge.shown, false, "badge hides once every outgoing record is gone")
+    local button = client.env.Muber.MinimapButton.button
+    button:GetScript("OnEnter")(button)
+    local parts = {}
+    for _, line in ipairs((client.env.GameTooltip and client.env.GameTooltip.lines) or {}) do
+        parts[#parts + 1] = tostring(line[1])
+    end
+    local joined = table.concat(parts, "\n")
+    T.ok(not joined:find("pending", 1, true), "tooltip drops the pending count: " .. joined)
+    T.ok(not joined:find("accepted", 1, true), "tooltip drops the accepted count: " .. joined)
     T.clean(world)
 end)

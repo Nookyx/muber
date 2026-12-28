@@ -691,7 +691,7 @@ local function NewClient(world, name, opts)
         ITEM_REPAIR = 117,
         JEWEL_CRAFTING_FINALIZE = 118,
         FISHING_REEL_IN = 119,
-        IG_QUEST_CANCEL = 120,
+        IG_QUEST_LOG_ABANDON_QUEST = 121,
     }
     -- PlaySound records the kit id so tests can prove the request sound
     -- fires (and, via the setting, that it stays silent when disabled).

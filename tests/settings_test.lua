@@ -271,7 +271,7 @@ T.test("the sound list is the curated era-appropriate notification set", functio
         "ALARM_CLOCK_WARNING_1", "ALARM_CLOCK_WARNING_2",
         "ALARM_CLOCK_WARNING_3", "MAP_PING", "IG_CHAT_SCROLL_DOWN",
         "ITEM_REPAIR", "JEWEL_CRAFTING_FINALIZE", "FISHING_REEL_IN",
-        "IG_QUEST_CANCEL",
+        "IG_QUEST_LOG_ABANDON_QUEST",
     }
     T.eq(#kits, #expected, "the list carries exactly the curated kits")
     for i, kit in ipairs(expected) do
@@ -433,10 +433,36 @@ T.test("the response-sound row and both kit pickers exist for a non-driver", fun
     T.eq(ui.acceptSoundMenuButton.text, "Quest Complete",
         "the accept picker reads the quest-complete default")
     T.ok(ui.declineSoundMenuButton, "the decline picker exists for a rider")
-    T.eq(ui.declineSoundMenuButton.text, "Quest Failed",
+    T.eq(ui.declineSoundMenuButton.text, "Quest Abandoned",
         "the decline picker reads the quest-failed default")
     T.ok(ui.acceptSoundPlayButton, "the accept Play button exists for a rider")
     T.ok(ui.declineSoundPlayButton, "the decline Play button exists for a rider")
+    T.clean(world)
+end)
+
+T.test("the response pickers sit on indented subrows under the toggle", function()
+    local world = T.newWorld()
+    local client = world:addClient("W", { class = "Warrior" })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    ui:SelectTab("settings")
+
+    T.ok(ui.acceptSoundLabel, "the accept picker carries a label")
+    T.eq(ui.acceptSoundLabel.text, "accepted:", "the accept subrow is labelled")
+    T.eq(ui.acceptSoundLabel.points[1][1], "LEFT", "the accept label anchors LEFT")
+    T.eq(ui.acceptSoundLabel.points[1][2], ui.acceptSoundMenuButton,
+        "the accept label anchors to its menu button")
+    T.eq(ui.acceptSoundLabel.points[1][5], 0, "the accept label rides the button's vertical center")
+    T.ok(ui.declineSoundLabel, "the decline picker carries a label")
+    T.eq(ui.declineSoundLabel.text, "declined:", "the decline subrow is labelled")
+    T.eq(ui.declineSoundLabel.points[1][2], ui.declineSoundMenuButton,
+        "the decline label anchors to its menu button")
+    T.eq(ui.responseSoundCheck.points[1][5] - ui.acceptSoundMenuButton.points[1][5], 28,
+        "the accept picker sits one row pitch below the toggle")
+    T.eq(ui.acceptSoundMenuButton.points[1][5] - ui.declineSoundMenuButton.points[1][5], 28,
+        "the decline picker sits one row pitch below the accept picker")
+    T.eq(ui.declineSoundMenuButton.points[1][5] - ui.autoJoinCheck.points[1][5], 28,
+        "auto-join follows the decline picker at one row pitch")
     T.clean(world)
 end)
 
@@ -480,7 +506,7 @@ T.test("the response-sound row exists for a driver alongside the request row", f
     T.ok(ui.responseSoundCheck, "the response row exists for a driver too")
     T.eq(ui.acceptSoundMenuButton.text, "Quest Complete",
         "the accept picker defaults to quest complete for a driver")
-    T.eq(ui.declineSoundMenuButton.text, "Quest Failed",
+    T.eq(ui.declineSoundMenuButton.text, "Quest Abandoned",
         "the decline picker defaults to quest failed for a driver")
     T.clean(world)
 end)

@@ -149,10 +149,9 @@ NS.MinimapLayout = {
                           -- stays 20px, so the icon fills it exactly
     PressedIconSize = 18, -- LibDBIcon-style press shrink while held, same 2px
                           -- step as the FDJ recipe
-    -- Response badge on the corner of the button: a clock while a
-    -- request waits, a checkmark while a ride is accepted.
+    -- Response badge on the corner of the button: a solid dot while
+    -- a request waits, a checkmark while a ride is accepted.
     BadgeSize = 14,
-    PendingAtlas = "clock-icon",
     AcceptedAtlas = "checkmark-minimal",
 }
 
@@ -282,14 +281,13 @@ NS.RequestSounds = {
     { label = "Repair", kit = "ITEM_REPAIR" },
     { label = "Craft Done", kit = "JEWEL_CRAFTING_FINALIZE" },
     { label = "Fishing", kit = "FISHING_REEL_IN" },
-    -- The quest-failure sting: no dedicated failed-quest kit exists
-    -- in the Forever SoundKit table, so the quest-cancel kit carries
-    -- the decline default.
-    { label = "Quest Failed", kit = "IG_QUEST_CANCEL" },
+    -- The quest-abandon sting, the sound the client plays when a
+    -- quest is abandoned: the decline default.
+    { label = "Quest Abandoned", kit = "IG_QUEST_LOG_ABANDON_QUEST" },
 }
 NS.DefaultRequestSoundKit = "IG_PLAYER_INVITE"
 NS.DefaultAcceptSoundKit = "IG_QUEST_LIST_COMPLETE"
-NS.DefaultDeclineSoundKit = "IG_QUEST_CANCEL"
+NS.DefaultDeclineSoundKit = "IG_QUEST_LOG_ABANDON_QUEST"
 
 NS.Defaults = {
     schemaVersion = 2,

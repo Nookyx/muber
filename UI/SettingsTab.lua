@@ -138,20 +138,20 @@ function UI:BuildSettingsTab(addTab)
     responseLabel:ClearAllPoints()
     responseLabel:SetPoint("LEFT", self.responseSoundCheck, "RIGHT", 4, 0)
 
-    -- The accept kit picker rides the toggle's row, right of the
-    -- label (the Appearance row shape): the label ends at 602, the
-    -- menu takes 620..796 and Play follows at 808, all inside the
-    -- 1228px content width. Sharing the row keeps the Settings tab
-    -- inside the fixed window height.
-    self.acceptSoundButtonX, self.acceptSoundButtonY = 620, y
-    self.acceptSoundPlayButton = CreateButton(settings, "Play", 808, y, 70, 24, function()
+    -- The accept kit picker on its own subrow under the toggle:
+    -- an "accepted:" label indented to the toggle label, the menu
+    -- at 140..308 and Play at 320, inside the 1228px content width.
+    self.acceptSoundLabel = CreateLabel(settings, "accepted:", 42, y - SETTINGS_ROW_PITCH + 2, 80, "GameFontHighlight")
+    self.acceptSoundButtonX, self.acceptSoundButtonY = 140, y - SETTINGS_ROW_PITCH
+    self.acceptSoundPlayButton = CreateButton(settings, "Play", 320, y - SETTINGS_ROW_PITCH, 70, 24, function()
         ServicesMod.PlayResponseSoundTest(ServicesMod.ResolveAcceptSoundKit())
     end, "Play the chosen acceptance chime now.")
-    y = y - SETTINGS_ROW_PITCH
+    y = y - 2 * SETTINGS_ROW_PITCH
 
-    -- The decline kit picker on its own row, Play beside it.
-    self.declineSoundButtonX, self.declineSoundButtonY = 42, y
-    self.declineSoundPlayButton = CreateButton(settings, "Play", 250, y, 70, 24, function()
+    -- The decline kit picker on the next subrow, same shape.
+    self.declineSoundLabel = CreateLabel(settings, "declined:", 42, y + 2, 80, "GameFontHighlight")
+    self.declineSoundButtonX, self.declineSoundButtonY = 140, y
+    self.declineSoundPlayButton = CreateButton(settings, "Play", 320, y, 70, 24, function()
         ServicesMod.PlayResponseSoundTest(ServicesMod.ResolveDeclineSoundKit())
     end, "Play the chosen decline chime now.")
     y = y - SETTINGS_ROW_PITCH
@@ -243,8 +243,8 @@ function UI:BuildSettingsTab(addTab)
     -- The installed version first, directly under the Diagnostics
     -- buttons, then the grey presence explanation below it. The
     -- footer wraps to two lines at SETTINGS_WIDTH; the Modern card
-    -- bottom (y - 112) still clears its end.
-    self.versionLabel = CreateLabel(settings, "Installed version: " .. ConstantsMod.Version, 12, y - 48, 300, "GameFontHighlight")
+    -- bottom (y - 88) still clears its end.
+    self.versionLabel = CreateLabel(settings, "Installed version: " .. ConstantsMod.Version, 12, y - 36, 300, "GameFontHighlight")
     self.versionLabel:SetWordWrap(false)
     -- The old footer paragraph, moved here as wrapped grey help text.
     -- It explains the network concepts once, on the tab about them.
@@ -253,7 +253,7 @@ function UI:BuildSettingsTab(addTab)
     -- it right after the request flow.
     local footer = CreateLabel(settings,
         "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery.",
-        12, y - 68, SETTINGS_WIDTH, "GameFontDisable")
+        12, y - 56, SETTINGS_WIDTH, "GameFontDisable")
     footer:SetWordWrap(true)
     self.networkFooter = footer
 
@@ -277,8 +277,9 @@ function UI:BuildSettingsTab(addTab)
         -- One raised card for the whole tab: 8px above the Network
         -- header so the heading sits clearly inside it (the header
         -- is only 12px below the content top, so the card stays
-        -- inside the content frame), ending 24px below the version
-        -- label's top so the label clears the bottom strip, inset
+        -- inside the content frame), ending 32px below the footer
+        -- label's top so both footer lines clear the bottom strip,
+        -- inset
         -- 4px on the left and right of the content so no text or
         -- control sits on the border. No inter-section dividers:
         -- the section headers carry the grouping. Drawn last on
@@ -286,7 +287,7 @@ function UI:BuildSettingsTab(addTab)
         -- CreateBoxedPanel takes a positive height measured
         -- downward from the top.
         local cardTop = networkHeaderY + 8
-        local cardBottom = y - 112
+        local cardBottom = y - 88
         self.settingsCard = WidgetsMod.CreateBoxedPanel(settings, 4, cardTop, 1240, cardTop - cardBottom, nil)
     end
 end
@@ -300,7 +301,7 @@ end
 -- label's midpoint with the button's. Callers supply the options
 -- and the saved-value accessors; the dropdown, button and label
 -- fields are stored under the given names.
-function UI:BuildSettingsDropdown(settings, x, y, width, options, getKey, setKey, tooltip, dropdownField, buttonField, labelField)
+function UI:BuildSettingsDropdown(settings, x, y, width, options, getKey, setKey, tooltip, dropdownField, buttonField, labelField, labelOffset)
     local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, width, options, getKey, setKey, tooltip,
         { position = { x, y } })
     self[dropdownField] = dropdown
@@ -309,10 +310,12 @@ function UI:BuildSettingsDropdown(settings, x, y, width, options, getKey, setKey
         -- Center the label on the button by midpoint: a LEFT anchor
         -- takes its vertical center from the control's vertical
         -- center, with no hand-computed font offset (the rule for
-        -- every control+label pair).
+        -- every control+label pair). The default offset leaves room
+        -- for the longer "Appearance" word; short subrow labels sit
+        -- closer to their menu.
         self[labelField]:ClearAllPoints()
         self[labelField]:SetWidth(100)
-        self[labelField]:SetPoint("LEFT", dropdown.button, "LEFT", -108, 0)
+        self[labelField]:SetPoint("LEFT", dropdown.button, "LEFT", labelOffset or -108, 0)
     end
 end
 
@@ -367,7 +370,7 @@ end
 -- one grounded kit per row. Picking one saves it and auditions it:
 -- hearing the chime is how the choice lands. The Menu manager
 -- closes it on select, re-click, click-away and ESC.
-local function BuildKitPopup(self, settings, x, y, dropdownField, buttonField, getKey, setKey, tooltip)
+local function BuildKitPopup(self, settings, x, y, dropdownField, buttonField, getKey, setKey, tooltip, labelField, labelOffset)
     local options = {}
     for _, entry in ipairs(ConstantsMod.RequestSounds) do
         options[#options + 1] = { key = entry.kit, label = entry.label }
@@ -378,7 +381,7 @@ local function BuildKitPopup(self, settings, x, y, dropdownField, buttonField, g
             setKey(kit)
             if NS.UI then NS.UI:Refresh() end
         end,
-        tooltip, dropdownField, buttonField)
+        tooltip, dropdownField, buttonField, labelField, labelOffset)
 end
 
 function UI:BuildSoundPopup(settings, x, y)
@@ -398,7 +401,8 @@ function UI:BuildAcceptSoundPopup(settings, x, y)
             MuberDB.settings.acceptSoundKit = kit
             ServicesMod.PlayResponseSoundTest(kit)
         end,
-        "Choose the chime that plays when a driver accepts your request.")
+        "Choose the chime that plays when a driver accepts your request.",
+        "acceptSoundLabel", -88)
 end
 
 function UI:BuildDeclineSoundPopup(settings, x, y)
@@ -408,7 +412,8 @@ function UI:BuildDeclineSoundPopup(settings, x, y)
             MuberDB.settings.declineSoundKit = kit
             ServicesMod.PlayResponseSoundTest(kit)
         end,
-        "Choose the chime that plays when a driver declines your request.")
+        "Choose the chime that plays when a driver declines your request.",
+        "declineSoundLabel", -88)
 end
 
 -- Sync a picker to the saved kit: the menu button reads the resolved
