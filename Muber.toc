@@ -36,6 +36,7 @@ UI/FindRequestPanel.lua
 UI/FindTab.lua
 UI/FavoritesTab.lua
 UI/PortalsTab.lua
+UI/PortalsRequests.lua
 UI/StatsTab.lua
 UI/SettingsTab.lua
 UI/MinimapButton.lua
