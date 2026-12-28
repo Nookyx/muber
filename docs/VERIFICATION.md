@@ -241,6 +241,7 @@ history; this table keeps one outcome line per session.
 | 0.20.1-beta.14 | Partial pass | Pending clock confirmed. Fixed: both badges at BadgeSize. | Checkmark leaked at natural size; re-proof outstanding. |
 | 0.20.1-beta.14 | Partial pass | Checkmark at 14px inside the border but too small. Fixed to `AcceptedBadgeSize` 20. | Re-proof outstanding. |
 | 0.20.1-beta.14 | Partial pass | Checkmark at 20px confirmed; all single-client Sec. 32 rows confirmed. | Only blocked row left: switch-off chime silence. MUB-139 rider-side/Paid flip blocked. |
+| 0.20.1-beta.15 | Partial pass | MUB-140 Sec. 33 driver side: reason menu, pick, driver print, row leaves. | Rider-side print blocked (trial second client). |
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -387,7 +388,7 @@ Combined with section 31: the same seed build carries both features.
 
 ## 33. Decline reasons (MUB-140, pending in-game)
 
-- [ ] Offer Rides, seeded pending request: clicking Decline opens a
+- [x] Offer Rides, seeded pending request: clicking Decline opens a
       menu with five reasons (Busy, Wrong zone, No runes, Changed mind,
       Other); picking one prints the driver line with that code in
       parentheses and the row leaves the active list.

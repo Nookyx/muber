@@ -2,8 +2,9 @@
 
 Status: **awaiting confirmation**. The rider request note was
 dropped; decline reasons remain. The picker is decided: Decline
-opens a reason menu. Implemented and offline-tested; in-game proof
-is outstanding (VERIFICATION.md section 33).
+opens a reason menu. Implemented and offline-tested; the driver
+side is confirmed on 0.20.1-beta.15 and the rider-side print is
+still outstanding (VERIFICATION.md section 33).
 
 ## Requirement
 
