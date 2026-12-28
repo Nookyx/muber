@@ -14,6 +14,11 @@
   apart only by their buttons. The Requests heading row is gone; the
   Offer Rides tab counter now shows the total, accepted included,
   since accepted rides still need casting and payment.
+- Every tab now starts its first row at the same height, so switching
+  tabs no longer shifts the content by a couple of pixels.
+- Statistics icons now match their other uses: the rider Accepted
+  count carries the green checkmark from the minimap, and the
+  request counts carry a sealed letter instead of a note.
 
 ## 0.20.1-beta.15
 

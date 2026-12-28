@@ -406,3 +406,11 @@ Combined with section 31: the same seed build carries both features.
       directly under the separator with Accepted / Pending headers.
       The Offer Rides tab counter shows the total (accepted plus
       pending), including when only accepted rides remain.
+- [ ] First-row alignment: switch between Request a Ride, Offer
+      Rides, Favorites, Statistics, and Settings; the first row of
+      each tab starts at the same height, and the Find sort row,
+      headers, and list still clear each other as above.
+- [ ] Statistics: the rider Accepted row carries the green checkmark
+      (the same art as the minimap's accepted-ride badge), and the
+      Requests sent / Acceptance rate rows carry a sealed-letter
+      icon, not a note sheet.
