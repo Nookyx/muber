@@ -269,3 +269,64 @@ the closable leg. This section has not been run in any session since
    "Connected" - the pause never overrides the manual disconnect.
 5. Regression sweep: no Lua errors on load or tab switching; all five tabs
    render; the Find status row and toggle behave as in recent rounds.
+
+## 28. W-list lockdown, transport and hardening proof (MUB-91..103, MUB-111)
+
+Single client A where a leg allows it; the two-client legs stay blocked
+while client B is a trial account whose sends never reach A and A has
+no portal spells. Every item below was implemented and proven offline
+(harness tests); this section is the in-game confirmation only.
+
+1. MUB-91 (W-01) invite deferral. Seed the incoming set (`/muber seed`),
+   enter combat, then accept a seeded incoming request. No Lua errors
+   during combat and no invite attempt fires while locked; after combat
+   ends the deferred invite runs (a "not found" chat line for the seeded
+   name is acceptable, a protected-frame error is not).
+2. MUB-92 (W-02) pure-read status. Run `/muber status` and refresh the
+   Settings tab repeatedly, in and out of combat: no Lua errors, the
+   channel id and `joined` state in `/muber debug` do not churn, and no
+   chat frame visibly flickers.
+3. MUB-93 (W-03) coalesced combat-aware refresh. Enter combat with the
+   window open, send a burst of channel chat, and confirm no Muber Lua
+   errors; tab content updates only after combat ends.
+4. MUB-94 (W-04) hard-fail window. If `/muber debug` ever shows
+   `LISTEN-ONLY` (`cantSend`), confirm Muber keeps listening and retries
+   after the probe interval instead of dropping the channel. Forcing a
+   server rejection (result codes 5/7/12 are exempt from the window) is
+   not possible single-client; that sub-leg stays offline-proven only.
+5. MUB-95 (W-05) delivery only on send success. `/muber disconnect`,
+   then request a seeded Find listing: no error and no outgoing record
+   claims delivery while disconnected. `/muber on` rejoins and the
+   queued request flushes.
+6. MUB-97 (W-07) layout tokens. All five tabs render at the window's
+   native size with no overlapping controls and no clipped text,
+   including the worst-case seeded rows (25-char names, 29.97g total).
+7. MUB-98 (W-08) auto-join gate. Settings: turn auto-join off, fire a
+   channel event (any channel chat) and confirm no re-join; turn it back
+   on and confirm the next event joins again.
+8. MUB-99 (W-09) heartbeat rotation. Blocked: needs an online provider
+   and a whisper-capable rider so the heartbeat cap can be observed
+   rotating past alphabetically-late riders. Offline cursor-rotation
+   tests stand until a non-trial second account is available.
+9. MUB-100 (W-10) incoming throttle and claimed price. Local leg:
+   seeded incoming rows show the claimed price but accepting one never
+   enforces payment (payment stays manual in-game). The per-sender
+   throttle sub-leg needs a sending client and stays blocked.
+10. MUB-101 (W-11) whisper listing TTL. Blocked: a whisper-delivered
+    listing must stay requestable for 660s while a channel listing
+    expires at 150s; needs a second client whispering a listing.
+    Offline `ListingTTLFor` tests stand until then.
+11. MUB-102 (W-12) payment heuristic. With a seeded incoming request
+    pending, gain gold by any unrelated means (quest turn-in, vendor
+    sale): no payment-credited print and no state change for the
+    request. The gold gain alone must never credit the rider.
+12. MUB-103 (W-13) lockdown consistency. In combat, switch tabs,
+    toggle the minimap button and try to open the window: no Lua
+    errors; opening defers with a chat line until combat ends, then the
+    window appears.
+13. MUB-111 (W-21) hardening. Accept a seeded incoming request and
+    confirm the accept chat print ("accepted. Join their party or
+    invite them...") appears once. Field-count and 250-byte Unpack
+    rejection stay offline-proven (no in-game way to inject a bad
+    packet single-client); heartbeat jitter re-roll is covered by the
+    offline tests.
