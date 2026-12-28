@@ -250,6 +250,8 @@ Record results below when run:
 
 | WoW Forever (Interface 16001), Muber 0.20.1-beta.14 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | MUB-142 section 32: Settings subrows and Quest Abandoned Play confirmed; accepted checkmark and tooltip counts confirmed; badge clears on empty outgoing and re-seeds at 1 pending, 15 accepted. Pending badge failed: solid amber square covering the button (size left over from the accepted atlas). MUB-139 section 31: 4a pending has no Complete, 4b paid Accepted shows Unpaid and Complete removes the row, 4c free ride shows no marker and completes. Blocked unchanged: 4d rider-side completion and Paid flip, two-client accept/decline chime, non-Mage rider leg (B trial restriction). |
 
+| WoW Forever (Interface 16001), Muber 0.20.1-beta.14 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Pending badge re-test: clock rendered in the corner rather than centered like the checkmark, and read green-ish from the natively green clock art. Fixed to a centered neutral-grey `perks-clock` with the amber tint; re-proof outstanding. Everything else from round 2 stays confirmed. |
+
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -378,11 +380,12 @@ Combined with section 31: the same seed build carries both features.
       button replays its saved kit.
 - [ ] Minimap badge, outgoing rides only (the badge never reads
       incoming): paste the Pending `/run` line alone and expect a
-      small amber clock in the corner (not a square, not covering
-      the button); paste the Accepted line and expect the green
-      checkmark with a tooltip counting 1 pending, 1 accepted
-      (checkmark half confirmed; pending half re-proof after the
-      size fix).
+      small amber clock centered on the button like the checkmark
+      (not in the corner, not a square, not covering the button,
+      and amber rather than green); paste the Accepted line and
+      expect the green checkmark with a tooltip counting 1 pending,
+      1 accepted (checkmark half confirmed; pending half re-proof
+      after the center and tint fixes).
 - [x] Badge clears on outgoing status change: set the seeded
       outgoing ride to `Completed` (or empty `MuberDB.outgoing` with
       `/run MuberDB.outgoing={}; Muber.UI:Refresh()`) and confirm

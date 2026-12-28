@@ -54,16 +54,18 @@ work for every class, not only Mages.
    The driver gets no chime on clicking Accept/Decline. Every `N`
    alerts as a decline; unavailable refusals stay distinguished by
    the chat text only. The completion packet `E` gets no chime.
-4. **Minimap badge, status-computed.** A badge texture on the
-   minimap button: an amber `clock-icon` atlas at `BadgeSize` while
-   any outgoing record is `Pending` or `Queued`; checkmark atlas,
-   green, at its natural size while any is `Accepted`; hidden
-   otherwise. The clock art has a transparent background, but the
-   first cut drew it at natural size, leaking past the button
-   ring; the second cut used a solid fill, which kept the
-   checkmark's oversized texture and covered the button. The
-   current shape resets the size before drawing the clock, without
-   `useAtlasSize`. `Refresh()` derives the state from
+4. **Minimap badge, status-computed.** A badge texture centered on
+   the minimap button: an amber `perks-clock` atlas at `BadgeSize`
+   while any outgoing record is `Pending` or `Queued`; checkmark
+   atlas, green, at its natural size while any is `Accepted`; hidden
+   otherwise. The clock art is neutral grey with a transparent
+   background, so the amber tint reads amber. The first cut drew a
+   natively green clock at natural size in the corner, leaking
+   past the button ring; the second cut used a solid fill, which
+   kept the checkmark's oversized texture and covered the button.
+   The current shape resets the size before drawing the clock,
+   without `useAtlasSize`, and anchors it CENTER like the
+   checkmark. `Refresh()` derives the state from
    `MuberDB.outgoing` each call, so `Completed` (MUB-139),
    `Cancelled`, `Declined` and `Expired` clear it automatically.
    Paid/Unpaid is never encoded in the badge. The tooltip lists
@@ -115,11 +117,21 @@ outgoing and on re-seed, and the MUB-139 driver legs 4a to 4c.
 Failed: the pending badge rendered as a square amber texture
 covering the whole button. Root cause: the accepted checkmark
 draws at its natural 30x29 atlas size, and the solid-fill pending
-branch never reset the size. Fixed by drawing the transparent
-`clock-icon` atlas at `BadgeSize` after an explicit `SetSize`,
-without `useAtlasSize`; the harness now models `SetAtlas` resizing
-so the regression test can see it. Outstanding: pending clock
-re-proof, plus the blocked two-client chime and non-Mage legs.
+branch never reset the size. Fixed by drawing a transparent clock atlas at `BadgeSize` after
+an explicit `SetSize`, without `useAtlasSize`; the harness now
+models `SetAtlas` resizing so the regression test can see it.
+Outstanding: pending clock re-proof, plus the blocked two-client
+chime and non-Mage legs.
+
+## Playtest round 3 (0.20.1-beta.14 seed build)
+
+Failed: the pending clock sat in the corner instead of centered
+like the checkmark, and read green-ish. Root causes: the badge
+was anchored `TOPRIGHT` and the `clock-icon` art is natively
+green, so the amber vertex tint still read green. Fixed by
+centering the badge on the button and switching to the neutral
+grey `perks-clock` art. Outstanding: pending badge re-proof,
+plus the blocked two-client chime and non-Mage legs.
 
 ## Gates
 
