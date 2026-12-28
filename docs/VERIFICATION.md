@@ -416,3 +416,23 @@ Combined with section 31: the same seed build carries both features.
       Acceptance rate row carries the inv_misc_note_01 note icon.
       The Portal Service line and both Filters labels start at the
       same height as the other tabs' first rows.
+
+## 35. Scrollbars, status-row button, rating star, search inputs (MUB-146, MUB-149, MUB-148, MUB-147, pending in-game)
+
+- [ ] Thin scroll bar on Find, Favorites and Offer Rides requests:
+      hidden when the list fits, appears when it overflows; wheel and
+      drag move smoothly, and the position survives a refresh that
+      changes the list. Both appearances.
+- [ ] Offer Rides: Start offering sits on the status row right after
+      the status text, centred on the row; a short status line pulls
+      it left, the longest line (no portal learned) keeps it clear of
+      the Rune block. Requests show thirteen rows. Both appearances.
+- [ ] Ratings use the Auction House star: filled gold beside a score,
+      grey outline where unrated, in Find and Favorites rows, the
+      rate-driver stars (hover lights up to the star, leaving resets),
+      and the Statistics reviews line. Both appearances.
+- [ ] Find and Favorites search boxes: placeholder inside the box,
+      magnifier brightens on focus, round x appears with text and
+      hides when empty or on focus loss with empty text, clicking x
+      clears and refilters, typing filters live, Enter clears focus.
+      Both appearances.
