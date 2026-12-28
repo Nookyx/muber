@@ -428,3 +428,13 @@ Combined with section 31: the same seed build carries both features.
       grey outline where unrated, in Find and Favorites rows, the
       rate-driver stars (hover lights up to the star, leaving resets),
       and the Statistics reviews line. Both appearances.
+- [ ] Offer Rides Portal Service row lines up with the first rows of
+      Find and Favorites (compare against "Filters:" / "Favorites:")
+      on both appearances; the Modern offer form ends inside the
+      window, with the Driver note row and card clear of the bottom
+      edge.
+- [ ] Rate-driver stars are smaller than before and sit centred on
+      the label; a Favorites row's rating value is vertically centred
+      on its star.
+- [ ] Favorites remove icon is the shared close X, drawn at its
+      natural size, and still removes the favorite.
