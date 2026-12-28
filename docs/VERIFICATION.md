@@ -252,6 +252,8 @@ Record results below when run:
 
 | WoW Forever (Interface 16001), Muber 0.20.1-beta.14 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Pending badge re-test: clock rendered in the corner rather than centered like the checkmark, and read green-ish from the natively green clock art. Fixed to a centered neutral-grey `perks-clock` with the amber tint; re-proof outstanding. Everything else from round 2 stays confirmed. |
 
+| WoW Forever (Interface 16001), Muber 0.20.1-beta.14 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Pending clock confirmed: centered, amber, transparent. Accepted checkmark failed: natural 30x29 atlas size leaked top right past the border. Fixed to `BadgeSize` for both badges; checkmark re-proof outstanding. |
+
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -380,12 +382,11 @@ Combined with section 31: the same seed build carries both features.
       button replays its saved kit.
 - [ ] Minimap badge, outgoing rides only (the badge never reads
       incoming): paste the Pending `/run` line alone and expect a
-      small amber clock centered on the button like the checkmark
-      (not in the corner, not a square, not covering the button,
-      and amber rather than green); paste the Accepted line and
-      expect the green checkmark with a tooltip counting 1 pending,
-      1 accepted (checkmark half confirmed; pending half re-proof
-      after the center and tint fixes).
+      small amber clock centered on the button (confirmed: centered,
+      amber, transparent); paste the Accepted line and expect a
+      small green checkmark centered on the button, not leaking
+      past the ring, with a tooltip counting 1 pending, 1 accepted
+      (accepted half re-proof after the size fix).
 - [x] Badge clears on outgoing status change: set the seeded
       outgoing ride to `Completed` (or empty `MuberDB.outgoing` with
       `/run MuberDB.outgoing={}; Muber.UI:Refresh()`) and confirm
