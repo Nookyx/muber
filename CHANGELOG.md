@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.20.1-beta.7
+
+- The hidden rune motif behind the window is removed; the window
+  renders as before. No wire or saved-variable change.
+- Internal: no other behavior change. The channel code paths now call
+  `NS.Net.Channel` directly, the harness enforces combat lockdown,
+  and the static checks and release workflow were hardened. No wire
+  or saved-variable change.
+
 ## 0.20.1-beta.6
 
 - `/muber price` now accepts decimal prices (for example `0.50`),

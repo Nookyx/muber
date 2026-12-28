@@ -6,7 +6,7 @@ _G.Muber = NS
 local Constants = NS.Module("Core.Constants", {})
 NS.Constants = Constants
 
-NS.Version = "0.20.1-beta.6"
+NS.Version = "0.20.1-beta.7"
 NS.ProtocolVersion = "1" -- wire field-layout gate; Inbox drops version mismatches.
 NS.AddonMessagePrefix = "MUBER" -- Intentionally distinct from Wuber's WUBER prefix.
 NS.NetworkChannel = "MuberNet" -- Muber's own hidden channel; independent from WuberNet.
