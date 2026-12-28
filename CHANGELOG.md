@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.20.1-beta.18
+
+- The driver lists, favorites, and Offer Rides requests now scroll with
+  the thin scroll bar used across the game UI, which appears only when
+  the list overflows and stays where you left it when the list changes.
+- On Offer Rides, Start offering now sits on the same row as the
+  offering status, right after the status text, and the requests list
+  below it shows one more row.
+- Ratings now use the Auction House star: a filled gold star beside a
+  score, and a grey outline star where there is no rating yet, including
+  when rating a driver after a ride and in Statistics.
+- The Find and Favorites search boxes now look like the game's own
+  search fields, with a magnifying glass, a placeholder inside the box,
+  and a round x that clears the search as you type.
+
 ## 0.20.1-beta.17
 
 - Request a Ride now has a Sort dropdown beside Favorites first, on
