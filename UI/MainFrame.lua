@@ -346,29 +346,6 @@ function UI:Show()
         shadow:SetColorTexture(0, 0, 0, 0.35)
         shadow:Show()
         self.shadowTex = shadow
-        -- Rune motif behind the tab content, from the bundled star
-        -- texture. The theme owns its tint, and the layer stays ARTWORK
-        -- (a BACKGROUND child draws under the template's InsetBg art).
-        -- Built and themed but hidden: the motif is not wanted on the
-        -- window for now, yet the build and theme tokens stay in place
-        -- so it can be drawn again without new plumbing. Show() here
-        -- re-enables it.
-        if modern then
-            self.runeTex = nil
-        else
-            local runeSize = math.floor(FRAME_WIDTH * 0.5)
-            local rune = frame:CreateTexture(nil, "ARTWORK")
-            rune:SetSize(runeSize, runeSize)
-            rune:SetPoint("CENTER", frame, "CENTER")
-            rune:SetTexture(ConstantsMod.StarIcon)
-            local runeColor = ThemeMod.Rune()
-            if type(rune.SetVertexColor) == "function" then
-                rune:SetVertexColor(runeColor[1], runeColor[2], runeColor[3])
-            end
-            rune:SetAlpha(runeColor[4])
-            rune:Hide()
-            self.runeTex = rune
-        end
         frame:SetPoint("CENTER")
         frame:SetMovable(true)
         frame:EnableMouse(true)

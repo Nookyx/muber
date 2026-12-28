@@ -21,7 +21,6 @@ T.test(" Phase 2: Modern shell is a plain frame with pill and flat x", function(
     local world = T.newWorld()
     local _, ui = openModern(world, "Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.eq(ui.frame.template, nil, "Modern shell uses no Blizzard template")
-    T.eq(ui.runeTex, nil, "Modern shell draws no rune layer")
     T.ok(ui.headerIcon, "Modern shell draws the header icon")
     T.ok(ui.surfaceFill, "Modern shell draws a Surface fill")
     T.ok(ui.statusPill, "Modern shell carries the status pill")
