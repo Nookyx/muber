@@ -38,6 +38,10 @@
 -- exempt by form: a numbered channel glued to a version with a
 -- dash is a fixture, and a version string is only banned inside a
 -- comment.
+-- 15. verification table: the results table in docs/VERIFICATION.md
+-- stays one contiguous block of equal-width rows, one outcome line
+-- per session (no blank-line splits, no narrative-length rows);
+-- the full session narrative lives in git history, not in the table
 --
 -- Usage: lua5.1 tools/check.lua (run from anywhere; paths resolve from the script)
 
@@ -833,6 +837,51 @@ do
 end
 
 -- ---------------------------------------------------------------------------
+-- 15. Verification results table: one contiguous, equal-width block
+-- ---------------------------------------------------------------------------
+-- The table under section 12 is a session index, not a narrative log:
+-- one outcome line per session. A blank line between rows splits the
+-- table into orphan blocks without headers, a ragged pipe count breaks
+-- rendering, and a narrative-length row re-creates the wall of text the
+-- compression removed. The full session story stays in git history.
+
+do
+    local path = rootDir .. "/docs/VERIFICATION.md"
+    local fh = io.open(path, "r")
+    if not fh then
+        fail("verification table check cannot open %s", path)
+    else
+        local inTable, expectedPipes = false, 0
+        local blankSinceRow = false
+        local lineNo = 0
+        for line in fh:lines() do
+            lineNo = lineNo + 1
+            if line:sub(1, 1) == "|" then
+                if blankSinceRow then
+                    fail("docs/VERIFICATION.md:%d: blank line splits the results table (rows must be contiguous)", lineNo)
+                end
+                local pipes = 0
+                for _ in line:gmatch("|") do pipes = pipes + 1 end
+                if not inTable then
+                    inTable, expectedPipes = true, pipes
+                elseif pipes ~= expectedPipes then
+                    fail("docs/VERIFICATION.md:%d: table row has %d pipes, expected %d", lineNo, pipes, expectedPipes)
+                end
+                if #line > 300 then
+                    fail("docs/VERIFICATION.md:%d: results row is %d chars, over the 300-char outcome-line cap (compress, do not narrate)", lineNo, #line)
+                end
+                blankSinceRow = false
+            elseif line == "" then
+                if inTable then blankSinceRow = true end
+            else
+                inTable, blankSinceRow = false, false
+            end
+        end
+        fh:close()
+    end
+end
+
+-- ---------------------------------------------------------------------------
 -- Report
 -- ---------------------------------------------------------------------------
 
@@ -867,5 +916,6 @@ print("  draw layers: ok")
 print("  API surface: ok")
 print("  frame geometry: ok")
 print("  provenance ban: ok")
+print("  verification table: ok")
 print("All checks passed.")
 os.exit(0)

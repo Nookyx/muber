@@ -268,10 +268,12 @@ When the user reports what they saw:
 - **Genuinely new problems** (not feedback on a ticket already tracked):
   file them per `muber-issues` §0 (next MUB id, tracker row, spec when
   the root cause is not grounded).
-- Record the session in the docs/VERIFICATION.md results table: client
-  setup, version under test, per-section outcome, and any constraint
-  changes (for example "portal learned", "non-trial second account
-  available"). The table is append-only; never rewrite past rows.
+- Record the session in the docs/VERIFICATION.md results table: one
+  outcome line per session (version, result, confirmed, outstanding),
+  plus any constraint change (for example "portal learned",
+  "non-trial second account available"). The full session narrative
+  stays in git history, not in the table: keep rows short and the
+  table contiguous, or `tools/check.lua` check 15 fails.
 - Check the checklist rows the session exercised: tick what passed, and if
   a row is now obsolete because its ticket closed, prune it per §5.
 
@@ -296,8 +298,8 @@ After every round, remove what recent fixes superseded:
 
 Keep: blocked rows with their unblock conditions, checked rows for tickets
 still awaiting confirmation, and anything still awaiting a session. The
-live file holds only open items; the results table is the history of what
-passed.
+live file holds only open items; the results table is the index of what
+passed (one outcome line per session, full narratives in git history).
 
 ## 6. After the round
 
