@@ -9,6 +9,8 @@
   lingering until the next login.
 - Clients on different versions will not see each other until both are
   updated.
+- The Settings Diagnostics section now has a Debug button that prints
+  the same diagnostic report as `/muber debug`.
 
 ## 0.20.1-beta.9
 

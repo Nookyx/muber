@@ -53,6 +53,23 @@ function Commands.Disconnect()
     ServicesMod.Disconnect()
 end
 
+-- Single debug-report path shared by /muber debug and the Settings
+-- Diagnostics Debug button.
+function Commands.Debug()
+    ChannelMod.RefreshChannel()
+    UtilMod.Print("Realm identity: " .. tostring(UtilMod.RealmName() or "hidden by client")
+        .. "; region: " .. tostring(UtilMod.RegionName() or "unknown")
+        .. "; faction: " .. tostring(UtilMod.Faction()))
+    UtilMod.Print("Network channel: " .. tostring(NS.NetworkChannel) .. "; local channel ID: " .. tostring(TransportMod.channelID))
+    UtilMod.Print("Automatic discovery: " .. DiscoveryMod.StatusText())
+    UtilMod.Print("Outgoing addon messaging restriction flag (diagnostic only): " .. tostring(TransportMod.RestrictionFlag()))
+    UtilMod.Print("Transport diagnostics: " .. TransportMod.DebugText())
+    DiagnosticsMod.ReportInbound()
+    -- The secret not-found counters belong here too, not only in
+    -- the network self-test report, so /muber debug shows them on its own.
+    DiagnosticsMod.ReportSecretLines()
+end
+
 local function HandleSlashCommand(input)
     local command, rest = tostring(input or ""):match("^(%S*)%s*(.-)$")
     command = string.lower(command or "")
@@ -132,18 +149,7 @@ local function HandleSlashCommand(input)
             UtilMod.Print("Usage: /muber minimap reset - restore the default minimap button position, or drag the button to move it.")
         end
     elseif command == "debug" then
-        ChannelMod.RefreshChannel()
-        UtilMod.Print("Realm identity: " .. tostring(UtilMod.RealmName() or "hidden by client")
-            .. "; region: " .. tostring(UtilMod.RegionName() or "unknown")
-            .. "; faction: " .. tostring(UtilMod.Faction()))
-        UtilMod.Print("Network channel: " .. tostring(NS.NetworkChannel) .. "; local channel ID: " .. tostring(TransportMod.channelID))
-        UtilMod.Print("Automatic discovery: " .. DiscoveryMod.StatusText())
-        UtilMod.Print("Outgoing addon messaging restriction flag (diagnostic only): " .. tostring(TransportMod.RestrictionFlag()))
-        UtilMod.Print("Transport diagnostics: " .. TransportMod.DebugText())
-        DiagnosticsMod.ReportInbound()
-        -- The secret not-found counters belong here too, not only in
-        -- the network self-test report, so /muber debug shows them on its own.
-        DiagnosticsMod.ReportSecretLines()
+        Commands.Debug()
     else
         Commands.Help()
     end

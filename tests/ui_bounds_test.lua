@@ -197,3 +197,16 @@ T.test("bounds: a My Portals request row cancel stays inside its row", function(
     assertWithin({ ui.requestRows[1].cancel }, ui.requestRows[1], "request row cancel")
     T.clean(world)
 end)
+
+T.test("bounds: the Diagnostics buttons are disjoint and inside the Settings content", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    ui:SelectTab("settings")
+    T.ok(ui.debugButton, "the Diagnostics section carries a Debug button")
+    local row = { ui.networkTestButton, ui.networkHelpButton, ui.debugButton }
+    assertDisjoint(row, "Diagnostics buttons")
+    assertWithin(row, ui.tabs.settings.content, "Diagnostics buttons")
+    T.clean(world)
+end)

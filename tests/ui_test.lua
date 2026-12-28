@@ -367,6 +367,31 @@ T.test("the Help tooltip explains the commands and the manual sentence leaves th
     T.clean(world)
 end)
 
+T.test("the Diagnostics Debug button runs the /muber debug report", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = H.openWindow(client)
+
+    T.ok(ui.debugButton, "the Diagnostics section stores a Debug button handle")
+    T.eq(ui.debugButton.text, "Debug", "the button reads Debug")
+    T.eq(ui.debugButton.points[1][4], 218, "the Debug button sits right of Help")
+    T.eq(ui.debugButton.points[1][5], ui.networkHelpButton.points[1][5],
+        "the Debug button shares the Diagnostics button row")
+
+    ui.debugButton:RunScript("OnClick")
+    local seen = false
+    for _, text in ipairs(world:visibleTexts()) do
+        if text:find("Realm identity:", 1, true) then seen = true end
+    end
+    T.ok(seen, "clicking Debug prints the same realm identity line as /muber debug")
+
+    ui.debugButton:RunScript("OnEnter")
+    local tip = client.env.GameTooltip.text or ""
+    T.ok(tip:find("/muber debug", 1, true), "the Debug tooltip names the slash command it runs: " .. tip)
+    T.clean(world)
+end)
+
 T.test("the window is 1280x720 and content fits inside", function()
     -- The 860x600 window crowded every column once the favorites list and the
     -- request box arrived; the resize batch moves to an exact
