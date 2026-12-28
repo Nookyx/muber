@@ -321,12 +321,9 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
     for index = headerIndex + 1, #self.requestSectionHeaders do
         self.requestSectionHeaders[index]:Hide()
     end
-    -- Size the scroll child to the used extent (headers plus rows) and
-    -- clamp the offset so a shrunken list cannot leave the view
-    -- scrolled past the last row.
+    -- Size the scroll child to the used extent (headers plus rows)
+    -- and re-layout the scroll box, clamping the scroll position so
+    -- a shrunken list cannot leave the view past the last row.
     self.requestScrollChild:SetSize(PORTAL_LIST_WIDTH, math.max(yOffset, REQUEST_ROW_PITCH))
-    local scrollRange = self.requestScroll:GetVerticalScrollRange()
-    if self.requestScroll:GetVerticalScroll() > scrollRange then
-        self.requestScroll:SetVerticalScroll(scrollRange)
-    end
+    WidgetsMod.RefreshScrollBox(self.requestScroll)
 end

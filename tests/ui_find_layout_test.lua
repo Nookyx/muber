@@ -92,35 +92,36 @@ T.test("driver list scales past the old seven-row cap through the scroll area", 
     T.ok(ui.driverScroll, "the driver list lives in a scroll frame")
     T.ok(ui.driverScroll.mouseWheelEnabled, "wheel dispatch is enabled once at creation")
     T.eq(ui.driverScrollChild.height, 12 * ROW_PITCH + HEADER, "scroll child spans every row and its header")
-    T.eq(ui.driverScroll:GetVerticalScrollRange(), rangeFor(12), "range is child minus viewport")
-
-    -- One wheel notch scrolls by half the bar height, clamped to the range.
-    ui.driverScroll:RunScript("OnMouseWheel", -1)
-    T.ok(ui.driverScroll:GetVerticalScroll() > 0, "one notch scrolls down")
-    T.ok(ui.driverScroll:GetVerticalScroll() <= rangeFor(12), "the notch stays inside the range")
-    ui.driverScroll:RunScript("OnMouseWheel", -1)
-    T.eq(ui.driverScroll:GetVerticalScroll(), rangeFor(12), "a second notch reaches the bottom of a 12-row list")
+    T.eq(ui.driverScroll:GetDerivedScrollRange(), rangeFor(12), "range is child minus viewport")
+    T.ok(ui.driverScrollBar:IsShown(), "the bar shows when the list overflows")
 
     -- 50 listings: every row exists and is shown; the offset spans the range.
     H.injectListings(client, manyNames(50))
     ui:Refresh()
     T.ok(ui.driverRows[50] and ui.driverRows[50].shown, "row 50 exists and is shown")
     T.eq(ui.driverScrollChild.height, 50 * ROW_PITCH + HEADER, "child spans 50 rows and its header")
-    T.eq(ui.driverScroll:GetVerticalScrollRange(), rangeFor(50), "range covers 50 rows")
+    T.eq(ui.driverScroll:GetDerivedScrollRange(), rangeFor(50), "range covers 50 rows")
+
+    -- One wheel notch pans by the pan extent, clamped to the range.
+    ui.driverScroll:RunScript("OnMouseWheel", -1)
+    T.ok(ui.driverScroll:GetDerivedScrollOffset() > 0, "one notch scrolls down")
+    T.ok(ui.driverScroll:GetDerivedScrollOffset() <= rangeFor(50), "the notch stays inside the range")
     local guard = 0
-    while ui.driverScroll:GetVerticalScroll() < ui.driverScroll:GetVerticalScrollRange() and guard < 200 do
+    while ui.driverScroll:GetScrollPercentage() < 1 and guard < 200 do
         ui.driverScroll:RunScript("OnMouseWheel", -1)
         guard = guard + 1
     end
-    T.eq(ui.driverScroll:GetVerticalScroll(), ui.driverScroll:GetVerticalScrollRange(), "wheel reaches the last row")
+    T.eq(ui.driverScroll:GetScrollPercentage(), 1, "the wheel reaches the end")
+    T.eq(ui.driverScroll:GetDerivedScrollOffset(), ui.driverScroll:GetDerivedScrollRange(), "the end offset equals the range")
     ui.driverScroll:RunScript("OnMouseWheel", 1)
-    T.ok(ui.driverScroll:GetVerticalScroll() < ui.driverScroll:GetVerticalScrollRange(), "wheel up scrolls back")
+    T.ok(ui.driverScroll:GetScrollPercentage() < 1, "wheel up scrolls back")
 
     -- Shrink: the offset clamps to the new range and spare rows hide.
     H.injectListings(client, manyNames(3))
     ui:Refresh()
-    T.eq(ui.driverScroll:GetVerticalScroll(), 0, "offset clamps to zero when the list shrinks")
-    T.eq(ui.driverScroll:GetVerticalScrollRange(), 0, "three rows fit without scrolling")
+    T.eq(ui.driverScroll:GetScrollPercentage(), 0, "offset clamps to zero when the list shrinks")
+    T.eq(ui.driverScroll:GetDerivedScrollRange(), 0, "three rows fit without scrolling")
+    T.ok(not ui.driverScrollBar:IsShown(), "the bar hides when the list fits again")
     T.ok(ui.driverRows[4] and not ui.driverRows[4].shown, "spare row 4 stays pooled but hidden")
 
     -- 1 and 120 listings (the spec's 1 and 100+ cases).
@@ -130,7 +131,7 @@ T.test("driver list scales past the old seven-row cap through the scroll area", 
     H.injectListings(client, manyNames(120))
     ui:Refresh()
     T.ok(ui.driverRows[120] and ui.driverRows[120].shown, "row 120 exists and is shown")
-    T.eq(ui.driverScroll:GetVerticalScrollRange(), rangeFor(120), "range covers 120 rows")
+    T.eq(ui.driverScroll:GetDerivedScrollRange(), rangeFor(120), "range covers 120 rows")
     T.clean(world)
 end)
 

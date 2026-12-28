@@ -732,6 +732,9 @@ do
         -- Menu manager / DropdownButton template (WowStyle1) mixin
         -- methods: Blizzard UI surface, not enumerated in the index.
         for _, name in ipairs({ "CloseMenus", "SetTooltip", "OpenMenu", "CloseMenu", "IsMenuOpen", "CreateButton" }) do allowlisted[name] = true end
+        -- ScrollBox mixin methods (ScrollBoxBaseMixin): Blizzard UI
+        -- surface, not enumerated in the index.
+        for _, name in ipairs({ "FullUpdate", "SetPanExtent" }) do allowlisted[name] = true end
         for _, path in ipairs(tocFiles) do
             if path:match("%.lua$") then
                 local fh = io.open(rootDir .. "/" .. path, "r")

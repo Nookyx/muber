@@ -106,21 +106,23 @@ T.test("the favorites list scrolls and clamps like the Find list", function()
 
     T.eq(#ui.favRows, 30, "every favorite gets a row")
     T.eq(ui.favScrollChild.height, 30 * 46, "the scroll child spans every two-line row")
-    T.eq(scroll:GetVerticalScrollRange(), 30 * 46 - 573, "range is child minus viewport")
+    T.eq(scroll:GetDerivedScrollRange(), 30 * 46 - 573, "range is child minus viewport")
+    T.ok(ui.favScrollBar:IsShown(), "the bar shows when the list overflows")
 
     -- The wheel reaches the bottom and clamps to the range.
     local guard = 0
-    while scroll:GetVerticalScroll() < scroll:GetVerticalScrollRange() and guard < 200 do
+    while scroll:GetScrollPercentage() < 1 and guard < 200 do
         scroll:RunScript("OnMouseWheel", -1)
         guard = guard + 1
     end
-    T.eq(scroll:GetVerticalScroll(), scroll:GetVerticalScrollRange(), "wheel reaches the last row")
+    T.eq(scroll:GetScrollPercentage(), 1, "wheel reaches the last row")
 
     -- Shrink: the offset clamps to the new range and spare rows hide.
     for index = 30, 1, -1 do Services.ToggleFavorite("Fav Driver " .. index) end
     ui:Refresh()
-    T.eq(scroll:GetVerticalScroll(), 0, "offset clamps to zero when the list empties")
-    T.eq(scroll:GetVerticalScrollRange(), 0, "an empty list does not scroll")
+    T.eq(scroll:GetScrollPercentage(), 0, "offset clamps to zero when the list empties")
+    T.eq(scroll:GetDerivedScrollRange(), 0, "an empty list does not scroll")
+    T.ok(not ui.favScrollBar:IsShown(), "the bar hides when the list fits again")
     T.ok(ui.favRows[1] and not ui.favRows[1].shown, "spare row 1 stays pooled but hidden")
     T.clean(world)
 end)

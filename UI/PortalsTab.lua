@@ -490,15 +490,11 @@ function UI:BuildPortalsTab(addTab)
         local hairline = ThemeMod.Hairline()
         separator:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.requestSeparator = separator
-        local requestScroll = CreateFrame("ScrollFrame", nil, portals, "UIPanelScrollFrameTemplate")
-        requestScroll:SetSize(PORTAL_LIST_WIDTH, 12 * REQUEST_ROW_PITCH)
-        requestScroll:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -72)
-        requestScroll:EnableMouseWheel(true)
-        local requestScrollChild = CreateFrame("Frame", nil, requestScroll)
-        requestScroll:SetScrollChild(requestScrollChild)
-        requestScrollChild:SetSize(PORTAL_LIST_WIDTH, REQUEST_ROW_PITCH)
+        local requestScroll, requestScrollChild, requestScrollBar = WidgetsMod.CreateScrollBox(
+            portals, PORTAL_LIST_WIDTH, 12 * REQUEST_ROW_PITCH, 12, -72, REQUEST_ROW_PITCH)
         self.requestScroll = requestScroll
         self.requestScrollChild = requestScrollChild
+        self.requestScrollBar = requestScrollBar
         -- Rows are children of the scroll child and are created on
         -- demand by RefreshPortals, so the band covers any count.
         self.requestRows = {}

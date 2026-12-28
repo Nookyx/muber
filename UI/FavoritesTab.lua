@@ -320,15 +320,11 @@ function UI:BuildFavoritesTab(addTab)
     favHeaderDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.favHeaderDivider = favHeaderDivider
 
-    local favScroll = CreateFrame("ScrollFrame", nil, favorites, "UIPanelScrollFrameTemplate")
-    favScroll:SetSize(FAV_LIST_WIDTH, FAV_VIEWPORT)
-    favScroll:SetPoint("TOPLEFT", favorites, "TOPLEFT", 12, -71)
-    favScroll:EnableMouseWheel(true)
-    local favScrollChild = CreateFrame("Frame", nil, favScroll)
-    favScroll:SetScrollChild(favScrollChild)
-    favScrollChild:SetSize(FAV_LIST_WIDTH, FAV_ROW_PITCH)
+    local favScroll, favScrollChild, favScrollBar =
+        WidgetsMod.CreateScrollBox(favorites, FAV_LIST_WIDTH, FAV_VIEWPORT, 12, -71, FAV_ROW_PITCH)
     self.favScroll = favScroll
     self.favScrollChild = favScrollChild
+    self.favScrollBar = favScrollBar
     self.favRows = {}
     self.favEmpty = WidgetsMod.CreateLabel(favorites,
         "No favorite drivers yet. Use the chocolate box icon on a Request a Ride row.",
@@ -469,8 +465,5 @@ function UI:RefreshFavorites()
     self.favOfferingCheck:SetChecked(not not self.favOfferingOnly)
     self.favEmpty:SetShown(#list == 0)
     self.favScrollChild:SetSize(FAV_LIST_WIDTH, math.max(#list * FAV_ROW_PITCH, FAV_ROW_PITCH))
-    local scrollRange = self.favScroll:GetVerticalScrollRange()
-    if self.favScroll:GetVerticalScroll() > scrollRange then
-        self.favScroll:SetVerticalScroll(scrollRange)
-    end
+    WidgetsMod.RefreshScrollBox(self.favScroll)
 end

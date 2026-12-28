@@ -119,6 +119,28 @@ local function NewClient(world, name, opts)
     env.NUM_CHAT_WINDOWS = 10
 
     env.UIPanelScrollFrameTemplate = { Name = "UIPanelScrollFrameTemplate" }
+    env.WowScrollBox = { Name = "WowScrollBox" }
+    env.MinimalScrollBar = { Name = "MinimalScrollBar" }
+    env.ScrollBoxConstants = { UpdateImmediately = true, UpdateQueued = false }
+    function env.CreateScrollBoxLinearView() return {} end
+    -- ScrollUtil is SharedXML Lua, not an API-index entry. The emulation
+    -- binds a box to its bar, initializes the bar from the box extents,
+    -- and the managed visibility behavior shows the bar exactly when
+    -- the content overflows (see harness_scrollbox.lua).
+    env.ScrollUtil = {}
+    function env.ScrollUtil.InitScrollBoxWithScrollBar(scrollBox, scrollBar, view)
+        scrollBox.ScrollBar = scrollBar
+        scrollBar.scrollBox = scrollBox
+        scrollBox:Init(view)
+        if type(scrollBar.Init) == "function" then
+            scrollBar:Init(scrollBox:GetVisibleExtentPercentage(),
+                scrollBox:CalculatePanExtentPercentage())
+        end
+    end
+    function env.ScrollUtil.AddManagedScrollBarVisibilityBehavior(scrollBox, scrollBar)
+        scrollBox.managedVisibility = true
+        scrollBox:FullUpdate(true)
+    end
     env.UIPanelButtonTemplate = { Name = "UIPanelButtonTemplate" }
     env.InputBoxTemplate = { Name = "InputBoxTemplate" }
     env.BasicFrameTemplateWithInset = { Name = "BasicFrameTemplateWithInset" }
@@ -198,6 +220,7 @@ local function NewClient(world, name, opts)
     function env.CreateFrame(frameType, name, parent, template)
         local frame = H.NewControl(client, frameType, name)
         frame.template = template
+        if parent then frame.parent = parent end
         -- A templated button ships a NormalFont in its template, so its
         -- label has a font object without SetNormalFontObject; a plain
         -- Button does not (the invisible-label bug).
@@ -216,6 +239,12 @@ local function NewClient(world, name, opts)
         end
         if frameType == "ScrollFrame" then
             H.InstallScrollFrame(frame, template)
+        end
+        local createTemplateName = type(template) == "table" and template.Name or template
+        if createTemplateName == "WowScrollBox" then
+            H.InstallScrollBox(frame)
+        elseif createTemplateName == "MinimalScrollBar" then
+            H.InstallMinimalScrollBar(frame)
         end
         -- the BasicFrameTemplate family (BaseBasicFrameTemplate, the
         -- ancestor of BasicFrameTemplateWithInset) ships its own CloseButton,

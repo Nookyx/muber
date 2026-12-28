@@ -85,6 +85,47 @@ function Widgets.CreateLabel(parent, text, x, y, width, fontObject)
     return label
 end
 
+-- ScrollBox + MinimalScrollBar pair for the tab lists. The scrollable
+-- child keeps the rows' existing parenting (rows anchor to it), the
+-- managed visibility behavior hides the bar when the content fits,
+-- and a 100px pan extent keeps one wheel notch from jumping to the
+-- end of a long list. ScrollUtil and the templates are SharedXML
+-- globals, not API-index entries, so every use is type-guarded: a
+-- client without them gets the box and child, just without scrolling.
+function Widgets.CreateScrollBox(parent, width, height, x, y, initialChildHeight)
+    local scrollBox = CreateFrame("Frame", nil, parent, "WowScrollBox")
+    scrollBox:SetSize(width, height)
+    scrollBox:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
+    if type(scrollBox.EnableMouseWheel) == "function" then scrollBox:EnableMouseWheel(true) end
+    local scrollBar = CreateFrame("EventFrame", nil, parent, "MinimalScrollBar")
+    scrollBar:SetSize(8, height)
+    scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 2, 0)
+    local scrollChild = CreateFrame("Frame", nil, scrollBox)
+    scrollChild.scrollable = true
+    scrollChild:SetSize(width, initialChildHeight or height)
+    scrollBox.ScrollBar = scrollBar
+    scrollBox.ScrollChild = scrollChild
+    if type(ScrollUtil) == "table" and type(ScrollUtil.InitScrollBoxWithScrollBar) == "function"
+        and type(CreateScrollBoxLinearView) == "function" then
+        ScrollUtil.InitScrollBoxWithScrollBar(scrollBox, scrollBar, CreateScrollBoxLinearView())
+        if type(scrollBox.SetPanExtent) == "function" then scrollBox:SetPanExtent(100) end
+        if type(ScrollUtil.AddManagedScrollBarVisibilityBehavior) == "function" then
+            ScrollUtil.AddManagedScrollBarVisibilityBehavior(scrollBox, scrollBar)
+        end
+    end
+    return scrollBox, scrollChild, scrollBar
+end
+
+-- Re-layout a scroll box after its scrollable child was resized, so
+-- the range and bar visibility track the new extent. The child
+-- resize already triggers this in the client; calling it explicitly
+-- keeps the order deterministic in refresh.
+function Widgets.RefreshScrollBox(scrollBox)
+    if type(scrollBox) ~= "table" or type(scrollBox.FullUpdate) ~= "function" then return end
+    local immediately = type(ScrollBoxConstants) == "table" and ScrollBoxConstants.UpdateImmediately or true
+    scrollBox:FullUpdate(immediately)
+end
+
 -- Plain-text edit box for notes (driver note, favorite notes).
 -- Deliberately NOT a generalization of the gold edit box: the gold filter
 -- and the 7-letter cap are load-bearing for prices, and a shared helper

@@ -323,19 +323,14 @@ function UI:BuildFindTab(addTab)
     findHeaderDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.findHeaderDivider = findHeaderDivider
 
-    -- The driver list lives in a scroll frame so any listing count is
-    -- reachable. The template ships wheel handlers but the client only
-    -- dispatches wheel events to frames that opt in, so enable it once
-    -- here, at creation time.
-    local driverScroll = CreateFrame("ScrollFrame", nil, find, "UIPanelScrollFrameTemplate")
-    driverScroll:SetSize(LIST_WIDTH, LIST_VIEWPORT)
-    driverScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -95)
-    driverScroll:EnableMouseWheel(true)
-    local driverScrollChild = CreateFrame("Frame", nil, driverScroll)
-    driverScroll:SetScrollChild(driverScrollChild)
-    driverScrollChild:SetSize(LIST_WIDTH, ROW_PITCH)
+    -- The driver list lives in a WowScrollBox so any listing count is
+    -- reachable. The factory wires the MinimalScrollBar and the
+    -- managed visibility behavior once, at creation time.
+    local driverScroll, driverScrollChild, driverScrollBar =
+        WidgetsMod.CreateScrollBox(find, LIST_WIDTH, LIST_VIEWPORT, 12, -95, ROW_PITCH)
     self.driverScroll = driverScroll
     self.driverScrollChild = driverScrollChild
+    self.driverScrollBar = driverScrollBar
     self.findSectionHeaders = {}
 
     -- Rows are children of the scroll child and are created on demand by
@@ -639,17 +634,12 @@ function UI:RefreshFind()
         self.findSectionHeaders[index]:Hide()
     end
 
-    -- Size the scroll child to the used extent and clamp the offset so a
-    -- shrunken list cannot leave the view scrolled past the last row.
+    -- Size the scroll child to the used extent and re-layout the
+    -- scroll box, clamping the scroll position so a shrunken list
+    -- cannot leave the view past the last row.
     self.driverScrollChild:SetSize(LIST_WIDTH, yOffset)
+    WidgetsMod.RefreshScrollBox(self.driverScroll)
     self.emptyState:SetShown(#drivers == 0)
-
-    -- Clamp the offset so a shrunken list cannot leave the view
-    -- scrolled past the last row.
-    local scrollRange = self.driverScroll:GetVerticalScrollRange()
-    if self.driverScroll:GetVerticalScroll() > scrollRange then
-        self.driverScroll:SetVerticalScroll(scrollRange)
-    end
 
     -- Selection rules: a selection whose listing expired (ListingTTL) or is
     -- hidden by the destination filter is cleared; a selected portal the
