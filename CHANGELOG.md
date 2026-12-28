@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.20.1-beta.10
+
+- You can now cancel a portal request while it is still waiting for an
+  answer, and a driver can cancel an accepted ride. Both sides see the
+  ride as cancelled.
+- Unanswered requests now expire after a few minutes instead of
+  lingering until the next login.
+- Clients on different versions will not see each other until both are
+  updated.
+
 ## 0.20.1-beta.9
 
 - On the Statistics tab, characters that cannot offer portals now see
