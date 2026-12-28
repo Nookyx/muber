@@ -244,6 +244,8 @@ Record results below when run:
 
 | WoW Forever (Interface 16001), Muber 0.20.1-beta.11 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 28 confirmed and closed: MUB-102 payment heuristic (unrelated gold gain credits nothing), MUB-103 combat lockdown consistency (tab switch, minimap toggle, deferred window open, no errors), MUB-111 accept print exactly once (wording variant "Accepted <name> and invited them; casting remains manual" - the invite-succeeded branch, correct), and MUB-100 local leg (claimed price shown, accept enforces no payment). MUB-91, MUB-92, MUB-93 and MUB-97 confirmed in the prior session of this build and closed now. MUB-95 re-proof already recorded. MUB-71 not tested. Blocked unchanged: MUB-141 core legs (no learned portal), all two-client flows (B trial), section 28.3/28.5 (MUB-99, MUB-101). |
 
+| WoW Forever (Interface 16001), Muber 0.20.1-beta.12 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Pass | Section 31 (MUB-145) all five steps confirmed: tab strip and Driver header, tab and Settings Connect/Disconnect tooltips, minimap first line, Modern repeat with "As a Driver", and the Offer Rides pending gold counter after /muber seed. |
+
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -345,28 +347,3 @@ the guard itself.
 - [ ] Settings Behavior: "Pause offering when out of Runes of
       Portals" is on by default; turning it off while paused resumes
       offering, turning it back on at zero pauses again.
-
-## 31. Driver/Rider wording (MUB-145, pending in-game)
-
-Single-client, both appearances, on the local seed build. No portal
-spell is needed: the seeded listings and pending ride exercise the
-labels without the offer flow.
-
-- [ ] `/muber` (or `/muber seed` first, then reopen): the tab strip
-      reads Request a Ride, Offer Rides, Favorites, Statistics,
-      Settings, Network. The Request a Ride name column header reads
-      Driver, and the request button reads Request Ride.
-- [ ] Hover the Offer Rides and Request a Ride tab buttons: the
-      tooltips read "Show the Offer Rides tab." and
-      "Show the Request a Ride tab." Go to the Settings tab and
-      hover the Connect/Disconnect button at the top of the
-      Network section: its tooltip names Offer Rides ("offering
-      restarts only from Offer Rides." / "Offering stays off
-      until you restart it on Offer Rides.").
-- [ ] Hover the minimap button: the first line reads
-      "Muber - Mage Uber"; the state line is unchanged.
-- [ ] Switch the appearance to Modern and repeat the tab strip and
-      header checks; the Statistics driver column still reads
-      "As a Driver".
-- [ ] After `/muber seed`, the Offer Rides tab label carries the
-      pending-request gold counter, as before.

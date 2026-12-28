@@ -285,11 +285,13 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
 
 ## Driver/rider vocabulary
 
-- Player-facing wording uses driver for the mages offering portals and rider
-  for the users who request and use them; "Mage" stays for the class fact
-  (the non-mage line, class gating) and branding (window title, minimap
-  tooltip). Internal identifiers keep their historical names. New
-  player-facing text must follow the convention. (<version>-)
+- Player-facing wording and identifiers use driver for the mages offering
+  portals and rider for the users who request and use them; "Mage" stays
+  for the class fact (the non-mage line, class gating), branding (window
+  title, minimap tooltip), and the `Theme.Mage` name-accent colour.
+  `sender` parameters stay: `sender` is the live event sender (the trust
+  boundary), while `rider` is the persisted role field stored from it.
+  New text and identifiers must follow the convention.
 
 ## Driver rating display
 
