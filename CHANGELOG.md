@@ -7,10 +7,16 @@
   the list overflows and stays where you left it when the list changes.
 - On Offer Rides, Start offering now sits on the same row as the
   offering status, right after the status text, and the requests list
-  below it shows one more row.
+  below it shows one more row. The row lines up with the first row of
+  the other tabs, and the offer form fits inside the window on every
+  appearance.
 - Ratings now use the Auction House star: a filled gold star beside a
   score, and a grey outline star where there is no rating yet, including
-  when rating a driver after a ride and in Statistics.
+  when rating a driver after a ride and in Statistics. The stars in the
+  rating prompt are a little smaller, and a favorite's score sits
+  centered on its star.
+- The remove icon on Favorites rows now uses the same close mark as the
+  rest of the game.
 - The Find and Favorites search boxes now look like the game's own
   search fields, with a magnifying glass, a placeholder inside the box,
   and a round x that clears the search as you type.
