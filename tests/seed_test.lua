@@ -62,10 +62,11 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     T.eq(maxRow.price, 9.99, "the worst-case row uses the 9.99g price cap")
     T.eq(maxRow.muberEats, "FW", "the worst-case row requests both eats")
     T.eq(#client.env.MuberDB.outgoing, outgoingCount, "seeded outgoing count matches Core/Seed.lua")
-    T.eq(client.env.MuberDB.outgoing[1].status, "Accepted", "the latest outgoing ride is accepted, so the rate row and the Latest request line agree")
-    T.eq(client.env.MuberDB.outgoing[2].status, "Accepted", "a second accepted ride waits behind the latest")
-    T.eq(client.env.MuberDB.outgoing[3].status, "Accepted", "a third accepted ride waits behind that")
-    T.eq(client.env.MuberDB.outgoing[4].status, "Pending", "the pending ride trails")
+    T.eq(client.env.MuberDB.outgoing[1].status, "Pending", "the latest outgoing request is pending, so the Latest request line and the Cancel button agree")
+    T.eq(client.env.MuberDB.outgoing[1].mage, "Seed Mage 1", "the pending ride targets the seeded Seed Mage 1 listing")
+    T.eq(client.env.MuberDB.outgoing[2].status, "Accepted", "an accepted ride waits behind the pending one")
+    T.eq(client.env.MuberDB.outgoing[3].status, "Accepted", "a second accepted ride waits behind that")
+    T.eq(client.env.MuberDB.outgoing[4].status, "Accepted", "a third accepted ride waits behind that")
     T.clean(world)
 end)
 
@@ -97,7 +98,7 @@ T.test("the playtestSeed flag auto-seeds on login and clears itself", function()
     T.settle(world)
     local count = 0
     for _ in pairs(client.env.Muber.State.listings) do count = count + 1 end
-    T.eq(count, 14, "login with the flag seeds the listings")
+    T.eq(count, 15, "login with the flag seeds the listings")
     T.eq(#client.env.MuberDB.incoming, 14, "login with the flag seeds the incoming requests")
     T.eq(client.env.MuberDB.playtestSeed, false, "the flag clears so a reload does not re-seed")
     T.clean(world)
@@ -112,7 +113,7 @@ T.test("/muber seed re-applies the seed after the listings expire", function()
     client.env.SlashCmdList.MUBER("seed")
     local count = 0
     for _ in pairs(client.env.Muber.State.listings) do count = count + 1 end
-    T.eq(count, 14, "the command restores the listings")
+    T.eq(count, 15, "the command restores the listings")
     T.eq(#client.env.MuberDB.incoming, 14, "the command restores the incoming requests")
     T.clean(world)
 end)

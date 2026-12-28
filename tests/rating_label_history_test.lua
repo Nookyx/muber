@@ -103,6 +103,6 @@ T.test("the seed plants twenty outgoing rides for the history view", function()
     local shown = 0
     for _, label in ipairs(ui.statsExtraLines) do if label.shown then shown = shown + 1 end end
     T.eq(shown, 10, "the seeded history fills every ride-history slot")
-    T.ok(ui.statsExtraLines[1].text:find("Al Bo", 1, true), "the seeded history leads with the latest ride")
+    T.ok(ui.statsExtraLines[1].text:find("Seed Mage 1", 1, true), "the seeded history leads with the latest request")
     T.clean(world)
 end)

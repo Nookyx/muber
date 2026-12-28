@@ -66,6 +66,11 @@ Seed.Listings = {
       prices = { { "UC", 1 }, { "TB", 2 } }, rating = 3, ratingCount = 3, water = 1 },
     { name = "Thane Iron", zone = "Undercity",
       prices = { { "UC", 0 }, { "ORG", 2 }, { "TB", 1 } }, rating = 4.5, ratingCount = 2 },
+    -- The seeded Pending request's driver: a real listing, so the
+    -- Find row and the Cancel button are reachable from the seed
+    -- alone instead of needing a hand-made /run line.
+    { name = "Seed Mage 1", zone = "Thunder Bluff",
+      prices = { { "ORG", 2 } } },
 }
 
 Seed.Presence = {
@@ -104,24 +109,24 @@ Seed.Incoming = {
     { customer = "Uldric Fen", portalCode = "ORG", price = 0, muberEats = "FW" },
 }
 
--- Latest first (outgoing[1] is the newest): the Accepted rides lead
--- so the "Latest request" line and the rate row point at the same
--- driver, and several Accepted unrated rides queue up so the
--- offline-drop advance can be exercised (artificial names never
--- answer, so each rating drops and the queue moves on). The
--- Pending ride trails as the still-open request. Sixteen older
--- rides (reviewed or declined, never in the rate queue) follow so
+-- Latest first (outgoing[1] is the newest): the Pending request to
+-- Seed Mage 1 leads so the "Latest request" line and the Cancel
+-- button are reachable from the seed alone, and the several
+-- Accepted unrated rides behind it queue up so the offline-drop
+-- advance can be exercised (artificial names never answer, so each
+-- rating drops and the queue moves on). Sixteen older rides
+-- (reviewed or declined, never in the rate queue) follow so
 -- Statistics shows a full ride-history block of many entries.
 Seed.Outgoing = {
+    { mage = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending" },
     -- Short and maximum-length (25-char: 12-letter first name +
-    -- space + 12-letter surname) names lead, so the rate row's
-    -- name-adaptive star placement can be verified in game. The
-    -- short name is a valid first+last name, as every Forever
-    -- display name is.
+    -- space + 12-letter surname) names lead the rate queue, so the
+    -- rate row's name-adaptive star placement can be verified in
+    -- game. The short name is a valid first+last name, as every
+    -- Forever display name is.
     { mage = "Al Bo", portalCode = "UC", price = 3, status = "Accepted" },
     { mage = "AAAAAAAAAAAA BBBBBBBBBBBB", portalCode = "TB", price = 2, status = "Accepted" },
     { mage = "Seed Mage 4", portalCode = "ORG", price = 1, status = "Accepted" },
-    { mage = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending" },
     { mage = "Zed Archer", portalCode = "ORG", price = 5, status = "Accepted", reviewed = true, rating = 5 },
     { mage = "Kara Vane", portalCode = "TB", price = 2, status = "Accepted", reviewed = true, rating = 4 },
     { mage = "Borin Stone", portalCode = "UC", price = 2, status = "Accepted", reviewed = true, rating = 3 },
