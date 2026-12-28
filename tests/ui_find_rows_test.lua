@@ -15,10 +15,10 @@ T.test("listing rows show name, zone, portal icons and prices", function()
         { name = "Test A", zone = "Thunder Bluff", prices = { SW = 5, IF = 0 } },
     })
     ui:Refresh()
-    local row = ui.mageRows[1]
-    T.ok(row.nameText.text:find("Test A", 1, true), "row names the mage")
-    T.ok(row.nameText.text:find("|cff3FC7EB", 1, true), "the driver name rides in mage blue")
-    T.eq(row.zoneText.text, "Thunder Bluff", "row shows the mage's zone")
+    local row = ui.driverRows[1]
+    T.ok(row.nameText.text:find("Test A", 1, true), "row names the driver")
+    T.ok(row.nameText.text:find("|cff3FC7EB", 1, true), "the driver name rides in driver blue")
+    T.eq(row.zoneText.text, "Thunder Bluff", "row shows the driver's zone")
 
     -- SW = 5g, IF = FREE, DN not offered.
     T.ok(row.cells[1].icon.shown, "first portal cell visible")
@@ -43,7 +43,7 @@ T.test("the portal cells sit at the tightened pitch and three FREE prices still 
 
     H.injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 0, DN = 0 } } })
     ui:Refresh()
-    local row = ui.mageRows[1]
+    local row = ui.driverRows[1]
 
     T.eq(row.cells[1].icon.points[1][4], 448, "the first portal cell starts under the Portals header")
     T.eq(row.cells[2].icon.points[1][4], 448 + 62, "the second cell sits one 62px pitch right")
@@ -72,7 +72,7 @@ T.test("the portal icons carry a city-name hover tooltip", function()
 
     H.injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 0 } } })
     ui:Refresh()
-    local row = ui.mageRows[1]
+    local row = ui.driverRows[1]
 
     T.ok(not row.cells[1].icon.mouseEnabled, "the icon texture takes no mouse of its own")
     T.ok(row.cells[1].hover and row.cells[1].hover.mouseEnabled,
@@ -89,7 +89,7 @@ T.test("the portal icons carry a city-name hover tooltip", function()
     T.clean(world)
 end)
 
-T.test("right-clicking a Find mage row opens a Whisper context menu; left click only selects", function()
+T.test("right-clicking a Find driver row opens a Whisper context menu; left click only selects", function()
     -- The row takes both buttons: left selects the driver (like every
     -- other column), right opens the native MenuUtil context menu whose
     -- single Whisper entry preps a chat whisper through ChatFrameUtil.
@@ -106,14 +106,14 @@ T.test("right-clicking a Find mage row opens a Whisper context menu; left click 
         { name = "Test A", whisperAddress = "TestA-Realm", zone = "Stormwind City", prices = { SW = 5, IF = 3 } },
     })
     ui:Refresh()
-    local row = ui.mageRows[1]
+    local row = ui.driverRows[1]
     T.eq(row.nameButton, nil, "the Find row carries no name whisper button")
     T.eq(row.clicksRegistered[1], "LeftButtonUp", "the row registers left clicks")
     T.eq(row.clicksRegistered[2], "RightButtonUp", "the row registers right clicks")
 
     -- Left click selects and never whispers.
     row:RunScript("OnClick", "LeftButton")
-    T.eq(ui.selectedMage, "Test A", "left click selects the driver")
+    T.eq(ui.selectedDriver, "Test A", "left click selects the driver")
     T.eq(whispered, nil, "left click does not whisper")
 
     -- Right click opens the menu and selects nothing new.
@@ -125,14 +125,14 @@ T.test("right-clicking a Find mage row opens a Whisper context menu; left click 
     T.eq(whispered, "TestA-Realm", "the Whisper entry targets the listing's whisper address")
 
     -- Clicking a city icon in the row selects the driver too.
-    ui.selectedMage = nil
+    ui.selectedDriver = nil
     row.cells[1].hover:RunScript("OnClick")
-    T.eq(ui.selectedMage, "Test A", "clicking a city icon selects the driver")
+    T.eq(ui.selectedDriver, "Test A", "clicking a city icon selects the driver")
 
     -- Without a whisper address the display name is the fallback target.
     H.injectListings(client, { { name = "Test B", zone = "Stormwind City", prices = {} } })
     ui:Refresh()
-    row = ui.mageRows[1]
+    row = ui.driverRows[1]
     row:RunScript("OnClick", "RightButton")
     row.contextMenuButtons[1].func()
     T.eq(whispered, "Test B", "without an address the whisper falls back to the display name")
@@ -157,15 +157,15 @@ T.test("listing rows show the driver's average rating", function()
 
     -- Locate rows by name; listing order is the finder's job, not this test's.
     local ratedRow, plainRow
-    for _, row in ipairs(ui.mageRows) do
-        if row.mageName == "Rated Mage" then ratedRow = row
-        elseif row.mageName == "Plain Mage" then plainRow = row end
+    for _, row in ipairs(ui.driverRows) do
+        if row.driverName == "Rated Mage" then ratedRow = row
+        elseif row.driverName == "Plain Mage" then plainRow = row end
     end
-    T.ok(ratedRow and ratedRow.shown, "the rated mage is listed")
-    T.ok(ratedRow.ratingIcon.shown, "the rated mage shows the star")
+    T.ok(ratedRow and ratedRow.shown, "the rated driver is listed")
+    T.ok(ratedRow.ratingIcon.shown, "the rated driver shows the star")
     T.eq(ratedRow.ratingText.text, "4.7", "the row shows the average to one decimal, with no ride count")
     T.eq(ratedRow.ratingIcon.vertexColor[1], 1, "the rated star keeps the natural tint")
-    T.ok(plainRow and plainRow.shown, "the unrated mage is listed")
+    T.ok(plainRow and plainRow.shown, "the unrated driver is listed")
     T.ok(plainRow.ratingIcon.shown, "an unrated driver shows the star")
     T.eq(plainRow.ratingIcon.vertexColor[1], 0.4, "the unrated star is dimmed grey")
     T.eq(plainRow.ratingText.text, "No rating", "the unrated row carries the label")

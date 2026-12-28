@@ -41,7 +41,7 @@ local function PlaySoundKit(kit)
 end
 
 -- The sound APIs are mage-only: a non-mage never plays a kit.
-local function PlayForMage(kit)
+local function PlayForDriver(kit)
     if not UtilMod.IsMage() then return false end
     return PlaySoundKit(kit)
 end
@@ -49,12 +49,12 @@ end
 function Sounds.PlayRequestSound()
     local settings = MuberDB and MuberDB.settings
     if not settings or not settings.requestSound then return false end
-    return PlayForMage(Sounds.ResolveRequestSoundKit())
+    return PlayForDriver(Sounds.ResolveRequestSoundKit())
 end
 
 -- Audition for the Settings Play button: plays the given kit, or the
 -- resolved saved kit with none, regardless of the on/off switch, so the
 -- player can hear a candidate before choosing it.
 function Sounds.PlaySoundTest(kit)
-    return PlayForMage(type(kit) == "string" and kit or Sounds.ResolveRequestSoundKit())
+    return PlayForDriver(type(kit) == "string" and kit or Sounds.ResolveRequestSoundKit())
 end

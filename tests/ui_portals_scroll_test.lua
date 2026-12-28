@@ -4,9 +4,9 @@
 
 local T, H = ...
 
-local function injectRequest(db, customer, status)
+local function injectRequest(db, rider, status)
     db.incoming[#db.incoming + 1] = {
-        customer = customer, portalCode = "SW", price = 5,
+        rider = rider, portalCode = "SW", price = 5,
         status = status or "New", created = 0,
     }
 end

@@ -6,55 +6,55 @@
 local T, H = ...
 
 
-local function injectRequest(db, customer, portalCode, price)
+local function injectRequest(db, rider, portalCode, price)
     db.incoming[#db.incoming + 1] = {
-        customer = customer, portalCode = portalCode, price = price or 0,
+        rider = rider, portalCode = portalCode, price = price or 0,
         status = "New", created = 0,
     }
 end
 
 T.test("the My Portals tab carries the bundled portal texture", function()
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
 
-    local ui = H.openWindow(mage)
+    local ui = H.openWindow(driver)
     local icon = ui.tabs.portals.button.icon
     T.ok(icon, "the My Portals tab button carries an icon")
-    T.eq(icon.texture, mage.env.Muber.Constants.HeaderIcon,
+    T.eq(icon.texture, driver.env.Muber.Constants.HeaderIcon,
         "the tab icon is the bundled portal texture")
     T.eq(icon.atlas, nil, "the tab icon draws no faction atlas")
     T.clean(world)
 end)
 
-T.test("mages get five tabs and non-mages get four, with no offering side", function()
+T.test("drivers get five tabs and non-drivers get four, with no offering side", function()
     -- The My Portals tab is built only for Mages: class cannot change during
     -- a session, so this stays a build-time branch. The Stats tab
     -- and the Favorites tab exist for everyone: riders track
     -- requests, spend and favorite drivers too.
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     local grunt = world:addClient("G", { class = "Warrior" })
     T.settle(world)
 
-    local mageUI = H.openWindow(mage)
-    T.eq(#mageUI.tabOrder, 5, "mage tab strip has five tabs")
+    local mageUI = H.openWindow(driver)
+    T.eq(#mageUI.tabOrder, 5, "driver tab strip has five tabs")
     T.ok(mageUI.tabs.find and mageUI.tabs.favorites and mageUI.tabs.portals
         and mageUI.tabs.settings and mageUI.tabs.stats,
         "find, favorites, portals, settings and stats tabs all exist")
     T.ok(mageUI.onlineButton, "the offering toggle lives on the My Portals tab")
 
     local gruntUI = H.openWindow(grunt)
-    T.eq(#gruntUI.tabOrder, 4, "non-mage tab strip has four tabs")
-    T.ok(gruntUI.tabs.stats, "the Stats tab exists for non-mages too")
-    T.ok(gruntUI.tabs.favorites, "the Favorites tab exists for non-mages too")
-    T.eq(gruntUI.tabs.portals, nil, "no My Portals tab for a non-mage")
-    T.eq(gruntUI.onlineButton, nil, "no offering toggle for a non-mage")
-    T.eq(#gruntUI.portalRows, 0, "no portal rows for a non-mage")
-    T.eq(#gruntUI.requestRows, 0, "no request rows for a non-mage")
-    T.eq(gruntUI.requestsTitle, nil, "no Requests title for a non-mage")
-    T.eq(gruntUI.requestSeparator, nil, "no request separator for a non-mage")
-    T.ok(gruntUI.mageScroll, "the mage list survives for everyone")
+    T.eq(#gruntUI.tabOrder, 4, "non-driver tab strip has four tabs")
+    T.ok(gruntUI.tabs.stats, "the Stats tab exists for non-drivers too")
+    T.ok(gruntUI.tabs.favorites, "the Favorites tab exists for non-drivers too")
+    T.eq(gruntUI.tabs.portals, nil, "no My Portals tab for a non-driver")
+    T.eq(gruntUI.onlineButton, nil, "no offering toggle for a non-driver")
+    T.eq(#gruntUI.portalRows, 0, "no portal rows for a non-driver")
+    T.eq(#gruntUI.requestRows, 0, "no request rows for a non-driver")
+    T.eq(gruntUI.requestsTitle, nil, "no Requests title for a non-driver")
+    T.eq(gruntUI.requestSeparator, nil, "no request separator for a non-driver")
+    T.ok(gruntUI.driverScroll, "the driver list survives for everyone")
     T.ok(gruntUI.requestButton, "the Request Portal button survives for everyone")
     T.eq(#gruntUI.requestPortalRows, 3, "portal check rows survive for everyone")
 
@@ -62,26 +62,26 @@ T.test("mages get five tabs and non-mages get four, with no offering side", func
     gruntUI:SelectTab("portals")
     T.eq(gruntUI.activeTab, "find", "SelectTab on a missing tab changes nothing")
 
-    -- The non-mage SetOnline guard still prints its message.
+    -- The non-driver SetOnline guard still prints its message.
     grunt.env.Muber.Services.SetOnline(true)
-    T.eq(grunt.env.MuberDB.online, false, "a non-mage cannot turn advertising on")
+    T.eq(grunt.env.MuberDB.online, false, "a non-driver cannot turn advertising on")
     local guardMessage = false
     for _, text in ipairs(world:visibleTexts("G")) do
         if text:find("Portal advertising is Mage-only", 1, true) then guardMessage = true end
     end
-    T.ok(guardMessage, "the SetOnline non-mage message prints")
+    T.ok(guardMessage, "the SetOnline non-driver message prints")
     T.clean(world)
 end)
 
 T.test("the strip orders Statistics before Network and the tab is renamed", function()
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = H.openWindow(mage)
+    local ui = H.openWindow(driver)
 
     -- The swap (user request ): Statistics takes the slot
     -- Network used to hold and Network moves to the end. then moved
-    -- Favorites after My Portals, so the mage strip reads find, portals,
+    -- Favorites after My Portals, so the driver strip reads find, portals,
     -- favorites, stats, settings; Statistics still sits immediately before
     -- Network.
     T.eq(ui.tabOrder[1], "find", "Find stays first")
@@ -90,6 +90,9 @@ T.test("the strip orders Statistics before Network and the tab is renamed", func
     T.eq(ui.tabOrder[4], "stats", "Statistics sits before Network")
     T.eq(ui.tabOrder[5], "settings", "Settings sits last")
     T.eq(ui.tabs.stats.button.label, "Statistics", "the tab reads Statistics, not Stats")
+    T.eq(ui.tabs.find.button.label, "Request a Ride", "the rider tab reads Request a Ride")
+    T.eq(ui.tabs.portals.button.label, "Offer Rides", "the driver tab reads Offer Rides")
+    T.eq(ui.requestButton.text, "Request Ride", "the request button reads Request Ride")
 
     -- The tab id stays "stats": selection and refresh dispatch are id-based,
     -- so the swap needs no dispatch change.
@@ -101,12 +104,12 @@ end)
 
 T.test("the tab strip fills the content width with even tabs", function()
     -- CONTENT_WIDTH is 1252 and TAB_GAP 6, so the even share is
-    -- floor((1252 - (count-1)*6)/count): 245 for the mage's five tabs, 308
-    -- for the non-mage's four. Every tab (and its highlight and selection
+    -- floor((1252 - (count-1)*6)/count): 245 for the driver's five tabs, 308
+    -- for the non-driver's four. Every tab (and its highlight and selection
     -- bar) takes that width, left-aligned from CONTENT_LEFT 14, so the strip
     -- spans the content whether the My Portals tab exists or not.
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     local grunt = world:addClient("G", { class = "Warrior" })
     T.settle(world)
 
@@ -125,7 +128,7 @@ T.test("the tab strip fills the content width with even tabs", function()
         end
     end
 
-    checkStrip(H.openWindow(mage), 5, 245)
+    checkStrip(H.openWindow(driver), 5, 245)
     checkStrip(H.openWindow(grunt), 4, 308)
     T.clean(world)
 end)
@@ -196,7 +199,7 @@ T.test("the Find status row toggle leaves and rejoins MuberNet", function()
     T.settle(world)
     local NS = client.env.Muber
     NS.Services.SetOnline(true)
-    T.eq(client.env.MuberDB.online, true, "the mage starts offering")
+    T.eq(client.env.MuberDB.online, true, "the driver starts offering")
 
     local ui = H.openWindow(client)
     local button = ui.connectButton
@@ -251,7 +254,7 @@ T.test("table headers carry the status font size and the shared gold", function(
         { ui.findHeaders[1], "find" },
         { ui.portalHeaders[1], "portals" },
         { ui.favHeaders[1], "favorites" },
-        { ui.statsHeaders.provider, "stats" },
+        { ui.statsHeaders.driver, "stats" },
     }
     for _, pair in ipairs(headers) do
         local header, tab = pair[1], pair[2]
@@ -276,15 +279,15 @@ T.test("every table divider leaves a 6px gap before the first data row", functio
     ui:Refresh()
 
     local findDivider = ui.findHeaderDivider.points[1][5]
-    T.eq((findDivider - 1) - ui.mageScroll.points[1][5], 6,
-        "the Find divider leaves 6px before the mage list")
+    T.eq((findDivider - 1) - ui.driverScroll.points[1][5], 6,
+        "the Find divider leaves 6px before the driver list")
 
     local favDivider = ui.favHeaderDivider.points[1][5]
     T.eq((favDivider - 1) - ui.favScroll.points[1][5], 6,
         "the Favorites divider leaves 6px before the list")
 
-    local statsDivider = ui.statsHeaderDividers.provider.points[1][5]
-    T.eq((statsDivider - 1) - ui.statsLines.provider[1].points[1][5], 6,
+    local statsDivider = ui.statsHeaderDividers.driver.points[1][5]
+    T.eq((statsDivider - 1) - ui.statsLines.driver[1].points[1][5], 6,
         "the Stats divider leaves 6px before the first stat row")
 
     local portalDivider = ui.portalHeaderDivider.points[1][5]
@@ -295,7 +298,7 @@ T.test("every table divider leaves a 6px gap before the first data row", functio
 end)
 
 T.test("selectable data rows light up under the mouse", function()
-    -- Beta.8 playtest: the Find mage rows carried the hover highlight; the
+    -- Beta.8 playtest: the Find driver rows carried the hover highlight; the
     -- My Portals request rows and the Favorites rows are data rows too and
     -- join the same pattern (the Find row's white 0.12-alpha HIGHLIGHT
     -- texture, shown on enter, hidden on leave).
@@ -307,12 +310,12 @@ T.test("selectable data rows light up under the mouse", function()
 
     H.injectListings(client, { { name = "Thankfulday", prices = { SW = 0, IF = 20, DN = 50 } } })
     ui:Refresh()
-    local row = ui.mageRows[1]
-    T.ok(row.highlightTex, "the mage row carries a hover highlight")
+    local row = ui.driverRows[1]
+    T.ok(row.highlightTex, "the driver row carries a hover highlight")
     row:RunScript("OnEnter")
-    T.ok(row.highlightTex.shown, "the mage row lights up on hover")
+    T.ok(row.highlightTex.shown, "the driver row lights up on hover")
     row:RunScript("OnLeave")
-    T.ok(not row.highlightTex.shown, "the mage row highlight hides on leave")
+    T.ok(not row.highlightTex.shown, "the driver row highlight hides on leave")
 
     injectRequest(client.env.MuberDB, "Test B", "SW", 5)
     ui:Refresh()
@@ -397,9 +400,9 @@ T.test("the window is 1280x720 and content fits inside", function()
     -- request box arrived; the resize batch moves to an exact
     -- 1280x720 and redistributes the columns inside it.
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = H.openWindow(mage)
+    local ui = H.openWindow(driver)
 
     T.eq(ui.frame.width, 1280, "window width")
     T.eq(ui.frame.height, 720, "window height")
@@ -415,9 +418,9 @@ T.test("the window content spans the full width", function()
     -- inside the 1252px content frame) and Scan shares the city filter row,
     -- right-aligned (user suggestion ).
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = H.openWindow(mage)
+    local ui = H.openWindow(driver)
 
     -- Scan: same row as the city filters, right-aligned to the right margin.
     local all = ui.filterButtons[1]
@@ -443,11 +446,11 @@ T.test("the window content spans the full width", function()
     T.eq(ui.connectButton.points[1][5], -32, "the toggle leads the Network section")
 
     -- Find list: the scroll area, the rows and the columns reach the margin.
-    T.eq(ui.mageScroll.width, 1228, "the mage list spans the content width")
-    H.injectListings(mage, { { name = "Thankfulday", prices = { SW = 0, IF = 20, DN = 50 } } })
+    T.eq(ui.driverScroll.width, 1228, "the driver list spans the content width")
+    H.injectListings(driver, { { name = "Thankfulday", prices = { SW = 0, IF = 20, DN = 50 } } })
     ui:Refresh()
-    local row = ui.mageRows[1]
-    T.eq(row.width, 1228, "the mage row spans the content width")
+    local row = ui.driverRows[1]
+    T.eq(row.width, 1228, "the driver row spans the content width")
     T.eq(row.nameText.width, 232, "the name column fits the 25-char Forever name cap")
     T.eq(row.zoneText.points[1][4], 240, "the zone column starts after the widened name")
     T.eq(row.zoneText.width, 200, "the zone column is tightened while still carrying the longest zone names")
@@ -458,7 +461,7 @@ T.test("the window content spans the full width", function()
 
     -- Request rows: the label widens and Accept/Decline shift right, inside
     -- the row.
-    injectRequest(mage.env.MuberDB, "Test B", "SW", 5)
+    injectRequest(driver.env.MuberDB, "Test B", "SW", 5)
     ui:Refresh()
     -- the request label auto-sizes and the answer buttons anchor to
     -- its right edge, so they travel with the text instead of pinning to the
@@ -574,7 +577,7 @@ T.test("a failing minimap refresh cannot take down the panel refresh", function(
     T.ok(ok, "UI:Refresh survives a broken minimap widget")
     -- RefreshFind ran to completion after the pcall: the listing row is
     -- populated and the empty state resolved.
-    T.ok(ui.mageRows[1].shown, "the listing row still updates")
+    T.ok(ui.driverRows[1].shown, "the listing row still updates")
     T.ok(not ui.emptyState.shown, "the empty state still resolves")
     T.clean(world)
 end)

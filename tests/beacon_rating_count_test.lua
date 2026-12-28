@@ -7,8 +7,8 @@ T.test("W-19: BuildBeacon rides the review count as field 12", function()
     local world = T.newWorld()
     local client = world:addClient("Mage", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    client.env.MuberDB.stats.provider.reviewsReceived = 12
-    client.env.MuberDB.stats.provider.reviewPoints = 51.6
+    client.env.MuberDB.stats.driver.reviewsReceived = 12
+    client.env.MuberDB.stats.driver.reviewPoints = 51.6
     client.env.Muber.Services.SetOnline(true)
     T.settle(world)
     local fields = client.env.Muber.Net.Beacons.BuildBeacon()
@@ -30,6 +30,6 @@ T.test("W-19: a received beacon shows the average without the ride count", funct
         rating = 4.3, ratingCount = 12, seen = NS.Util.Now(),
     }
     ui:Refresh()
-    T.eq(ui.mageRows[1].ratingText.text, "4.3", "the card shows only the average, no ride count")
+    T.eq(ui.driverRows[1].ratingText.text, "4.3", "the card shows only the average, no ride count")
     T.clean(world)
 end)

@@ -110,9 +110,9 @@ end)
 
 T.test("the offer rows sit in the right column beside the portal rows", function()
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = H.openWindow(mage)
+    local ui = H.openWindow(driver)
     ui:SelectTab("portals")
 
     -- moved the Muber Eats rows to the right column beside
@@ -168,8 +168,8 @@ T.test("the offer rows sit in the right column beside the portal rows", function
 
     -- The offer icons carry the Muber Eats textures (symbolic: the picks
     -- live in Constants so the UI cannot drift from them).
-    T.eq(ui.foodIcon.texture, mage.env.Muber.Constants.MuberEatsIcons.Food, "the food icon uses the food texture")
-    T.eq(ui.waterIcon.texture, mage.env.Muber.Constants.MuberEatsIcons.Water, "the water icon uses the water texture")
+    T.eq(ui.foodIcon.texture, driver.env.Muber.Constants.MuberEatsIcons.Food, "the food icon uses the food texture")
+    T.eq(ui.waterIcon.texture, driver.env.Muber.Constants.MuberEatsIcons.Water, "the water icon uses the water texture")
     T.clean(world)
 end)
 
@@ -238,7 +238,7 @@ T.test("both portal tables carry yellow headers over a hairline divider", functi
     -- hairline divider below them (the in-list section headers group
     -- the rows below).
     T.eq(#ui.findHeaders, 6, "the find table carries six headers")
-    T.eq(ui.findHeaders[1].text, "Mage", "the first column header is Mage")
+    T.eq(ui.findHeaders[1].text, "Driver", "the first column header is Driver")
     T.eq(ui.findHeaders[2].text, "Zone", "the zone column header is Zone")
     T.eq(ui.findHeaders[3].text, "Portals", "the portals column header is Portals")
     T.eq(ui.findHeaders[4].text, "Note", "the note column header is Note")

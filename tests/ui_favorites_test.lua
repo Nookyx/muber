@@ -27,7 +27,7 @@ T.test("the Favorites tab lists, notes and removes favorites", function()
     T.eq(#rows, 2, "both favorites get a row")
     T.eq(rows[1].driverName, "Abel Stone", "rows sort alphabetically")
     T.eq(rows[2].driverName, "Zed Archer", "the second row is the later name")
-    T.eq(rows[1].nameText.text, "|cff3FC7EBAbel Stone|r", "the row shows the short name in mage blue")
+    T.eq(rows[1].nameText.text, "|cff3FC7EBAbel Stone|r", "the row shows the short name in driver blue")
 
     -- The note editor commits on focus loss and keeps lastText in sync.
     rows[1].noteEdit:SetText("Always at the tavern")
@@ -148,7 +148,7 @@ T.test("the Favorites tab is a table with a remove icon column", function()
     -- renames the name header Mage/Zone: the block carries name over
     -- location, so the header names both lines.
     T.eq(#ui.favHeaders, 4, "the favorites table carries four headers")
-    T.eq(ui.favHeaders[1].text, "Mage/Zone", "the name column header reads Mage/Zone")
+    T.eq(ui.favHeaders[1].text, "Driver/Zone", "the name column header reads Driver/Zone")
     T.eq(ui.favHeaders[2].text, "Rating/Status", "the status column header reads Rating/Status")
     T.eq(ui.favHeaders[3].text, "Note", "the note column header reads Note")
     T.eq(ui.favHeaders[4].text, "Remove", "the remove column header reads Remove")
@@ -305,7 +305,7 @@ T.test(" v2: the two-line driver block shows presence, location, rating and offe
     -- text (the dot carries presence) and moves the rating onto line 1, with
     -- the offering status on line 2 under the Rating/Status column.
     T.eq(zed.presenceDot.atlas, "friends-status-online", "Zed's dot reads online")
-    T.eq(zed.nameText.text, "|cff3FC7EBZed Archer|r", "the name rides in mage blue")
+    T.eq(zed.nameText.text, "|cff3FC7EBZed Archer|r", "the name rides in driver blue")
     T.ok(zed.statusText == nil, "the online/offline label is gone")
     T.eq(zed.zoneText.text, "Orgrimmar", "the listing zone shows")
     T.ok(zed.zoneText.shown, "the zone shows while online")

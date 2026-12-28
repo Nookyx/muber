@@ -4,9 +4,9 @@
 local T, H = ...
 
 
-local function inject(db, customer, portalCode, price, muberEats)
+local function inject(db, rider, portalCode, price, muberEats)
     db.incoming[#db.incoming + 1] = {
-        customer = customer, portalCode = portalCode, price = price,
+        rider = rider, portalCode = portalCode, price = price,
         status = "New", transport = "ADDON", muberEats = muberEats,
         created = 0,
     }

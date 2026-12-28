@@ -20,7 +20,7 @@ T.test("W-16: search narrows by name and zone, case-insensitively", function()
     add("Aldric Moonwhisper", "Stormwind City", 5)
     add("Brianna Stormfall", "Elwynn Forest", 1)
     ui:Refresh()
-    T.eq(#ui.mageRows, 2, "both drivers render before search")
+    T.eq(#ui.driverRows, 2, "both drivers render before search")
     NS.State.listings = NS.State.listings -- keep
     ui.findSearchQuery = "stormfall"
     ui:Refresh()
@@ -71,7 +71,7 @@ T.test("the selected driver line carries no usual price", function()
     add("Cheap Mage", 1)
     add("Mid Mage", 2)
     add("Dear Mage", 5)
-    ui.selectedMage = "Cheap Mage"
+    ui.selectedDriver = "Cheap Mage"
     ui.selectedPortal = "SW"
     ui:Refresh()
     T.ok(not ui.selectedInfo.text:find("Usual price", 1, true), "no usual price line even with three drivers offering")

@@ -23,7 +23,7 @@ local AddHeader = WidgetsMod.AddHeader
 -- portals, confirmed earnings, reviews, muberEats) on the left and the
 -- rider side (requests, acceptances, spend, muberEats) on the right.
 -- Riders see only the rider column, widened to the full width, since a
--- driver column can never gain rows for a non-mage. Every stat row carries its own
+-- driver column can never gain rows for a non-Mage. Every stat row carries its own
 -- icon in the column's left margin: the coin for gold amounts,
 -- the bundled star for reviews, the portal art for portal counts, the note
 -- for requests - and the per-city rows carry the city portal icons. The
@@ -36,10 +36,10 @@ local STATS_LABELS_PER_COLUMN = 12
 -- Modern shifts the text 4px right so the icon's left edge lands on the
 -- divider x (divider inset 8 from each card edge), keeping icon, text
 -- and divider on one vertical line.
-local STATS_COLUMN_X = { provider = 34, rider = 662 }
-local STATS_MODERN_COLUMN_X = { provider = 38, rider = 658 }
-local STATS_MODERN_DIVIDER_X = { provider = 20, rider = 640 }
-local STATS_COIN_X = { provider = 12, rider = 640 }
+local STATS_COLUMN_X = { left = 34, right = 662 }
+local STATS_MODERN_COLUMN_X = { left = 38, right = 658 }
+local STATS_MODERN_DIVIDER_X = { left = 20, right = 640 }
+local STATS_COIN_X = { left = 12, right = 640 }
 local STATS_LABEL_WIDTH = 566
 local STATS_LINE_PITCH = 22
 
@@ -57,7 +57,7 @@ end
 -- the tab and returns its content frame.
 function UI:BuildStatsTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
-    -- Table columns (driver side left, rider side right for mages); the
+    -- Table columns (driver side left, rider side right for drivers); the
     -- pool is fixed and RefreshStats shows or hides each label and coin
     -- as the row list changes. The tab sits ahead of Network; the tab id
     -- stays "stats", so selection and refresh dispatch are unchanged.
@@ -65,35 +65,35 @@ function UI:BuildStatsTab(addTab)
     local modern = AppearanceMod.IsModern()
     local headerY, dividerY, firstRowY, linePitch = modern and -24 or -14, modern and -40 or -30, modern and -48 or -37, STATS_LINE_PITCH
 
-    -- The driver column is mage-only, decided at build time (class cannot
-    -- change during a session, the My Portals precedent). A rider-only
+    -- The driver column is Mage-only, decided at build time (class cannot
+    -- change during a session, the Offer Rides precedent). A rider-only
     -- client builds just the rider column, widened into the driver slot.
-    local showProvider = UtilMod.IsMage()
-    self.statsShowProvider = showProvider
-    local columnKeys = showProvider and { "provider", "rider" } or { "rider" }
+    local showDriver = UtilMod.IsMage()
+    self.statsShowDriver = showDriver
+    local columnKeys = showDriver and { "driver", "rider" } or { "rider" }
     local function slotKey(key)
-        if key == "rider" and not showProvider then return "provider" end
-        return key
+        if key == "driver" then return "left" end
+        return key == "rider" and showDriver and "right" or "left"
     end
     local function isFullWidth(key)
-        return key == "rider" and not showProvider
+        return key == "rider" and not showDriver
     end
 
     -- gold column headers over hairline dividers, the same
-    -- treatment the Find, My Portals and Favorites tables use. The side
+    -- treatment the Find, Offer Rides and Favorites tables use. The side
     -- titles ("As a Driver" / "As a Rider") moved from the row pool into
     -- the headers.
     local columnX = modern and STATS_MODERN_COLUMN_X or STATS_COLUMN_X
     local dividerX = modern and STATS_MODERN_DIVIDER_X or STATS_COIN_X
     self.statsHeaders = {}
     for _, key in ipairs(columnKeys) do
-        self.statsHeaders[key] = AddHeader(stats, key == "provider" and "As a Driver" or "As a Rider",
+        self.statsHeaders[key] = AddHeader(stats, key == "driver" and "As a Driver" or "As a Rider",
             columnX[slotKey(key)], headerY, 300)
     end
     self.statsHeaderDividers = {}
     for _, key in ipairs(columnKeys) do
         local divider = stats:CreateTexture(nil, "ARTWORK")
-        -- Inset 8px from each Modern card edge (provider card 12..616,
+        -- Inset 8px from each Modern card edge (driver card 12..616,
         -- rider card 632..1236) so the divider never runs past its
         -- card. Classic keeps its full 600px divider at the coin x.
         -- A full-width rider column spans the whole tab instead.
@@ -143,7 +143,7 @@ function UI:BuildStatsTab(addTab)
     -- starts 12px below at -344, so the header sits 12px below its
     -- top and the divider 16px below the header; Classic keeps its
     -- uncarded offsets.
-    self.statsExtraHeader = AddHeader(stats, "Ride History (latest 10)", columnX.provider, modern and -356 or -300, 600)
+    self.statsExtraHeader = AddHeader(stats, "Ride History (latest 10)", columnX.left, modern and -356 or -300, 600)
     local extraDivider = stats:CreateTexture(nil, "ARTWORK")
     -- Inset 8px from the Modern card edges (12..1236); Classic keeps
     -- its full-width divider.
@@ -153,12 +153,12 @@ function UI:BuildStatsTab(addTab)
     extraDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.statsExtraLines = {}
     for index = 1, 10 do
-        local label = CreateLabel(stats, "", STATS_COLUMN_X.provider, (modern and -380 or -323) - (index - 1) * linePitch, 1228, "GameFontHighlight")
+        local label = CreateLabel(stats, "", STATS_COLUMN_X.left, (modern and -380 or -323) - (index - 1) * linePitch, 1228, "GameFontHighlight")
         label:Hide()
         self.statsExtraLines[index] = label
     end
     if modern then
-        if showProvider then
+        if showDriver then
             WidgetsMod.CreateBoxedPanel(stats, 12, -12, 604, 320, nil)
             WidgetsMod.CreateBoxedPanel(stats, 632, -12, 604, 320, nil)
         else
@@ -173,37 +173,37 @@ end
 
 function UI:RefreshStats()
     local stats = (type(MuberDB) == "table" and MuberDB.stats) or {}
-    local provider = stats.provider or {}
+    local driver = stats.driver or {}
     local rider = stats.rider or {}
     local faction = UtilMod.Faction()
     -- The bundled portal fronts the driver's "Accepted portals" row:
-    -- the same art as the My Portals tab icon and the minimap button.
+    -- the same art as the Offer Rides tab icon and the minimap button.
     -- Driver column rows. Every stat row carries its own icon:
     -- the bundled portal for portal counts, the coin for gold, the
     -- bundled star for reviews, the conjured-food icon for Muber Eats.
     local providerLines = {
-        { text = "Accepted portals: " .. StatsCount(provider.portals), icon = ConstantsMod.HeaderIcon },
-        { text = "Gold earned: " .. UtilMod.FormatGoldText(provider.gold),
+        { text = "Accepted portals: " .. StatsCount(driver.portals), icon = ConstantsMod.HeaderIcon },
+        { text = "Gold earned: " .. UtilMod.FormatGoldText(driver.gold),
             icon = ConstantsMod.CoinIcon },
     }
     -- Average price earned: confirmed gold over accepted portals. A
     -- driver with no accepted portals has no average to show.
-    local portalsDone = tonumber(provider.portals) or 0
+    local portalsDone = tonumber(driver.portals) or 0
     if portalsDone > 0 then
         providerLines[#providerLines + 1] = {
-            text = "Average price earned: " .. UtilMod.FormatGoldText((tonumber(provider.gold) or 0) / portalsDone),
+            text = "Average price earned: " .. UtilMod.FormatGoldText((tonumber(driver.gold) or 0) / portalsDone),
             icon = ConstantsMod.CoinIcon,
         }
     end
-    local reviews = tonumber(provider.reviewsReceived) or 0
+    local reviews = tonumber(driver.reviewsReceived) or 0
     if reviews > 0 then
-        local average = (tonumber(provider.reviewPoints) or 0) / reviews
+        local average = (tonumber(driver.reviewPoints) or 0) / reviews
         providerLines[#providerLines + 1] = { text = "Reviews received: " .. reviews ..
             " (avg " .. string.format("%.1f", average) .. "/5)", icon = ConstantsMod.StarIcon }
     else
         providerLines[#providerLines + 1] = { text = "Reviews received: 0", icon = ConstantsMod.StarIcon }
     end
-    providerLines[#providerLines + 1] = { text = "Muber Eats provided: " .. StatsCount(provider.muberEats),
+    providerLines[#providerLines + 1] = { text = "Muber Eats provided: " .. StatsCount(driver.muberEats),
         icon = ConstantsMod.MuberEatsIcons.Food }
     -- The per-city table: every city of the player's own faction, always
     -- shown (a zero row is a stat too), each with the city portal icon.
@@ -211,7 +211,7 @@ function UI:RefreshStats()
         table.insert(providerLines, #providerLines + 1, { text = "Per city:" }) -- under the totals, above the rows
         for _, portal in ipairs(ConstantsMod.Portals) do
             if portal.faction == faction then
-                local row = provider.perCity and provider.perCity[portal.code]
+                local row = driver.perCity and driver.perCity[portal.code]
                 local portals = tonumber(row and row.portals) or 0
                 providerLines[#providerLines + 1] = {
                     text = portal.name .. ": " ..
@@ -267,12 +267,12 @@ function UI:RefreshStats()
     -- itself. A rider-only build paints only the rider column, on the
     -- driver slot's geometry.
     local columns = {}
-    if self.statsShowProvider then
-        columns[#columns + 1] = { key = "provider", lines = providerLines }
+    if self.statsShowDriver then
+        columns[#columns + 1] = { key = "driver", lines = providerLines }
     end
     columns[#columns + 1] = { key = "rider", lines = riderLines }
     for _, column in ipairs(columns) do
-        local geometryKey = column.key == "rider" and not self.statsShowProvider and "provider" or column.key
+        local geometryKey = column.key == "driver" and "left" or (self.statsShowDriver and "right" or "left")
         local pool = self.statsLines and self.statsLines[column.key]
         local icons = self.statsIcons and self.statsIcons[column.key]
         local ys = self.statsLineY and self.statsLineY[column.key]
@@ -321,9 +321,9 @@ function UI:RefreshStats()
         local ok, today = pcall(os.date, "%Y-%m-%d")
         local bucket = ok and MuberDB.statsByDay and MuberDB.statsByDay[today]
         if bucket then
-            if self.statsShowProvider then
-                extraLines[#extraLines + 1] = "Today: " .. tostring(bucket["provider.portals"] or 0) ..
-                    " portals, " .. tostring(bucket["provider.gold"] or 0) .. "g, " ..
+            if self.statsShowDriver then
+                extraLines[#extraLines + 1] = "Today: " .. tostring(bucket["driver.portals"] or 0) ..
+                    " portals, " .. tostring(bucket["driver.gold"] or 0) .. "g, " ..
                     tostring(bucket["rider.requests"] or 0) .. " requests sent"
             else
                 extraLines[#extraLines + 1] = "Today: " ..
@@ -334,7 +334,7 @@ function UI:RefreshStats()
     for _, request in ipairs((type(MuberDB) == "table" and MuberDB.outgoing) or {}) do
         if #extraLines >= #(self.statsExtraLines or {}) then break end
         local portal = ConstantsMod.PortalByCode[request.portalCode]
-        extraLines[#extraLines + 1] = "Ride: " .. tostring(request.mage or "?") .. " - " ..
+        extraLines[#extraLines + 1] = "Ride: " .. tostring(request.driver or "?") .. " - " ..
             (portal and portal.name or request.portalCode) .. " - " .. tostring(request.status or "?") ..
             " (" .. UtilMod.FormatGold(request.price or 0) .. "g)"
     end

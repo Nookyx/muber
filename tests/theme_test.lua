@@ -131,7 +131,7 @@ T.test("the window carries a shadow texture", function()
     T.eq(ui.shadowTex.colorTexture[4], 0.35, "the shadow sits at 0.35 alpha")
     ui:SelectTab("settings")
     ui.themeDropdown:select("Midnight")
-    T.eq(client.env.Muber.Theme.MageCode(), "|cff7fb8ff", "Midnight mage names take the themed blue")
+    T.eq(client.env.Muber.Theme.MageCode(), "|cff7fb8ff", "Midnight driver names take the themed blue")
     T.clean(world)
 end)
 
@@ -145,7 +145,7 @@ T.test("boxed panels fill and border through the theme, rows fill through RowFil
     T.eq(ui.requestBox.fill.colorTexture[4], 0.45, "Default fills the request box at its original alpha")
     ui:SelectTab("portals")
     client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
-        customer = "Test B", portalCode = "SW", price = 5, status = "New", created = 0,
+        rider = "Test B", portalCode = "SW", price = 5, status = "New", created = 0,
     }
     ui:Refresh()
     T.eq(ui.requestRows[1].fillTex.colorTexture[4], 0.35, "Default fills data rows at its original alpha")

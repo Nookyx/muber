@@ -136,8 +136,8 @@ T.test("bounds: Modern Find filter bands are disjoint and inside the Find conten
     assertDisjoint(row2, "Modern Find row 2")
     assertWithin(row1, ui.tabs.find.content, "Modern Find row 1")
     assertWithin(row2, ui.tabs.find.content, "Modern Find row 2")
-    T.ok(not T.overlaps(T.rect(ui.mageScroll), T.rect(ui.requestBox.fill)),
-        "Modern mage list does not overlap the request card")
+    T.ok(not T.overlaps(T.rect(ui.driverScroll), T.rect(ui.requestBox.fill)),
+        "Modern driver list does not overlap the request card")
     T.ok(T.within(T.rect(ui.statusPill), T.rect(ui.frame)),
         "status pill stays inside the window")
     T.clean(world)
@@ -190,7 +190,7 @@ T.test("bounds: a My Portals request row cancel stays inside its row", function(
     T.settle(world)
     local ui = H.openWindow(client)
     client.env.MuberDB.incoming = {
-        { customer = "Rider One", portalCode = "SW", price = 1, status = "Accepted", created = 0 },
+        { rider = "Rider One", portalCode = "SW", price = 1, status = "Accepted", created = 0 },
     }
     ui:SelectTab("portals")
     T.ok(ui.requestRows[1].cancel, "an accepted row carries a Cancel button")

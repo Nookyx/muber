@@ -94,7 +94,7 @@ local function HandleSlashCommand(input)
     elseif command == "off" then
         ServicesMod.SetOnline(false)
     elseif command == "scan" then
-        ServicesMod.ScanForMages()
+        ServicesMod.ScanForDrivers()
     elseif command == "seed" or command == "community" then
         UtilMod.Print("Manual seeds and WoW Communities are no longer required. Muber discovers peers automatically through MuberNet and verified whispers.")
     elseif command == "peers" or command == "peer" then

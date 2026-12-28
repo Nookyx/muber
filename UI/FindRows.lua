@@ -29,7 +29,7 @@ local RATING_COL_X, RATING_ICON_SIZE = 1088, 16
 local FAV_COL_X = 1180
 local CELL_MAX = 5
 
--- Mage rows are children of the Find-tab scroll child and are created on
+-- Driver rows are children of the Find-tab scroll child and are created on
 -- demand by RefreshFind(), so the pool always covers the full listing
 -- count. Plain buttons (no Blizzard template) with name, zone and one icon
 -- plus price per offered portal; hover highlight and a gold selection
@@ -48,9 +48,9 @@ end
 -- Eats checked, except that an active destination filter preselects its
 -- city when the listing offers it (the filter is an explicit choice,
 -- however the driver was picked).
-function FindRows.SelectMage(name)
+function FindRows.SelectDriver(name)
     if not name then return end
-    UI.selectedMage = name
+    UI.selectedDriver = name
     UI.selectedPortal, UI.findFood, UI.findWater = nil, nil, nil
     local key = UtilMod.NameKey(name)
     local listing = NS.State.listings[key]
@@ -68,12 +68,12 @@ function FindRows.OpenRowContextMenu(row)
     if type(MenuUtil) ~= "table" or type(MenuUtil.CreateContextMenu) ~= "function" then return end
     MenuUtil.CreateContextMenu(row, function(_, rootDescription)
         rootDescription:CreateButton("Whisper", function()
-            WidgetsMod.OpenWhisper(row.whisperName or row.mageName)
+            WidgetsMod.OpenWhisper(row.whisperName or row.driverName)
         end)
     end)
 end
 
-function FindRows.CreateMageRow(scrollChild, index)
+function FindRows.CreateDriverRow(scrollChild, index)
     local geo = LayoutMod.CurrentGeometry()
     local row = CreateFrame("Button", nil, scrollChild)
     row:SetSize(geo.FindListWidth, geo.FindRowHeight)
@@ -122,7 +122,7 @@ function FindRows.CreateMageRow(scrollChild, index)
         hover:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -3)
         hover:RegisterForClicks("LeftButtonUp")
         hover:SetScript("OnClick", SafeClick(function()
-            FindRows.SelectMage(row.mageName)
+            FindRows.SelectDriver(row.driverName)
         end))
         hover:Hide()
         local price = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -173,7 +173,7 @@ function FindRows.CreateMageRow(scrollChild, index)
     row.favIcon:SetPoint("CENTER", row.favButton, "CENTER")
     row.favIcon:SetTexture(ConstantsMod.FavoriteIcon)
     row.favButton:SetScript("OnClick", SafeClick(function(self)
-        if self.mageName then ServicesMod.ToggleFavorite(self.mageName) end
+        if self.driverName then ServicesMod.ToggleFavorite(self.driverName) end
     end))
 
     row.border = AddSelectionBorder(row, geo.FindListWidth, geo.FindRowHeight)
@@ -183,7 +183,7 @@ function FindRows.CreateMageRow(scrollChild, index)
         if button == "RightButton" then
             FindRows.OpenRowContextMenu(self)
         else
-            FindRows.SelectMage(self.mageName)
+            FindRows.SelectDriver(self.driverName)
         end
     end))
     return row

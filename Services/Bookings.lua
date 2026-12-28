@@ -23,8 +23,8 @@ local function SendBookingReply(target, fields, onDone)
 end
 
 -- The only plain-chat sends Muber makes, the two courtesy
--- touches around a booking (a note to the mage when a request goes out, a
--- reply to the requester when the mage accepts). The booking protocol itself
+-- touches around a booking (a note to the driver when a request goes out, a
+-- reply to the requester when the driver accepts). The booking protocol itself
 -- stays on the addon outbox. While chat messaging is locked the note is
 -- skipped, not queued: the outbox defers and retries the booking on its own,
 -- and a late plain chat would arrive out of order.
@@ -71,7 +71,7 @@ end
 local function FindIncoming(sender, portalCode)
     local senderKey = UtilMod.NameKey(sender)
     for _, request in ipairs(MuberDB.incoming) do
-        if UtilMod.NameKey(request.customer) == senderKey and
+        if UtilMod.NameKey(request.rider) == senderKey and
             request.portalCode == portalCode and request.status == "New" then return request end
     end
 end
@@ -146,7 +146,7 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
     if FindIncoming(sender, portalCode) then return true end
 
     table.insert(MuberDB.incoming, 1, {
-        customer = sender, portalCode = portalCode, price = price, muberEats = muberEats,
+        rider = sender, portalCode = portalCode, price = price, muberEats = muberEats,
         quotedEatsPrices = quotedEatsPrices,
         status = "New", transport = requestTransport or "ADDON", created = now,
     })
@@ -165,7 +165,7 @@ end
 
 local function UpdateOutgoing(sender, status, portalCode, reason)
     for _, request in ipairs(MuberDB.outgoing) do
-        if SamePlayer(request.mage, sender) and request.portalCode == portalCode and
+        if SamePlayer(request.driver, sender) and request.portalCode == portalCode and
             (request.status == "Pending" or request.status == "Queued") then
             request.status, request.response, request.updated = status, reason, UtilMod.Now()
             if status == "Accepted" then
@@ -223,8 +223,8 @@ local function RecordPaymentReceived(copper)
     if not request then return end
     request.paidAt = UtilMod.Now()
     local gold = copper / 10000
-    PortalServicesMod.BumpStats("provider", "gold", request.portalCode, gold)
-    ChatWhisper(request.customer, "Payment of " .. UtilMod.FormatGold(gold) ..
+    PortalServicesMod.BumpStats("driver", "gold", request.portalCode, gold)
+    ChatWhisper(request.rider, "Payment of " .. UtilMod.FormatGold(gold) ..
         "g received. Thank you! Have a good ride with Muber and safe travels!")
 end
 
@@ -264,7 +264,7 @@ end
 
 function Bookings.HasPendingOutgoing(sender, portalCode)
     for _, request in ipairs(MuberDB and MuberDB.outgoing or {}) do
-        if SamePlayer(request.mage, sender) and request.portalCode == portalCode and
+        if SamePlayer(request.driver, sender) and request.portalCode == portalCode and
             (request.status == "Pending" or request.status == "Queued") then
             return true
         end
@@ -278,11 +278,11 @@ end
 -- the same live-only rule before changing any record.
 function Bookings.HasCancellableBooking(sender, portalCode)
     for _, request in ipairs(MuberDB and MuberDB.incoming or {}) do
-        if SamePlayer(request.customer, sender) and request.portalCode == portalCode
+        if SamePlayer(request.rider, sender) and request.portalCode == portalCode
             and request.status == "New" then return true end
     end
     for _, request in ipairs(MuberDB and MuberDB.outgoing or {}) do
-        if SamePlayer(request.mage, sender) and request.portalCode == portalCode
+        if SamePlayer(request.driver, sender) and request.portalCode == portalCode
             and request.status == "Accepted" then return true end
     end
     return false
@@ -294,7 +294,7 @@ end
 -- spoofed packet and is ignored.
 local function HandleCancel(sender, portalCode)
     for _, request in ipairs(MuberDB.incoming) do
-        if SamePlayer(request.customer, sender) and request.portalCode == portalCode
+        if SamePlayer(request.rider, sender) and request.portalCode == portalCode
             and request.status == "New" then
             request.status, request.updated = "Cancelled", UtilMod.Now()
             UtilMod.Print(UtilMod.ShortName(sender) .. " cancelled their request.")
@@ -303,7 +303,7 @@ local function HandleCancel(sender, portalCode)
         end
     end
     for _, request in ipairs(MuberDB.outgoing) do
-        if SamePlayer(request.mage, sender) and request.portalCode == portalCode
+        if SamePlayer(request.driver, sender) and request.portalCode == portalCode
             and request.status == "Accepted" then
             request.status, request.updated = "Cancelled", UtilMod.Now()
             UtilMod.Print(UtilMod.ShortName(sender) .. " cancelled the ride.")
@@ -331,13 +331,13 @@ end
 -- Rider cancels an unanswered request. The record flips only when the
 -- cancel whisper is delivered, mirroring ReplyToRequest: a queued or
 -- refused send leaves the request live for a retry.
-function Bookings.CancelOutgoingRequest(mage, portalCode)
+function Bookings.CancelOutgoingRequest(driver, portalCode)
     for _, request in ipairs(MuberDB.outgoing) do
-        if SamePlayer(request.mage, mage) and request.portalCode == portalCode
+        if SamePlayer(request.driver, driver) and request.portalCode == portalCode
             and (request.status == "Pending" or request.status == "Queued") then
-            local sent = SendBookingReply(mage, { "C", ConstantsMod.ProtocolVersion, portalCode }, function()
+            local sent = SendBookingReply(driver, { "C", ConstantsMod.ProtocolVersion, portalCode }, function()
                 request.status, request.updated = "Cancelled", UtilMod.Now()
-                UtilMod.Print("Request to " .. UtilMod.ShortName(mage) .. " cancelled.")
+                UtilMod.Print("Request to " .. UtilMod.ShortName(driver) .. " cancelled.")
                 NS.Mod("UI.MainFrame"):RequestRefresh()
             end)
             if not sent then
@@ -368,10 +368,10 @@ function Bookings.CancelIncomingRide(requestOrIndex)
     end
     if not request or request.status ~= "Accepted" then return false end
 
-    local customer = request.customer
-    local sent = SendBookingReply(customer, { "C", ConstantsMod.ProtocolVersion, request.portalCode }, function()
+    local rider = request.rider
+    local sent = SendBookingReply(rider, { "C", ConstantsMod.ProtocolVersion, request.portalCode }, function()
         request.status, request.updated = "Cancelled", UtilMod.Now()
-        UtilMod.Print("Cancelled " .. UtilMod.ShortName(customer) .. "'s ride.")
+        UtilMod.Print("Cancelled " .. UtilMod.ShortName(rider) .. "'s ride.")
         NS.Mod("UI.MainFrame"):RequestRefresh()
     end)
     if not sent then
@@ -402,7 +402,7 @@ function Bookings.ExpireStaleRequests()
             request.status, request.updated = "Expired", now
             changed = changed + 1
             local portal = ConstantsMod.PortalByCode[request.portalCode]
-            UtilMod.Print("Your request to " .. UtilMod.ShortName(request.mage) ..
+            UtilMod.Print("Your request to " .. UtilMod.ShortName(request.driver) ..
                 " for " .. (portal and portal.name or request.portalCode) .. " expired.")
         end
     end
@@ -426,13 +426,13 @@ end
 
 -- No tip rider anymore. The request carries the listing's advertised
 -- price for the destination (field 3 keeps its wire position), and the
--- requester pays that price; the mage's per-city last-price memory stays a
--- mage-side affordance only.
-function Bookings.RequestPortal(mage, portalCode, muberEats)
+-- requester pays that price; the driver's per-city last-price memory stays a
+-- driver-side affordance only.
+function Bookings.RequestPortal(driver, portalCode, muberEats)
     local portal = ConstantsMod.PortalByCode[portalCode]
-    local mageKey = UtilMod.NameKey(mage)
-    local listing = mageKey and NS.State.listings[mageKey]
-    if not mage or mage == "" or not portal or not listing or UtilMod.Now() - listing.seen > ConstantsMod.ListingTTLFor(listing) then
+    local driverKey = UtilMod.NameKey(driver)
+    local listing = driverKey and NS.State.listings[driverKey]
+    if not driver or driver == "" or not portal or not listing or UtilMod.Now() - listing.seen > ConstantsMod.ListingTTLFor(listing) then
         UtilMod.Print("Select a current Driver listing and destination first.")
         return false
     end
@@ -464,7 +464,7 @@ function Bookings.RequestPortal(mage, portalCode, muberEats)
     -- record is inserted before the send because FlushQueue can fire
     -- the delivery callback synchronously.
     local request = {
-        mage = listing.name, whisperAddress = target, portalCode = portalCode, price = price, transport = "ADDON",
+        driver = listing.name, whisperAddress = target, portalCode = portalCode, price = price, transport = "ADDON",
         muberEats = muberEats, quotedEatsPrices = quotedEatsPrices, status = "Queued", created = UtilMod.Now(),
     }
     table.insert(MuberDB.outgoing, 1, request)
@@ -478,8 +478,8 @@ function Bookings.RequestPortal(mage, portalCode, muberEats)
         request.status, request.updated = "Pending", UtilMod.Now()
         PortalServicesMod.BumpStats("rider", "requests", portalCode)
         if muberEats then PortalServicesMod.BumpStats("rider", "muberEatsRequested", portalCode) end
-        UtilMod.Print("Portal request sent to " .. UtilMod.ShortName(mage) .. ".")
-        -- A short friendly note so the mage knows the destination and
+        UtilMod.Print("Portal request sent to " .. UtilMod.ShortName(driver) .. ".")
+        -- A short friendly note so the driver knows the destination and
         -- the total the requester pays (portal plus requested eats).
         -- Plain chat, never the booking path.
         ChatWhisper(target, "Hi! I'd like a portal to " .. portal.name .. ". Happy to pay " ..
@@ -487,7 +487,7 @@ function Bookings.RequestPortal(mage, portalCode, muberEats)
         NS.Mod("UI.MainFrame"):Refresh()
     end, function(reason)
         dropQueuedRecord()
-        UtilMod.Print("Portal request to " .. UtilMod.ShortName(mage) ..
+        UtilMod.Print("Portal request to " .. UtilMod.ShortName(driver) ..
             " could not be sent" .. (reason and (": " .. tostring(reason)) or "") .. ". It has not been sent.")
         NS.Mod("UI.MainFrame"):Refresh()
     end)
@@ -524,15 +524,15 @@ function Bookings.ReplyToRequest(requestOrIndex, accept)
     -- The booking state advances only when the reply is actually
     -- accepted by the client (delivery callback), never on enqueue:
     -- a queued accept is still a pending request until it goes out.
-    local customer, portalCode, price, muberEats = request.customer, request.portalCode, request.price, request.muberEats
-    local sent = SendBookingReply(request.customer, fields, function()
+    local rider, portalCode, price, muberEats = request.rider, request.portalCode, request.price, request.muberEats
+    local sent = SendBookingReply(request.rider, fields, function()
         request.status = accept and "Accepted" or "Declined"
         request.responseTransport, request.updated = "ADDON", UtilMod.Now()
         if accept then
-            PortalServicesMod.BumpStats("provider", "portals", portalCode)
+            PortalServicesMod.BumpStats("driver", "portals", portalCode)
             -- A booking that carried a Muber Eats request also counts
             -- as a Muber Eats served; a plain booking counts as the portal only.
-            if muberEats then PortalServicesMod.BumpStats("provider", "muberEats", portalCode) end
+            if muberEats then PortalServicesMod.BumpStats("driver", "muberEats", portalCode) end
             -- A short friendly reply with the destination and the total
             -- the requester pays (portal plus requested eats). Plain
             -- chat, never the booking path.
@@ -543,9 +543,9 @@ function Bookings.ReplyToRequest(requestOrIndex, accept)
             end
             local foodPrice, waterPrice = eatsPriceFor("food"), eatsPriceFor("water")
             local portal = ConstantsMod.PortalByCode[portalCode]
-            ChatWhisper(customer, "Sure! Portal to " .. (portal and portal.name or portalCode) ..
+            ChatWhisper(rider, "Sure! Portal to " .. (portal and portal.name or portalCode) ..
                 " for " .. UtilMod.FormatGold(RequestTotal(price, muberEats, foodPrice, waterPrice)) .. "g.")
-            -- Freeze the promised amount on the record: My Portals shows
+            -- Freeze the promised amount on the record: Offer Rides shows
             -- accepted lines from this snapshot, so a later eats price
             -- change cannot move what this rider was told to pay.
             request.acceptedTotal = RequestTotal(price, muberEats, foodPrice, waterPrice)
@@ -554,16 +554,16 @@ function Bookings.ReplyToRequest(requestOrIndex, accept)
             -- whisper, so the rider gets the invite and the terms together.
             -- The print follows the invite's real outcome: in combat the
             -- invite is deferred, and a refused invite must not be claimed.
-            local invited = InvitePlayer(customer)
+            local invited = InvitePlayer(rider)
             if invited == "deferred" then
-                UtilMod.Print("Accepted " .. UtilMod.ShortName(customer) .. "; the invite will follow when combat ends. Casting remains manual.")
+                UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. "; the invite will follow when combat ends. Casting remains manual.")
             elseif invited then
-                UtilMod.Print("Accepted " .. UtilMod.ShortName(customer) .. " and invited them; casting remains manual.")
+                UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. " and invited them; casting remains manual.")
             else
-                UtilMod.Print("Accepted " .. UtilMod.ShortName(customer) .. " but the invite could not be sent; invite them manually.")
+                UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. " but the invite could not be sent; invite them manually.")
             end
         else
-            UtilMod.Print("Declined " .. UtilMod.ShortName(customer) .. "'s request.")
+            UtilMod.Print("Declined " .. UtilMod.ShortName(rider) .. "'s request.")
         end
         NS.Mod("UI.MainFrame"):Refresh()
     end)
@@ -590,7 +590,7 @@ function Bookings.SendReview(rating)
     end
     if not request then return false end
     local fields = { "S", ConstantsMod.ProtocolVersion, tostring(rating), UtilMod.FactionCode() }
-    local target = request.whisperAddress or request.mage
+    local target = request.whisperAddress or request.driver
     -- Mark reviewed only on an accepted send, so a refused or
     -- merely queued rating never burns the ride. An unreachable
     -- driver (TargetOffline) is the exception: the pending rating
@@ -598,12 +598,12 @@ function Bookings.SendReview(rating)
     -- rest of the unrated list.
     local sent = TransportMod.SendWhisper(target, fields, "review:" .. UtilMod.NameKey(target), function()
         request.reviewed, request.rating = true, rating
-        UtilMod.Print("Rating sent to " .. UtilMod.ShortName(request.mage) .. ".")
+        UtilMod.Print("Rating sent to " .. UtilMod.ShortName(request.driver) .. ".")
         NS.Mod("UI.MainFrame"):Refresh()
     end, function(reason)
         if reason == "target offline" then
             request.reviewSkipped = true
-            UtilMod.Print("Rating for " .. UtilMod.ShortName(request.mage) .. " could not be sent: the driver is offline. The pending rating was dropped.")
+            UtilMod.Print("Rating for " .. UtilMod.ShortName(request.driver) .. " could not be sent: the driver is offline. The pending rating was dropped.")
             NS.Mod("UI.MainFrame"):Refresh()
         end
     end)
@@ -615,7 +615,7 @@ function Bookings.SendReview(rating)
 end
 
 -- The driver side. Match the sender against a recorded accepted ride
--- (NameKey, newest first) and fold the rating into the provider stats. A rider
+-- (NameKey, newest first) and fold the rating into the driver stats. A rider
 -- with no matching accepted incoming record is counted by the inbox diagnostics
 -- but not attributed here (DECISIONS.md); the driver side also marks the matched
 -- record reviewed so a duplicate S packet can never double-count.
@@ -624,10 +624,10 @@ function Bookings.HandleReview(sender, fields)
     if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return end
     rating = math.floor(rating)
     for _, request in ipairs(MuberDB.incoming) do
-        if request.status == "Accepted" and not request.reviewed and SamePlayer(request.customer, sender) then
+        if request.status == "Accepted" and not request.reviewed and SamePlayer(request.rider, sender) then
             request.reviewed, request.rating = true, rating
-            PortalServicesMod.BumpStats("provider", "reviewsReceived", request.portalCode)
-            PortalServicesMod.BumpStats("provider", "reviewPoints", request.portalCode, rating)
+            PortalServicesMod.BumpStats("driver", "reviewsReceived", request.portalCode)
+            PortalServicesMod.BumpStats("driver", "reviewPoints", request.portalCode, rating)
             UtilMod.Print(UtilMod.ShortName(sender) .. " rated the ride " .. rating .. "/5.")
             NS.Mod("UI.MainFrame"):Refresh()
             return

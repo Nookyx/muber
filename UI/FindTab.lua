@@ -1,4 +1,4 @@
--- Find a Portal tab: the driver listing with the destination filter, the
+-- Request a Ride tab: the driver listing with the destination filter, the
 -- request panel and the rate row. Split out of UI/MainFrame.lua so each
 -- tab owns its build and refresh in one file; the methods live on the UI
 -- table (NS.UI) so the Refresh dispatch and the tests see them like every
@@ -111,7 +111,7 @@ local CONTENT_WIDTH = 1252
 -- the tab and returns its content frame.
 function UI:BuildFindTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
-    local find = addTab("find", "Find a Portal", tabIcons.Find)
+    local find = addTab("find", "Request a Ride", tabIcons.Find)
     self.findFrame = find
     -- Geometry for this appearance, read once at build time. Modern
     -- widens the list, grows the rows and moves the request card to a
@@ -124,14 +124,14 @@ function UI:BuildFindTab(addTab)
     -- frame starts at window y 100, so convert to tab-relative.
     REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = (modern and -(geo.FindRequestCardTop - 100) or geo.FindRequestCardTop), geo.FindRequestCardHeight
 
-        self.scanButton = CreateButton(find, "Scan", CONTENT_WIDTH - 88, -36, 76, 24, function() ServicesMod.ScanForMages() end,
+        self.scanButton = CreateButton(find, "Scan", CONTENT_WIDTH - 88, -36, 76, 24, function() ServicesMod.ScanForDrivers() end,
             "Ask the network for Drivers offering portals.")
 
         -- Destination filter: "All" plus one city icon button per own-faction
         -- portal. Exactly one is selected (gold border); the choice is not
         -- saved and the window always opens on "All". The gold "Filters:" label
         -- names the row and left-aligns with the table headers at x=12 (the
-        -- Mage column), so the row starts at the header margin with no indent
+        -- Driver column), so the row starts at the header margin with no indent
         -- The label text centres on the 24px button row (its top edge
         -- sits 6px above the row centre for the GameFontNormal height), and the
         -- buttons chain right of it: All 6px off the label, every city 6px off
@@ -177,7 +177,7 @@ function UI:BuildFindTab(addTab)
                     -- Selecting a city filters the list and preselects the
                     -- city in the request panel for the current selection.
                     UI.findFilter = code
-                    local key = UI.selectedMage and UtilMod.NameKey(UI.selectedMage)
+                    local key = UI.selectedDriver and UtilMod.NameKey(UI.selectedDriver)
                     local listing = key and NS.State.listings[key]
                     if listing and listing.prices and listing.prices[code] ~= nil then
                         UI.selectedPortal = code
@@ -283,7 +283,7 @@ function UI:BuildFindTab(addTab)
     -- the scroll child above each group, below these.
     local headerY = -66
     self.findHeaders = {
-        AddHeader(find, "Mage", 12 + NAME_COL_X, headerY, NAME_COL_WIDTH),
+        AddHeader(find, "Driver", 12 + NAME_COL_X, headerY, NAME_COL_WIDTH),
         AddHeader(find, "Zone", 12 + ZONE_COL_X, headerY, ZONE_COL_WIDTH),
         AddHeader(find, "Portals", 12 + PORTAL_COL_X, headerY, 200),
         AddHeader(find, "Note", 12 + NOTE_COL_X, headerY, NOTE_COL_WIDTH),
@@ -306,20 +306,20 @@ function UI:BuildFindTab(addTab)
     -- reachable. The template ships wheel handlers but the client only
     -- dispatches wheel events to frames that opt in, so enable it once
     -- here, at creation time.
-    local mageScroll = CreateFrame("ScrollFrame", nil, find, "UIPanelScrollFrameTemplate")
-    mageScroll:SetSize(LIST_WIDTH, LIST_VIEWPORT)
-    mageScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -89)
-    mageScroll:EnableMouseWheel(true)
-    local mageScrollChild = CreateFrame("Frame", nil, mageScroll)
-    mageScroll:SetScrollChild(mageScrollChild)
-    mageScrollChild:SetSize(LIST_WIDTH, ROW_PITCH)
-    self.mageScroll = mageScroll
-    self.mageScrollChild = mageScrollChild
+    local driverScroll = CreateFrame("ScrollFrame", nil, find, "UIPanelScrollFrameTemplate")
+    driverScroll:SetSize(LIST_WIDTH, LIST_VIEWPORT)
+    driverScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -89)
+    driverScroll:EnableMouseWheel(true)
+    local driverScrollChild = CreateFrame("Frame", nil, driverScroll)
+    driverScroll:SetScrollChild(driverScrollChild)
+    driverScrollChild:SetSize(LIST_WIDTH, ROW_PITCH)
+    self.driverScroll = driverScroll
+    self.driverScrollChild = driverScrollChild
     self.findSectionHeaders = {}
 
     -- Rows are children of the scroll child and are created on demand by
-    -- RefreshFind() (CreateMageRow above), so the pool covers any count.
-    self.mageRows = {}
+    -- RefreshFind() (CreateDriverRow above), so the pool covers any count.
+    self.driverRows = {}
     self.findVisible = {}
 
     -- Re-centered on the 340px viewport ((89 + 429) / 2 = 259):
@@ -363,11 +363,11 @@ function UI:RefreshFind()
         if ChannelMod.OnNetwork() then
             self.connectButton:SetText("Disconnect")
             SetControlTooltip(self.connectButton,
-                "Disconnect from MuberNet: stop all Muber traffic and stop offering portals. Reconnect here; offering restarts only from My Portals.")
+                "Disconnect from MuberNet: stop all Muber traffic and stop offering portals. Reconnect here; offering restarts only from Offer Rides.")
         else
             self.connectButton:SetText("Connect")
             SetControlTooltip(self.connectButton,
-                "Connect to MuberNet: resume presence and discovery traffic. Offering stays off until you restart it on My Portals.")
+                "Connect to MuberNet: resume presence and discovery traffic. Offering stays off until you restart it on Offer Rides.")
         end
     end
 
@@ -382,33 +382,33 @@ function UI:RefreshFind()
     -- compares zones itself. The search and price filters then apply
     -- locally, and the sorted result renders as two sections:
     -- "In your zone" (the player's zone) then "Elsewhere".
-    local mages = ServicesMod.ListingsForFinder(self.findFilter)
+    local drivers = ServicesMod.ListingsForFinder(self.findFilter)
     local playerZone = UtilMod.ZoneName()
     if self.findHereOnly then
         local kept = {}
-        for _, listing in ipairs(mages) do
+        for _, listing in ipairs(drivers) do
             if listing.zone == playerZone then kept[#kept + 1] = listing end
         end
-        mages = kept
+        drivers = kept
     end
     -- Rating filter: a minimum average; unrated drivers drop out.
     if UI.findRatingFilter and UI.findRatingFilter ~= "Any" then
         local threshold = tonumber(UI.findRatingFilter)
         local kept = {}
-        for _, listing in ipairs(mages) do
+        for _, listing in ipairs(drivers) do
             if listing.rating and listing.rating >= threshold then kept[#kept + 1] = listing end
         end
-        mages = kept
+        drivers = kept
     end
     -- Favorites first: stable partition, preserving the zone/price order
     -- inside each group.
     if self.findFavoritesFirst then
         local favs, others = {}, {}
-        for _, listing in ipairs(mages) do
+        for _, listing in ipairs(drivers) do
             if ServicesMod.IsFavorite(listing.name) then favs[#favs + 1] = listing else others[#others + 1] = listing end
         end
-        mages = favs
-        for _, listing in ipairs(others) do mages[#mages + 1] = listing end
+        drivers = favs
+        for _, listing in ipairs(others) do drivers[#drivers + 1] = listing end
     end
     -- Price filter: Any / Free / at most 1g / at most 2g. Against the
     -- filtered city when one is selected, else the cheapest offer.
@@ -416,7 +416,7 @@ function UI:RefreshFind()
     if priceFilter ~= "Any" then
         local limit = priceFilter == "Free" and 0 or tonumber(priceFilter)
         local kept = {}
-        for _, listing in ipairs(mages) do
+        for _, listing in ipairs(drivers) do
             local price
             if self.findFilter then price = (listing.prices or {})[self.findFilter]
             else
@@ -426,36 +426,36 @@ function UI:RefreshFind()
             end
             if price ~= nil and price <= limit then kept[#kept + 1] = listing end
         end
-        mages = kept
+        drivers = kept
     end
     -- Search: case-insensitive, NameKey-style (spaces and dashes
     -- collapse), against name and zone.
     local query = UtilMod.NameKey(self.findSearchQuery)
     if query then
         local kept = {}
-        for _, listing in ipairs(mages) do
+        for _, listing in ipairs(drivers) do
             if (UtilMod.NameKey(listing.name) or ""):find(query, 1, true)
                 or (UtilMod.NameKey(listing.zone) or ""):find(query, 1, true) then
                 kept[#kept + 1] = listing
             end
         end
-        mages = kept
+        drivers = kept
     end
     self.findVisible = {}
-    for _, listing in ipairs(mages) do self.findVisible[#self.findVisible + 1] = listing.name end
+    for _, listing in ipairs(drivers) do self.findVisible[#self.findVisible + 1] = listing.name end
 
     -- A filter change that drops the selected driver from the final
     -- filtered list clears the selection (and its portal and eats
     -- picks); a driver who still passes every filter keeps it. The
     -- final list is the one authority: destination, zone, rating,
     -- price and search filters all apply before this check.
-    if self.selectedMage then
+    if self.selectedDriver then
         local stillVisible = false
         for _, name in ipairs(self.findVisible) do
-            if UtilMod.NameKey(name) == UtilMod.NameKey(self.selectedMage) then stillVisible = true break end
+            if UtilMod.NameKey(name) == UtilMod.NameKey(self.selectedDriver) then stillVisible = true break end
         end
         if not stillVisible then
-            self.selectedMage, self.selectedPortal, self.findFood, self.findWater = nil, nil, nil, nil
+            self.selectedDriver, self.selectedPortal, self.findFood, self.findWater = nil, nil, nil, nil
         end
     end
 
@@ -470,7 +470,7 @@ function UI:RefreshFind()
     local function sectionHeader(index)
         local header = self.findSectionHeaders[index]
         if not header then
-            header = CreateLabel(self.mageScrollChild, "", 0, 0, LIST_WIDTH, "GameFontNormal")
+            header = CreateLabel(self.driverScrollChild, "", 0, 0, LIST_WIDTH, "GameFontNormal")
             local gold = ThemeMod.Gold()
             header:SetTextColor(gold[1], gold[2], gold[3])
             self.findSectionHeaders[index] = header
@@ -478,21 +478,21 @@ function UI:RefreshFind()
         return header
     end
     local hereCount, awayCount = 0, 0
-    for _, listing in ipairs(mages) do
+    for _, listing in ipairs(drivers) do
         if listing.zone == playerZone then hereCount = hereCount + 1 else awayCount = awayCount + 1 end
     end
 
-    local rows = self.mageRows
+    local rows = self.driverRows
     local rowIndex, yOffset, headerIndex = 0, 0, 0
     local currentGroup
-    for _, listing in ipairs(mages) do
+    for _, listing in ipairs(drivers) do
         local group = listing.zone == playerZone and "here" or "away"
         if group ~= currentGroup then
             currentGroup = group
             headerIndex = headerIndex + 1
             local header = sectionHeader(headerIndex)
             header:ClearAllPoints()
-            header:SetPoint("TOPLEFT", self.mageScrollChild, "TOPLEFT", 0, -yOffset)
+            header:SetPoint("TOPLEFT", self.driverScrollChild, "TOPLEFT", 0, -yOffset)
             header:SetText((group == "here" and "In your zone (" or "Elsewhere (") .. tostring(group == "here" and hereCount or awayCount) .. ")")
             header:Show()
             yOffset = yOffset + LayoutMod.FindSectionPitch
@@ -501,13 +501,13 @@ function UI:RefreshFind()
         local row = rows[rowIndex]
         if not row then
             -- Cards are created on demand so any listing count is reachable.
-            row = FindRowsMod.CreateMageRow(self.mageScrollChild, rowIndex)
+            row = FindRowsMod.CreateDriverRow(self.driverScrollChild, rowIndex)
             rows[rowIndex] = row
         end
         row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", self.mageScrollChild, "TOPLEFT", 0, -yOffset)
+        row:SetPoint("TOPLEFT", self.driverScrollChild, "TOPLEFT", 0, -yOffset)
         yOffset = yOffset + ROW_PITCH
-        row.mageName = listing.name
+        row.driverName = listing.name
         row:Show()
         -- Mage blue on every driver name: the class color marks a
         -- person wherever a list identifies one.
@@ -516,7 +516,7 @@ function UI:RefreshFind()
         -- the display name.
         row.whisperName = listing.whisperAddress or listing.name
         row.zoneText:SetText(listing.zone or "Unknown")
-        local selected = (self.selectedMage == listing.name)
+        local selected = (self.selectedDriver == listing.name)
         if selected then row.border:Show() else row.border:Hide() end
 
         -- One icon plus price per offered portal, own faction only
@@ -592,7 +592,7 @@ function UI:RefreshFind()
         -- when not. The button carries the driver name for its click, and
         -- the tooltip names the action on the current state.
         local favorite = ServicesMod.IsFavorite(listing.name)
-        row.favButton.mageName = listing.name
+        row.favButton.driverName = listing.name
         local tint = favorite and 1 or 0.4
         row.favIcon:SetVertexColor(tint, tint, tint)
         SetControlTooltip(row.favButton, favorite
@@ -600,8 +600,8 @@ function UI:RefreshFind()
             or ("Add " .. listing.name .. " to your favorites."))
     end
     for index = rowIndex + 1, #rows do
-        rows[index].mageName = nil
-        rows[index].favButton.mageName = nil
+        rows[index].driverName = nil
+        rows[index].favButton.driverName = nil
         rows[index]:Hide()
     end
     for index = headerIndex + 1, #self.findSectionHeaders do
@@ -610,34 +610,34 @@ function UI:RefreshFind()
 
     -- Size the scroll child to the used extent and clamp the offset so a
     -- shrunken list cannot leave the view scrolled past the last row.
-    self.mageScrollChild:SetSize(LIST_WIDTH, yOffset)
-    self.emptyState:SetShown(#mages == 0)
+    self.driverScrollChild:SetSize(LIST_WIDTH, yOffset)
+    self.emptyState:SetShown(#drivers == 0)
 
     -- Clamp the offset so a shrunken list cannot leave the view
     -- scrolled past the last row.
-    local scrollRange = self.mageScroll:GetVerticalScrollRange()
-    if self.mageScroll:GetVerticalScroll() > scrollRange then
-        self.mageScroll:SetVerticalScroll(scrollRange)
+    local scrollRange = self.driverScroll:GetVerticalScrollRange()
+    if self.driverScroll:GetVerticalScroll() > scrollRange then
+        self.driverScroll:SetVerticalScroll(scrollRange)
     end
 
     -- Selection rules: a selection whose listing expired (ListingTTL) or is
     -- hidden by the destination filter is cleared; a selected portal the
     -- listing no longer offers clears instead of falling back.
-    local selectedKey = self.selectedMage and UtilMod.NameKey(self.selectedMage)
+    local selectedKey = self.selectedDriver and UtilMod.NameKey(self.selectedDriver)
     local selected = selectedKey and NS.State.listings[selectedKey]
     -- A listing that has left the state entirely (not-found drop,
     -- goodbye, prune) clears the selection with it; only checking the
     -- present-but-expired or filter-hidden case left a stale selection
     -- behind, which kept the Request again gate matching a driver who
     -- was no longer in the list.
-    if not selected and self.selectedMage then
-        self.selectedMage, self.selectedPortal, self.findFood, self.findWater = nil, nil, nil, nil
+    if not selected and self.selectedDriver then
+        self.selectedDriver, self.selectedPortal, self.findFood, self.findWater = nil, nil, nil, nil
     end
     if selected then
         local expired = UtilMod.Now() - (selected.seen or 0) > ConstantsMod.ListingTTLFor(selected)
         local hidden = self.findFilter and (selected.prices or {})[self.findFilter] == nil
         if expired or hidden then
-            self.selectedMage, self.selectedPortal, self.findFood, self.findWater = nil, nil, nil, nil
+            self.selectedDriver, self.selectedPortal, self.findFood, self.findWater = nil, nil, nil, nil
             selected = nil
         end
     end

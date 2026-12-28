@@ -12,11 +12,11 @@ T.test("a database without stats initializes to zeroed stats", function()
 
     local stats = client.env.MuberDB.stats
     T.ok(stats, "the stats root exists after initialization")
-    T.eq(stats.provider.portals, 0, "provider counters start at zero")
-    T.eq(stats.provider.gold, 0)
+    T.eq(stats.driver.portals, 0, "driver counters start at zero")
+    T.eq(stats.driver.gold, 0)
     T.eq(stats.rider.requests, 0, "rider counters start at zero")
     T.eq(stats.rider.gold, 0)
-    T.ok(type(stats.provider.perCity) == "table", "per-city tables exist")
+    T.ok(type(stats.driver.perCity) == "table", "per-city tables exist")
     T.clean(world)
 end)
 
@@ -24,27 +24,27 @@ T.test("corrupt stats counters and unknown per-city codes are cleaned", function
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = {
         stats = {
-            provider = { portals = "banana", gold = -5, perCity = { SW = { portals = "x", gold = 2 }, ZZ = { portals = 9 } } },
+            driver = { portals = "banana", gold = -5, perCity = { SW = { portals = "x", gold = 2 }, ZZ = { portals = 9 } } },
             rider = { requests = 3 },
         },
     } })
     T.settle(world)
 
     local stats = client.env.MuberDB.stats
-    T.eq(stats.provider.portals, 0, "a non-numeric counter falls back to zero")
-    T.eq(stats.provider.gold, 0, "a negative counter falls back to zero")
-    T.eq(stats.provider.perCity.SW.portals, 0, "a corrupt per-city counter falls back to zero")
-    T.eq(stats.provider.perCity.SW.gold, 2, "a valid per-city counter survives")
-    T.eq(stats.provider.perCity.ZZ, nil, "an unknown city code is dropped")
+    T.eq(stats.driver.portals, 0, "a non-numeric counter falls back to zero")
+    T.eq(stats.driver.gold, 0, "a negative counter falls back to zero")
+    T.eq(stats.driver.perCity.SW.portals, 0, "a corrupt per-city counter falls back to zero")
+    T.eq(stats.driver.perCity.SW.gold, 2, "a valid per-city counter survives")
+    T.eq(stats.driver.perCity.ZZ, nil, "an unknown city code is dropped")
     T.eq(stats.rider.requests, 3, "a valid rider counter survives")
     T.clean(world)
 end)
 
-T.test("the stats tab renders provider and rider tables from the counters (/)", function()
+T.test("the stats tab renders driver and rider tables from the counters (/)", function()
     local world = T.newWorld()
     local client = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS, db = {
         stats = {
-            provider = {
+            driver = {
                 portals = 3, gold = 2.5, reviewsReceived = 2, reviewPoints = 7, muberEats = 1,
                 perCity = { SW = { portals = 2, gold = 2 }, IF = { portals = 1, gold = 0.5 } },
             },
@@ -61,20 +61,20 @@ T.test("the stats tab renders provider and rider tables from the counters (/)", 
 
     -- each column becomes a table with a gold header over a
     -- hairline divider; the side titles left the row pool for the headers.
-    T.eq(ui.statsHeaders.provider.text, "As a Driver", "the provider column header")
+    T.eq(ui.statsHeaders.driver.text, "As a Driver", "the driver column header")
     T.eq(ui.statsHeaders.rider.text, "As a Rider", "the rider column header")
-    T.eq(ui.statsHeaders.provider.points[1][5], -14, "the headers sit on the header row")
-    T.eq(ui.statsHeaders.provider.points[1][4], 34, "the provider header aligns with its rows")
-    T.eq(ui.statsHeaders.provider.textColor[1], 1, "the provider header is gold")
-    T.eq(ui.statsHeaderDividers.provider.width, 600, "the provider divider spans its column")
-    T.eq(ui.statsHeaderDividers.provider.points[1][5], -30, "the divider sits below the headers")
-    T.eq(ui.statsHeaderDividers.provider.colorTexture[4], 0.25, "the divider uses the hairline treatment")
+    T.eq(ui.statsHeaders.driver.points[1][5], -14, "the headers sit on the header row")
+    T.eq(ui.statsHeaders.driver.points[1][4], 34, "the driver header aligns with its rows")
+    T.eq(ui.statsHeaders.driver.textColor[1], 1, "the driver header is gold")
+    T.eq(ui.statsHeaderDividers.driver.width, 600, "the driver divider spans its column")
+    T.eq(ui.statsHeaderDividers.driver.points[1][5], -30, "the divider sits below the headers")
+    T.eq(ui.statsHeaderDividers.driver.colorTexture[4], 0.25, "the divider uses the hairline treatment")
     T.eq(ui.statsHeaderDividers.rider.points[1][4], 640, "the rider divider starts at the rider column")
 
     -- The row pools start below the dividers and keep the 22px pitch.
-    T.eq(ui.statsLines.provider[1].points[1][5], -37, "the provider rows start below the divider")
-    T.eq(ui.statsLines.provider[2].points[1][5], -37 - 22, "the rows keep the 22px pitch")
-    T.eq(ui.statsLines.provider[1].points[1][4], 34, "the provider rows indent past the coin margin")
+    T.eq(ui.statsLines.driver[1].points[1][5], -37, "the driver rows start below the divider")
+    T.eq(ui.statsLines.driver[2].points[1][5], -37 - 22, "the rows keep the 22px pitch")
+    T.eq(ui.statsLines.driver[1].points[1][4], 34, "the driver rows indent past the coin margin")
 
     -- Collect the rendered rows from each column pool.
     local function statsText(column)
@@ -85,7 +85,7 @@ T.test("the stats tab renders provider and rider tables from the counters (/)", 
         return table.concat(parts, "\n")
     end
 
-    local providerText = statsText("provider")
+    local providerText = statsText("driver")
     T.ok(providerText:find("Accepted portals: 3", 1, true), providerText)
     T.ok(providerText:find("Gold earned: " .. client.env.Muber.Constants.GoldCode .. "2.50g", 1, true),
         "the earned amount rides in the shared gold: " .. providerText)
@@ -124,21 +124,21 @@ T.test("the stats tab renders provider and rider tables from the counters (/)", 
     -- acceptance rate (note), 4 gold spent (coin), 5 Muber Eats
     -- (conjured food), 6 subheader, 7-9 the city rows.
     local Icons = client.env.Muber.Constants
-    T.eq(ui.statsIcons.provider[1].texture, Icons.HeaderIcon,
+    T.eq(ui.statsIcons.driver[1].texture, Icons.HeaderIcon,
         "the portals row carries the bundled portal texture")
-    T.eq(ui.statsIcons.provider[1].atlas, nil, "the portals row draws no faction atlas")
-    T.ok(ui.statsIcons.provider[1].shown, "the portals row icon shows")
-    T.eq(ui.statsIcons.provider[2].texture, Icons.CoinIcon, "the gold-earned row carries the coin")
-    T.eq(ui.statsIcons.provider[3].texture, Icons.CoinIcon, "the average-price row carries the coin")
-    T.eq(ui.statsIcons.provider[4].texture, Icons.StarIcon, "the reviews row carries the bundled star")
-    T.eq(ui.statsIcons.provider[5].texture, Icons.MuberEatsIcons.Food,
+    T.eq(ui.statsIcons.driver[1].atlas, nil, "the portals row draws no faction atlas")
+    T.ok(ui.statsIcons.driver[1].shown, "the portals row icon shows")
+    T.eq(ui.statsIcons.driver[2].texture, Icons.CoinIcon, "the gold-earned row carries the coin")
+    T.eq(ui.statsIcons.driver[3].texture, Icons.CoinIcon, "the average-price row carries the coin")
+    T.eq(ui.statsIcons.driver[4].texture, Icons.StarIcon, "the reviews row carries the bundled star")
+    T.eq(ui.statsIcons.driver[5].texture, Icons.MuberEatsIcons.Food,
         "the Muber Eats row carries the conjured-food icon")
-    T.ok(not ui.statsIcons.provider[6].shown, "the per-city subheader carries no icon")
-    T.eq(ui.statsIcons.provider[7].texture, Icons.Portals[1].icon,
+    T.ok(not ui.statsIcons.driver[6].shown, "the per-city subheader carries no icon")
+    T.eq(ui.statsIcons.driver[7].texture, Icons.Portals[1].icon,
         "the Stormwind row carries the city portal icon")
-    T.eq(ui.statsIcons.provider[8].texture, Icons.Portals[2].icon,
+    T.eq(ui.statsIcons.driver[8].texture, Icons.Portals[2].icon,
         "the Ironforge row carries the city portal icon")
-    T.eq(ui.statsIcons.provider[9].texture, Icons.Portals[3].icon,
+    T.eq(ui.statsIcons.driver[9].texture, Icons.Portals[3].icon,
         "the Darnassus row carries the city portal icon")
     T.eq(ui.statsIcons.rider[1].texture, Icons.NoteIcon, "the requests row carries the note icon")
     T.eq(ui.statsIcons.rider[2].atlas, "friends-status-online",
@@ -160,7 +160,7 @@ T.test(" v2: the city table is faction-specific", function()
     local world = T.newWorld()
     local client = world:addClient("H", { faction = "Horde", db = {
         stats = {
-            provider = { perCity = { SW = { portals = 5, gold = 5 }, ORG = { portals = 2, gold = 2 } } },
+            driver = { perCity = { SW = { portals = 5, gold = 5 }, ORG = { portals = 2, gold = 2 } } },
             rider = { perCity = { DN = { requests = 3, accepted = 1, gold = 1 } } },
         },
     } })
@@ -176,7 +176,7 @@ T.test(" v2: the city table is faction-specific", function()
         return table.concat(parts, "\n")
     end
 
-    local providerText = statsText("provider")
+    local providerText = statsText("driver")
     local gold = client.env.Muber.Constants.GoldCode
     T.ok(providerText:find("Orgrimmar: 2 portals, " .. gold .. "2g", 1, true), providerText)
     T.ok(providerText:find("Undercity: 0 portals, " .. gold .. "0g", 1, true), providerText)
@@ -192,7 +192,7 @@ T.test(" v2: the city table is faction-specific", function()
         "a stray Alliance rider record never renders on a Horde client")
 
     -- The bundled portal fronts the accepted-portals row for both factions.
-    T.eq(ui.statsIcons.provider[1].texture, client.env.Muber.Constants.HeaderIcon,
+    T.eq(ui.statsIcons.driver[1].texture, client.env.Muber.Constants.HeaderIcon,
         "the bundled portal fronts the row")
     T.clean(world)
 end)
@@ -208,7 +208,7 @@ T.test(" v3: the city rows align with the icons and the subheader shares the mar
     local world = T.newWorld()
     local client = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS, db = {
         stats = {
-            provider = { perCity = { SW = { portals = 2, gold = 2 } } },
+            driver = { perCity = { SW = { portals = 2, gold = 2 } } },
             rider = { perCity = { SW = { requests = 4, accepted = 2, gold = 3 } } },
         },
     } })
@@ -217,25 +217,25 @@ T.test(" v3: the city rows align with the icons and the subheader shares the mar
     ui:SelectTab("stats")
 
     -- The city rows carry no indent: the text starts on the city name.
-    T.eq(ui.statsLines.provider[6].text:sub(1, 9), "Stormwind",
-        "the provider city row starts on the city name: " .. tostring(ui.statsLines.provider[6].text))
+    T.eq(ui.statsLines.driver[6].text:sub(1, 9), "Stormwind",
+        "the driver city row starts on the city name: " .. tostring(ui.statsLines.driver[6].text))
     T.eq(ui.statsLines.rider[6].text:sub(1, 9), "Stormwind",
         "the rider city row starts on the city name: " .. tostring(ui.statsLines.rider[6].text))
 
     -- The stat rows stay on the text column past the icon margin.
-    T.eq(ui.statsLines.provider[1].points[1][4], 34, "the stat rows keep the text column")
+    T.eq(ui.statsLines.driver[1].points[1][4], 34, "the stat rows keep the text column")
     T.eq(ui.statsLines.rider[1].points[1][4], 662, "the rider stat rows keep the text column")
 
     -- The icon-less subheader left-aligns with the icon column instead.
-    T.eq(ui.statsLines.provider[5].points[1][4], 12, "the provider subheader shares the icon margin")
+    T.eq(ui.statsLines.driver[5].points[1][4], 12, "the driver subheader shares the icon margin")
     T.eq(ui.statsLines.rider[5].points[1][4], 640, "the rider subheader shares the icon margin")
 
     -- The icon centers vertically on the label line through its anchor:
     -- CENTER-to-LEFT of the label, its center 10px left of the label's
     -- left edge (the 16px icon then clears the Modern card border).
-    local icon = ui.statsIcons.provider[2]
+    local icon = ui.statsIcons.driver[2]
     T.eq(icon.points[1][1], "CENTER", "the icon centers on the label line")
-    T.eq(icon.points[1][2], ui.statsLines.provider[2], "the icon anchors to its label")
+    T.eq(icon.points[1][2], ui.statsLines.driver[2], "the icon anchors to its label")
     T.eq(icon.points[1][3], "LEFT", "the icon sits left of the label text")
     T.eq(icon.points[1][4], -10, "the icon center clears the label by its half-width")
     T.eq(icon.points[1][5], 0, "the icon shares the label's vertical centre")
@@ -247,14 +247,14 @@ T.test("F9: Stats shows acceptance rate and average price earned", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local db = client.env.MuberDB
-    db.stats.provider.portals = 4
-    db.stats.provider.gold = 10
+    db.stats.driver.portals = 4
+    db.stats.driver.gold = 10
     db.stats.rider.requests = 4
     db.stats.rider.accepted = 3
     local ui = H.openWindow(client)
     ui:SelectTab("stats")
     local texts = {}
-    for _, line in ipairs(ui.statsLines.provider) do texts[#texts + 1] = line.text end
+    for _, line in ipairs(ui.statsLines.driver) do texts[#texts + 1] = line.text end
     for _, line in ipairs(ui.statsLines.rider) do texts[#texts + 1] = line.text end
     local joined = table.concat(texts, "\n")
     T.ok(joined:find("Average price earned:", 1, true), "driver column shows the average price earned")
@@ -270,7 +270,7 @@ T.test("Stats shows ride history but no On Muber directory entries", function()
     local NS = client.env.Muber
     local db = client.env.MuberDB
     NS.State.presence = { seedmage1 = { name = "Seed Mage 1", zone = "Thunder Bluff", level = 60, seen = NS.Util.Now() } }
-    db.outgoing = { { mage = "Seed Mage 2", portalCode = "UC", price = 3, status = "Accepted", created = NS.Util.Now() } }
+    db.outgoing = { { driver = "Seed Mage 2", portalCode = "UC", price = 3, status = "Accepted", created = NS.Util.Now() } }
     local ui = H.openWindow(client)
     ui:SelectTab("stats")
     T.eq(ui.statsExtraHeader.text, "Ride History (latest 10)", "the extra section heads as ride history with its cap")
@@ -283,11 +283,11 @@ T.test("Stats shows ride history but no On Muber directory entries", function()
     T.clean(world)
 end)
 
-T.test("a non-mage sees no driver column and a full-width rider column", function()
+T.test("a non-driver sees no driver column and a full-width rider column", function()
     local world = T.newWorld()
     local client = world:addClient("G", { class = "Warrior", faction = "Alliance", db = {
         stats = {
-            provider = { portals = 9, gold = 9, reviewsReceived = 9, reviewPoints = 45, muberEats = 9 },
+            driver = { portals = 9, gold = 9, reviewsReceived = 9, reviewPoints = 45, muberEats = 9 },
             rider = {
                 requests = 5, accepted = 3, gold = 4, muberEatsRequested = 2,
                 perCity = { SW = { requests = 4, accepted = 2, gold = 3 } },
@@ -298,15 +298,15 @@ T.test("a non-mage sees no driver column and a full-width rider column", functio
     local ok, today = pcall(os.date, "%Y-%m-%d")
     if ok then
         client.env.MuberDB.statsByDay = { [today] = {
-            ["provider.portals"] = 3, ["provider.gold"] = 7, ["rider.requests"] = 2 } }
+            ["driver.portals"] = 3, ["driver.gold"] = 7, ["rider.requests"] = 2 } }
     end
     local ui = H.openWindow(client)
     ui:SelectTab("stats")
 
-    T.eq(ui.statsHeaders.provider, nil, "no driver header for a non-mage")
-    T.eq(ui.statsHeaderDividers.provider, nil, "no driver divider for a non-mage")
-    T.eq(ui.statsLines.provider, nil, "no driver row pool for a non-mage")
-    T.eq(ui.statsIcons.provider, nil, "no driver icon pool for a non-mage")
+    T.eq(ui.statsHeaders.driver, nil, "no driver header for a non-driver")
+    T.eq(ui.statsHeaderDividers.driver, nil, "no driver divider for a non-driver")
+    T.eq(ui.statsLines.driver, nil, "no driver row pool for a non-driver")
+    T.eq(ui.statsIcons.driver, nil, "no driver icon pool for a non-driver")
 
     T.eq(ui.statsHeaders.rider.text, "As a Rider", "the rider header remains")
     T.eq(ui.statsHeaders.rider.points[1][4], 34, "the rider header takes the driver slot")
@@ -332,7 +332,7 @@ T.test("a non-mage sees no driver column and a full-width rider column", functio
     T.clean(world)
 end)
 
-T.test("a Modern non-mage widens the rider column to the full card", function()
+T.test("a Modern non-driver widens the rider column to the full card", function()
     local world = T.newWorld()
     local client = world:addClient("G", { class = "Warrior", db = {
         settings = { appearance = "Modern" },
@@ -342,7 +342,7 @@ T.test("a Modern non-mage widens the rider column to the full card", function()
     local ui = H.openWindow(client)
     ui:SelectTab("stats")
 
-    T.eq(ui.statsHeaders.provider, nil, "no driver header for a Modern non-mage")
+    T.eq(ui.statsHeaders.driver, nil, "no driver header for a Modern non-driver")
     T.eq(ui.statsHeaders.rider.points[1][4], 38, "the Modern rider header takes the driver slot")
     T.eq(ui.statsHeaderDividers.rider.width, 1208, "the Modern rider divider spans the full card")
     T.eq(ui.statsHeaderDividers.rider.points[1][4], 20, "the Modern rider divider insets 8px from the card edge")
@@ -352,27 +352,27 @@ T.test("a Modern non-mage widens the rider column to the full card", function()
     T.clean(world)
 end)
 
-T.test("a mage who has never driven still sees the zeroed driver column", function()
+T.test("a driver who has never driven still sees the zeroed driver column", function()
     local world = T.newWorld()
     local client = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ok, today = pcall(os.date, "%Y-%m-%d")
     if ok then
         client.env.MuberDB.statsByDay = { [today] = {
-            ["provider.portals"] = 0, ["provider.gold"] = 0, ["rider.requests"] = 0 } }
+            ["driver.portals"] = 0, ["driver.gold"] = 0, ["rider.requests"] = 0 } }
     end
     local ui = H.openWindow(client)
     ui:SelectTab("stats")
 
-    T.eq(ui.statsHeaders.provider.text, "As a Driver", "the driver header shows for a mage")
+    T.eq(ui.statsHeaders.driver.text, "As a Driver", "the driver header shows for a driver")
     local providerText = ""
-    for _, label in ipairs(ui.statsLines.provider) do
+    for _, label in ipairs(ui.statsLines.driver) do
         if label.text and label.text ~= "" then providerText = providerText .. "\n" .. label.text end
     end
     T.ok(providerText:find("Accepted portals: 0", 1, true), "zeroed driver rows render: " .. providerText)
     T.ok(providerText:find("Gold earned:", 1, true), "the gold row renders: " .. providerText)
     T.ok(providerText:find("Reviews received: 0", 1, true), "the reviews row renders: " .. providerText)
     T.eq(ui.statsExtraLines[1].text, "Today: 0 portals, 0g, 0 requests sent",
-        "the Today line keeps both halves for a mage")
+        "the Today line keeps both halves for a driver")
     T.clean(world)
 end)

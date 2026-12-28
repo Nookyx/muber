@@ -22,7 +22,7 @@ T.test("W-20: request again re-sends the latest outgoing request", function()
         name = "Test Mage", zone = "Stormwind City", seen = NS.Util.Now(),
         prices = { SW = 1 }, whisperAddress = "Test Mage",
     }
-    ui.selectedMage = "Test Mage"
+    ui.selectedDriver = "Test Mage"
     ui:Refresh()
     T.ok(ui.requestAgainButton.shown, "request again shows while the requested driver is selected")
     ui.requestAgainButton:RunScript("OnClick")
@@ -56,10 +56,10 @@ T.test("request again hides with no selection, a different selection, or an acce
     end
     ui:Refresh()
     T.ok(not ui.requestAgainButton.shown, "no selection: request again hides despite the outgoing request")
-    ui.selectedMage = "Other Mage"
+    ui.selectedDriver = "Other Mage"
     ui:Refresh()
     T.ok(not ui.requestAgainButton.shown, "a different driver selected: request again hides")
-    ui.selectedMage = "Test Mage"
+    ui.selectedDriver = "Test Mage"
     ui:Refresh()
     T.ok(ui.requestAgainButton.shown, "the requested driver selected: request again shows")
     client.env.MuberDB.outgoing[1].status = "Accepted"
@@ -86,12 +86,12 @@ T.test("a listing that vanishes clears the selection and hides request again", f
     client.env.SlashCmdList.MUBER("")
     local ui = client.env.Muber.UI
     T.ok(client.env.Muber.Services.RequestPortal("Test Mage", "SW"))
-    ui.selectedMage = "Test Mage"
+    ui.selectedDriver = "Test Mage"
     ui:Refresh()
     T.ok(ui.requestAgainButton.shown, "request again shows while the driver is selected")
     NS.State.listings[NS.Util.NameKey("Test Mage")] = nil
     ui:Refresh()
-    T.eq(ui.selectedMage, nil, "a vanished listing clears the selection")
+    T.eq(ui.selectedDriver, nil, "a vanished listing clears the selection")
     T.ok(not ui.requestAgainButton.shown, "request again hides once the driver leaves the list")
     T.clean(world)
 end)

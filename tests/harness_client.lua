@@ -78,7 +78,7 @@ local function NewClient(world, name, opts)
         notFoundQuotes = opts.notFoundQuotes, -- "unicode" wraps the name in UTF-8 curly quotes
         notFoundDelay = opts.notFoundDelay,   -- seconds before the not-found response arrives
         noTextureSetAtlas = opts.noTextureSetAtlas or false,
-        -- C_Item.GetItemCount results, by item id. A mage fixture
+        -- C_Item.GetItemCount results, by item id. A driver fixture
         -- (known spells) starts stocked with 5 Runes of Portals
         -- unless the test passes itemCounts explicitly, so offering
         -- tests exercise the stocked path and only rune tests opt

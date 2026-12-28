@@ -222,12 +222,12 @@ function Services.BroadcastOffline(quiet)
     return ok
 end
 
-function Services.ScanForMages()
+function Services.ScanForDrivers()
     if not UtilMod.Faction() then
         UtilMod.Print("Faction is not available yet. Try again after entering the world.")
         return false
     end
-    -- Keep valid current providers until they expire; scan adds fresh results instead
+    -- Keep valid current drivers until they expire; scan adds fresh results instead
     -- of briefly emptying the directory while the network replies arrive.
     local channelOK = NS.Mod("Core.Net.Beacons").PingChannel(true)
     local knownPeers = DiscoveryMod.QueryKnown()
@@ -274,7 +274,7 @@ function Services.ReceiveBeacon(sender, fields, distribution)
         rating = tonumber(fields[11]),
         ratingCount = tonumber(fields[12]),
     }
-    DiscoveryMod.RememberMage(sender, distribution, sender)
+    DiscoveryMod.RememberDriver(sender, distribution, sender)
     NS.Mod("UI.MainFrame"):RequestRefresh()
 end
 
@@ -282,7 +282,7 @@ function Services.ReceiveOffline(sender, fields, distribution)
     if fields[3] ~= UtilMod.FactionCode() then return end
     local identity = UtilMod.PlayerIdentity(sender)
     if identity then NS.State.listings[identity.canonicalKey] = nil end
-    DiscoveryMod.ForgetProvider(sender)
+    DiscoveryMod.ForgetDriver(sender)
     NS.Mod("UI.MainFrame"):RequestRefresh()
 end
 
@@ -607,12 +607,12 @@ function Services.ListingsSorted()
     return result
 end
 
--- The Find a Portal tab order. Nearby mages first (listing.zone
--- equals the customer's zone; both are GetZoneText() results, so they match
+-- The Request a Ride tab order. Nearby drivers first (listing.zone
+-- equals the rider's zone; both are GetZoneText() results, so they match
 -- whenever both clients share a game language), then the cheapest price
 -- (the filtered city's price when filterCode is set, else the lowest price
 -- the listing offers; FREE = 0 is cheapest), then the name key so rows stay
--- stable between beacon refreshes. filterCode narrows the list to mages
+-- stable between beacon refreshes. filterCode narrows the list to drivers
 -- offering that portal. The UI never sorts or compares zones itself.
 function Services.ListingsForFinder(filterCode)
     local result, now = {}, UtilMod.Now()
@@ -653,7 +653,7 @@ function Services.PendingIncoming()
     return result
 end
 
--- Accepted rides stay visible on My Portals until cancel or
+-- Accepted rides stay visible on Offer Rides until cancel or
 -- completion moves them on; the reader mirrors PendingIncoming.
 function Services.ActiveIncoming()
     local result = {}
@@ -690,8 +690,8 @@ function Services.HasPendingOutgoing(sender, portalCode)
     return NS.Mod("Services.Bookings").HasPendingOutgoing(sender, portalCode)
 end
 
-function Services.RequestPortal(mage, portalCode, muberEats)
-    return NS.Mod("Services.Bookings").RequestPortal(mage, portalCode, muberEats)
+function Services.RequestPortal(driver, portalCode, muberEats)
+    return NS.Mod("Services.Bookings").RequestPortal(driver, portalCode, muberEats)
 end
 
 function Services.ReplyToRequest(requestOrIndex, accept)
@@ -702,8 +702,8 @@ function Services.HasCancellableBooking(sender, portalCode)
     return NS.Mod("Services.Bookings").HasCancellableBooking(sender, portalCode)
 end
 
-function Services.CancelOutgoingRequest(mage, portalCode)
-    return NS.Mod("Services.Bookings").CancelOutgoingRequest(mage, portalCode)
+function Services.CancelOutgoingRequest(driver, portalCode)
+    return NS.Mod("Services.Bookings").CancelOutgoingRequest(driver, portalCode)
 end
 
 function Services.CancelIncomingRide(requestOrIndex)

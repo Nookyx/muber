@@ -33,7 +33,7 @@ T.test("W-07: header dividers keep the 6px gap to the first data row", function(
     T.settle(world)
     client.env.SlashCmdList.MUBER("")
     local ui = client.env.Muber.UI
-    T.eq((ui.findHeaderDivider.points[1][5] - 1) - ui.mageScroll.points[1][5], client.env.Muber.Layout.HeaderGap,
+    T.eq((ui.findHeaderDivider.points[1][5] - 1) - ui.driverScroll.points[1][5], client.env.Muber.Layout.HeaderGap,
         "Find header gap is the Layout token")
     T.clean(world)
 end)

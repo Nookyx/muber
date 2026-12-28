@@ -42,8 +42,8 @@ local function NetworkTables()
     network.direct = type(network.direct) == "table" and network.direct or {}
     network.candidates = type(network.candidates) == "table" and network.candidates or {}
     network.offline = type(network.offline) == "table" and network.offline or {}
-    network.seenMages = type(network.seenMages) == "table" and network.seenMages or {}
-    return network.peers, network.direct, network.candidates, network.offline, network.seenMages
+    network.seenDrivers = type(network.seenDrivers) == "table" and network.seenDrivers or {}
+    return network.peers, network.direct, network.candidates, network.offline, network.seenDrivers
 end
 
 -- The bounce-count table, kept separate from the offline table so
@@ -113,8 +113,8 @@ local function CleanEntry(entry, key)
 end
 
 local function SanitizeTables()
-    local peers, direct, candidates, offline, providers = NetworkTables()
-    for _, tbl in ipairs({ peers, direct, candidates, offline, providers }) do RemoveSelfEntries(tbl) end
+    local peers, direct, candidates, offline, drivers = NetworkTables()
+    for _, tbl in ipairs({ peers, direct, candidates, offline, drivers }) do RemoveSelfEntries(tbl) end
     for key, entry in pairs(peers) do
         if not CleanEntry(entry, key) then peers[key] = nil else entry.verified = true end
     end
@@ -133,10 +133,10 @@ local function SanitizeTables()
     for key, entry in pairs(offline) do
         if type(entry) ~= "table" or not CleanName(entry.name or key) then offline[key] = nil end
     end
-    for key, entry in pairs(providers) do
-        if not CleanEntry(entry, key) then providers[key] = nil end
+    for key, entry in pairs(drivers) do
+        if not CleanEntry(entry, key) then drivers[key] = nil end
     end
-    return peers, direct, candidates, offline, providers
+    return peers, direct, candidates, offline, drivers
 end
 
 function Discovery.RemoveSelfEntries()
@@ -184,28 +184,28 @@ function Discovery.RememberPeer(sender, address, via)
     return true
 end
 
-function Discovery.RememberMage(sender, via, address)
-    -- A D beacon from the event sender is the only way to become a portal provider.
+function Discovery.RememberDriver(sender, via, address)
+    -- A D beacon from the event sender is the only way to become a portal driver.
     local display = CleanName(sender)
     local addr = UtilMod.Str(address or sender, 80)
     if not display or not addr or UtilMod.IsPlayerName(display) then return false end
-    local _, _, _, _, providers = NetworkTables()
+    local _, _, _, _, drivers = NetworkTables()
     local key, now = Key(display), Now()
-    providers[key] = {
+    drivers[key] = {
         name = display, displayName = display, key = key, canonicalKey = key,
         address = addr, whisperAddress = addr,
         seenAt = now, via = via or "CHANNEL",
     }
     Discovery.RememberDirect(display, addr, via or "CHANNEL", "D")
-    PruneTable(providers, ConstantsMod.Network.MaxPeers, ConstantsMod.Network.PeerTTL, "seenAt")
+    PruneTable(drivers, ConstantsMod.Network.MaxPeers, ConstantsMod.Network.PeerTTL, "seenAt")
     return true
 end
 
-function Discovery.ForgetProvider(sender)
+function Discovery.ForgetDriver(sender)
     local display = CleanName(sender)
     if not display then return false end
-    local _, _, _, _, providers = NetworkTables()
-    providers[Key(display)] = nil
+    local _, _, _, _, drivers = NetworkTables()
+    drivers[Key(display)] = nil
     return true
 end
 
@@ -301,9 +301,9 @@ function Discovery.Candidates(source)
     return filtered
 end
 
-function Discovery.Providers()
-    local _, _, _, _, providers = NetworkTables()
-    local all, active, now = ListFromTable(providers, "PROVIDER"), {}, Now()
+function Discovery.Drivers()
+    local _, _, _, _, drivers = NetworkTables()
+    local all, active, now = ListFromTable(drivers, "DRIVER"), {}, Now()
     for _, entry in ipairs(all) do
         local ttl = ConstantsMod.ListingTTLFor(entry)
         if entry.seenAt and now - entry.seenAt <= ttl then active[#active + 1] = entry end
@@ -636,10 +636,10 @@ function Discovery.MarkOffline(name, reason)
         untilAt = untilAt, rejectedUntil = rejectedUntil, reason = reason or "NOT_FOUND", seenAt = now,
     }
     -- An offline/not-found peer is retained only in the cooldown table. It must
-    -- not continue appearing as a direct client, verified contact or provider.
+    -- not continue appearing as a direct client, verified contact or driver.
     peers[key], direct[key], candidates[key] = nil, nil, nil
-    local _, _, _, _, providers = NetworkTables()
-    providers[key] = nil
+    local _, _, _, _, drivers = NetworkTables()
+    drivers[key] = nil
     if NS.State then
         NS.State.offlineEvents = (NS.State.offlineEvents or 0) + 1
         if NS.State.presence then NS.State.presence[key] = nil end
@@ -673,11 +673,11 @@ end
 
 function Discovery.Maintain()
     if not MuberDB then return end
-    local peers, direct, candidates, offline, providers = SanitizeTables()
+    local peers, direct, candidates, offline, drivers = SanitizeTables()
     PruneTable(peers, ConstantsMod.Network.MaxPeers, ConstantsMod.Network.PeerTTL, "seenAt")
     PruneTable(direct, ConstantsMod.Network.MaxDirect, ConstantsMod.Network.PeerTTL, "seenAt")
     PruneTable(candidates, ConstantsMod.Network.MaxCandidates, ConstantsMod.Network.CandidateTTL, "suggestedAt")
-    PruneTable(providers, ConstantsMod.Network.MaxPeers, ConstantsMod.Network.PeerTTL, "seenAt")
+    PruneTable(drivers, ConstantsMod.Network.MaxPeers, ConstantsMod.Network.PeerTTL, "seenAt")
     -- The TTL must outlive the longest block a record can carry: the
     -- escalated OfflineCooldownThird and the RejectedCooldown set
     -- when a candidate exhausted its tries.
@@ -707,5 +707,5 @@ function Discovery.StatusText()
     local helper = #Discovery.Candidates("HELPER") + #Discovery.Candidates("SEED")
     local offline = #Discovery.Offline()
     return string.format("%d whisper contacts, %d directly heard clients, %d drivers, %d gossip, %d helper/seed and %d cooling down",
-        contacts, direct, #Discovery.Providers(), gossip, helper, offline)
+        contacts, direct, #Discovery.Drivers(), gossip, helper, offline)
 end

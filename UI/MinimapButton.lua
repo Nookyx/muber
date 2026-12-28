@@ -32,7 +32,7 @@ end
 local function ShowTooltip(button)
     if not GameTooltip then return end
     GameTooltip:SetOwner(button, "ANCHOR_LEFT")
-    GameTooltip:SetText("Muber - Mage portal services", 1, 1, 1, 1, true)
+    GameTooltip:SetText("Muber - Mage Uber", 1, 1, 1, 1, true)
     GameTooltip:AddLine(MuberDB and MuberDB.online and "Offering portals - click to open." or "Not offering - click to open.", 0.8, 0.8, 0.8, 1)
     GameTooltip:Show()
 end

@@ -79,14 +79,14 @@ T.test("the price box filters input to a decimal gold amount", function()
     T.eq(client.env.MuberDB.defaultPrice, 2.25, "the decimal default commits")
 
     -- Display sites render the decimal in the shared gold: a listing at
-    -- 0.5g shows "0.50g" on its mage cell and destination button
+    -- 0.5g shows "0.50g" on its driver cell and destination button
     -- (FormatGold wrapped in the GoldCode).
     ui:SelectTab("find")
     H.injectListings(client, { { name = "Test A", prices = { SW = 0.5 } } })
     ui:Refresh()
-    ui.mageRows[1]:RunScript("OnClick")
+    ui.driverRows[1]:RunScript("OnClick")
     local gold = client.env.Muber.Constants.GoldCode
-    T.eq(ui.mageRows[1].cells[1].price.text, gold .. "0.50g|r", "the mage cell renders two decimals in gold")
+    T.eq(ui.driverRows[1].cells[1].price.text, gold .. "0.50g|r", "the driver cell renders two decimals in gold")
     T.eq(ui.requestPortalRows[1].label.text, "Stormwind (" .. gold .. "0.50g|r)", "the portal row renders two decimals in gold")
     T.clean(world)
 end)

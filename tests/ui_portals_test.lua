@@ -17,9 +17,9 @@ local function ownPortals(client)
     return result
 end
 
-local function injectRequest(db, customer, portalCode, price)
+local function injectRequest(db, rider, portalCode, price)
     db.incoming[#db.incoming + 1] = {
-        customer = customer, portalCode = portalCode, price = price or 0,
+        rider = rider, portalCode = portalCode, price = price or 0,
         status = "New", created = 0,
     }
 end
@@ -88,15 +88,15 @@ end)
 
 T.test("My Portals Muber Eats rows offer food and water with a price", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = H.openWindow(mage)
+    local ui = H.openWindow(driver)
     ui:SelectTab("portals")
 
     -- Both rows exist, unchecked, with empty price boxes (0 = free once the
     -- offer stands). The offer checks carry the offer* prefix: the Find tab
     -- owns the bare foodCheck/waterCheck names for the request row, and the
-    -- mage client builds both tabs, so the two rows cannot share widget
+    -- driver client builds both tabs, so the two rows cannot share widget
     -- names. Each row also carries a green FREE marker that replaces the "g"
     -- suffix while the offer stands and its price reads free.
     T.ok(ui.offerFoodCheck and ui.foodEdit, "the food row widgets exist")
@@ -115,8 +115,8 @@ T.test("My Portals Muber Eats rows offer food and water with a price", function(
     -- default price (1g), so the "g" suffix stays and no FREE marker
     -- shows. A 0 eats default swaps in the green FREE marker.
     ui.offerFoodCheck:RunScript("OnClick")
-    T.eq(mage.env.MuberDB.offerFood, true, "checking offers food")
-    T.eq(mage.env.MuberDB.foodPrice, "", "an empty box stays empty and uses the default")
+    T.eq(driver.env.MuberDB.offerFood, true, "checking offers food")
+    T.eq(driver.env.MuberDB.foodPrice, "", "an empty box stays empty and uses the default")
     T.eq(ui.offerFoodCheck:GetChecked(), true, "the refresh re-syncs the check")
     T.eq(ui.foodFreeLabel.shown, false, "a default-priced offer shows no FREE marker")
     T.eq(ui.foodGLabel.shown, true, "the g suffix stays for a default-priced offer")
@@ -132,7 +132,7 @@ T.test("My Portals Muber Eats rows offer food and water with a price", function(
     -- priced offer returns the "g" suffix.
     ui.foodEdit:SetText("5")
     ui.foodEdit:RunScript("OnEditFocusLost")
-    T.eq(mage.env.MuberDB.foodPrice, "5", "the typed price commits")
+    T.eq(driver.env.MuberDB.foodPrice, "5", "the typed price commits")
     T.eq(ui.foodEdit.lastText, "5", "lastText stays in sync")
     T.eq(ui.foodFreeLabel.shown, false, "the FREE marker hides for a priced offer")
     T.eq(ui.foodGLabel.shown, true, "the g suffix returns for a priced offer")
@@ -141,32 +141,32 @@ T.test("My Portals Muber Eats rows offer food and water with a price", function(
     -- restores it unchanged. The FREE marker only ever rides a standing
     -- offer, so it stays hidden while withdrawn.
     ui.offerFoodCheck:RunScript("OnClick")
-    T.eq(mage.env.MuberDB.offerFood, false, "unchecking withdraws the offer")
-    T.eq(mage.env.MuberDB.foodPrice, "5", "the price string survives")
+    T.eq(driver.env.MuberDB.offerFood, false, "unchecking withdraws the offer")
+    T.eq(driver.env.MuberDB.foodPrice, "5", "the price string survives")
     T.eq(ui.foodFreeLabel.shown, false, "the FREE marker hides with the withdrawn offer")
     ui.offerFoodCheck:RunScript("OnClick")
-    T.eq(mage.env.MuberDB.offerFood, true, "rechecking restores the offer")
-    T.eq(mage.env.MuberDB.foodPrice, "5", "the restored offer keeps its price")
+    T.eq(driver.env.MuberDB.offerFood, true, "rechecking restores the offer")
+    T.eq(driver.env.MuberDB.foodPrice, "5", "the restored offer keeps its price")
     T.eq(ui.foodFreeLabel.shown, false, "the restored priced offer shows no FREE marker")
 
     -- The water mirrors with its own switch and box.
     ui.offerWaterCheck:RunScript("OnClick")
-    T.eq(mage.env.MuberDB.offerWater, true, "checking offers water")
-    T.eq(mage.env.MuberDB.waterPrice, "", "an empty water box stays empty and uses the default")
+    T.eq(driver.env.MuberDB.offerWater, true, "checking offers water")
+    T.eq(driver.env.MuberDB.waterPrice, "", "an empty water box stays empty and uses the default")
     T.eq(ui.waterFreeLabel.shown, false, "a default-priced water offer shows no FREE marker")
     T.eq(ui.waterGLabel.shown, true, "the water g suffix stays for a default-priced offer")
     ui.waterEdit:SetText("2.5")
     ui.waterEdit:RunScript("OnEditFocusLost")
-    T.eq(mage.env.MuberDB.waterPrice, "2.5", "the raw price text stores")
+    T.eq(driver.env.MuberDB.waterPrice, "2.5", "the raw price text stores")
     T.eq(ui.waterFreeLabel.shown, false, "the water FREE marker hides for a priced offer")
     T.clean(world)
 end)
 
 T.test("the Find request row and the My Portals offer row own separate widgets", function()
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = H.openWindow(mage)
+    local ui = H.openWindow(driver)
 
     -- Structural: the Find request row owns find-prefixed icon/label handles.
     -- Before the fix both tabs wrote the same four handles (foodIcon,
@@ -193,9 +193,9 @@ T.test("the Find request row and the My Portals offer row own separate widgets",
     -- The show branch drives the Find widgets: a selected listing that offers
     -- both muberEats shows the Find icons and price labels and leaves the
     -- offer row visible.
-    H.injectListings(mage, { { name = "Mage One", prices = { SW = 5 }, food = "0", water = "2" } })
+    H.injectListings(driver, { { name = "Mage One", prices = { SW = 5 }, food = "0", water = "2" } })
     ui:Refresh()
-    ui.mageRows[1]:RunScript("OnClick")
+    ui.driverRows[1]:RunScript("OnClick")
     T.ok(ui.findFoodIcon.shown, "the Find food icon shows when the listing offers food")
     T.ok(ui.findWaterIcon.shown, "the Find water icon shows when the listing offers water")
     T.ok(ui.findFoodLabel and ui.findFoodLabel.text:find("FREE", 1, true), "the Find food price reads as FREE on the Find label")

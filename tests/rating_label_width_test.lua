@@ -39,7 +39,7 @@ T.test("the Rated label chains off the reset label width", function()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.MuberDB.outgoing = { { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",
+    client.env.MuberDB.outgoing = { { driver = "Test A", whisperAddress = "Test A", portalCode = "SW",
         price = 1, status = "Accepted", reviewed = true, rating = 3, created = 0 } }
     ui:Refresh()
     T.eq(ui.rateLabel.text, "Rate the ride:", "the label resets for the rated state")

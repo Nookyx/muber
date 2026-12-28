@@ -53,52 +53,52 @@ end)
 
 T.test("low band warns once, zero pauses, restock resumes", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local peer = world:addClient("B")
     T.settle(world)
 
-    startOffering(world, mage, 5)
+    startOffering(world, driver, 5)
     T.ok(peer.env.Muber.State.listings.testa, "the peer sees the listing at 5 runes")
-    T.eq(countPrints(mage, "Low on Runes"), 0, "no low warning at 5")
+    T.eq(countPrints(driver, "Low on Runes"), 0, "no low warning at 5")
 
-    setRunes(world, mage, 2)
-    T.eq(countPrints(mage, "Low on Runes"), 1, "entering the low band warns once")
-    T.eq(mage.env.Muber.Services.RunePaused(), false, "still offering at 2")
+    setRunes(world, driver, 2)
+    T.eq(countPrints(driver, "Low on Runes"), 1, "entering the low band warns once")
+    T.eq(driver.env.Muber.Services.RunePaused(), false, "still offering at 2")
     T.ok(peer.env.Muber.State.listings.testa, "the listing stands at 2")
 
-    setRunes(world, mage, 1)
-    T.eq(countPrints(mage, "Low on Runes"), 1, "moving inside the low band does not re-warn")
+    setRunes(world, driver, 1)
+    T.eq(countPrints(driver, "Low on Runes"), 1, "moving inside the low band does not re-warn")
 
-    setRunes(world, mage, 0)
-    T.eq(mage.env.Muber.Services.RunePaused(), true, "zero pauses")
-    T.ok(countPrints(mage, "Out of Runes of Portals") >= 1, "the zero warning prints")
+    setRunes(world, driver, 0)
+    T.eq(driver.env.Muber.Services.RunePaused(), true, "zero pauses")
+    T.ok(countPrints(driver, "Out of Runes of Portals") >= 1, "the zero warning prints")
     T.eq(peer.env.Muber.State.listings.testa, nil, "the offline beacon drops the peer listing")
 
-    setRunes(world, mage, 1)
-    T.eq(mage.env.Muber.Services.RunePaused(), false, "restocking resumes")
-    T.ok(countPrints(mage, "resumed") >= 1, "the resume prints")
+    setRunes(world, driver, 1)
+    T.eq(driver.env.Muber.Services.RunePaused(), false, "restocking resumes")
+    T.ok(countPrints(driver, "resumed") >= 1, "the resume prints")
     T.ok(peer.env.Muber.State.listings.testa, "the listing is back after restock")
     T.clean(world)
 end)
 
 T.test("the guard refuses new requests while paused but accepts existing ones", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
 
-    startOffering(world, mage, 5)
-    local NS = mage.env.Muber
+    startOffering(world, driver, 5)
+    local NS = driver.env.Muber
     local fields = { "R", NS.Constants.ProtocolVersion, "SW", "1", NS.Util.FactionCode() }
     NS.Services.HandleBookingMessage("Test B", fields)
-    T.eq(#mage.env.MuberDB.incoming, 1, "a request lands while stocked")
+    T.eq(#driver.env.MuberDB.incoming, 1, "a request lands while stocked")
 
-    setRunes(world, mage, 0)
+    setRunes(world, driver, 0)
     NS.Services.HandleBookingMessage("Test B", { "R", NS.Constants.ProtocolVersion, "IF", "1", NS.Util.FactionCode() })
-    T.eq(#mage.env.MuberDB.incoming, 1, "a new request is refused while paused")
+    T.eq(#driver.env.MuberDB.incoming, 1, "a new request is refused while paused")
 
     T.ok(NS.Services.ReplyToRequest(1, true), "the existing request can still be accepted")
     T.settle(world)
-    T.eq(mage.env.MuberDB.incoming[1].status, "Accepted", "the existing booking survives the pause")
+    T.eq(driver.env.MuberDB.incoming[1].status, "Accepted", "the existing booking survives the pause")
     T.clean(world)
 end)
 
@@ -130,7 +130,7 @@ T.test("the Settings opt-out defaults on, sanitizes, and toggles", function()
     local ui = H.openWindow(client)
     ui:SelectTab("settings")
 
-    T.ok(ui.runeGuardCheck, "the rune-guard checkbox exists for a mage")
+    T.ok(ui.runeGuardCheck, "the rune-guard checkbox exists for a driver")
     T.eq(ui.runeGuardCheck.checked, true, "the check mirrors the on-by-default saved state")
     T.eq(client.env.MuberDB.settings.runeGuard, true, "the saved switch defaults on")
 
@@ -147,11 +147,11 @@ T.test("the Settings opt-out defaults on, sanitizes, and toggles", function()
     T.clean(world2)
 
     local world3 = T.newWorld()
-    local client3 = world3:addClient("Solo", { class = "Warrior" }) -- non-mage
+    local client3 = world3:addClient("Solo", { class = "Warrior" }) -- non-driver
     T.settle(world3)
     local ui3 = H.openWindow(client3)
     ui3:SelectTab("settings")
-    T.eq(ui3.runeGuardCheck, nil, "no rune-guard row for a non-mage")
+    T.eq(ui3.runeGuardCheck, nil, "no rune-guard row for a non-driver")
     T.clean(world3)
 end)
 

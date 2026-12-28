@@ -101,7 +101,7 @@ local function seedDatabase()
             oldfriend = { name = "Old Friend", note = "" },
         },
         stats = {
-            provider = {
+            driver = {
                 portals = 12, gold = 34, reviewsReceived = 3, reviewPoints = 13, muberEats = 5,
                 perCity = {
                     ORG = { portals = 5, gold = 14 },
@@ -126,7 +126,7 @@ local function seedDatabase()
         eatsDefaultPrice = 9.99,
         statsByDay = {
             [os.date("%Y-%m-%d")] = {
-                ["provider.portals"] = 3, ["provider.gold"] = 7, ["rider.requests"] = 2,
+                ["driver.portals"] = 3, ["driver.gold"] = 7, ["rider.requests"] = 2,
             },
         },
     }

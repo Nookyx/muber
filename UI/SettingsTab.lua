@@ -44,7 +44,7 @@ local SOUND_ITEM_W, SOUND_ITEM_PAD = 160, 4
 -- rows are 28px apart; the sound switch and its kit picker are
 -- driver-only affordances, so a non-mage never reserves their space and
 -- the remaining rows move up (the class cannot change during a session,
--- the same precedent as the My Portals tab).
+-- the same precedent as the Offer Rides tab).
 local SETTINGS_CHECK_SIZE = 24
 local SETTINGS_ROW_PITCH = 28
 
@@ -84,7 +84,7 @@ function UI:BuildSettingsTab(addTab)
 
     -- The settings switches. Each row is a checkbox with its label
     -- anchored LEFT to the checkbox's RIGHT edge so the vertical centers
-    -- match (the My Portals free-portals pattern). The handlers write
+    -- match (the Offer Rides free-portals pattern). The handlers write
     -- MuberDB.settings and let the refresh sync the check states; the
     -- minimap switch also applies its visibility immediately, and the
     -- auto-join switch joins at once when turned on (turning it off

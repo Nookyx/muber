@@ -9,13 +9,13 @@ T.test("the request box lists portals left and Muber Eats right, packed from the
     -- heading, split by a vertical hairline. A lone water takes the first
     -- eats row, like the portal rows pack by offer order.
     local world = T.newWorld()
-    local customer = world:addClient("B")
+    local rider = world:addClient("B")
     T.settle(world)
-    H.injectListings(customer, {
+    H.injectListings(rider, {
         { name = "Mage One", prices = { DN = 3 }, water = "2" },
     })
-    local ui = H.openWindow(customer)
-    ui.mageRows[1]:RunScript("OnClick")
+    local ui = H.openWindow(rider)
+    ui.driverRows[1]:RunScript("OnClick")
     T.ok(ui.portalHeading.shown, "the Portal heading shows with a selection")
     T.ok(ui.eatsHeading.shown, "the Muber Eats heading shows with a selection")
     T.ok(ui.requestColumnDivider.shown, "the column divider shows with a selection")
@@ -28,7 +28,7 @@ T.test("the request box lists portals left and Muber Eats right, packed from the
     T.eq(ui.requestButton.points[1][5], -466, "the request button shares the driver line row at the top of the box")
     T.eq(ui.requestColumnDivider.points[1][4], 332, "the hairline sits between the portal rows and the Muber Eats column")
     T.ok(not ui.noEatsLabel.shown, "the no-offer note hides while water is offered")
-    H.injectListings(customer, {
+    H.injectListings(rider, {
         { name = "Mage One", prices = { DN = 3 }, food = "0", water = "2" },
     })
     ui:Refresh()
@@ -36,7 +36,7 @@ T.test("the request box lists portals left and Muber Eats right, packed from the
     T.eq(ui.waterCheck.points[1][5], -526, "water takes the second eats row when both are offered")
     -- A driver offering neither Food nor Water gets the note in the
     -- Muber Eats column instead of an empty column.
-    H.injectListings(customer, {
+    H.injectListings(rider, {
         { name = "Mage One", prices = { DN = 3 } },
     })
     ui:Refresh()
@@ -63,7 +63,7 @@ T.test("the latest request and rate row sit clear of the portal rows", function(
     T.clean(world)
 end)
 
-T.test("the golden Select Portal label shows only with a mage selected", function()
+T.test("the golden Select Portal label shows only with a driver selected", function()
     -- added the golden "Select Portal and optional Services:" label as
     -- a fixed second row. The playtest asked for it to appear only
     -- when there is a driver to pick a portal from: with no selection the
@@ -78,13 +78,13 @@ T.test("the golden Select Portal label shows only with a mage selected", functio
     local ui = H.openWindow(client)
 
     -- No selection: the label is hidden and the driver line still prompts.
-    T.eq(ui.selectedMage, nil, "no mage is selected yet")
+    T.eq(ui.selectedDriver, nil, "no driver is selected yet")
     T.ok(not ui.portalHeading.shown, "the Portal heading hides with no selection")
     T.ok(not ui.eatsHeading.shown, "the Muber Eats heading hides with no selection")
 
-    -- Selecting the listing (OnClick sets selectedMage and refreshes) shows it.
-    ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.selectedMage, "Mage One", "the mage is selected")
+    -- Selecting the listing (OnClick sets selectedDriver and refreshes) shows it.
+    ui.driverRows[1]:RunScript("OnClick")
+    T.eq(ui.selectedDriver, "Mage One", "the driver is selected")
     T.ok(ui.portalHeading.shown, "the Portal heading shows with a selection")
     T.ok(ui.eatsHeading.shown, "the Muber Eats heading shows with a selection")
 
@@ -112,8 +112,8 @@ T.test("picking a city filter first preselects that city when a driver is chosen
     ui:Refresh()
     ui.filterButtons[2].button:RunScript("OnClick") -- SW, before any selection
     T.eq(ui.selectedPortal, nil, "no portal is ticked before a driver is chosen")
-    ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.selectedMage, "SW Mage", "the filtered driver is selected")
+    ui.driverRows[1]:RunScript("OnClick")
+    T.eq(ui.selectedDriver, "SW Mage", "the filtered driver is selected")
     T.eq(ui.selectedPortal, "SW", "the filter city preselects on driver choice")
     T.ok(ui.requestPortalRows[1].check.checked, "the SW portal check is ticked")
     T.clean(world)

@@ -1,5 +1,5 @@
 -- Net.Presence
--- Network participation is deliberately separate from portal-provider status.
+-- Network participation is deliberately separate from portal-driver status.
 -- Any Muber user can announce presence and relay peer discovery, even without portals.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
@@ -145,7 +145,7 @@ function Presence.ReceiveGoodbye(sender, fields)
     if NS.State and NS.State.listings then NS.State.listings[key] = nil end
     local discovery = NS.Mod("Core.Net.Discovery")
     discovery.ForgetDirect(sender)
-    discovery.ForgetProvider(sender)
+    discovery.ForgetDriver(sender)
     NS.Mod("UI.MainFrame"):RequestRefresh()
     return true
 end

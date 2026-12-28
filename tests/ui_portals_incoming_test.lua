@@ -6,9 +6,9 @@
 local T, H = ...
 
 
-local function injectRequest(db, customer, portalCode, price)
+local function injectRequest(db, rider, portalCode, price)
     db.incoming[#db.incoming + 1] = {
-        customer = customer, portalCode = portalCode, price = price or 0,
+        rider = rider, portalCode = portalCode, price = price or 0,
         status = "New", created = 0,
     }
 end
@@ -38,11 +38,11 @@ T.test("incoming requests live in their own titled section", function()
     ui:Refresh()
     T.eq(ui.requestsTitle.text, "Requests (1)", "the title counts one pending request")
     T.ok(ui.requestRows[1].shown, "the request row appears")
-    T.ok(ui.requestRows[1].label.text:find("Test B", 1, true), "the row names the customer")
-    T.ok(ui.requestRows[1].label.text:find("|cff3FC7EB", 1, true), "the customer name rides in mage blue")
+    T.ok(ui.requestRows[1].label.text:find("Test B", 1, true), "the row names the rider")
+    T.ok(ui.requestRows[1].label.text:find("|cff3FC7EB", 1, true), "the rider name rides in driver blue")
     -- A Muber Eats-flagged request names the food and water on its row.
     client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
-        customer = "Test C", portalCode = "IF", price = 0, status = "New", created = 0, muberEats = "FW",
+        rider = "Test C", portalCode = "IF", price = 0, status = "New", created = 0, muberEats = "FW",
     }
     ui:Refresh()
     T.eq(ui.requestsTitle.text, "Requests (2)", "the title counts both pending requests")

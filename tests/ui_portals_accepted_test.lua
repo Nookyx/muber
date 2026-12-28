@@ -4,9 +4,9 @@
 
 local T, H = ...
 
-local function injectRequest(db, customer, portalCode, price, muberEats)
+local function injectRequest(db, rider, portalCode, price, muberEats)
     db.incoming[#db.incoming + 1] = {
-        customer = customer, portalCode = portalCode, price = price or 0,
+        rider = rider, portalCode = portalCode, price = price or 0,
         status = "New", created = 0, muberEats = muberEats,
     }
 end
@@ -23,7 +23,7 @@ local function acceptFirstPending(ui, world)
     return false
 end
 
-local function openMage(world)
+local function openDriver(world)
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
@@ -33,7 +33,7 @@ end
 
 T.test("accepted rides stay visible, grouped by destination with price and eats", function()
     local world = T.newWorld()
-    local client, ui = openMage(world)
+    local client, ui = openDriver(world)
 
     injectRequest(client.env.MuberDB, "Alice", "SW", 5, "FW")
     injectRequest(client.env.MuberDB, "Carol", "IF", 2)
@@ -77,7 +77,7 @@ T.test("accepted rides stay visible, grouped by destination with price and eats"
 
     -- The snapshot froze the amounts promised on accept.
     local byName = {}
-    for _, request in ipairs(client.env.MuberDB.incoming) do byName[request.customer] = request end
+    for _, request in ipairs(client.env.MuberDB.incoming) do byName[request.rider] = request end
     T.eq(byName.Alice.acceptedTotal, 7, "Alice's snapshot total is portal plus food plus water")
     T.eq(byName.Bob.acceptedTotal, 6, "Bob's snapshot total is portal plus food")
     T.eq(byName.Carol.acceptedTotal, 2, "Carol's snapshot total is the portal price")
@@ -86,7 +86,7 @@ end)
 
 T.test("the accepted snapshot survives a later eats price change", function()
     local world = T.newWorld()
-    local client, ui = openMage(world)
+    local client, ui = openDriver(world)
     injectRequest(client.env.MuberDB, "Alice", "SW", 5, "FW")
     T.ok(acceptFirstPending(ui, world), "the request accepts")
     ui:Refresh()
@@ -101,9 +101,9 @@ end)
 
 T.test("an accepted record without a snapshot falls back to live eats pricing", function()
     local world = T.newWorld()
-    local client, ui = openMage(world)
+    local client, ui = openDriver(world)
     client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
-        customer = "Legacy", portalCode = "SW", price = 5, status = "Accepted", muberEats = "FW",
+        rider = "Legacy", portalCode = "SW", price = 5, status = "Accepted", muberEats = "FW",
     }
     client.env.MuberDB.eatsDefaultPrice = 3
     ui:Refresh()
@@ -114,7 +114,7 @@ end)
 
 T.test("bounds: accepted lines stay inside the content and disjoint from neighbours", function()
     local world = T.newWorld()
-    local client, ui = openMage(world)
+    local client, ui = openDriver(world)
     injectRequest(client.env.MuberDB, "Alice", "SW", 5, "FW")
     injectRequest(client.env.MuberDB, "Carol", "IF", 2)
     T.ok(acceptFirstPending(ui, world), "the first request accepts")

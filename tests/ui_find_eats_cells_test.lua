@@ -1,5 +1,5 @@
 -- Food/Water icons and prices fit into the Portals column of
--- the available mages table, as extra icon-plus-price cells after the
+-- the available drivers table, as extra icon-plus-price cells after the
 -- offered portals.
 
 local T, H = ...
@@ -12,7 +12,7 @@ T.test("food and water ride as extra cells after the portal cells", function()
         { name = "Full Mage", prices = { SW = 5, IF = 3, DN = 2 }, food = "2", water = "0" },
     })
     local ui = H.openWindow(client)
-    local row = ui.mageRows[1]
+    local row = ui.driverRows[1]
     T.eq(#row.cells, 5, "the row builds five cells: three portals, food, water")
     T.ok(row.cells[4].icon.shown, "the food cell shows")
     T.ok(row.cells[5].icon.shown, "the water cell shows")
@@ -45,7 +45,7 @@ T.test("eats cells pack into the first free slots", function()
         { name = "Water Mage", prices = { SW = 5 }, water = "1" },
     })
     local ui = H.openWindow(client)
-    local row = ui.mageRows[1]
+    local row = ui.driverRows[1]
     T.ok(row.cells[1].icon.shown, "the portal cell shows")
     T.ok(row.cells[2].icon.shown, "water packs into the first free cell")
     T.eq(row.cells[2].icon.texture, client.env.Muber.Constants.MuberEatsIcons.Water,
@@ -57,7 +57,7 @@ T.test("eats cells pack into the first free slots", function()
         { name = "Portal Mage", prices = { SW = 5, IF = 3 } },
     })
     ui:Refresh()
-    row = ui.mageRows[1]
+    row = ui.driverRows[1]
     T.ok(not row.cells[3].icon.shown, "no third cell when nothing extra is offered")
     T.clean(world)
 end)
@@ -70,7 +70,7 @@ T.test("the note column moves right but keeps the full 48-char note", function()
         { name = "Full Mage", prices = { SW = 5 }, food = "1", water = "1", note = ("x"):rep(48) },
     })
     local ui = H.openWindow(client)
-    local row = ui.mageRows[1]
+    local row = ui.driverRows[1]
     T.eq(row.noteText.points[1][4], 766, "the note column follows the five cells")
     T.eq(row.noteText.width, 322, "the note column keeps its width")
     T.eq(row.noteText.text, ("x"):rep(48), "a wire-max note still renders in full")

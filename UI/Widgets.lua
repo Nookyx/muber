@@ -398,7 +398,7 @@ function Widgets.AddSelectionBorder(control, width, height)
         Hide = function() for _, tex in ipairs(parts) do tex:Hide() end end }
 end
 
--- Hover highlight for a data row: the Find-tab mage-row pattern, a white
+-- Hover highlight for a data row: the Find-tab driver-row pattern, a white
 -- 0.12-alpha HIGHLIGHT texture shown while the mouse is over the row and
 -- hidden when it leaves. Every selectable data row carries it so the lists
 -- read the same way; the row keeps its own name for the texture

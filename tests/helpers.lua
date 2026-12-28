@@ -12,7 +12,7 @@ local H = {}
 -- not need the harness table threaded through every call.
 H.settle = T.settle
 
--- Alliance mage with the three portals the seed listings offer.
+-- Alliance driver with the three portals the seed listings offer.
 H.ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 -- Open the main window for an already-created client.
@@ -64,8 +64,8 @@ end
 -- for the money-watch payment matching tests.
 function H.seedBooking(client, price)
     client.env.MuberDB.incoming = {
-        { customer = "Rider One", portalCode = "SW", price = price, status = "Accepted" },
-        { customer = "Rider Two", portalCode = "IF", price = 5, status = "Accepted" },
+        { rider = "Rider One", portalCode = "SW", price = price, status = "Accepted" },
+        { rider = "Rider Two", portalCode = "IF", price = 5, status = "Accepted" },
     }
     client.env.Muber.Services.WatchMoneyReset()
 end

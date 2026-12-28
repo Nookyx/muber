@@ -22,11 +22,11 @@ end
 
 T.test("pausing inside an instance refuses channel and whisper sends", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local transport = mage.env.Muber.Transport
+    local transport = driver.env.Muber.Transport
 
-    enterInstance(world, mage, "pvp")
+    enterInstance(world, driver, "pvp")
     T.ok(transport.instancePaused, "the pause flag is set")
 
     local sentBefore = transport.sent
@@ -44,16 +44,16 @@ end)
 T.test("pausing drops the outbox so queued packets cannot leak", function()
     local world = T.newWorld()
     -- Chat-messaging lockdown holds the outbox flush, so packets pile up.
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS, chatMessagingLocked = true })
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS, chatMessagingLocked = true })
     T.settle(world)
-    local transport = mage.env.Muber.Transport
+    local transport = driver.env.Muber.Transport
     T.ok(transport.QueueLength() >= 1, "the join hello is queued while locked")
 
     transport.SendChannel({ "H" })
     transport.SendWhisper("Test B", { "G" })
     T.ok(transport.QueueLength() >= 2, "packets are queued while locked: " .. transport.QueueLength())
 
-    enterInstance(world, mage, "party")
+    enterInstance(world, driver, "party")
     T.eq(transport.QueueLength(), 0, "the queue was dropped on pause entry")
     T.clean(world)
 end)
@@ -83,25 +83,25 @@ end)
 
 T.test("the maintenance ticker stays silent while paused", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local peer = world:addClient("B")
     T.settle(world)
-    mage.env.Muber.Services.SetOnline(true)
+    driver.env.Muber.Services.SetOnline(true)
     T.settle(world)
-    local transport = mage.env.Muber.Transport
+    local transport = driver.env.Muber.Transport
 
-    -- Count only the peer's receipts from the mage: channel messages echo
+    -- Count only the peer's receipts from the driver: channel messages echo
     -- back to their sender, as the client does, so the raw count also
     -- grows with the peer's own traffic while the pause is active.
     local function heardFromMage()
         local count = 0
         for _, entry in ipairs(peer.received) do
-            if entry[4] == mage.playerName then count = count + 1 end
+            if entry[4] == driver.playerName then count = count + 1 end
         end
         return count
     end
 
-    enterInstance(world, mage, "pvp")
+    enterInstance(world, driver, "pvp")
     local sentBefore = transport.sent
     local heardBefore = heardFromMage()
 
@@ -109,66 +109,66 @@ T.test("the maintenance ticker stays silent while paused", function()
     world:advance(130)
 
     T.eq(transport.instancePaused, true, "the pause self-heal keeps the flag")
-    T.eq(transport.sent, sentBefore, "the paused mage transmitted nothing")
-    T.eq(heardFromMage(), heardBefore, "the peer heard nothing from the paused mage")
+    T.eq(transport.sent, sentBefore, "the paused driver transmitted nothing")
+    T.eq(heardFromMage(), heardBefore, "the peer heard nothing from the paused driver")
     T.clean(world)
 end)
 
 T.test("leaving the instance resumes traffic and re-lists the driver", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local peer = world:addClient("B")
     T.settle(world)
-    mage.env.Muber.Services.SetOnline(true)
+    driver.env.Muber.Services.SetOnline(true)
     T.settle(world)
-    local transport = mage.env.Muber.Transport
+    local transport = driver.env.Muber.Transport
     local peerState = peer.env.Muber.State
 
-    enterInstance(world, mage, "party")
-    -- The peer's listing of the mage expires while the pause is silent.
+    enterInstance(world, driver, "party")
+    -- The peer's listing of the driver expires while the pause is silent.
     world:advance(200)
     T.eq(peerState.listings and peerState.listings.testa, nil, "the listing expired on the peer")
 
     local sentBefore = transport.sent
-    leaveInstance(world, mage)
+    leaveInstance(world, driver)
 
     T.eq(transport.instancePaused, false, "the pause cleared")
     T.ok(transport.sent > sentBefore, "the resume announced and re-broadcast")
-    T.eq(mage.env.MuberDB.online, true, "the advertising flag was untouched")
+    T.eq(driver.env.MuberDB.online, true, "the advertising flag was untouched")
     T.ok(peerState.listings and peerState.listings.testa, "the listing is back on the peer")
     T.clean(world)
 end)
 
 T.test("a manual disconnect survives the pause resume", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local transport = mage.env.Muber.Transport
-    mage.env.Muber.Net.Channel.Disconnect()
+    local transport = driver.env.Muber.Transport
+    driver.env.Muber.Net.Channel.Disconnect()
     T.eq(transport.disconnected, true, "the manual disconnect holds")
 
-    enterInstance(world, mage, "pvp")
+    enterInstance(world, driver, "pvp")
     T.ok(transport.instancePaused, "the pause engages while disconnected")
-    leaveInstance(world, mage)
+    leaveInstance(world, driver)
 
     T.eq(transport.instancePaused, false, "the pause cleared")
     T.eq(transport.disconnected, true, "the manual disconnect still holds")
-    T.eq(mage.env.Muber.Net.Channel.OnNetwork(), false, "no re-join behind the user's back")
+    T.eq(driver.env.Muber.Net.Channel.OnNetwork(), false, "no re-join behind the user's back")
     T.clean(world)
 end)
 
 T.test("the Find status line shows the paused state with the away dot", function()
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = H.openWindow(mage)
+    local ui = H.openWindow(driver)
 
-    enterInstance(world, mage, "pvp")
+    enterInstance(world, driver, "pvp")
     T.eq(ui.statusPillText.text, "Paused", "the bubble shows the paused state")
     T.eq(ui.statusDot.atlas, "friends-status-away", "the away dot, not the red offline one")
     T.eq(ui.connectButton.text, "Disconnect", "the toggle still mirrors the channel state")
 
-    leaveInstance(world, mage)
+    leaveInstance(world, driver)
     T.ok(ui.statusPillText.text:find("Connected", 1, true),
         "the bubble returns to connected: " .. tostring(ui.statusPillText.text))
     T.eq(ui.statusDot.atlas, "friends-status-online", "the online dot returns")
@@ -177,21 +177,21 @@ end)
 
 T.test("the pause only engages for known kinds and needs the API", function()
     local world = T.newWorld()
-    local mage = world:addClient("A")
+    local driver = world:addClient("A")
     T.settle(world)
-    local transport = mage.env.Muber.Transport
+    local transport = driver.env.Muber.Transport
 
     -- An unknown instance kind does not pause: the request covers dungeons,
     -- raids and battlegrounds (party/raid/pvp) only.
-    mage.env.SetInstanceForTests("scenario")
-    world:queueEvent(mage, "ZONE_CHANGED_NEW_AREA")
+    driver.env.SetInstanceForTests("scenario")
+    world:queueEvent(driver, "ZONE_CHANGED_NEW_AREA")
     T.settle(world)
     T.eq(transport.instancePaused, false, "unknown kinds do not pause")
 
     -- Without the IsInInstance API the guard holds: never pause.
-    mage.env.SetInstanceForTests(nil)
-    mage.env.IsInInstance = nil
-    world:queueEvent(mage, "ZONE_CHANGED_NEW_AREA")
+    driver.env.SetInstanceForTests(nil)
+    driver.env.IsInInstance = nil
+    world:queueEvent(driver, "ZONE_CHANGED_NEW_AREA")
     T.settle(world)
     T.eq(transport.instancePaused, false, "no pause without the API")
     T.clean(world)

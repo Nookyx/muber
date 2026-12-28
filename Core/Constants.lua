@@ -164,11 +164,11 @@ NS.FavoriteIcon = "Interface\\Icons\\INV_ValentinesBoxOfChocolates02"
 NS.RemoveIcon = "Interface\\AddOns\\Muber\\Media\\Remove.tga"
 
 -- The bundled portal art, shared by the addon list (the TOC's
--- IconTexture), the header icon, the My Portals tab icon and the
+-- IconTexture), the header icon, the Offer Rides tab icon and the
 -- minimap button.
 NS.HeaderIcon = "Interface\\AddOns\\Muber\\Media\\MuberPortal.tga"
 
--- Main window tab icons, all texture paths. My Portals uses the bundled
+-- Main window tab icons, all texture paths. Offer Rides uses the bundled
 -- portal art, the same file as the header icon.
 NS.TabIcons = {
     Find = { Texture = "Interface\\Icons\\INV_Misc_Map_01" },
@@ -188,7 +188,7 @@ NS.MuberEatsIcons = {
     Water = "Interface\\Icons\\inv_drink_18",
 }
 
--- The coin icon in front of the My Portals Default price row (FileDataID
+-- The coin icon in front of the Offer Rides Default price row (FileDataID
 -- 133785). Verified present in the Forever interface files; UI-only art, the
 -- wire never reads it.
 NS.CoinIcon = "Interface\\Icons\\Inv_misc_coin_02"
@@ -198,7 +198,7 @@ NS.CoinIcon = "Interface\\Icons\\Inv_misc_coin_02"
 -- never reads it.
 NS.NoteIcon = "Interface\\Icons\\inv_misc_note_04"
 
--- The Rune of Portals item id, counted in the My Portals header for mages
+-- The Rune of Portals item id, counted in the Offer Rides header for drivers
 -- that carry the consumable. The header reads the count and the item's own
 -- icon at runtime (C_Item.GetItemCount / C_Item.GetItemInfoInstant), so no
 -- icon path is hardcoded here; the id is the only stable piece. UI-only, the
@@ -281,7 +281,7 @@ NS.RequestSounds = {
 NS.DefaultRequestSoundKit = "IG_PLAYER_INVITE"
 
 NS.Defaults = {
-    schemaVersion = 1,
+    schemaVersion = 2,
     online = false,
     free = false,
     defaultPrice = 1,
@@ -318,14 +318,14 @@ NS.Defaults = {
     destinations = {},
     incoming = {},
     outgoing = {},
-    -- Lifetime stats counters. The provider side tracks accepted
+    -- Lifetime stats counters. The driver side tracks accepted
     -- bookings and confirmed earnings; the rider side tracks requests,
     -- acceptances and spend. Per-city rows are created on first use by
     -- Services.BumpStats and sanitized by Database.Initialize; the Stats tab
     -- reads them. The reviews and muberEats counters are fed by the
     -- Muber Eats and review flows.
     stats = {
-        provider = {
+        driver = {
             portals = 0,          -- accepted incoming bookings
             gold = 0,             -- confirmed earnings
             reviewsReceived = 0,  -- count of star reviews received
@@ -375,7 +375,7 @@ NS.Defaults = {
         candidates = {},  -- Gossip, helper and static seed suggestions; never trusted.
         offline = {},     -- Temporary not-found back-off; not a trust state.
         bounces = {},     -- consecutive not-found bounce counts per name key.
-        seenMages = {},   -- Directly heard portal providers, not unverified candidates.
+        seenDrivers = {},   -- Directly heard portal drivers, not unverified candidates.
     },
 }
 

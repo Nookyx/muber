@@ -10,27 +10,27 @@ local T, H = ...
 
 T.test("accepting a request invites the requester", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
-    local customer = world:addClient("B")
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local rider = world:addClient("B")
     T.settle(world)
 
-    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.Muber.Services.SetOnline(true))
     T.settle(world)
-    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
 
     -- Accept: the invite carries the requester's full name.
-    T.ok(mage.env.Muber.Services.ReplyToRequest(1, true))
+    T.ok(driver.env.Muber.Services.ReplyToRequest(1, true))
     T.settle(world)
-    T.eq(#mage.invites, 1, "the accept invited once")
-    T.eq(mage.invites[1], "Test B", "the invite names the requester")
+    T.eq(#driver.invites, 1, "the accept invited once")
+    T.eq(driver.invites[1], "Test B", "the invite names the requester")
 
     -- Decline sends no invite.
-    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "IF"))
+    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "IF"))
     T.settle(world)
-    T.ok(mage.env.Muber.Services.ReplyToRequest(1, false))
+    T.ok(driver.env.Muber.Services.ReplyToRequest(1, false))
     T.settle(world)
-    T.eq(#mage.invites, 1, "the decline invited nobody")
+    T.eq(#driver.invites, 1, "the decline invited nobody")
     T.clean(world)
 end)
 
@@ -39,99 +39,99 @@ end)
 
 T.test("accepting a request plays no chime", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
-    local customer = world:addClient("B")
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local rider = world:addClient("B")
     T.settle(world)
 
-    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.Muber.Services.SetOnline(true))
     T.settle(world)
-    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
-    T.ok(mage.sounds and #mage.sounds >= 1, "the request chime played")
+    T.ok(driver.sounds and #driver.sounds >= 1, "the request chime played")
 
     -- The accept itself is silent: only the incoming request chimes.
-    mage.sounds = {}
-    T.ok(mage.env.Muber.Services.ReplyToRequest(1, true))
+    driver.sounds = {}
+    T.ok(driver.env.Muber.Services.ReplyToRequest(1, true))
     T.settle(world)
-    T.eq(#mage.sounds, 0, "the accept played no sound")
-    T.eq(mage.env.Muber.Services.PlayAcceptSound, nil, "no accept-sound entry point")
+    T.eq(#driver.sounds, 0, "the accept played no sound")
+    T.eq(driver.env.Muber.Services.PlayAcceptSound, nil, "no accept-sound entry point")
     T.clean(world)
 end)
 
 T.test("a new request chimes for the driver and the switch silences it", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
-    local customer = world:addClient("B")
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local rider = world:addClient("B")
     T.settle(world)
 
-    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.Muber.Services.SetOnline(true))
     T.settle(world)
-    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
 
     -- The default setting is on: the new request played the invite chime.
-    T.eq(mage.sounds and mage.sounds[1], mage.env.SOUNDKIT.IG_PLAYER_INVITE,
+    T.eq(driver.sounds and driver.sounds[1], driver.env.SOUNDKIT.IG_PLAYER_INVITE,
         "the request chime played")
 
     -- Switch off: the next request stays silent.
-    mage.env.MuberDB.settings.requestSound = false
-    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "IF"))
+    driver.env.MuberDB.settings.requestSound = false
+    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "IF"))
     T.settle(world)
-    T.eq(#mage.sounds, 1, "no chime while the switch is off")
+    T.eq(#driver.sounds, 1, "no chime while the switch is off")
     T.clean(world)
 end)
 
 T.test("the saved kit chimes and an unknown kit falls back to the default", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
-    local customer = world:addClient("B")
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local rider = world:addClient("B")
     T.settle(world)
-    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.Muber.Services.SetOnline(true))
     T.settle(world)
 
     -- The picked kit chimes instead of the default invite.
-    mage.env.MuberDB.settings.requestSoundKit = "READY_CHECK"
-    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    driver.env.MuberDB.settings.requestSoundKit = "READY_CHECK"
+    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
-    T.eq(mage.sounds[#mage.sounds], mage.env.SOUNDKIT.READY_CHECK,
+    T.eq(driver.sounds[#driver.sounds], driver.env.SOUNDKIT.READY_CHECK,
         "the picked kit chimes for the new request")
 
     -- A kit missing from the client (or a corrupt choice) falls back to the
     -- default invite chime rather than silencing the request.
-    mage.env.MuberDB.settings.requestSoundKit = "NOT_A_KIT"
-    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "IF"))
+    driver.env.MuberDB.settings.requestSoundKit = "NOT_A_KIT"
+    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "IF"))
     T.settle(world)
-    T.eq(mage.sounds[#mage.sounds], mage.env.SOUNDKIT.IG_PLAYER_INVITE,
+    T.eq(driver.sounds[#driver.sounds], driver.env.SOUNDKIT.IG_PLAYER_INVITE,
         "an unknown kit falls back to the default invite chime")
     T.clean(world)
 end)
 
-T.test("the Play audition ignores the switch and the non-mage refusal holds", function()
+T.test("the Play audition ignores the switch and the non-driver refusal holds", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
 
     -- The audition plays even with the request sound switched off: hearing
     -- a candidate is how the player chooses it.
-    mage.env.MuberDB.settings.requestSound = false
-    T.ok(mage.env.Muber.Services.PlaySoundTest("MAP_PING"),
+    driver.env.MuberDB.settings.requestSound = false
+    T.ok(driver.env.Muber.Services.PlaySoundTest("MAP_PING"),
         "the audition plays with the switch off")
-    T.eq(mage.sounds[#mage.sounds], mage.env.SOUNDKIT.MAP_PING,
+    T.eq(driver.sounds[#driver.sounds], driver.env.SOUNDKIT.MAP_PING,
         "the auditioned kit played")
 
     -- With no explicit kit the audition plays the resolved saved kit.
-    T.ok(mage.env.Muber.Services.PlaySoundTest(),
+    T.ok(driver.env.Muber.Services.PlaySoundTest(),
         "the audition plays the saved kit")
-    T.eq(mage.sounds[#mage.sounds], mage.env.SOUNDKIT.IG_PLAYER_INVITE,
+    T.eq(driver.sounds[#driver.sounds], driver.env.SOUNDKIT.IG_PLAYER_INVITE,
         "the saved default kit played")
 
-    -- The non-mage refusals cover the audition too.
+    -- The non-driver refusals cover the audition too.
     local warrior = world:addClient("W", { class = "Warrior" })
     T.settle(world)
     T.eq(warrior.env.Muber.Services.PlayRequestSound(), false,
-        "PlayRequestSound refuses for a non-mage")
+        "PlayRequestSound refuses for a non-driver")
     T.eq(warrior.env.Muber.Services.PlaySoundTest("READY_CHECK"), false,
-        "PlaySoundTest refuses for a non-mage")
+        "PlaySoundTest refuses for a non-driver")
     T.eq(warrior.sounds, nil, "no sound was played")
     T.clean(world)
 end)
@@ -319,7 +319,7 @@ T.test("the Settings tab carries the three switches", function()
     T.eq(ui.activeTab, "settings", "the settings tab selects")
 
     -- The three checkboxes exist and mirror the saved state.
-    T.ok(ui.requestSoundCheck, "the request-sound checkbox exists for a mage")
+    T.ok(ui.requestSoundCheck, "the request-sound checkbox exists for a driver")
     T.eq(ui.requestSoundCheck.checked, true, "the sound check mirrors the saved on state")
     T.eq(ui.autoJoinCheck.checked, true, "the auto-join check mirrors the saved on state")
     T.eq(ui.showMinimapCheck.checked, true, "the minimap check mirrors the saved on state")
@@ -346,7 +346,7 @@ T.test("the sound picker offers the kit menu, the popup and the Play audition", 
 
     -- The picker row: the native menu button reads the saved kit's label
     -- and Play auditions the saved kit.
-    T.ok(ui.soundMenuButton, "the sound menu button exists for a mage")
+    T.ok(ui.soundMenuButton, "the sound menu button exists for a driver")
     T.eq(ui.soundMenuButton.template, "WowStyle1DropdownTemplate",
         "the sound button uses the native template")
     T.eq(ui.soundMenuButton.text, "Party Invite",
@@ -380,16 +380,16 @@ T.test("the sound picker offers the kit menu, the popup and the Play audition", 
     T.clean(world)
 end)
 
-T.test("the request-sound row is not built for a non-mage", function()
+T.test("the request-sound row is not built for a non-driver", function()
     local world = T.newWorld()
     local client = world:addClient("W", { class = "Warrior" })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("settings")
     T.eq(ui.requestSoundCheck, nil, "no sound row, no reserved space")
-    T.eq(ui.soundMenuButton, nil, "no sound picker for a non-mage")
-    T.eq(ui.soundPlayButton, nil, "no Play button for a non-mage")
-    T.eq(ui.soundDropdown, nil, "no sound dropdown for a non-mage")
+    T.eq(ui.soundMenuButton, nil, "no sound picker for a non-driver")
+    T.eq(ui.soundPlayButton, nil, "no Play button for a non-driver")
+    T.eq(ui.soundDropdown, nil, "no sound dropdown for a non-driver")
     T.ok(ui.autoJoinCheck, "the auto-join row still exists")
     T.ok(ui.showMinimapCheck, "the minimap row still exists")
     T.clean(world)

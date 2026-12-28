@@ -39,7 +39,7 @@ Layout.FavoritesRowPitch, Layout.FavoritesRowHeight = 46, 42
 
 -- Merged geometry table for one appearance. The Layout.* constants
 -- above stay the Default source; Geometry() copies them into a fresh
--- table and applies the Modern deltas. My Portals, Statistics and
+-- table and applies the Modern deltas. Offer Rides, Statistics and
 -- Settings keep their file-local constants and read only the Content*
 -- fields from the merged table. HeaderHeight is 0 where the template
 -- header bar owns the top (Default), and the fixed Modern header

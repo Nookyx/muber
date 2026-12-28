@@ -82,7 +82,7 @@ function UI:BuildFindRequestPanel(find)
     self.eatsHeading = AddHeader(find, "Muber Eats", EATS_COLUMN_X, modern and -416 or -478, 120)
     self.eatsHeading:Hide()
     -- The vertical hairline between the portal rows and the Muber Eats
-    -- column, spanning the rows like the My Portals divider.
+    -- column, spanning the rows like the Offer Rides divider.
     local requestColumnDivider = find:CreateTexture(nil, "ARTWORK")
     requestColumnDivider:SetSize(1, PORTAL_ROW_PITCH * 2 + 24)
     requestColumnDivider:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X - 14, rowTop)
@@ -125,8 +125,8 @@ function UI:BuildFindRequestPanel(find)
     -- is ticked: food and
     -- water alone never enable it. The OnClick guard below stays as
     -- defense for every path a disabled button could still take.
-    self.requestButton = CreateButton(find, "Request Portal", 470, REQUEST_BOX_TOP - 12, 140, 26, function()
-        if UI.selectedMage and UI.selectedPortal then
+    self.requestButton = CreateButton(find, "Request Ride", 470, REQUEST_BOX_TOP - 12, 140, 26, function()
+        if UI.selectedDriver and UI.selectedPortal then
             -- The ticked muberEats ride as the request flag.
             -- Only shown checks contribute (RefreshFind clears a hidden
             -- check's flag), so a stale tick can never ride.
@@ -134,7 +134,7 @@ function UI:BuildFindRequestPanel(find)
             if UI.findFood and UI.findWater then muberEats = "FW"
             elseif UI.findFood then muberEats = "F"
             elseif UI.findWater then muberEats = "W" end
-            ServicesMod.RequestPortal(UI.selectedMage, UI.selectedPortal, muberEats)
+            ServicesMod.RequestPortal(UI.selectedDriver, UI.selectedPortal, muberEats)
         end
     end, nil, true)
     self.requestButton:SetEnabled(false)
@@ -160,9 +160,9 @@ function UI:BuildFindRequestPanel(find)
     SetControlTooltip(self.foodCheck, "Request conjured food with the portal.")
     -- The find* prefix keeps these handles distinct from the My
     -- Portals offer row's foodIcon/foodLabel/waterIcon/waterLabel. Both
-    -- tabs once wrote the same four names, so the My Portals build (last)
+    -- tabs once wrote the same four names, so the Offer Rides build (last)
     -- left the handles pointing at its own widgets and RefreshFind's hide
-    -- branch hid the My Portals offer icons whenever no listing was
+    -- branch hid the Offer Rides offer icons whenever no listing was
     -- selected - the missing-icons bug this naming prevents.
     self.findFoodIcon = find:CreateTexture(nil, "ARTWORK")
     self.findFoodIcon:SetSize(24, 24)
@@ -203,10 +203,10 @@ function UI:BuildFindRequestPanel(find)
         local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
         -- Re-sends the latest request, but only while its driver is the
         -- one selected: the button is hidden otherwise, and this guard
-        -- keeps a stale click from re-sending to the wrong mage.
-        if latest and latest.mage and latest.portalCode and UI.selectedMage and
-            UtilMod.NameKey(latest.mage) == UtilMod.NameKey(UI.selectedMage) then
-            ServicesMod.RequestPortal(latest.mage, latest.portalCode, latest.muberEats)
+        -- keeps a stale click from re-sending to the wrong driver.
+        if latest and latest.driver and latest.portalCode and UI.selectedDriver and
+            UtilMod.NameKey(latest.driver) == UtilMod.NameKey(UI.selectedDriver) then
+            ServicesMod.RequestPortal(latest.driver, latest.portalCode, latest.muberEats)
         end
     end, "Send the same portal request again.")
     self.requestAgainButton:Hide()
@@ -216,9 +216,9 @@ function UI:BuildFindRequestPanel(find)
         local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
         -- Same selected-driver guard as Request again: a stale click
         -- must never cancel another driver's request.
-        if latest and latest.mage and latest.portalCode and UI.selectedMage and
-            UtilMod.NameKey(latest.mage) == UtilMod.NameKey(UI.selectedMage) then
-            ServicesMod.CancelOutgoingRequest(latest.mage, latest.portalCode)
+        if latest and latest.driver and latest.portalCode and UI.selectedDriver and
+            UtilMod.NameKey(latest.driver) == UtilMod.NameKey(UI.selectedDriver) then
+            ServicesMod.CancelOutgoingRequest(latest.driver, latest.portalCode)
         end
     end, "Withdraw the pending request for this driver.")
     self.cancelRequestButton:Hide()
@@ -302,7 +302,7 @@ function UI:RefreshFindRequestPanel(selected)
         -- (only GetText()), so appending to a previous value must go
         -- through a local, not the frame.
         local info = "Request a portal from " ..
-            ThemeMod.MageCode() .. UtilMod.ShortName(self.selectedMage) .. "|r"
+            ThemeMod.MageCode() .. UtilMod.ShortName(self.selectedDriver) .. "|r"
         -- Portals start unchecked: a check the listing no longer offers
         -- clears instead of falling back to another portal.
         if self.selectedPortal and selected.prices[self.selectedPortal] == nil then
@@ -355,7 +355,7 @@ function UI:RefreshFindRequestPanel(selected)
     -- so a stale tick can never ride a later request. The label carries the
     -- offered price ("free" or "<n>g").
     -- The find* handles are the Find request row's own widgets; the
-    -- My Portals offer row's foodIcon/waterIcon are never touched here, so a
+    -- Offer Rides offer row's foodIcon/waterIcon are never touched here, so a
     -- Find refresh can no longer hide them.
     -- The Muber Eats column packs top to down in offer order (food,
     -- then water), like the portal rows: a lone water takes the first
@@ -422,7 +422,7 @@ function UI:RefreshFindRequestPanel(selected)
         elseif latest.status == "Declined" or latest.status == "Cancelled" then color = ThemeMod.NegativeCode()
         elseif latest.status == "Expired" then color = ThemeMod.WarningCode() end
         self.outgoingInfo:SetText("Latest request: " ..
-            ThemeMod.MageCode() .. UtilMod.ShortName(latest.mage) .. "|r - " ..
+            ThemeMod.MageCode() .. UtilMod.ShortName(latest.driver) .. "|r - " ..
             (portal and portal.name or latest.portalCode) .. " - " .. color .. tostring(latest.status) .. "|r")
     else
         self.outgoingInfo:SetText("No portal requests sent.")
@@ -434,20 +434,20 @@ function UI:RefreshFindRequestPanel(selected)
         -- Declined). An Accepted request needs no re-send, and the
         -- selection clears when the listing expires, which hides the
         -- button with it.
-        self.requestAgainButton:SetShown(latest ~= nil and latest.mage ~= nil and latest.portalCode ~= nil
+        self.requestAgainButton:SetShown(latest ~= nil and latest.driver ~= nil and latest.portalCode ~= nil
             and latest.status ~= "Accepted"
-            and self.selectedMage ~= nil
-            and UtilMod.NameKey(latest.mage) == UtilMod.NameKey(self.selectedMage))
+            and self.selectedDriver ~= nil
+            and UtilMod.NameKey(latest.driver) == UtilMod.NameKey(self.selectedDriver))
     end
     if self.cancelRequestButton then
         -- Cancel only withdraws a live unanswered request for the
         -- selected driver; settled and accepted records have nothing
         -- to withdraw.
         local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
-        self.cancelRequestButton:SetShown(latest ~= nil and latest.mage ~= nil and latest.portalCode ~= nil
+        self.cancelRequestButton:SetShown(latest ~= nil and latest.driver ~= nil and latest.portalCode ~= nil
             and (latest.status == "Pending" or latest.status == "Queued")
-            and self.selectedMage ~= nil
-            and UtilMod.NameKey(latest.mage) == UtilMod.NameKey(self.selectedMage))
+            and self.selectedDriver ~= nil
+            and UtilMod.NameKey(latest.driver) == UtilMod.NameKey(self.selectedDriver))
     end
 
     -- The rate-driver row. Stars while any outgoing ride is
@@ -474,7 +474,7 @@ function UI:RefreshFindRequestPanel(selected)
         -- "Rate the ride:" leaves the rider guessing. The label
         -- width follows the actual name and the stars shift with
         -- it, so the row stays one clean line at any name length.
-        local labelText = "Rate " .. UtilMod.ShortName(pendingRide.mage) .. ":"
+        local labelText = "Rate " .. UtilMod.ShortName(pendingRide.driver) .. ":"
         self.rateLabel:SetText(labelText)
         local labelWidth = RateLabelWidth(self.rateLabel, labelText)
         self.rateLabel:SetWidth(labelWidth)
@@ -506,9 +506,9 @@ function UI:RefreshFindRequestPanel(selected)
     -- it. Show/Hide and SetEnabled are lockdown-sensitive, so they apply
     -- only outside combat and the next refresh re-applies them. The
     -- OnClick guard stays as defense either way.
-    local canRequest = self.selectedMage ~= nil and self.selectedPortal ~= nil
+    local canRequest = self.selectedDriver ~= nil and self.selectedPortal ~= nil
     if UtilMod.CanMutateUI() then
-        if self.selectedMage then self.requestButton:Show() else self.requestButton:Hide() end
+        if self.selectedDriver then self.requestButton:Show() else self.requestButton:Hide() end
         self.requestButton:SetEnabled(canRequest)
     end
 end

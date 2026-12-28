@@ -194,7 +194,7 @@ local function CreateFavoriteRow(scrollChild, index)
     return row
 end
 
--- Built once from UI:Show() after the My Portals tab, so the strip order
+-- Built once from UI:Show() after the Offer Rides tab, so the strip order
 -- stays find, portals, favorites, stats, network. addTab is the
 -- Show() closure that registers the tab and returns its content frame; the
 -- icon resolves through ConstantsMod.TabIcons.Favorites like the other tabs'.
@@ -281,7 +281,7 @@ function UI:BuildFavoritesTab(addTab)
         "Filter favorites by average rating.")
 
     -- Table headers: gold column headers over a hairline divider, the same
-    -- treatment the Find and My Portals tables use. The Mage/Zone header
+    -- treatment the Find and Offer Rides tables use. The Driver/Zone header
     -- fronts the two-line driver block (the name over the location; the
     -- presence dot starts the block at row-local x=0, so its header sits on
     -- the 12px margin); the Rating/Status header the rating +
@@ -293,7 +293,7 @@ function UI:BuildFavoritesTab(addTab)
     -- the content frame, and a header drawn on the content frame at the bare
     -- column x would sit 12px left of its cell.
     self.favHeaders = {
-        AddHeader(favorites, "Mage/Zone", FAV_NAME_X, -48, FAV_NAME_WIDTH),
+        AddHeader(favorites, "Driver/Zone", FAV_NAME_X, -48, FAV_NAME_WIDTH),
         AddHeader(favorites, "Rating/Status", 12 + FAV_RS_X, -48, 120),
         AddHeader(favorites, "Note", 12 + FAV_NOTE_X, -48, 400),
         AddHeader(favorites, "Remove", 12 + FAV_REMOVE_X, -48, 60),
@@ -322,7 +322,7 @@ function UI:BuildFavoritesTab(addTab)
     self.favScrollChild = favScrollChild
     self.favRows = {}
     self.favEmpty = WidgetsMod.CreateLabel(favorites,
-        "No favorite drivers yet. Use the chocolate box icon on a Find a Portal row.",
+        "No favorite drivers yet. Use the chocolate box icon on a Request a Ride row.",
         12, modern and -342 or -165, FAV_LIST_WIDTH, "GameFontHighlight")
     self.favEmpty:SetJustifyH("CENTER")
     self.favEmpty:SetShown(false)

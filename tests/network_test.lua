@@ -6,11 +6,11 @@ local T, H = ...
 
 T.test("clients join MuberNet automatically", function()
     local world = T.newWorld()
-    local mage = world:addClient("A")
+    local driver = world:addClient("A")
     local peer = world:addClient("B")
     T.settle(world)
 
-    for _, client in ipairs({ mage, peer }) do
+    for _, client in ipairs({ driver, peer }) do
         T.eq(#client.channelList, 3, "three channels joined")
         T.eq(client.channelList[3][2], "MuberNet")
         -- The hidden channel is distinct from Wuber's.
@@ -82,20 +82,20 @@ end)
 
 T.test("offline beacon removes the listing", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
-    local customer = world:addClient("B")
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local rider = world:addClient("B")
     T.settle(world)
 
-    mage.env.Muber.Services.SetOnline(true)
+    driver.env.Muber.Services.SetOnline(true)
     T.settle(world)
-    T.ok(customer.env.Muber.State.listings.testa, "listing present before offline")
+    T.ok(rider.env.Muber.State.listings.testa, "listing present before offline")
 
     -- Going offline broadcasts X and clears the local online flag.
-    mage.env.Muber.Services.SetOnline(false)
+    driver.env.Muber.Services.SetOnline(false)
     T.settle(world)
 
-    T.eq(mage.env.MuberDB.online, false)
-    T.eq(customer.env.Muber.State.listings.testa, nil)
+    T.eq(driver.env.MuberDB.online, false)
+    T.eq(rider.env.Muber.State.listings.testa, nil)
     T.clean(world)
 end)
 
@@ -107,14 +107,14 @@ T.test("beacon whispers to a gone rider stop after one not-found", function()
     -- re-whispered the gone name every ~65 s (about 5 whispers in 300 s), each
     -- one provoking another not-found line.
     local world = T.newWorld()
-    local provider = world:addClient("Beacon", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("Beacon", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    T.ok(provider.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.Muber.Services.SetOnline(true))
     T.settle(world)
 
     -- "Gone Rider" is not a client in the world, so the harness answers every
     -- whisper to it with a not-found line: the response the fix keys on.
-    local Beacons = provider.env.Muber.Net.Beacons
+    local Beacons = driver.env.Muber.Net.Beacons
     Beacons.HeardQuery("Gone Rider", { "Q", "1", "A", "" }, "WHISPER")
     T.settle(world)
 
@@ -122,7 +122,7 @@ T.test("beacon whispers to a gone rider stop after one not-found", function()
     -- reply to the query is not a beacon and stays out of this count.
     local function beaconsTo(name)
         local count = 0
-        for _, sent in ipairs(provider.sent) do
+        for _, sent in ipairs(driver.sent) do
             if sent[3] == "WHISPER" and sent[4] == name and sent[2]:sub(1, 2) == "D~" then
                 count = count + 1
             end
@@ -130,42 +130,42 @@ T.test("beacon whispers to a gone rider stop after one not-found", function()
         return count
     end
     T.eq(beaconsTo("Gone Rider"), 1, "the query reply beacon went out once")
-    T.ok(provider.env.MuberDB.network.offline.gonerider, "the not-found line took the rider offline")
+    T.ok(driver.env.MuberDB.network.offline.gonerider, "the not-found line took the rider offline")
 
     -- The heartbeats fit several rounds in 300 s. Before the fix each one
     -- re-whispered the gone rider; after the fix the offline record suppresses
     -- all of them and the rider is dropped from the table.
     world:advance(300)
     T.eq(beaconsTo("Gone Rider"), 1, "no beacon whisper while the rider is offline")
-    T.ok(not provider.env.Muber.State.riders.gonerider, "the gone rider was dropped from the rider table")
+    T.ok(not driver.env.Muber.State.riders.gonerider, "the gone rider was dropped from the rider table")
     T.clean(world)
 end)
 
 T.test("a rider's goodbye removes it from the rider table", function()
-    -- A rider that sends its goodbye is telling every provider it is leaving.
-    -- The provider must forget it as a rider, not only as a contact: before
+    -- A rider that sends its goodbye is telling every driver it is leaving.
+    -- The driver must forget it as a rider, not only as a contact: before
     -- the fix only Presence.ReceiveGoodbye ran and the module-local riders
     -- table kept the name until RiderKeep expired, beaconing a client that
     -- had already left.
     local world = T.newWorld()
-    local provider = world:addClient("Beacon", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("Beacon", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("Rider")
     T.settle(world)
-    T.ok(provider.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.Muber.Services.SetOnline(true))
     T.settle(world)
 
-    -- The rider queries the provider by whisper; the provider records it.
+    -- The rider queries the driver by whisper; the driver records it.
     -- Set up the inbound query at the Beacons boundary: Probe refuses a
-    -- peer heard on the channel recently, which the provider's hello
+    -- peer heard on the channel recently, which the driver's hello
     -- already did, so the whisper leg is exercised directly here.
-    provider.env.Muber.Net.Beacons.HeardQuery("Test Rider", { "Q", "1", "A" }, "WHISPER")
+    driver.env.Muber.Net.Beacons.HeardQuery("Test Rider", { "Q", "1", "A" }, "WHISPER")
     T.settle(world)
-    T.ok(provider.env.Muber.State.riders.testrider, "the querying client is recorded as a rider")
+    T.ok(driver.env.Muber.State.riders.testrider, "the querying client is recorded as a rider")
 
     -- The rider turns presence off; its goodbye must also forget the rider.
     T.ok(rider.env.Muber.Net.Presence.SetEnabled(false))
     T.settle(world)
-    T.ok(not provider.env.Muber.State.riders.testrider, "the goodbye forgot the rider")
+    T.ok(not driver.env.Muber.State.riders.testrider, "the goodbye forgot the rider")
     T.clean(world)
 end)
 

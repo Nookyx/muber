@@ -81,7 +81,7 @@ end
 
 local function IncomingEntry(entry)
     local parts = {
-        "customer=" .. Quote(entry.customer),
+        "rider=" .. Quote(entry.rider),
         "portalCode=" .. Quote(entry.portalCode),
         "price=" .. tostring(entry.price),
         'status="New"', 'transport="ADDON"',
@@ -132,7 +132,7 @@ function BuildLines()
         end
     end
     local function OutgoingEntry(entry)
-        local rendered = "{mage=" .. Quote(entry.mage) .. ",whisperAddress=" .. Quote(entry.mage) ..
+        local rendered = "{driver=" .. Quote(entry.driver) .. ",whisperAddress=" .. Quote(entry.driver) ..
             ",portalCode=" .. Quote(entry.portalCode) .. ",price=" .. tostring(entry.price) ..
             ',transport="ADDON",status=' .. Quote(entry.status) .. ",created=time()"
         if entry.reviewed then rendered = rendered .. ",reviewed=true,rating=" .. tostring(entry.rating) end

@@ -40,7 +40,7 @@ T.test("W-17: Stats shows ride history (the On Muber directory is gone)", functi
     client.env.SlashCmdList.MUBER("")
     local ui = client.env.Muber.UI
     client.env.MuberDB.outgoing = {
-        { mage = "Seed Mage", portalCode = "SW", status = "Accepted", price = 2 },
+        { driver = "Seed Mage", portalCode = "SW", status = "Accepted", price = 2 },
     }
     NS.State.presence = { seed = { name = "Seed Mage", zone = "Stormwind City", level = 60 } }
     ui:RefreshStats()

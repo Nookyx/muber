@@ -12,10 +12,10 @@ T.test("the Filter row left-aligns with the table headers", function()
     -- right of the label and every city chains 6px right of the previous
     -- button, so the whole row reads from the header margin.
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = H.openWindow(mage)
-    local NS = mage.env.Muber
+    local ui = H.openWindow(driver)
+    local NS = driver.env.Muber
     local factionCount = 0
     for _, portal in ipairs(NS.Portals) do
         if portal.faction == NS.Util.Faction() then factionCount = factionCount + 1 end
@@ -57,9 +57,9 @@ T.test("the city filter buttons carry their portal code beside the icon", functi
     -- keeps its 6px gap and the row stays well clear of the Scan button.
     local HORDE_MAGE_SPELLS = { 11417, 11418, 11420 } -- Portal: ORG, UC, TB
     local world = T.newWorld()
-    local mage = world:addClient("H", { spells = HORDE_MAGE_SPELLS, faction = "Horde" })
+    local driver = world:addClient("H", { spells = HORDE_MAGE_SPELLS, faction = "Horde" })
     T.settle(world)
-    local ui = H.openWindow(mage)
+    local ui = H.openWindow(driver)
 
     -- filterButtons[1] is "All"; [2..4] are the Horde cities in Portals order.
     T.eq(#ui.filterButtons, 4, "All plus the three Horde portals")
@@ -103,7 +103,7 @@ T.test("the Find tab shows an empty state until a driver is offering", function(
     H.injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
     T.ok(not ui.emptyState.shown, "empty state hides once a driver is listed")
-    T.ok(ui.mageRows[1].shown, "the listing gets a row")
+    T.ok(ui.driverRows[1].shown, "the listing gets a row")
     T.clean(world)
 end)
 
@@ -118,21 +118,21 @@ T.test("the destination filter narrows the list and preselects the city", functi
         { name = "IF Mage", prices = { IF = 3 } },
     })
     ui:Refresh()
-    T.ok(ui.mageRows[1].shown and ui.mageRows[2].shown, "both mages listed with no filter")
+    T.ok(ui.driverRows[1].shown and ui.driverRows[2].shown, "both drivers listed with no filter")
     T.ok(ui.filterButtons[1].border.parts[1].shown, "\"All\" starts selected")
 
-    -- The SW city filter keeps only the SW mage and marks its button.
+    -- The SW city filter keeps only the SW driver and marks its button.
     ui.filterButtons[2].button:RunScript("OnClick") -- SW
     T.eq(ui.findFilter, "SW", "the SW filter is active")
-    T.ok(ui.mageRows[1].shown, "the SW mage is listed")
-    T.ok(not ui.mageRows[2].shown, "the IF mage is filtered out")
+    T.ok(ui.driverRows[1].shown, "the SW driver is listed")
+    T.ok(not ui.driverRows[2].shown, "the IF driver is filtered out")
     T.ok(ui.filterButtons[2].border.parts[1].shown, "the SW filter button shows its border")
     T.ok(not ui.filterButtons[1].border.parts[1].shown, "\"All\" border hides")
 
     -- Back to All: both rows return and the selection border moves back.
     ui.filterButtons[1].button:RunScript("OnClick")
     T.eq(ui.findFilter, nil, "the filter clears")
-    T.ok(ui.mageRows[2].shown, "both mages listed again")
+    T.ok(ui.driverRows[2].shown, "both drivers listed again")
     T.ok(ui.filterButtons[1].border.parts[1].shown, "\"All\" is selected again")
     T.clean(world)
 end)

@@ -14,7 +14,7 @@ T.test("the seed's latest outgoing request is the pending Seed Mage 1 ride", fun
     local ui = client.env.Muber.UI
     T.ok(client.env.Muber.Seed.Apply(), "the seed applies")
     T.eq(client.env.MuberDB.outgoing[1].status, "Pending", "the latest outgoing request is pending")
-    T.eq(client.env.MuberDB.outgoing[1].mage, "Seed Mage 1", "the pending ride targets the seeded listing")
+    T.eq(client.env.MuberDB.outgoing[1].driver, "Seed Mage 1", "the pending ride targets the seeded listing")
     T.eq(client.env.MuberDB.outgoing[2].status, "Accepted", "an accepted ride waits behind the pending one")
     T.eq(client.env.MuberDB.outgoing[2].reviewed, nil, "the accepted ride is unreviewed, so it is rateable")
     T.eq(client.env.MuberDB.outgoing[4].status, "Accepted", "a third accepted ride waits behind that")

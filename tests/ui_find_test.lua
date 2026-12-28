@@ -9,25 +9,25 @@ local T, H = ...
 
 T.test("the Find request row gates muberEats on the selected listing", function()
     local world = T.newWorld()
-    local customer = world:addClient("B")
+    local rider = world:addClient("B")
     T.settle(world)
-    H.injectListings(customer, {
+    H.injectListings(rider, {
         { name = "Mage One", prices = { SW = 5 } },
     })
-    local ui = H.openWindow(customer)
+    local ui = H.openWindow(rider)
 
     -- Nothing selected: both request checkboxes stay hidden.
     T.eq(ui.foodCheck.shown, false, "food request hidden with no selection")
     T.eq(ui.waterCheck.shown, false, "water request hidden with no selection")
 
     -- A selected listing that offers nothing: still hidden.
-    ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.selectedMage, "Mage One", "the mage is selected")
+    ui.driverRows[1]:RunScript("OnClick")
+    T.eq(ui.selectedDriver, "Mage One", "the driver is selected")
     T.eq(ui.foodCheck.shown, false, "food hidden when the listing offers none")
     T.eq(ui.waterCheck.shown, false, "water hidden when the listing offers none")
 
     -- The same listing offers both: shown, unchecked, prices on the labels.
-    H.injectListings(customer, {
+    H.injectListings(rider, {
         { name = "Mage One", prices = { SW = 5 }, food = "0", water = "2" },
     })
     ui:Refresh()
@@ -48,7 +48,7 @@ T.test("the Find request row gates muberEats on the selected listing", function(
 
     -- The listing withdraws food: the check hides and the tick clears, so a
     -- stale tick can never ride a later request. Water is unaffected.
-    H.injectListings(customer, {
+    H.injectListings(rider, {
         { name = "Mage One", prices = { SW = 5 }, water = "2" },
     })
     ui:Refresh()
@@ -60,21 +60,21 @@ end)
 
 T.test("a ticked Muber Eats rides the request and counts on both sides", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
-    local customer = world:addClient("B")
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local rider = world:addClient("B")
     T.settle(world)
-    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.Muber.Services.SetOnline(true))
     -- Offer food free and a priced water before the beacon goes out. The
     -- setters broadcast (the same pattern as SetPrice/SetFree): checking
     -- normalizes the empty price to free, then the price edit replaces it.
     -- Settle delivers the beacons to the rider.
-    mage.env.Muber.Services.SetMuberEats("food", true)
-    mage.env.Muber.Services.SetMuberEats("water", true)
-    mage.env.Muber.Services.SetMuberEatsPrice("water", "2")
+    driver.env.Muber.Services.SetMuberEats("food", true)
+    driver.env.Muber.Services.SetMuberEats("water", true)
+    driver.env.Muber.Services.SetMuberEatsPrice("water", "2")
     T.settle(world)
 
-    local ui = H.openWindow(customer)
-    ui.mageRows[1]:RunScript("OnClick")
+    local ui = H.openWindow(rider)
+    ui.driverRows[1]:RunScript("OnClick")
     T.ok(ui.foodCheck.shown, "the food request appears")
     T.ok(ui.waterCheck.shown, "the water request appears")
     ui.foodCheck:RunScript("OnClick")
@@ -83,25 +83,25 @@ T.test("a ticked Muber Eats rides the request and counts on both sides", functio
     ui.requestButton:RunScript("OnClick")
     T.settle(world)
 
-    T.eq(customer.env.MuberDB.outgoing[1].muberEats, "FW", "the request carries both muberEats")
-    T.eq(customer.env.MuberDB.stats.rider.muberEatsRequested, 1, "the rider counter bumps on send")
-    T.eq(mage.env.MuberDB.stats.provider.muberEats, 0, "the driver counter waits for acceptance")
+    T.eq(rider.env.MuberDB.outgoing[1].muberEats, "FW", "the request carries both muberEats")
+    T.eq(rider.env.MuberDB.stats.rider.muberEatsRequested, 1, "the rider counter bumps on send")
+    T.eq(driver.env.MuberDB.stats.driver.muberEats, 0, "the driver counter waits for acceptance")
 
     -- The driver sees the muberEats on the request row and accepting
     -- counts them alongside the portal.
-    local mageUI = H.openWindow(mage)
+    local mageUI = H.openWindow(driver)
     mageUI:SelectTab("portals")
     T.ok(mageUI.requestRows[1].shown, "the request lands on My Portals")
     T.ok(mageUI.requestRows[1].label.text:find("food", 1, true), "the row names the food request")
     T.ok(mageUI.requestRows[1].label.text:find("water", 1, true), "the row names the water request")
     mageUI.requestRows[1].accept:RunScript("OnClick")
     T.settle(world)
-    T.eq(mage.env.MuberDB.stats.provider.muberEats, 1, "accepting counts the Muber Eats")
-    T.eq(mage.env.MuberDB.stats.provider.portals, 1, "the portal counter still counts it")
+    T.eq(driver.env.MuberDB.stats.driver.muberEats, 1, "accepting counts the Muber Eats")
+    T.eq(driver.env.MuberDB.stats.driver.portals, 1, "the portal counter still counts it")
     T.clean(world)
 end)
 
-T.test("ListingsForFinder puts the customer's zone first", function()
+T.test("ListingsForFinder puts the rider's zone first", function()
     local world = T.newWorld()
     local client = world:addClient("Solo") -- zone defaults to Stormwind City
     T.settle(world)
@@ -114,9 +114,9 @@ T.test("ListingsForFinder puts the customer's zone first", function()
     })
     local result = Services.ListingsForFinder()
     T.eq(#result, 3, "all fresh listings are returned")
-    T.eq(result[1].name, "Near Mage", "the same-zone mage sorts first despite the higher price")
+    T.eq(result[1].name, "Near Mage", "the same-zone driver sorts first despite the higher price")
     T.ok(result[2].zone ~= "Stormwind City" and result[3].zone ~= "Stormwind City",
-        "remote mages follow")
+        "remote drivers follow")
     T.clean(world)
 end)
 
@@ -219,31 +219,31 @@ end)
 
 T.test("the Find tab shows each driver's note in the Note column", function()
     local world = T.newWorld()
-    local customer = world:addClient("B")
+    local rider = world:addClient("B")
     T.settle(world)
-    H.injectListings(customer, {
+    H.injectListings(rider, {
         { name = "Mage One", prices = { SW = 5 } },
         { name = "Mage Two", prices = { SW = 3 }, note = "Back alley teleports" },
     })
-    local ui = H.openWindow(customer)
+    local ui = H.openWindow(rider)
 
     -- The note line above the request box is gone; the column replaced it.
     T.eq(ui.noteText, nil, "the note line above the request box is gone")
 
     -- Rows sort by lowest price, so the 3g noted driver is row 1 and the 5g
     -- un-noted driver is row 2.
-    T.ok(ui.mageRows[1].noteText.shown, "the noted driver's row shows the note")
-    T.ok(ui.mageRows[1].noteText.text:find("Back alley teleports", 1, true),
-        "the note text reads in the column: " .. tostring(ui.mageRows[1].noteText.text))
-    T.eq(ui.mageRows[2].noteText.shown, false, "an un-noted driver's cell hides")
+    T.ok(ui.driverRows[1].noteText.shown, "the noted driver's row shows the note")
+    T.ok(ui.driverRows[1].noteText.text:find("Back alley teleports", 1, true),
+        "the note text reads in the column: " .. tostring(ui.driverRows[1].noteText.text))
+    T.eq(ui.driverRows[2].noteText.shown, false, "an un-noted driver's cell hides")
 
     -- The listing withdraws the note: the cell hides without any selection.
-    H.injectListings(customer, {
+    H.injectListings(rider, {
         { name = "Mage One", prices = { SW = 5 } },
         { name = "Mage Two", prices = { SW = 3 } },
     })
     ui:Refresh()
-    T.eq(ui.mageRows[1].noteText.shown, false, "the cell hides when the note withdraws")
+    T.eq(ui.driverRows[1].noteText.shown, false, "the cell hides when the note withdraws")
     T.clean(world)
 end)
 
@@ -252,13 +252,13 @@ T.test("a max-length note renders in full, never truncated", function()
     -- cap every writer enforces, so a real note never truncates; the
     -- truncation remains only as a guard against over-cap data.
     local world = T.newWorld()
-    local customer = world:addClient("B")
+    local rider = world:addClient("B")
     T.settle(world)
-    H.injectListings(customer, {
+    H.injectListings(rider, {
         { name = "Mage One", prices = { SW = 5 }, note = ("x"):rep(48) },
     })
-    local ui = H.openWindow(customer)
-    local text = ui.mageRows[1].noteText.text
+    local ui = H.openWindow(rider)
+    local text = ui.driverRows[1].noteText.text
     T.eq(text, ("x"):rep(48), "the wire-max note renders in full: " .. tostring(text))
     T.clean(world)
 end)
@@ -279,8 +279,8 @@ T.test("the Find row toggle adds and removes favorites", function()
     local key = Util.NameKey("Mage One")
 
     -- Rows sort by lowest price: Mage Two (3g) is row 1, Mage One (5g) row 2.
-    local row = ui.mageRows[2]
-    T.eq(row.mageName, "Mage One", "the second row is the dearer driver")
+    local row = ui.driverRows[2]
+    T.eq(row.driverName, "Mage One", "the second row is the dearer driver")
     T.eq(row.favIcon.texture, client.env.Muber.Constants.FavoriteIcon,
         "the toggle carries the chocolate box icon")
     T.eq(row.favIcon.vertexColor[1], 0.4, "an unfavorite driver shows the dim tint")
@@ -291,7 +291,7 @@ T.test("the Find row toggle adds and removes favorites", function()
     T.ok(record, "the favorite record exists under the NameKey")
     T.eq(record.name, "Mage One", "the record carries the display name")
     T.eq(record.note, "", "the record starts with an empty note")
-    T.eq(ui.selectedMage, nil, "toggling a favorite does not select the driver")
+    T.eq(ui.selectedDriver, nil, "toggling a favorite does not select the driver")
     T.eq(row.favIcon.vertexColor[1], 1, "a favorite driver shows the natural tint")
     T.ok(Services.IsFavorite("Mage One"), "IsFavorite reads the save")
 

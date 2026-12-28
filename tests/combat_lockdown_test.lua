@@ -4,41 +4,41 @@ local T, H = ...
 
 
 local function mageAndCustomer(world)
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
-    local customer = world:addClient("B")
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local rider = world:addClient("B")
     T.settle(world)
-    T.ok(mage.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.Muber.Services.SetOnline(true))
     T.settle(world)
-    return mage, customer
+    return driver, rider
 end
 
 T.test("W-01: accept in combat defers the invite until PLAYER_REGEN_ENABLED", function()
     local world = T.newWorld()
-    local mage, customer = mageAndCustomer(world)
-    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    local driver, rider = mageAndCustomer(world)
+    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
 
-    mage.env.SetInCombatLockdownForTests(true)
-    T.ok(mage.env.Muber.Services.ReplyToRequest(1, true))
+    driver.env.SetInCombatLockdownForTests(true)
+    T.ok(driver.env.Muber.Services.ReplyToRequest(1, true))
     T.settle(world)
-    T.eq(#(mage.invites or {}), 0, "no invite fires during combat lockdown")
+    T.eq(#(driver.invites or {}), 0, "no invite fires during combat lockdown")
 
-    mage.env.SetInCombatLockdownForTests(false)
-    mage:fire("PLAYER_REGEN_ENABLED")
+    driver.env.SetInCombatLockdownForTests(false)
+    driver:fire("PLAYER_REGEN_ENABLED")
     T.settle(world)
-    T.eq(#(mage.invites or {}), 1, "the deferred invite fires once combat ends")
-    T.eq(mage.invites[1], "Test B", "the deferred invite names the requester")
+    T.eq(#(driver.invites or {}), 1, "the deferred invite fires once combat ends")
+    T.eq(driver.invites[1], "Test B", "the deferred invite names the requester")
     T.clean(world)
 end)
 
 T.test("W-01: accept out of combat still invites immediately", function()
     local world = T.newWorld()
-    local mage, customer = mageAndCustomer(world)
-    T.ok(customer.env.Muber.Services.RequestPortal("Test A", "SW"))
+    local driver, rider = mageAndCustomer(world)
+    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
-    T.ok(mage.env.Muber.Services.ReplyToRequest(1, true))
+    T.ok(driver.env.Muber.Services.ReplyToRequest(1, true))
     T.settle(world)
-    T.eq(#(mage.invites or {}), 1, "out-of-combat accept invites at once")
+    T.eq(#(driver.invites or {}), 1, "out-of-combat accept invites at once")
     T.clean(world)
 end)
 

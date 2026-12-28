@@ -1,6 +1,6 @@
 -- Net.Beacons
--- Muber adaptation of Wuber's D/X/Q beacon behaviour. Provider data is sourced
--- only from the provider's own D beacon; Q is a discovery ping, X withdraws it.
+-- Muber adaptation of Wuber's D/X/Q beacon behaviour. Driver data is sourced
+-- only from the driver's own D beacon; Q is a discovery ping, X withdraws it.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
@@ -37,7 +37,7 @@ local function Now()
     return UtilMod.Now()
 end
 
-local function IsOnlineProvider()
+local function IsOnlineDriver()
     return MuberDB and MuberDB.online and UtilMod.IsMage() and #ServicesMod.EnabledPortals() > 0
         and not ServicesMod.RunePaused()
 end
@@ -49,7 +49,7 @@ end
 
 -- The wire price for one offered Muber Eats, through the one
 -- effective-price reader: an own price rides verbatim so the raw text
--- the provider typed reaches the rider unchanged; an empty box rides
+-- the driver typed reaches the rider unchanged; an empty box rides
 -- the eats default price.
 local function MuberEatsWirePrice(priceKey)
     if not MuberDB then return "0" end
@@ -65,10 +65,10 @@ end
 -- the Favorites rows instead of guessing one.
 local function RatingWire()
     local stats = MuberDB and MuberDB.stats
-    local provider = stats and stats.provider
-    local reviews = provider and tonumber(provider.reviewsReceived) or 0
+    local driver = stats and stats.driver
+    local reviews = driver and tonumber(driver.reviewsReceived) or 0
     if reviews <= 0 then return nil end
-    local points = tonumber(provider.reviewPoints) or 0
+    local points = tonumber(driver.reviewPoints) or 0
     return string.format("%.1f", points / reviews)
 end
 
@@ -81,7 +81,7 @@ function Beacons.BuildBeacon()
     }
     -- The additive Muber Eats tail. Field 8 is food, field 9
     -- water: "" when the driver offers nothing, "0" when offered free,
-    -- else the provider's price string. Both fields ride together once
+    -- else the driver's price string. Both fields ride together once
     -- either offer stands, so the tail shape stays stable; with neither
     -- offered the beacon keeps exactly seven fields.
     --
@@ -115,7 +115,7 @@ function Beacons.BuildBeacon()
         -- Field 12 is the review count behind the average (additive:
         -- older clients ignore it, and a beacon without it renders the
         -- bare average as before).
-        fields[12] = tostring(tonumber(MuberDB.stats.provider.reviewsReceived) or 0)
+        fields[12] = tostring(tonumber(MuberDB.stats.driver.reviewsReceived) or 0)
     end
     return fields
 end
@@ -150,7 +150,7 @@ local function SendToRiders(fields, maxCount, onDone)
 end
 
 function Beacons.SendBeacon(force, channelOnly)
-    if not IsOnlineProvider() then return false, "driver is offline" end
+    if not IsOnlineDriver() then return false, "driver is offline" end
     local fields = Beacons.BuildBeacon()
     if not fields then return false, "no enabled portals" end
     local signature = table.concat(fields, "|")
@@ -212,9 +212,9 @@ function Beacons.HeardQuery(sender, fields, distribution)
         local delay = 0.5 + math.random() * 2.5
         UtilMod.After(delay, function()
             -- Every Muber client can confirm network presence. Only actual portal
-            -- providers additionally send a D service listing.
+            -- drivers additionally send a D service listing.
             if PresenceMod then PresenceMod.Announce(true, sender) end
-            if IsOnlineProvider() then
+            if IsOnlineDriver() then
                 local beacon = Beacons.BuildBeacon()
                 if beacon then TransportMod.SendWhisper(sender, beacon, "replyD:" .. key) end
             end
@@ -228,9 +228,9 @@ function Beacons.HeardQuery(sender, fields, distribution)
         local delay = 0.5 + math.random() * 2.5
         UtilMod.After(delay, function()
             -- Every client answers a channel query with H. Only a Mage with an
-            -- enabled, learned portal additionally answers with a D provider beacon.
+            -- enabled, learned portal additionally answers with a D driver beacon.
             if PresenceMod.IsEnabled() then PresenceMod.Announce(true) end
-            if IsOnlineProvider() then Beacons.SendBeacon(true, true) end
+            if IsOnlineDriver() then Beacons.SendBeacon(true, true) end
         end, "channel query response")
     end
 end
@@ -245,7 +245,7 @@ end
 function Beacons.OnChannelJoined()
     lastBeaconAt = 0
     Beacons.PingChannel(true)
-    if IsOnlineProvider() then Beacons.SendBeacon(true, true) end
+    if IsOnlineDriver() then Beacons.SendBeacon(true, true) end
 end
 
 function Beacons.Tick()
@@ -253,7 +253,7 @@ function Beacons.Tick()
     for key, entry in pairs(riders) do
         if now - (entry.at or 0) > riderKeep then riders[key] = nil end
     end
-    if IsOnlineProvider() and now >= nextBeaconDue then
+    if IsOnlineDriver() and now >= nextBeaconDue then
         Beacons.SendBeacon(false)
     end
     -- Purge per-rider query cooldowns to keep this table bounded.

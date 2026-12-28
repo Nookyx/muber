@@ -16,9 +16,9 @@ T.test("selecting a row shows the portal check list, unchecked until a portal is
         { name = "Test A", prices = { SW = 5, IF = 3 } },
     })
     ui:Refresh()
-    local row = ui.mageRows[1]
+    local row = ui.driverRows[1]
     row:RunScript("OnClick")
-    T.eq(ui.selectedMage, "Test A", "click selects the mage")
+    T.eq(ui.selectedDriver, "Test A", "click selects the driver")
     T.ok(row.border.parts[1].shown, "selected row shows its gold border")
     T.ok(ui.requestPortalRows[1].check.shown, "first portal check visible")
     T.eq(ui.requestPortalRows[1].portalCode, "SW", "first portal is SW")
@@ -43,7 +43,7 @@ T.test("selecting a row shows the portal check list, unchecked until a portal is
     T.eq(client.env.MuberDB.outgoing[1].portalCode, "IF", "the request carries the chosen destination")
     T.eq(client.env.MuberDB.outgoing[1].price, 3, "the request carries the listed price")
     T.ok(ui.outgoingInfo.text:find("Latest request", 1, true), "the latest-request line updates")
-    T.ok(ui.outgoingInfo.text:find("|cff3FC7EB", 1, true), "the line carries the mage blue name")
+    T.ok(ui.outgoingInfo.text:find("|cff3FC7EB", 1, true), "the line carries the driver blue name")
     T.ok(ui.outgoingInfo.text:find("Ironforge", 1, true), "the line names the destination")
     T.ok(ui.outgoingInfo.text:find("Pending", 1, true), "the line shows the pending status")
 
@@ -58,7 +58,7 @@ T.test("selecting a row shows the portal check list, unchecked until a portal is
     T.clean(world)
 end)
 
--- the request button must not be actionable without an offering mage
+-- the request button must not be actionable without an offering driver
 -- selected. The playtest asked for the button to be hidden
 -- entirely instead of greyed: a disabled button still drew a dead grey block
 -- inside the request box. RefreshFind shows it only with a selection; the
@@ -78,12 +78,12 @@ T.test("the Request Portal button stays visible but disabled until a portal is c
     ui.requestButton:RunScript("OnClick")
     T.eq(#client.env.MuberDB.outgoing, 0, "the guard refuses the click as defense")
 
-    -- Selecting a mage alone still leaves the button disabled: portals
+    -- Selecting a driver alone still leaves the button disabled: portals
     -- start unchecked and only a checked portal enables it.
     H.injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
-    ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.requestButton.enabled, false, "a mage selection alone does not enable the button")
+    ui.driverRows[1]:RunScript("OnClick")
+    T.eq(ui.requestButton.enabled, false, "a driver selection alone does not enable the button")
     T.ok(ui.requestButton.shown, "Request Portal shows once a driver is selected")
 
     -- Checking a portal enables it, and the click sends the request.
@@ -103,14 +103,14 @@ T.test("an expired or filtered-out selection clears itself", function()
 
     H.injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 3 } } })
     ui:Refresh()
-    ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.selectedMage, "Test A", "selection made")
+    ui.driverRows[1]:RunScript("OnClick")
+    T.eq(ui.selectedDriver, "Test A", "selection made")
 
     -- The listing expires: the selection must clear on the next refresh.
     local key = NS.Util.NameKey("Test A")
     NS.State.listings[key].seen = NS.Util.Now() - (NS.Constants.ListingTTL + 1)
     ui:Refresh()
-    T.eq(ui.selectedMage, nil, "expired selection clears")
+    T.eq(ui.selectedDriver, nil, "expired selection clears")
     T.eq(ui.selectedPortal, nil, "expired destination clears")
     -- the button follows the selection back down and hides.
     T.eq(ui.requestButton.enabled, false, "the request button disables again with the selection")
@@ -118,9 +118,9 @@ T.test("an expired or filtered-out selection clears itself", function()
     -- Fresh listing, select again, then hide it behind the filter.
     NS.State.listings[key].seen = NS.Util.Now()
     ui:Refresh()
-    ui.mageRows[1]:RunScript("OnClick")
-    T.eq(ui.selectedMage, "Test A", "selection restored")
-    T.eq(ui.selectedPortal, nil, "re-selecting the mage leaves portals unchecked")
+    ui.driverRows[1]:RunScript("OnClick")
+    T.eq(ui.selectedDriver, "Test A", "selection restored")
+    T.eq(ui.selectedPortal, nil, "re-selecting the driver leaves portals unchecked")
     ui.filterButtons[2].button:RunScript("OnClick") -- SW filter; listing offers SW, stays
     T.eq(ui.selectedPortal, "SW", "SW filter keeps the SW selection")
     ui.filterButtons[3].button:RunScript("OnClick") -- IF filter... listing offers IF too
@@ -129,12 +129,12 @@ T.test("an expired or filtered-out selection clears itself", function()
     -- A listing that does not offer the filter city loses its selection.
     NS.State.listings[key].prices = { SW = 5 }
     ui.filterButtons[3].button:RunScript("OnClick") -- IF filter, no longer offered
-    T.eq(ui.selectedMage, nil, "selection clears when the filter hides the portal")
+    T.eq(ui.selectedDriver, nil, "selection clears when the filter hides the portal")
     T.eq(ui.findFilter, "IF", "the filter itself stays selected")
     T.clean(world)
 end)
 
--- the request button must not be actionable without an offering mage
+-- the request button must not be actionable without an offering driver
 -- selected. The playtest asked for the button to be hidden
 -- entirely instead of greyed: a disabled button still drew a dead grey block
 -- inside the request box. RefreshFind shows it only with a selection; the
@@ -154,7 +154,7 @@ T.test("a max-length Forever name renders in full", function()
     H.injectListings(client, { { name = "AAAAAAAAAAAA BBBBBBBBBBBB", prices = { SW = 5 } } })
     ui:Refresh()
 
-    local row = ui.mageRows[1]
+    local row = ui.driverRows[1]
     T.ok(row.nameText.text:find("AAAAAAAAAAAA BBBBBBBBBBBB", 1, true),
         "the 25-char max-length name renders in full")
     T.eq(row.nameText.text, "|cff3FC7EBAAAAAAAAAAAA BBBBBBBBBBBB|r",
@@ -163,42 +163,42 @@ T.test("a max-length Forever name renders in full", function()
     T.clean(world)
 end)
 
-T.test("mage rows list peers and a request round-trips through the window", function()
+T.test("driver rows list peers and a request round-trips through the window", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
-    local customer = world:addClient("B")
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local rider = world:addClient("B")
     T.settle(world)
-    mage.env.Muber.Services.SetOnline(true)
+    driver.env.Muber.Services.SetOnline(true)
     T.settle(world)
 
-    -- The customer opens the window and sees the mage listed.
-    local ui = H.openWindow(customer)
-    local row = ui.mageRows[1]
-    T.ok(row.shown, "mage row visible")
-    T.ok(row.nameText.text:find("Test A", 1, true), "row names the mage")
+    -- The rider opens the window and sees the driver listed.
+    local ui = H.openWindow(rider)
+    local row = ui.driverRows[1]
+    T.ok(row.shown, "driver row visible")
+    T.ok(row.nameText.text:find("Test A", 1, true), "row names the driver")
 
-    -- Select the mage and request Stormwind. : no offer box anymore;
-    -- the request carries the mage's advertised SW price (the default, 1g).
+    -- Select the driver and request Stormwind. : no offer box anymore;
+    -- the request carries the driver's advertised SW price (the default, 1g).
     row:RunScript("OnClick")
-    T.eq(ui.selectedMage, "Test A")
+    T.eq(ui.selectedDriver, "Test A")
     ui.requestPortalRows[1].check:RunScript("OnClick")
     T.eq(ui.selectedPortal, "SW")
     ui.requestButton:RunScript("OnClick")
     T.settle(world)
-    T.eq(#mage.env.MuberDB.incoming, 1, "mage received the request")
+    T.eq(#driver.env.MuberDB.incoming, 1, "driver received the request")
 
-    -- The mage opens the window: the request waits on the My Portals tab.
-    local mageUI = H.openWindow(mage)
+    -- The driver opens the window: the request waits on the My Portals tab.
+    local mageUI = H.openWindow(driver)
     T.ok(mageUI.tabs.portals.countLabel.shown, "the tab counter hints at the pending request")
     mageUI:SelectTab("portals")
     local requestRow = mageUI.requestRows[1]
     T.ok(requestRow.shown, "request row visible")
-    T.ok(requestRow.label.text:find("Test B", 1, true), "request row names the customer")
+    T.ok(requestRow.label.text:find("Test B", 1, true), "request row names the rider")
     T.ok(requestRow.label.text:find("Stormwind", 1, true), "request row names the destination")
     T.ok(requestRow.label.text:find("1g", 1, true), "request row shows the claimed price")
     requestRow.accept:RunScript("OnClick")
     T.settle(world)
-    T.eq(customer.env.MuberDB.outgoing[1].status, "Accepted")
+    T.eq(rider.env.MuberDB.outgoing[1].status, "Accepted")
     T.clean(world)
 end)
 

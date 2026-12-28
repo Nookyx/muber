@@ -33,9 +33,9 @@ T.test("the My Portals header shows the Rune of Portals bag count and icon", fun
     T.clean(world)
 end)
 
-T.test("the rune count reads zero when the mage carries none", function()
+T.test("the rune count reads zero when the driver carries none", function()
     local world = T.newWorld()
-    -- An explicit empty itemCounts: the harness stocks mage fixtures
+    -- An explicit empty itemCounts: the harness stocks driver fixtures
     -- with runes by default, so this test opts into an empty bag.
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS, itemCounts = {} })
     T.settle(world)

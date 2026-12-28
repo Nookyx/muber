@@ -6,8 +6,8 @@
 local T, H = ...
 
 
-local function ride(mage, status)
-    return { mage = mage, whisperAddress = mage, portalCode = "SW", price = 1,
+local function ride(driver, status)
+    return { driver = driver, whisperAddress = driver, portalCode = "SW", price = 1,
         status = status, created = 0 }
 end
 

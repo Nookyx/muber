@@ -86,27 +86,27 @@ Seed.Presence = {
 Seed.EatsQuote = { food = 9.99, water = 9.99 }
 
 Seed.Incoming = {
-    { customer = "Seed Rider", portalCode = "ORG", price = 3 },
-    { customer = "Seed Rider 2", portalCode = "UC", price = 0 },
-    { customer = "Seed Rider 3", portalCode = "TB", price = 3, muberEats = "F" },
-    { customer = "Seed Rider 4", portalCode = "ORG", price = 3, muberEats = "W" },
-    { customer = "Seed Rider 5", portalCode = "TB", price = 0, muberEats = "FW" },
-    { customer = "Seed Rider 6", portalCode = "UC", price = 5, muberEats = "FW" },
-    -- The worst-case row: 25-char customer, Thunder Bluff, portal
+    { rider = "Seed Rider", portalCode = "ORG", price = 3 },
+    { rider = "Seed Rider 2", portalCode = "UC", price = 0 },
+    { rider = "Seed Rider 3", portalCode = "TB", price = 3, muberEats = "F" },
+    { rider = "Seed Rider 4", portalCode = "ORG", price = 3, muberEats = "W" },
+    { rider = "Seed Rider 5", portalCode = "TB", price = 0, muberEats = "FW" },
+    { rider = "Seed Rider 6", portalCode = "UC", price = 5, muberEats = "FW" },
+    -- The worst-case row: 25-char rider, Thunder Bluff, portal
     -- price at the 9.99g cap, both eats requested. With the seed's
     -- eats prices at the cap this renders the longest possible row
     -- (92 chars, Total: 29.97g) so the fixed button x can be judged.
-    { customer = "AAAAAAAAAAAA BBBBBBBBBBBB", portalCode = "TB", price = 9.99, muberEats = "FW" },
+    { rider = "AAAAAAAAAAAA BBBBBBBBBBBB", portalCode = "TB", price = 9.99, muberEats = "FW" },
     -- Extra pending requests past the scroll viewport: with fourteen
     -- pending, the band scrolls, so the scroll layout can be judged
     -- in playtests.
-    { customer = "Rook Vale", portalCode = "ORG", price = 1 },
-    { customer = "Pell Marr", portalCode = "UC", price = 2, muberEats = "F" },
-    { customer = "Quin Ash", portalCode = "TB", price = 0, muberEats = "W" },
-    { customer = "Rill Fox", portalCode = "ORG", price = 4, muberEats = "FW" },
-    { customer = "Soren Hald", portalCode = "UC", price = 3 },
-    { customer = "Tamsin Cole", portalCode = "TB", price = 5, muberEats = "F" },
-    { customer = "Uldric Fen", portalCode = "ORG", price = 0, muberEats = "FW" },
+    { rider = "Rook Vale", portalCode = "ORG", price = 1 },
+    { rider = "Pell Marr", portalCode = "UC", price = 2, muberEats = "F" },
+    { rider = "Quin Ash", portalCode = "TB", price = 0, muberEats = "W" },
+    { rider = "Rill Fox", portalCode = "ORG", price = 4, muberEats = "FW" },
+    { rider = "Soren Hald", portalCode = "UC", price = 3 },
+    { rider = "Tamsin Cole", portalCode = "TB", price = 5, muberEats = "F" },
+    { rider = "Uldric Fen", portalCode = "ORG", price = 0, muberEats = "FW" },
 }
 
 -- Latest first (outgoing[1] is the newest): the Pending request to
@@ -118,31 +118,31 @@ Seed.Incoming = {
 -- (reviewed or declined, never in the rate queue) follow so
 -- Statistics shows a full ride-history block of many entries.
 Seed.Outgoing = {
-    { mage = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending" },
+    { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending" },
     -- Short and maximum-length (25-char: 12-letter first name +
     -- space + 12-letter surname) names lead the rate queue, so the
     -- rate row's name-adaptive star placement can be verified in
     -- game. The short name is a valid first+last name, as every
     -- Forever display name is.
-    { mage = "Al Bo", portalCode = "UC", price = 3, status = "Accepted" },
-    { mage = "AAAAAAAAAAAA BBBBBBBBBBBB", portalCode = "TB", price = 2, status = "Accepted" },
-    { mage = "Seed Mage 4", portalCode = "ORG", price = 1, status = "Accepted" },
-    { mage = "Zed Archer", portalCode = "ORG", price = 5, status = "Accepted", reviewed = true, rating = 5 },
-    { mage = "Kara Vane", portalCode = "TB", price = 2, status = "Accepted", reviewed = true, rating = 4 },
-    { mage = "Borin Stone", portalCode = "UC", price = 2, status = "Accepted", reviewed = true, rating = 3 },
-    { mage = "Lyra Dawn", portalCode = "TB", price = 1, status = "Declined" },
-    { mage = "Mogul Rex", portalCode = "UC", price = 4, status = "Accepted", reviewed = true, rating = 2 },
-    { mage = "Pippa Vale", portalCode = "ORG", price = 2, status = "Accepted", reviewed = true, rating = 5 },
-    { mage = "Harg Stone", portalCode = "TB", price = 5, status = "Accepted", reviewed = true, rating = 4 },
-    { mage = "Velda Quick", portalCode = "ORG", price = 3, status = "Declined" },
-    { mage = "Orlan Grey", portalCode = "ORG", price = 1, status = "Accepted", reviewed = true, rating = 4 },
-    { mage = "Sable Moon", portalCode = "UC", price = 1, status = "Accepted", reviewed = true, rating = 5 },
-    { mage = "Thane Iron", portalCode = "TB", price = 1, status = "Accepted", reviewed = true, rating = 3 },
-    { mage = "Tove Lind", portalCode = "ORG", price = 0, status = "Accepted", reviewed = true, rating = 4 },
-    { mage = "Seed Mage 3", portalCode = "TB", price = 2, status = "Accepted", reviewed = true, rating = 5 },
-    { mage = "Seed Mage 2", portalCode = "UC", price = 3, status = "Declined" },
-    { mage = "Seed Mage 5", portalCode = "ORG", price = 2, status = "Accepted", reviewed = true, rating = 4 },
-    { mage = "Seed Mage 6", portalCode = "TB", price = 1, status = "Declined" },
+    { driver = "Al Bo", portalCode = "UC", price = 3, status = "Accepted" },
+    { driver = "AAAAAAAAAAAA BBBBBBBBBBBB", portalCode = "TB", price = 2, status = "Accepted" },
+    { driver = "Seed Mage 4", portalCode = "ORG", price = 1, status = "Accepted" },
+    { driver = "Zed Archer", portalCode = "ORG", price = 5, status = "Accepted", reviewed = true, rating = 5 },
+    { driver = "Kara Vane", portalCode = "TB", price = 2, status = "Accepted", reviewed = true, rating = 4 },
+    { driver = "Borin Stone", portalCode = "UC", price = 2, status = "Accepted", reviewed = true, rating = 3 },
+    { driver = "Lyra Dawn", portalCode = "TB", price = 1, status = "Declined" },
+    { driver = "Mogul Rex", portalCode = "UC", price = 4, status = "Accepted", reviewed = true, rating = 2 },
+    { driver = "Pippa Vale", portalCode = "ORG", price = 2, status = "Accepted", reviewed = true, rating = 5 },
+    { driver = "Harg Stone", portalCode = "TB", price = 5, status = "Accepted", reviewed = true, rating = 4 },
+    { driver = "Velda Quick", portalCode = "ORG", price = 3, status = "Declined" },
+    { driver = "Orlan Grey", portalCode = "ORG", price = 1, status = "Accepted", reviewed = true, rating = 4 },
+    { driver = "Sable Moon", portalCode = "UC", price = 1, status = "Accepted", reviewed = true, rating = 5 },
+    { driver = "Thane Iron", portalCode = "TB", price = 1, status = "Accepted", reviewed = true, rating = 3 },
+    { driver = "Tove Lind", portalCode = "ORG", price = 0, status = "Accepted", reviewed = true, rating = 4 },
+    { driver = "Seed Mage 3", portalCode = "TB", price = 2, status = "Accepted", reviewed = true, rating = 5 },
+    { driver = "Seed Mage 2", portalCode = "UC", price = 3, status = "Declined" },
+    { driver = "Seed Mage 5", portalCode = "ORG", price = 2, status = "Accepted", reviewed = true, rating = 4 },
+    { driver = "Seed Mage 6", portalCode = "TB", price = 1, status = "Declined" },
 }
 
 -- Apply the seed set to the runtime state: listings and presence in
@@ -175,7 +175,7 @@ function Seed.Apply()
     local incoming = {}
     for _, entry in ipairs(Seed.Incoming) do
         local record = {
-            customer = entry.customer, portalCode = entry.portalCode,
+            rider = entry.rider, portalCode = entry.portalCode,
             price = entry.price, status = "New", transport = "ADDON",
             created = now,
         }
@@ -192,7 +192,7 @@ function Seed.Apply()
     local outgoing = {}
     for _, entry in ipairs(Seed.Outgoing) do
         local record = {
-            mage = entry.mage, whisperAddress = entry.mage,
+            driver = entry.driver, whisperAddress = entry.driver,
             portalCode = entry.portalCode, price = entry.price,
             transport = "ADDON", status = entry.status, created = now,
         }

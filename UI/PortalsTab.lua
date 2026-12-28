@@ -1,4 +1,4 @@
--- My Portals tab (Mages only): the offering controls, the portal
+-- Offer Rides tab (Mages only): the offering controls, the portal
 -- checklist and the incoming and outgoing request sections. Split out of
 -- UI/MainFrame.lua so each tab owns its build and refresh in one file;
 -- the methods live on the UI table (NS.UI) so the Refresh dispatch and
@@ -25,7 +25,7 @@ local AddHeader = WidgetsMod.AddHeader
 local CreateNumericEditBox = WidgetsMod.CreateNumericEditBox
 local AddRowHover = WidgetsMod.AddRowHover
 
--- My Portals tab: portal rows and the requests section. The 36px pitch
+-- Offer Rides tab: portal rows and the requests section. The 36px pitch
 -- leaves a 4px gap between the 32px rows (the zero-gap rows read
 -- clamped), keeping the three-row stack clear of the free/default line
 -- below, with room for the header band above.
@@ -115,7 +115,7 @@ function UI:BuildPortalsTab(addTab)
     self.requestRows = {}
     local modern = AppearanceMod.IsModern()
     if UtilMod.IsMage() then
-        local portals = addTab("portals", "My Portals", tabIcons.MyPortals)
+        local portals = addTab("portals", "Offer Rides", tabIcons.MyPortals)
 
         -- Gold "(N)" pending-request counter, beside the tab label:
         -- the red corner badge read as an error state. RefreshBadge (the
@@ -161,7 +161,7 @@ function UI:BuildPortalsTab(addTab)
         self.runeNameLabel:SetTextColor(runeNameColor[1], runeNameColor[2], runeNameColor[3])
         self.runeIcon = portals:CreateTexture(nil, "ARTWORK")
         self.runeIcon:SetSize(24, 24)
-        -- Every My Portals icon harmonizes to 24px. The icon lifts so its
+        -- Every Offer Rides icon harmonizes to 24px. The icon lifts so its
         -- optical center stays on the name label line (the lift grows with
         -- the icon: the 18px version sat at +3, the 24px at +6, the 28px
         -- at +8).
@@ -851,10 +851,10 @@ function UI:RefreshPortals()
         else
             totalText = "  Total: " .. UtilMod.FormatGoldText(total)
         end
-        -- Mage blue on the customer name, like every other
-        -- list that identifies a mage.
+        -- Mage blue on the rider name, like every other
+        -- list name. 
         return (accepted and "Accepted: " or "") ..
-            ThemeMod.MageCode() .. UtilMod.ShortName(request.customer) .. "|r  to " ..
+            ThemeMod.MageCode() .. UtilMod.ShortName(request.rider) .. "|r  to " ..
             (portal and portal.name or request.portalCode) .. "  " ..
             priceText .. muberEatsNote .. totalText
     end

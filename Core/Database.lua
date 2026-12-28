@@ -20,7 +20,7 @@ end
 -- so a corrupt save can never feed the Stats tab. Runs on every Initialize,
 -- old saves included; the field lists mirror NS.Defaults.stats.
 local StatsShape = {
-    provider = { counters = { "portals", "gold", "reviewsReceived", "reviewPoints", "muberEats" }, cityFields = { "portals", "gold" } },
+    driver = { counters = { "portals", "gold", "reviewsReceived", "reviewPoints", "muberEats" }, cityFields = { "portals", "gold" } },
     rider = { counters = { "requests", "accepted", "gold", "muberEatsRequested" }, cityFields = { "requests", "accepted", "gold" } },
 }
 
@@ -59,7 +59,7 @@ function Database.Initialize()
     EnsureTable(network, "candidates")
     EnsureTable(network, "offline")
     EnsureTable(network, "bounces")
-    EnsureTable(network, "seenMages")
+    EnsureTable(network, "seenDrivers")
 
     -- Settings switches. Every switch coerces to a boolean; a
     -- missing or corrupt value falls back to its on-by-default true.

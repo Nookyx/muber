@@ -8,47 +8,47 @@ local T, H = ...
 
 -- ---------------------------------------------------------------------------
 -- Reviews: after an accepted ride the rider rates the driver from
--- the Find tab; the rating folds into the provider stats.
+-- the Find tab; the rating folds into the driver stats.
 -- ---------------------------------------------------------------------------
 
 T.test("the rider rates an accepted ride from the Find tab", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
-    local customer = world:addClient("B")
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local rider = world:addClient("B")
     T.settle(world)
-    mage.env.Muber.Services.SetOnline(true)
+    driver.env.Muber.Services.SetOnline(true)
     T.settle(world)
 
     -- Book the ride through the window (the round-trip flow above).
-    local ui = H.openWindow(customer)
-    ui.mageRows[1]:RunScript("OnClick")
+    local ui = H.openWindow(rider)
+    ui.driverRows[1]:RunScript("OnClick")
     ui.requestPortalRows[1].check:RunScript("OnClick")
     ui.requestButton:RunScript("OnClick")
     T.settle(world)
-    local mageUI = H.openWindow(mage)
+    local mageUI = H.openWindow(driver)
     mageUI:SelectTab("portals")
     mageUI.requestRows[1].accept:RunScript("OnClick")
     T.settle(world)
-    T.eq(customer.env.MuberDB.outgoing[1].status, "Accepted")
+    T.eq(rider.env.MuberDB.outgoing[1].status, "Accepted")
 
-    -- The customer's Find tab now shows the rate row: five stars on the
+    -- The rider's Find tab now shows the rate row: five stars on the
     -- verified star icon, no rated label yet.
     T.ok(ui.rateLabel and ui.rateRatedLabel and #ui.rateStars == 5, "the rate row widgets exist")
     T.ok(ui.rateLabel.shown, "the rate row appears after the ride is accepted")
     for index, star in ipairs(ui.rateStars) do
         T.ok(star.shown, "star " .. index .. " visible")
-        T.eq(star.starTex.texture, customer.env.Muber.Constants.StarIcon, "star " .. index .. " uses the star icon")
+        T.eq(star.starTex.texture, rider.env.Muber.Constants.StarIcon, "star " .. index .. " uses the star icon")
     end
     T.ok(not ui.rateRatedLabel.shown, "no rated label before the rating is sent")
 
     -- Clicking the 4th star sends the rating and marks the ride reviewed...
     ui.rateStars[4]:RunScript("OnClick")
     T.settle(world)
-    T.eq(customer.env.MuberDB.outgoing[1].reviewed, true, "the ride is marked reviewed")
-    T.eq(customer.env.MuberDB.outgoing[1].rating, 4, "the rating is stored")
-    -- ...and the driver folds it into the provider stats.
-    T.eq(mage.env.MuberDB.stats.provider.reviewsReceived, 1, "the driver counted the review")
-    T.eq(mage.env.MuberDB.stats.provider.reviewPoints, 4, "the driver banked the points")
+    T.eq(rider.env.MuberDB.outgoing[1].reviewed, true, "the ride is marked reviewed")
+    T.eq(rider.env.MuberDB.outgoing[1].rating, 4, "the rating is stored")
+    -- ...and the driver folds it into the driver stats.
+    T.eq(driver.env.MuberDB.stats.driver.reviewsReceived, 1, "the driver counted the review")
+    T.eq(driver.env.MuberDB.stats.driver.reviewPoints, 4, "the driver banked the points")
 
     -- The row flips to "Rated 4/5" and the stars disappear.
     T.ok(not ui.rateStars[1].shown, "the stars hide after the rating is sent")
@@ -56,8 +56,8 @@ T.test("the rider rates an accepted ride from the Find tab", function()
     T.ok(ui.rateRatedLabel.text:find("Rated 4/5", 1, true), "the label reads Rated 4/5")
 
     -- A second rating is refused: the ride was the only one.
-    T.eq(mage.env.Muber.Services.SendReview(5), false, "a second rating is refused")
-    T.eq(mage.env.MuberDB.stats.provider.reviewsReceived, 1, "no double count")
+    T.eq(driver.env.Muber.Services.SendReview(5), false, "a second rating is refused")
+    T.eq(driver.env.MuberDB.stats.driver.reviewsReceived, 1, "no double count")
     T.clean(world)
 end)
 
@@ -74,7 +74,7 @@ T.test("the rate row follows the reviewable state of the outgoing rides", functi
     T.ok(not ui.rateRatedLabel.shown, "rated label hidden with no rides")
 
     -- A declined ride is not rateable.
-    client.env.MuberDB.outgoing[1] = { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",
+    client.env.MuberDB.outgoing[1] = { driver = "Test A", whisperAddress = "Test A", portalCode = "SW",
         price = 1, status = "Declined", created = 0 }
     ui:Refresh()
     T.ok(not ui.rateLabel.shown, "hidden for a declined ride")
@@ -96,7 +96,7 @@ T.test("the rate row follows the reviewable state of the outgoing rides", functi
 
     -- An older unreviewed accepted ride re-opens the stars even though the
     -- newest ride is already rated (SendReview scans newest-first).
-    client.env.MuberDB.outgoing[2] = { mage = "Test C", whisperAddress = "Test C", portalCode = "IF",
+    client.env.MuberDB.outgoing[2] = { driver = "Test C", whisperAddress = "Test C", portalCode = "IF",
         price = 2, status = "Accepted", created = 0 }
     ui:Refresh()
     T.ok(ui.rateStars[3].shown, "an older pending ride re-opens the stars")
@@ -115,7 +115,7 @@ T.test("a pending ride never shows the rating stars ( regression)", function()
     T.settle(world)
     local ui = H.openWindow(client)
 
-    client.env.MuberDB.outgoing[1] = { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",
+    client.env.MuberDB.outgoing[1] = { driver = "Test A", whisperAddress = "Test A", portalCode = "SW",
         price = 1, status = "Pending", created = 0 }
     ui:Refresh()
     T.ok(not ui.rateLabel.shown, "no rate row for a pending ride")
@@ -138,7 +138,7 @@ T.test("stars are dim by default and hover colors stars 1..N", function()
     local ui = H.openWindow(client)
 
     -- An accepted, unreviewed ride shows the stars.
-    client.env.MuberDB.outgoing[1] = { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",
+    client.env.MuberDB.outgoing[1] = { driver = "Test A", whisperAddress = "Test A", portalCode = "SW",
         price = 1, status = "Accepted", created = 0 }
     ui:Refresh()
     T.ok(ui.rateStars[1].shown and ui.rateStars[5].shown, "the stars show for a pending ride")
@@ -198,7 +198,7 @@ T.test("a tab refresh failure cannot surface from an unrelated control", functio
     local ui = H.openWindow(client)
 
     -- An accepted, unreviewed ride shows the stars.
-    client.env.MuberDB.outgoing[1] = { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",
+    client.env.MuberDB.outgoing[1] = { driver = "Test A", whisperAddress = "Test A", portalCode = "SW",
         price = 1, status = "Accepted", created = 0 }
     ui:Refresh()
     T.ok(ui.rateStars[3].shown, "the stars show for a pending ride")
@@ -214,7 +214,7 @@ T.test("a tab refresh failure cannot surface from an unrelated control", functio
 
     local tabDiagnostic, actionFailed = false, false
     for _, text in ipairs(client.chatTexts) do
-        if text:find("Find a Portal tab refresh failed", 1, true) then tabDiagnostic = true end
+        if text:find("Request a Ride tab refresh failed", 1, true) then tabDiagnostic = true end
         if text:find("That action failed", 1, true) then actionFailed = true end
     end
     T.ok(tabDiagnostic, "the failure is attributed to the tab, not the control")

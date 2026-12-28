@@ -6,9 +6,9 @@ T.test("fresh database gets defaults", function()
     local client = world:addClient("Alice")
     T.settle(world)
     local db = client.env.MuberDB
-    T.eq(db.schemaVersion, 1)
+    T.eq(db.schemaVersion, 2)
     T.eq(db.defaultPrice, 1)
-    T.eq(db.stats.provider.portals, 0) -- stats root
+    T.eq(db.stats.driver.portals, 0) -- stats root
     T.eq(db.stats.rider.gold, 0)
     T.eq(db.online, false)
     T.eq(db.free, false)
@@ -77,8 +77,8 @@ T.test("login resets online and expires stale requests", function()
     local world = T.newWorld()
     local client = world:addClient("Alice", { db = {
         online = true,
-        incoming = { { status = "New", customer = "Bob C" }, { status = "Accepted", customer = "Dan E" } },
-        outgoing = { { status = "Pending", mage = "Carol D" }, { status = "Declined", mage = "Erin F" } },
+        incoming = { { status = "New", rider = "Bob C" }, { status = "Accepted", rider = "Dan E" } },
+        outgoing = { { status = "Pending", driver = "Carol D" }, { status = "Declined", driver = "Erin F" } },
     } })
     T.settle(world)
     local db = client.env.MuberDB

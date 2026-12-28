@@ -119,12 +119,12 @@ function Diagnostics.ReportPeers()
     local gossip = discovery.Candidates("GOSSIP")
     local helpers = discovery.Candidates("HELPER")
     local seeds = discovery.Candidates("SEED")
-    local providers = discovery.Providers()
+    local drivers = discovery.Drivers()
     local offline = discovery.Offline()
     local contactKeys, shown = {}, 0
 
     UtilMod.Print(string.format("Muber directory: %d verified whisper contact(s), %d direct client(s), %d portal driver(s).",
-        #contacts, #direct, #providers))
+        #contacts, #direct, #drivers))
     shown = shown + PrintEntries("Verified whisper contact", contacts, "seenAt", 8)
     for _, entry in ipairs(contacts) do contactKeys[entry.key] = true end
 
@@ -134,7 +134,7 @@ function Diagnostics.ReportPeers()
     end
     shown = shown + PrintEntries("Direct Muber client", directOnly, "seenAt", 8,
         function(entry) return " via " .. tostring(entry.via or "?") end)
-    shown = shown + PrintEntries("Portal driver", providers, "seenAt", 8)
+    shown = shown + PrintEntries("Portal driver", drivers, "seenAt", 8)
     shown = shown + PrintEntries("Gossip suggestion (unverified)", gossip, "suggestedAt", 5,
         function(entry) return entry.suggestedBy and "; suggested by " .. entry.suggestedBy or "" end)
     shown = shown + PrintEntries("Helper suggestion (unverified)", helpers, "suggestedAt", 5)

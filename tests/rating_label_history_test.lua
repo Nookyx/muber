@@ -44,31 +44,31 @@ T.test("a filter change clears a selection that leaves the list, keeps one that 
     end
     add("Cheap Mage", 1, 3)
     add("Dear Mage", 5, 5)
-    ui.selectedMage = "Cheap Mage"
+    ui.selectedDriver = "Cheap Mage"
     ui.selectedPortal = "SW"
     client.env.MuberDB.settings.findPriceFilter = "Free"
     ui:Refresh()
-    T.eq(ui.selectedMage, nil, "the price filter clearing the selected driver clears the selection")
+    T.eq(ui.selectedDriver, nil, "the price filter clearing the selected driver clears the selection")
     client.env.MuberDB.settings.findPriceFilter = "Any"
-    ui.selectedMage = "Cheap Mage"
+    ui.selectedDriver = "Cheap Mage"
     ui.selectedPortal = "SW"
     ui.findSearchQuery = "dear"
     ui:Refresh()
-    T.eq(ui.selectedMage, nil, "a search that hides the selected driver clears the selection")
+    T.eq(ui.selectedDriver, nil, "a search that hides the selected driver clears the selection")
     ui.findSearchQuery = "cheap"
-    ui.selectedMage = "Cheap Mage"
+    ui.selectedDriver = "Cheap Mage"
     ui.selectedPortal = "SW"
     ui:Refresh()
-    T.eq(ui.selectedMage, "Cheap Mage", "a search that keeps the selected driver keeps the selection")
+    T.eq(ui.selectedDriver, "Cheap Mage", "a search that keeps the selected driver keeps the selection")
     ui.findSearchQuery = nil
     ui.findRatingFilter = "4"
     ui:Refresh()
-    T.eq(ui.selectedMage, nil, "a rating filter that drops the selected driver clears the selection")
+    T.eq(ui.selectedDriver, nil, "a rating filter that drops the selected driver clears the selection")
     ui.findRatingFilter = "3"
-    ui.selectedMage = "Cheap Mage"
+    ui.selectedDriver = "Cheap Mage"
     ui.selectedPortal = "SW"
     ui:Refresh()
-    T.eq(ui.selectedMage, "Cheap Mage", "a rating filter that keeps the selected driver keeps the selection")
+    T.eq(ui.selectedDriver, "Cheap Mage", "a rating filter that keeps the selected driver keeps the selection")
     T.clean(world)
 end)
 
@@ -80,7 +80,7 @@ T.test("ride history renders all eight slots when many rides exist", function()
     client.env.MuberDB.outgoing = {}
     for index = 1, 12 do
         client.env.MuberDB.outgoing[#client.env.MuberDB.outgoing + 1] = {
-            mage = "History Mage " .. index, portalCode = "SW", price = 1,
+            driver = "History Mage " .. index, portalCode = "SW", price = 1,
             status = "Accepted", reviewed = true, rating = 4, created = index,
         }
     end

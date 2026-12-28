@@ -83,7 +83,7 @@ local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop
     end
     -- The label rides on the button so tests (and any future reader)
     -- can pin the visible tab text without touching the FontString; the
-    -- FontString itself anchors the My Portals pending counter.
+    -- FontString itself anchors the Offer Rides pending counter.
     button.label = label
     button.labelText = text
 
@@ -163,7 +163,7 @@ function UI:Rebuild()
     if UtilMod.CanMutateUI() then rebuild() else UtilMod.AfterCombat("rebuild", rebuild) end
 end
 
--- Gold "(N)" counter beside the My Portals tab label: the number of
+-- Gold "(N)" counter beside the Offer Rides tab label: the number of
 -- pending incoming requests. Updated on every refresh; the only hint that a
 -- Mage has work to do, since the window always opens on Find.
 function UI:RefreshBadge()
@@ -184,8 +184,8 @@ end
 -- surface from the control the user happened to click; the diagnostic names
 -- the tab that failed.
 local TAB_REFRESH = {
-    find = { name = "Find a Portal", method = "RefreshFind" },
-    portals = { name = "My Portals", method = "RefreshPortals" },
+    find = { name = "Request a Ride", method = "RefreshFind" },
+    portals = { name = "Offer Rides", method = "RefreshPortals" },
     favorites = { name = "Favorites", method = "RefreshFavorites" },
     stats = { name = "Statistics", method = "RefreshStats" },
     settings = { name = "Settings", method = "RefreshSettings" },
@@ -241,7 +241,7 @@ function UI:Refresh()
     -- a seed script's trailing Refresh) must leave every tab current, so a
     -- data change is visible from whichever tab the user happens to be on
     -- instead of waiting for a tab switch. Iterate tabOrder, the list of
-    -- tabs actually built (the My Portals tab exists for Mages only), so a
+    -- tabs actually built (the Offer Rides tab exists for Mages only), so a
     -- tab that was never built is never refreshed. The per-tab pcall keeps
     -- one widget's failure from aborting the others.
     for _, id in ipairs(self.tabOrder or {}) do
@@ -465,7 +465,7 @@ function UI:Show()
         end
 
         -- Tab shell. One content frame per tab, built below the tab
-        -- strip; the My Portals tab exists for Mages only (class cannot
+        -- strip; the Offer Rides tab exists for Mages only (class cannot
         -- change during a session, so this stays a build-time branch).
         self.tabs = {}
         self.tabOrder = {}
@@ -483,12 +483,12 @@ function UI:Show()
             return content
         end
 
-        -- ----- Find a Portal tab -----
+        -- ----- Request a Ride tab -----
         -- Built in UI/FindTab.lua: the driver list, the destination filter,
         -- the request panel and the rate row. -----
         self:BuildFindTab(AddTab)
 
-        -- ----- My Portals tab (Mages only) -----
+        -- ----- Offer Rides tab (Mages only) -----
         -- Built in UI/PortalsTab.lua; the Mage branch stays a build-time
         -- branch there (class cannot change during a session). -----
         self:BuildPortalsTab(AddTab)
@@ -496,7 +496,7 @@ function UI:Show()
         -- ----- Favorites tab (everyone: riders favorite drivers, and a
         -- mage may favorite other drivers too). Built in
         -- UI/FavoritesTab.lua; local-only, the list never rides the wire.
-        -- moved it after My Portals, so the strip reads find,
+        -- moved it after Offer Rides, so the strip reads find,
         -- portals, favorites, stats, settings. -----
         self:BuildFavoritesTab(AddTab)
 
@@ -512,7 +512,7 @@ function UI:Show()
         -- Full-width tab strip: every tab shares the content width
         -- evenly, so the strip always spans CONTENT_WIDTH whether there are
         -- four tabs (non-mage: Find, Favorites, Statistics, Settings) or five
-        -- (mage adds My Portals). The count is only final after the last
+        -- (mage adds Offer Rides). The count is only final after the last
         -- AddTab, so this runs once here: each button is resized and
         -- repositioned to an equal share, left-aligned from CONTENT_LEFT.
         -- ClearAllPoints first because the button was provisionally anchored
@@ -544,7 +544,7 @@ function UI:Show()
     self.frame:Show()
     -- The window always opens on Find: the last
     -- tab is not remembered and pending requests do not switch a Mage to
-    -- My Portals; the tab counter is the only hint. Under lockdown the tab switch
+    -- Offer Rides; the tab counter is the only hint. Under lockdown the tab switch
     -- is skipped silently and only the text refresh runs.
     if UtilMod.CanMutateUI() then
         self:SelectTab("find")
