@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.20.1-beta.6
+
+- `/muber price` now accepts decimal prices (for example `0.50`),
+  matching the price boxes. No wire or saved-variable change.
+- Internal: no other behavior change. The dead code from the audit
+  pass was removed, and the portal setters, Settings dropdowns,
+  and Net tuning constants were consolidated behind shared helpers.
+  No wire or saved-variable change.
+
 ## 0.20.1-beta.5
 
 - Removed the accept chime: accepting a request is silent now. The
