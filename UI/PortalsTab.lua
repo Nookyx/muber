@@ -116,9 +116,10 @@ function UI:BuildPortalsTab(addTab)
         -- 600px, no word wrap: the longest state line (59 visible
         -- characters) fits at over 10px/char, so no branch leaks right.
         -- 24px tall, the button's height, with the text centered
-        -- vertically: the row spans -12..-36 and the button midpoint-
-        -- anchors to it, so the header band is one row, not two.
-        self.portalStateLabel = CreateLabel(portals, "Portal Service: NOT OFFERING", 12, -12, 600, "GameFontNormal")
+        -- vertically: the row spans -6..-30, the standard control row
+        -- top, and the button midpoint-anchors to it, so the header
+        -- band is one row, not two.
+        self.portalStateLabel = CreateLabel(portals, "Portal Service: NOT OFFERING", 12, -6, 600, "GameFontNormal")
         self.portalStateLabel:SetHeight(24)
         if type(self.portalStateLabel.SetJustifyV) == "function" then self.portalStateLabel:SetJustifyV("MIDDLE") end
         self.portalStateLabel:SetWordWrap(false)
@@ -129,7 +130,7 @@ function UI:BuildPortalsTab(addTab)
         -- tests than in game.
         self.statusMeasure = portals:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         self.statusMeasure:Hide()
-        self.onlineButton = CreateButton(portals, "Start offering", 12, -12, 130, 24, function()
+        self.onlineButton = CreateButton(portals, "Start offering", 12, -6, 130, 24, function()
             -- With nothing learned and nothing selected
             -- there is nothing to offer, so starting is refused. Stopping
             -- stays available in every state. RefreshPortals disables and
@@ -171,16 +172,16 @@ function UI:BuildPortalsTab(addTab)
         -- The portal table's column headers, yellow, with a hairline
         -- divider before the first row.
         self.portalHeaders = {
-            AddHeader(portals, "Portal", 14, -430, 100),
-            AddHeader(portals, "Offer", 244, -430, 44),
-            AddHeader(portals, "Price", 288, -430, 52),
+            AddHeader(portals, "Portal", 14, -424, 100),
+            AddHeader(portals, "Offer", 244, -424, 44),
+            AddHeader(portals, "Price", 288, -424, 52),
         }
         local portalHeaderDivider = portals:CreateTexture(nil, "ARTWORK")
         portalHeaderDivider:SetSize(PORTAL_LIST_WIDTH, 1)
         -- The divider sits 16px below the header top edge (4px of clearance
         -- under the taller GameFontNormal header box), and the first row
         -- starts 6px below the divider: the standard table gap.
-        portalHeaderDivider:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -446)
+        portalHeaderDivider:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -440)
         local hairline = ThemeMod.Hairline()
         portalHeaderDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.portalHeaderDivider = portalHeaderDivider
@@ -190,7 +191,7 @@ function UI:BuildPortalsTab(addTab)
         for _, portal in ipairs(ConstantsMod.Portals) do
             if portal.faction == UtilMod.Faction() then
                 local index = #self.portalRows + 1
-                local y = -453 - (index - 1) * PORTAL_ROW_PITCH
+                local y = -447 - (index - 1) * PORTAL_ROW_PITCH
                 local holder = CreateFrame("Frame", nil, portals)
                 holder:SetSize(PORTAL_LIST_WIDTH, PORTAL_ROW_HEIGHT)
                 holder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)
@@ -288,7 +289,7 @@ function UI:BuildPortalsTab(addTab)
             end
         end
 
-        -- The free/default line (the -561 band), ONE row, entirely in
+        -- The free/default line (the -555 band), ONE row, entirely in
         -- the left column: the default price block first - coin +
         -- label + box + "g" - then the free-portals check with its
         -- label. Enter or focus loss commits; a portal with its own
@@ -303,12 +304,12 @@ function UI:BuildPortalsTab(addTab)
         -- it so the whole row keeps its gaps.
         self.defaultPriceCoin = portals:CreateTexture(nil, "ARTWORK")
         self.defaultPriceCoin:SetSize(24, 24)
-        self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, modern and -568 or -561)
+        self.defaultPriceCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, modern and -562 or -555)
         self.defaultPriceCoin:SetTexture(ConstantsMod.CoinIcon)
         -- GameFontHighlight, not GameFontNormal: the Normal font
         -- object's client default color is gold, and this label is
         -- plain body text (Modern recolors it anyway).
-        self.defaultPriceLabel = CreateLabel(portals, "Default price", 48, -566, 90, "GameFontHighlight")
+        self.defaultPriceLabel = CreateLabel(portals, "Default price", 48, -560, 90, "GameFontHighlight")
         -- Midpoint-centered on the coin icon: a LEFT anchor takes the
         -- label's vertical center from the icon's, no font offset.
         self.defaultPriceLabel:ClearAllPoints()
@@ -318,38 +319,38 @@ function UI:BuildPortalsTab(addTab)
             function(self, text)
                 if ServicesMod.SetPrice(nil, text) then self.lastText = text end
             end)
-        self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 142, modern and -568 or -561)
-        self.defaultPriceGLabel = CreateLabel(portals, "g", 186, -566, 12, "GameFontHighlight")
+        self.defaultPriceEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 142, modern and -562 or -555)
+        self.defaultPriceGLabel = CreateLabel(portals, "g", 186, -560, 12, "GameFontHighlight")
         self.defaultPriceGLabel:ClearAllPoints()
         self.defaultPriceGLabel:SetPoint("LEFT", self.defaultPriceEdit, "RIGHT", 4, 0)
         self.defaultPriceGLabel:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
         -- A 0 default replaces the "g" with a green FREE, same as the
         -- portal and Muber Eats rows; RefreshPortals swaps the two.
-        self.defaultFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 186, -566, 50, "GameFontHighlight")
+        self.defaultFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 186, -560, 50, "GameFontHighlight")
         self.defaultFreeLabel:ClearAllPoints()
         self.defaultFreeLabel:SetPoint("LEFT", self.defaultPriceEdit, "RIGHT", 4, 0)
         self.defaultFreeLabel:Hide()
 
         self.freeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.freeCheck:SetSize(24, 24)
-        self.freeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 244, modern and -568 or -561)
+        self.freeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 244, modern and -562 or -555)
         self.freeCheck:SetScript("OnClick", SafeClick(function()
             ServicesMod.SetFree(not MuberDB.free)
         end))
         SetControlTooltip(self.freeCheck, "List every enabled portal at 0 gold. Unchecking restores your saved prices.")
         -- Anchor the label LEFT to the checkbox's RIGHT edge so
         -- its vertical center matches the 24px checkbox.
-        self.freePortalsLabel = CreateLabel(portals, "Free portals (all prices 0)", 228, -559, 240, "GameFontHighlight")
+        self.freePortalsLabel = CreateLabel(portals, "Free portals (all prices 0)", 228, -553, 240, "GameFontHighlight")
         self.freePortalsLabel:ClearAllPoints()
         self.freePortalsLabel:SetPoint("LEFT", self.freeCheck, "RIGHT", 4, 0)
 
         -- The column divider: a vertical hairline between the portal
         -- rows and the Muber Eats column. It spans the portal rows and
-        -- stops above the free/default line (-561), so that line and
+        -- stops above the free/default line (-555), so that line and
         -- the note row below run undivided, full width.
         local divider = portals:CreateTexture(nil, "ARTWORK")
         divider:SetSize(1, 104)
-        divider:SetPoint("TOPLEFT", portals, "TOPLEFT", 620, -453)
+        divider:SetPoint("TOPLEFT", portals, "TOPLEFT", 620, -447)
         local hairline = ThemeMod.Hairline()
         divider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.columnDivider = divider
@@ -371,24 +372,24 @@ function UI:BuildPortalsTab(addTab)
         -- icon-to-label gap matches the portals column's 10px (the 24px
         -- icon at x=634 ends at 658, the w44 name starts at 668 and ends
         -- at 712, the check follows at 716). The food row aligns with the
-        -- first portal row (top -453); the water row sits one 34px pitch
+        -- first portal row (top -447); the water row sits one 34px pitch
         -- below.
-        self.muberEatsLabel = AddHeader(portals, "Muber Eats", 634, -430, 120)
+        self.muberEatsLabel = AddHeader(portals, "Muber Eats", 634, -424, 120)
         self.eatsHeaders = {
-            AddHeader(portals, "Offer", 716, -430, 44),
-            AddHeader(portals, "Price", 762, -430, 52),
+            AddHeader(portals, "Offer", 716, -424, 44),
+            AddHeader(portals, "Price", 762, -424, 52),
         }
 
         self.foodIcon = portals:CreateTexture(nil, "ARTWORK")
         self.foodIcon:SetSize(24, 24)
-        self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -453)
+        self.foodIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -447)
         self.foodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
-        self.foodLabel = CreateLabel(portals, "Food", 668, -459, 44, "GameFontHighlight")
+        self.foodLabel = CreateLabel(portals, "Food", 668, -453, 44, "GameFontHighlight")
         self.foodLabel:ClearAllPoints()
         self.foodLabel:SetPoint("LEFT", self.foodIcon, "RIGHT", 10, 0)
         self.offerFoodCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.offerFoodCheck:SetSize(24, 24)
-        self.offerFoodCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 716, -453)
+        self.offerFoodCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 716, -447)
         self.offerFoodCheck:SetScript("OnClick", SafeClick(function()
             ServicesMod.SetMuberEats("food", not MuberDB.offerFood)
         end))
@@ -398,29 +399,29 @@ function UI:BuildPortalsTab(addTab)
             function(self, text)
                 if ServicesMod.SetMuberEatsPrice("food", text) then self.lastText = text end
             end)
-        self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 762, -453)
-        self.foodGLabel = CreateLabel(portals, "g", 790, -457, 12, "GameFontHighlight")
+        self.foodEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 762, -447)
+        self.foodGLabel = CreateLabel(portals, "g", 790, -451, 12, "GameFontHighlight")
         self.foodGLabel:ClearAllPoints()
         self.foodGLabel:SetPoint("LEFT", self.foodEdit, "RIGHT", 4, 0)
         self.foodGLabel:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
         -- The green FREE marker sits in the "g" suffix's place; the
         -- Refresh swaps the two while a free offer stands. Hidden at
         -- build like the portal rows' free labels.
-        self.foodFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 790, -457, 50, "GameFontHighlight")
+        self.foodFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 790, -451, 50, "GameFontHighlight")
         self.foodFreeLabel:ClearAllPoints()
         self.foodFreeLabel:SetPoint("LEFT", self.foodEdit, "RIGHT", 4, 0)
         self.foodFreeLabel:Hide()
 
         self.waterIcon = portals:CreateTexture(nil, "ARTWORK")
         self.waterIcon:SetSize(24, 24)
-        self.waterIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -487)
+        self.waterIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -481)
         self.waterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
-        self.waterLabel = CreateLabel(portals, "Water", 668, -493, 44, "GameFontHighlight")
+        self.waterLabel = CreateLabel(portals, "Water", 668, -487, 44, "GameFontHighlight")
         self.waterLabel:ClearAllPoints()
         self.waterLabel:SetPoint("LEFT", self.waterIcon, "RIGHT", 10, 0)
         self.offerWaterCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.offerWaterCheck:SetSize(24, 24)
-        self.offerWaterCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 716, -487)
+        self.offerWaterCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 716, -481)
         self.offerWaterCheck:SetScript("OnClick", SafeClick(function()
             ServicesMod.SetMuberEats("water", not MuberDB.offerWater)
         end))
@@ -430,29 +431,29 @@ function UI:BuildPortalsTab(addTab)
             function(self, text)
                 if ServicesMod.SetMuberEatsPrice("water", text) then self.lastText = text end
             end)
-        self.waterEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 762, -487)
-        self.waterGLabel = CreateLabel(portals, "g", 790, -491, 12, "GameFontHighlight")
+        self.waterEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 762, -481)
+        self.waterGLabel = CreateLabel(portals, "g", 790, -485, 12, "GameFontHighlight")
         self.waterGLabel:ClearAllPoints()
         self.waterGLabel:SetPoint("LEFT", self.waterEdit, "RIGHT", 4, 0)
         self.waterGLabel:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
-        self.waterFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 790, -491, 50, "GameFontHighlight")
+        self.waterFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 790, -485, 50, "GameFontHighlight")
         self.waterFreeLabel:ClearAllPoints()
         self.waterFreeLabel:SetPoint("LEFT", self.waterEdit, "RIGHT", 4, 0)
         self.waterFreeLabel:Hide()
 
         -- The Muber Eats default/free line, mirroring the portal
-        -- free/default line on the same -515 band but in the right
+        -- free/default line on the same -509 band but in the right
         -- column: coin + label + box + "g" first, then the free check.
         -- An empty Food/Water box falls back to this default; checking
         -- the free switch sets the field to 0 (and sends it) and
         -- unchecking restores the previous default.
         self.eatsDefaultCoin = portals:CreateTexture(nil, "ARTWORK")
         self.eatsDefaultCoin:SetSize(24, 24)
-        self.eatsDefaultCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -515)
+        self.eatsDefaultCoin:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -509)
         self.eatsDefaultCoin:SetTexture(ConstantsMod.CoinIcon)
         -- GameFontHighlight, not GameFontNormal (gold by default):
         -- plain body text, like the portal column's label.
-        self.eatsDefaultLabel = CreateLabel(portals, "Default price", 668, -566, 90, "GameFontHighlight")
+        self.eatsDefaultLabel = CreateLabel(portals, "Default price", 668, -560, 90, "GameFontHighlight")
         self.eatsDefaultLabel:ClearAllPoints()
         self.eatsDefaultLabel:SetPoint("LEFT", self.eatsDefaultCoin, "RIGHT", 10, 0)
         self.eatsDefaultEdit = CreateNumericEditBox(portals, 40, MuberDB.eatsDefaultPrice,
@@ -460,24 +461,24 @@ function UI:BuildPortalsTab(addTab)
             function(self, text)
                 if ServicesMod.SetEatsDefaultPrice(text) then self.lastText = text end
             end)
-        self.eatsDefaultEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 762, -515)
-        self.eatsDefaultGLabel = CreateLabel(portals, "g", 790, -566, 12, "GameFontHighlight")
+        self.eatsDefaultEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 762, -509)
+        self.eatsDefaultGLabel = CreateLabel(portals, "g", 790, -560, 12, "GameFontHighlight")
         self.eatsDefaultGLabel:ClearAllPoints()
         self.eatsDefaultGLabel:SetPoint("LEFT", self.eatsDefaultEdit, "RIGHT", 4, 0)
         self.eatsDefaultGLabel:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
-        self.eatsDefaultFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 790, -566, 50, "GameFontHighlight")
+        self.eatsDefaultFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 790, -560, 50, "GameFontHighlight")
         self.eatsDefaultFreeLabel:ClearAllPoints()
         self.eatsDefaultFreeLabel:SetPoint("LEFT", self.eatsDefaultEdit, "RIGHT", 4, 0)
         self.eatsDefaultFreeLabel:Hide()
 
         self.eatsFreeCheck = CreateFrame("CheckButton", nil, portals, "UICheckButtonTemplate")
         self.eatsFreeCheck:SetSize(24, 24)
-        self.eatsFreeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 864, -515)
+        self.eatsFreeCheck:SetPoint("TOPLEFT", portals, "TOPLEFT", 864, -509)
         self.eatsFreeCheck:SetScript("OnClick", SafeClick(function()
             ServicesMod.SetEatsFree(not MuberDB.eatsFree)
         end))
         SetControlTooltip(self.eatsFreeCheck, "List every offered Muber Eats at 0 gold. Unchecking restores your saved default price.")
-        self.eatsFreeLabel = CreateLabel(portals, "Free Muber Eats (all prices 0)", 832, -559, 220, "GameFontHighlight")
+        self.eatsFreeLabel = CreateLabel(portals, "Free Muber Eats (all prices 0)", 832, -553, 220, "GameFontHighlight")
         self.eatsFreeLabel:ClearAllPoints()
         self.eatsFreeLabel:SetPoint("LEFT", self.eatsFreeCheck, "RIGHT", 4, 0)
 
@@ -495,14 +496,14 @@ function UI:BuildPortalsTab(addTab)
         -- the selected listing.
         self.noteIcon = portals:CreateTexture(nil, "ARTWORK")
         self.noteIcon:SetSize(24, 24)
-        self.noteIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, modern and -596 or -589)
+        self.noteIcon:SetPoint("TOPLEFT", portals, "TOPLEFT", 14, modern and -590 or -583)
         self.noteIcon:SetTexture(ConstantsMod.NoteIcon)
         self.noteEdit = CreateTextEditBox(portals, 360, MuberDB.note,
             "A note riders see when they select your listing (max 48 characters). Leave it empty for no note.",
             function(self, text)
                 if ServicesMod.SetNote(text) then self.lastText = text end
             end)
-        self.noteEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 132, modern and -596 or -589)
+        self.noteEdit:SetPoint("TOPLEFT", portals, "TOPLEFT", 132, modern and -590 or -583)
         -- The label sits left of the box on the city-name x (48), vertically
         -- centred on the box: anchored LEFT to the box's left edge (its
         -- midpoint) and offset back by the box x minus 48 (132-48=84).
@@ -518,18 +519,18 @@ function UI:BuildPortalsTab(addTab)
         -- past the whole form. No title row: the tab counter carries
         -- the total and the Accepted and Pending section headers carry
         -- the breakdown. The scroll viewport is thirteen rows
-        -- (13 * REQUEST_ROW_PITCH) starting at -52, 14px below
+        -- (13 * REQUEST_ROW_PITCH) starting at -46, 14px below
         -- the separator; the separator sits 2px below the Start offering
         -- button's bottom edge. Rows beyond the viewport scroll into
         -- view (RefreshPortals sizes the scroll child to the entry count).
         local separator = portals:CreateTexture(nil, "ARTWORK")
         separator:SetSize(PORTAL_LIST_WIDTH, 1)
-        separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -38)
+        separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -32)
         local hairline = ThemeMod.Hairline()
         separator:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.requestSeparator = separator
         local requestScroll, requestScrollChild, requestScrollBar = WidgetsMod.CreateScrollBox(
-            portals, PORTAL_LIST_WIDTH, 13 * REQUEST_ROW_PITCH, 12, -52, REQUEST_ROW_PITCH)
+            portals, PORTAL_LIST_WIDTH, 13 * REQUEST_ROW_PITCH, 12, -46, REQUEST_ROW_PITCH)
         self.requestScroll = requestScroll
         self.requestScrollChild = requestScrollChild
         self.requestScrollBar = requestScrollBar
@@ -539,11 +540,11 @@ function UI:BuildPortalsTab(addTab)
         self.requestSectionHeaders = {}
         if modern then
             -- One raised card covering the whole offer form: 12px
-            -- above the header top (-430) so the headings, their
-            -- divider (-446) and the first icon row (holder top
-            -- -453, icon top -457) sit inside it, and ending at
-            -- -616, 4px below the Driver note row (top -596, 24px
-            -- tall) and 4px above the content bottom, so the card
+            -- above the header top (-424) so the headings, their
+            -- divider (-440) and the first icon row (holder top
+            -- -447, icon top -451) sit inside it, and ending at
+            -- -610, 4px above the Driver note row (top -590, 24px
+            -- tall) and inside the content bottom, so the card
             -- never clamps to the window edge. The vertical column
             -- divider inside still separates the portal and Muber
             -- Eats columns. Request rows keep their SurfaceRaised
@@ -554,7 +555,7 @@ function UI:BuildPortalsTab(addTab)
             -- x 14, clear of the border, and the header divider and
             -- row holders end at 1240, inside the card's right
             -- edge instead of crossing it.
-            self.offerCard = WidgetsMod.CreateBoxedPanel(portals, 8, -418, 1236, 198, nil)
+            self.offerCard = WidgetsMod.CreateBoxedPanel(portals, 8, -412, 1236, 198, nil)
         end
     end
 end

@@ -128,7 +128,7 @@ T.test("Modern My Portals offer form is one card covering the Driver note", func
     T.ok(ui.offerCard, "Modern My Portals carries a single offer card")
     T.eq(ui.offerCard.fill.width, 1236, "the offer card spans both columns")
     T.eq(ui.offerCard.fill.points[1][4], 8, "the offer card insets 8px from the left margin")
-    T.eq(ui.offerCard.fill.points[1][5], -418, "the offer card starts above the header top")
+    T.eq(ui.offerCard.fill.points[1][5], -412, "the offer card starts above the header top")
     T.eq(ui.offerCard.fill.height, 198, "the offer card reaches past the Driver note row")
     T.clean(world)
 end)

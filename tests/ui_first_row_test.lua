@@ -13,7 +13,7 @@ T.test("every tab's first row starts at the same y", function()
 
     T.eq(ui.filterLabel.points[1][5], -12, "Find first label row")
     T.eq(ui.scanButton.points[1][5], -6, "Find first control row")
-    T.eq(ui.portalStateLabel.points[1][5], -12, "Offer Rides first row")
+    T.eq(ui.portalStateLabel.points[1][5], -6, "Offer Rides first row")
     T.eq(ui.portalStateLabel.height, 24, "the state row is 24px tall, the button's height")
     T.eq(ui.onlineButton.points[1][1], "LEFT", "the Start offering button chains to the status text")
     T.eq(ui.onlineButton.points[1][2], ui.portalStateLabel, "the button anchors to the status label")
