@@ -1,6 +1,10 @@
 # MUB-139: complete a ride and show unpaid bookings
 
-Status: **open**. Design not decided; options below carry a recommendation.
+Status: **in progress**. Design decided: option 2 minus the payment
+reminder whisper (dropped by the maintainer: cancel and the Paid/Unpaid
+marker cover it, and an automatic nag adds timer state for no new
+capability). No old-client compatibility is required: this is a beta
+with no installed base, so the wire may break.
 
 ## Requirement
 
@@ -33,29 +37,37 @@ confirmed.
    ride sets local status `Completed`; no packet. Rider learns
    nothing new, so the rating prompt still appears only from the
    existing accepted-ride queue.
-2. Completion packet (recommended). Driver marks complete; a
+2. Completion packet (decided). Driver marks complete; a
    whisper-only packet to the rider moves the outgoing record to
    `Completed` and prompts the rating row. Payment visibility is
    local: render `paidAt` as a Paid / Unpaid marker on active rides
-   on both sides, plus one polite payment-reminder whisper from the
-   driver if an accepted ride stays unpaid past a tunable delay
-   (proposed 5 minutes, open for tuning).
+   on both sides. No payment-reminder whisper: the driver already
+   has manual cancel, and an automatic nag adds a timer and a
+   one-shot flag for no new capability.
 3. Completion inferred from payment only. A ride completes when
    `paidAt` is set. Rejected: free rides (price 0) never trigger the
    money watcher, and the heuristic can miss or mis-credit.
 
-Recommendation: option 2, rate 8/10. Completion depends on the
-active-ride lifecycle from MUB-137 and MUB-138; unpaid display can
-ship independently of the packet.
+Completion depends on the active-ride lifecycle from MUB-137 and
+MUB-138; unpaid display can ship independently of the packet.
 
 ## Wire and schema impact
 
-- One new whisper-only completion kind, or reuse of an existing kind
-  only if the gating stays unambiguous. Verify against
-  `Core/Protocol.lua:38` and `Core/Net/Inbox.lua:150-155` at
-  implementation time and state the compatibility decision.
+- One new whisper-only completion kind `E`, `{E, version, portalCode}`,
+  added to `MIN_FIELDS` and `VALID_KINDS` and gated in the Inbox on a
+  live `Accepted` outgoing ride for the sender (the driver), mirroring
+  the `C` gate. `ProtocolVersion` bumps from `2` to `3`: a mixed pair
+  drops all traffic instead of half-applying it. Breaking, by
+  decision: this is a beta with no installed base.
 - No saved-variables change beyond existing request records gaining
-  a `Completed` status value.
+  a `Completed` status value. The rating queue widens from `Accepted`
+  to `Accepted` or `Completed`, so completing a ride never closes
+  the rating prompt before the rider has used it.
+- Paid/Unpaid markers render only for paid rides (accepted total
+  above 0): a free ride never sets `paidAt`, so marking it Unpaid
+  would be wrong. Paid rides show `Paid` once `paidAt` is set and
+  `Unpaid` until then, on the driver's Accepted rows and the rider's
+  latest-request line.
 
 ## Test plan
 
@@ -63,8 +75,9 @@ ship independently of the packet.
   to `Completed`; the rider's rate row offers that ride.
 - A free (price 0) ride completes without any money event.
 - Unpaid marker shows until `paidAt` is set, then flips to Paid;
-  the payment reminder fires once, not repeatedly.
+  a free ride shows no marker.
 - Completing a record that is not `Accepted` is refused.
+- A stale completion packet from a stranger changes nothing.
 - Failing test first for the completion round-trip; both gates green.
 
 ## Gates

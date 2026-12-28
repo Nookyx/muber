@@ -347,3 +347,15 @@ the guard itself.
 - [ ] Settings Behavior: "Pause offering when out of Runes of
       Portals" is on by default; turning it off while paused resumes
       offering, turning it back on at zero pauses again.
+
+## 31. Ride completion and Paid/Unpaid markers (MUB-139, pending in-game)
+
+- [ ] Driver clicks Complete on an accepted ride in Offer Rides: both
+      sides read `Completed`, the ride leaves the driver's active list,
+      and the rider's rate row offers that ride.
+- [ ] A free (price 0) ride completes with no money change, and its
+      row shows no Paid or Unpaid marker.
+- [ ] A paid ride reads Unpaid on both sides until the trade lands,
+      then flips to Paid on both sides.
+- [ ] Completing a request that is still pending is impossible: the
+      row shows Accept and Decline, not Complete.

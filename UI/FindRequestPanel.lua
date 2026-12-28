@@ -224,7 +224,7 @@ function UI:BuildFindRequestPanel(find)
     self.cancelRequestButton:Hide()
 
     -- The rate-driver row. Five star buttons appear while any
-    -- outgoing ride is Accepted and unreviewed (the same predicate
+    -- outgoing ride is Accepted or Completed and unreviewed (the same predicate
     -- Services.SendReview scans with); "Rated N/5" replaces them once the
     -- newest ride is rated. Built hidden so a fresh client never shows a
     -- stale row. The rate row sits inside the request box (box bottom
@@ -418,12 +418,20 @@ function UI:RefreshFindRequestPanel(selected)
         local portal = ConstantsMod.PortalByCode[latest.portalCode]
         local color = "|cffffffff"
         if latest.status == "Pending" or latest.status == "Queued" then color = "|cffffff00"
-        elseif latest.status == "Accepted" then color = ThemeMod.PositiveCode()
+        elseif latest.status == "Accepted" or latest.status == "Completed" then color = ThemeMod.PositiveCode()
         elseif latest.status == "Declined" or latest.status == "Cancelled" then color = ThemeMod.NegativeCode()
         elseif latest.status == "Expired" then color = ThemeMod.WarningCode() end
+        -- Paid/Unpaid on a paid accepted or completed ride, from
+        -- paidAt: a free ride never sets it, so it shows no marker.
+        local paymentText = ""
+        if (latest.status == "Accepted" or latest.status == "Completed") and (tonumber(latest.price) or 0) > 0 then
+            paymentText = latest.paidAt
+                and " - " .. ThemeMod.PositiveCode() .. "Paid|r"
+                or " - " .. ThemeMod.NegativeCode() .. "Unpaid|r"
+        end
         self.outgoingInfo:SetText("Latest request: " ..
             ThemeMod.MageCode() .. UtilMod.ShortName(latest.driver) .. "|r - " ..
-            (portal and portal.name or latest.portalCode) .. " - " .. color .. tostring(latest.status) .. "|r")
+            (portal and portal.name or latest.portalCode) .. " - " .. color .. tostring(latest.status) .. "|r" .. paymentText)
     else
         self.outgoingInfo:SetText("No portal requests sent.")
     end
@@ -451,7 +459,7 @@ function UI:RefreshFindRequestPanel(selected)
     end
 
     -- The rate-driver row. Stars while any outgoing ride is
-    -- Accepted and unreviewed - the same newest-first predicate
+    -- Accepted or Completed and unreviewed - the same newest-first predicate
     -- Services.SendReview scans with - otherwise "Rated N/5" for the newest
     -- rated ride, and hidden when nothing is rateable. The rating is read
     -- defensively (validated on read, like paidAt), so a hand-crafted record
@@ -460,7 +468,7 @@ function UI:RefreshFindRequestPanel(selected)
     for _, candidate in ipairs(MuberDB.outgoing) do
         -- reviewSkipped: the driver was offline when the rating was
         -- sent, so the pending rating was dropped permanently.
-        if candidate.status == "Accepted" and not candidate.reviewed and not candidate.reviewSkipped then pendingRide = candidate; break end
+        if (candidate.status == "Accepted" or candidate.status == "Completed") and not candidate.reviewed and not candidate.reviewSkipped then pendingRide = candidate; break end
     end
     -- The newest reviewed ride, not the newest ride overall: a newer
     -- Pending or Declined ride must not hide the rated state.

@@ -99,10 +99,15 @@ local function CreateRequestRow(scrollChild, index)
     rowHolder.decline:SetPoint("LEFT", rowHolder.accept, "RIGHT", 8, 0)
     -- Cancel takes the Accept slot on accepted rows, anchored to the
     -- label like Accept, so pending and accepted rows share one
-    -- button column instead of a second one.
+    -- button column instead of a second one. Complete chains 8px
+    -- right of Cancel, in the Decline column accepted rows do not
+    -- use, so the two accepted-row actions stay disjoint.
     rowHolder.cancel = CreateButton(rowHolder, "Cancel", 0, 0, 72, 16, function() end)
     rowHolder.cancel:ClearAllPoints()
     rowHolder.cancel:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
+    rowHolder.complete = CreateButton(rowHolder, "Complete", 0, 0, 72, 16, function() end)
+    rowHolder.complete:ClearAllPoints()
+    rowHolder.complete:SetPoint("LEFT", rowHolder.cancel, "RIGHT", 8, 0)
     return rowHolder
 end
 
@@ -851,12 +856,21 @@ function UI:RefreshPortals()
         else
             totalText = "  Total: " .. UtilMod.FormatGoldText(total)
         end
+        -- Paid/Unpaid on accepted rows only, from paidAt: a free
+        -- total never sets paidAt, so marking it Unpaid would be
+        -- wrong, and pending rows have nothing to pay yet.
+        local paymentText = ""
+        if accepted and total > 0 then
+            paymentText = request.paidAt
+                and "  " .. ThemeMod.PositiveCode() .. "Paid|r"
+                or "  " .. ThemeMod.NegativeCode() .. "Unpaid|r"
+        end
         -- Mage blue on the rider name, like every other
-        -- list name. 
+        -- list name.
         return (accepted and "Accepted: " or "") ..
             ThemeMod.MageCode() .. UtilMod.ShortName(request.rider) .. "|r  to " ..
             (portal and portal.name or request.portalCode) .. "  " ..
-            priceText .. muberEatsNote .. totalText
+            priceText .. muberEatsNote .. totalText .. paymentText
     end
 
     for index, entry in ipairs(entries) do
@@ -873,8 +887,12 @@ function UI:RefreshPortals()
             row.cancel:SetScript("OnClick", SafeClick(function() ServicesMod.CancelIncomingRide(item) end))
             SetControlTooltip(row.cancel, "Cancel this accepted ride.")
             ShowWhenFree(row.cancel)
+            row.complete:SetScript("OnClick", SafeClick(function() ServicesMod.CompleteIncomingRide(item) end))
+            SetControlTooltip(row.complete, "Mark this accepted ride complete.")
+            ShowWhenFree(row.complete)
         else
             row.cancel:Hide()
+            row.complete:Hide()
             row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
             row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
             SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")

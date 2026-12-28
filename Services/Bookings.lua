@@ -288,6 +288,34 @@ function Bookings.HasCancellableBooking(sender, portalCode)
     return false
 end
 
+-- A booking the sender can complete: an Accepted outgoing ride
+-- whose driver is the sender. The Inbox gate for E uses this; the
+-- handler below applies the same live-only rule before changing
+-- any record.
+function Bookings.HasCompletableBooking(sender, portalCode)
+    for _, request in ipairs(MuberDB and MuberDB.outgoing or {}) do
+        if SamePlayer(request.driver, sender) and request.portalCode == portalCode
+            and request.status == "Accepted" then return true end
+    end
+    return false
+end
+
+-- Apply a remote completion. The sender is the only identity
+-- trusted: a driver's completion matches an Accepted outgoing
+-- record. Anything else is a stale or spoofed packet and is ignored.
+local function HandleComplete(sender, portalCode)
+    for _, request in ipairs(MuberDB.outgoing) do
+        if SamePlayer(request.driver, sender) and request.portalCode == portalCode
+            and request.status == "Accepted" then
+            request.status, request.updated = "Completed", UtilMod.Now()
+            UtilMod.Print(UtilMod.ShortName(sender) .. " completed the ride.")
+            NS.Mod("UI.MainFrame"):RequestRefresh()
+            return true
+        end
+    end
+    return false
+end
+
 -- Apply a remote cancel. The sender is the only identity trusted: a
 -- rider's cancel matches a New incoming record, a driver's cancel
 -- matches an Accepted outgoing record. Anything else is a stale or
@@ -325,6 +353,8 @@ function Bookings.HandleBookingMessage(sender, fields)
         UpdateOutgoing(sender, "Declined", fields[3], fields[4])
     elseif command == "C" then
         HandleCancel(sender, fields[3])
+    elseif command == "E" then
+        HandleComplete(sender, fields[3])
     end
 end
 
@@ -376,6 +406,39 @@ function Bookings.CancelIncomingRide(requestOrIndex)
     end)
     if not sent then
         UtilMod.Print("Could not send cancel. Ride remains accepted.")
+        return false
+    end
+    return true
+end
+
+-- Driver completes an accepted ride. The nth Accepted incoming
+-- record (or a record passed directly) is the target, mirroring
+-- CancelIncomingRide. The record flips only when the completion
+-- whisper is delivered, like the cancel: a queued or refused send
+-- leaves the ride accepted for a retry.
+function Bookings.CompleteIncomingRide(requestOrIndex)
+    local request
+    if type(requestOrIndex) == "table" then
+        request = requestOrIndex
+    else
+        local wanted, seen = tonumber(requestOrIndex) or 0, 0
+        for _, candidate in ipairs(MuberDB.incoming) do
+            if candidate.status == "Accepted" then
+                seen = seen + 1
+                if seen == wanted then request = candidate; break end
+            end
+        end
+    end
+    if not request or request.status ~= "Accepted" then return false end
+
+    local rider = request.rider
+    local sent = SendBookingReply(rider, { "E", ConstantsMod.ProtocolVersion, request.portalCode }, function()
+        request.status, request.updated = "Completed", UtilMod.Now()
+        UtilMod.Print("Completed " .. UtilMod.ShortName(rider) .. "'s ride.")
+        NS.Mod("UI.MainFrame"):Refresh()
+    end)
+    if not sent then
+        UtilMod.Print("Could not send completion. Ride remains accepted.")
         return false
     end
     return true
@@ -586,7 +649,7 @@ function Bookings.SendReview(rating)
     rating = math.floor(rating)
     local request
     for _, candidate in ipairs(MuberDB.outgoing) do
-        if candidate.status == "Accepted" and not candidate.reviewed and not candidate.reviewSkipped then request = candidate; break end
+        if (candidate.status == "Accepted" or candidate.status == "Completed") and not candidate.reviewed and not candidate.reviewSkipped then request = candidate; break end
     end
     if not request then return false end
     local fields = { "S", ConstantsMod.ProtocolVersion, tostring(rating), UtilMod.FactionCode() }
@@ -624,7 +687,7 @@ function Bookings.HandleReview(sender, fields)
     if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return end
     rating = math.floor(rating)
     for _, request in ipairs(MuberDB.incoming) do
-        if request.status == "Accepted" and not request.reviewed and SamePlayer(request.rider, sender) then
+        if (request.status == "Accepted" or request.status == "Completed") and not request.reviewed and SamePlayer(request.rider, sender) then
             request.reviewed, request.rating = true, rating
             PortalServicesMod.BumpStats("driver", "reviewsReceived", request.portalCode)
             PortalServicesMod.BumpStats("driver", "reviewPoints", request.portalCode, rating)

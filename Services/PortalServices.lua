@@ -710,6 +710,14 @@ function Services.CancelIncomingRide(requestOrIndex)
     return NS.Mod("Services.Bookings").CancelIncomingRide(requestOrIndex)
 end
 
+function Services.HasCompletableBooking(sender, portalCode)
+    return NS.Mod("Services.Bookings").HasCompletableBooking(sender, portalCode)
+end
+
+function Services.CompleteIncomingRide(requestOrIndex)
+    return NS.Mod("Services.Bookings").CompleteIncomingRide(requestOrIndex)
+end
+
 function Services.ExpireStaleRequests()
     return NS.Mod("Services.Bookings").ExpireStaleRequests()
 end

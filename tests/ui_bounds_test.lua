@@ -194,7 +194,9 @@ T.test("bounds: a My Portals request row cancel stays inside its row", function(
     }
     ui:SelectTab("portals")
     T.ok(ui.requestRows[1].cancel, "an accepted row carries a Cancel button")
-    assertWithin({ ui.requestRows[1].cancel }, ui.requestRows[1], "request row cancel")
+    T.ok(ui.requestRows[1].complete, "an accepted row carries a Complete button")
+    assertDisjoint({ ui.requestRows[1].cancel, ui.requestRows[1].complete }, "request row cancel / complete")
+    assertWithin({ ui.requestRows[1].cancel, ui.requestRows[1].complete }, ui.requestRows[1], "request row cancel / complete")
     T.clean(world)
 end)
 
