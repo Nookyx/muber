@@ -1,7 +1,12 @@
 # MUB-141: rune-aware offering guard
 
-Status: **open**. Design decided (Option A, soft runtime pause, with the
-presentation leans). Implementation follows this spec, test-first.
+Status: **awaiting confirmation**. Design decided (Option A, soft runtime
+pause, with the presentation leans) and implemented per this spec,
+tested offline. Shipped in 0.20.1-beta.11. Single-client legs confirmed
+in-game (header rune count live, Settings opt-out present, default on,
+tooltip complete, persistence across /reload). Outstanding: the core
+warn/pause/resume legs need a Mage with a learned portal; see
+`docs/VERIFICATION.md` section 30.
 
 ## Requirement
 
