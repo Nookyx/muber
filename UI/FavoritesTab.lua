@@ -141,7 +141,9 @@ local function CreateFavoriteRow(scrollChild, index)
     row.ratingIcon:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RS_X, FAV_LINE1_Y - 1)
 
     row.ratingText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    row.ratingText:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_RS_X + 14, FAV_LINE1_Y)
+    -- Midpoint anchor to the star: the text centre rides the icon's
+    -- centre whatever the font metrics are, instead of a hand offset.
+    row.ratingText:SetPoint("LEFT", row.ratingIcon, "RIGHT", 2, 0)
     row.ratingText:SetWidth(FAV_RATING_TEXT_WIDTH)
     row.ratingText:SetJustifyH("LEFT")
     row.ratingText:SetWordWrap(false)

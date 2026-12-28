@@ -357,7 +357,7 @@ T.test("the request box carries a golden Select Portal label on row two", functi
 
     -- The rate row sits below the outgoing line and still clears the
     -- grown box bottom (-634).
-    T.eq(ui.rateStars[1].points[1][5], -613, "the stars sit with the rate row")
+    T.eq(ui.rateStars[1].points[1][5], -615, "the stars sit with the rate row")
     T.eq(ui.rateLabel.points[1][5], -616, "the rate label sits below the outgoing line")
     T.ok(ui.rateStars[1].points[1][5] - 20 > -634, "the stars still clear the box bottom")
     T.clean(world)

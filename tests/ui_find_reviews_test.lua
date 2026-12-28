@@ -253,6 +253,23 @@ T.test("the rate row survives a client without Texture:SetAtlas", function()
     T.clean(world)
 end)
 
+T.test("the rate stars are 16px at a 20px pitch, centred on the label", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = H.openWindow(client)
+
+    for index, star in ipairs(ui.rateStars) do
+        T.eq(star.width, 16, "star " .. index .. " is 16px wide")
+        T.eq(star.height, 16, "star " .. index .. " is 16px tall")
+        T.eq(star.starTex.width, 16, "star " .. index .. " texture matches the button")
+        T.eq(star.starTex.height, 16, "star " .. index .. " texture matches the button")
+    end
+    T.eq(ui.rateStars[1].points[1][5], -615, "the first star centres on the label row")
+    T.eq(ui.rateStars[2].points[1][4] - ui.rateStars[1].points[1][4], 20, "stars pitch at 20px")
+    T.clean(world)
+end)
+
 T.test("the rating stars use the Auction House atlas pair", function()
     -- The star is the Auction House favorite pair, drawn at 20x18 and
     -- 13x12 in game, so the rate row and rating cells use its cells.

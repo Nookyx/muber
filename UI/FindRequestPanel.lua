@@ -248,10 +248,10 @@ function UI:BuildFindRequestPanel(find)
     end
     for rating = 1, 5 do
         local star = CreateFrame("Button", nil, find, nil)
-        star:SetSize(20, 20)
-        star:SetPoint("TOPLEFT", find, "TOPLEFT", 24 + resetWidth + RATE_LABEL_GAP + (rating - 1) * 24, modern and -565 or -613)
+        star:SetSize(16, 16)
+        star:SetPoint("TOPLEFT", find, "TOPLEFT", 24 + resetWidth + RATE_LABEL_GAP + (rating - 1) * 20, modern and -567 or -615)
         local starTex = star:CreateTexture(nil, "ARTWORK")
-        starTex:SetSize(20, 20)
+        starTex:SetSize(16, 16)
         starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
         WidgetsMod.SetStar(starTex, false)
         star.starTex = starTex
@@ -481,7 +481,7 @@ function UI:RefreshFindRequestPanel(selected)
         self.rateLabel:SetWidth(labelWidth)
         for index, star in ipairs(self.rateStars) do
             star:ClearAllPoints()
-            star:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + labelWidth + RATE_LABEL_GAP + (index - 1) * 24, AppearanceMod.IsModern() and -565 or -613)
+            star:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + labelWidth + RATE_LABEL_GAP + (index - 1) * 20, AppearanceMod.IsModern() and -567 or -615)
             star:Show()
         end
         self.rateLabel:Show()
