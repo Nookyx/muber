@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.1-beta.9
+
+- Accepted rides stay on My Portals, grouped by destination, so you can
+  see who you have promised a portal to and cast for the right city.
+- Each accepted ride shows the price to be paid and any Muber Eats
+  booked for it, so you know what to bring and what it earns.
+
 ## 0.20.1-beta.8
 
 - You will see a new portal swirl in the addon list, in the window title
