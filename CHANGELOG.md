@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.20.1-beta.14
+
+- Drivers can mark an accepted ride complete. Both sides see the ride
+  as done, and the rider can rate it straight away.
+- Accepted rides now show Paid or Unpaid until the payment lands, on
+  both the driver's and the rider's side. Free rides show neither.
+- Clients on different versions will not see each other until both are
+  updated.
+
 ## 0.20.1-beta.13
 
 - No player-visible changes: wording and internal naming were
