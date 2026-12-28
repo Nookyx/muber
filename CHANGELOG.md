@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.20.1-beta.16
+
+- Request a Ride now has a Sort dropdown beside Favorites first, on
+  their own row under the filters. Choose Cheapest (the default),
+  Highest rated, or Name; the order applies inside your zone and
+  elsewhere separately, Favorites first still wins within each group,
+  and your choice is remembered.
+- Offer Rides requests now show Accepted and Pending as separate
+  headed groups, accepted first, so the two kinds are no longer told
+  apart only by their buttons.
+
 ## 0.20.1-beta.15
 
 - Declining a request now asks why: pick Busy, Wrong zone, No runes,

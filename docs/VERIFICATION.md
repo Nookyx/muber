@@ -379,3 +379,20 @@ Combined with section 31: the same seed build carries both features.
 - [ ] Two-client request declined with a code: the rider hears
       "declined that portal: <code>." (or "Driver declined" for
       Other). Blocked on a whisper-capable second client.
+
+## 34. Find sorting and requests grouping (MUB-143, pending in-game)
+
+- [ ] Request a Ride with seeded listings: a second row under the
+      filters carries a Sort dropdown and the Favorites first checkbox.
+      Picking Cheapest, Highest rated, then Name reorders drivers
+      inside the In your zone and Elsewhere blocks (here group always
+      first); unrated drivers sort last under Highest rated. The pick
+      survives /reload.
+- [ ] With Favorites first checked, a favorited driver leads only
+      its own zone block: a favorited Elsewhere driver does not jump
+      above a non-favorite In your zone driver.
+- [ ] Offer Rides with seeded pending requests: accepting one shows
+      an Accepted (1) header above it and a Pending header above the
+      rest, with no "Accepted: " prefix on the row. With only pending
+      requests, only the Pending header shows; the title still counts
+      pending only.
