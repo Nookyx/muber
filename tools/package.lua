@@ -45,33 +45,17 @@ end
 
 -- ---------------------------------------------------------------------------
 -- TOC parsing: version plus the runtime file list, in TOC order
+-- (shared with tools/check.lua through tools/toc.lua)
 -- ---------------------------------------------------------------------------
 
-local version
-local tocFiles = {}
-do
-    local seen = {}
-    for line in readFile(rootDir .. "/Muber.toc"):gmatch("([^\r\n]+)") do
-        line = trim(line)
-        local v = line:match("^##%s*Version:%s*(%S+)")
-        if v then
-            version = v
-        elseif line:sub(1, 1) ~= "#" and not seen[line] then
-            seen[line] = true
-            tocFiles[#tocFiles + 1] = line
-        end
-    end
-    assert(version, "Muber.toc has no ## Version: line")
-    assert(#tocFiles > 0, "Muber.toc lists no files")
-end
+local Toc = dofile(scriptDir .. "/toc.lua")
+local tocFiles, version = Toc.ParseToc(rootDir .. "/Muber.toc")
+assert(version, "Muber.toc has no ## Version: line")
+assert(#tocFiles > 0, "Muber.toc lists no files")
 -- The seed-build switch: a dev-only file in tools/, which is never
 -- packaged. Its presence is the only thing that keeps Core/Seed.lua
 -- in a package.
-local seedBuild = false
-do
-    local fh = io.open(rootDir .. "/tools/seed-build", "r")
-    if fh then fh:close() seedBuild = true end
-end
+local seedBuild = Toc.SeedBuildOn(rootDir)
 -- Hard gate: seed code may ship only in prerelease builds (a "-" in
 -- the version, e.g. <version>). A final release with the switch
 -- on is a packaging error, never a silent inclusion. The gate checks
@@ -99,7 +83,7 @@ end
 -- Hard gate (continued): seed code may ship only in prerelease
 -- builds. A final TOC version or a final release label with the
 -- switch on is a packaging error, never a silent inclusion.
-assert(not seedBuild or (version:find("-", 1, true) and releaseLabel:find("-", 1, true)),
+assert(not seedBuild or (Toc.IsPrerelease(version) and Toc.IsPrerelease(releaseLabel)),
     "tools/seed-build is present for non-prerelease version " .. tostring(version) ..
     " / label " .. tostring(releaseLabel) ..
     ": seed code must never ship in a final release (remove tools/seed-build)")

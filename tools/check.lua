@@ -57,27 +57,12 @@ local function warn(fmt, ...) warnings[#warnings + 1] = string.format(fmt, ...) 
 -- TOC parsing
 -- ---------------------------------------------------------------------------
 
-local tocFiles = {}
+local Toc = dofile(scriptDir .. "/toc.lua")
+local tocFiles, tocVersion, tocDuplicates = Toc.ParseToc(rootDir .. "/Muber.toc")
 local tocSet = {}
-local tocVersion
-do
-    local path = rootDir .. "/Muber.toc"
-    local fh = assert(io.open(path, "r"), "cannot open " .. path)
-    for line in fh:lines() do
-        line = (line:gsub("^%s+", "")):gsub("%s+$", "")
-        local version = line:match("^##%s*Version:%s*(%S+)")
-        if version then
-            tocVersion = version
-        end
-        if line ~= "" and not line:match("^#") then
-            if tocSet[line] then
-                fail("duplicate TOC entry: %s (first listed at line %d)", line, tocSet[line])
-            end
-            tocFiles[#tocFiles + 1] = line
-            tocSet[line] = #tocFiles
-        end
-    end
-    fh:close()
+for index, path in ipairs(tocFiles) do tocSet[path] = index end
+for _, path in ipairs(tocDuplicates) do
+    fail("duplicate TOC entry: %s", path)
 end
 
 if #tocFiles == 0 then
@@ -523,24 +508,53 @@ do
             if not ran then
                 fail("generated seed lines do not execute cleanly in a sandbox")
             else
-                local listings = sandbox.Muber.State.listings
-                local count = 0
-                for _ in pairs(listings) do count = count + 1 end
-                if count ~= 14 then fail("seeded listings: %d, expected 14", count) end
-                if not (listings["aaaaaaaaaaaabbbbbbbbbbbb"] and listings["aaaaaaaaaaaabbbbbbbbbbbb"].zone == "Stranglethorn Vale") then
-                    fail("seeded AAAA listing zone is not Stranglethorn Vale")
+                -- Expectations derive from Core/Seed.lua itself, the
+                -- single source of truth for the seed data: a seed
+                -- expansion changes the data once, not this gate.
+                local seedNS = { Modules = {} }
+                seedNS.Module = function(name)
+                    local module = {}
+                    seedNS.Modules[name] = module
+                    return module
                 end
-                if not (listings["tovelind"] and listings["tovelind"].prices.TB == 0) then
-                    fail("seeded Tove listing lost its free TB price")
-                end
-                local presenceCount = 0
-                for _ in pairs(sandbox.Muber.State.presence) do presenceCount = presenceCount + 1 end
-                if presenceCount ~= 2 then fail("seeded presence entries: %d, expected 2", presenceCount) end
-                if #sandbox.MuberDB.incoming ~= 7 then
-                    fail("seeded incoming requests: %d, expected 7 (all price/eats combinations plus the worst-case row)", #sandbox.MuberDB.incoming)
-                end
-                if #sandbox.MuberDB.outgoing ~= 20 then
-                    fail("seeded outgoing requests: %d, expected 20 (three accepted rides plus the pending one, then ride history)", #sandbox.MuberDB.outgoing)
+                local seedChunk = loadfile(rootDir .. "/Core/Seed.lua")
+                if not seedChunk or not pcall(seedChunk, "Muber", seedNS) or not seedNS.Seed then
+                    fail("Core/Seed.lua did not load for seed expectation derivation")
+                else
+                    local seedData = seedNS.Seed
+                    local listings = sandbox.Muber.State.listings
+                    local count = 0
+                    for _ in pairs(listings) do count = count + 1 end
+                    if count ~= #seedData.Listings then
+                        fail("seeded listings: %d, expected %d from Core/Seed.lua", count, #seedData.Listings)
+                    end
+                    local function seedEntry(name)
+                        for _, entry in ipairs(seedData.Listings) do
+                            if entry.name == name then return entry end
+                        end
+                    end
+                    local function nameKey(name) return (name:lower():gsub("[%s%-]", "")) end
+                    local aaaa = seedEntry("AAAAAAAAAAAA BBBBBBBBBBBB")
+                    if not aaaa or not (listings[nameKey(aaaa.name)] and listings[nameKey(aaaa.name)].zone == aaaa.zone) then
+                        fail("seeded AAAA listing zone does not match Core/Seed.lua")
+                    end
+                    local tove = seedEntry("Tove Lind")
+                    local toveTB = nil
+                    if tove then for _, pair in ipairs(tove.prices) do if pair[1] == "TB" then toveTB = pair[2] end end end
+                    if toveTB == nil or not (listings[nameKey(tove.name)] and listings[nameKey(tove.name)].prices.TB == toveTB) then
+                        fail("seeded Tove listing price does not match Core/Seed.lua")
+                    end
+                    local presenceCount = 0
+                    for _ in pairs(sandbox.Muber.State.presence) do presenceCount = presenceCount + 1 end
+                    if presenceCount ~= #seedData.Presence then
+                        fail("seeded presence entries: %d, expected %d from Core/Seed.lua", presenceCount, #seedData.Presence)
+                    end
+                    if #sandbox.MuberDB.incoming ~= #seedData.Incoming then
+                        fail("seeded incoming requests: %d, expected %d from Core/Seed.lua", #sandbox.MuberDB.incoming, #seedData.Incoming)
+                    end
+                    if #sandbox.MuberDB.outgoing ~= #seedData.Outgoing then
+                        fail("seeded outgoing requests: %d, expected %d from Core/Seed.lua", #sandbox.MuberDB.outgoing, #seedData.Outgoing)
+                    end
                 end
             end
         end
@@ -556,10 +570,8 @@ end
 -- before any tag: seed code must never ship in a non-prerelease
 -- release. The switch file is never packaged itself.
 do
-    local seedOn = false
-    local fh = io.open(rootDir .. "/tools/seed-build", "r")
-    if fh then fh:close() seedOn = true end
-    if seedOn and not (tocVersion and tocVersion:find("-", 1, true)) then
+    local seedOn = Toc.SeedBuildOn(rootDir)
+    if seedOn and not Toc.IsPrerelease(tocVersion) then
         fail("tools/seed-build is present for non-prerelease version %s: seed code must never ship in a final release", tostring(tocVersion))
     end
     if seedOn then
