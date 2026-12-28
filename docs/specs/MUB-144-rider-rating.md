@@ -20,7 +20,7 @@ There are two packets, and no change to presence.
    recipient, mirroring the `A`/`N` gate on `HasPendingOutgoing`
    (`Core/Net/Inbox.lua:34-38`) in reverse. One rating per ride,
    marked reviewed only when the send is accepted, mirroring
-   `Bookings.SendReview` (`Services/Bookings.lua:402`).
+   `Bookings.SendReview` (`Services/Bookings.lua:583`).
 2. Rider side: the rider matches the sender against their outgoing
    `Accepted` record for that mage, marks it reviewed, and bumps
    `rider.reviewsReceived` and `rider.reviewPoints` (new counters
@@ -51,10 +51,10 @@ a count, with no per-driver breakdown and no text.
 ## Grounded current behavior
 
 - Driver rating is the model to mirror. The rider rates 1 to 5
-  through `Bookings.SendReview` (`Services/Bookings.lua:402`):
+  through `Bookings.SendReview` (`Services/Bookings.lua:583`):
   only the newest `Accepted`, unreviewed outgoing ride, whisper-only
   `S` packet, marked reviewed only when the send is accepted.
-- `Bookings.HandleReview` (`Services/Bookings.lua:441`) matches the
+- `Bookings.HandleReview` (`Services/Bookings.lua:622`) matches the
   sender by name key against an `Accepted`, unreviewed incoming
   record, then bumps `driver.reviewsReceived` and
   `driver.reviewPoints` and marks the record reviewed, so a
@@ -66,10 +66,12 @@ a count, with no per-driver breakdown and no text.
   the driver's saved `stats.driver` counters, so it survives any
   logout; only the peer-side listing expires (150 seconds on the
   channel, 660 seconds by whisper).
-- The request packet `R` is `{R, version, portalCode, price,
-  faction}` plus optional field 6 for Muber Eats
-  (`Services/Bookings.lua:307-308`). There is no rider rating
-  field, and `Protocol.MIN_FIELDS` lists `R = 5`
+- The request packet `R` takes fields 1 to 5 for kind, version,
+  portal code, price, and faction, field 6 for the Muber Eats
+  flag, and fields 7 and 8 for the quoted food and water prices
+  when eats are requested (`Services/Bookings.lua:449-459`,
+  parsed at `Services/Bookings.lua:91-108`). There is no rider
+  rating field, and `Protocol.MIN_FIELDS` lists `R = 5`
   (`Core/Protocol.lua:38`).
 - `Protocol.Pack` caps each field at 64 bytes after field 2 and
   rejects packets over 250 bytes (`Core/Protocol.lua:23-34`).
@@ -83,11 +85,16 @@ a count, with no per-driver breakdown and no text.
   Unknown kinds are already dropped by `Inbox`, so older clients
   ignore `T` without error. State the compatibility decision
   explicitly at implementation time.
-- `R` gains trailing fields: field 7 is the rider request note
-  (MUB-140), fields 8 and 9 are the rider average and count.
-  When the rating rides without a note, field 7 rides as an empty
-  placeholder so the fields stay contiguous (the `D` beacon tail
-  pattern). `MIN_FIELDS` for `R` stays 5; the rating is optional.
+- `R` gains trailing fields 9 and 10, the rider average and
+  count, after fields 6 to 8 for the Muber Eats flag and quoted
+  prices. The rider request note that once claimed field 7 is
+  dropped (MUB-140), and fields 7 and 8 are the eats quotes, so
+  no note placeholder exists. When the rating rides without
+  eats, fields 6, 7, and 8 ride as empty placeholders so fields
+  9 and 10 stay contiguous, since `Protocol.Pack` packs to the
+  last field (`Core/Protocol.lua:28`). `MIN_FIELDS` for `R`
+  stays 5; the rating is optional, and an unrated request
+  carries no trailing fields.
   A rating sent to an older driver is ignored by that driver,
   which is acceptable for one release cycle.
 - No presence change: `H` stays at seven fields, and `NS.PresenceTTL`
@@ -124,9 +131,9 @@ a count, with no per-driver breakdown and no text.
 - The rider matches the rating by sender against the outgoing
   record, marks it reviewed, and the rider average updates in
   Statistics.
-- A request from a rated rider carries fields 8 and 9; a request
-  from an unrated rider carries neither, and a rated request with
-  no note still packs field 7 as an empty placeholder.
+- A request from a rated rider carries fields 9 and 10; a request
+  from an unrated rider carries neither, and a rated request
+  without eats packs fields 6, 7, and 8 as empty placeholders.
 - The request row shows the rating suffix; an unrated request
   shows none.
 - The rating packet is sent after every ride and the `R` fields
