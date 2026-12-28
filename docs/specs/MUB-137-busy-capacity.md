@@ -75,9 +75,10 @@ would only add a setting and a wire field for no effect.
 1. Visibility only, grouped by destination (recommended, rate 8/10).
    Add an `ActiveIncoming()` reader next to `PendingIncoming()` that
    returns `Accepted` records. My Portals renders one line per accepted
-   rider, grouped by `portalCode` (same-destination riders together,
-   per-destination count visible from the grouping), each line carrying
-   the same detail shape as a pending request row: rider name,
+   rider, first in the existing Requests band and grouped by
+   `portalCode` (same-destination riders together, per-destination
+   count visible from the grouping), each line carrying the
+   same detail shape as a pending request row: rider name,
    destination, portal price, each booked Muber Eats with its price,
    and the total due, minus the Accept/Decline buttons. Grouping only
    orders the lines; it does not aggregate them, because price and
@@ -114,7 +115,7 @@ would only add a setting and a wire field for no effect.
   `Accepted` already persists. The snapshot adds additive fields on
   accepted incoming records only, set once at acceptance; older
   records without them fall back to live pricing.
-- Removal from the Accepted section follows the lifecycle tickets:
+- Removal from the accepted lines follows the lifecycle tickets:
   decline already removes a record from `New`; cancel (MUB-138) and
   completion (MUB-139) remove it from `Accepted`. This ticket renders
   `Accepted` records; it does not invent their exit states.
@@ -139,9 +140,9 @@ would only add a setting and a wire field for no effect.
   no request is refused for capacity.
 - The `D` beacon is unchanged by an active accepted ride (no new
   field, same signature as before the accept).
-- My Portals renders the Accepted section with the destination
-  grouping; a bounds assertion keeps the new section inside the tab
-  and disjoint from the Requests rows.
+- My Portals renders accepted lines first in the Requests band with
+  the destination grouping; a bounds assertion keeps them inside the
+  tab and disjoint from neighbouring rows.
 - An accepted rider with `muberEats = "FW"` shows food and water with
   prices and the portal-plus-eats total; one without the flag shows
   no eats and a total equal to the portal price; a zero total renders
@@ -156,5 +157,5 @@ would only add a setting and a wire field for no effect.
 
 `lua5.1 tools/check.lua` and `lua5.1 tests/run.lua`.
 In-game proof: two-client accept flow showing two riders for one
-destination in the Accepted section, and a second destination
+destination in the Requests band, and a second destination
 accepted without any busy refusal.
