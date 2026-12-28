@@ -166,6 +166,10 @@ NS.MinimapLayout = {
     -- neutral grey art so the amber tint reads amber.
     BadgeSize = 14,
     AcceptedBadgeSize = 20,
+    -- Optical offset for the checkmark: the atlas reads right of
+    -- center at its mathematical center, so the accepted badge
+    -- anchors 2px left. The pending clock stays centered.
+    AcceptedBadgeXOffset = -2,
     PendingAtlas = "perks-clock",
     AcceptedAtlas = "checkmark-minimal",
 }

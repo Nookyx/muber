@@ -5,6 +5,8 @@
 - Declining a request now asks why: pick Busy, Wrong zone, No runes,
   Changed mind, or Other, and the rider sees that reason instead of a
   bare decline.
+- The minimap checkmark for an accepted ride now sits slightly left of
+  center, where it reads as centered.
 
 ## 0.20.1-beta.14
 

@@ -381,6 +381,9 @@ Combined with section 31: the same seed build carries both features.
       the badge hides and the tooltip counts disappear. After
       `/muber seed` the tooltip reads exactly 1 pending, 15 accepted
       (the seed's outgoing set) and the checkmark returns.
+- [ ] Minimap checkmark (beta.15): paste the Accepted `/run` line and
+      confirm the green checkmark reads centered, shifted slightly left
+      of the button's mathematical center.
 - [ ] Turning the response-sound switch off silences both outcomes;
       turning it back on restores them. (Two-client chime proof
       needs a whisper-capable second client; blocked on the trial

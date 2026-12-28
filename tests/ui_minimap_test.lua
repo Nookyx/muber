@@ -479,6 +479,28 @@ T.test("the minimap badge shows pending, then accepted, then hides on completion
     T.clean(world)
 end)
 
+T.test("the accepted checkmark sits 2px left of center, the pending clock centered", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local db = client.env.MuberDB
+    local badge = client.env.Muber.MinimapButton.badge
+
+    db.outgoing = { { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending", created = 0 } }
+    badgeState(client)
+    T.eq(badge.points[1][4], 0, "the pending clock stays centered")
+
+    db.outgoing[1].status = "Accepted"
+    badgeState(client)
+    T.eq(badge.points[1][4], -2, "the checkmark shifts 2px left of center")
+    T.eq(badge.points[1][5], 0, "the checkmark keeps the vertical center")
+
+    db.outgoing[1].status = "Pending"
+    badgeState(client)
+    T.eq(badge.points[1][4], 0, "falling back to pending re-centers the badge")
+    T.clean(world)
+end)
+
 T.test("accepted wins over pending and decline or cancel hides the badge", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")

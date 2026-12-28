@@ -53,9 +53,10 @@ end
 -- lifecycle: an amber clock while a request waits (Pending or
 -- Queued), a green checkmark while a ride is Accepted, and nothing
 -- once the record leaves those states (Declined, Cancelled, Expired,
--- or Completed). Both badges draw centered at their badge size,
--- never at either atlas's natural size, which would cover the
--- button and leak past the ring. The state is derived from MuberDB.outgoing on every
+-- or Completed). Both badges draw at their badge size, never at
+-- either atlas's natural size, which would cover the button and
+-- leak past the ring; the checkmark anchors 2px left of center
+-- for optical centering, the clock stays centered. The state is derived from MuberDB.outgoing on every
 -- Refresh, so a completion or cancel clears the badge with no extra
 -- bookkeeping. Refresh runs from UI:Refresh before its lockdown
 -- deferral, so the badge mutation gates on CanMutateUI and defers
@@ -88,6 +89,14 @@ function MinimapButton:Refresh()
     local size = state == "accepted" and layout.AcceptedBadgeSize or layout.BadgeSize
     if type(badge.SetSize) == "function" then
         badge:SetSize(size, size)
+    end
+    -- The checkmark anchors 2px left of center; the pending clock
+    -- stays centered. Re-anchor on every state change, since the
+    -- size above does not move the anchor.
+    if type(badge.SetPoint) == "function" and self.button then
+        badge:ClearAllPoints()
+        badge:SetPoint("CENTER", self.button, "CENTER",
+            state == "accepted" and (layout.AcceptedBadgeXOffset or 0) or 0, 0)
     end
     if state == "accepted" then
         if type(badge.SetAtlas) == "function" then
