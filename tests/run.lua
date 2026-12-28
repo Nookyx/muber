@@ -69,6 +69,20 @@ local harness = dofile(scriptDir .. "/harness.lua")
 harness.tocFiles = tocFiles
 harness.rootDir = rootDir
 
+-- Shared test helpers, passed as the second vararg to every test
+-- file (local T, H = ...). Files that do not use them keep their
+-- single-vararg header unchanged.
+local helpersChunk, helpersErr = loadfile(scriptDir .. "/helpers.lua")
+if not helpersChunk then
+    io.stderr:write("cannot load helpers.lua: " .. tostring(helpersErr) .. "\n")
+    os.exit(1)
+end
+local ok, helpers = pcall(helpersChunk, harness)
+if not ok or type(helpers) ~= "table" then
+    io.stderr:write("helpers.lua failed to load: " .. tostring(helpers) .. "\n")
+    os.exit(1)
+end
+
 local filter = arg and arg[1]
 local testFiles = ListTestFiles(scriptDir)
 local selected = {}
@@ -91,7 +105,7 @@ for _, entry in ipairs(selected) do
         io.stderr:write("cannot load " .. entry.Name .. ": " .. tostring(err) .. "\n")
         os.exit(1)
     end
-    local ok, loadErr = pcall(chunk, harness)
+    local ok, loadErr = pcall(chunk, harness, helpers)
     if not ok then
         io.stderr:write("error loading " .. entry.Name .. ": " .. tostring(loadErr) .. "\n")
         os.exit(1)
