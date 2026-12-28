@@ -546,6 +546,13 @@ function UI:BuildPortalsTab(addTab)
 end
 
 function UI:RefreshPortals()
+    -- Show is protected; Hide is not. RefreshPortals runs outside
+    -- combat via UI:Refresh, but direct callers may run it locked,
+    -- so shows defer through this helper and the next refresh
+    -- re-applies them.
+    local function ShowWhenFree(frame)
+        if UtilMod.CanMutateUI() then frame:Show() end
+    end
     local learned = #ServicesMod.EnabledPortals()
     -- The state line carries what the beacon advertises: the count of
     -- enabled portals, in the header band where a driver glances first.
@@ -587,7 +594,8 @@ function UI:RefreshPortals()
     end
     if runeIcon ~= nil then
         self.runeIcon:SetTexture(runeIcon)
-        self.runeIcon:Show()
+        -- Show is protected; Hide is not, so only the show defers.
+        ShowWhenFree(self.runeIcon)
     else
         self.runeIcon:Hide()
     end
@@ -601,7 +609,7 @@ function UI:RefreshPortals()
             -- stray click as defense. The name label carries the hover
             -- explanation.
             entry.nameLabel:SetText(ThemeMod.DimCode()  .. portal.name .. "|r")
-            entry.unlearnedLabel:Show()
+            ShowWhenFree(entry.unlearnedLabel)
             entry.priceEdit:Hide()
             entry.gLabel:Hide()
             entry.defaultLabel:Hide()
@@ -613,7 +621,7 @@ function UI:RefreshPortals()
             -- editable either way, so a free price can change back.
             entry.nameLabel:SetText(portal.name)
             entry.unlearnedLabel:Hide()
-            entry.priceEdit:Show()
+            ShowWhenFree(entry.priceEdit)
             -- Prefill the effective price, but never clobber text the player
             -- is typing (a network refresh must not eat an in-progress edit):
             -- only resync when the box still holds the last synced text.
@@ -626,19 +634,19 @@ function UI:RefreshPortals()
                 entry.priceEdit:SetTextColor(1, 1, 1)
                 entry.defaultLabel:Hide()
                 entry.gLabel:Hide()
-                entry.freeLabel:Show()
+                ShowWhenFree(entry.freeLabel)
             elseif MuberDB.prices[portal.code] == nil then
                 -- Default state: grey number plus the grey "default" label.
                 entry.priceEdit:SetTextColor(ThemeMod.DimRGB()[1], ThemeMod.DimRGB()[2], ThemeMod.DimRGB()[3])
                 entry.defaultLabel:SetText("default")
-                entry.defaultLabel:Show()
-                entry.gLabel:Show()
+                ShowWhenFree(entry.defaultLabel)
+                ShowWhenFree(entry.gLabel)
                 entry.freeLabel:Hide()
             else
                 -- Own price: white number.
                 entry.priceEdit:SetTextColor(1, 1, 1)
                 entry.defaultLabel:Hide()
-                entry.gLabel:Show()
+                ShowWhenFree(entry.gLabel)
                 entry.freeLabel:Hide()
             end
         end
@@ -651,7 +659,7 @@ function UI:RefreshPortals()
         -- state and always applies; SetEnabled is lockdown-sensitive,
         -- so it applies only outside combat and the next refresh
         -- re-applies it, matching the onlineButton gate below.
-        entry.check:Show()
+        ShowWhenFree(entry.check)
         if UtilMod.CanMutateUI() then entry.check:SetEnabled(isLearned ~= false) end
         SetControlTooltip(entry.check, PortalTooltip(portal, isLearned))
         -- The name label carries the same explanation (it keeps the mouse).
@@ -669,11 +677,11 @@ function UI:RefreshPortals()
         self.defaultPriceEdit.lastText = price
     end
     if UtilMod.MuberEatsIsFree(MuberDB.defaultPrice) then
-        self.defaultFreeLabel:Show()
+        ShowWhenFree(self.defaultFreeLabel)
         self.defaultPriceGLabel:Hide()
     else
         self.defaultFreeLabel:Hide()
-        self.defaultPriceGLabel:Show()
+        ShowWhenFree(self.defaultPriceGLabel)
     end
 
     -- The Muber Eats offer checks mirror the DB (the same resync
@@ -697,18 +705,18 @@ function UI:RefreshPortals()
     -- suffix's place. The setters all Refresh, so checking and
     -- committing keep it in sync.
     if MuberDB.offerFood and UtilMod.MuberEatsIsFree(ServicesMod.EatsPrice("food")) then
-        self.foodFreeLabel:Show()
+        ShowWhenFree(self.foodFreeLabel)
         self.foodGLabel:Hide()
     else
         self.foodFreeLabel:Hide()
-        self.foodGLabel:Show()
+        ShowWhenFree(self.foodGLabel)
     end
     if MuberDB.offerWater and UtilMod.MuberEatsIsFree(ServicesMod.EatsPrice("water")) then
-        self.waterFreeLabel:Show()
+        ShowWhenFree(self.waterFreeLabel)
         self.waterGLabel:Hide()
     else
         self.waterFreeLabel:Hide()
-        self.waterGLabel:Show()
+        ShowWhenFree(self.waterGLabel)
     end
     -- The eats default line mirrors the portal default line: the box
     -- resyncs through the typing guard and a 0 default swaps the "g"
@@ -720,11 +728,11 @@ function UI:RefreshPortals()
         self.eatsDefaultEdit.lastText = price
     end
     if UtilMod.MuberEatsIsFree(MuberDB.eatsDefaultPrice) then
-        self.eatsDefaultFreeLabel:Show()
+        ShowWhenFree(self.eatsDefaultFreeLabel)
         self.eatsDefaultGLabel:Hide()
     else
         self.eatsDefaultFreeLabel:Hide()
-        self.eatsDefaultGLabel:Show()
+        ShowWhenFree(self.eatsDefaultGLabel)
     end
     -- The note box carries the same typing guard: a beacon-driven
     -- refresh resyncs an untouched box, never an in-progress edit.
@@ -749,7 +757,7 @@ function UI:RefreshPortals()
             row.label:SetText(ThemeMod.PositiveCode() .. "+" .. hidden .. " more|r")
             row.accept:Hide()
             row.decline:Hide()
-            row:Show()
+            ShowWhenFree(row)
         elseif index <= realCount then
             local request = pending[index]
             local item = request
@@ -803,9 +811,9 @@ function UI:RefreshPortals()
             row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
             SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")
             SetControlTooltip(row.decline, "Decline this portal request.")
-            row.accept:Show()
-            row.decline:Show()
-            row:Show()
+            ShowWhenFree(row.accept)
+            ShowWhenFree(row.decline)
+            ShowWhenFree(row)
         else
             row:Hide()
         end

@@ -17,10 +17,22 @@ frameMeta.__index = frameMeta
 -- controls; the constructor itself is defined after the metatable.
 local NewControl
 
-function frameMeta:Show() self.shown = true end
+-- Combat lockdown: the client rejects protected frame mutations
+-- while locked. Hide is the one exception (not a protected call);
+-- everything else here errors, mirroring ADDON_ACTION_BLOCKED, so
+-- a production path that mutates UI in combat fails the suite
+-- instead of only in game.
+local function AssertUnlocked(self, method)
+    if self.client and self.client.combat then
+        error(method .. " is not allowed during combat lockdown", 3)
+    end
+end
+
+function frameMeta:Show() AssertUnlocked(self, "Show"); self.shown = true end
 function frameMeta:Hide() self.shown = false end
 function frameMeta:IsShown() return self.shown and true or false end
-function frameMeta:SetShown(shown) self.shown = shown and true or false end
+function frameMeta:SetShown(shown) if shown then AssertUnlocked(self, "SetShown") end; self.shown = shown and true or false end
+function frameMeta:SetParent(parent) AssertUnlocked(self, "SetParent"); self.parent = parent end
 function frameMeta:ClearPoints() self.points = nil end
 function frameMeta:ClearAllPoints() self.points = nil end
 function frameMeta:SetAllPoints(relativeTo)
@@ -29,6 +41,7 @@ function frameMeta:SetAllPoints(relativeTo)
     self:SetPoint("BOTTOMRIGHT", relativeTo or self.parent, "BOTTOMRIGHT")
 end
 function frameMeta:SetPoint(point, relativeTo, relPoint, x, y)
+    AssertUnlocked(self, "SetPoint")
     self.points = self.points or {}
     self.points[#self.points + 1] = { point, relativeTo, relPoint, x, y }
 end
@@ -41,9 +54,9 @@ function frameMeta:SetUserPlaced(placed) self.userPlaced = placed and true or fa
 function frameMeta:SetFrameStrata(strata) self.strata = strata end
 function frameMeta:SetFrameLevel(level) self.level = level end
 function frameMeta:SetAlpha(alpha) self.alpha = alpha end
-function frameMeta:EnableMouse(enabled) self.mouseEnabled = enabled and true or false end
-function frameMeta:RegisterForDrag(...) self.dragRegisters = (self.dragRegisters or 0) + 1 end
-function frameMeta:SetOwner(...) self.owner = true end
+function frameMeta:EnableMouse(enabled) AssertUnlocked(self, "EnableMouse"); self.mouseEnabled = enabled and true or false end
+function frameMeta:RegisterForDrag(...) AssertUnlocked(self, "RegisterForDrag"); self.dragRegisters = (self.dragRegisters or 0) + 1 end
+function frameMeta:SetOwner(...) AssertUnlocked(self, "SetOwner"); self.owner = true end
 function frameMeta:ClearLines() self.lines = {} end
 function frameMeta:AddLine(...) self.lines = self.lines or {}; self.lines[#self.lines + 1] = { ... } end
 function frameMeta:SetWrapText(text) self.wrappedText = text end
@@ -233,22 +246,27 @@ function frameMeta:SetHighlightFontObject(font) self.highlightFontObject = font 
 function frameMeta:StartMoving() self.moving = true end
 function frameMeta:StopMovingOrSizing() self.moving = false end
 
+local VALID_DRAW_LAYERS = {
+    BACKGROUND = true, BORDER = true, ARTWORK = true,
+    HIGHLIGHT = true, OVERLAY = true, TOOLTIP = true,
+}
+
 -- Child creation (labels, textures). Children inherit the frame methods.
 -- The real client applies the template/font name passed as the third
 -- argument; record it so tests can pin which font a label uses (the UI's
 -- CreateLabel passes the font object here).
 function frameMeta:CreateFontString(name, layer, template)
+    if layer ~= nil and not VALID_DRAW_LAYERS[layer] then
+        error("bad argument #2 to 'CreateFontString' (invalid draw layer '" .. tostring(layer) .. "')", 2)
+    end
     local fs = NewControl(self.client, "FontString", name)
+    fs.layer = layer
     if template then fs.fontObject = template end
     return fs
 end
 -- Draw layers are a closed set on the client: an unknown layer is a
 -- bad-argument error (the "PUSHED" Modern crash). Reject it here so a
 -- test that builds the window fails instead of passing offline.
-local VALID_DRAW_LAYERS = {
-    BACKGROUND = true, BORDER = true, ARTWORK = true,
-    HIGHLIGHT = true, OVERLAY = true, TOOLTIP = true,
-}
 function frameMeta:CreateTexture(name, layer, template)
     if layer ~= nil and not VALID_DRAW_LAYERS[layer] then
         error("bad argument #2 to 'CreateTexture' (invalid draw layer '" .. tostring(layer) .. "')", 2)
