@@ -236,6 +236,8 @@ Record results below when run:
 
 | WoW Forever (Interface 16001), Muber 0.20.1-beta.7 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Phases 4 and 5 confirmed on the seeded round: rune layer gone (Classic and Modern unchanged, Settings rebuilds, sound kit auditions); channel join/leave through NS.Net.Channel (login joined, auto-join gate on a channel event, disconnect/on, Bootstrap debug line) with no Lua errors; combat lockdown (My Portals rows, free labels and Rune of Portals count refresh after combat, no price-box flicker, status/peers in combat, still on MuberNet); Find seeded sweep (14 listings, filters, search, request box, FREE rendering, rate row) and regression sweep (My Portals setters, decimals, worst-case row, silent accept, Statistics, Favorites, all five tabs, ESC) clean. MUB-71 instance pause not tested again. Blocked: MUB-1, MUB-4, MUB-25/26 arrival, MUB-32, MUB-36 wire leg, all two-client flows (B trial restriction, A has no portal spells). |
 
+| WoW Forever (Interface 16001), Muber 0.20.1-beta.10 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | MUB-138 section 29: single-client legs confirmed - Find Cancel visibility for the seeded Seed Mage 1 pending request, My Portals Cancel on accepted rows versus Accept/Decline on pending rows, outgoing expiry chat line and Expired status, incoming expiry dropping the pending count silently, and Accepted immunity (the Al Bo ride stays rateable). Al Bo appears only in the outgoing/rate queue, not as a Find listing, which is expected for a history entry. Outstanding: the two cancel packet round-trips (rider cancel reaching the driver, driver cancel of an accepted ride reaching the rider with no rating prompt) stay blocked: A has no portal spells and B cannot whisper. Ticket stays awaiting confirmation.
+
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -335,7 +337,7 @@ no portal spells. Every item below was implemented and proven offline
       `Cancelled`.
 - [ ] Driver cancels an accepted ride from My Portals: both sides read
       `Cancelled` and no rating prompt appears for the rider.
-- [ ] An unanswered request expires during the session (about five
+- [x] An unanswered request expires during the session (about five
       minutes) without a `/reload`: the rider gets a chat line, the
       driver's pending row disappears.
-- [ ] An accepted ride does not expire on the timer.
+- [x] An accepted ride does not expire on the timer.
