@@ -778,8 +778,9 @@ function UI:RefreshPortals()
     -- One line shape for pending and accepted rides: rider, destination,
     -- portal price, each booked Muber Eats with its price, and the
     -- total. Accepted lines price from the acceptance snapshot (the
-    -- amount whispered on accept); records without a snapshot fall
-    -- back to the driver's current eats prices, like a pending row.
+    -- amount whispered on accept); pending lines price from the
+    -- request-time quote, and only records with neither fall back to
+    -- the driver's current eats prices.
     local function RequestLineText(request, accepted)
         local portal = ConstantsMod.PortalByCode[request.portalCode]
         local snapshotted = type(request.acceptedTotal) == "number"
@@ -787,6 +788,13 @@ function UI:RefreshPortals()
             if snapshotted and type(request.acceptedEatsPrices) == "table" and
                 type(request.acceptedEatsPrices[kind]) == "number" then
                 return request.acceptedEatsPrices[kind]
+            end
+            -- A pending row prices from the request-time quote when one
+            -- rides on the record; only records without a quote fall
+            -- back to the driver's current eats prices.
+            if type(request.quotedEatsPrices) == "table" and
+                type(request.quotedEatsPrices[kind]) == "number" then
+                return request.quotedEatsPrices[kind]
             end
             return ServicesMod.EatsPrice(kind)
         end

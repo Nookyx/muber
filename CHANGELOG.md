@@ -6,6 +6,9 @@
   see who you have promised a portal to and cast for the right city.
 - Each accepted ride shows the price to be paid and any Muber Eats
   booked for it, so you know what to bring and what it earns.
+- Muber Eats prices are quoted when a rider requests, so a pending
+  request keeps the total the rider was promised even if you retune
+  eats prices before accepting.
 
 ## 0.20.1-beta.8
 

@@ -97,6 +97,15 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
     -- so a bad flag can never sink the request itself.
     local muberEats = fields[6]
     if muberEats ~= "F" and muberEats ~= "W" and muberEats ~= "FW" then muberEats = nil end
+    -- Fields 7/8 quote the listing's advertised food/water prices at
+    -- request time, so the pending row and the accept total use what
+    -- the rider was quoted, not the driver's later eats prices. A
+    -- malformed or absent field falls back per kind to the live price.
+    local quotedEatsPrices
+    if muberEats then
+        local food, water = tonumber(fields[7]), tonumber(fields[8])
+        if food or water then quotedEatsPrices = { food = food, water = water } end
+    end
     local portal = ConstantsMod.PortalByCode[portalCode]
     if requesterFaction ~= UtilMod.FactionCode() then
         SendUnavailable(sender, portalCode, "Different faction")
@@ -132,6 +141,7 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
 
     table.insert(MuberDB.incoming, 1, {
         customer = sender, portalCode = portalCode, price = price, muberEats = muberEats,
+        quotedEatsPrices = quotedEatsPrices,
         status = "New", transport = requestTransport or "ADDON", created = now,
     })
     TrimRequests()
@@ -305,7 +315,16 @@ function Bookings.RequestPortal(mage, portalCode, muberEats)
     if muberEats ~= "F" and muberEats ~= "W" and muberEats ~= "FW" then muberEats = nil end
     local price = UtilMod.ClampGold(listing.prices[portalCode])
     local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(price), UtilMod.FactionCode() }
-    if muberEats then fields[6] = muberEats end
+    -- Quote the listing's advertised eats prices in fields 7/8 so the
+    -- driver prices the pending row from the quote, not its settings.
+    local quotedEatsPrices
+    if muberEats then
+        fields[6] = muberEats
+        fields[7] = listing.food or ""
+        fields[8] = listing.water or ""
+        local food, water = tonumber(listing.food), tonumber(listing.water)
+        if food or water then quotedEatsPrices = { food = food, water = water } end
+    end
     local target = listing.whisperAddress or listing.name
     local sent, transport = TransportMod.SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R"), "ADDON"
     if not sent then
@@ -314,7 +333,7 @@ function Bookings.RequestPortal(mage, portalCode, muberEats)
     end
     table.insert(MuberDB.outgoing, 1, {
         mage = listing.name, whisperAddress = target, portalCode = portalCode, price = price, transport = transport,
-        muberEats = muberEats, status = "Pending", created = UtilMod.Now(),
+        muberEats = muberEats, quotedEatsPrices = quotedEatsPrices, status = "Pending", created = UtilMod.Now(),
     })
     TrimRequests()
     PortalServicesMod.BumpStats("rider", "requests", portalCode)
@@ -365,7 +384,12 @@ function Bookings.ReplyToRequest(requestOrIndex, accept)
             -- A short friendly reply with the destination and the total
             -- the requester pays (portal plus requested eats). Plain
             -- chat, never the booking path.
-            local foodPrice, waterPrice = PortalServicesMod.EatsPrice("food"), PortalServicesMod.EatsPrice("water")
+            local quoted = type(request.quotedEatsPrices) == "table" and request.quotedEatsPrices or nil
+            local function eatsPriceFor(kind)
+                if quoted and type(quoted[kind]) == "number" then return quoted[kind] end
+                return PortalServicesMod.EatsPrice(kind)
+            end
+            local foodPrice, waterPrice = eatsPriceFor("food"), eatsPriceFor("water")
             local portal = ConstantsMod.PortalByCode[portalCode]
             ChatWhisper(customer, "Sure! Portal to " .. (portal and portal.name or portalCode) ..
                 " for " .. UtilMod.FormatGold(RequestTotal(price, muberEats, foodPrice, waterPrice)) .. "g.")
