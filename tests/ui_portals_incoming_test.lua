@@ -99,10 +99,10 @@ T.test("Requests fills the band below a full-width separator", function()
     -- icon's bottom edge now ends 8px higher) so the 6px note-to-separator
     -- gap holds, keeping the 14px separator-to-viewport gap.
     T.eq(ui.requestSeparator.points[1][4], 12, "the separator spans the content from the left margin")
-    T.eq(ui.requestSeparator.points[1][5], -58, "the separator sits 2px below the Start offering button")
+    T.eq(ui.requestSeparator.points[1][5], -38, "the separator sits 2px below the Start offering button")
     T.eq(ui.requestSeparator.width, 1228, "the separator is full width")
-    T.eq(ui.requestScroll.points[1][5], -72, "the scroll viewport starts below the separator")
-    T.eq(ui.requestScroll.height, 12 * 28, "the viewport holds twelve rows")
+    T.eq(ui.requestScroll.points[1][5], -52, "the scroll viewport starts below the separator")
+    T.eq(ui.requestScroll.height, 13 * 28, "the viewport holds thirteen rows")
     injectRequest(client.env.MuberDB, "Test B", "SW", 5)
     injectRequest(client.env.MuberDB, "Test C", "SW", 5)
     ui:Refresh()

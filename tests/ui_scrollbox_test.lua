@@ -93,14 +93,14 @@ T.test("scrollbox: requests wheel reaches the end and shrinking clamps the offse
     ui:Refresh()
 
     T.ok(ui.requestScrollBar:IsShown(), "the bar shows for fourteen requests")
-    T.eq(ui.requestScroll:GetDerivedScrollRange(), 15 * 28 - 336, "range is child extent minus the 12-row viewport")
+    T.eq(ui.requestScroll:GetDerivedScrollRange(), 15 * 28 - 364, "range is child extent minus the 13-row viewport")
     wheelToEnd(ui.requestScroll)
     T.eq(ui.requestScroll:GetScrollPercentage(), 1, "the wheel reaches the last request")
 
     client.env.MuberDB.incoming[1].status = "Declined"
     client.env.MuberDB.incoming[2].status = "Declined"
     ui:Refresh()
-    T.eq(ui.requestScroll:GetDerivedScrollRange(), 28, "twelve rows plus the header overflow by one pitch")
-    T.eq(ui.requestScroll:GetDerivedScrollOffset(), 28, "the offset clamps to the shrunken range")
+    T.eq(ui.requestScroll:GetDerivedScrollRange(), 0, "twelve rows plus the header fill the 13-row viewport")
+    T.eq(ui.requestScroll:GetDerivedScrollOffset(), 0, "the offset clamps to zero when the list fits")
     T.clean(world)
 end)

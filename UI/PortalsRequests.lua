@@ -24,7 +24,7 @@ local CreateButton = WidgetsMod.CreateButton
 local AddRowHover = WidgetsMod.AddRowHover
 
 -- Request-row geometry: must match the build-time geometry in
--- UI/PortalsTab.lua, where the scroll viewport is 12 * REQUEST_ROW_PITCH
+-- UI/PortalsTab.lua, where the scroll viewport is 13 * REQUEST_ROW_PITCH
 -- tall and every row is PORTAL_LIST_WIDTH wide.
 local PORTAL_LIST_WIDTH = 1228
 local REQUEST_ROW_PITCH = 28

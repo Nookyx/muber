@@ -34,7 +34,7 @@ T.test("requests scroll: fourteen pending all get rows and the wheel reaches the
         T.ok(not row.label.text:find("more", 1, true), "no '+N more' collapse line remains")
     end
     T.eq(ui.requestScrollChild.height, 15 * 28, "scroll child spans the Pending header and every row")
-    T.eq(ui.requestScroll:GetDerivedScrollRange(), 15 * 28 - 336, "range is child minus the 12-row viewport")
+    T.eq(ui.requestScroll:GetDerivedScrollRange(), 15 * 28 - 364, "range is child minus the 13-row viewport")
     T.eq(ui.requestRows[1].points[1][5], -28, "the first row sits below the Pending header")
     T.eq(ui.requestRows[14].points[1][5], -14 * 28, "the fourteenth row keeps the 28px pitch")
 
@@ -60,7 +60,7 @@ T.test("requests scroll: accepted lines count toward the scroll range", function
     T.eq(#ui.requestRows, 15, "accepted and pending lines all get rows")
     T.eq(ui.requestSectionHeaders[1].text, "Accepted (3)", "the Accepted header leads the band")
     T.ok(ui.requestRows[1].label.text:find("Accepted 1", 1, true), "accepted lines still come first")
-    T.eq(ui.requestScroll:GetDerivedScrollRange(), 17 * 28 - 336, "range covers both headers and all lines")
+    T.eq(ui.requestScroll:GetDerivedScrollRange(), 17 * 28 - 364, "range covers both headers and all lines")
     T.clean(world)
 end)
 
@@ -75,8 +75,8 @@ T.test("requests scroll: shrinking the list clamps the offset and hides spare ro
     client.env.MuberDB.incoming[1].status = "Declined"
     client.env.MuberDB.incoming[2].status = "Declined"
     ui:Refresh()
-    T.eq(ui.requestScroll:GetDerivedScrollOffset(), 28, "offset clamps to the shrunken range")
-    T.eq(ui.requestScroll:GetDerivedScrollRange(), 28, "twelve rows plus the Pending header overflow by one pitch")
+    T.eq(ui.requestScroll:GetDerivedScrollOffset(), 0, "offset clamps to zero when the shrunken list fits")
+    T.eq(ui.requestScroll:GetDerivedScrollRange(), 0, "twelve rows plus the Pending header fill the 13-row viewport")
     T.ok(not ui.requestRows[13].shown, "spare row 13 hides")
     T.clean(world)
 end)
