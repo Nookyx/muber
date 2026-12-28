@@ -176,6 +176,12 @@ Verified in the Forever index and by exporting sheet 3046538.
   touches five UI files, the constants alias layer, the packager,
   and the harness fake.
 
+## 5a. Playtest feedback (0.20.1-beta.18)
+
+Main legs confirmed. Rate <name> stars too big: shrink them. Favorites star
+vertical center is off against the rating value: midpoint-anchor the
+rating text to the star.
+
 ## 6. In-game proof
 
 Find: a rated driver shows the gold star beside the score, an

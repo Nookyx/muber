@@ -130,6 +130,14 @@ less churn, but a permanently half-visible row at the bottom of
 the requests band. No other part of the design depends on this
 choice.
 
+## 5a. Playtest feedback (0.20.1-beta.18)
+
+Main leg confirmed, but the whole status row does not sit on the same y
+as the Favorites labels on the other tabs. Move Portal Service up to that
+y, divider and requests list up accordingly; on Modern the bottom box
+leaks out of the window by a few pixels, fixed by the heading y and
+moving everything below a few pixels up.
+
 ## 5. Test plan and in-game proof
 
 - `tests/ui_first_row_test.lua`: label height 24, button anchored

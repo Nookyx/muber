@@ -337,3 +337,15 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   every other theme. The rune layer is built and themed at 0.30 alpha
   in every theme (Classic in a neutral tint) but hidden; drawing it
   again is a one-line Show() in `UI/MainFrame.lua`. ()
+
+## UI art and scrollbars
+
+- Muber's row pools are imperative with no data provider, so tab lists use
+  `WowScrollBox` plus `MinimalScrollBar` (not the data-provider
+  `WowScrollBoxList`); the bar is independent of box kind. The ScrollBox
+  mixin methods (`FullUpdate`, `SetPanExtent`) are not in the API index;
+  `tools/check.lua` allowlists them. (MUB-146)
+- The rating star is the Auction House favorite pair on sheet 3046538:
+  `auctionhouse-icon-favorite` (filled gold) and
+  `auctionhouse-icon-favorite-off` (grey outline); lit/unlit is the atlas
+  swap, never a vertex dim. (MUB-148)
