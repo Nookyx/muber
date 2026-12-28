@@ -365,16 +365,21 @@ the guard itself.
 Combined with section 31: the same seed build carries both features.
 
 - [ ] Settings Behavior (any class, no portal spells needed): the
-      "Play a sound when a request is accepted or declined" row and
-      both kit pickers show, with the accept picker on Quest Complete
-      and the decline picker on Quest Failed. Picking a kit auditions
-      it and saves; each Play button replays its saved kit.
-- [ ] Minimap badge with seeded outgoing rides: clock while a ride is
-      pending, checkmark once accepted, hidden again after a ride is
-      declined or cancelled. Hovering the button counts pending and
-      accepted rides.
-- [ ] Badge clears when a ride completes: run the section 31
-      completion flow and confirm the checkmark disappears.
+      "Play a sound when a request is accepted or declined" row, then
+      indented `accepted:` and `declined:` subrows under it. The
+      accept picker reads Quest Complete and the decline picker Quest
+      Abandoned. Picking a kit auditions it and saves; each Play
+      button replays its saved kit.
+- [ ] Minimap badge, outgoing rides only (the badge never reads
+      incoming): paste the Pending `/run` line alone and expect a
+      solid amber dot; paste the Accepted line and expect the green
+      checkmark with a tooltip counting 1 pending, 1 accepted.
+- [ ] Badge clears on outgoing status change: set the seeded
+      outgoing ride to `Completed` (or empty `MuberDB.outgoing` with
+      `/run MuberDB.outgoing={}; Muber.UI:Refresh()`) and confirm
+      the badge hides and the tooltip counts disappear. After
+      `/muber seed` the tooltip reads exactly 1 pending, 15 accepted
+      (the seed's outgoing set) and the checkmark returns.
 - [ ] Turning the response-sound switch off silences both outcomes;
       turning it back on restores them. (Two-client chime proof
       needs a whisper-capable second client; blocked on the trial

@@ -1,7 +1,9 @@
 # MUB-142: rider accept/decline alerts
 
-Status: **in progress**. Design decided; implementation on top of
-MUB-139 (0.20.1-beta.14).
+Status: **awaiting confirmation**. Implemented on top of MUB-139
+(0.20.1-beta.14); first playtest round found the decline default,
+the picker layout and the pending badge art wrong, all fixed in the
+follow-up round below.
 
 ## Requirement
 
@@ -38,29 +40,35 @@ work for every class, not only Mages.
 1. **Separate accept and decline kits, one master toggle.** New
    settings `responseSound` (default on), `acceptSoundKit`
    (default `IG_QUEST_LIST_COMPLETE`), `declineSoundKit`
-   (default `IG_QUEST_CANCEL`). All three sanitize like the
-   existing request-sound fields.
-2. **Failed-quest default for decline.** Forever's
-   `SoundKitConstants` has no dedicated failed-quest kit in any
-   flavor (checked with `wow_ui_grep`). `IG_QUEST_CANCEL` is the
-   grounded quest-failure sting and joins `Constants.RequestSounds`
-   as "Quest Failed", so every picker offers it.
+   (default `IG_QUEST_LOG_ABANDON_QUEST`). All three sanitize like
+   the existing request-sound fields.
+2. **Quest-abandon default for decline.** The first cut used
+   `IG_QUEST_CANCEL`, which playtest heard as a page turn. The
+   grounded abandon sting is `IG_QUEST_LOG_ABANDON_QUEST`, played
+   by Blizzard's `ABANDON_QUEST` dialog on `C_QuestLog.AbandonQuest()`
+   (verified in the Forever UI source). It joins
+   `Constants.RequestSounds` as "Quest Abandoned", so every picker
+   offers it.
 3. **Rider-only chime.** `Sounds.PlayResponseSound(status)` fires
    inside the matched branch of `UpdateOutgoing`, ungated by class.
    The driver gets no chime on clicking Accept/Decline. Every `N`
    alerts as a decline; unavailable refusals stay distinguished by
    the chat text only. The completion packet `E` gets no chime.
 4. **Minimap badge, status-computed.** A badge texture on the
-   minimap button: clock atlas, amber, while any outgoing record
-   is `Pending` or `Queued`; checkmark atlas, green, while any is
-   `Accepted`; hidden otherwise. `Refresh()` derives the state from
-   `MuberDB.outgoing` each call, so `Completed` (MUB-139),
-   `Cancelled`, `Declined` and `Expired` clear it automatically.
-   Paid/Unpaid is never encoded in the badge. The tooltip lists
-   pending and accepted counts.
+   minimap button: a solid amber dot while any outgoing record is
+   `Pending` or `Queued`; checkmark atlas, green, while any is
+   `Accepted`; hidden otherwise. The first cut drew a clock atlas
+   at full atlas size, leaking past the button ring; the dot has
+   no atlas art to tint or size wrongly. `Refresh()` derives the
+   state from `MuberDB.outgoing` each call, so `Completed`
+   (MUB-139), `Cancelled`, `Declined` and `Expired` clear it
+   automatically. Paid/Unpaid is never encoded in the badge. The
+   tooltip lists pending and accepted counts.
 5. **Settings for every class.** The `responseSound` row plus
    accept and decline kit pickers (each with a Play audition that
-   works for non-Mages) build outside the Mage-only block.
+   works for non-Mages) build outside the Mage-only block. The
+   pickers sit on indented subrows under the toggle, labelled
+   `accepted:` and `declined:`.
 
 ## Wire and schema impact
 
@@ -80,6 +88,20 @@ work for every class, not only Mages.
   `Cancelled`.
 - Settings: response row and both pickers exist for a Warrior and
   for a Mage; pickers persist and audition; defaults sanitize.
+
+## Playtest round 1 (0.20.1-beta.14 seed build)
+
+Confirmed: green checkmark for an accepted ride and the tooltip
+counts. Failed: the decline default sounded like a page turn (fixed
+to `IG_QUEST_LOG_ABANDON_QUEST`); the accept picker rode the toggle
+row instead of sitting on an indented subrow (fixed, with
+`accepted:` / `declined:` labels); the pending clock atlas leaked
+the button ring (fixed to a solid amber dot). The report that the
+badge and tooltip survived "emptying the list" and `/muber seed`
+traced to the two lists: the completion flow empties `incoming`
+(driver side), while the badge reads `outgoing`, and the seed's
+outgoing set is exactly one `Pending` plus fifteen `Accepted`, so
+the counts were correct. Section 32 now separates the two lists.
 
 ## Gates
 
