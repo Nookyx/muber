@@ -183,7 +183,7 @@ function frameMeta:SetTexCoord(...) self.texCoords = { ... } end
 -- fake can catch that.
 local ATLAS_SIZES = {
     ["checkmark-minimal"] = { 30, 29 },
-    ["clock-icon"] = { 32, 32 },
+    ["perks-clock"] = { 15, 16 },
 }
 function frameMeta:SetAtlas(atlas, useAtlasSize)
     self.atlas = atlas

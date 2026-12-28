@@ -273,13 +273,13 @@ function MinimapButton:Ensure()
     border:SetPoint("TOPLEFT", button, "TOPLEFT", -2, 1)
     border:SetTexture(136430)
 
-    -- The response badge: a decorative corner indicator, not a
-    -- control, so it overlaps the ring by design. Refresh() swaps
-    -- it between the pending clock and the accepted checkmark and
-    -- hides it when no ride is waiting or accepted.
+    -- The response badge: a decorative center indicator, not a
+    -- control, so it overlaps the ring and icon by design. Refresh()
+    -- swaps it between the pending clock and the accepted checkmark
+    -- and hides it when no ride is waiting or accepted.
     local badge = button:CreateTexture(nil, "OVERLAY")
     badge:SetSize(layout.BadgeSize, layout.BadgeSize)
-    badge:SetPoint("TOPRIGHT", button, "TOPRIGHT", -3, -3)
+    badge:SetPoint("CENTER", button, "CENTER", 0, 0)
     badge:Hide()
     self.badge = badge
     self.badgeState = nil

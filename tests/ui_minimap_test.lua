@@ -449,6 +449,9 @@ T.test("the minimap badge shows pending, then accepted, then hides on completion
     local db = client.env.MuberDB
     local badge = client.env.Muber.MinimapButton.badge
     T.ok(badge, "the badge texture exists")
+    T.eq(badge.points[1][1], "CENTER", "the badge centers on the button like the checkmark")
+    T.eq(badge.points[1][2], client.env.Muber.MinimapButton.button,
+        "the badge anchors to the button")
     T.eq(badge.shown, false, "no badge with no outgoing records")
 
     db.outgoing = { { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending", created = 0 } }
