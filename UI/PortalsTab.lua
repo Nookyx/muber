@@ -480,18 +480,19 @@ function UI:BuildPortalsTab(addTab)
         -- past the whole form. No title row: the tab counter carries
         -- the total and the Accepted and Pending section headers carry
         -- the breakdown. The scroll viewport is the former twelve-row
-        -- extent (12 * REQUEST_ROW_PITCH) starting at -70, 14px below
-        -- the separator; rows beyond the viewport scroll into view
-        -- (RefreshPortals sizes the scroll child to the entry count).
+        -- extent (12 * REQUEST_ROW_PITCH) starting at -72, 14px below
+        -- the separator; the separator sits 2px below the Start offering
+        -- button's bottom edge. Rows beyond the viewport scroll into
+        -- view (RefreshPortals sizes the scroll child to the entry count).
         local separator = portals:CreateTexture(nil, "ARTWORK")
         separator:SetSize(PORTAL_LIST_WIDTH, 1)
-        separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -56)
+        separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -58)
         local hairline = ThemeMod.Hairline()
         separator:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.requestSeparator = separator
         local requestScroll = CreateFrame("ScrollFrame", nil, portals, "UIPanelScrollFrameTemplate")
         requestScroll:SetSize(PORTAL_LIST_WIDTH, 12 * REQUEST_ROW_PITCH)
-        requestScroll:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -70)
+        requestScroll:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -72)
         requestScroll:EnableMouseWheel(true)
         local requestScrollChild = CreateFrame("Frame", nil, requestScroll)
         requestScroll:SetScrollChild(requestScrollChild)
