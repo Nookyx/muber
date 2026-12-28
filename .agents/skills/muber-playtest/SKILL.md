@@ -168,6 +168,13 @@ the data lines:
 /run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 5",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="FW",created=time()}; Muber.UI:Refresh()
 /run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 6",portalCode="UC",price=5,status="New",transport="ADDON",muberEats="FW",created=time()}; Muber.UI:Refresh()
 /run MuberDB.incoming[#MuberDB.incoming+1]={customer="AAAAAAAAAAAA BBBBBBBBBBBB",portalCode="TB",price=9.99,status="New",transport="ADDON",muberEats="FW",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Rook Vale",portalCode="ORG",price=1,status="New",transport="ADDON",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Pell Marr",portalCode="UC",price=2,status="New",transport="ADDON",muberEats="F",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Quin Ash",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="W",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Rill Fox",portalCode="ORG",price=4,status="New",transport="ADDON",muberEats="FW",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Soren Hald",portalCode="UC",price=3,status="New",transport="ADDON",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Tamsin Cole",portalCode="TB",price=5,status="New",transport="ADDON",muberEats="F",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Uldric Fen",portalCode="ORG",price=0,status="New",transport="ADDON",muberEats="FW",created=time()}; Muber.UI:Refresh()
 /run MuberDB.outgoing={{mage="Al Bo",whisperAddress="Al Bo",portalCode="UC",price=3,transport="ADDON",status="Accepted",created=time()}}; Muber.UI:Refresh()
 /run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="AAAAAAAAAAAA BBBBBBBBBBBB",whisperAddress="AAAAAAAAAAAA BBBBBBBBBBBB",portalCode="TB",price=2,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
 /run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 4",whisperAddress="Seed Mage 4",portalCode="ORG",price=1,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
@@ -210,9 +217,11 @@ above; keep them when extending either):
   and an offline driver with no note, so the two-line block, presence
   dot, status line and note box render in both shapes.
 - Stats data: one Pending and one Accepted outgoing ride (the rating
-  gate needs an Accepted, unreviewed ride) and two incoming requests,
-  one carrying a Muber Eats flag so the "+ food + water" row note
-  renders. Requests seed at runtime only (see above).
+  gate needs an Accepted, unreviewed ride) and fourteen incoming
+  requests covering every price/eats combination, one carrying a
+  Muber Eats flag so the "+ food + water" row note renders. Fourteen
+  pending requests exceed the 12-row Requests pool, so the "+3 more"
+  overflow line renders. Requests seed at runtime only (see above).
 
 Mechanical rules:
 

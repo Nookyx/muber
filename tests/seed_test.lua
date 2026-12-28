@@ -76,7 +76,7 @@ T.test("the playtestSeed flag auto-seeds on login and clears itself", function()
     local count = 0
     for _ in pairs(client.env.Muber.State.listings) do count = count + 1 end
     T.eq(count, 14, "login with the flag seeds the listings")
-    T.eq(#client.env.MuberDB.incoming, 7, "login with the flag seeds the incoming requests")
+    T.eq(#client.env.MuberDB.incoming, 14, "login with the flag seeds the incoming requests")
     T.eq(client.env.MuberDB.playtestSeed, false, "the flag clears so a reload does not re-seed")
     T.clean(world)
 end)
@@ -91,6 +91,6 @@ T.test("/muber seed re-applies the seed after the listings expire", function()
     local count = 0
     for _ in pairs(client.env.Muber.State.listings) do count = count + 1 end
     T.eq(count, 14, "the command restores the listings")
-    T.eq(#client.env.MuberDB.incoming, 7, "the command restores the incoming requests")
+    T.eq(#client.env.MuberDB.incoming, 14, "the command restores the incoming requests")
     T.clean(world)
 end)

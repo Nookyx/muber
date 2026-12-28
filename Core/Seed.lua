@@ -85,6 +85,17 @@ Seed.Incoming = {
     -- eats prices at the cap this renders the longest possible row
     -- (92 chars, Total: 29.97g) so the fixed button x can be judged.
     { customer = "AAAAAAAAAAAA BBBBBBBBBBBB", portalCode = "TB", price = 9.99, muberEats = "FW" },
+    -- Extra pending requests past the 12-row Requests pool: with
+    -- fourteen pending, eleven rows render and the last slot shows
+    -- the "+3 more" overflow line, so the overflow layout can be
+    -- judged in playtests.
+    { customer = "Rook Vale", portalCode = "ORG", price = 1 },
+    { customer = "Pell Marr", portalCode = "UC", price = 2, muberEats = "F" },
+    { customer = "Quin Ash", portalCode = "TB", price = 0, muberEats = "W" },
+    { customer = "Rill Fox", portalCode = "ORG", price = 4, muberEats = "FW" },
+    { customer = "Soren Hald", portalCode = "UC", price = 3 },
+    { customer = "Tamsin Cole", portalCode = "TB", price = 5, muberEats = "F" },
+    { customer = "Uldric Fen", portalCode = "ORG", price = 0, muberEats = "FW" },
 }
 
 -- Latest first (outgoing[1] is the newest): the Accepted rides lead
