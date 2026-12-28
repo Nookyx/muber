@@ -223,16 +223,17 @@ function UI:RefreshStats()
         end
     end
 
-    -- Rider column rows. Requests ride the note icon, acceptances the green
-    -- status circle (the same art as the presence dots: approved), gold the
-    -- coin, Muber Eats the conjured-food icon.
+    -- Rider column rows. Requests ride the note icon, acceptances the
+    -- green checkmark (the same atlas the minimap badge wears for an
+    -- accepted ride), gold the coin, Muber Eats the conjured-food icon.
     -- Acceptance rate: accepted requests over requests sent. No requests
     -- yet means no rate to show.
     local sent = tonumber(rider.requests) or 0
     local accepted = tonumber(rider.accepted) or 0
     local riderLines = {
         { text = "Requests sent: " .. StatsCount(rider.requests), icon = ConstantsMod.NoteIcon },
-        { text = "Accepted: " .. StatsCount(rider.accepted), atlas = ConstantsMod.PresenceDots.Online },
+        { text = "Accepted: " .. StatsCount(rider.accepted),
+            atlas = ConstantsMod.MinimapLayout.AcceptedAtlas, color = { 0.4, 1, 0.4, 1 } },
         { text = "Gold spent: " .. UtilMod.FormatGoldText(rider.gold),
             icon = ConstantsMod.CoinIcon },
         { text = "Muber Eats requested: " .. StatsCount(rider.muberEatsRequested),
@@ -305,6 +306,16 @@ function UI:RefreshStats()
                             icon:Show()
                         else
                             icon:Hide()
+                        end
+                        -- Per-line tint (the accepted checkmark) on the
+                        -- atlas art; texture rows reset to white so a
+                        -- pooled icon never keeps a previous tint.
+                        if type(icon.SetVertexColor) == "function" then
+                            if line.color then
+                                icon:SetVertexColor(line.color[1], line.color[2], line.color[3], line.color[4] or 1)
+                            else
+                                icon:SetVertexColor(1, 1, 1, 1)
+                            end
                         end
                     end
                 else

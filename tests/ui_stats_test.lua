@@ -141,8 +141,12 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
     T.eq(ui.statsIcons.driver[9].texture, Icons.Portals[3].icon,
         "the Darnassus row carries the city portal icon")
     T.eq(ui.statsIcons.rider[1].texture, Icons.NoteIcon, "the requests row carries the note icon")
-    T.eq(ui.statsIcons.rider[2].atlas, "friends-status-online",
-        "the accepted row carries the green status circle")
+    T.eq(ui.statsIcons.rider[2].atlas, "checkmark-minimal",
+        "the accepted row carries the minimap accepted checkmark")
+    T.eq(ui.statsIcons.rider[2].vertexColor[1], 0.4, "the checkmark tints green like the minimap badge")
+    T.eq(ui.statsIcons.rider[2].vertexColor[2], 1, "the checkmark green channel")
+    T.eq(ui.statsIcons.rider[2].vertexColor[3], 0.4, "the checkmark blue channel")
+    T.eq(ui.statsIcons.rider[1].vertexColor[1], 1, "texture rows reset to untinted white")
     T.eq(ui.statsIcons.rider[3].texture, Icons.NoteIcon, "the acceptance-rate row carries the note icon")
     T.eq(ui.statsIcons.rider[4].texture, Icons.CoinIcon, "the gold-spent row carries the coin")
     T.eq(ui.statsIcons.rider[5].texture, Icons.MuberEatsIcons.Food,
