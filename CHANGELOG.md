@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.1-beta.15
+
+- Declining a request now asks why: pick Busy, Wrong zone, No runes,
+  Changed mind, or Other, and the rider sees that reason instead of a
+  bare decline.
+
 ## 0.20.1-beta.14
 
 - The tabs are now Request a Ride and Offer Rides, with Driver headers
