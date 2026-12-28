@@ -42,7 +42,7 @@ end
 
 local function ChannelFlag()
     local at = NS.State and NS.State.channelOthersAt
-    return (at and Now() - at < 180 and TransportMod.OnNetwork()) and "1" or "0"
+    return (at and Now() - at < ConstantsMod.Network.ChannelFlagFresh and TransportMod.OnNetwork()) and "1" or "0"
 end
 
 -- The wire price for one offered Muber Eats, through the one
@@ -256,7 +256,7 @@ function Beacons.Tick()
     end
     -- Purge per-rider query cooldowns to keep this table bounded.
     for key, at in pairs(lastQueryReplyAt) do
-        if key ~= "channel" and now - at > 3600 then lastQueryReplyAt[key] = nil end
+        if key ~= "channel" and now - at > ConstantsMod.Network.QueryCooldownPurge then lastQueryReplyAt[key] = nil end
     end
 end
 

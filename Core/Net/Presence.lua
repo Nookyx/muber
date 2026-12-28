@@ -12,7 +12,11 @@ local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local TransportMod = NS.Mod("Core.Net.Transport")
 
-local HEARTBEAT_SECONDS = 120
+-- H presence heartbeats run on their own cadence, distinct from
+-- the D-beacon HeartbeatSeconds (60): presence is a low-frequency
+-- liveness ping, beacons carry the service listing.
+local PRESENCE_HEARTBEAT_SECONDS = 120
+local PRESENCE_HEARTBEAT_JITTER = 20
 local GOODBYE_MAX_PEERS = 24
 local lastHelloAt = 0
 local nextHelloDue = -1000
@@ -43,7 +47,7 @@ function Presence.Announce(force, target)
     if not Presence.IsEnabled() then return false, "network presence is disabled" end
     if UtilMod.FactionCode() == "" then return false, "faction is not available" end
     local now = Now()
-    if not force and now - lastHelloAt < HEARTBEAT_SECONDS then return false, "presence heartbeat is still fresh" end
+    if not force and now - lastHelloAt < PRESENCE_HEARTBEAT_SECONDS then return false, "presence heartbeat is still fresh" end
 
     local fields = BuildHello(true)
     -- The heartbeat clock advances only on an accepted send
@@ -157,13 +161,13 @@ function Presence.Tick()
     -- postpone the heartbeat indefinitely.
     if Now() >= nextHelloDue then
         Presence.Announce(true)
-        nextHelloDue = Now() + HEARTBEAT_SECONDS + math.random(0, 20)
+        nextHelloDue = Now() + PRESENCE_HEARTBEAT_SECONDS + math.random(0, PRESENCE_HEARTBEAT_JITTER)
     end
 
     -- Keep only recent observed Muber clients in the transient presence table.
     if NS.State and NS.State.presence then
         for key, entry in pairs(NS.State.presence) do
-            if Now() - (entry.seen or 0) > 15 * 60 then NS.State.presence[key] = nil end
+            if Now() - (entry.seen or 0) > ConstantsMod.PresenceTTL then NS.State.presence[key] = nil end
         end
     end
 end
@@ -172,7 +176,7 @@ function Presence.StatusText()
     if not Presence.IsEnabled() then return "presence disabled" end
     local count, now = 0, Now()
     for _, entry in pairs((NS.State and NS.State.presence) or {}) do
-        if now - (entry.seen or 0) <= 15 * 60 then count = count + 1 end
+        if now - (entry.seen or 0) <= ConstantsMod.PresenceTTL then count = count + 1 end
     end
     return string.format("presence enabled; %d other Muber client(s) heard recently", count)
 end

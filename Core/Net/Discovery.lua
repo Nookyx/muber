@@ -67,7 +67,7 @@ local function PruneTable(tbl, limit, ttl, timestampKey)
     local now, entries = Now(), {}
     for key, entry in pairs(tbl) do
         local at = type(entry) == "table" and UtilMod.Num(entry[timestampKey]) or nil
-        if not at or now - at > ttl or at > now + 300 then
+        if not at or now - at > ttl or at > now + ConstantsMod.Network.FutureTolerance then
             tbl[key] = nil
         else
             entries[#entries + 1] = { key = key, at = at }
@@ -691,7 +691,7 @@ function Discovery.Maintain()
     if now - lastMaintainAt >= 15 then
         lastMaintainAt = now
         local open = NS.Mod("Core.Net.Presence").IsEnabled()
-        local interval = open and 60 or 300
+        local interval = open and ConstantsMod.Network.MaintainOpenInterval or ConstantsMod.Network.MaintainClosedInterval
         if now - lastRoundAt >= interval then Discovery.WhisperRound(open and "full" or "core", false) end
     end
 end

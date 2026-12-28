@@ -33,6 +33,19 @@ NS.Network = {
     QueryGap = 45,
     ContactGap = 600,
     ChannelFresh = 90,
+    -- The Beacons ChannelFlag freshness window: other-channel traffic
+    -- seen within twice ChannelFresh still counts as active, because
+    -- a beacon may ride a query answered on an older heartbeat.
+    ChannelFlagFresh = 180,
+    -- Discovery.Maintain's whisper-round cadence while presence is
+    -- open versus closed (instance pause or disconnected).
+    MaintainOpenInterval = 60,
+    MaintainClosedInterval = 300,
+    -- PruneTable drops a record stamped in the future beyond this
+    -- tolerance (clock skew between the boot and epoch clocks).
+    FutureTolerance = 300,
+    -- Beacons purges per-rider query cooldowns older than this.
+    QueryCooldownPurge = 3600,
     OfflineCooldown = 300,
     RejectedCooldown = 1800,
     -- Escalating not-found back-off. The first bounce cools down
@@ -52,6 +65,9 @@ NS.Network = {
     -- HELPER/SEED are volunteer lists; GOSSIP is already freshness-gated
     -- when it is added, so it gets the generous bound.
     ProbeFreshLegacy = 30 * 60,
+    -- ProbeFreshHelper and ProbeFreshGossip are deliberately equal
+    -- today; they are tuned independently (volunteer list versus
+    -- gossip freshness) and may drift apart.
     ProbeFreshHelper = 2 * 60 * 60,
     ProbeFreshGossip = 2 * 60 * 60,
     -- Runtime calibration of the not-found correlation. When a
@@ -71,6 +87,9 @@ NS.Network = {
     SilentProbeLimit = 1,
     CandidateTries = 2,
     CandidateRetryGap = 300,
+    -- CandidateTTL and PeerTTL are deliberately equal today; a
+    -- candidate and a verified peer age out on different events
+    -- and may be tuned apart.
     CandidateTTL = 14 * 24 * 60 * 60,
     GossipFresh = 1800,
     -- A contact gets a goodbye whisper only when it whispered us within
