@@ -35,16 +35,29 @@ is broken and the maintainer explicitly approves the fallback.
    `<version>`) so the in-game version print shows it; the final release drops
    the suffix.
 2. Add a `## <version>` section at the top of `CHANGELOG.md`, newest first.
-   The workflow uses that section verbatim as the release body; for
-   prerelease labels without their own section, `tools/package.lua` falls
-   back to the base version's section. The section must cover everything
-   since the last release players got; read the diff for anything that
-   talks to other players (wire format, payloads). Each entry is 1-3
-   lines: what changed for the player, and the
-   wire/schema impact if any. Implementation detail stays in the commits
-   and specs; the changelog is read by players and by every future
-   session, so long entries tax both. Longer historical entries stay
-   untouched; the rule applies to new sections only.
+   The workflow uses that section verbatim as the release body and
+   CurseForge imports that body, so the section IS the public
+   changelog: write it for players, not for the codebase. For
+   prerelease labels without their own section, `tools/package.lua`
+   falls back to the base version's section. The section must cover
+   everything since the last release players got, but every entry is
+   phrased as the player experiences it:
+   - Lead with what the player can do or see differently ("You can
+     now...", "Requests show..."), never with what the code does.
+   - No implementation detail: no packet kinds or field numbers,
+     beacons, outbox, TTLs, schema or version internals, module or
+     file names, pixel geometry, color tokens, harness or test
+     results. Those stay in the commits and specs.
+   - Wire or saved-variable impact is mentioned only when it changes
+     what the player must do, and then in plain language ("You need
+     to install fresh; older versions will not connect."). If there
+     is no player-visible consequence, omit the impact entirely.
+   - A release with only internal changes gets one plain line saying
+     there is nothing player-visible to change, not a list of
+     refactors. Each entry is 1-3 lines; if an entry needs a
+     technical explanation to make sense, rewrite it as a player
+     outcome or drop it. Longer historical entries stay untouched;
+     the rule applies to new sections only.
 3. Re-run both gates after the bump, then commit as `chore(release):
    <version>` per the Conventional Commits rule in `AGENTS.md` §Git rules;
    releases get no special format.
@@ -64,7 +77,9 @@ lua5.1 tools/package.lua dist <version>    # prerelease label
   TOC-listed files plus 4: Muber.toc itself, README.md, LICENSE, NOTICE;
   that is 21 entries with the current 17-file TOC) and
   `cat dist/release-notes.md` (the intended section, nothing from other
-  versions).
+  versions). Read `release-notes.md` as a player would: it is the text
+  CurseForge publishes, so it must pass the player-facing wording rule
+  in §1 step 2 with no internal jargon.
 - `dist/` is git-ignored; never commit it.
 
 ## 2a. Seed builds (local only, chat-stated)
