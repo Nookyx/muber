@@ -2,20 +2,15 @@
 -- several Accepted unrated rides so the offline-drop advance can
 -- be exercised in game (artificial driver names never answer).
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 T.test("the Driver Note label uses the standard white font object", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     T.eq(ui.noteLabel.fontObject, "GameFontHighlight", "Driver Note is white, not gold")
     T.clean(world)
 end)
@@ -24,7 +19,7 @@ T.test("the seed plants several Accepted unrated rides ahead of the pending one"
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    openWindow(client)
+    H.openWindow(client)
     T.ok(client.env.Muber.Seed.Apply(), "the seed applies")
     T.eq(#client.env.MuberDB.outgoing, 20, "twenty seeded outgoing requests (the rate queue leads, history trails)")
     T.eq(client.env.MuberDB.outgoing[1].status, "Accepted", "the latest ride is accepted")
@@ -41,7 +36,7 @@ T.test("rating the seeded rides drops each offline driver and advances", functio
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, sendResult = 12 })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
     T.eq(ui.rateLabel.text, "Rate Al Bo:", "the latest accepted ride leads")
     ui.rateStars[4]:RunScript("OnClick")

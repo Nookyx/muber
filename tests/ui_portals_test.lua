@@ -9,11 +9,6 @@ local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
-
 -- Own-faction portals in Constants order (Alliance: SW, IF, DN).
 local function ownPortals(client)
     local result = {}
@@ -38,7 +33,7 @@ T.test("the offering toggle flips the service state and its label", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     T.eq(ui.onlineButton.text, "Start offering")
@@ -62,7 +57,7 @@ T.test("F7: the state line counts the enabled portals", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
     T.ok(ui.portalStateLabel.text:find("(3 portals)", 1, true),
         "the state line counts the enabled portals: " .. ui.portalStateLabel.text)
@@ -73,7 +68,7 @@ T.test("the state label hints at learned portals when none are known", function(
     local world = T.newWorld()
     local client = world:addClient("Solo") -- no portal spells at all
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     T.ok(ui.portalStateLabel.text:find("check a learned portal below", 1, true),
@@ -96,7 +91,7 @@ T.test("My Portals Muber Eats rows offer food and water with a price", function(
     local world = T.newWorld()
     local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(mage)
+    local ui = H.openWindow(mage)
     ui:SelectTab("portals")
 
     -- Both rows exist, unchecked, with empty price boxes (0 = free once the
@@ -172,7 +167,7 @@ T.test("the Find request row and the My Portals offer row own separate widgets",
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(mage)
+    local ui = H.openWindow(mage)
 
     -- Structural: the Find request row owns find-prefixed icon/label handles.
     -- Before the fix both tabs wrote the same four handles (foodIcon,

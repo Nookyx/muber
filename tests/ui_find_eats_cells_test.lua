@@ -4,11 +4,6 @@
 
 local T, H = ...
 
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
-
 T.test("food and water ride as extra cells after the portal cells", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -16,7 +11,7 @@ T.test("food and water ride as extra cells after the portal cells", function()
     H.injectListings(client, {
         { name = "Full Mage", prices = { SW = 5, IF = 3, DN = 2 }, food = "2", water = "0" },
     })
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local row = ui.mageRows[1]
     T.eq(#row.cells, 5, "the row builds five cells: three portals, food, water")
     T.ok(row.cells[4].icon.shown, "the food cell shows")
@@ -49,7 +44,7 @@ T.test("eats cells pack into the first free slots", function()
     H.injectListings(client, {
         { name = "Water Mage", prices = { SW = 5 }, water = "1" },
     })
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local row = ui.mageRows[1]
     T.ok(row.cells[1].icon.shown, "the portal cell shows")
     T.ok(row.cells[2].icon.shown, "water packs into the first free cell")
@@ -74,7 +69,7 @@ T.test("the note column moves right but keeps the full 48-char note", function()
     H.injectListings(client, {
         { name = "Full Mage", prices = { SW = 5 }, food = "1", water = "1", note = ("x"):rep(48) },
     })
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local row = ui.mageRows[1]
     T.eq(row.noteText.points[1][4], 766, "the note column follows the five cells")
     T.eq(row.noteText.width, 322, "the note column keeps its width")

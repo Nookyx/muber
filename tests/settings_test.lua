@@ -2,14 +2,9 @@
 -- auto-join switch, the minimap switch and the auto-invite on accept.
 -- Everything runs through the module boundary or the widget scripts.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 -- ---------------------------------------------------------------------------
 -- the auto-invite rides with the accept.
@@ -318,7 +313,7 @@ T.test("the Settings tab carries the three switches", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     T.eq(ui.tabOrder[5], "settings", "the settings tab sits last")
     ui:SelectTab("settings")
@@ -347,7 +342,7 @@ T.test("the sound picker offers the kit menu, the popup and the Play audition", 
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("settings")
 
     -- The picker row: the native menu button reads the saved kit's label
@@ -390,7 +385,7 @@ T.test("the request-sound row is not built for a non-mage", function()
     local world = T.newWorld()
     local client = world:addClient("W", { class = "Warrior" })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("settings")
     T.eq(ui.requestSoundCheck, nil, "no sound row, no reserved space")
     T.eq(ui.soundMenuButton, nil, "no sound picker for a non-mage")
@@ -404,7 +399,7 @@ T.test("F8: Settings carries gold section headers at the normal row pitch", func
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("settings")
     local headers = ui.settingsSectionHeaders
     T.eq(headers.Network.text, "Network", "the Network section heads the status lines")

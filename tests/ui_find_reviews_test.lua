@@ -3,14 +3,9 @@
 -- selection, request, note, favorites toggle and tab-bottom note tests live
 -- in the other ui_find_*_test.lua files.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 -- ---------------------------------------------------------------------------
 -- Reviews: after an accepted ride the rider rates the driver from
@@ -26,12 +21,12 @@ T.test("the rider rates an accepted ride from the Find tab", function()
     T.settle(world)
 
     -- Book the ride through the window (the round-trip flow above).
-    local ui = openWindow(customer)
+    local ui = H.openWindow(customer)
     ui.mageRows[1]:RunScript("OnClick")
     ui.requestPortalRows[1].check:RunScript("OnClick")
     ui.requestButton:RunScript("OnClick")
     T.settle(world)
-    local mageUI = openWindow(mage)
+    local mageUI = H.openWindow(mage)
     mageUI:SelectTab("portals")
     mageUI.requestRows[1].accept:RunScript("OnClick")
     T.settle(world)
@@ -71,7 +66,7 @@ T.test("the rate row follows the reviewable state of the outgoing rides", functi
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     -- No rides at all: the whole row is hidden.
     T.ok(ui.rateLabel and ui.rateRatedLabel and #ui.rateStars == 5, "the rate row widgets exist")
@@ -119,7 +114,7 @@ T.test("a pending ride never shows the rating stars ( regression)", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     client.env.MuberDB.outgoing[1] = { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",
         price = 1, status = "Pending", created = 0 }
@@ -141,7 +136,7 @@ T.test("stars are dim by default and hover colors stars 1..N", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     -- An accepted, unreviewed ride shows the stars.
     client.env.MuberDB.outgoing[1] = { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",
@@ -201,7 +196,7 @@ T.test("a tab refresh failure cannot surface from an unrelated control", functio
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     -- An accepted, unreviewed ride shows the stars.
     client.env.MuberDB.outgoing[1] = { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",

@@ -5,16 +5,11 @@
 
 local T, H = ...
 
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
-
 T.test("listing rows show name, zone, portal icons and prices", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     H.injectListings(client, {
         { name = "Test A", zone = "Thunder Bluff", prices = { SW = 5, IF = 0 } },
@@ -44,7 +39,7 @@ T.test("the portal cells sit at the tightened pitch and three FREE prices still 
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     H.injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 0, DN = 0 } } })
     ui:Refresh()
@@ -73,7 +68,7 @@ T.test("the portal icons carry a city-name hover tooltip", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     H.injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 0 } } })
     ui:Refresh()
@@ -105,7 +100,7 @@ T.test("right-clicking a Find mage row opens a Whisper context menu; left click 
     T.settle(world)
     local whispered = nil
     client.env.ChatFrameUtil = { SendTell = function(name) whispered = name end }
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     H.injectListings(client, {
         { name = "Test A", whisperAddress = "TestA-Realm", zone = "Stormwind City", prices = { SW = 5, IF = 3 } },
@@ -152,7 +147,7 @@ T.test("listing rows show the driver's average rating", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     H.injectListings(client, {
         { name = "Rated Mage", prices = { SW = 5 }, rating = 4.7, ratingCount = 3 },

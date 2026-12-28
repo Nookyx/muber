@@ -7,11 +7,6 @@ local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
-
 local function injectRequest(db, customer, portalCode, price)
     db.incoming[#db.incoming + 1] = {
         customer = customer, portalCode = portalCode, price = price or 0,
@@ -29,14 +24,14 @@ T.test("mages get five tabs and non-mages get four, with no offering side", func
     local grunt = world:addClient("G", { class = "Warrior" })
     T.settle(world)
 
-    local mageUI = openWindow(mage)
+    local mageUI = H.openWindow(mage)
     T.eq(#mageUI.tabOrder, 5, "mage tab strip has five tabs")
     T.ok(mageUI.tabs.find and mageUI.tabs.favorites and mageUI.tabs.portals
         and mageUI.tabs.settings and mageUI.tabs.stats,
         "find, favorites, portals, settings and stats tabs all exist")
     T.ok(mageUI.onlineButton, "the offering toggle lives on the My Portals tab")
 
-    local gruntUI = openWindow(grunt)
+    local gruntUI = H.openWindow(grunt)
     T.eq(#gruntUI.tabOrder, 4, "non-mage tab strip has four tabs")
     T.ok(gruntUI.tabs.stats, "the Stats tab exists for non-mages too")
     T.ok(gruntUI.tabs.favorites, "the Favorites tab exists for non-mages too")
@@ -69,7 +64,7 @@ T.test("the strip orders Statistics before Network and the tab is renamed", func
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(mage)
+    local ui = H.openWindow(mage)
 
     -- The swap (user request ): Statistics takes the slot
     -- Network used to hold and Network moves to the end. then moved
@@ -117,8 +112,8 @@ T.test("the tab strip fills the content width with even tabs", function()
         end
     end
 
-    checkStrip(openWindow(mage), 5, 245)
-    checkStrip(openWindow(grunt), 4, 308)
+    checkStrip(H.openWindow(mage), 5, 245)
+    checkStrip(H.openWindow(grunt), 4, 308)
     T.clean(world)
 end)
 
@@ -126,7 +121,7 @@ T.test("clicking a tab shows its content and hides the others", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     -- The window always opens on Find (user decision ).
     T.eq(ui.activeTab, "find", "the window opens on the Find tab")
@@ -153,7 +148,7 @@ T.test("clicking a tab shows its content and hides the others", function()
 
     -- Reopening the window returns to Find.
     ui.frame:Hide()
-    openWindow(client)
+    H.openWindow(client)
     T.eq(ui.activeTab, "find", "reopen returns to the Find tab")
     T.clean(world)
 end)
@@ -162,7 +157,7 @@ T.test("combat lockdown blocks tab switches silently", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     client.env.SetInCombatLockdownForTests(true)
     ui.tabs.settings.button:RunScript("OnClick")
@@ -190,7 +185,7 @@ T.test("the Find status row toggle leaves and rejoins MuberNet", function()
     NS.Services.SetOnline(true)
     T.eq(client.env.MuberDB.online, true, "the mage starts offering")
 
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local button = ui.connectButton
     T.ok(button, "the Find tab has the network toggle")
     T.eq(button.text, "Disconnect", "on the network the toggle offers to disconnect")
@@ -231,7 +226,7 @@ T.test("table headers carry the status font size and the shared gold", function(
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local NS = client.env.Muber
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     T.ok(NS.Constants.GoldColor, "the shared gold constant exists")
     T.eq(NS.Constants.GoldColor[1], 1, "the gold constant is full red")
@@ -263,7 +258,7 @@ T.test("every table divider leaves a 6px gap before the first data row", functio
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     injectRequest(client.env.MuberDB, "Test B", "SW", 5)
     ui:Refresh()
 
@@ -295,7 +290,7 @@ T.test("selectable data rows light up under the mouse", function()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local NS = client.env.Muber
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     H.injectListings(client, { { name = "Thankfulday", prices = { SW = 0, IF = 20, DN = 50 } } })
     ui:Refresh()
@@ -340,7 +335,7 @@ T.test("the Help tooltip explains the commands and the manual sentence leaves th
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     local help = ui.networkHelpButton
     T.ok(help, "the Network tab stores the Help button handle")
@@ -366,7 +361,7 @@ T.test("the window is 1280x720 and content fits inside", function()
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(mage)
+    local ui = H.openWindow(mage)
 
     T.eq(ui.frame.width, 1280, "window width")
     T.eq(ui.frame.height, 720, "window height")
@@ -384,7 +379,7 @@ T.test("the window content spans the full width", function()
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(mage)
+    local ui = H.openWindow(mage)
 
     -- Scan: same row as the city filters, right-aligned to the right margin.
     local all = ui.filterButtons[1]
@@ -451,7 +446,7 @@ T.test("the My Portals tab carries a gold (N) counter with the pending request c
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local counter = ui.tabs.portals.countLabel
     T.ok(counter, "the counter exists")
     T.ok(not counter.shown, "no counter with zero pending requests")
@@ -483,7 +478,7 @@ T.test("close button hides the window even during combat lockdown", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     T.ok(ui.frame:IsShown(), "window open")
 
     client.env.SetInCombatLockdownForTests(true)
@@ -500,7 +495,7 @@ T.test("the window shows the template's close button, not a duplicate", function
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     T.ok(ui.frame.CloseButton, "the template ships a CloseButton")
     T.ok(ui.frame.CloseButton:IsShown(), "the template's close button is shown, not hidden")
@@ -517,7 +512,7 @@ T.test("main frame sits above other addon frames (DIALOG strata)", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     T.eq(ui.frame.strata, "DIALOG", "main frame uses DIALOG strata")
     T.clean(world)
 end)
@@ -529,7 +524,7 @@ T.test("a failing minimap refresh cannot take down the panel refresh", function(
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     H.injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
 
@@ -557,7 +552,7 @@ T.test("opening the window builds every tab including Network", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = { 10059 } })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     T.ok(ui.frame and ui.frame.shown, "the window is shown")
     T.ok(ui.tabs and ui.tabs.find, "the Find tab is built")
     T.ok(ui.tabs and ui.tabs.portals, "the My Portals tab is built")

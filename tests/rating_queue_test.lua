@@ -2,14 +2,9 @@
 -- the "Rated N/5" fallback reads the newest reviewed ride, not the
 -- newest ride overall.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 local function ride(mage, status, reviewed, rating)
     return { mage = mage, whisperAddress = mage, portalCode = "SW", price = 1,
@@ -20,7 +15,7 @@ T.test("the rate label names the seeded accepted driver", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
     T.eq(ui.rateLabel.text, "Rate Al Bo:", "the label names the latest accepted driver")
     T.clean(world)
@@ -30,7 +25,7 @@ T.test("with several accepted rides the label names the newest unrated one, then
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.MuberDB.outgoing = {
         ride("Test A", "Accepted"),
         ride("Test B", "Accepted"),
@@ -49,7 +44,7 @@ T.test("a newer pending ride does not hide which accepted ride is rateable", fun
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.MuberDB.outgoing = {
         ride("Test Pending", "Pending"),
         ride("Test Accepted", "Accepted"),
@@ -64,7 +59,7 @@ T.test("a pending latest ride does not hide a rated older ride", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.MuberDB.outgoing = {
         ride("Test Pending", "Pending"),
         ride("Test Rated", "Accepted", true, 3),

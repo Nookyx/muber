@@ -3,14 +3,9 @@
 -- collapse. Extracted from ui_portals_test.lua; the helpers are
 -- duplicated here on purpose so the files stay independent.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 local function injectRequest(db, customer, portalCode, price)
     db.incoming[#db.incoming + 1] = {
@@ -26,7 +21,7 @@ T.test("incoming requests live in their own titled section", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     T.ok(ui.requestsTitle, "the requests section has a stored title")
@@ -67,7 +62,7 @@ T.test("the request row centres its text and buttons on the 22px row", function(
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     local row = ui.requestRows[1]
@@ -92,7 +87,7 @@ T.test("Requests fills the band below a full-width separator", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     -- The separator moved below the note row and spans the content; the
@@ -119,7 +114,7 @@ T.test("overflow requests collapse into a +N more line", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     -- Twelve pending fit the pool exactly: every row shows, no overflow line.

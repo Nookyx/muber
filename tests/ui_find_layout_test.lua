@@ -5,16 +5,11 @@
 
 local T, H = ...
 
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
-
 T.test("F3: driver rows are single-row table cells under the column headers", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     H.injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
 
@@ -48,7 +43,7 @@ T.test("F3: section headers group In your zone above Elsewhere", function()
     local world = T.newWorld()
     local client = world:addClient("Solo") -- zone: Stormwind City
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     H.injectListings(client, {
         { name = "Here Mage", zone = "Stormwind City", prices = { SW = 5 } },
         { name = "Away Mage", zone = "Ironforge", prices = { IF = 2 } },
@@ -67,7 +62,7 @@ T.test("mage list scales past the old seven-row cap through the scroll area", fu
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     -- ROW_PITCH and VIEWPORT mirror the Find tab geometry in UI/MainFrame
     -- (LIST_VIEWPORT grew 176 -> 280 with the 860x600 window, then 280 -> 262

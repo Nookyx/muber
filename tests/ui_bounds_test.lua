@@ -14,14 +14,9 @@
 -- that shift. Text fit is proven arithmetically elsewhere
 -- (ui_find_test.lua ), never from a resolved label width.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 local function assertDisjoint(frames, what)
     local rects = {}
@@ -50,7 +45,7 @@ T.test("bounds: the tab strip and content frames stay inside the window", functi
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local buttons, contents = {}, {}
     for _, id in ipairs(ui.tabOrder) do
         buttons[#buttons + 1] = ui.tabs[id].button
@@ -66,7 +61,7 @@ T.test("bounds: the Find filter row controls are disjoint and inside the Find co
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local row = {}
     for _, entry in ipairs(ui.filterButtons) do row[#row + 1] = entry.button end
     row[#row + 1] = ui.scanButton
@@ -84,7 +79,7 @@ T.test("bounds: the Find request box and its controls stay inside the Find conte
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local controls = { ui.requestBox.borders[1], ui.requestBox.borders[2],
         ui.requestBox.borders[3], ui.requestBox.borders[4] }
     for _, entry in ipairs(ui.requestPortalRows) do
@@ -103,7 +98,7 @@ T.test("bounds: My Portals offer rows and Muber Eats checks stay inside the cont
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local holders = {}
     for _, entry in ipairs(ui.portalRows) do holders[#holders + 1] = entry.holder end
     assertWithin(holders, ui.tabs.portals.content, "My Portals offer rows")
@@ -129,7 +124,7 @@ T.test("bounds: Modern Find filter bands are disjoint and inside the Find conten
         db = { settings = { appearance = "Modern" } },
     })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local row1, row2 = {}, {}
     for _, entry in ipairs(ui.filterButtons) do row1[#row1 + 1] = entry.button end
     row1[#row1 + 1] = ui.scanButton
@@ -153,7 +148,7 @@ T.test("bounds: Settings switch rows are disjoint and inside the Settings conten
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local rows = { ui.requestSoundCheck, ui.autoJoinCheck, ui.showMinimapCheck }
     assertDisjoint(rows, "Settings switch rows")
     assertWithin(rows, ui.tabs.settings.content, "Settings switch rows")
@@ -167,7 +162,7 @@ T.test("bounds: the Settings Connect toggle and Modern single card stay inside t
         db = { settings = { appearance = "Modern" } },
     })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("settings")
     T.ok(ui.connectButton, "Settings carries the Connect/Disconnect toggle")
     assertWithin({ ui.connectButton }, ui.tabs.settings.content, "Settings Connect toggle")

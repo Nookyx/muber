@@ -1,14 +1,9 @@
 -- Incoming request rows: a 0g portal price renders green FREE
 -- and each requested Muber Eats shows the driver's own price.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 local function inject(db, customer, portalCode, price, muberEats)
     db.incoming[#db.incoming + 1] = {
@@ -26,7 +21,7 @@ T.test("a 0g request renders green FREE, a paid one keeps golden gold", function
     local db = client.env.MuberDB
     inject(db, "Free Rider", "SW", 0)
     inject(db, "Paid Rider", "IF", 5)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
     ui:Refresh()
 
@@ -48,7 +43,7 @@ T.test("the row shows the total gold price before the buttons", function()
     db.foodPrice = "2"
     db.waterPrice = "1"
     inject(db, "Eats Rider", "SW", 3, "FW")
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
     ui:Refresh()
 
@@ -74,7 +69,7 @@ T.test("a request whose total is zero shows a green FREE total", function()
     local db = client.env.MuberDB
     db.eatsDefaultPrice = 0
     inject(db, "Free Rider", "SW", 0, "FW")
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
     ui:Refresh()
     local text = ui.requestRows[1].label.text
@@ -93,7 +88,7 @@ T.test("requested food and water show the driver's own prices", function()
     db.waterPrice = "0"
     inject(db, "Eats Rider", "SW", 3, "FW")
     inject(db, "Water Rider", "IF", 3, "W")
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
     ui:Refresh()
 

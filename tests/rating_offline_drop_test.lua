@@ -3,14 +3,9 @@
 -- drops the pending rating, so the queue advances instead of
 -- head-of-line blocking on an unreachable driver.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 local function ride(mage, status)
     return { mage = mage, whisperAddress = mage, portalCode = "SW", price = 1,
@@ -29,7 +24,7 @@ T.test("an offline driver's rating is dropped permanently with a chat line", fun
     local world = T.newWorld()
     local client = world:addClient("Solo", { sendResult = 12 })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.MuberDB.outgoing = { ride("Test Offline", "Accepted") }
     ui:Refresh()
     T.eq(ui.rateLabel.text, "Rate Test Offline:", "the offline driver leads the queue")
@@ -46,7 +41,7 @@ T.test("dropping the offline newest ride advances to the next unrated one", func
     local world = T.newWorld()
     local client = world:addClient("Solo", { sendResult = 12 })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.MuberDB.outgoing = {
         ride("Test Offline", "Accepted"),
         ride("Test Online", "Accepted"),
@@ -63,7 +58,7 @@ T.test("a dropped ride stays dropped after a refresh", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.MuberDB.outgoing = { ride("Test Offline", "Accepted") }
     client.env.MuberDB.outgoing[1].reviewSkipped = true
     ui:Refresh()

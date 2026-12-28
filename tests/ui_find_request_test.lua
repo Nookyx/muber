@@ -3,11 +3,6 @@
 
 local T, H = ...
 
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
-
 T.test("the request box lists portals left and Muber Eats right, packed from the first row", function()
     -- Portal rows run top to down under the gold "Portal" heading and the
     -- Muber Eats checks run top to down under the gold "Muber Eats"
@@ -19,7 +14,7 @@ T.test("the request box lists portals left and Muber Eats right, packed from the
     H.injectListings(customer, {
         { name = "Mage One", prices = { DN = 3 }, water = "2" },
     })
-    local ui = openWindow(customer)
+    local ui = H.openWindow(customer)
     ui.mageRows[1]:RunScript("OnClick")
     T.ok(ui.portalHeading.shown, "the Portal heading shows with a selection")
     T.ok(ui.eatsHeading.shown, "the Muber Eats heading shows with a selection")
@@ -55,7 +50,7 @@ T.test("the latest request and rate row sit clear of the portal rows", function(
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     T.eq(ui.requestPortalRows[2].check.points[1][5], -526, "portal rows run at a 28px pitch")
     T.eq(ui.requestPortalRows[3].check.points[1][5], -554, "the third portal row ends well above the latest request")
     T.eq(ui.outgoingInfo.points[1][5], -594, "the latest request sits clear below the portal rows")
@@ -80,7 +75,7 @@ T.test("the golden Select Portal label shows only with a mage selected", functio
     H.injectListings(client, {
         { name = "Mage One", prices = { SW = 5 } },
     })
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     -- No selection: the label is hidden and the driver line still prompts.
     T.eq(ui.selectedMage, nil, "no mage is selected yet")
@@ -109,7 +104,7 @@ T.test("picking a city filter first preselects that city when a driver is chosen
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     H.injectListings(client, {
         { name = "SW Mage", prices = { SW = 5 } },
         { name = "IF Mage", prices = { IF = 3 } },

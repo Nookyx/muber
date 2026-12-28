@@ -2,14 +2,9 @@
 -- over-reservation), ride history shows the latest 10 in a taller
 -- box, and the window closes in combat while opening defers.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 local function hasChatLine(world, needle)
     for _, text in ipairs(world:visibleTexts()) do
@@ -22,7 +17,7 @@ T.test("the rate label width is the measured string width plus padding", functio
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
     T.eq(ui.rateLabel:GetWidth(), math.ceil(ui.rateLabel:GetStringWidth()) + 4,
         "the short label hugs its measured width")
@@ -37,7 +32,7 @@ T.test("the 25-char label also hugs its measured width", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, sendResult = 12 })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
     ui.rateStars[4]:RunScript("OnClick")
     T.settle(world)
@@ -54,7 +49,7 @@ T.test("ride history shows the latest ten with a heading that says so", function
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
     ui:SelectTab("stats")
     T.eq(ui.statsExtraHeader.text, "Ride History (latest 10)", "the heading states the ten-entry cap")
@@ -69,7 +64,7 @@ T.test("the Modern ride-history card is tall enough for ten rows", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, db = { settings = { appearance = "Modern" } } })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
     T.eq(ui.statsExtraCard.fill.height, 264, "the Modern ride-history card grew to fit ten rows")
     T.eq(ui.statsExtraCard.fill.points[1][5] - ui.statsExtraCard.fill.height, -608, "the card bottom clears the tenth row")
@@ -81,7 +76,7 @@ T.test("the window closes in combat and opening defers with a chat line", functi
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     T.ok(ui.frame:IsShown(), "the window opens out of combat")
     client.env.SetInCombatLockdownForTests(true)
     ui.closeButton:RunScript("OnClick")

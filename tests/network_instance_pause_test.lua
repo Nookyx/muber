@@ -1,14 +1,9 @@
 -- The instance pause. Inside a dungeon, raid or battleground Muber
 -- sends and receives nothing; the client stays joined to MuberNet and the
 -- pause is runtime state only. Everything runs through the module boundary.
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 -- Entering and leaving an instance, modelled the way the client reports it:
 -- the instance kind flips, then both zone events fire.
@@ -167,7 +162,7 @@ T.test("the Find status line shows the paused state with the away dot", function
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(mage)
+    local ui = H.openWindow(mage)
 
     enterInstance(world, mage, "pvp")
     T.eq(ui.statusPillText.text, "Paused", "the bubble shows the paused state")

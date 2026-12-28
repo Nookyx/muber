@@ -2,14 +2,9 @@
 -- the default price field to 0 (and restores it), and Muber Eats gets
 -- a default price and a free checkbox mirroring the portal line.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 T.test("checking free portals sets the default price to 0 and restores it", function()
     local world = T.newWorld()
@@ -66,7 +61,7 @@ T.test("the default-price row shows FREE at 0 and the free check drives the fiel
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local db = client.env.MuberDB
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     T.ok(ui.defaultPriceGLabel.shown, "the g suffix shows for a paid default")
@@ -98,7 +93,7 @@ T.test("the Muber Eats default/free line mirrors the portal line", function()
     T.settle(world)
     local Services = client.env.Muber.Services
     local db = client.env.MuberDB
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     T.eq(ui.eatsDefaultCoin.points[1][4], 634, "the eats coin fronts the right column")

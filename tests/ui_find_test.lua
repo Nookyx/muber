@@ -8,11 +8,6 @@ local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
-
 T.test("the Find request row gates muberEats on the selected listing", function()
     local world = T.newWorld()
     local customer = world:addClient("B")
@@ -20,7 +15,7 @@ T.test("the Find request row gates muberEats on the selected listing", function(
     H.injectListings(customer, {
         { name = "Mage One", prices = { SW = 5 } },
     })
-    local ui = openWindow(customer)
+    local ui = H.openWindow(customer)
 
     -- Nothing selected: both request checkboxes stay hidden.
     T.eq(ui.foodCheck.shown, false, "food request hidden with no selection")
@@ -79,7 +74,7 @@ T.test("a ticked Muber Eats rides the request and counts on both sides", functio
     mage.env.Muber.Services.SetMuberEatsPrice("water", "2")
     T.settle(world)
 
-    local ui = openWindow(customer)
+    local ui = H.openWindow(customer)
     ui.mageRows[1]:RunScript("OnClick")
     T.ok(ui.foodCheck.shown, "the food request appears")
     T.ok(ui.waterCheck.shown, "the water request appears")
@@ -95,7 +90,7 @@ T.test("a ticked Muber Eats rides the request and counts on both sides", functio
 
     -- The driver sees the muberEats on the request row and accepting
     -- counts them alongside the portal.
-    local mageUI = openWindow(mage)
+    local mageUI = H.openWindow(mage)
     mageUI:SelectTab("portals")
     T.ok(mageUI.requestRows[1].shown, "the request lands on My Portals")
     T.ok(mageUI.requestRows[1].label.text:find("food", 1, true), "the row names the food request")
@@ -183,7 +178,7 @@ T.test("the driver note editor commits on focus loss", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     T.ok(ui.noteEdit, "the note editor exists on My Portals")
@@ -231,7 +226,7 @@ T.test("the Find tab shows each driver's note in the Note column", function()
         { name = "Mage One", prices = { SW = 5 } },
         { name = "Mage Two", prices = { SW = 3 }, note = "Back alley teleports" },
     })
-    local ui = openWindow(customer)
+    local ui = H.openWindow(customer)
 
     -- The note line above the request box is gone; the column replaced it.
     T.eq(ui.noteText, nil, "the note line above the request box is gone")
@@ -263,7 +258,7 @@ T.test("a max-length note renders in full, never truncated", function()
     H.injectListings(customer, {
         { name = "Mage One", prices = { SW = 5 }, note = ("x"):rep(48) },
     })
-    local ui = openWindow(customer)
+    local ui = H.openWindow(customer)
     local text = ui.mageRows[1].noteText.text
     T.eq(text, ("x"):rep(48), "the wire-max note renders in full: " .. tostring(text))
     T.clean(world)
@@ -279,7 +274,7 @@ T.test("the Find row toggle adds and removes favorites", function()
         { name = "Mage One", prices = { SW = 5 } },
         { name = "Mage Two", prices = { SW = 3 } },
     })
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local Services = client.env.Muber.Services
     local Util = client.env.Muber.Util
     local key = Util.NameKey("Mage One")
@@ -316,7 +311,7 @@ T.test("the Find tab bottom carries the manual sentence", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     T.ok(ui.manualNote, "the Find tab carries the manual note handle")
     T.ok(ui.manualNote.text:find("Portal casting, grouping, and payment remain manual.", 1, true),
@@ -338,7 +333,7 @@ T.test("the request box carries a golden Select Portal label on row two", functi
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     -- Row one is the driver line; row two carries the two gold column headings.
     T.eq(ui.selectedInfo.points[1][5], -466, "the driver line stays on row one")

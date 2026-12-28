@@ -7,16 +7,11 @@ local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
-
 T.test("selecting a row shows the portal check list, unchecked until a portal is picked", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     H.injectListings(client, {
         { name = "Test A", prices = { SW = 5, IF = 3 } },
@@ -75,7 +70,7 @@ T.test("the Request Portal button stays visible but disabled until a portal is c
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     -- No selection: the button is visible but disabled, and the guard
     -- refuses the click as defense.
@@ -104,7 +99,7 @@ T.test("an expired or filtered-out selection clears itself", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local NS = client.env.Muber
 
     H.injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 3 } } })
@@ -156,7 +151,7 @@ T.test("a max-length Forever name renders in full", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     H.injectListings(client, { { name = "AAAAAAAAAAAA BBBBBBBBBBBB", prices = { SW = 5 } } })
     ui:Refresh()
 
@@ -178,7 +173,7 @@ T.test("mage rows list peers and a request round-trips through the window", func
     T.settle(world)
 
     -- The customer opens the window and sees the mage listed.
-    local ui = openWindow(customer)
+    local ui = H.openWindow(customer)
     local row = ui.mageRows[1]
     T.ok(row.shown, "mage row visible")
     T.ok(row.nameText.text:find("Test A", 1, true), "row names the mage")
@@ -194,7 +189,7 @@ T.test("mage rows list peers and a request round-trips through the window", func
     T.eq(#mage.env.MuberDB.incoming, 1, "mage received the request")
 
     -- The mage opens the window: the request waits on the My Portals tab.
-    local mageUI = openWindow(mage)
+    local mageUI = H.openWindow(mage)
     T.ok(mageUI.tabs.portals.countLabel.shown, "the tab counter hints at the pending request")
     mageUI:SelectTab("portals")
     local requestRow = mageUI.requestRows[1]

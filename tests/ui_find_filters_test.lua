@@ -7,11 +7,6 @@ local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
-
 T.test("the Filter row left-aligns with the table headers", function()
     -- The gold Filter label starts at the Mage header x=12 (no indent),
     -- its text vertically centred on the 24px button row; All chains 6px
@@ -20,7 +15,7 @@ T.test("the Filter row left-aligns with the table headers", function()
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(mage)
+    local ui = H.openWindow(mage)
     local NS = mage.env.Muber
     local factionCount = 0
     for _, portal in ipairs(NS.Portals) do
@@ -65,7 +60,7 @@ T.test("the city filter buttons carry their portal code beside the icon", functi
     local world = T.newWorld()
     local mage = world:addClient("H", { spells = HORDE_MAGE_SPELLS, faction = "Horde" })
     T.settle(world)
-    local ui = openWindow(mage)
+    local ui = H.openWindow(mage)
 
     -- filterButtons[1] is "All"; [2..4] are the Horde cities in Portals order.
     T.eq(#ui.filterButtons, 4, "All plus the three Horde portals")
@@ -96,7 +91,7 @@ T.test("the Find tab shows an empty state until a driver is offering", function(
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     T.ok(ui.emptyState.shown, "empty state visible with no listings")
     T.ok(ui.emptyState.text:find("No Drivers are offering portals right now", 1, true),
@@ -117,7 +112,7 @@ T.test("the destination filter narrows the list and preselects the city", functi
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     H.injectListings(client, {
         { name = "SW Mage", prices = { SW = 5 } },
@@ -147,7 +142,7 @@ T.test("the header bubble reports the network state and listing count", function
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     local connected = client.env.Muber.Transport.OnNetwork()
     if connected then
@@ -180,7 +175,7 @@ T.test("the status dot rides inside the header bubble", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     local point = ui.statusDot.points[1]
     T.eq(point[1], "LEFT", "the dot anchors by its left edge")

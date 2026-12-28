@@ -1,14 +1,9 @@
 -- Stats tests: zeroed-stats initialization, corrupt counter
 -- cleaning and the stats tab rows.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 T.test("a database without stats initializes to zeroed stats", function()
     -- A save without the stats root gets the default shape instead of erroring.
@@ -62,7 +57,7 @@ T.test("the stats tab renders provider and rider tables from the counters (/)", 
     } })
     T.settle(world)
 
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("stats")
 
     -- each column becomes a table with a gold header over a
@@ -170,7 +165,7 @@ T.test(" v2: the city table is faction-specific", function()
         },
     } })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("stats")
 
     local function statsText(column)
@@ -217,7 +212,7 @@ T.test(" v3: the city rows align with the icons and the subheader shares the mar
         },
     } })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("stats")
 
     -- The city rows carry no indent: the text starts on the city name.
@@ -255,7 +250,7 @@ T.test("F9: Stats shows acceptance rate and average price earned", function()
     db.stats.provider.gold = 10
     db.stats.rider.requests = 4
     db.stats.rider.accepted = 3
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("stats")
     local texts = {}
     for _, line in ipairs(ui.statsLines.provider) do texts[#texts + 1] = line.text end
@@ -275,7 +270,7 @@ T.test("Stats shows ride history but no On Muber directory entries", function()
     local db = client.env.MuberDB
     NS.State.presence = { seedmage1 = { name = "Seed Mage 1", zone = "Thunder Bluff", level = 60, seen = NS.Util.Now() } }
     db.outgoing = { { mage = "Seed Mage 2", portalCode = "UC", price = 3, status = "Accepted", created = NS.Util.Now() } }
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("stats")
     T.eq(ui.statsExtraHeader.text, "Ride History (latest 10)", "the extra section heads as ride history with its cap")
     local joined = ""

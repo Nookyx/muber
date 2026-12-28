@@ -2,20 +2,15 @@
 -- is a valid first+last name, filter changes clear a selection that
 -- leaves the filtered list, and ride history renders many rows.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 T.test("the seeded short name is a first+last name and the label is wide enough", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
     T.eq(ui.rateLabel.text, "Rate Al Bo:", "the latest accepted ride is a valid first+last short name")
     T.eq(ui.rateLabel:GetWidth(), math.ceil(ui.rateLabel:GetStringWidth()) + 4, "the label width is the measured string width plus padding")
@@ -27,7 +22,7 @@ T.test("the 25-char label keeps clearance from the stars at 10px/char", function
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, sendResult = 12 })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
     ui.rateStars[4]:RunScript("OnClick")
     T.settle(world)
@@ -42,7 +37,7 @@ T.test("a filter change clears a selection that leaves the list, keeps one that 
     local client = world:addClient("Solo")
     T.settle(world)
     local NS = client.env.Muber
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     NS.State.listings = {}
     local function add(name, price, rating)
         NS.State.listings[NS.Util.NameKey(name)] =
@@ -82,7 +77,7 @@ T.test("ride history renders all eight slots when many rides exist", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.MuberDB.outgoing = {}
     for index = 1, 12 do
         client.env.MuberDB.outgoing[#client.env.MuberDB.outgoing + 1] = {
@@ -102,7 +97,7 @@ T.test("the seed plants twenty outgoing rides for the history view", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
     T.eq(#client.env.MuberDB.outgoing, 20, "the seed plants twenty outgoing rides")
     ui:SelectTab("stats")

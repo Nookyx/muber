@@ -1,20 +1,15 @@
 -- Beta.20: the rate label never wraps and the stars hug the actual
 -- name length (computed width, no max-name buffer).
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 T.test("the seeded short name keeps the label on one line with the stars right after it", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
     T.eq(ui.rateLabel.text, "Rate Al Bo:", "the latest accepted ride is the short name")
     T.eq(ui.rateLabel.wordWrap, false, "the rate label never wraps")
@@ -28,7 +23,7 @@ T.test("a maximum-length name shifts the stars right, still one line", function(
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, sendResult = 12 })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
     ui.rateStars[4]:RunScript("OnClick")
     T.settle(world)
@@ -44,7 +39,7 @@ T.test("the Rated label chains off the reset label width", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     client.env.MuberDB.outgoing = { { mage = "Test A", whisperAddress = "Test A", portalCode = "SW",
         price = 1, status = "Accepted", reviewed = true, rating = 3, created = 0 } }
     ui:Refresh()

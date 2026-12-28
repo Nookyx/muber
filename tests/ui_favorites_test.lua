@@ -1,14 +1,9 @@
 -- Favorites tab tests: the list, the private notes, the remove icon and
 -- the scroll clamping (/49/55).
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 T.test("the Favorites tab lists, notes and removes favorites", function()
     local world = T.newWorld()
@@ -18,7 +13,7 @@ T.test("the Favorites tab lists, notes and removes favorites", function()
     local Util = client.env.Muber.Util
     Services.ToggleFavorite("Zed Archer")
     Services.ToggleFavorite("Abel Stone")
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     T.eq(client.env.Muber.Constants.TabIcons.Favorites.Texture,
         client.env.Muber.Constants.FavoriteIcon, "the tab icon is the chocolate box")
@@ -77,7 +72,7 @@ T.test("a mutator Refresh repaints every tab, not just the active one", function
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local Services = client.env.Muber.Services
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("find")
 
     -- The favorite mutator's internal Refresh() runs while Find is the
@@ -101,7 +96,7 @@ T.test("the favorites list scrolls and clamps like the Find list", function()
     T.settle(world)
     local Services = client.env.Muber.Services
     for index = 1, 30 do Services.ToggleFavorite("Fav Driver " .. index) end
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("favorites")
 
     local scroll = ui.favScroll
@@ -145,7 +140,7 @@ T.test("the Favorites tab is a table with a remove icon column", function()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     client.env.Muber.Services.ToggleFavorite("Zed Archer")
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("favorites")
 
     -- Table headers over a hairline divider. adds the Rating/Status
@@ -284,7 +279,7 @@ T.test(" v2: the two-line driver block shows presence, location, rating and offe
     Services.ToggleFavorite("Zed Archer")   -- fresh listing: offering
     Services.ToggleFavorite("Abel Stone")   -- fresh presence only: online
     Services.ToggleFavorite("Kara Vane")    -- nothing known: offline
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("favorites")
 
     -- Rows: alphabetically Abel Stone, Kara Vane, Zed Archer.
@@ -380,7 +375,7 @@ T.test(" v3: the driver block aligns, divides and reads offline in red", functio
     Services.ToggleFavorite("Zed Archer")
     Services.ToggleFavorite("Abel Stone")
     Services.ToggleFavorite("Kara Vane")
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("favorites")
 
     local abel, kara = ui.favRows[1], ui.favRows[2]
@@ -440,7 +435,7 @@ T.test("clicking a favorite's name opens a whisper", function()
         name = "Abel Stone", zone = "Ironforge", seen = NS.Util.Now(),
         whisperAddress = "AbelStone-Realm", prices = {},
     }
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("favorites")
 
     -- Rows sort alphabetically: Abel first, Zed second.
@@ -461,7 +456,7 @@ T.test("F4: offline rating placeholders stay on line one in the palette grey", f
     T.settle(world)
     local NS = client.env.Muber
     client.env.Muber.Services.ToggleFavorite("Abel Stone") -- nothing known: offline
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("favorites")
     local row = ui.favRows[1]
     T.eq(row.ratingText.width, 90, "the rating column fits '(no rating)' on one line")
@@ -479,7 +474,7 @@ T.test("the Favorites filter row sits above the table", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("favorites")
     T.eq(ui.favHeaders[1].points[1][5], -48, "the headers move below the filter row")
     T.eq(ui.favScroll.points[1][5], -71, "the list starts below the headers")
@@ -509,7 +504,7 @@ T.test("Favorites filters by name, online, offering and rating", function()
     NS.State.presence[Util.NameKey("Cleo Presence")] = {
         name = "Cleo Presence", zone = "Ironforge", seen = Util.Now(),
     }
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("favorites")
     local function shownNames()
         local names = {}

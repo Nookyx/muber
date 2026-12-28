@@ -5,14 +5,9 @@
 -- Also pins the Find search Enter submit, checkbox-label anchors,
 -- Muber Eats headers and theme-token dividers.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 local function pick(dropdown, key)
     for _, entry in ipairs(dropdown.entries) do
@@ -28,7 +23,7 @@ T.test("dropdowns are native WowStyle1 buttons with a registered radio menu", fu
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("settings")
     T.eq(ui.themeMenuButton.template, "WowStyle1DropdownTemplate",
         "the theme button uses the shipped native template")
@@ -46,7 +41,7 @@ T.test("picking a dropdown entry saves the value and re-syncs the button", funct
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("settings")
     pick(ui.themeDropdown, "Midnight")
     T.eq(client.env.MuberDB.settings.theme, "Midnight", "the pick persists")
@@ -58,7 +53,7 @@ T.test("the Find price dropdown is native and its pick saves the filter", functi
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     T.eq(ui.priceDropdown.button.template, "WowStyle1DropdownTemplate",
         "the price button uses the native template")
     T.ok(ui.priceDropdown.button.menuRegistered, "the price radio menu registered")
@@ -72,7 +67,7 @@ T.test("dropdown open/close goes through the Menu manager state", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("settings")
     ui.themeDropdown:open()
     T.eq(ui.themeMenuButton.menuOpen, true, "open marks the menu open")
@@ -89,7 +84,7 @@ T.test("the Find search box fires while typing and on Enter without saving it", 
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui.findSearchEdit:SetText("freyja")
     ui.findSearchEdit:RunScript("OnTextChanged", true)
     T.eq(ui.findSearchQuery, "freyja", "typing applies the search text for this session")
@@ -104,7 +99,7 @@ T.test("the MenuUtil callback saves the pick when called as a plain function", f
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("settings")
     T.eq(ui.soundMenuButton.text, "Party Invite", "the sound picker starts on the default kit")
     -- MenuUtil invokes setSelected(data) as a plain function, not a method.
@@ -121,7 +116,7 @@ T.test("Find filter row labels read Filters:, Search and Rating", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     T.eq(ui.filterLabel.text, "Filters:", "the city filter row is labelled Filters:")
     T.eq(ui.searchLabel.text, "Search", "the search field is labelled Search")
     T.eq(ui.ratingLabel.text, "Rating", "the rating dropdown carries a label")
@@ -134,7 +129,7 @@ T.test("Settings Theme label centers on the dropdown and section spacing is one 
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("settings")
     T.eq(ui.themeLabel.points[1][1], "LEFT", "the Theme label anchors LEFT, the midpoint-centering rule")
     T.eq(ui.themeLabel.points[1][2], ui.themeMenuButton, "the Theme label anchors to the dropdown button")
@@ -162,7 +157,7 @@ T.test("/122: Portal Service is capitalized and there is no Accept all", functio
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
     T.ok(ui.portalStateLabel.text:find("Portal Service:", 1, true), "the status line reads Portal Service:")
     T.eq(ui.acceptAllButton, nil, "the Accept all button is gone")
@@ -174,7 +169,7 @@ T.test("My Portals portal block sits lower and the Offer/Price headers do not co
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     T.eq(ui.portalHeaders[1].points[1][5], -422, "the portal headers sit 48px lower than before")
     T.eq(ui.portalHeaders[2].points[1][5], -422, "the Offer header moves with the portal headers")
     T.eq(ui.portalHeaders[2].points[1][4], 244, "the Offer header stays over its column")
@@ -191,7 +186,7 @@ T.test("filter checkbox labels carry exactly one anchor, to the checkbox", funct
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     local pairs_ = {
         { label = ui.findHereOnlyLabel, check = ui.findHereOnlyCheck },
         { label = ui.findFavFirstLabel, check = ui.findFavFirstCheck },
@@ -209,7 +204,7 @@ T.test("Muber Eats carries Offer and Price headers; the away preset is gone", fu
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
     T.eq(#ui.eatsHeaders, 2, "the Muber Eats column carries two headers")
     T.eq(ui.eatsHeaders[1].text, "Offer", "the first Muber Eats header is Offer")
@@ -223,7 +218,7 @@ T.test("a theme pick repaints the dividers through the Hairline token", function
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
     T.eq(ui.portalHeaderDivider.colorTexture[1], 1, "Classic dividers are white")
     ui:SelectTab("settings")

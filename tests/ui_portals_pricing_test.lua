@@ -7,16 +7,11 @@ local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
-
 T.test("price boxes show the default state, own prices and the reset path", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
     local sw = ui.portalRows[1]
 
@@ -65,7 +60,7 @@ T.test("the price box filters input to a decimal gold amount", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
     local sw = ui.portalRows[1]
 
@@ -101,7 +96,7 @@ T.test("the default price box commits the new default on focus loss", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     T.eq(client.env.MuberDB.defaultPrice, 1, "default price starts at 1")
@@ -128,7 +123,7 @@ T.test("the Set default button is gone and focus loss still commits", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     T.eq(ui.defaultPriceButton, nil, "the Set default button is gone")
@@ -162,7 +157,7 @@ T.test("the default price and the free-portals check share one left-column line"
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     local coin = ui.defaultPriceCoin
@@ -205,7 +200,7 @@ T.test("the free checkbox hides the price boxes behind a green FREE label", func
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
     local sw = ui.portalRows[1]
 
@@ -237,7 +232,7 @@ T.test("the free portals label centers vertically on its checkbox", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     T.ok(ui.freePortalsLabel, "the label is stored for anchoring")
@@ -255,7 +250,7 @@ T.test("every gold price box is 40px wide and the portal row reflows", function(
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
     local sw = ui.portalRows[1]
 
@@ -286,7 +281,7 @@ T.test("every gold g renders in the shared gold triple", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     local gold = client.env.Muber.Constants.GoldColor
@@ -331,7 +326,7 @@ T.test("a portal priced at 0 shows FREE in the g suffix's place, undimmed", func
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
     local sw = ui.portalRows[1]
 

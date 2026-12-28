@@ -3,14 +3,9 @@
 -- ui_portals_test.lua; the helpers are duplicated here on purpose so
 -- the files stay independent.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
-
-local function openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
-end
 
 local function ownPortals(client)
     local result = {}
@@ -31,7 +26,7 @@ T.test("portal rows carry icons, offer checks and explain unlearned portals", fu
     local world = T.newWorld()
     local learner = world:addClient("Learner", { spells = { 10059 } }) -- only Stormwind
     T.settle(world)
-    local ui = openWindow(learner)
+    local ui = H.openWindow(learner)
     ui:SelectTab("portals")
 
     local own = ownPortals(learner)
@@ -98,7 +93,7 @@ T.test("horde portal rows are compact: three own-faction rows, no holes", functi
     local world = T.newWorld()
     local horde = world:addClient("H", { faction = "Horde" })
     T.settle(world)
-    local ui = openWindow(horde)
+    local ui = H.openWindow(horde)
     ui:SelectTab("portals")
 
     T.eq(#ui.portalRows, 3, "only own-faction portals get rows")
@@ -118,7 +113,7 @@ T.test("the offer rows sit in the right column beside the portal rows", function
     local world = T.newWorld()
     local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(mage)
+    local ui = H.openWindow(mage)
     ui:SelectTab("portals")
 
     -- moved the Muber Eats rows to the right column beside
@@ -185,7 +180,7 @@ T.test("the divider spans the portal rows and stops above the free line", functi
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     -- The vertical hairline separates the portal rows from the Muber Eats
@@ -205,7 +200,7 @@ T.test("the driver note row carries its icon and a cap-sized field", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     -- The note row harmonizes with the rest of the tab: the 24px icon on the
@@ -238,7 +233,7 @@ T.test("both portal tables carry yellow headers over a hairline divider", functi
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     -- Find tab: the column headers sit over the list, yellow, with a
     -- hairline divider below them (the in-list section headers group
@@ -296,7 +291,7 @@ T.test("the portal-row and rune icons harmonize their sizes", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     -- The portal-row icon: 24px, anchored 2px in from the holder's left
@@ -329,7 +324,7 @@ T.test("every My Portals icon is 24px and the left column aligns", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
     -- Size: every icon harmonized to 24px.
@@ -371,7 +366,7 @@ T.test("the request box is a hairline border with padded content", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = openWindow(client)
+    local ui = H.openWindow(client)
 
     local box = ui.requestBox
     T.ok(box, "the request section carries a box handle")
