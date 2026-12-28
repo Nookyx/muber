@@ -533,7 +533,7 @@ function UI:RefreshFind()
             if UtilMod.MuberEatsIsFree(price) then
                 cell.price:SetText(ThemeMod.PositiveCode() .. "FREE|r")
             else
-                cell.price:SetText(ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r")
+                cell.price:SetText(UtilMod.FormatGoldText(price))
             end
             cell.price:Show()
         end

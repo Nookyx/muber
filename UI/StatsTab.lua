@@ -159,7 +159,7 @@ function UI:RefreshStats()
     -- bundled star for reviews, the conjured-food icon for Muber Eats.
     local providerLines = {
         { text = "Accepted portals: " .. StatsCount(provider.portals), atlas = factionAtlas },
-        { text = "Gold earned: " .. ConstantsMod.GoldCode .. UtilMod.FormatGold(provider.gold) .. "g|r",
+        { text = "Gold earned: " .. UtilMod.FormatGoldText(provider.gold),
             icon = ConstantsMod.CoinIcon },
     }
     -- Average price earned: confirmed gold over accepted portals. A
@@ -167,8 +167,7 @@ function UI:RefreshStats()
     local portalsDone = tonumber(provider.portals) or 0
     if portalsDone > 0 then
         providerLines[#providerLines + 1] = {
-            text = "Average price earned: " .. ConstantsMod.GoldCode ..
-                UtilMod.FormatGold((tonumber(provider.gold) or 0) / portalsDone) .. "g|r",
+            text = "Average price earned: " .. UtilMod.FormatGoldText((tonumber(provider.gold) or 0) / portalsDone),
             icon = ConstantsMod.CoinIcon,
         }
     end
@@ -193,7 +192,7 @@ function UI:RefreshStats()
                 providerLines[#providerLines + 1] = {
                     text = portal.name .. ": " ..
                         StatsCount(portals) .. " " .. Plural(portals, "portal") ..
-                        ", " .. ConstantsMod.GoldCode .. UtilMod.FormatGold((row and row.gold) or 0) .. "g|r",
+                        ", " .. UtilMod.FormatGoldText((row and row.gold) or 0),
                     icon = portal.icon,
                 }
             end
@@ -210,7 +209,7 @@ function UI:RefreshStats()
     local riderLines = {
         { text = "Requests sent: " .. StatsCount(rider.requests), icon = ConstantsMod.NoteIcon },
         { text = "Accepted: " .. StatsCount(rider.accepted), atlas = ConstantsMod.PresenceDots.Online },
-        { text = "Gold spent: " .. ConstantsMod.GoldCode .. UtilMod.FormatGold(rider.gold) .. "g|r",
+        { text = "Gold spent: " .. UtilMod.FormatGoldText(rider.gold),
             icon = ConstantsMod.CoinIcon },
         { text = "Muber Eats requested: " .. StatsCount(rider.muberEatsRequested),
             icon = ConstantsMod.MuberEatsIcons.Food },
@@ -230,7 +229,7 @@ function UI:RefreshStats()
                         StatsCount(row and row.requests) .. " " ..
                         Plural(tonumber(row and row.requests) or 0, "request") ..
                         ", " .. StatsCount(row and row.accepted) .. " accepted, " ..
-                        ConstantsMod.GoldCode .. UtilMod.FormatGold((row and row.gold) or 0) .. "g|r",
+                        UtilMod.FormatGoldText((row and row.gold) or 0),
                     icon = portal.icon,
                 }
             end

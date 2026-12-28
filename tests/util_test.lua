@@ -68,6 +68,8 @@ T.test("FormatGold renders integers plainly and fractions with two decimals", fu
     T.eq(util.FormatGold(1.25), "1.25")
     T.eq(util.FormatGold(1234.5), "1234.50")
     T.eq(util.FormatGold(nil), "?", "a missing price renders as a placeholder")
+    T.eq(util.FormatGoldText(5), "|cffffd1005g|r", "FormatGoldText prefixes the gold code")
+    T.eq(util.FormatGoldText(0.5), "|cffffd1000.50g|r", "FormatGoldText keeps two decimals")
     T.clean(world)
 end)
 

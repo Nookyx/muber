@@ -51,6 +51,30 @@ function Util.Print(message)
     end
 end
 
+-- Seconds since boot (GetTime), falling back to the epoch clock
+-- when the client has no GetTime. Internal pacing in Net code
+-- uses this; never mix it with Util.Now() in one comparison.
+function Util.BootTime()
+    if type(GetTime) == "function" then
+        local ok, value = pcall(GetTime)
+        value = ok and Util.Num(value, 0) or nil
+        if value then return value end
+    end
+    return Util.Now()
+end
+
+-- Whether the client currently locks chat messaging (throttle or
+-- lockdown): sends must defer, not fire. Guarded like every
+-- optional client surface; a failed query reads as unlocked.
+function Util.ChatMessagingLocked()
+    local api = C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    if type(api) == "function" then
+        local ok, result = pcall(api)
+        if ok then return result == true end
+    end
+    return false
+end
+
 function Util.Now()
     if type(time) == "function" then
         local ok, value = pcall(time)
@@ -298,6 +322,13 @@ function Util.FormatGold(amount)
     if not number then return "?" end
     if number == math.floor(number) then return tostring(math.floor(number)) end
     return string.format("%.2f", number)
+end
+
+-- The coloured display form of a gold amount (gold prefix,
+-- FormatGold digits, "g" suffix, reset), the one form every
+-- price label renders.
+function Util.FormatGoldText(amount)
+    return ConstantsMod.GoldCode .. Util.FormatGold(amount) .. "g|r"
 end
 
 -- The one free-price rule for Muber Eats: the stored price reads free

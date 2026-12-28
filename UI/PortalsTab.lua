@@ -760,7 +760,7 @@ function UI:RefreshPortals()
             if UtilMod.MuberEatsIsFree(request.price or 0) then
                 priceText = ThemeMod.PositiveCode() .. "FREE|r"
             else
-                priceText = ConstantsMod.GoldCode .. UtilMod.FormatGold(request.price or 0) .. "g|r"
+                priceText = UtilMod.FormatGoldText(request.price or 0)
             end
             -- A request that carried a Muber Eats flag names each eat
             -- with the driver's own price, so the driver knows what to
@@ -771,7 +771,7 @@ function UI:RefreshPortals()
                 if UtilMod.MuberEatsIsFree(price) then
                     return " + " .. label .. " " .. ThemeMod.PositiveCode() .. "FREE|r"
                 end
-                return " + " .. label .. " " .. ConstantsMod.GoldCode .. UtilMod.FormatGold(tonumber(price)) .. "g|r"
+                return " + " .. label .. " " .. UtilMod.FormatGoldText(tonumber(price))
             end
             local muberEatsNote = ""
             local total = request.price or 0
@@ -792,7 +792,7 @@ function UI:RefreshPortals()
             if UtilMod.MuberEatsIsFree(total) then
                 totalText = "  Total: " .. ThemeMod.PositiveCode() .. "FREE|r"
             else
-                totalText = "  Total: " .. ConstantsMod.GoldCode .. UtilMod.FormatGold(total) .. "g|r"
+                totalText = "  Total: " .. UtilMod.FormatGoldText(total)
             end
             -- Mage blue on the customer name, like every other
             -- list that identifies a mage.

@@ -325,7 +325,7 @@ function UI:RefreshFindRequestPanel(selected)
             entry.icon:Show()
             entry.label:SetText(portal.name .. " (" ..
                 (price == 0 and ThemeMod.PositiveCode() .. "FREE|r"
-                    or (ConstantsMod.GoldCode .. UtilMod.FormatGold(price) .. "g|r")) .. ")")
+                    or UtilMod.FormatGoldText(price)) .. ")")
             entry.label:Show()
             entry.portalCode = portal.code
             SetControlTooltip(entry.check, "Request a portal to " .. portal.name .. ".")
@@ -360,7 +360,7 @@ function UI:RefreshFindRequestPanel(selected)
         -- state never hides behind an unexplained zero.
         self.findFoodLabel:SetText("Food (" ..
             (UtilMod.MuberEatsIsFree(selected.food) and ThemeMod.PositiveCode() .. "FREE|r"
-                or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.food) .. "g|r")) .. ")")
+                or UtilMod.FormatGoldText(selected.food)) .. ")")
         self.findFoodLabel:Show()
         self.foodCheck:ClearAllPoints()
         self.foodCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", EATS_COLUMN_X, self.requestRowTop - eatsRow * PORTAL_ROW_PITCH)
@@ -381,7 +381,7 @@ function UI:RefreshFindRequestPanel(selected)
         self.findWaterIcon:Show()
         self.findWaterLabel:SetText("Water (" ..
             (UtilMod.MuberEatsIsFree(selected.water) and ThemeMod.PositiveCode() .. "FREE|r"
-                or (ConstantsMod.GoldCode .. UtilMod.FormatGold(selected.water) .. "g|r")) .. ")")
+                or UtilMod.FormatGoldText(selected.water)) .. ")")
         self.findWaterLabel:Show()
         self.waterCheck:ClearAllPoints()
         self.waterCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", EATS_COLUMN_X, self.requestRowTop - eatsRow * PORTAL_ROW_PITCH)

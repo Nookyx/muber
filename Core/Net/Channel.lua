@@ -30,12 +30,7 @@ local defaultChannels = {
 }
 
 local function Now()
-    if type(GetTime) == "function" then
-        local ok, value = pcall(GetTime)
-        value = ok and UtilMod.Num(value, 0) or nil
-        if value then return value end
-    end
-    return UtilMod.Now()
+    return UtilMod.BootTime()
 end
 
 local function ResolveChannel()
@@ -120,10 +115,7 @@ local function KeepAfterGameChannels()
     local swap = C_ChatInfo and C_ChatInfo.SwapChatChannelsByChannelIndex
     -- Chat-channel reordering changes protected chat state on some clients.
     -- Defer it while combat lockdown is active and try again on the next tick.
-    if type(InCombatLockdown) == "function" then
-        local ok, locked = pcall(InCombatLockdown)
-        if ok and locked then return end
-    end
+    if not UtilMod.CanMutateUI() then return end
     if type(swap) ~= "function" or slotSwaps >= 40 or moving then return end
     local ours = ResolveChannel()
     if not ours then return end

@@ -61,22 +61,11 @@ local THROTTLED = { [3] = true, [8] = true }
 local CHAT_LOCKED = 11
 local holdUntil = 0
 local function Now()
-    if type(GetTime) == "function" then
-        local ok, value = pcall(GetTime)
-        value = ok and UtilMod.Num(value, 0) or nil
-        if value then return value end
-    end
-    return UtilMod.Now()
+    return UtilMod.BootTime()
 end
 
 local function IsLocked()
-    if Now() < holdUntil then return true end
-    local api = C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
-    if type(api) == "function" then
-        local ok, result = pcall(api)
-        if ok then return result == true end
-    end
-    return false
+    return Now() < holdUntil or UtilMod.ChatMessagingLocked()
 end
 
 local function RestrictionFlag()

@@ -28,15 +28,6 @@ end
 -- stays on the addon outbox. While chat messaging is locked the note is
 -- skipped, not queued: the outbox defers and retries the booking on its own,
 -- and a late plain chat would arrive out of order.
-local function ChatMessagingLocked()
-    local api = C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
-    if type(api) == "function" then
-        local ok, result = pcall(api)
-        if ok then return result == true end
-    end
-    return false
-end
-
 -- the auto-invite on accept. C_PartyInfo.InviteUnit is the published
 -- entry point; the legacy global is the fallback where the namespace is
 -- missing. Wrapped in pcall (the client refuses invites in some contexts)
@@ -67,7 +58,7 @@ end
 local function ChatWhisper(target, text)
     if type(target) ~= "string" or target == "" then return end
     if type(text) ~= "string" or text == "" then return end
-    if ChatMessagingLocked() then return end
+    if UtilMod.ChatMessagingLocked() then return end
     if type(SendChatMessage) ~= "function" then return end
     pcall(SendChatMessage, text, "WHISPER", nil, target)
 end
