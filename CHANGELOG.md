@@ -7,6 +7,10 @@
   out, so riders are not sent to a driver who cannot cast. It resumes
   on its own when you buy more runes, and a Settings switch turns
   the guard off.
+- A portal request now shows as Queued until the client actually
+  accepts the send, instead of claiming "sent" the moment it enters
+  the outbox; a failed send drops the request instead of leaving a
+  false Pending row. No wire change.
 
 ## 0.20.1-beta.10
 

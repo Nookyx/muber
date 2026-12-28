@@ -458,24 +458,44 @@ function Bookings.RequestPortal(mage, portalCode, muberEats)
         if food or water then quotedEatsPrices = { food = food, water = water } end
     end
     local target = listing.whisperAddress or listing.name
-    local sent, transport = TransportMod.SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R"), "ADDON"
+    -- The record starts Queued and only advances to Pending when the
+    -- outbox accepts the send: enqueue success is not delivery, so a
+    -- deferred or hard-failed request never claims to be sent. The
+    -- record is inserted before the send because FlushQueue can fire
+    -- the delivery callback synchronously.
+    local request = {
+        mage = listing.name, whisperAddress = target, portalCode = portalCode, price = price, transport = "ADDON",
+        muberEats = muberEats, quotedEatsPrices = quotedEatsPrices, status = "Queued", created = UtilMod.Now(),
+    }
+    table.insert(MuberDB.outgoing, 1, request)
+    TrimRequests()
+    local function dropQueuedRecord()
+        for index, candidate in ipairs(MuberDB.outgoing) do
+            if candidate == request then table.remove(MuberDB.outgoing, index) break end
+        end
+    end
+    local sent = TransportMod.SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R", function()
+        request.status, request.updated = "Pending", UtilMod.Now()
+        PortalServicesMod.BumpStats("rider", "requests", portalCode)
+        if muberEats then PortalServicesMod.BumpStats("rider", "muberEatsRequested", portalCode) end
+        UtilMod.Print("Portal request sent to " .. UtilMod.ShortName(mage) .. ".")
+        -- A short friendly note so the mage knows the destination and
+        -- the total the requester pays (portal plus requested eats).
+        -- Plain chat, never the booking path.
+        ChatWhisper(target, "Hi! I'd like a portal to " .. portal.name .. ". Happy to pay " ..
+            UtilMod.FormatGold(RequestTotal(price, muberEats, listing.food, listing.water)) .. "g.")
+        NS.Mod("UI.MainFrame"):Refresh()
+    end, function(reason)
+        dropQueuedRecord()
+        UtilMod.Print("Portal request to " .. UtilMod.ShortName(mage) ..
+            " could not be sent" .. (reason and (": " .. tostring(reason)) or "") .. ". It has not been sent.")
+        NS.Mod("UI.MainFrame"):Refresh()
+    end)
     if not sent then
+        dropQueuedRecord()
         UtilMod.Print("Portal request could not be sent through Muber's addon-message outbox. Try again when addon messaging is available.")
         return false
     end
-    table.insert(MuberDB.outgoing, 1, {
-        mage = listing.name, whisperAddress = target, portalCode = portalCode, price = price, transport = transport,
-        muberEats = muberEats, quotedEatsPrices = quotedEatsPrices, status = "Pending", created = UtilMod.Now(),
-    })
-    TrimRequests()
-    PortalServicesMod.BumpStats("rider", "requests", portalCode)
-    if muberEats then PortalServicesMod.BumpStats("rider", "muberEatsRequested", portalCode) end
-    UtilMod.Print("Portal request sent to " .. UtilMod.ShortName(mage) .. ".")
-    -- A short friendly note so the mage knows the destination and
-    -- the total the requester pays (portal plus requested eats).
-    -- Plain chat, never the booking path.
-    ChatWhisper(target, "Hi! I'd like a portal to " .. portal.name .. ". Happy to pay " ..
-        UtilMod.FormatGold(RequestTotal(price, muberEats, listing.food, listing.water)) .. "g.")
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
