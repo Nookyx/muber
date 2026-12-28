@@ -155,6 +155,24 @@ local function CreateRequestRow(scrollChild, index)
     return rowHolder
 end
 
+-- Decline opens a reason menu instead of declining outright: one
+-- entry per code, following the guarded context-menu pattern in
+-- Widgets. Without MenuUtil the button declines with the Other
+-- default, so it never becomes a dead button.
+local function OpenDeclineMenu(row, item)
+    if type(MenuUtil) ~= "table" or type(MenuUtil.CreateContextMenu) ~= "function" then
+        ServicesMod.ReplyToRequest(item, false)
+        return
+    end
+    MenuUtil.CreateContextMenu(row.decline, function(_, rootDescription)
+        for _, reason in ipairs(ConstantsMod.DeclineReasons) do
+            rootDescription:CreateButton(reason.code, function()
+                ServicesMod.ReplyToRequest(item, false, reason.code)
+            end)
+        end
+    end)
+end
+
 -- Built once from UI:Show() through the addTab closure, which registers
 -- the tab and returns its content frame. The Mage-only branch stays a
 -- build-time branch here (class cannot change during a session).
@@ -951,7 +969,7 @@ function UI:RefreshPortals()
             row.cancel:Hide()
             row.complete:Hide()
             row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
-            row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
+            row.decline:SetScript("OnClick", SafeClick(function() OpenDeclineMenu(row, item) end))
             SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")
             SetControlTooltip(row.decline, "Decline this portal request.")
             ShowWhenFree(row.accept)

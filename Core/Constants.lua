@@ -18,6 +18,16 @@ NS.RequestLimit = 25
 NS.RequestTTL = 300 -- unanswered New/Pending requests age out this long after creation; Accepted rides never expire on it
 NS.MaxAddonMessageLength = 250
 NS.NoteMaxChars = 48 -- the driver note's text cap (input box and SanitizeNote).
+-- Decline reasons for the N packet, in menu order: the driver picks a
+-- code, the rider sees the display text. Other is the fallback for a
+-- missing or invalid code.
+NS.DeclineReasons = {
+    { code = "Busy", display = "Busy" },
+    { code = "Wrong zone", display = "Wrong zone" },
+    { code = "No runes", display = "No runes" },
+    { code = "Changed mind", display = "Changed mind" },
+    { code = "Other", display = "Driver declined" },
+}
 NS.ZoneMaxChars = 48 -- zone name cap; a longer zone truncates to this and never errors.
 NS.PriceMaxGold = 9.99 -- highest gold price; portals run single-digit gold or sub-gold cents.
 NS.Network = {
@@ -419,6 +429,7 @@ Constants.RequestLimit = NS.RequestLimit
 Constants.RequestTTL = NS.RequestTTL
 Constants.MaxAddonMessageLength = NS.MaxAddonMessageLength
 Constants.NoteMaxChars = NS.NoteMaxChars
+Constants.DeclineReasons = NS.DeclineReasons
 Constants.ZoneMaxChars = NS.ZoneMaxChars
 Constants.PriceMaxGold = NS.PriceMaxGold
 Constants.Network = NS.Network

@@ -163,6 +163,39 @@ local function SamePlayer(a, b)
     return UtilMod.NameKey(UtilMod.ShortName(a)) == UtilMod.NameKey(UtilMod.ShortName(b))
 end
 
+-- Decline reasons ride N field 4 as fixed codes, but the same packet
+-- also carries the free-text reasons SendUnavailable sends. A known
+-- code displays its mapped text, a known unavailable reason prints
+-- verbatim, and anything else is a broken or forged decline.
+local UNAVAILABLE_REASONS = {
+    ["Different faction"] = true,
+    ["Destination not available for your faction"] = true,
+    ["Driver is offline"] = true,
+    ["No Runes of Portals"] = true,
+    ["Portal not listed"] = true,
+}
+
+local function DeclineCodeOrDefault(reasonCode)
+    for _, reason in ipairs(ConstantsMod.DeclineReasons) do
+        if reason.code == reasonCode then return reason.code end
+    end
+    return "Other"
+end
+
+local function IsDeclineCode(reason)
+    for _, entry in ipairs(ConstantsMod.DeclineReasons) do
+        if entry.code == reason then return true end
+    end
+    return false
+end
+
+local function DeclineDisplay(reason)
+    for _, entry in ipairs(ConstantsMod.DeclineReasons) do
+        if entry.code == reason then return entry.display end
+    end
+    return "Driver declined"
+end
+
 local function UpdateOutgoing(sender, status, portalCode, reason)
     for _, request in ipairs(MuberDB.outgoing) do
         if SamePlayer(request.driver, sender) and request.portalCode == portalCode and
@@ -175,7 +208,13 @@ local function UpdateOutgoing(sender, status, portalCode, reason)
                 PortalServicesMod.BumpStats("rider", "accepted", request.portalCode)
                 UtilMod.Print(UtilMod.ShortName(sender) .. " accepted. Join their party or invite them so they can open the portal.")
             elseif status == "Declined" then
-                UtilMod.Print(UtilMod.ShortName(sender) .. " cannot provide that portal: " .. tostring(reason or "unavailable") .. ".")
+                if IsDeclineCode(reason) then
+                    UtilMod.Print(UtilMod.ShortName(sender) .. " declined that portal: " .. DeclineDisplay(reason) .. ".")
+                elseif UNAVAILABLE_REASONS[reason] then
+                    UtilMod.Print(UtilMod.ShortName(sender) .. " cannot provide that portal: " .. tostring(reason) .. ".")
+                else
+                    UtilMod.Print(UtilMod.ShortName(sender) .. " declined that portal: Driver declined.")
+                end
             end
             NS.Mod("UI.MainFrame"):RequestRefresh()
             return true
@@ -566,7 +605,7 @@ function Bookings.RequestPortal(driver, portalCode, muberEats)
     return true
 end
 
-function Bookings.ReplyToRequest(requestOrIndex, accept)
+function Bookings.ReplyToRequest(requestOrIndex, accept, reasonCode)
     local request
     if type(requestOrIndex) == "table" then
         request = requestOrIndex
@@ -581,11 +620,12 @@ function Bookings.ReplyToRequest(requestOrIndex, accept)
     end
     if not request or request.status ~= "New" then return false end
 
-    local fields
+    local fields, declineCode
     if accept then
         fields = { "A", ConstantsMod.ProtocolVersion, request.portalCode }
     else
-        fields = { "N", ConstantsMod.ProtocolVersion, request.portalCode, "Driver declined" }
+        declineCode = DeclineCodeOrDefault(reasonCode)
+        fields = { "N", ConstantsMod.ProtocolVersion, request.portalCode, declineCode }
     end
     -- The booking state advances only when the reply is actually
     -- accepted by the client (delivery callback), never on enqueue:
@@ -629,7 +669,7 @@ function Bookings.ReplyToRequest(requestOrIndex, accept)
                 UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. " but the invite could not be sent; invite them manually.")
             end
         else
-            UtilMod.Print("Declined " .. UtilMod.ShortName(rider) .. "'s request.")
+            UtilMod.Print("Declined " .. UtilMod.ShortName(rider) .. "'s request (" .. declineCode .. ").")
         end
         NS.Mod("UI.MainFrame"):Refresh()
     end)

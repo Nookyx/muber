@@ -710,8 +710,8 @@ function Services.RequestPortal(driver, portalCode, muberEats)
     return NS.Mod("Services.Bookings").RequestPortal(driver, portalCode, muberEats)
 end
 
-function Services.ReplyToRequest(requestOrIndex, accept)
-    return NS.Mod("Services.Bookings").ReplyToRequest(requestOrIndex, accept)
+function Services.ReplyToRequest(requestOrIndex, accept, reasonCode)
+    return NS.Mod("Services.Bookings").ReplyToRequest(requestOrIndex, accept, reasonCode)
 end
 
 function Services.HasCancellableBooking(sender, portalCode)

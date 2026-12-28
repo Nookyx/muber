@@ -384,3 +384,13 @@ Combined with section 31: the same seed build carries both features.
       turning it back on restores them. (Two-client chime proof
       needs a whisper-capable second client; blocked on the trial
       account, so the offline tests carry the A/N round-trip.)
+
+## 33. Decline reasons (MUB-140, pending in-game)
+
+- [ ] Offer Rides, seeded pending request: clicking Decline opens a
+      menu with five reasons (Busy, Wrong zone, No runes, Changed mind,
+      Other); picking one prints the driver line with that code in
+      parentheses and the row leaves the active list.
+- [ ] Two-client request declined with a code: the rider hears
+      "declined that portal: <code>." (or "Driver declined" for
+      Other). Blocked on a whisper-capable second client.

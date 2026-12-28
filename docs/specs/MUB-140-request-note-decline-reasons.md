@@ -1,8 +1,9 @@
 # MUB-140: decline reasons
 
-Status: **open**. The rider request note was dropped; decline
-reasons remain. The picker is decided: Decline opens a reason
-menu. Implementation has not started.
+Status: **awaiting confirmation**. The rider request note was
+dropped; decline reasons remain. The picker is decided: Decline
+opens a reason menu. Implemented and offline-tested; in-game proof
+is outstanding (VERIFICATION.md section 33).
 
 ## Requirement
 
@@ -12,8 +13,8 @@ of the rider receiving a bare `Driver declined`.
 ## Grounded current behavior
 
 - Declines send `{"N", version, portalCode, "Driver declined"}`
-  (`Services/Bookings.lua:518-522`), and `UpdateOutgoing`
-  (`Services/Bookings.lua:166-176`) stores and prints whatever
+  (`Services/Bookings.lua:584-589`), and `UpdateOutgoing`
+  (`Services/Bookings.lua:166-182`) stores and prints whatever
   reason arrives.
 - Automatic refusals already use specific free-text reasons from
   `SendUnavailable` (`Services/Bookings.lua:79-82`): different
@@ -26,7 +27,7 @@ of the rider receiving a bare `Driver declined`.
 - The request packet `R` takes fields 1 to 5 for kind, version,
   portal code, price, and faction, field 6 for the Muber Eats
   flag, and fields 7 and 8 for the quoted food and water prices
-  when eats are requested (`Services/Bookings.lua:449-459`,
+  when eats are requested (`Services/Bookings.lua:497-525`,
   parsed at `Services/Bookings.lua:91-108`). There is no rider
   note field, and none is planned.
 
@@ -40,7 +41,8 @@ are not allowed, so a decline cannot carry abuse or spam.
 
 Picker: the Decline button stays a plain button, and clicking it
 opens a `MenuUtil` context menu with one entry per code, following
-the Find-tab row context-menu pattern (`UI/FindRows.lua:67-74`).
+the guarded context-menu pattern in `UI/Widgets.lua:65-72` (used
+by the Find-tab row at `UI/FindRows.lua:66-68`).
 Picking an entry declines with that code. The handler is rewired
 on every refresh like Accept, so no stale row closure is possible,
 and the row geometry is untouched. Without
