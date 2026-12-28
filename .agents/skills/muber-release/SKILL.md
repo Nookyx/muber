@@ -40,10 +40,66 @@ is broken and the maintainer explicitly approves the fallback.
 
 ## 1. Version and changelog
 
+### Split decision: bump kind and starting point
+
+Answer both questions before bumping; if either is ambiguous, ask the
+maintainer first (AGENTS.md rule 1) and do not guess. Record the
+classification in the release work only, never in a code comment.
+
+**Starting point** is the last *published* release, not the TOC when a
+local release is in flight. If an unpublished §2b local release is in
+flight, first decide keep or supersede: keep means no bump at all;
+supersede means a fresh §1 bump from the last published release, with
+the draft section merged into the new one. Otherwise the starting
+point is the newest published GitHub release tag. If every published
+tag is suffixed, the starting point is a prerelease, even if the work
+is ready to go stable.
+
+**Channels are alpha and beta only.** CurseForge has exactly three
+release types, `alpha`, `beta`, and `release` (verified against the
+CurseForge Upload API and File Release Types support docs). Automatic
+packaging sets the type from the tag name alone: a tag containing
+`alpha` becomes an alpha file, a tag containing `beta` becomes a beta
+file, and any other tag becomes a `release` file. Alpha and beta files
+sync to the CurseForge App only for users who opt into them; a
+`release` file syncs by default. Do not use RC: a `-rc` tag would be
+imported by the webhook as a stable `release` file even though GitHub
+marks it a prerelease, so the candidate would ship as the default
+download. Beta is this project's release-candidate stage. Promote to
+stable by dropping the suffix.
+
+**Bump kind**, judged on the delta since the starting point:
+
+- **Major**: breaking against a stable contract: a protocol-version
+  bump that drops the previous stable, a saved-variable reset that
+  needs a fresh install, or removal of core behaviour. Only for
+  releases at or above `1.0.0`.
+- **Minor**: a new backward-compatible player feature or behaviour.
+  Before `1.0.0`, breaking wire or saved-variable changes also ride a
+  minor bump.
+- **Patch**: a fix, wording, layout, internal-only, or polish change
+  with no new feature and no wire or saved-variable change. A wire or
+  saved-variable bump is never a patch.
+
+Before the first stable release, `0.x` minors carry breaking changes
+(as the history shows) and major is reserved for the `1.0.0` milestone,
+which is a maintainer decision and never automatic from a delta. The
+first stable release may be a `0.x` version.
+
+**Decision:**
+
+| Starting point | Outcome |
+|---|---|
+| Prerelease `<base>-alpha.N` or `<base>-beta.N`, work fits the base and is not ready | Same channel, next number: `alpha.N+1` or `beta.N+1`. No base bump for any kind while the base is unpromoted; the kind does not bump the base again once the base is in prerelease. |
+| Prerelease `alpha.N`, ready for candidate testing | Move to `beta.1`; further fixes stay `beta.N+1`. |
+| Prerelease, ready for players | Drop the suffix: `<base>` stable. Promotion is not a bump kind. |
+| Prerelease, work no longer fits the base | Open a new base per the kind (pre-`1.0.0`: minor or patch; at or above `1.0.0`: major, minor, or patch), resetting the lower components, then start at `alpha.1` for early work or `beta.1` for candidate work. Never restart the suffix at `.1` on the same base. |
+| Stable `X.Y.Z` | Never cut stable directly from stable. Open a prerelease first (§2b local release): patch to `X.Y.(Z+1)-beta.1`, minor to `X.(Y+1).0-beta.1`, major to `(X+1).0.0-beta.1` (at or above `1.0.0` only; before `1.0.0` a breaking delta is a minor, per the kind definitions above). Promote the confirmed beta to stable by dropping the suffix (§3, no new bump). Use `alpha.1` instead of `beta.1` only for early, incomplete work on the new base. |
+
 1. Bump `## Version:` in `Muber.toc` and `NS.Version` in `Core/Constants.lua`
    together, in the same commit - check 7 of `tools/check.lua` enforces the
    sync and fails if only one moved. Never reuse a released number. During
-   prereleases both carry the full suffix (Policy B: `<version>-`, not
+   prereleases both carry the full suffix (Policy B: `<version>-beta.1`, not
    `<version>`) so the in-game version print shows it; the final release drops
    the suffix.
 2. Add a `## <version>` section at the top of `CHANGELOG.md`, newest first.
@@ -88,8 +144,10 @@ Publishing a confirmed local release (§3) tags the current HEAD, which
 includes every iteration commit after the `chore(release)` commit, and
 needs no new bump or section: re-run both gates, confirm the section
 covers the whole span since the last published release, then tag. A
-local release that is superseded before publishing takes the next
-suffix number as a fresh §1 bump, and its draft section is merged into
+local release that is superseded before publishing is re-decided
+under the §1 split decision (next number on the same base and
+channel, or a new base when the work no longer fits it) as a fresh §1 bump,
+and its draft section is merged into
 the new one rather than left behind as a second section for the same
 span.
 
@@ -208,18 +266,19 @@ from the tag; re-push `main` to catch it up.
 
 - Final: `git tag vX.Y.Z && git push origin vX.Y.Z && git push origin main`. The tag version must
   equal the TOC version exactly or the workflow fails.
-- Prerelease: `git tag vX.Y.Z-<suffix> && git push origin vX.Y.Z-<suffix> && git push origin main` - anything after the first dash
-  (`-alpha`, `-beta`, `-`, `-`, …) is accepted and marks the GitHub
-  release as a prerelease; CurseForge marks tags containing `alpha`/`beta`
-  as beta files. Under Policy B the TOC and `NS.Version` must already carry
+- Prerelease: `git tag vX.Y.Z-alpha.1 && git push origin vX.Y.Z-alpha.1 && git push origin main` or `git tag vX.Y.Z-beta.1 && git push origin vX.Y.Z-beta.1 && git push origin main` - a `-alpha.N` or `-beta.N` suffix marks the GitHub
+  release as a prerelease; CurseForge marks a tag containing `alpha` as
+  an alpha file and a tag containing `beta` as a beta file (see the
+  channel rule in §1). Under Policy B the TOC and `NS.Version` must already carry
   the same suffix (the §1 bump) before tagging, or the exact-match check
   fails.
-- Prerelease numbering: each new prerelease for the same base version takes
-  the next suffix number (`-beta` → `-` → `-`); moving to a
-  later channel (`-alpha` → `-beta` → `-`) needs no number. Zip names
-  follow the tag, so artifacts never collide. Never re-cut or delete a
-  published prerelease to "update" it - cut the next number instead (§6 is
-  only for releases that never published or are fundamentally broken).
+- Prerelease numbering: on the same base and channel, each new
+  prerelease takes the next suffix number (`beta.1` to `beta.2`);
+  moving from `alpha` to `beta` restarts the numbering at `beta.1`;
+  promotion drops the suffix. Zip names follow the tag, so artifacts
+  never collide. Never re-cut or delete a published prerelease to
+  "update" it - cut the next number instead (§6 is only for releases
+  that never published or are fundamentally broken).
 - A local tag left on the wrong commit from an earlier attempt must be
   re-pointed before pushing: `git tag -f vX.Y.Z HEAD`. That is safe only
   while the tag is unpushed; once pushed, follow §6 instead.
@@ -287,8 +346,8 @@ git tag -d <tag>                         # deletes the local tag
 ```
 
 Deleting and re-pushing the tag re-triggers the workflow - that is the point.
-For a *published* prerelease, prefer cutting the next suffix number (§3)
-over deleting it; never delete or re-tag a public release without the
+For a *published* prerelease, prefer cutting the next number on the
+same channel (§3) over deleting it; never delete or re-tag a public release without the
 maintainer's approval.
 
 ## Hard rules
@@ -301,10 +360,11 @@ maintainer's approval.
 - Never tag a commit that predates a workflow fix (§3).
 - Never bump only one of TOC / `NS.Version`, and never ship a version
   without its CHANGELOG section.
-- Only push tags of the form `v<version>` or `v<version>-<suffix>`; any
-  other shape fails the workflow or confuses CurseForge.
-- Never re-cut a published tag: a new prerelease for the same base version
-  takes the next suffix number (`-beta` → `-`), per §3.
+- Only push tags of the form `v<version>`, `v<version>-alpha.N`, or
+  `v<version>-beta.N`; any other suffix fails the workflow or imports
+  as a stable `release` on CurseForge.
+- Never re-cut a published tag: a new prerelease for the same base and
+  channel takes the next suffix number (`beta.1` to `beta.2`), per §3.
 - A local release (§2b) never tags, pushes, or runs `gh`, and always
   ships with seeds; a published package is always clean. One local
   release is in flight at a time: iterations never bump the version
