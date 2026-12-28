@@ -238,6 +238,8 @@ Record results below when run:
 
 | WoW Forever (Interface 16001), Muber 0.20.1-beta.10 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | MUB-138 section 29: single-client legs confirmed - Find Cancel visibility for the seeded Seed Mage 1 pending request, My Portals Cancel on accepted rows versus Accept/Decline on pending rows, outgoing expiry chat line and Expired status, incoming expiry dropping the pending count silently, and Accepted immunity (the Al Bo ride stays rateable). Al Bo appears only in the outgoing/rate queue, not as a Find listing, which is expected for a history entry. Outstanding: the two cancel packet round-trips (rider cancel reaching the driver, driver cancel of an accepted ride reaching the rider with no rating prompt) stay blocked: A has no portal spells and B cannot whisper. Ticket stays awaiting confirmation.
 
+| WoW Forever (Interface 16001), Muber 0.20.1-beta.11 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | MUB-141 single-client legs confirmed: My Portals rune header count updates live on bag change, and the Settings Behavior opt-out is present, default on, tooltip complete, and persists across /reload. Section 28 single-client legs 1 (in-combat accept deferral), 2 (status/Settings refresh in and out of combat), 3 (combat window burst) and 6 (all five tabs, worst-case rows) confirmed. Section 28.5 attempted and failed as written: a request while disconnected printed "Portal request sent" and showed Pending - disconnect leaves the channel only, and RequestPortal claimed delivery on enqueue. Fixed offline (Queued until accepted, record dropped on hard failure); re-proof outstanding. Section 28.5 gold-gain and accept-once sub-legs not reported. MUB-71 not tested. Blocked: MUB-141 core legs (no learned portal), all two-client flows (B trial restriction). |
+
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -296,10 +298,14 @@ no portal spells. Every item below was implemented and proven offline
    after the probe interval instead of dropping the channel. Forcing a
    server rejection (result codes 5/7/12 are exempt from the window) is
    not possible single-client; that sub-leg stays offline-proven only.
-5. MUB-95 (W-05) delivery only on send success. `/muber disconnect`,
-   then request a seeded Find listing: no error and no outgoing record
-   claims delivery while disconnected. `/muber on` rejoins and the
-   queued request flushes.
+5. MUB-95 (W-05) delivery only on send success. A request starts
+   Queued and only becomes Pending (with the "sent" print and friendly
+   whisper) when the outbox accepts the send; a hard-failed send drops
+   the record and prints no delivery claim. `/muber disconnect` leaves
+   the channel only, so a whisper request still sends while
+   disconnected: request a seeded Find listing and watch `/muber
+   debug` - `sent=` rises only on an accepted send, and the Find panel
+   shows Pending only after acceptance, never before.
 6. MUB-97 (W-07) layout tokens. All five tabs render at the window's
    native size with no overlapping controls and no clipped text,
    including the worst-case seeded rows (25-char names, 29.97g total).
