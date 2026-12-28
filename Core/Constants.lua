@@ -221,6 +221,12 @@ NS.CoinIcon = "Interface\\Icons\\Inv_misc_coin_02"
 -- never reads it.
 NS.NoteIcon = "Interface\\Icons\\inv_misc_note_04"
 
+-- The sealed-letter icon fronting the rider request rows in Statistics
+-- (FileDataID 133457). A sent envelope reads as a request, unlike the
+-- note sheet used for the driver note row. Verified present in the
+-- Forever interface files; UI-only art, the wire never reads it.
+NS.RequestIcon = "Interface\\Icons\\inv_letter_01"
+
 -- The Rune of Portals item id, counted in the Offer Rides header for drivers
 -- that carry the consumable. The header reads the count and the item's own
 -- icon at runtime (C_Item.GetItemCount / C_Item.GetItemInfoInstant), so no
@@ -453,6 +459,7 @@ Constants.StarIcon = NS.StarIcon
 Constants.CoinIcon = NS.CoinIcon
 Constants.HeaderIcon = NS.HeaderIcon
 Constants.NoteIcon = NS.NoteIcon
+Constants.RequestIcon = NS.RequestIcon
 Constants.RuneOfPortalsId = NS.RuneOfPortalsId
 Constants.FavoriteIcon = NS.FavoriteIcon
 Constants.RemoveIcon = NS.RemoveIcon

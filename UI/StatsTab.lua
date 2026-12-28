@@ -223,7 +223,7 @@ function UI:RefreshStats()
         end
     end
 
-    -- Rider column rows. Requests ride the note icon, acceptances the
+    -- Rider column rows. Requests ride the sealed-letter icon, acceptances the
     -- green checkmark (the same atlas the minimap badge wears for an
     -- accepted ride), gold the coin, Muber Eats the conjured-food icon.
     -- Acceptance rate: accepted requests over requests sent. No requests
@@ -231,7 +231,7 @@ function UI:RefreshStats()
     local sent = tonumber(rider.requests) or 0
     local accepted = tonumber(rider.accepted) or 0
     local riderLines = {
-        { text = "Requests sent: " .. StatsCount(rider.requests), icon = ConstantsMod.NoteIcon },
+        { text = "Requests sent: " .. StatsCount(rider.requests), icon = ConstantsMod.RequestIcon },
         { text = "Accepted: " .. StatsCount(rider.accepted),
             atlas = ConstantsMod.MinimapLayout.AcceptedAtlas, color = { 0.4, 1, 0.4, 1 } },
         { text = "Gold spent: " .. UtilMod.FormatGoldText(rider.gold),
@@ -242,7 +242,7 @@ function UI:RefreshStats()
     if sent > 0 then
         table.insert(riderLines, 3, { text = "Acceptance rate: " ..
             string.format("%d%%", math.floor(accepted * 100 / sent + 0.5)),
-            icon = ConstantsMod.NoteIcon })
+            icon = ConstantsMod.RequestIcon })
     end
     if faction then
         table.insert(riderLines, #riderLines + 1, { text = "Per city:" })
