@@ -58,6 +58,19 @@ function Widgets.OpenWhisper(name)
     end
 end
 
+-- Right-click Whisper context menu: the native MenuUtil menu, one
+-- Whisper entry prepping a chat whisper to the given address. Guarded
+-- like every optional modern API; without MenuUtil a right click is a
+-- no-op. Callers pass the whisper address, not a display name.
+function Widgets.OpenWhisperContextMenu(owner, whisperName)
+    if type(MenuUtil) ~= "table" or type(MenuUtil.CreateContextMenu) ~= "function" then return end
+    MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
+        rootDescription:CreateButton("Whisper", function()
+            Widgets.OpenWhisper(whisperName)
+        end)
+    end)
+end
+
 -- Left-justified font string anchored TOPLEFT to the parent at (x, y).
 function Widgets.CreateLabel(parent, text, x, y, width, fontObject)
     local label = parent:CreateFontString(nil, "OVERLAY", fontObject or "GameFontHighlight")

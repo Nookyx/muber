@@ -449,6 +449,38 @@ T.test("clicking a favorite's name opens a whisper", function()
     T.clean(world)
 end)
 
+T.test("right-clicking a favorite's name whispers too, with no popup", function()
+    -- The name button already whispers on left click; right click
+    -- whispers the same way, directly, instead of opening a context
+    -- menu popup.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local NS = client.env.Muber
+    local whispered = nil
+    client.env.ChatFrameUtil = { SendTell = function(name) whispered = name end }
+
+    NS.Services.ToggleFavorite("Zed Archer")
+    NS.State.listings[NS.Util.NameKey("Zed Archer")] = {
+        name = "Zed Archer", zone = "Ironforge", seen = NS.Util.Now(),
+        whisperAddress = "ZedArcher-Realm", prices = {},
+    }
+    local ui = H.openWindow(client)
+    ui:SelectTab("favorites")
+    local row = ui.favRows[1]
+    T.eq(row.nameButton.clicksRegistered[1], "LeftButtonUp", "the name button registers left clicks")
+    T.eq(row.nameButton.clicksRegistered[2], "RightButtonUp", "the name button registers right clicks")
+
+    row.nameButton:RunScript("OnClick", "RightButton")
+    T.eq(whispered, "ZedArcher-Realm", "right-clicking the name whispers to the live listing address")
+    T.eq(row.nameButton.contextMenuButtons, nil, "right click opens no context menu popup")
+
+    whispered = nil
+    row.nameButton:RunScript("OnClick", "LeftButton")
+    T.eq(whispered, "ZedArcher-Realm", "left click still whispers after the right-click addition")
+    T.clean(world)
+end)
+
 T.test("F4: offline rating placeholders stay on line one in the palette grey", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")

@@ -206,6 +206,30 @@ T.test("bounds: a My Portals request row cancel stays inside its row", function(
     T.clean(world)
 end)
 
+T.test("bounds: a request row name button stays inside its row and clear of the answer buttons", function()
+    -- The name button is the only whisper hit area on a request row:
+    -- it must not reach the destination or price text or the answer
+    -- buttons, on pending and accepted rows alike.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    client.env.MuberDB.incoming = {
+        { rider = "Rider One", portalCode = "SW", price = 1, status = "Accepted", created = 0 },
+        { rider = "Rider Two", portalCode = "IF", price = 2, status = "New", created = 0 },
+    }
+    ui:SelectTab("portals")
+    T.ok(ui.requestRows[1].nameButton and ui.requestRows[2].nameButton,
+        "both request rows carry a mage-name button")
+    assertDisjoint({ ui.requestRows[1].nameButton, ui.requestRows[1].cancel, ui.requestRows[1].complete },
+        "accepted request row name button / answer buttons")
+    assertWithin({ ui.requestRows[1].nameButton }, ui.requestRows[1], "accepted request row name button")
+    assertDisjoint({ ui.requestRows[2].nameButton, ui.requestRows[2].accept, ui.requestRows[2].decline },
+        "pending request row name button / answer buttons")
+    assertWithin({ ui.requestRows[2].nameButton }, ui.requestRows[2], "pending request row name button")
+    T.clean(world)
+end)
+
 T.test("bounds: the Diagnostics buttons are disjoint and inside the Settings content", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })

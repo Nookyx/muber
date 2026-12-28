@@ -68,6 +68,21 @@ end
 -- the same rule as the Find list. Kept local like the other tab geometry.
 local PORTAL_LIST_WIDTH = 1228
 
+-- Fallback advance for a name measurement when GetStringWidth is
+-- unavailable, matching the rate-label fallback in FindRequestPanel.
+local REQUEST_NAME_CHAR_PITCH = 9.5
+
+-- Measured width of plain text (no colour codes) in the row's font,
+-- through a hidden FontString the caller owns. The fallback prices
+-- the same text at a flat per-character pitch.
+local function MeasureTextWidth(measure, text)
+    measure:SetText(text or "")
+    if type(measure.GetStringWidth) == "function" then
+        return math.ceil(measure:GetStringWidth())
+    end
+    return math.ceil(REQUEST_NAME_CHAR_PITCH * #(text or ""))
+end
+
 -- One request row inside the scroll child. Created on demand by
 -- RefreshPortals so any number of accepted and pending lines is
 -- reachable; the Accept/Decline handlers are wired per refresh.
@@ -89,6 +104,35 @@ local function CreateRequestRow(scrollChild, index)
     rowHolder.label = CreateLabel(rowHolder, "", 0, 0, nil, "GameFontHighlight")
     rowHolder.label:ClearAllPoints()
     rowHolder.label:SetPoint("LEFT", rowHolder, "LEFT", 0, 0)
+    -- RefreshPortals sizes the label to its measured text, so the
+    -- answer buttons chain off a real right edge and the line never
+    -- wraps onto a second line inside the 22px row.
+    rowHolder.label:SetWordWrap(false)
+    -- Hidden measuring FontString for the name button below: same
+    -- font as the label, plain text only, so GetStringWidth measures
+    -- the name glyphs and not the label's colour codes. Never shown
+    -- and never takes the mouse.
+    rowHolder.nameMeasure = rowHolder:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    rowHolder.nameMeasure:Hide()
+    -- The mage name is the row's only whisper hit area: a transparent
+    -- button over the name glyphs only, sized and offset per refresh
+    -- from the measured prefix and name. Left click preps a whisper
+    -- straight away, right click opens the Whisper context menu, the
+    -- same one the Find driver rows open. The worst case, a 25-char
+    -- name past the "Accepted: " prefix, still ends well before the
+    -- destination and price text. Created before the answer buttons
+    -- so they stay on top of it if a measurement ever overshoots.
+    rowHolder.nameButton = CreateFrame("Button", nil, rowHolder)
+    rowHolder.nameButton:SetSize(0, 22)
+    rowHolder.nameButton:SetPoint("LEFT", rowHolder.label, "LEFT", 0, 0)
+    rowHolder.nameButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    rowHolder.nameButton:SetScript("OnClick", SafeClick(function(self, button)
+        if button == "RightButton" then
+            WidgetsMod.OpenWhisperContextMenu(self, self.whisperName)
+        else
+            WidgetsMod.OpenWhisper(self.whisperName)
+        end
+    end))
     -- The creation-time handlers are no-ops so a stale row index can
     -- never fire ReplyToRequest or CancelIncomingRide.
     rowHolder.accept = CreateButton(rowHolder, "Accept", 0, 0, 72, 16, function() end)
@@ -881,6 +925,19 @@ function UI:RefreshPortals()
         end
         local request, item = entry.request, entry.request
         row.label:SetText(RequestLineText(request, entry.accepted))
+        if type(row.label.GetStringWidth) == "function" then
+            row.label:SetWidth(math.ceil(row.label:GetStringWidth()))
+        end
+        -- The name button hugs the name glyphs only: offset past the
+        -- "Accepted: " prefix on accepted rows, sized to the measured
+        -- display name, so clicks on the destination, price or answer
+        -- buttons never whisper. The rider is the packet sender, so it
+        -- is the trusted whisper address.
+        row.nameButton.whisperName = request.rider
+        row.nameButton:ClearAllPoints()
+        row.nameButton:SetPoint("LEFT", row.label, "LEFT",
+            MeasureTextWidth(row.nameMeasure, entry.accepted and "Accepted: " or ""), 0)
+        row.nameButton:SetSize(MeasureTextWidth(row.nameMeasure, UtilMod.ShortName(request.rider)), 22)
         if entry.accepted then
             row.accept:Hide()
             row.decline:Hide()
@@ -903,6 +960,7 @@ function UI:RefreshPortals()
         ShowWhenFree(row)
     end
     for index = #entries + 1, #self.requestRows do
+        self.requestRows[index].nameButton.whisperName = nil
         self.requestRows[index]:Hide()
     end
     -- Size the scroll child to the used extent and clamp the offset so

@@ -463,11 +463,12 @@ T.test("the window content spans the full width", function()
     -- the row.
     injectRequest(driver.env.MuberDB, "Test B", "SW", 5)
     ui:Refresh()
-    -- the request label auto-sizes and the answer buttons anchor to
-    -- its right edge, so they travel with the text instead of pinning to the
-    -- row's right margin.
+    -- the request label is sized to its measured text and the answer
+    -- buttons anchor to its right edge, so they travel with the text
+    -- instead of pinning to the row's right margin.
     local requestRow = ui.requestRows[1]
-    T.eq(requestRow.label.width, nil, "the request label auto-sizes to its text")
+    T.eq(requestRow.label.width, math.ceil(requestRow.label:GetStringWidth()),
+        "the request label is sized to its measured text")
     T.eq(requestRow.accept.points[1][1], "LEFT", "Accept anchors to the label edge")
     T.eq(requestRow.accept.points[1][2], requestRow.label, "Accept follows the label")
     T.eq(requestRow.accept.points[1][3], "RIGHT", "Accept sits right of the label text")

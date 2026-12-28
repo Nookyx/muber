@@ -60,17 +60,11 @@ function FindRows.SelectDriver(name)
     UI:Refresh()
 end
 
--- The row's right-click context menu: the native MenuUtil menu, one
--- Whisper entry prepping a chat whisper to the listing's address (the
--- display name when the listing carries none). Guarded like every
--- optional modern API; without MenuUtil a right click is a no-op.
+-- The row's right-click context menu: one Whisper entry prepping a
+-- chat whisper to the listing's address (the display name when the
+-- listing carries none), via the shared Widgets menu.
 function FindRows.OpenRowContextMenu(row)
-    if type(MenuUtil) ~= "table" or type(MenuUtil.CreateContextMenu) ~= "function" then return end
-    MenuUtil.CreateContextMenu(row, function(_, rootDescription)
-        rootDescription:CreateButton("Whisper", function()
-            WidgetsMod.OpenWhisper(row.whisperName or row.driverName)
-        end)
-    end)
+    WidgetsMod.OpenWhisperContextMenu(row, row.whisperName or row.driverName)
 end
 
 function FindRows.CreateDriverRow(scrollChild, index)

@@ -143,3 +143,77 @@ T.test("requests beyond the viewport render as real rows, not a collapse line", 
     T.clean(world)
 end)
 
+T.test("the request row mage name whispers on left click and opens a Whisper menu on right click", function()
+    -- The name is the only whisper hit area on the row: a transparent
+    -- button over the mage-name glyphs only, so the destination, price
+    -- and the answer buttons keep their own clicks. Left click preps a
+    -- whisper straight away; right click opens the same Whisper
+    -- context menu the Find driver rows open. The row itself, and the
+    -- answer buttons, never whisper.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local whispered = nil
+    client.env.ChatFrameUtil = { SendTell = function(name) whispered = name end }
+    local ui = H.openWindow(client)
+    ui:SelectTab("portals")
+
+    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
+    ui:Refresh()
+    local row = ui.requestRows[1]
+    T.ok(row.nameButton, "a pending request row carries a mage-name button")
+    T.eq(row.nameButton.clicksRegistered[1], "LeftButtonUp", "the name button registers left clicks")
+    T.eq(row.nameButton.clicksRegistered[2], "RightButtonUp", "the name button registers right clicks")
+    T.eq(row.nameButton.whisperName, "Test B", "the name button whispers to the rider")
+    -- The hit area is invisible: the name still renders as the row
+    -- label's plain text, with no button textures of its own.
+    T.ok(row.label.text:find("Test B", 1, true), "the mage name still reads as row text")
+    T.eq(row.nameButton.normalTexture, nil, "the name hit area draws no normal texture")
+    T.eq(row.nameButton.highlightTexture, nil, "the name hit area draws no highlight texture")
+
+    -- Left click on the name whispers and opens no menu.
+    row.nameButton:RunScript("OnClick", "LeftButton")
+    T.eq(whispered, "Test B", "left-clicking the mage name preps a whisper to the rider")
+    T.eq(row.nameButton.contextMenuButtons, nil, "left click opens no context menu")
+
+    -- Right click on the name opens the Whisper context menu and does
+    -- not whisper until its entry is picked.
+    whispered = nil
+    row.nameButton:RunScript("OnClick", "RightButton")
+    T.eq(whispered, nil, "right click alone does not whisper")
+    T.eq(#(row.nameButton.contextMenuButtons or {}), 1, "the context menu carries one entry")
+    T.eq(row.nameButton.contextMenuButtons[1].text, "Whisper", "the context menu entry reads Whisper")
+    row.nameButton.contextMenuButtons[1].func()
+    T.eq(whispered, "Test B", "the Whisper entry targets the rider")
+
+    -- Clicking the row itself (destination, price, empty space) whispers
+    -- nothing and opens no menu.
+    whispered = nil
+    row:RunScript("OnClick", "LeftButton")
+    row:RunScript("OnClick", "RightButton")
+    T.eq(whispered, nil, "clicking the row outside the mage name does not whisper")
+    T.eq(row.contextMenuButtons, nil, "clicking the row outside the mage name opens no menu")
+
+    -- The name button hugs the name glyphs: it starts at the line's
+    -- left edge for a pending row and its width is the measured name
+    -- width, so it never reaches the destination or price text.
+    T.eq(row.nameButton.points[1][2], row.label, "the name button anchors to the line")
+    T.eq(row.nameButton.points[1][4], 0, "a pending row's name starts at the line's left edge")
+    row.nameMeasure:SetText("Test B")
+    T.eq(row.nameButton.width, math.ceil(row.nameMeasure:GetStringWidth()),
+        "the name button is exactly the measured name width")
+
+    -- Accepted rows keep the hit area on the name, past the
+    -- "Accepted: " prefix.
+    client.env.MuberDB.incoming[1].status = "Accepted"
+    ui:Refresh()
+    row = ui.requestRows[1]
+    row.nameMeasure:SetText("Accepted: ")
+    T.eq(row.nameButton.points[1][4], math.ceil(row.nameMeasure:GetStringWidth()),
+        "an accepted row's name button starts past the prefix")
+    whispered = nil
+    row.nameButton:RunScript("OnClick", "LeftButton")
+    T.eq(whispered, "Test B", "left-clicking an accepted row's mage name whispers to the rider")
+    T.clean(world)
+end)
+

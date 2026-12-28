@@ -12,6 +12,9 @@
   chime for each outcome, and the minimap button shows a clock while
   your request waits and a checkmark once a ride is accepted. The
   Settings tab lets you pick both sounds and turn the alerts off.
+- You can whisper a rider straight from a request by clicking their
+  name, or from the request's Whisper menu with a right-click. Favorite
+  names whisper on a right-click too, just like a left-click.
 
 ## 0.20.1-beta.13
 
