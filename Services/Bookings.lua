@@ -365,10 +365,15 @@ function Bookings.ReplyToRequest(requestOrIndex, accept)
             -- A short friendly reply with the destination and the total
             -- the requester pays (portal plus requested eats). Plain
             -- chat, never the booking path.
+            local foodPrice, waterPrice = PortalServicesMod.EatsPrice("food"), PortalServicesMod.EatsPrice("water")
             local portal = ConstantsMod.PortalByCode[portalCode]
             ChatWhisper(customer, "Sure! Portal to " .. (portal and portal.name or portalCode) ..
-                " for " .. UtilMod.FormatGold(RequestTotal(price, muberEats,
-                    PortalServicesMod.EatsPrice("food"), PortalServicesMod.EatsPrice("water"))) .. "g.")
+                " for " .. UtilMod.FormatGold(RequestTotal(price, muberEats, foodPrice, waterPrice)) .. "g.")
+            -- Freeze the promised amount on the record: My Portals shows
+            -- accepted lines from this snapshot, so a later eats price
+            -- change cannot move what this rider was told to pay.
+            request.acceptedTotal = RequestTotal(price, muberEats, foodPrice, waterPrice)
+            request.acceptedEatsPrices = { food = tonumber(foodPrice) or 0, water = tonumber(waterPrice) or 0 }
             -- the invite rides with the accept, after the confirmation
             -- whisper, so the rider gets the invite and the terms together.
             -- The print follows the invite's real outcome: in combat the

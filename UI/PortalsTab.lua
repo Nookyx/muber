@@ -743,76 +743,122 @@ function UI:RefreshPortals()
 
     -- Requests section: title carries the pending count; rows keep the
     -- per-refresh wiring of the click handlers (no stale row index).
-    -- Overflow: when more requests are pending than the pool holds, the
-    -- last slot becomes a "+N more" line (its answer buttons hidden) and
-    -- the title keeps the true count.
+    -- Accepted lines come first, grouped by destination (one line per
+    -- rider, so price and eats stay per rider), then pending requests:
+    -- an accepted cast must stay visible even when the pending pool
+    -- fills. Overflow: when more lines than the pool holds, the last
+    -- slot becomes a "+N more" line (its answer buttons hidden) and
+    -- the title keeps the true pending count.
     local pending = ServicesMod.PendingIncoming()
     local pendingCount = #pending
-    local overflow = pendingCount > ConstantsMod.MaxVisibleRequests
-    local realCount = overflow and (ConstantsMod.MaxVisibleRequests - 1) or pendingCount
+    local entries = {}
+    local groups, groupOrder = {}, {}
+    for _, request in ipairs(ServicesMod.ActiveIncoming()) do
+        local group = groups[request.portalCode]
+        if not group then
+            group = {}
+            groups[request.portalCode] = group
+            groupOrder[#groupOrder + 1] = request.portalCode
+        end
+        group[#group + 1] = request
+    end
+    for _, code in ipairs(groupOrder) do
+        for _, request in ipairs(groups[code]) do
+            entries[#entries + 1] = { accepted = true, request = request }
+        end
+    end
+    for _, request in ipairs(pending) do
+        entries[#entries + 1] = { accepted = false, request = request }
+    end
+    local totalCount = #entries
+    local overflow = totalCount > ConstantsMod.MaxVisibleRequests
+    local realCount = overflow and (ConstantsMod.MaxVisibleRequests - 1) or totalCount
     self.requestsTitle:SetText("Requests (" .. pendingCount .. ")")
+
+    -- One line shape for pending and accepted rides: rider, destination,
+    -- portal price, each booked Muber Eats with its price, and the
+    -- total. Accepted lines price from the acceptance snapshot (the
+    -- amount whispered on accept); records without a snapshot fall
+    -- back to the driver's current eats prices, like a pending row.
+    local function RequestLineText(request, accepted)
+        local portal = ConstantsMod.PortalByCode[request.portalCode]
+        local snapshotted = type(request.acceptedTotal) == "number"
+        local function eatsPriceFor(kind)
+            if snapshotted and type(request.acceptedEatsPrices) == "table" and
+                type(request.acceptedEatsPrices[kind]) == "number" then
+                return request.acceptedEatsPrices[kind]
+            end
+            return ServicesMod.EatsPrice(kind)
+        end
+        -- A free portal price renders green FREE, not a golden 0g;
+        -- a paid one keeps the shared gold.
+        local priceText
+        if UtilMod.MuberEatsIsFree(request.price or 0) then
+            priceText = ThemeMod.PositiveCode() .. "FREE|r"
+        else
+            priceText = UtilMod.FormatGoldText(request.price or 0)
+        end
+        -- A request that carried a Muber Eats flag names each eat
+        -- with its price, so the driver knows what to bring and what
+        -- it earns. A free eats price renders green FREE like the
+        -- portal price.
+        local function eatsText(kind, label)
+            local price = eatsPriceFor(kind)
+            if UtilMod.MuberEatsIsFree(price) then
+                return " + " .. label .. " " .. ThemeMod.PositiveCode() .. "FREE|r"
+            end
+            return " + " .. label .. " " .. UtilMod.FormatGoldText(tonumber(price))
+        end
+        local muberEatsNote = ""
+        local total = snapshotted and request.acceptedTotal or (request.price or 0)
+        if request.muberEats then
+            if request.muberEats:find("F", 1, true) then
+                muberEatsNote = muberEatsNote .. eatsText("food", "food")
+                if not snapshotted then total = total + (tonumber(eatsPriceFor("food")) or 0) end
+            end
+            if request.muberEats:find("W", 1, true) then
+                muberEatsNote = muberEatsNote .. eatsText("water", "water")
+                if not snapshotted then total = total + (tonumber(eatsPriceFor("water")) or 0) end
+            end
+        end
+        -- The total (portal plus requested eats) closes the row. A
+        -- zero total renders green FREE like every other free price.
+        local totalText
+        if UtilMod.MuberEatsIsFree(total) then
+            totalText = "  Total: " .. ThemeMod.PositiveCode() .. "FREE|r"
+        else
+            totalText = "  Total: " .. UtilMod.FormatGoldText(total)
+        end
+        -- Mage blue on the customer name, like every other
+        -- list that identifies a mage.
+        return (accepted and "Accepted: " or "") ..
+            ThemeMod.MageCode() .. UtilMod.ShortName(request.customer) .. "|r  to " ..
+            (portal and portal.name or request.portalCode) .. "  " ..
+            priceText .. muberEatsNote .. totalText
+    end
+
     for index, row in ipairs(self.requestRows) do
         if overflow and index == ConstantsMod.MaxVisibleRequests then
-            local hidden = pendingCount - (ConstantsMod.MaxVisibleRequests - 1)
+            local hidden = totalCount - (ConstantsMod.MaxVisibleRequests - 1)
             row.label:SetText(ThemeMod.PositiveCode() .. "+" .. hidden .. " more|r")
             row.accept:Hide()
             row.decline:Hide()
             ShowWhenFree(row)
         elseif index <= realCount then
-            local request = pending[index]
-            local item = request
-            local portal = ConstantsMod.PortalByCode[request.portalCode]
-            -- A free portal price renders green FREE, not a golden 0g;
-            -- a paid one keeps the shared gold.
-            local priceText
-            if UtilMod.MuberEatsIsFree(request.price or 0) then
-                priceText = ThemeMod.PositiveCode() .. "FREE|r"
+            local entry = entries[index]
+            local request, item = entry.request, entry.request
+            row.label:SetText(RequestLineText(request, entry.accepted))
+            if entry.accepted then
+                row.accept:Hide()
+                row.decline:Hide()
             else
-                priceText = UtilMod.FormatGoldText(request.price or 0)
+                row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
+                row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
+                SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")
+                SetControlTooltip(row.decline, "Decline this portal request.")
+                ShowWhenFree(row.accept)
+                ShowWhenFree(row.decline)
             end
-            -- A request that carried a Muber Eats flag names each eat
-            -- with the driver's own price, so the driver knows what to
-            -- bring and what it earns before accepting. A free eats
-            -- price renders green FREE like the portal price.
-            local function eatsText(kind, label)
-                local price = ServicesMod.EatsPrice(kind)
-                if UtilMod.MuberEatsIsFree(price) then
-                    return " + " .. label .. " " .. ThemeMod.PositiveCode() .. "FREE|r"
-                end
-                return " + " .. label .. " " .. UtilMod.FormatGoldText(tonumber(price))
-            end
-            local muberEatsNote = ""
-            local total = request.price or 0
-            if request.muberEats then
-                if request.muberEats:find("F", 1, true) then
-                    muberEatsNote = muberEatsNote .. eatsText("food", "food")
-                    total = total + (tonumber(ServicesMod.EatsPrice("food")) or 0)
-                end
-                if request.muberEats:find("W", 1, true) then
-                    muberEatsNote = muberEatsNote .. eatsText("water", "water")
-                    total = total + (tonumber(ServicesMod.EatsPrice("water")) or 0)
-                end
-            end
-            -- The total (portal plus requested eats) closes the row,
-            -- before the buttons that follow the label. A zero total renders
-            -- green FREE like every other free price.
-            local totalText
-            if UtilMod.MuberEatsIsFree(total) then
-                totalText = "  Total: " .. ThemeMod.PositiveCode() .. "FREE|r"
-            else
-                totalText = "  Total: " .. UtilMod.FormatGoldText(total)
-            end
-            -- Mage blue on the customer name, like every other
-            -- list that identifies a mage.
-            row.label:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(request.customer) .. "|r  to " ..
-                (portal and portal.name or request.portalCode) .. "  " ..
-                priceText .. muberEatsNote .. totalText)
-            row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
-            row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
-            SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")
-            SetControlTooltip(row.decline, "Decline this portal request.")
-            ShowWhenFree(row.accept)
-            ShowWhenFree(row.decline)
             ShowWhenFree(row)
         else
             row:Hide()

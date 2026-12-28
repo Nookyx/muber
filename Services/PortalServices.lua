@@ -558,6 +558,16 @@ function Services.PendingIncoming()
     return result
 end
 
+-- Accepted rides stay visible on My Portals until cancel or
+-- completion moves them on; the reader mirrors PendingIncoming.
+function Services.ActiveIncoming()
+    local result = {}
+    for _, request in ipairs(MuberDB.incoming or {}) do
+        if request.status == "Accepted" then result[#result + 1] = request end
+    end
+    return result
+end
+
 -- Re-exports for the split modules. The forwarders resolve the target
 -- module at call time, so Services keeps one stable entry surface
 -- regardless of load order.
