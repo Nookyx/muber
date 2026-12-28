@@ -426,7 +426,9 @@ do
             local present = {}
             for _, name in ipairs(names) do present[name] = true end
             for entry in pairs(ignored) do
-                if not present[entry] then
+                -- dist/ is a generated output directory: absent from a
+                -- fresh checkout by design, listed so it can never ship.
+                if entry ~= "dist" and not present[entry] then
                     fail(".pkgmeta ignores a path that does not exist: %s", entry)
                 end
             end
