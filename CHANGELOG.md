@@ -2,6 +2,10 @@
 
 ## 0.20.1-beta.14
 
+- The tabs are now Request a Ride and Offer Rides, with Driver headers
+  and a Request Ride button, so the window reads in driver and rider
+  terms. The minimap tooltip's first line now matches the window title,
+  "Muber - Mage Uber".
 - Drivers can mark an accepted ride complete. Both sides see the ride
   as done, and the rider can rate it straight away.
 - Accepted rides now show Paid or Unpaid until the payment lands, on
