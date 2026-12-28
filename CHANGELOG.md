@@ -9,6 +9,9 @@
 - Muber Eats prices are quoted when a rider requests, so a pending
   request keeps the total the rider was promised even if you retune
   eats prices before accepting.
+- The My Portals request list now scrolls, so every pending and
+  accepted ride is reachable instead of hiding behind a "+N more"
+  line.
 
 ## 0.20.1-beta.8
 

@@ -51,7 +51,11 @@ end)
 
 T.test("Accept and Decline sit inside their request row", function()
     local world = T.newWorld()
-    local _, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
+    local client, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
+    client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
+        customer = "Test B", portalCode = "SW", price = 5, status = "New", created = 0,
+    }
+    ui:Refresh()
     local row = ui.requestRows[1]
     T.eq(row.accept.height, 16, "Accept is 16 tall, clear of the 22-tall row fill")
     T.eq(row.decline.height, 16, "Decline is 16 tall, clear of the 22-tall row fill")

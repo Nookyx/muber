@@ -1,6 +1,6 @@
 -- My Portals incoming request tests: the titled Requests section,
--- request row geometry, the band below the separator, and overflow
--- collapse. Extracted from ui_portals_test.lua; the helpers are
+-- request row geometry, the band below the separator, and the
+-- scrolling band. Extracted from ui_portals_test.lua; the helpers are
 -- duplicated here on purpose so the files stay independent.
 
 local T, H = ...
@@ -63,6 +63,8 @@ T.test("the request row centres its text and buttons on the 22px row", function(
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
+    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
+    ui:Refresh()
 
     local row = ui.requestRows[1]
     T.eq(row.height, 22, "the row holder is 22px tall")
@@ -90,10 +92,10 @@ T.test("Requests fills the band below a full-width separator", function()
     ui:SelectTab("portals")
 
     -- The separator moved below the note row and spans the content; the
-    -- title sits under it; the twelve-row pool starts at -84 with the 28px
-    -- pitch and the last row ends well inside the resized content bottom.
-    -- opened the note-row-to-separator gap to 6px; the separator,
-    -- title and pool rise 8px with the note row's smaller icons (the note
+    -- title sits under it; the scroll viewport starts at -84 with the 28px
+    -- pitch and its twelve-row extent ends well inside the resized content
+    -- bottom. opened the note-row-to-separator gap to 6px; the separator,
+    -- title and viewport rise 8px with the note row's smaller icons (the note
     -- icon's bottom edge now ends 8px higher) so the 6px note-to-separator
     -- gap holds, keeping the 6px separator-to-title and the 22px title-to-row
     -- gaps.
@@ -102,55 +104,42 @@ T.test("Requests fills the band below a full-width separator", function()
     T.eq(ui.requestSeparator.width, 1228, "the separator is full width")
     T.eq(ui.requestsTitle.points[1][4], 12, "the title sits on the left margin")
     T.eq(ui.requestsTitle.points[1][5], -62, "the title sits 6px below the separator")
-    T.eq(#ui.requestRows, 12, "the pool carries twelve rows")
-    T.eq(ui.requestRows[1].points[1][5], -84, "the first row starts below the title")
-    T.eq(ui.requestRows[2].points[1][5], -84 - 28, "the rows keep the 28px pitch")
-    T.eq(ui.requestRows[12].points[1][5], -84 - 11 * 28, "the last row stays inside the content bottom")
+    T.eq(ui.requestScroll.points[1][5], -84, "the scroll viewport starts below the title")
+    T.eq(ui.requestScroll.height, 12 * 28, "the viewport holds twelve rows")
+    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
+    injectRequest(client.env.MuberDB, "Test C", "SW", 5)
+    ui:Refresh()
+    T.eq(ui.requestRows[1].points[1][5], 0, "the first row starts at the scroll child top")
+    T.eq(ui.requestRows[2].points[1][5], -28, "the rows keep the 28px pitch")
     T.clean(world)
 end)
 
-T.test("overflow requests collapse into a +N more line", function()
+T.test("requests beyond the viewport render as real rows, not a collapse line", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
-    -- Twelve pending fit the pool exactly: every row shows, no overflow line.
-    for index = 1, 12 do
+    for index = 1, 14 do
         injectRequest(client.env.MuberDB, "Customer " .. index, "SW", 5)
     end
     ui:Refresh()
-    T.eq(ui.requestsTitle.text, "Requests (12)", "the title counts all twelve")
-    for index = 1, 12 do
-        T.ok(ui.requestRows[index].shown, "row " .. index .. " shows at twelve pending")
+    T.eq(ui.requestsTitle.text, "Requests (14)", "the title counts all fourteen")
+    T.eq(#ui.requestRows, 14, "every pending request gets a row")
+    for index, row in ipairs(ui.requestRows) do
+        T.ok(row.shown, "row " .. index .. " shows")
+        T.ok(row.accept.shown and row.decline.shown, "row " .. index .. " keeps its answer buttons")
+        T.ok(not row.label.text:find("more", 1, true), "no '+N more' line exists")
     end
-    T.ok(not ui.requestRows[12].label.text:find("more", 1, true), "no overflow line at twelve pending")
 
-    -- Two more: rows 1..11 stay real, slot 12 becomes the "+3 more" line
-    -- (N = pending - 11), its answer buttons hidden, title keeps the truth.
-    injectRequest(client.env.MuberDB, "Customer 13", "SW", 5)
-    injectRequest(client.env.MuberDB, "Customer 14", "SW", 5)
-    ui:Refresh()
-    T.eq(ui.requestsTitle.text, "Requests (14)", "the title keeps the true count")
-    for index = 1, 11 do
-        T.ok(ui.requestRows[index].shown, "row " .. index .. " stays a real row")
-        T.ok(ui.requestRows[index].accept.shown, "row " .. index .. " keeps its answer buttons")
-    end
-    T.ok(ui.requestRows[12].shown, "the overflow line shows")
-    T.ok(ui.requestRows[12].label.text:find("+3 more", 1, true),
-        "the overflow line counts the hidden requests: " .. tostring(ui.requestRows[12].label.text))
-    T.ok(not ui.requestRows[12].accept.shown, "the overflow line hides Accept")
-    T.ok(not ui.requestRows[12].decline.shown, "the overflow line hides Decline")
-
-    -- Back to twelve pending: the overflow line becomes a real row again, with
-    -- its answer buttons restored.
+    -- Declining two shrinks the list back to twelve: the rows stay real.
     client.env.MuberDB.incoming[13].status = "Declined"
     client.env.MuberDB.incoming[14].status = "Declined"
     ui:Refresh()
     T.eq(ui.requestsTitle.text, "Requests (12)", "the title recounts the pending twelve")
-    T.ok(not ui.requestRows[12].label.text:find("more", 1, true), "the overflow line is gone")
-    T.ok(ui.requestRows[12].accept.shown, "the restored row shows Accept again")
+    T.ok(ui.requestRows[12].accept.shown, "the twelfth row shows Accept again")
+    T.ok(not ui.requestRows[13].shown, "the spare thirteenth row hides")
     T.clean(world)
 end)
 

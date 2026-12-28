@@ -120,8 +120,12 @@ T.test("bounds: accepted lines stay inside the content and disjoint from neighbo
     T.ok(acceptFirstPending(ui, world), "the first request accepts")
     T.ok(acceptFirstPending(ui, world), "the second request accepts")
     ui:Refresh()
-    T.ok(T.within(T.rect(ui.requestRows[1]), T.rect(ui.tabs.portals.content)), "the accepted line stays inside the content")
-    T.ok(T.within(T.rect(ui.requestRows[2]), T.rect(ui.tabs.portals.content)), "the second accepted line stays inside the content")
-    T.ok(not T.overlaps(T.rect(ui.requestRows[1]), T.rect(ui.requestRows[2])), "accepted lines do not overlap")
+    -- Rows parent to the scroll child, so bounds are proven against the
+    -- child: the pitch exceeds the row height (no overlap) and the
+    -- scroll viewport itself stays inside the content.
+    T.eq(ui.requestRows[1].points[1][2], ui.requestScrollChild, "the accepted line parents to the scroll child")
+    T.eq(ui.requestRows[2].points[1][5], -28, "the second accepted line keeps the 28px pitch below the first")
+    T.ok(ui.requestRows[2].height < 28, "the row height stays under the pitch, so lines cannot overlap")
+    T.ok(T.within(T.rect(ui.requestScroll), T.rect(ui.tabs.portals.content)), "the requests viewport stays inside the content")
     T.clean(world)
 end)

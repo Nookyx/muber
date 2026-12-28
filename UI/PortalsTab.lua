@@ -74,6 +74,38 @@ end
 -- the same rule as the Find list. Kept local like the other tab geometry.
 local PORTAL_LIST_WIDTH = 1228
 
+-- One request row inside the scroll child. Created on demand by
+-- RefreshPortals so any number of accepted and pending lines is
+-- reachable; the Accept/Decline handlers are wired per refresh.
+local function CreateRequestRow(scrollChild, index)
+    local rowHolder = CreateFrame("Frame", nil, scrollChild)
+    rowHolder:SetSize(PORTAL_LIST_WIDTH, 22)
+    rowHolder:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, -((index - 1) * REQUEST_ROW_PITCH))
+    -- The request rows are data rows like the Find listing and the
+    -- favorites blocks: they take the mouse and carry the shared
+    -- hover highlight (the child buttons still own their clicks).
+    rowHolder:EnableMouse(true)
+    AddRowHover(rowHolder)
+    -- The label anchors LEFT-to-LEFT so its edge midpoint carries the
+    -- row's vertical centre. Accept anchors 12px right of the label's
+    -- right edge (LEFT-to-RIGHT, y 0), so the buttons follow the row
+    -- text instead of sitting at a fixed x; Decline chains 8px right
+    -- of Accept. The buttons are 16 tall in the 22-tall row, so they
+    -- sit inside the row fill instead of cutting through it.
+    rowHolder.label = CreateLabel(rowHolder, "", 0, 0, nil, "GameFontHighlight")
+    rowHolder.label:ClearAllPoints()
+    rowHolder.label:SetPoint("LEFT", rowHolder, "LEFT", 0, 0)
+    -- The creation-time handlers are no-ops so a stale row index can
+    -- never fire ReplyToRequest.
+    rowHolder.accept = CreateButton(rowHolder, "Accept", 0, 0, 72, 16, function() end)
+    rowHolder.accept:ClearAllPoints()
+    rowHolder.accept:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
+    rowHolder.decline = CreateButton(rowHolder, "Decline", 0, 0, 84, 16, function() end)
+    rowHolder.decline:ClearAllPoints()
+    rowHolder.decline:SetPoint("LEFT", rowHolder.accept, "RIGHT", 8, 0)
+    return rowHolder
+end
+
 -- Built once from UI:Show() through the addTab closure, which registers
 -- the tab and returns its content frame. The Mage-only branch stays a
 -- build-time branch here (class cannot change during a session).
@@ -480,11 +512,11 @@ function UI:BuildPortalsTab(addTab)
         -- Inbound requests get their own titled section in the band
         -- under the header band, above the offer form: requests are
         -- time-sensitive, so a driver answers them without scrolling
-        -- past the whole form. The twelve-row pool starts at -84 with the
-        -- REQUEST_ROW_PITCH and the offer form below keeps the 6px
-        -- gaps it had above the old requests band.
-        -- Overflow beyond the pool collapses into a "+N more" line
-        -- (RefreshPortals).
+        -- past the whole form. The scroll viewport is the former
+        -- twelve-row extent (12 * REQUEST_ROW_PITCH) starting at -84,
+        -- so the offer form below keeps the 6px gaps it had above the
+        -- old requests band; rows beyond the viewport scroll into view
+        -- (RefreshPortals sizes the scroll child to the entry count).
         local separator = portals:CreateTexture(nil, "ARTWORK")
         separator:SetSize(PORTAL_LIST_WIDTH, 1)
         separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -56)
@@ -492,37 +524,18 @@ function UI:BuildPortalsTab(addTab)
         separator:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.requestSeparator = separator
         self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -62, 300, "GameFontNormal")
-        for index = 1, ConstantsMod.MaxVisibleRequests do
-            local y = -84 - ((index - 1) * REQUEST_ROW_PITCH)
-            local rowHolder = CreateFrame("Frame", nil, portals)
-            rowHolder:SetSize(PORTAL_LIST_WIDTH, 22)
-            rowHolder:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, y)
-            -- The request rows are data rows like the Find listing and the
-            -- favorites blocks: they take the mouse and carry the shared
-            -- hover highlight (the child buttons still own their clicks).
-            rowHolder:EnableMouse(true)
-            AddRowHover(rowHolder)
-            -- The label anchors LEFT-to-LEFT so its edge midpoint
-            -- carries the row's vertical centre. Accept anchors 12px
-            -- right of the label's right edge (LEFT-to-RIGHT, y 0), so
-            -- the buttons follow the row text instead of sitting at a
-            -- fixed x; Decline chains 8px right of Accept. The
-            -- buttons are 16 tall in the 22-tall row, so they sit
-            -- inside the row fill instead of cutting through it.
-            rowHolder.label = CreateLabel(rowHolder, "", 0, 0, nil, "GameFontHighlight")
-            rowHolder.label:ClearAllPoints()
-            rowHolder.label:SetPoint("LEFT", rowHolder, "LEFT", 0, 0)
-            -- RefreshPortals() wires per-item Accept/Decline handlers
-            -- before showing a row; the creation-time handlers are no-ops
-            -- so a stale row index can never fire ReplyToRequest.
-            rowHolder.accept = CreateButton(rowHolder, "Accept", 0, 0, 72, 16, function() end)
-            rowHolder.accept:ClearAllPoints()
-            rowHolder.accept:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
-            rowHolder.decline = CreateButton(rowHolder, "Decline", 0, 0, 84, 16, function() end)
-            rowHolder.decline:ClearAllPoints()
-            rowHolder.decline:SetPoint("LEFT", rowHolder.accept, "RIGHT", 8, 0)
-            self.requestRows[index] = rowHolder
-        end
+        local requestScroll = CreateFrame("ScrollFrame", nil, portals, "UIPanelScrollFrameTemplate")
+        requestScroll:SetSize(PORTAL_LIST_WIDTH, 12 * REQUEST_ROW_PITCH)
+        requestScroll:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -84)
+        requestScroll:EnableMouseWheel(true)
+        local requestScrollChild = CreateFrame("Frame", nil, requestScroll)
+        requestScroll:SetScrollChild(requestScrollChild)
+        requestScrollChild:SetSize(PORTAL_LIST_WIDTH, REQUEST_ROW_PITCH)
+        self.requestScroll = requestScroll
+        self.requestScrollChild = requestScrollChild
+        -- Rows are children of the scroll child and are created on
+        -- demand by RefreshPortals, so the band covers any count.
+        self.requestRows = {}
         if modern then
             -- One raised card covering the whole offer form: 12px
             -- above the header top (-422) so the headings, their
@@ -746,9 +759,7 @@ function UI:RefreshPortals()
     -- Accepted lines come first, grouped by destination (one line per
     -- rider, so price and eats stay per rider), then pending requests:
     -- an accepted cast must stay visible even when the pending pool
-    -- fills. Overflow: when more lines than the pool holds, the last
-    -- slot becomes a "+N more" line (its answer buttons hidden) and
-    -- the title keeps the true pending count.
+    -- fills. The band scrolls, so every line is reachable.
     local pending = ServicesMod.PendingIncoming()
     local pendingCount = #pending
     local entries = {}
@@ -770,9 +781,6 @@ function UI:RefreshPortals()
     for _, request in ipairs(pending) do
         entries[#entries + 1] = { accepted = false, request = request }
     end
-    local totalCount = #entries
-    local overflow = totalCount > ConstantsMod.MaxVisibleRequests
-    local realCount = overflow and (ConstantsMod.MaxVisibleRequests - 1) or totalCount
     self.requestsTitle:SetText("Requests (" .. pendingCount .. ")")
 
     -- One line shape for pending and accepted rides: rider, destination,
@@ -845,31 +853,35 @@ function UI:RefreshPortals()
             priceText .. muberEatsNote .. totalText
     end
 
-    for index, row in ipairs(self.requestRows) do
-        if overflow and index == ConstantsMod.MaxVisibleRequests then
-            local hidden = totalCount - (ConstantsMod.MaxVisibleRequests - 1)
-            row.label:SetText(ThemeMod.PositiveCode() .. "+" .. hidden .. " more|r")
+    for index, entry in ipairs(entries) do
+        local row = self.requestRows[index]
+        if not row then
+            row = CreateRequestRow(self.requestScrollChild, index)
+            self.requestRows[index] = row
+        end
+        local request, item = entry.request, entry.request
+        row.label:SetText(RequestLineText(request, entry.accepted))
+        if entry.accepted then
             row.accept:Hide()
             row.decline:Hide()
-            ShowWhenFree(row)
-        elseif index <= realCount then
-            local entry = entries[index]
-            local request, item = entry.request, entry.request
-            row.label:SetText(RequestLineText(request, entry.accepted))
-            if entry.accepted then
-                row.accept:Hide()
-                row.decline:Hide()
-            else
-                row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
-                row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
-                SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")
-                SetControlTooltip(row.decline, "Decline this portal request.")
-                ShowWhenFree(row.accept)
-                ShowWhenFree(row.decline)
-            end
-            ShowWhenFree(row)
         else
-            row:Hide()
+            row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
+            row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
+            SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")
+            SetControlTooltip(row.decline, "Decline this portal request.")
+            ShowWhenFree(row.accept)
+            ShowWhenFree(row.decline)
         end
+        ShowWhenFree(row)
+    end
+    for index = #entries + 1, #self.requestRows do
+        self.requestRows[index]:Hide()
+    end
+    -- Size the scroll child to the used extent and clamp the offset so
+    -- a shrunken list cannot leave the view scrolled past the last row.
+    self.requestScrollChild:SetSize(PORTAL_LIST_WIDTH, math.max(#entries * REQUEST_ROW_PITCH, REQUEST_ROW_PITCH))
+    local scrollRange = self.requestScroll:GetVerticalScrollRange()
+    if self.requestScroll:GetVerticalScroll() > scrollRange then
+        self.requestScroll:SetVerticalScroll(scrollRange)
     end
 end

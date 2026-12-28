@@ -144,6 +144,10 @@ T.test("boxed panels fill and border through the theme, rows fill through RowFil
     T.ok(ui.requestBox.fill, "Default boxed panels carry a backfill")
     T.eq(ui.requestBox.fill.colorTexture[4], 0.45, "Default fills the request box at its original alpha")
     ui:SelectTab("portals")
+    client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
+        customer = "Test B", portalCode = "SW", price = 5, status = "New", created = 0,
+    }
+    ui:Refresh()
     T.eq(ui.requestRows[1].fillTex.colorTexture[4], 0.35, "Default fills data rows at its original alpha")
     T.eq(ui.requestRows[1].fillTex.colorTexture[1], 0, "the Default row fill is black")
     ui:SelectTab("settings")

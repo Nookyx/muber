@@ -15,11 +15,6 @@ NS.WhisperListingTTL = 660
 NS.HeartbeatSeconds = 60
 NS.BeaconJitterSeconds = 10
 NS.RequestLimit = 25
--- The My Portals Requests pool size. The band fits ten 28px rows from
--- -248 down to the -524 content bottom; when more requests are pending the
--- last slot becomes a "+N more" line instead of a request row (the title
--- keeps the true count).
-NS.MaxVisibleRequests = 12
 NS.MaxAddonMessageLength = 250
 NS.NoteMaxChars = 48 -- the driver note's text cap (input box and SanitizeNote).
 NS.ZoneMaxChars = 48 -- zone name cap; a longer zone truncates to this and never errors.
@@ -400,7 +395,6 @@ end
 Constants.HeartbeatSeconds = NS.HeartbeatSeconds
 Constants.BeaconJitterSeconds = NS.BeaconJitterSeconds
 Constants.RequestLimit = NS.RequestLimit
-Constants.MaxVisibleRequests = NS.MaxVisibleRequests
 Constants.MaxAddonMessageLength = NS.MaxAddonMessageLength
 Constants.NoteMaxChars = NS.NoteMaxChars
 Constants.ZoneMaxChars = NS.ZoneMaxChars
