@@ -1,6 +1,9 @@
 # MUB-138: cancel a request and expire requests during the session
 
-Status: **open**. Design not decided; options below carry a recommendation.
+Status: **awaiting confirmation**. Design decided by the maintainer:
+option 1 with a protocol bump to `2`, minimal `C` shape, driver-only
+`Accepted` cancel, delivery-confirmed state changes, and a single
+300-second `RequestTTL` on the maintenance ticker.
 
 ## Requirement
 
@@ -48,9 +51,10 @@ never through the TTL.
 ## Wire and schema impact
 
 - New kind `C`, whisper-only, added to `VALID_KINDS` and `MIN_FIELDS`.
-  No protocol version bump if older clients simply ignore an unknown
-  kind (verify at implementation time; `Inbox` already drops
-  unknown kinds). State the compatibility decision explicitly.
+  `ProtocolVersion` bumped from `1` to `2`: a mixed pair drops all
+  traffic instead of half-applying it (a stale client would otherwise
+  silently ignore `C`). Breaking, by decision: this is a beta with no
+  installed base.
 - No saved-variables change beyond the existing request records
   gaining a `Cancelled` status value.
 

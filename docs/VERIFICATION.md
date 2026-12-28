@@ -327,3 +327,15 @@ no portal spells. Every item below was implemented and proven offline
     rejection stay offline-proven (no in-game way to inject a bad
     packet single-client); heartbeat jitter re-roll is covered by the
     offline tests.
+
+## 29. Cancel and session expiry (MUB-138, pending in-game)
+
+- [ ] Rider cancels a pending request from the Find tab: the driver's
+      pending row disappears and the rider's latest request reads
+      `Cancelled`.
+- [ ] Driver cancels an accepted ride from My Portals: both sides read
+      `Cancelled` and no rating prompt appears for the rider.
+- [ ] An unanswered request expires during the session (about five
+      minutes) without a `/reload`: the rider gets a chat line, the
+      driver's pending row disappears.
+- [ ] An accepted ride does not expire on the timer.
