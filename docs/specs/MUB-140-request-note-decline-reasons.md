@@ -1,65 +1,114 @@
-# MUB-140: rider request note and decline reasons
+# MUB-140: decline reasons
 
-Status: **open**. Design not decided; options below carry a recommendation.
+Status: **open**. The rider request note was dropped; decline
+reasons remain. The picker is decided: Decline opens a reason
+menu. Implementation has not started.
 
 ## Requirement
 
-A rider should be able to say a few words with a request, and a
-driver should be able to say why a request was declined, instead of
-the rider receiving a bare `Driver declined`.
+A driver should be able to say why a request was declined, instead
+of the rider receiving a bare `Driver declined`.
 
 ## Grounded current behavior
 
-- The request packet `R` is `{R, version, portalCode, price, faction}`
-  plus optional field 6 for Muber Eats (`Services/Bookings.lua:307-308`).
-  There is no rider note field.
 - Declines send `{"N", version, portalCode, "Driver declined"}`
-  (`Services/Bookings.lua:351`), and `UpdateOutgoing`
-  (`Services/Bookings.lua:150`) prints whatever reason arrives.
-  Unavailable responses use free-text reasons from
-  `SendUnavailable` (`Services/Bookings.lua:79-82`).
+  (`Services/Bookings.lua:518-522`), and `UpdateOutgoing`
+  (`Services/Bookings.lua:166-176`) stores and prints whatever
+  reason arrives.
+- Automatic refusals already use specific free-text reasons from
+  `SendUnavailable` (`Services/Bookings.lua:79-82`): different
+  faction, destination not available for the faction, driver
+  offline, no runes, and portal not listed. Only the manual
+  decline is opaque.
 - `Protocol.Pack` caps each field at 64 bytes after field 2 and
   rejects packets over 250 bytes (`Core/Protocol.lua:23-34`).
-  `Util.SanitizeNote` (`Core/Util.lua:372`) already caps and
-  collapses free text at `NS.NoteMaxChars` (48).
+  `MIN_FIELDS` lists `N = 4` (`Core/Protocol.lua:38`).
+- The request packet `R` takes fields 1 to 5 for kind, version,
+  portal code, price, and faction, field 6 for the Muber Eats
+  flag, and fields 7 and 8 for the quoted food and water prices
+  when eats are requested (`Services/Bookings.lua:449-459`,
+  parsed at `Services/Bookings.lua:91-108`). There is no rider
+  note field, and none is planned.
 
-## Design options
+## Design
 
-1. Rider note as additive field 7 on `R`, sanitized to 48 characters
-   like the driver note; decline reasons as a fixed code set in
-   field 4 of `N` (recommended). Codes: `Busy`, `Wrong zone`,
-   `No runes`, `Changed mind`, `Other`, mapped to display text on
-   the rider side. Free-text decline reasons are not allowed, so a
-   decline cannot carry abuse or spam.
-2. Free-text decline reasons like the request note. More expressive,
-   but a decline becomes a chat-like channel with no moderation.
-3. Both texts as plain-chat whispers instead of protocol fields.
-   Rejected: protocol fields keep the decline correlated with the
-   booking, and plain-chat whispers are the courtesy layer only.
+Fixed code set in field 4 of `N`, chosen by the driver at decline
+time. Codes: `Busy`, `Wrong zone`, `No runes`, `Changed mind`,
+`Other`. The rider side maps each code to display text; an unknown
+code falls back to a generic message. Free-text decline reasons
+are not allowed, so a decline cannot carry abuse or spam.
 
-Recommendation: option 1, rate 8/10. The rider note displays in the
-Offer Rides request row and in the accept whisper's context; it is
-never stored beyond the request record.
+Picker: the Decline button stays a plain button, and clicking it
+opens a `MenuUtil` context menu with one entry per code, following
+the Find-tab row context-menu pattern (`UI/FindRows.lua:67-74`).
+Picking an entry declines with that code. The handler is rewired
+on every refresh like Accept, so no stale row closure is possible,
+and the row geometry is untouched. Without
+`MenuUtil.CreateContextMenu`, Decline falls back to a plain
+decline with the `Other` default, so it never becomes a dead
+button. The code list lives once in `Core/Constants.lua` as
+`{ code, display }` pairs, mirrored onto `Constants`, so the UI
+menu and the service validation cannot drift apart.
+
+`Bookings.ReplyToRequest(requestOrIndex, accept, reasonCode)`
+validates the code against that list and defaults a missing or
+invalid code to `Other`; the `Services.ReplyToRequest` wrapper
+forwards the third argument. `/muber decline <n>` carries no code
+and uses the `Other` default unchanged.
+
+Automatic `SendUnavailable` reasons are unchanged by this ticket:
+they are system facts, not driver-chosen explanations.
+
+Rejected designs:
+
+1. Free-text decline reasons. More expressive, but a decline
+   becomes a chat-like channel with no moderation.
+2. Plain-chat whisper instead of the `N` field. Rejected: the
+   packet keeps the decline correlated with the booking, and a
+   whisper is skipped during chat lockdown while the packet goes
+   through the outbox.
+3. Persistent per-row dropdown. The shared dropdown is 25px tall
+   in a 22px row, every pending row would carry extra chrome,
+   and a missing `MenuUtil` would leave Decline dead.
+4. Two-step inline selection. Turning the row into a pick-then-
+   confirm state machine risks accidental declines and refresh
+   churn.
+5. Always sending `Busy`. One click, but it defeats the point of
+   the ticket.
+
+Recommendation: fixed codes with a context-menu picker, rate
+7/10. The value is actionable feedback (retry later versus pick
+another driver); the cost is one extra click to choose a reason.
 
 ## Wire and schema impact
 
-- Additive trailing field 7 on `R` (no placeholder needed, it is
-  last). Decline reason values change from one fixed string to a
-  small code set; older clients display the raw code, which is
+- No change to `R`. The earlier rider-note claim on field 7 is
+  obsolete: fields 7 and 8 are the quoted Muber Eats prices, and
+  the note is dropped, so that reservation is gone entirely. The
+  next free trailing field on `R` is 9, which MUB-144 reserves
+  for the rider rating average and count.
+- Decline reason values in field 4 of `N` change from one fixed
+  string to a small code set. Older clients print the raw code
+  through `UpdateOutgoing`, which is readable, and this is
   acceptable for one release cycle. State the compatibility note
   explicitly at implementation time.
-- No saved-variables change; the note lives on the request record.
+- No saved-variables change; the reason is stored on the existing
+  outgoing request record.
 
 ## Test plan
 
-- A request with a note round-trips; an over-long note is truncated
-  to 48 characters; a malformed note never sinks the request.
-- Each decline code renders its display text on the rider side and
-  no free text reaches the wire.
+- Each decline code renders its display text on the rider side,
+  and no free text reaches the wire.
 - A decline with an unknown code falls back to a generic message.
-- Failing test first for the note round-trip; both gates green.
+- A coded decline updates the outgoing record to `Declined` with
+  the mapped reason.
+- Clicking Decline records one context-menu entry per code, and
+  picking an entry sends that code on `N`; without
+  `MenuUtil.CreateContextMenu` the button declines with `Other`.
+- `SendUnavailable` reasons are unchanged.
+- Failing test first for the code mapping; both gates green.
 
 ## Gates
 
 `lua5.1 tools/check.lua` and `lua5.1 tests/run.lua`.
-In-game proof: two-client request with a note and a coded decline.
+In-game proof: two-client request with a coded decline.
