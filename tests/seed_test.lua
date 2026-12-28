@@ -4,13 +4,12 @@
 -- Core/Seed.lua from the zip (tools/package.lua), so this module is
 -- only ever loaded in seed builds.
 
-local T = ...
+local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 T.test("Seed.Apply populates listings, presence and pending requests", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local NS = client.env.Muber
     T.ok(NS.Seed, "the seed module loads")
@@ -53,7 +52,7 @@ end)
 
 T.test("the playtestSeed flag auto-seeds on login and clears itself", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, db = { playtestSeed = true } })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS, db = { playtestSeed = true } })
     T.settle(world)
     local count = 0
     for _ in pairs(client.env.Muber.State.listings) do count = count + 1 end
@@ -65,7 +64,7 @@ end)
 
 T.test("/muber seed re-applies the seed after the listings expire", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     client.env.Muber.State.listings = {}
     client.env.MuberDB.incoming = {}

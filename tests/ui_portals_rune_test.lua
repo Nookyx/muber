@@ -5,14 +5,13 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 local RUNE_ID = 17032
 local RUNE_ICON = "Interface\\Icons\\INV_Misc_Rune_01" -- the harness's fake icon
 
 T.test("the My Portals header shows the Rune of Portals bag count and icon", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", {
-        spells = ALLIANCE_MAGE_SPELLS,
+        spells = H.ALLIANCE_MAGE_SPELLS,
         itemCounts = { [RUNE_ID] = 3 },
     })
     T.settle(world)
@@ -36,7 +35,7 @@ end)
 
 T.test("the rune count reads zero when the mage carries none", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -51,7 +50,7 @@ end)
 T.test("the rune icon hides when the item art cannot be resolved", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", {
-        spells = ALLIANCE_MAGE_SPELLS,
+        spells = H.ALLIANCE_MAGE_SPELLS,
         itemCounts = { [RUNE_ID] = 5 },
         noItemIcons = true,
     })
@@ -68,7 +67,7 @@ end)
 
 T.test("the rune count survives a missing item API", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     -- Strip the C_Item fake entirely: the guarded read must degrade to 0
     -- with no icon instead of erroring the tab refresh.

@@ -3,13 +3,12 @@
 -- on the same driver. The gate itself (Accepted and unreviewed only)
 -- is pinned in ui_find_reviews_test; this pins the seed state.
 
-local T = ...
+local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 T.test("the seed's latest outgoing ride is the Accepted, rateable one", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     client.env.SlashCmdList.MUBER("")
     local ui = client.env.Muber.UI
@@ -26,7 +25,7 @@ end)
 
 T.test("rating from the seeded state marks the latest ride reviewed", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     client.env.SlashCmdList.MUBER("")
     local ui = client.env.Muber.UI

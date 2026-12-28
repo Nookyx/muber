@@ -1,12 +1,11 @@
 -- W-19: the rating beacon carries the review count as field 12.
 
-local T = ...
+local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 T.test("W-19: BuildBeacon rides the review count as field 12", function()
     local world = T.newWorld()
-    local client = world:addClient("Mage", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Mage", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     client.env.MuberDB.stats.provider.reviewsReceived = 12
     client.env.MuberDB.stats.provider.reviewPoints = 51.6

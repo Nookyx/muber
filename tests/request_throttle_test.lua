@@ -1,12 +1,11 @@
 -- W-10: incoming requests throttle per sender.
 
-local T = ...
+local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 T.test("W-10: a burst past three requests from one sender inside the window is dropped", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
     T.ok(mage.env.Muber.Services.SetOnline(true))

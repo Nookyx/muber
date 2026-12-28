@@ -1,9 +1,8 @@
 -- Network shell: channel join, chat filters, /muber debug, the offline
 -- beacon, goodbye and disconnect behavior. Everything runs through the
 -- module boundary.
-local T = ...
+local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 T.test("clients join MuberNet automatically", function()
     local world = T.newWorld()
@@ -83,7 +82,7 @@ end)
 
 T.test("offline beacon removes the listing", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -108,7 +107,7 @@ T.test("beacon whispers to a gone rider stop after one not-found", function()
     -- re-whispered the gone name every ~65 s (about 5 whispers in 300 s), each
     -- one provoking another not-found line.
     local world = T.newWorld()
-    local provider = world:addClient("Beacon", { spells = ALLIANCE_MAGE_SPELLS })
+    local provider = world:addClient("Beacon", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     T.ok(provider.env.Muber.Services.SetOnline(true))
     T.settle(world)
@@ -149,7 +148,7 @@ T.test("a rider's goodbye removes it from the rider table", function()
     -- table kept the name until RiderKeep expired, beaconing a client that
     -- had already left.
     local world = T.newWorld()
-    local provider = world:addClient("Beacon", { spells = ALLIANCE_MAGE_SPELLS })
+    local provider = world:addClient("Beacon", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("Rider")
     T.settle(world)
     T.ok(provider.env.Muber.Services.SetOnline(true))

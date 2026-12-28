@@ -5,7 +5,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 T.test("the Filter row left-aligns with the table headers", function()
     -- The gold Filter label starts at the Mage header x=12 (no indent),
@@ -13,7 +12,7 @@ T.test("the Filter row left-aligns with the table headers", function()
     -- right of the label and every city chains 6px right of the previous
     -- button, so the whole row reads from the header margin.
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(mage)
     local NS = mage.env.Muber

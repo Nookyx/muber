@@ -5,7 +5,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 local function injectRequest(db, customer, portalCode, price)
     db.incoming[#db.incoming + 1] = {
@@ -20,7 +19,7 @@ T.test("mages get five tabs and non-mages get four, with no offering side", func
     -- and the Favorites tab exist for everyone: riders track
     -- requests, spend and favorite drivers too.
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     local grunt = world:addClient("G", { class = "Warrior" })
     T.settle(world)
 
@@ -62,7 +61,7 @@ end)
 
 T.test("the strip orders Statistics before Network and the tab is renamed", function()
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(mage)
 
@@ -93,7 +92,7 @@ T.test("the tab strip fills the content width with even tabs", function()
     -- bar) takes that width, left-aligned from CONTENT_LEFT 14, so the strip
     -- spans the content whether the My Portals tab exists or not.
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     local grunt = world:addClient("G", { class = "Warrior" })
     T.settle(world)
 
@@ -119,7 +118,7 @@ end)
 
 T.test("clicking a tab shows its content and hides the others", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
 
@@ -155,7 +154,7 @@ end)
 
 T.test("combat lockdown blocks tab switches silently", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
 
@@ -179,7 +178,7 @@ T.test("the Find status row toggle leaves and rejoins MuberNet", function()
     -- offering, rejoin restores presence but not offering (the My Portals
     -- toggle owns that). The Network tab keeps the self-test and help only.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local NS = client.env.Muber
     NS.Services.SetOnline(true)
@@ -223,7 +222,7 @@ T.test("table headers carry the status font size and the shared gold", function(
     -- GameFontNormal size, and the gold rides one shared constant that the
     -- headers, the selection borders and the tab underline all read.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local NS = client.env.Muber
     local ui = H.openWindow(client)
@@ -256,7 +255,7 @@ T.test("every table divider leaves a 6px gap before the first data row", functio
     -- distance from the divider's bottom edge (its 1px texture) to the first
     -- row's top edge.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     injectRequest(client.env.MuberDB, "Test B", "SW", 5)
@@ -287,7 +286,7 @@ T.test("selectable data rows light up under the mouse", function()
     -- join the same pattern (the Find row's white 0.12-alpha HIGHLIGHT
     -- texture, shown on enter, hidden on leave).
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local NS = client.env.Muber
     local ui = H.openWindow(client)
@@ -333,7 +332,7 @@ T.test("the Help tooltip explains the commands and the manual sentence leaves th
     -- the Find tab (ui_find_test pins its new home), leaving the footer
     -- about the network concepts only.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
 
@@ -359,7 +358,7 @@ T.test("the window is 1280x720 and content fits inside", function()
     -- request box arrived; the resize batch moves to an exact
     -- 1280x720 and redistributes the columns inside it.
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(mage)
 
@@ -377,7 +376,7 @@ T.test("the window content spans the full width", function()
     -- inside the 1252px content frame) and Scan shares the city filter row,
     -- right-aligned (user suggestion ).
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(mage)
 
@@ -444,7 +443,7 @@ T.test("the My Portals tab carries a gold (N) counter with the pending request c
     -- , feedback: the red corner badge read as an error state;
     -- the count now reads as a gold "(N)" beside the tab label instead.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     local counter = ui.tabs.portals.countLabel

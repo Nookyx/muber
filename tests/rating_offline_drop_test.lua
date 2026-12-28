@@ -5,7 +5,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 local function ride(mage, status)
     return { mage = mage, whisperAddress = mage, portalCode = "SW", price = 1,

@@ -4,14 +4,13 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 -- ---------------------------------------------------------------------------
 -- the auto-invite rides with the accept.
 
 T.test("accepting a request invites the requester", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -40,7 +39,7 @@ end)
 
 T.test("accepting a request plays no chime", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -61,7 +60,7 @@ end)
 
 T.test("a new request chimes for the driver and the switch silences it", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -84,7 +83,7 @@ end)
 
 T.test("the saved kit chimes and an unknown kit falls back to the default", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
     T.ok(mage.env.Muber.Services.SetOnline(true))
@@ -109,7 +108,7 @@ end)
 
 T.test("the Play audition ignores the switch and the non-mage refusal holds", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
 
     -- The audition plays even with the request sound switched off: hearing
@@ -311,7 +310,7 @@ end)
 
 T.test("the Settings tab carries the three switches", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
 
@@ -340,7 +339,7 @@ end)
 
 T.test("the sound picker offers the kit menu, the popup and the Play audition", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("settings")
@@ -397,7 +396,7 @@ T.test("the request-sound row is not built for a non-mage", function()
 end)
 T.test("F8: Settings carries gold section headers at the normal row pitch", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("settings")

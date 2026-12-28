@@ -16,7 +16,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 local function assertDisjoint(frames, what)
     local rects = {}
@@ -43,7 +42,7 @@ end
 
 T.test("bounds: the tab strip and content frames stay inside the window", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     local buttons, contents = {}, {}
@@ -59,7 +58,7 @@ end)
 
 T.test("bounds: the Find filter row controls are disjoint and inside the Find content", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     local row = {}
@@ -77,7 +76,7 @@ end)
 
 T.test("bounds: the Find request box and its controls stay inside the Find content", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     local controls = { ui.requestBox.borders[1], ui.requestBox.borders[2],
@@ -96,7 +95,7 @@ end)
 
 T.test("bounds: My Portals offer rows and Muber Eats checks stay inside the content", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     local holders = {}
@@ -120,7 +119,7 @@ end)
 T.test("bounds: Modern Find filter bands are disjoint and inside the Find content", function()
     local world = T.newWorld()
     local client = world:addClient("M", {
-        spells = ALLIANCE_MAGE_SPELLS,
+        spells = H.ALLIANCE_MAGE_SPELLS,
         db = { settings = { appearance = "Modern" } },
     })
     T.settle(world)
@@ -146,7 +145,7 @@ end)
 
 T.test("bounds: Settings switch rows are disjoint and inside the Settings content", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     local rows = { ui.requestSoundCheck, ui.autoJoinCheck, ui.showMinimapCheck }
@@ -158,7 +157,7 @@ end)
 T.test("bounds: the Settings Connect toggle and Modern single card stay inside the Settings content", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", {
-        spells = ALLIANCE_MAGE_SPELLS,
+        spells = H.ALLIANCE_MAGE_SPELLS,
         db = { settings = { appearance = "Modern" } },
     })
     T.settle(world)

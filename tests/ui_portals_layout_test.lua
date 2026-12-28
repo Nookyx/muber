@@ -5,7 +5,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 local function ownPortals(client)
     local result = {}
@@ -111,7 +110,7 @@ end)
 
 T.test("the offer rows sit in the right column beside the portal rows", function()
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(mage)
     ui:SelectTab("portals")
@@ -178,7 +177,7 @@ end)
 
 T.test("the divider spans the portal rows and stops above the free line", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -198,7 +197,7 @@ end)
 
 T.test("the driver note row carries its icon and a cap-sized field", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -231,7 +230,7 @@ end)
 
 T.test("both portal tables carry yellow headers over a hairline divider", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
 
@@ -289,7 +288,7 @@ T.test("the portal-row and rune icons harmonize their sizes", function()
     -- portal-row icon (24px, recentered in the 32px row) and the rune icon
     -- (24px, keeping its optical center on the label).
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -322,7 +321,7 @@ T.test("every My Portals icon is 24px and the left column aligns", function()
     -- note) on the city-name x=48 with the portals column's 10px
     -- icon-to-label gap.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -364,7 +363,7 @@ T.test("the request box is a hairline border with padded content", function()
     -- from ; the rate row below stays outside. Before the fix the box
     -- still carried the #1f1a13 fill and the un-inset content.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
 

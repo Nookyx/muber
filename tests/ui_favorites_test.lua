@@ -3,11 +3,10 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 T.test("the Favorites tab lists, notes and removes favorites", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local Services = client.env.Muber.Services
     local Util = client.env.Muber.Util
@@ -69,7 +68,7 @@ T.test("a mutator Refresh repaints every tab, not just the active one", function
     -- so the favorite row only painted after a tab switch. Refresh() must
     -- repaint every built tab, so a data change is current from any tab.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local Services = client.env.Muber.Services
     local ui = H.openWindow(client)
@@ -92,7 +91,7 @@ T.test("the favorites list scrolls and clamps like the Find list", function()
     -- tab rewrite cannot silently drop it. The two-line rows use
     -- the 46px pitch; the viewport height is unchanged.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local Services = client.env.Muber.Services
     for index = 1, 30 do Services.ToggleFavorite("Fav Driver " .. index) end
@@ -137,7 +136,7 @@ T.test("the Favorites tab is a table with a remove icon column", function()
     -- shrinks to the 48-char cap with the remove column following it
     --.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     client.env.Muber.Services.ToggleFavorite("Zed Archer")
     local ui = H.openWindow(client)
@@ -271,7 +270,7 @@ T.test(" v2: the two-line driver block shows presence, location, rating and offe
     -- the presence circle, the online/offline label, the rating and the
     -- offering indicator, all driven by Services.FavoriteState.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local Services = client.env.Muber.Services
     local Util = client.env.Muber.Util
@@ -369,7 +368,7 @@ T.test(" v3: the driver block aligns, divides and reads offline in red", functio
     -- hairline divider at its bottom (the last block none), and the offline
     -- circle is the red DND state.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local Services = client.env.Muber.Services
     Services.ToggleFavorite("Zed Archer")
@@ -422,7 +421,7 @@ T.test("clicking a favorite's name opens a whisper", function()
     -- address when one stands, and falls back to the stored display name
     -- when the driver has no fresh listing.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local NS = client.env.Muber
     local whispered = nil

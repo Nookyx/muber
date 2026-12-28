@@ -3,11 +3,10 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 T.test("the seeded short name keeps the label on one line with the stars right after it", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
@@ -21,7 +20,7 @@ end)
 
 T.test("a maximum-length name shifts the stars right, still one line", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, sendResult = 12 })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS, sendResult = 12 })
     T.settle(world)
     local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()

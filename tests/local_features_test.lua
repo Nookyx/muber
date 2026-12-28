@@ -1,8 +1,7 @@
 -- W-17: here-only filter, Stats history, and the removals.
 
-local T = ...
+local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 T.test("no benchmark and no batch accept remain", function()
     local world = T.newWorld()

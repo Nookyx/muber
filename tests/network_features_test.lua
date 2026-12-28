@@ -1,13 +1,12 @@
 -- /35/36: Muber Eats offers and requests, the driver note and the
 -- rider rating, from beacon to listing to stats. Everything runs
 -- through the module boundary.
-local T = ...
+local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 T.test("the beacon carries Muber Eats offers and they land on the listing", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -45,7 +44,7 @@ end)
 
 T.test("the beacon carries the driver note and it lands on the listing", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -94,7 +93,7 @@ end)
 
 T.test("the note sanitizes at the service boundary and packs within the cap", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     world:addClient("B")
     T.settle(world)
 
@@ -118,7 +117,7 @@ end)
 
 T.test("the friendly whispers state the total price including Muber Eats", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
     local mageServices = mage.env.Muber.Services
@@ -142,7 +141,7 @@ end)
 
 T.test("a Muber Eats request lands on the booking and counts on both sides", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -175,7 +174,7 @@ end)
 
 T.test("a rider's rating lands after an accepted ride and counts once", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -213,7 +212,7 @@ end)
 
 T.test("an invalid or premature rating is refused", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -239,7 +238,7 @@ end)
 
 T.test("a rating from a rider with no matching ride is counted but not attributed", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     world:addClient("B")
     local stranger = world:addClient("C")
     T.settle(world)
@@ -274,7 +273,7 @@ end)
 
 T.test("a cross-faction rating packet never reaches the driver", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local horde = world:addClient("H", { faction = "Horde" })
     T.settle(world)
 
@@ -295,7 +294,7 @@ end)
 
 T.test("the beacon carries the driver's average rating as field 11", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 

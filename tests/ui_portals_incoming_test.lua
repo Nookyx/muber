@@ -5,7 +5,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 local function injectRequest(db, customer, portalCode, price)
     db.incoming[#db.incoming + 1] = {
@@ -19,7 +18,7 @@ T.test("incoming requests live in their own titled section", function()
     -- requests under a "Requests (N)" title, N counting the pending ones,
     -- separated from the services column by a hairline.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -60,7 +59,7 @@ T.test("the request row centres its text and buttons on the 22px row", function(
     -- the label's RIGHT edge midpoint centre exactly on the row inside
     -- the hover highlight.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -85,7 +84,7 @@ end)
 
 T.test("Requests fills the band below a full-width separator", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -112,7 +111,7 @@ end)
 
 T.test("overflow requests collapse into a +N more line", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")

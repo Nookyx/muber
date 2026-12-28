@@ -4,7 +4,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 local function hasChatLine(world, needle)
     for _, text in ipairs(world:visibleTexts()) do
@@ -15,7 +14,7 @@ end
 
 T.test("the rate label width is the measured string width plus padding", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
@@ -30,7 +29,7 @@ end)
 
 T.test("the 25-char label also hugs its measured width", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, sendResult = 12 })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS, sendResult = 12 })
     T.settle(world)
     local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
@@ -47,7 +46,7 @@ end)
 
 T.test("ride history shows the latest ten with a heading that says so", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
@@ -62,7 +61,7 @@ end)
 
 T.test("the Modern ride-history card is tall enough for ten rows", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, db = { settings = { appearance = "Modern" } } })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS, db = { settings = { appearance = "Modern" } } })
     T.settle(world)
     local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
@@ -74,7 +73,7 @@ end)
 
 T.test("the window closes in combat and opening defers with a chat line", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     T.ok(ui.frame:IsShown(), "the window opens out of combat")

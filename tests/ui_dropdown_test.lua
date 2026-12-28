@@ -7,7 +7,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 local function pick(dropdown, key)
     for _, entry in ipairs(dropdown.entries) do
@@ -97,7 +96,7 @@ end)
 
 T.test("the MenuUtil callback saves the pick when called as a plain function", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("settings")
@@ -127,7 +126,7 @@ end)
 
 T.test("Settings Theme label centers on the dropdown and section spacing is one row pitch", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("settings")
@@ -155,7 +154,7 @@ end)
 
 T.test("/122: Portal Service is capitalized and there is no Accept all", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -167,7 +166,7 @@ end)
 
 T.test("My Portals portal block sits lower and the Offer/Price headers do not collide", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     T.eq(ui.portalHeaders[1].points[1][5], -422, "the portal headers sit 48px lower than before")
@@ -202,7 +201,7 @@ end)
 
 T.test("Muber Eats carries Offer and Price headers; the away preset is gone", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -216,7 +215,7 @@ end)
 
 T.test("a theme pick repaints the dividers through the Hairline token", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")

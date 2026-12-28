@@ -1,13 +1,12 @@
 -- W-09: the rider heartbeat cap rotates instead of always
 -- serving the first 24 names alphabetically.
 
-local T = ...
+local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 T.test("W-09: rider heartbeats rotate past the first 24 names", function()
     local world = T.newWorld()
-    local provider = world:addClient("Beacon", { spells = ALLIANCE_MAGE_SPELLS })
+    local provider = world:addClient("Beacon", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     T.ok(provider.env.Muber.Services.SetOnline(true))
     T.settle(world)

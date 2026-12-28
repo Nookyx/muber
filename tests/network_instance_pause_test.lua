@@ -3,7 +3,6 @@
 -- pause is runtime state only. Everything runs through the module boundary.
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 -- Entering and leaving an instance, modelled the way the client reports it:
 -- the instance kind flips, then both zone events fire.
@@ -23,7 +22,7 @@ end
 
 T.test("pausing inside an instance refuses channel and whisper sends", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local transport = mage.env.Muber.Transport
 
@@ -45,7 +44,7 @@ end)
 T.test("pausing drops the outbox so queued packets cannot leak", function()
     local world = T.newWorld()
     -- Chat-messaging lockdown holds the outbox flush, so packets pile up.
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS, chatMessagingLocked = true })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS, chatMessagingLocked = true })
     T.settle(world)
     local transport = mage.env.Muber.Transport
     T.ok(transport.QueueLength() >= 1, "the join hello is queued while locked")
@@ -61,7 +60,7 @@ end)
 
 T.test("the paused inbox processes no incoming packets", function()
     local world = T.newWorld()
-    local driver = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("B")
     T.settle(world)
 
@@ -84,7 +83,7 @@ end)
 
 T.test("the maintenance ticker stays silent while paused", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local peer = world:addClient("B")
     T.settle(world)
     mage.env.Muber.Services.SetOnline(true)
@@ -117,7 +116,7 @@ end)
 
 T.test("leaving the instance resumes traffic and re-lists the driver", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local peer = world:addClient("B")
     T.settle(world)
     mage.env.Muber.Services.SetOnline(true)
@@ -142,7 +141,7 @@ end)
 
 T.test("a manual disconnect survives the pause resume", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local transport = mage.env.Muber.Transport
     transport.Disconnect()
@@ -160,7 +159,7 @@ end)
 
 T.test("the Find status line shows the paused state with the away dot", function()
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(mage)
 

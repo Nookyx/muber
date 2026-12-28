@@ -5,11 +5,10 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 T.test("price boxes show the default state, own prices and the reset path", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -58,7 +57,7 @@ T.test("the price box filters input to a decimal gold amount", function()
     -- SetNumeric(true) blocks "." and "," on Forever, so the box is a plain
     -- edit box with an OnTextChanged filter (Util.SanitizeGoldText) instead.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -94,7 +93,7 @@ end)
 
 T.test("the default price box commits the new default on focus loss", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -121,7 +120,7 @@ end)
 
 T.test("the Set default button is gone and focus loss still commits", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -155,7 +154,7 @@ T.test("the default price and the free-portals check share one left-column line"
     -- the taller GameFontNormal headers pushed the divider (and the whole
     -- table below it) another 4px in the gap round.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -198,7 +197,7 @@ end)
 
 T.test("the free checkbox hides the price boxes behind a green FREE label", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -230,7 +229,7 @@ T.test("the free portals label centers vertically on its checkbox", function()
     -- vertical offset, so its center lines up with the 24px checkbox instead
     -- of drifting above it ( feedback).
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -248,7 +247,7 @@ end)
 
 T.test("every gold price box is 40px wide and the portal row reflows", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -279,7 +278,7 @@ T.test("every gold g renders in the shared gold triple", function()
     -- records textColor only when SetTextColor runs, so it is nil before
     -- the fix.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -301,7 +300,7 @@ end)
 
 T.test("ResetPrice clears one portal's own price and rejects unknown codes", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local Services = client.env.Muber.Services
 
@@ -324,7 +323,7 @@ end)
 
 T.test("a portal priced at 0 shows FREE in the g suffix's place, undimmed", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")

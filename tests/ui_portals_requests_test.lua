@@ -3,7 +3,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 local function inject(db, customer, portalCode, price, muberEats)
     db.incoming[#db.incoming + 1] = {
@@ -15,7 +14,7 @@ end
 
 T.test("a 0g request renders green FREE, a paid one keeps golden gold", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local NS = client.env.Muber
     local db = client.env.MuberDB
@@ -36,7 +35,7 @@ end)
 
 T.test("the row shows the total gold price before the buttons", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local NS = client.env.Muber
     local db = client.env.MuberDB
@@ -63,7 +62,7 @@ end)
 
 T.test("a request whose total is zero shows a green FREE total", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local NS = client.env.Muber
     local db = client.env.MuberDB
@@ -80,7 +79,7 @@ end)
 
 T.test("requested food and water show the driver's own prices", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local NS = client.env.Muber
     local db = client.env.MuberDB

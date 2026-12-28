@@ -5,7 +5,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 -- ---------------------------------------------------------------------------
 -- Reviews: after an accepted ride the rider rates the driver from
@@ -14,7 +13,7 @@ local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 T.test("the rider rates an accepted ride from the Find tab", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
     mage.env.Muber.Services.SetOnline(true)

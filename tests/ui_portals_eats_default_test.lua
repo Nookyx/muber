@@ -4,11 +4,10 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 T.test("checking free portals sets the default price to 0 and restores it", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local Services = client.env.Muber.Services
     local db = client.env.MuberDB
@@ -31,7 +30,7 @@ end)
 
 T.test("EatsPrice falls back to the eats default, the wire follows", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local Services = client.env.Muber.Services
     local Beacons = client.env.Muber.Net.Beacons
@@ -58,7 +57,7 @@ end)
 
 T.test("the default-price row shows FREE at 0 and the free check drives the field", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local db = client.env.MuberDB
     local ui = H.openWindow(client)
@@ -89,7 +88,7 @@ end)
 
 T.test("the Muber Eats default/free line mirrors the portal line", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local Services = client.env.Muber.Services
     local db = client.env.MuberDB

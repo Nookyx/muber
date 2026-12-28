@@ -6,7 +6,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 T.test("the Find request row gates muberEats on the selected listing", function()
     local world = T.newWorld()
@@ -61,7 +60,7 @@ end)
 
 T.test("a ticked Muber Eats rides the request and counts on both sides", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
     T.ok(mage.env.Muber.Services.SetOnline(true))
@@ -176,7 +175,7 @@ end)
 
 T.test("the driver note editor commits on focus loss", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -268,7 +267,7 @@ end)
 
 T.test("the Find row toggle adds and removes favorites", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     H.injectListings(client, {
         { name = "Mage One", prices = { SW = 5 } },

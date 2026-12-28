@@ -1,13 +1,12 @@
 -- W-05: booking state and freshness advance only on an accepted
 -- send, never on enqueue.
 
-local T = ...
+local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 T.test("W-05: a hard-failed accept leaves the request pending", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
     T.ok(mage.env.Muber.Services.SetOnline(true))
@@ -24,7 +23,7 @@ end)
 
 T.test("W-05: a healthy accept marks the request accepted on delivery", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
     T.ok(mage.env.Muber.Services.SetOnline(true))

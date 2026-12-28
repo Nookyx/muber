@@ -7,7 +7,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 -- Own-faction portals in Constants order (Alliance: SW, IF, DN).
 local function ownPortals(client)
@@ -31,7 +30,7 @@ end
 
 T.test("the offering toggle flips the service state and its label", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -55,7 +54,7 @@ end)
 
 T.test("F7: the state line counts the enabled portals", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
@@ -89,7 +88,7 @@ end)
 
 T.test("My Portals Muber Eats rows offer food and water with a price", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(mage)
     ui:SelectTab("portals")
@@ -165,7 +164,7 @@ end)
 
 T.test("the Find request row and the My Portals offer row own separate widgets", function()
     local world = T.newWorld()
-    local mage = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(mage)
 

@@ -4,11 +4,10 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 T.test("Default Price labels use the standard white font object", function()
     local world = T.newWorld()
-    local _, ui = H.openAppearance(world, "Classic", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Classic", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.eq(ui.defaultPriceLabel.fontObject, "GameFontHighlight", "portal Default Price label is white, not gold")
     T.eq(ui.eatsDefaultLabel.fontObject, "GameFontHighlight", "Muber Eats Default Price label is white, not gold")
     T.clean(world)
@@ -16,7 +15,7 @@ end)
 
 T.test("a Classic Find build after a Modern build keeps its own row top", function()
     local world = T.newWorld()
-    local client, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local client, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.eq(ui.requestPortalRows[1].check.points[1][5], -436, "Modern portal rows start at -436")
     -- Rebuild as Classic (appearance switch): the row top must reset,
     -- not leak the Modern value above the Classic box top (-454).
@@ -30,7 +29,7 @@ end)
 
 T.test("Settings leaves a gap between the Connect button and the status lines", function()
     local world = T.newWorld()
-    local _, ui = H.openAppearance(world, "Classic", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Classic", { spells = H.ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("settings")
     T.eq(ui.connectButton.points[1][5], -32, "the Connect button leads the Network section")
     T.eq(ui.networkLines[1].points[1][5], -64, "the first status line sits 8px below the button")
@@ -41,7 +40,7 @@ end)
 
 T.test("the installed version sits above the grey presence footer", function()
     local world = T.newWorld()
-    local _, ui = H.openAppearance(world, "Classic", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Classic", { spells = H.ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("settings")
     T.ok(ui.versionLabel.points[1][5] > ui.networkFooter.points[1][5],
         "the version label sits above the footer (less negative y)")

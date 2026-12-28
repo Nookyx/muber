@@ -1,11 +1,10 @@
 -- Combat-lockdown behaviour: protected actions defer to
 -- PLAYER_REGEN_ENABLED instead of firing (and tainting) in combat.
-local T = ...
+local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 local function mageAndCustomer(world)
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
     T.ok(mage.env.Muber.Services.SetOnline(true))

@@ -1,13 +1,12 @@
 -- Booking exchange: the round-trip, friendly notes, payment
 -- confirmations, provider/rider counters and the decimal-price path.
 -- Everything runs through the module boundary.
-local T = ...
+local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 T.test("online mage is listed for a peer, and a booking round-trips", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -69,7 +68,7 @@ end)
 
 T.test("/26: friendly notes skip while chat messaging is locked", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B", { chatMessagingLocked = true })
     T.settle(world)
 
@@ -90,7 +89,7 @@ end)
 
 T.test("/26: a missing SendChatMessage global never breaks a request", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     customer.env.SendChatMessage = nil -- pretend the client lacks plain chat
     T.settle(world)
@@ -111,7 +110,7 @@ end)
 
 T.test("a received payment whispers the rider a confirmation", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -157,7 +156,7 @@ end)
 
 T.test("a sub-gold payment confirms with two decimals", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -181,7 +180,7 @@ end)
 
 T.test("paying a booking marks the rider's outgoing request, silently", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     -- Starting purse so both spends below produce a real negative delta.
     local customer = world:addClient("B", { money = 50000 })
     T.settle(world)
@@ -216,7 +215,7 @@ end)
 
 T.test("provider counters track accepted bookings and confirmed gold", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B", { money = 50000 })
     T.settle(world)
 
@@ -255,7 +254,7 @@ end)
 
 T.test("rider counters track requests sent and accepted", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -288,7 +287,7 @@ end)
 
 T.test("a sub-gold decimal price round-trips through the beacon", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 
@@ -309,7 +308,7 @@ end)
 
 T.test("booking a portal the mage does not list is refused", function()
     local world = T.newWorld()
-    local mage = world:addClient("A", { spells = ALLIANCE_MAGE_SPELLS })
+    local mage = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local customer = world:addClient("B")
     T.settle(world)
 

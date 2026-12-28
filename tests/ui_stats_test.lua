@@ -3,7 +3,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 T.test("a database without stats initializes to zeroed stats", function()
     -- A save without the stats root gets the default shape instead of erroring.
@@ -43,7 +42,7 @@ end)
 
 T.test("the stats tab renders provider and rider tables from the counters (/)", function()
     local world = T.newWorld()
-    local client = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS, db = {
+    local client = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS, db = {
         stats = {
             provider = {
                 portals = 3, gold = 2.5, reviewsReceived = 2, reviewPoints = 7, muberEats = 1,
@@ -205,7 +204,7 @@ T.test(" v3: the city rows align with the icons and the subheader shares the mar
     -- its label line through its anchor, and the subheader left-aligns
     -- with the icon column.
     local world = T.newWorld()
-    local client = world:addClient("M", { spells = ALLIANCE_MAGE_SPELLS, db = {
+    local client = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS, db = {
         stats = {
             provider = { perCity = { SW = { portals = 2, gold = 2 } } },
             rider = { perCity = { SW = { requests = 4, accepted = 2, gold = 3 } } },
@@ -243,7 +242,7 @@ end)
 
 T.test("F9: Stats shows acceptance rate and average price earned", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local db = client.env.MuberDB
     db.stats.provider.portals = 4
@@ -264,7 +263,7 @@ end)
 
 T.test("Stats shows ride history but no On Muber directory entries", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local NS = client.env.Muber
     local db = client.env.MuberDB

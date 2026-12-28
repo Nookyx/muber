@@ -1,8 +1,7 @@
 -- W-06: built-in theme tokens and the Settings theme dropdown.
 
-local T = ...
+local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 T.test("W-06: Default tokens equal today's literals and every theme resolves", function()
     local world = T.newWorld()
@@ -148,7 +147,7 @@ end)
 
 T.test("boxed panels fill and border through the theme, rows fill through RowFill", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     client.env.SlashCmdList.MUBER("")
     local ui = client.env.Muber.UI

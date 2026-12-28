@@ -2,9 +2,8 @@
 -- lockdown gating, refresh resilience and the no-LibDBIcon guarantees,
 -- plus minimap-table initialization.
 
-local T = ...
+local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 -- Angle-based placement asserts: offsets are cos/sin of the saved
 -- angle times (minimap half-size + radius), y up, LibDBIcon convention.
@@ -351,7 +350,7 @@ end)
 
 T.test("minimap button toggles the window: close in combat, deferred open", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = client.env.Muber.UI
     local button = client.env.Muber.MinimapButton.button
@@ -376,7 +375,7 @@ T.test("minimap icon stays fully visible in both online states", function()
     -- the icon must be 100% visible at all times. Before the fix the offline
     -- state set alpha 0.4, so this test fails until the dimming is gone.
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local button = client.env.Muber.MinimapButton.button
 

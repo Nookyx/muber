@@ -4,7 +4,6 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 local function ride(mage, status, reviewed, rating)
     return { mage = mage, whisperAddress = mage, portalCode = "SW", price = 1,
@@ -13,7 +12,7 @@ end
 
 T.test("the rate label names the seeded accepted driver", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()

@@ -4,11 +4,10 @@
 
 local T, H = ...
 
-local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
 T.test("the seeded short name is a first+last name and the label is wide enough", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
@@ -20,7 +19,7 @@ end)
 
 T.test("the 25-char label keeps clearance from the stars at 10px/char", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS, sendResult = 12 })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS, sendResult = 12 })
     T.settle(world)
     local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
@@ -95,7 +94,7 @@ end)
 
 T.test("the seed plants twenty outgoing rides for the history view", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
