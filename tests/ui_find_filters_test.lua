@@ -3,27 +3,13 @@
 -- Extracted from ui_find_test.lua; the helpers are duplicated here on
 -- purpose so the files stay independent.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 local function openWindow(client)
     client.env.SlashCmdList.MUBER("")
     return client.env.Muber.UI
-end
-
-local function injectListings(client, listings)
-    local NS = client.env.Muber
-    local Util = NS.Util
-    NS.State.listings = {}
-    for _, listing in ipairs(listings) do
-        local entry = {}
-        for key, value in pairs(listing) do entry[key] = value end
-        entry.name = listing.name
-        entry.zone = listing.zone or "Stormwind City"
-        entry.seen = Util.Now()
-        NS.State.listings[Util.NameKey(listing.name)] = entry
-    end
 end
 
 T.test("the Filter row left-aligns with the table headers", function()
@@ -120,7 +106,7 @@ T.test("the Find tab shows an empty state until a driver is offering", function(
     T.ok(ui.selectedInfo.text:find("Select a Driver above to request a portal.", 1, true),
         "the no-selection hint uses the driver wording (): " .. ui.selectedInfo.text)
 
-    injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
+    H.injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
     T.ok(not ui.emptyState.shown, "empty state hides once a driver is listed")
     T.ok(ui.mageRows[1].shown, "the listing gets a row")
@@ -133,7 +119,7 @@ T.test("the destination filter narrows the list and preselects the city", functi
     T.settle(world)
     local ui = openWindow(client)
 
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "SW Mage", prices = { SW = 5 } },
         { name = "IF Mage", prices = { IF = 3 } },
     })
@@ -168,7 +154,7 @@ T.test("the header bubble reports the network state and listing count", function
         T.ok(ui.statusPillText.text:find("Connected", 1, true),
             "connected status shown: " .. tostring(ui.statusPillText.text))
         T.ok(ui.statusPillText.text:find("Connected (0 drivers)", 1, true), "listing count starts at zero")
-        injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
+        H.injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
         ui:Refresh()
         T.ok(ui.statusPillText.text:find("Connected (1 drivers)", 1, true), "listing count follows the list")
     else

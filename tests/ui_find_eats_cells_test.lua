@@ -2,32 +2,18 @@
 -- the available mages table, as extra icon-plus-price cells after the
 -- offered portals.
 
-local T = ...
+local T, H = ...
 
 local function openWindow(client)
     client.env.SlashCmdList.MUBER("")
     return client.env.Muber.UI
 end
 
-local function injectListings(client, listings)
-    local NS = client.env.Muber
-    local Util = NS.Util
-    NS.State.listings = {}
-    for _, listing in ipairs(listings) do
-        local entry = {}
-        for key, value in pairs(listing) do entry[key] = value end
-        entry.name = listing.name
-        entry.zone = listing.zone or "Stormwind City"
-        entry.seen = Util.Now()
-        NS.State.listings[Util.NameKey(listing.name)] = entry
-    end
-end
-
 T.test("food and water ride as extra cells after the portal cells", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Full Mage", prices = { SW = 5, IF = 3, DN = 2 }, food = "2", water = "0" },
     })
     local ui = openWindow(client)
@@ -60,7 +46,7 @@ T.test("eats cells pack into the first free slots", function()
     T.settle(world)
     -- One portal plus water only: water takes the second cell, not a
     -- fixed food slot.
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Water Mage", prices = { SW = 5 }, water = "1" },
     })
     local ui = openWindow(client)
@@ -72,7 +58,7 @@ T.test("eats cells pack into the first free slots", function()
     T.ok(not row.cells[3].icon.shown, "no third cell without an offer")
 
     -- Neither service offered: no eats cells at all.
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Portal Mage", prices = { SW = 5, IF = 3 } },
     })
     ui:Refresh()
@@ -85,7 +71,7 @@ T.test("the note column moves right but keeps the full 48-char note", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Full Mage", prices = { SW = 5 }, food = "1", water = "1", note = ("x"):rep(48) },
     })
     local ui = openWindow(client)

@@ -3,7 +3,7 @@
 -- request round-trip. Extracted from ui_find_test.lua; the helpers are
 -- duplicated here on purpose so the files stay independent.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
@@ -12,27 +12,13 @@ local function openWindow(client)
     return client.env.Muber.UI
 end
 
-local function injectListings(client, listings)
-    local NS = client.env.Muber
-    local Util = NS.Util
-    NS.State.listings = {}
-    for _, listing in ipairs(listings) do
-        local entry = {}
-        for key, value in pairs(listing) do entry[key] = value end
-        entry.name = listing.name
-        entry.zone = listing.zone or "Stormwind City"
-        entry.seen = Util.Now()
-        NS.State.listings[Util.NameKey(listing.name)] = entry
-    end
-end
-
 T.test("selecting a row shows the portal check list, unchecked until a portal is picked", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
 
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Test A", prices = { SW = 5, IF = 3 } },
     })
     ui:Refresh()
@@ -100,7 +86,7 @@ T.test("the Request Portal button stays visible but disabled until a portal is c
 
     -- Selecting a mage alone still leaves the button disabled: portals
     -- start unchecked and only a checked portal enables it.
-    injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
+    H.injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
     T.eq(ui.requestButton.enabled, false, "a mage selection alone does not enable the button")
@@ -121,7 +107,7 @@ T.test("an expired or filtered-out selection clears itself", function()
     local ui = openWindow(client)
     local NS = client.env.Muber
 
-    injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 3 } } })
+    H.injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 3 } } })
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
     T.eq(ui.selectedMage, "Test A", "selection made")
@@ -171,7 +157,7 @@ T.test("a max-length Forever name renders in full", function()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
-    injectListings(client, { { name = "AAAAAAAAAAAA BBBBBBBBBBBB", prices = { SW = 5 } } })
+    H.injectListings(client, { { name = "AAAAAAAAAAAA BBBBBBBBBBBB", prices = { SW = 5 } } })
     ui:Refresh()
 
     local row = ui.mageRows[1]

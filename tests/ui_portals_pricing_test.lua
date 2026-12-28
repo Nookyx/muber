@@ -3,27 +3,13 @@
 -- Extracted from ui_portals_test.lua; the helpers are duplicated here
 -- on purpose so the files stay independent.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 local function openWindow(client)
     client.env.SlashCmdList.MUBER("")
     return client.env.Muber.UI
-end
-
-local function injectListings(client, listings)
-    local NS = client.env.Muber
-    local Util = NS.Util
-    NS.State.listings = {}
-    for _, listing in ipairs(listings) do
-        local entry = {}
-        for key, value in pairs(listing) do entry[key] = value end
-        entry.name = listing.name
-        entry.zone = listing.zone or "Stormwind City"
-        entry.seen = Util.Now()
-        NS.State.listings[Util.NameKey(listing.name)] = entry
-    end
 end
 
 T.test("price boxes show the default state, own prices and the reset path", function()
@@ -102,7 +88,7 @@ T.test("the price box filters input to a decimal gold amount", function()
     -- 0.5g shows "0.50g" on its mage cell and destination button
     -- (FormatGold wrapped in the GoldCode).
     ui:SelectTab("find")
-    injectListings(client, { { name = "Test A", prices = { SW = 0.5 } } })
+    H.injectListings(client, { { name = "Test A", prices = { SW = 0.5 } } })
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
     local gold = client.env.Muber.Constants.GoldCode

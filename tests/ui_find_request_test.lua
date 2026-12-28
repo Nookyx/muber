@@ -1,27 +1,11 @@
 -- Find request box tests: the two-column portal check list
 -- and the Muber Eats column, plus the column-heading visibility rule.
 
-local T = ...
+local T, H = ...
 
 local function openWindow(client)
     client.env.SlashCmdList.MUBER("")
     return client.env.Muber.UI
-end
-
--- Inject listings directly (the beacon path is covered by the network
--- tests), replacing any previous injections so each scenario starts clean.
-local function injectListings(client, listings)
-    local NS = client.env.Muber
-    local Util = NS.Util
-    NS.State.listings = {}
-    for _, listing in ipairs(listings) do
-        local entry = {}
-        for key, value in pairs(listing) do entry[key] = value end
-        entry.name = listing.name
-        entry.zone = listing.zone or "Stormwind City"
-        entry.seen = Util.Now()
-        NS.State.listings[Util.NameKey(listing.name)] = entry
-    end
 end
 
 T.test("the request box lists portals left and Muber Eats right, packed from the first row", function()
@@ -32,7 +16,7 @@ T.test("the request box lists portals left and Muber Eats right, packed from the
     local world = T.newWorld()
     local customer = world:addClient("B")
     T.settle(world)
-    injectListings(customer, {
+    H.injectListings(customer, {
         { name = "Mage One", prices = { DN = 3 }, water = "2" },
     })
     local ui = openWindow(customer)
@@ -49,7 +33,7 @@ T.test("the request box lists portals left and Muber Eats right, packed from the
     T.eq(ui.requestButton.points[1][5], -466, "the request button shares the driver line row at the top of the box")
     T.eq(ui.requestColumnDivider.points[1][4], 332, "the hairline sits between the portal rows and the Muber Eats column")
     T.ok(not ui.noEatsLabel.shown, "the no-offer note hides while water is offered")
-    injectListings(customer, {
+    H.injectListings(customer, {
         { name = "Mage One", prices = { DN = 3 }, food = "0", water = "2" },
     })
     ui:Refresh()
@@ -57,7 +41,7 @@ T.test("the request box lists portals left and Muber Eats right, packed from the
     T.eq(ui.waterCheck.points[1][5], -526, "water takes the second eats row when both are offered")
     -- A driver offering neither Food nor Water gets the note in the
     -- Muber Eats column instead of an empty column.
-    injectListings(customer, {
+    H.injectListings(customer, {
         { name = "Mage One", prices = { DN = 3 } },
     })
     ui:Refresh()
@@ -93,7 +77,7 @@ T.test("the golden Select Portal label shows only with a mage selected", functio
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Mage One", prices = { SW = 5 } },
     })
     local ui = openWindow(client)
@@ -111,7 +95,7 @@ T.test("the golden Select Portal label shows only with a mage selected", functio
 
     -- The listing withdraws: the selection stops resolving and the next
     -- refresh hides the label again.
-    injectListings(client, {})
+    H.injectListings(client, {})
     ui:Refresh()
     T.ok(not ui.portalHeading.shown, "the Portal heading hides when the listing withdraws")
 
@@ -126,7 +110,7 @@ T.test("picking a city filter first preselects that city when a driver is chosen
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "SW Mage", prices = { SW = 5 } },
         { name = "IF Mage", prices = { IF = 3 } },
     })

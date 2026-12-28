@@ -3,28 +3,11 @@
 -- cap is 1600 lines); the helpers are duplicated here on purpose so
 -- the files stay independent.
 
-local T = ...
+local T, H = ...
 
 local function openWindow(client)
     client.env.SlashCmdList.MUBER("")
     return client.env.Muber.UI
-end
-
--- Inject listings directly (the beacon path is covered by the network
--- tests), replacing any previous injections so each scenario starts
--- clean; each needs a fresh `seen` so TTL pruning keeps them.
-local function injectListings(client, listings)
-    local NS = client.env.Muber
-    local Util = NS.Util
-    NS.State.listings = {}
-    for _, listing in ipairs(listings) do
-        local entry = {}
-        for key, value in pairs(listing) do entry[key] = value end
-        entry.name = listing.name
-        entry.zone = listing.zone or "Stormwind City"
-        entry.seen = Util.Now()
-        NS.State.listings[Util.NameKey(listing.name)] = entry
-    end
 end
 
 T.test("F3: driver rows are single-row table cells under the column headers", function()
@@ -32,7 +15,7 @@ T.test("F3: driver rows are single-row table cells under the column headers", fu
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
-    injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
+    H.injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
 
     local row = ui.mageRows[1]
@@ -66,7 +49,7 @@ T.test("F3: section headers group In your zone above Elsewhere", function()
     local client = world:addClient("Solo") -- zone: Stormwind City
     T.settle(world)
     local ui = openWindow(client)
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Here Mage", zone = "Stormwind City", prices = { SW = 5 } },
         { name = "Away Mage", zone = "Ironforge", prices = { IF = 2 } },
     })
@@ -101,7 +84,7 @@ T.test("mage list scales past the old seven-row cap through the scroll area", fu
     end
 
     -- The fails-before case: the 12th listing overflows the viewport.
-    injectListings(client, manyNames(12))
+    H.injectListings(client, manyNames(12))
     ui:Refresh()
     local eighth = ui.mageRows[12]
     T.ok(eighth, "the 12th listing gets a row (the old seven-row cap hid it)")
@@ -124,7 +107,7 @@ T.test("mage list scales past the old seven-row cap through the scroll area", fu
     T.eq(ui.mageScroll:GetVerticalScroll(), rangeFor(12), "a second notch reaches the bottom of a 12-row list")
 
     -- 50 listings: every row exists and is shown; the offset spans the range.
-    injectListings(client, manyNames(50))
+    H.injectListings(client, manyNames(50))
     ui:Refresh()
     T.ok(ui.mageRows[50] and ui.mageRows[50].shown, "row 50 exists and is shown")
     T.eq(ui.mageScrollChild.height, 50 * ROW_PITCH + HEADER, "child spans 50 rows and its header")
@@ -139,17 +122,17 @@ T.test("mage list scales past the old seven-row cap through the scroll area", fu
     T.ok(ui.mageScroll:GetVerticalScroll() < ui.mageScroll:GetVerticalScrollRange(), "wheel up scrolls back")
 
     -- Shrink: the offset clamps to the new range and spare rows hide.
-    injectListings(client, manyNames(3))
+    H.injectListings(client, manyNames(3))
     ui:Refresh()
     T.eq(ui.mageScroll:GetVerticalScroll(), 0, "offset clamps to zero when the list shrinks")
     T.eq(ui.mageScroll:GetVerticalScrollRange(), 0, "three rows fit without scrolling")
     T.ok(ui.mageRows[4] and not ui.mageRows[4].shown, "spare row 4 stays pooled but hidden")
 
     -- 1 and 120 listings (the spec's 1 and 100+ cases).
-    injectListings(client, manyNames(1))
+    H.injectListings(client, manyNames(1))
     ui:Refresh()
     T.ok(ui.mageRows[1].shown and ui.mageRows[1].nameText.text:find("Mage1", 1, true), "single listing renders")
-    injectListings(client, manyNames(120))
+    H.injectListings(client, manyNames(120))
     ui:Refresh()
     T.ok(ui.mageRows[120] and ui.mageRows[120].shown, "row 120 exists and is shown")
     T.eq(ui.mageScroll:GetVerticalScrollRange(), rangeFor(120), "range covers 120 rows")

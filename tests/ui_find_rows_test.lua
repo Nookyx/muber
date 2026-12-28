@@ -3,25 +3,11 @@
 -- Extracted from ui_find_test.lua; the helpers are duplicated here on
 -- purpose so the files stay independent.
 
-local T = ...
+local T, H = ...
 
 local function openWindow(client)
     client.env.SlashCmdList.MUBER("")
     return client.env.Muber.UI
-end
-
-local function injectListings(client, listings)
-    local NS = client.env.Muber
-    local Util = NS.Util
-    NS.State.listings = {}
-    for _, listing in ipairs(listings) do
-        local entry = {}
-        for key, value in pairs(listing) do entry[key] = value end
-        entry.name = listing.name
-        entry.zone = listing.zone or "Stormwind City"
-        entry.seen = Util.Now()
-        NS.State.listings[Util.NameKey(listing.name)] = entry
-    end
 end
 
 T.test("listing rows show name, zone, portal icons and prices", function()
@@ -30,7 +16,7 @@ T.test("listing rows show name, zone, portal icons and prices", function()
     T.settle(world)
     local ui = openWindow(client)
 
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Test A", zone = "Thunder Bluff", prices = { SW = 5, IF = 0 } },
     })
     ui:Refresh()
@@ -60,7 +46,7 @@ T.test("the portal cells sit at the tightened pitch and three FREE prices still 
     T.settle(world)
     local ui = openWindow(client)
 
-    injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 0, DN = 0 } } })
+    H.injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 0, DN = 0 } } })
     ui:Refresh()
     local row = ui.mageRows[1]
 
@@ -89,7 +75,7 @@ T.test("the portal icons carry a city-name hover tooltip", function()
     T.settle(world)
     local ui = openWindow(client)
 
-    injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 0 } } })
+    H.injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 0 } } })
     ui:Refresh()
     local row = ui.mageRows[1]
 
@@ -121,7 +107,7 @@ T.test("right-clicking a Find mage row opens a Whisper context menu; left click 
     client.env.ChatFrameUtil = { SendTell = function(name) whispered = name end }
     local ui = openWindow(client)
 
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Test A", whisperAddress = "TestA-Realm", zone = "Stormwind City", prices = { SW = 5, IF = 3 } },
     })
     ui:Refresh()
@@ -149,7 +135,7 @@ T.test("right-clicking a Find mage row opens a Whisper context menu; left click 
     T.eq(ui.selectedMage, "Test A", "clicking a city icon selects the driver")
 
     -- Without a whisper address the display name is the fallback target.
-    injectListings(client, { { name = "Test B", zone = "Stormwind City", prices = {} } })
+    H.injectListings(client, { { name = "Test B", zone = "Stormwind City", prices = {} } })
     ui:Refresh()
     row = ui.mageRows[1]
     row:RunScript("OnClick", "RightButton")
@@ -168,7 +154,7 @@ T.test("listing rows show the driver's average rating", function()
     T.settle(world)
     local ui = openWindow(client)
 
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Rated Mage", prices = { SW = 5 }, rating = 4.7, ratingCount = 3 },
         { name = "Plain Mage", prices = { SW = 5 } },
     })

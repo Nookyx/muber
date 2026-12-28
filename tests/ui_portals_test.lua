@@ -5,7 +5,7 @@
 -- ui_portals_layout_test.lua, and incoming requests in
 -- ui_portals_incoming_test.lua.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
@@ -21,23 +21,6 @@ local function ownPortals(client)
         if portal.faction == client.env.Muber.Util.Faction() then result[#result + 1] = portal end
     end
     return result
-end
-
--- Inject listings directly (the beacon path is covered by the network
--- tests), replacing any previous injections so each scenario starts clean;
--- each needs a fresh `seen` so TTL pruning keeps them.
-local function injectListings(client, listings)
-    local NS = client.env.Muber
-    local Util = NS.Util
-    NS.State.listings = {}
-    for _, listing in ipairs(listings) do
-        local entry = {}
-        for key, value in pairs(listing) do entry[key] = value end
-        entry.name = listing.name
-        entry.zone = listing.zone or "Stormwind City"
-        entry.seen = Util.Now()
-        NS.State.listings[Util.NameKey(listing.name)] = entry
-    end
 end
 
 local function injectRequest(db, customer, portalCode, price)
@@ -216,7 +199,7 @@ T.test("the Find request row and the My Portals offer row own separate widgets",
     -- The show branch drives the Find widgets: a selected listing that offers
     -- both muberEats shows the Find icons and price labels and leaves the
     -- offer row visible.
-    injectListings(mage, { { name = "Mage One", prices = { SW = 5 }, food = "0", water = "2" } })
+    H.injectListings(mage, { { name = "Mage One", prices = { SW = 5 }, food = "0", water = "2" } })
     ui:Refresh()
     ui.mageRows[1]:RunScript("OnClick")
     T.ok(ui.findFoodIcon.shown, "the Find food icon shows when the listing offers food")

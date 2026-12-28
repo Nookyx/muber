@@ -3,30 +3,13 @@
 -- tab's own tests live beside it: ui_find_test.lua, ui_portals_test.lua,
 -- ui_favorites_test.lua, ui_stats_test.lua, ui_minimap_test.lua.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 local function openWindow(client)
     client.env.SlashCmdList.MUBER("")
     return client.env.Muber.UI
-end
-
--- Inject listings directly (the beacon path is covered by the network
--- tests), replacing any previous injections so each scenario starts clean;
--- each needs a fresh `seen` so TTL pruning keeps them.
-local function injectListings(client, listings)
-    local NS = client.env.Muber
-    local Util = NS.Util
-    NS.State.listings = {}
-    for _, listing in ipairs(listings) do
-        local entry = {}
-        for key, value in pairs(listing) do entry[key] = value end
-        entry.name = listing.name
-        entry.zone = listing.zone or "Stormwind City"
-        entry.seen = Util.Now()
-        NS.State.listings[Util.NameKey(listing.name)] = entry
-    end
 end
 
 local function injectRequest(db, customer, portalCode, price)
@@ -314,7 +297,7 @@ T.test("selectable data rows light up under the mouse", function()
     local NS = client.env.Muber
     local ui = openWindow(client)
 
-    injectListings(client, { { name = "Thankfulday", prices = { SW = 0, IF = 20, DN = 50 } } })
+    H.injectListings(client, { { name = "Thankfulday", prices = { SW = 0, IF = 20, DN = 50 } } })
     ui:Refresh()
     local row = ui.mageRows[1]
     T.ok(row.highlightTex, "the mage row carries a hover highlight")
@@ -428,7 +411,7 @@ T.test("the window content spans the full width", function()
 
     -- Find list: the scroll area, the rows and the columns reach the margin.
     T.eq(ui.mageScroll.width, 1228, "the mage list spans the content width")
-    injectListings(mage, { { name = "Thankfulday", prices = { SW = 0, IF = 20, DN = 50 } } })
+    H.injectListings(mage, { { name = "Thankfulday", prices = { SW = 0, IF = 20, DN = 50 } } })
     ui:Refresh()
     local row = ui.mageRows[1]
     T.eq(row.width, 1228, "the mage row spans the content width")
@@ -547,7 +530,7 @@ T.test("a failing minimap refresh cannot take down the panel refresh", function(
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = openWindow(client)
-    injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
+    H.injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
 
     local minimap = client.env.Muber.MinimapButton

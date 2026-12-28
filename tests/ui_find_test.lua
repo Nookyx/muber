@@ -4,7 +4,7 @@
 -- ui_find_filters_test.lua, row rendering in ui_find_rows_test.lua, and row
 -- selection in ui_find_selection_test.lua.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
@@ -13,28 +13,11 @@ local function openWindow(client)
     return client.env.Muber.UI
 end
 
--- Inject listings directly (the beacon path is covered by the network
--- tests), replacing any previous injections so each scenario starts clean;
--- each needs a fresh `seen` so TTL pruning keeps them.
-local function injectListings(client, listings)
-    local NS = client.env.Muber
-    local Util = NS.Util
-    NS.State.listings = {}
-    for _, listing in ipairs(listings) do
-        local entry = {}
-        for key, value in pairs(listing) do entry[key] = value end
-        entry.name = listing.name
-        entry.zone = listing.zone or "Stormwind City"
-        entry.seen = Util.Now()
-        NS.State.listings[Util.NameKey(listing.name)] = entry
-    end
-end
-
 T.test("the Find request row gates muberEats on the selected listing", function()
     local world = T.newWorld()
     local customer = world:addClient("B")
     T.settle(world)
-    injectListings(customer, {
+    H.injectListings(customer, {
         { name = "Mage One", prices = { SW = 5 } },
     })
     local ui = openWindow(customer)
@@ -50,7 +33,7 @@ T.test("the Find request row gates muberEats on the selected listing", function(
     T.eq(ui.waterCheck.shown, false, "water hidden when the listing offers none")
 
     -- The same listing offers both: shown, unchecked, prices on the labels.
-    injectListings(customer, {
+    H.injectListings(customer, {
         { name = "Mage One", prices = { SW = 5 }, food = "0", water = "2" },
     })
     ui:Refresh()
@@ -71,7 +54,7 @@ T.test("the Find request row gates muberEats on the selected listing", function(
 
     -- The listing withdraws food: the check hides and the tick clears, so a
     -- stale tick can never ride a later request. Water is unaffected.
-    injectListings(customer, {
+    H.injectListings(customer, {
         { name = "Mage One", prices = { SW = 5 }, water = "2" },
     })
     ui:Refresh()
@@ -130,7 +113,7 @@ T.test("ListingsForFinder puts the customer's zone first", function()
     T.settle(world)
     local Services = client.env.Muber.Services
 
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Far Mage", zone = "Thunder Bluff", prices = { SW = 1 } },
         { name = "Near Mage", zone = "Stormwind City", prices = { SW = 9 } },
         { name = "Other Mage", zone = "Orgrimmar", prices = { SW = 2 } },
@@ -149,7 +132,7 @@ T.test("ListingsForFinder sorts by price, then name, and honors the filter", fun
     T.settle(world)
     local Services = client.env.Muber.Services
 
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Zed", zone = "Thunder Bluff", prices = { SW = 5, IF = 2 } },
         { name = "Ab", zone = "Orgrimmar", prices = { SW = 5 } },
         { name = "Mid", zone = "Undercity", prices = { SW = 3 } },
@@ -180,7 +163,7 @@ T.test("ListingsForFinder keeps expired listings out and free listings cheap", f
     local Services = client.env.Muber.Services
     local NS = client.env.Muber
 
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Stale", prices = { SW = 1 } },
         { name = "Fresh", prices = { SW = 5 } },
         { name = "Giver", prices = { SW = 0 } }, -- FREE is the cheapest price
@@ -244,7 +227,7 @@ T.test("the Find tab shows each driver's note in the Note column", function()
     local world = T.newWorld()
     local customer = world:addClient("B")
     T.settle(world)
-    injectListings(customer, {
+    H.injectListings(customer, {
         { name = "Mage One", prices = { SW = 5 } },
         { name = "Mage Two", prices = { SW = 3 }, note = "Back alley teleports" },
     })
@@ -261,7 +244,7 @@ T.test("the Find tab shows each driver's note in the Note column", function()
     T.eq(ui.mageRows[2].noteText.shown, false, "an un-noted driver's cell hides")
 
     -- The listing withdraws the note: the cell hides without any selection.
-    injectListings(customer, {
+    H.injectListings(customer, {
         { name = "Mage One", prices = { SW = 5 } },
         { name = "Mage Two", prices = { SW = 3 } },
     })
@@ -277,7 +260,7 @@ T.test("a max-length note renders in full, never truncated", function()
     local world = T.newWorld()
     local customer = world:addClient("B")
     T.settle(world)
-    injectListings(customer, {
+    H.injectListings(customer, {
         { name = "Mage One", prices = { SW = 5 }, note = ("x"):rep(48) },
     })
     local ui = openWindow(customer)
@@ -292,7 +275,7 @@ T.test("the Find row toggle adds and removes favorites", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    injectListings(client, {
+    H.injectListings(client, {
         { name = "Mage One", prices = { SW = 5 } },
         { name = "Mage Two", prices = { SW = 3 } },
     })
