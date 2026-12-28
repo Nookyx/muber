@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.20.1-beta.16
+## 0.20.1-beta.17
 
 - Request a Ride now has a Sort dropdown beside Favorites first, on
   their own row under the filters. Choose Cheapest (the default),
@@ -18,7 +18,7 @@
   tabs no longer shifts the content by a couple of pixels.
 - Statistics icons now match their other uses: the rider Accepted
   count carries the green checkmark from the minimap, and the
-  request counts carry a sealed letter instead of a note.
+  Requests sent count carries a sealed letter instead of a note.
 
 ## 0.20.1-beta.15
 

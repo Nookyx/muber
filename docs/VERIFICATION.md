@@ -411,6 +411,8 @@ Combined with section 31: the same seed build carries both features.
       each tab starts at the same height, and the Find sort row,
       headers, and list still clear each other as above.
 - [ ] Statistics: the rider Accepted row carries the green checkmark
-      (the same art as the minimap's accepted-ride badge), and the
-      Requests sent / Acceptance rate rows carry a sealed-letter
-      icon, not a note sheet.
+      (the same art as the minimap's accepted-ride badge), the
+      Requests sent row carries a sealed-letter icon, and the
+      Acceptance rate row carries the inv_misc_note_01 note icon.
+      The Portal Service line and both Filters labels start at the
+      same height as the other tabs' first rows.
