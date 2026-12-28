@@ -20,25 +20,44 @@ them. Code rules live in `AGENTS.md`.
   writeup step must trace to a checklist section or a spec's own procedure.
   Closed proof sections are deleted, not archived; propose steps only from
   live sections.
-- The released version: the writeup describes what the user can test on the
-  latest published beta, not unreleased work.
+- The version under test: a local release (unpublished, seed build,
+  §1) when one is in flight, otherwise the latest published beta.
+  State at the top of the writeup which one it is.
 
-## 1. Installing the beta under test
+## 1. Installing the build under test
 
 Before writing the writeup, make sure the local client runs the build under
 test. The user authorized this copy step.
 
-1. Take the current beta's release asset (`Muber-<version>.zip` from the
-   GitHub release; the `muber-release` skill builds and publishes it).
-2. Unzip it to a temp folder, never straight over the install.
-3. Replace the installed folder wholesale: delete
+**Local release (preferred when one is in flight).** Build it per the
+muber-release skill §2b: gates, seed build always on, package to
+`dist/Muber-<version>.zip`, no tag, no push. Then install from that
+local zip:
+
+1. Unzip `dist/Muber-<version>.zip` to a temp folder, never straight
+   over the install.
+2. Replace the installed folder wholesale: delete
    `/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/Muber`,
    then copy the unzipped `Muber` folder into its place. Delete-then-copy,
    not overwrite-in-place: an in-place overwrite once left a stale asset
    behind and raised a TOC error at the next login (; KNOWLEDGE.md).
-4. Verify `Media/Star.tga` and the TOC's Lua files are present in the
-   installed folder, then tell the user to fully restart the client: files
-   added to the TOC need a restart, `/reload` is not enough.
+3. Verify `Muber.toc`, `Core/Seed.lua` and the TOC's Lua files are
+   present in the installed folder.
+4. Always state the reload decision with its reason, in the same reply
+   as the install confirmation: a full client restart is required when
+   the TOC file set changed since the last installed build (a file
+   added or removed, including `Core/Seed.lua` appearing or
+   disappearing, or a first install); `/reload` is enough when only
+   the contents of already-listed files changed and the TOC file list
+   is unchanged. When in doubt, say restart. Iterating on a local
+   release repeats this section: same version, same seed build, no
+   push, and the reload decision re-stated every time.
+
+**Published beta (no local release in flight).** Take the current
+beta's release asset (`Muber-<version>.zip` from the GitHub release;
+the `muber-release` skill builds and publishes it), then run steps
+1-3 above and verify `Media/Star.tga` and the TOC's Lua files, with
+the same reload-vs-restart decision in step 4.
 
 ## 2. Standing client constraints
 
@@ -72,7 +91,8 @@ When the user asks "what can I verify now":
 4. Include any decision the user can make in the same session (for example
    a past icon pick: point at the probe command set persisted in the
    ticket spec, do not re-paste the whole command list unless asked).
-5. State the version under test (the latest published beta) at the top.
+5. State the version under test at the top, and whether it is a local
+   seed build or a published beta.
 
 ### Seed sets
 
@@ -105,9 +125,11 @@ defaults on login. `clean` mode writes an empty `MuberDB` for the reset
 step. Never hand-edit the SV file: re-run the tool instead. The seed set
 itself is encoded in `tools/seed.lua`, not in the writeup.
 
-**Seed builds (preferred, no pasting).** When the local install is a
-seed build (built with the `tools/seed-build` switch per the
-muber-release skill §2a), `tools/seed.lua seed` writes
+**Seed builds (preferred, no pasting).** Every local release is a
+seed build (muber-release skill §2b, §2a switch), so the local install
+is seeded by default; only a published-beta install uses clean
+builds. When the local install is a seed build,
+`tools/seed.lua seed` writes
 `playtestSeed = true` into SavedVariables and the seed applies itself
 on login. Refresh the state any time with `/muber seed` (seeded
 listings expire with ListingTTL, ~150s). The seed data lives in
@@ -265,6 +287,9 @@ passed.
 - Fixes found in the session follow `muber-addon-workflow` (failing test
   first, gates green) before any release.
 - A new beta goes out only through the `muber-release` skill and only when
-  the user asks for it.
+  the user asks for it. A local release (§2b there) and publishing it
+  (§3 there, tagging the current HEAD) are separate asks: confirming
+  a local release does not imply publishing it, and feedback on a
+  local release iterates on the same version without a push.
 
 

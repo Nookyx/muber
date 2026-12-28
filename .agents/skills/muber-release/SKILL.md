@@ -1,15 +1,24 @@
 ---
 name: "muber-release"
-description: "Use when releasing or pre-releasing Muber: version bump, CHANGELOG section, gates, package smoke test, tagging, pushing, and verifying the GitHub release workflow and CurseForge import with gh. The tag-triggered workflow is the publisher; this skill is the cockpit around it."
+description: "Use when releasing or pre-releasing Muber, including local releases: version bump, CHANGELOG section, gates, package smoke test, tagging, pushing, and verifying the GitHub release workflow and CurseForge import with gh. Local releases build with seeds, install into the local client, and never push; publishing a confirmed local release tags the current HEAD. The tag-triggered workflow is the publisher; this skill is the cockpit around it."
 ---
 
 # Muber release
 
-Release Muber from this machine. `.github/workflows/release.yml` (triggered
-by `v*` tag pushes) is the single publisher: it verifies the tag against the
-TOC version, runs both gates, packages the TOC-listed runtime files, and
-creates the GitHub release. CurseForge then imports it through its repository
-webhook. This skill is the cockpit: it prepares, tags, pushes, and verifies.
+Two paths, and they are not interchangeable:
+
+- **Published release** (§0-§6): bump, changelog, gates, package, tag,
+  push. `.github/workflows/release.yml` (triggered by `v*` tag pushes) is
+  the single publisher: it verifies the tag against the TOC version, runs
+  both gates, packages the TOC-listed runtime files, and creates the
+  GitHub release. CurseForge then imports it through its repository
+  webhook. This skill is the cockpit: it prepares, tags, pushes, and
+  verifies.
+- **Local release** (§2b): same bump and changelog draft, gates, and
+  package, but with seeds always enabled and installed into the local
+  game client for playtesting. Never tag, never push, never run `gh`.
+  A confirmed local release is published later by tagging the current
+  HEAD (§3); an unconfirmed one just keeps iterating (§2b).
 
 Do NOT create releases with `gh release create` directly unless the workflow
 is broken and the maintainer explicitly approves the fallback.
@@ -18,13 +27,16 @@ is broken and the maintainer explicitly approves the fallback.
 
 - This skill is the release process: `AGENTS.md` §Release process points
   here. Read the Hard rules at the bottom of this file before tagging.
+- Both gates pass locally: `lua5.1 tools/check.lua` and `lua5.1 tests/run.lua`.
+- A local release (§2b) needs only the gates and a clean `git status` on
+  `main`; it never touches `gh` or SSH. The checks below apply to a
+  published release only.
 - `git status` clean, on `main`, and `main` contains everything to ship.
 - `gh auth status` succeeds and `gh api repos/Nookyx/muber --jq .full_name`
   returns the repository (gh covers the API and release verification).
 - Git transport is SSH (§3 carries the full procedure): confirm now that
   `ssh-add -l` lists the maintainer's key; if it does not, get the key
   loaded before starting the release.
-- Both gates pass locally: `lua5.1 tools/check.lua` and `lua5.1 tests/run.lua`.
 
 ## 1. Version and changelog
 
@@ -62,6 +74,21 @@ is broken and the maintainer explicitly approves the fallback.
    <version>` per the Conventional Commits rule in `AGENTS.md` §Git rules;
    releases get no special format.
 
+A local release (§2b) does steps 1-3 exactly like a published one: one
+version bump and one `## <version>` changelog section, never one per
+iteration. Iterations on a local release (fixes and feedback) commit on
+top as ordinary commits and never bump again; they update the existing
+section in place whenever they change something player-visible, so the
+section always covers everything since the last *published* release.
+Publishing a confirmed local release (§3) tags the current HEAD, which
+includes every iteration commit after the `chore(release)` commit, and
+needs no new bump or section: re-run both gates, confirm the section
+covers the whole span since the last published release, then tag. A
+local release that is superseded before publishing takes the next
+suffix number as a fresh §1 bump, and its draft section is merged into
+the new one rather than left behind as a second section for the same
+span.
+
 ## 2. Package smoke test
 
 ```bash
@@ -82,31 +109,72 @@ lua5.1 tools/package.lua dist <version>    # prerelease label
   in §1 step 2 with no internal jargon.
 - `dist/` is git-ignored; never commit it.
 
-## 2a. Seed builds (local only, chat-stated)
+## 2a. Seed builds
 
 The default package is always clean: `tools/package.lua` strips
-`Core/Seed.lua` and its TOC line. A seed build exists only when the
-maintainer explicitly states in chat that a beta build should
-contain seeds. Never create the switch on your own judgment, never
-use an env var or a TOC switch for it, and never commit the switch.
+`Core/Seed.lua` and its TOC line. Seed builds exist only for local
+releases (§2b), which always enable them; a published package is
+always clean, built by the workflow without the switch. Never use an
+env var or a TOC switch for it, and never commit the switch.
 
 1. Create the dev-only switch file: `touch tools/seed-build` (an
    empty file; `tools/` is never packaged).
-2. Build the local seed zip: `lua5.1 tools/package.lua dist <version>`
-   - the output ends with `[SEED BUILD]` and carries one extra entry,
-   `Muber/Core/Seed.lua`. Install this zip locally per the
-   muber-playtest skill §1.
-3. Delete the switch file (`rm tools/seed-build`) once installed, so
-   the tree returns to the clean default. The switch file is
-   untracked, so the GitHub workflow never sees it: the published
-   release is always clean. Seed builds are local playtest builds
-   only, never published.
+2. Build the seed zip: `lua5.1 tools/package.lua dist <version>` -
+   the output ends with `[SEED BUILD]` and carries one extra entry,
+   `Muber/Core/Seed.lua`.
+3. Delete the switch file (`rm tools/seed-build`) once the zip is
+   installed, so the tree returns to the clean default. The switch
+   file is untracked, so the GitHub workflow never sees it.
 4. Hard gates, never worked around: `tools/check.lua` check 10 and
    the packager both abort when the switch file is present for a
-   non-prerelease version. Seed code ships in prereleases only, and
-   only when the maintainer asked for it in chat.
+   non-prerelease version. Seed code ships in prereleases only.
+
+## 2b. Local release (no push, seeds on, installed locally)
+
+Use this when the user asks for a local release or a local release
+and playtest. It is the fast verification loop: build the current
+local release, install it into the local game client, and let the
+user test it without anything leaving the machine.
+
+1. Version and changelog per §1, first local release only: bump and
+   changelog section, `chore(release)` commit. Iterating on an
+   existing local release: no bump, no new section; update the
+   existing section in place if the fix is player-visible, and
+   commit the fix as an ordinary commit.
+2. Both gates green, `git status` clean on `main` (the switch file
+   from step 3 is the only untracked file allowed).
+3. Seed build per §2a: `touch tools/seed-build`, then
+   `lua5.1 tools/package.lua dist` (label defaults to the TOC
+   version). Seeds are always on for a local release; do not ask.
+   Confirm the `[SEED BUILD]` output and the extra
+   `Muber/Core/Seed.lua` entry in `unzip -l`.
+4. Install into the local client per the muber-playtest skill §1
+   (local-release path): unzip to a temp folder, replace the
+   installed `Muber` folder wholesale, verify `Muber.toc`,
+   `Core/Seed.lua` and the TOC's Lua files are present.
+5. Delete the switch file (`rm tools/seed-build`).
+6. Do not tag, do not push, do not run `gh`. Report back: the
+   version installed, that seeds are on, and always the reload
+   decision with its reason: a full client restart is required
+   when the TOC file set changed since the last installed build
+   (a file added or removed, including `Core/Seed.lua` appearing or
+   disappearing, or a first install); `/reload` is enough when only
+   the contents of already-listed files changed and the TOC file
+   list is unchanged. When in doubt, say restart.
+
+One local release is in flight at a time. After a local release,
+either keep iterating (steps 1-5 again, same version, same changelog
+section) or, when the user confirms it, publish it (§3): the
+workflow builds a clean package from the same HEAD, so the seed
+build never reaches players.
 
 ## 3. Tag and push
+
+Publishing a confirmed local release is the normal §1-§3 flow minus a
+fresh bump: tag the current HEAD (the `chore(release)` commit plus
+every iteration commit on top of it), after re-running both gates and
+confirming the §1 changelog section covers everything since the last
+published release. With no local release in flight, do §1 first.
 
 **The tag must point at a commit that contains the current workflow file**:
 Actions runs the workflow from the tagged commit, not from `main`. A tag on
@@ -222,3 +290,7 @@ maintainer's approval.
   other shape fails the workflow or confuses CurseForge.
 - Never re-cut a published tag: a new prerelease for the same base version
   takes the next suffix number (`-beta` → `-`), per §3.
+- A local release (§2b) never tags, pushes, or runs `gh`, and always
+  ships with seeds; a published package is always clean. One local
+  release is in flight at a time: iterations never bump the version
+  or add a second changelog section.
