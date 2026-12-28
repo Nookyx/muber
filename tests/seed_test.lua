@@ -6,8 +6,27 @@
 
 local T, H = ...
 
+-- Seed counts derive from Core/Seed.lua itself, so expanding the
+-- seed data changes one file, not this test.
+local function SeedCounts()
+    local seedNS = { Modules = {} }
+    seedNS.Module = function(name)
+        local module = {}
+        seedNS.Modules[name] = module
+        return module
+    end
+    local chunk = assert(loadfile(T.rootDir .. "/Core/Seed.lua"))
+    -- Run in a sandbox whose _G is itself, so the module's
+    -- namespace assignment cannot pollute the test process.
+    local sandbox = setmetatable({ _G = nil }, { __index = _G })
+    sandbox._G = sandbox
+    setfenv(chunk, sandbox)
+    chunk("Muber", seedNS)
+    return #seedNS.Seed.Listings, #seedNS.Seed.Presence, #seedNS.Seed.Incoming, #seedNS.Seed.Outgoing
+end
 
 T.test("Seed.Apply populates listings, presence and pending requests", function()
+    local listingCount, presenceCountExpected, incomingCount, outgoingCount = SeedCounts()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -18,7 +37,7 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     local listings = NS.State.listings
     local count = 0
     for _ in pairs(listings) do count = count + 1 end
-    T.eq(count, 14, "fourteen seeded listings, past the Find viewport")
+    T.eq(count, listingCount, "seeded listing count matches Core/Seed.lua")
     T.eq(listings["aaaaaaaaaaaabbbbbbbbbbbb"].zone, "Stranglethorn Vale", "the AAAA listing is in Stranglethorn Vale")
     T.eq(listings["tovelind"].prices.TB, 0, "Tove offers Thunder Bluff free")
     local freeFood, freeWater, mixed = false, false, false
@@ -35,14 +54,14 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     T.ok(mixed, "the seed carries a listing mixing a free eat with a priced one")
     local presenceCount = 0
     for _ in pairs(NS.State.presence) do presenceCount = presenceCount + 1 end
-    T.eq(presenceCount, 2, "two seeded presence entries")
-    T.eq(#client.env.MuberDB.incoming, 7, "seven seeded incoming requests (all price/eats combinations plus the worst-case row)")
+    T.eq(presenceCount, presenceCountExpected, "seeded presence count matches Core/Seed.lua")
+    T.eq(#client.env.MuberDB.incoming, incomingCount, "seeded incoming count matches Core/Seed.lua")
     local maxRow = client.env.MuberDB.incoming[7]
     T.eq(maxRow.customer, "AAAAAAAAAAAA BBBBBBBBBBBB", "the worst-case row uses the 25-char name cap")
     T.eq(maxRow.portalCode, "TB", "the worst-case row targets Thunder Bluff")
     T.eq(maxRow.price, 9.99, "the worst-case row uses the 9.99g price cap")
     T.eq(maxRow.muberEats, "FW", "the worst-case row requests both eats")
-    T.eq(#client.env.MuberDB.outgoing, 20, "twenty seeded outgoing requests")
+    T.eq(#client.env.MuberDB.outgoing, outgoingCount, "seeded outgoing count matches Core/Seed.lua")
     T.eq(client.env.MuberDB.outgoing[1].status, "Accepted", "the latest outgoing ride is accepted, so the rate row and the Latest request line agree")
     T.eq(client.env.MuberDB.outgoing[2].status, "Accepted", "a second accepted ride waits behind the latest")
     T.eq(client.env.MuberDB.outgoing[3].status, "Accepted", "a third accepted ride waits behind that")
