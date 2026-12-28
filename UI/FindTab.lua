@@ -33,7 +33,7 @@ local AddRowHover = WidgetsMod.AddRowHover
 -- 12px margins as the rest of the content frame, and the columns spread with
 -- them.
 local LIST_WIDTH = LayoutMod.FindListWidth
--- The viewport still scrolls; a 340px viewport shows 11 rows of the 30px
+-- The viewport still scrolls; a 312px viewport shows 10 rows of the 30px
 -- pitch. The band between the list and the request box keeps its spacing
 -- after the note line moved into the Note column.
 local LIST_VIEWPORT = LayoutMod.FindViewport
@@ -192,12 +192,12 @@ function UI:BuildFindTab(addTab)
             end
         end
 
-        -- Single filter row, chained right of the city buttons on one 24px
+        -- Filter row, chained right of the city buttons on one 24px
         -- line: the search field with its label, the price dropdown, the
-        -- two checkboxes and the rating dropdown. One row means nothing
-        -- overlaps or clips. The price filter persists in MuberDB.settings
-        -- (findPriceFilter); the search text and the checkboxes and rating
-        -- are runtime-only, so the window always opens with a clear search.
+        -- here-only checkbox and the rating dropdown. The price filter
+        -- persists in MuberDB.settings (findPriceFilter); the search
+        -- text, the checkbox and rating are runtime-only, so the window
+        -- always opens with a clear search.
         self.searchLabel = AddHeader(find, "Search", 0, 0, nil)
         self.searchLabel:ClearAllPoints()
         self.searchLabel:SetPoint("LEFT", self.filterButtons[#self.filterButtons].button, "RIGHT", 14, 0)
@@ -250,11 +250,36 @@ function UI:BuildFindTab(addTab)
         hereOnlyLabel:SetPoint("LEFT", self.findHereOnlyCheck, "RIGHT", 4, 0)
         self.findHereOnlyLabel = hereOnlyLabel
 
+        self.ratingLabel = AddHeader(find, "Rating", 0, 0, nil)
+        self.ratingLabel:ClearAllPoints()
+        self.ratingLabel:SetPoint("LEFT", hereOnlyLabel, "RIGHT", 12, 0)
+        self.ratingLabel:SetPoint("TOP", find, "TOP", 0, -42)
+        self.ratingDropdown = WidgetsMod.CreateDropdown(find, self.ratingLabel, 6, -36, 90,
+            { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
+            function() return UI.findRatingFilter or "Any" end,
+            function(key) UI.findRatingFilter = key; UI:Refresh() end,
+            "Filter drivers by average rating.")
+
+        -- Second row, one 28px pitch below the filter row: the ordering
+        -- controls, kept apart from the filters above because they never
+        -- remove rows. The Sort dropdown picks the order inside each zone
+        -- group and persists in MuberDB.settings (findSort); Favorites
+        -- first is its companion ordering toggle, still runtime-only.
+        self.sortLabel = AddHeader(find, "Sort", 12, -70, nil)
+        self.sortDropdown = WidgetsMod.CreateDropdown(find, self.sortLabel, 6, -64, 130,
+            { { key = "Cheapest", label = "Cheapest" }, { key = "Highest rated", label = "Highest rated" }, { key = "Name", label = "Name" } },
+            function() return (MuberDB and MuberDB.settings and MuberDB.settings.findSort) or "Cheapest" end,
+            function(key)
+                if MuberDB and MuberDB.settings then MuberDB.settings.findSort = key end
+                UI:Refresh()
+            end,
+            "Sort Drivers within each zone group: cheapest price, highest average rating, or name.")
+
         self.findFavFirstCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
         self.findFavFirstCheck:SetSize(24, 24)
         self.findFavFirstCheck:ClearAllPoints()
-        self.findFavFirstCheck:SetPoint("LEFT", hereOnlyLabel, "RIGHT", 6, 0)
-        self.findFavFirstCheck:SetPoint("TOP", find, "TOP", 0, -36)
+        self.findFavFirstCheck:SetPoint("LEFT", self.sortDropdown.button, "RIGHT", 12, 0)
+        self.findFavFirstCheck:SetPoint("TOP", find, "TOP", 0, -64)
         self.findFavFirstCheck:SetScript("OnClick", SafeClick(function()
             UI.findFavoritesFirst = not UI.findFavoritesFirst
             UI:Refresh()
@@ -265,23 +290,13 @@ function UI:BuildFindTab(addTab)
         favFirstLabel:SetPoint("LEFT", self.findFavFirstCheck, "RIGHT", 4, 0)
         self.findFavFirstLabel = favFirstLabel
 
-        self.ratingLabel = AddHeader(find, "Rating", 0, 0, nil)
-        self.ratingLabel:ClearAllPoints()
-        self.ratingLabel:SetPoint("LEFT", favFirstLabel, "RIGHT", 12, 0)
-        self.ratingLabel:SetPoint("TOP", find, "TOP", 0, -42)
-        self.ratingDropdown = WidgetsMod.CreateDropdown(find, self.ratingLabel, 6, -36, 90,
-            { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
-            function() return UI.findRatingFilter or "Any" end,
-            function(key) UI.findRatingFilter = key; UI:Refresh() end,
-            "Filter drivers by average rating.")
-
     -- Column headers over the list, yellow, with a hairline divider
     -- between the header row and the first listing. Each header anchors
     -- at the list margin (12, the scroll frame's x) plus its column x, so
     -- the header text starts at the same absolute x as the cells below.
     -- The section headers ("In your zone" / "Elsewhere") render inside
     -- the scroll child above each group, below these.
-    local headerY = -66
+    local headerY = -94
     self.findHeaders = {
         AddHeader(find, "Driver", 12 + NAME_COL_X, headerY, NAME_COL_WIDTH),
         AddHeader(find, "Zone", 12 + ZONE_COL_X, headerY, ZONE_COL_WIDTH),
@@ -297,7 +312,7 @@ function UI:BuildFindTab(addTab)
     -- The divider sits 16px below the header top edge (4px of clearance
     -- under the taller GameFontNormal header box), and the first data row
     -- starts 6px below the divider: the standard table gap.
-    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -82)
+    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -110)
     local hairline = ThemeMod.Hairline()
     findHeaderDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.findHeaderDivider = findHeaderDivider
@@ -308,7 +323,7 @@ function UI:BuildFindTab(addTab)
     -- here, at creation time.
     local driverScroll = CreateFrame("ScrollFrame", nil, find, "UIPanelScrollFrameTemplate")
     driverScroll:SetSize(LIST_WIDTH, LIST_VIEWPORT)
-    driverScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -89)
+    driverScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -117)
     driverScroll:EnableMouseWheel(true)
     local driverScrollChild = CreateFrame("Frame", nil, driverScroll)
     driverScroll:SetScrollChild(driverScrollChild)
@@ -322,12 +337,12 @@ function UI:BuildFindTab(addTab)
     self.driverRows = {}
     self.findVisible = {}
 
-    -- Re-centered on the 340px viewport ((89 + 429) / 2 = 259):
+    -- Centered on the list viewport ((117 + 117 + LIST_VIEWPORT) / 2):
     -- the empty message reads in the larger highlight font; the rest of the
     -- tab keeps the small font.
     self.emptyState = CreateLabel(find,
         "No Drivers are offering portals right now. Click Scan to ask the network.",
-        12, -259, LIST_WIDTH, "GameFontHighlight")
+        12, -(117 + LIST_VIEWPORT / 2), LIST_WIDTH, "GameFontHighlight")
     self.emptyState:SetJustifyH("CENTER")
     self.emptyState:SetShown(false)
 
@@ -382,7 +397,8 @@ function UI:RefreshFind()
     -- compares zones itself. The search and price filters then apply
     -- locally, and the sorted result renders as two sections:
     -- "In your zone" (the player's zone) then "Elsewhere".
-    local drivers = ServicesMod.ListingsForFinder(self.findFilter)
+    local drivers = ServicesMod.ListingsForFinder(self.findFilter,
+        (MuberDB and MuberDB.settings and MuberDB.settings.findSort) or "Cheapest")
     local playerZone = UtilMod.ZoneName()
     if self.findHereOnly then
         local kept = {}
@@ -400,15 +416,23 @@ function UI:RefreshFind()
         end
         drivers = kept
     end
-    -- Favorites first: stable partition, preserving the zone/price order
-    -- inside each group.
+    -- Favorites first, within each zone group: stable partition of the
+    -- sorted order, here group then away group, so a favorite away
+    -- driver never moves above a here driver.
     if self.findFavoritesFirst then
-        local favs, others = {}, {}
+        local hereFavs, hereOthers, awayFavs, awayOthers = {}, {}, {}, {}
         for _, listing in ipairs(drivers) do
-            if ServicesMod.IsFavorite(listing.name) then favs[#favs + 1] = listing else others[#others + 1] = listing end
+            local fav = ServicesMod.IsFavorite(listing.name)
+            local here = listing.zone == playerZone
+            if here and fav then hereFavs[#hereFavs + 1] = listing
+            elseif here then hereOthers[#hereOthers + 1] = listing
+            elseif fav then awayFavs[#awayFavs + 1] = listing
+            else awayOthers[#awayOthers + 1] = listing end
         end
-        drivers = favs
-        for _, listing in ipairs(others) do drivers[#drivers + 1] = listing end
+        drivers = {}
+        for _, group in ipairs({ hereFavs, hereOthers, awayFavs, awayOthers }) do
+            for _, listing in ipairs(group) do drivers[#drivers + 1] = listing end
+        end
     end
     -- Price filter: Any / Free / at most 1g / at most 2g. Against the
     -- filtered city when one is selected, else the cheapest offer.
@@ -463,6 +487,7 @@ function UI:RefreshFind()
     -- show the current choice, the checkboxes show the runtime toggles.
     if self.priceDropdown then self.priceDropdown:refresh() end
     if self.ratingDropdown then self.ratingDropdown:refresh() end
+    if self.sortDropdown then self.sortDropdown:refresh() end
     if self.findHereOnlyCheck then self.findHereOnlyCheck:SetChecked(not not self.findHereOnly) end
     if self.findFavFirstCheck then self.findFavFirstCheck:SetChecked(not not self.findFavoritesFirst) end
 

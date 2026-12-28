@@ -400,6 +400,7 @@ NS.Defaults = {
         theme = "Default",
         appearance = "Classic",
         findPriceFilter = "Any",
+        findSort = "Cheapest",
     },
     network = {
         enabled = true,     -- Network presence is independent of portal-service availability.

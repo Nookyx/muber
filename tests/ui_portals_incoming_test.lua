@@ -109,8 +109,8 @@ T.test("Requests fills the band below a full-width separator", function()
     injectRequest(client.env.MuberDB, "Test B", "SW", 5)
     injectRequest(client.env.MuberDB, "Test C", "SW", 5)
     ui:Refresh()
-    T.eq(ui.requestRows[1].points[1][5], 0, "the first row starts at the scroll child top")
-    T.eq(ui.requestRows[2].points[1][5], -28, "the rows keep the 28px pitch")
+    T.eq(ui.requestRows[1].points[1][5], -28, "the first row sits one pitch below the Pending header")
+    T.eq(ui.requestRows[2].points[1][5], -56, "the rows keep the 28px pitch")
     T.clean(world)
 end)
 
@@ -203,14 +203,12 @@ T.test("the request row mage name whispers on left click and opens a Whisper men
     T.eq(row.nameButton.width, math.ceil(row.nameMeasure:GetStringWidth()),
         "the name button is exactly the measured name width")
 
-    -- Accepted rows keep the hit area on the name, past the
-    -- "Accepted: " prefix.
+    -- Accepted rows keep the hit area on the name, at the line's
+    -- left edge like pending rows (no prefix anymore).
     client.env.MuberDB.incoming[1].status = "Accepted"
     ui:Refresh()
     row = ui.requestRows[1]
-    row.nameMeasure:SetText("Accepted: ")
-    T.eq(row.nameButton.points[1][4], math.ceil(row.nameMeasure:GetStringWidth()),
-        "an accepted row's name button starts past the prefix")
+    T.eq(row.nameButton.points[1][4], 0, "an accepted row's name starts at the line's left edge")
     whispered = nil
     row.nameButton:RunScript("OnClick", "LeftButton")
     T.eq(whispered, "Test B", "left-clicking an accepted row's mage name whispers to the rider")

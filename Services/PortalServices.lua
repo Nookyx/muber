@@ -609,12 +609,17 @@ end
 
 -- The Request a Ride tab order. Nearby drivers first (listing.zone
 -- equals the rider's zone; both are GetZoneText() results, so they match
--- whenever both clients share a game language), then the cheapest price
--- (the filtered city's price when filterCode is set, else the lowest price
--- the listing offers; FREE = 0 is cheapest), then the name key so rows stay
--- stable between beacon refreshes. filterCode narrows the list to drivers
--- offering that portal. The UI never sorts or compares zones itself.
-function Services.ListingsForFinder(filterCode)
+-- whenever both clients share a game language), then the chosen sort
+-- key inside each zone group, so the list always renders one
+-- "In your zone" block then one "Elsewhere" block. Cheapest (the
+-- default) sorts by the filtered city's price when filterCode is set,
+-- else the lowest price the listing offers; FREE = 0 is cheapest.
+-- Highest rated sorts by rating, then price; unrated drivers rank
+-- below any numeric average. Name sorts by the name key. Every key
+-- falls back to the name key so rows stay stable between beacon
+-- refreshes. filterCode narrows the list to drivers offering that
+-- portal. The UI never sorts or compares zones itself.
+function Services.ListingsForFinder(filterCode, sortKey)
     local result, now = {}, UtilMod.Now()
     local zone = UtilMod.ZoneName()
     for _, listing in pairs(NS.State.listings or {}) do
@@ -635,12 +640,21 @@ function Services.ListingsForFinder(filterCode)
         end
         return lowest
     end
+    local function nameKey(listing)
+        return tostring(listing.canonicalKey or UtilMod.NameKey(listing.name) or "")
+    end
     table.sort(result, function(a, b)
         local nearA, nearB = (a.zone == zone) and 0 or 1, (b.zone == zone) and 0 or 1
         if nearA ~= nearB then return nearA < nearB end
+        if sortKey == "Highest rated" then
+            local ratingA, ratingB = a.rating or -1, b.rating or -1
+            if ratingA ~= ratingB then return ratingA > ratingB end
+        elseif sortKey == "Name" then
+            return nameKey(a) < nameKey(b)
+        end
         local priceA, priceB = lowestPrice(a), lowestPrice(b)
         if priceA ~= priceB then return (priceA or math.huge) < (priceB or math.huge) end
-        return tostring(a.canonicalKey or UtilMod.NameKey(a.name) or "") < tostring(b.canonicalKey or UtilMod.NameKey(b.name) or "")
+        return nameKey(a) < nameKey(b)
     end)
     return result
 end

@@ -90,6 +90,7 @@ function Database.Initialize()
     sanitizeAxis("declineSoundKit", kits, ConstantsMod.DefaultDeclineSoundKit)
     sanitizeAxis("theme", NS.Mod("Core.Theme").Names(), "Default")
     sanitizeAxis("appearance", NS.Mod("Core.Appearance").Names(), "Classic")
+    sanitizeAxis("findSort", { "Cheapest", "Highest rated", "Name" }, "Cheapest")
 
     -- Minimap button position: sanitize the saved angle so a
     -- corrupt or out-of-range value can never break placement; fall back to

@@ -115,12 +115,12 @@ local function CreateRequestRow(scrollChild, index)
     rowHolder.nameMeasure = rowHolder:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     rowHolder.nameMeasure:Hide()
     -- The mage name is the row's only whisper hit area: a transparent
-    -- button over the name glyphs only, sized and offset per refresh
-    -- from the measured prefix and name. Left click preps a whisper
-    -- straight away, right click opens the Whisper context menu, the
-    -- same one the Find driver rows open. The worst case, a 25-char
-    -- name past the "Accepted: " prefix, still ends well before the
-    -- destination and price text. Created before the answer buttons
+    -- button over the name glyphs only, sized per refresh from the
+    -- measured name. Left click preps a whisper straight away, right
+    -- click opens the Whisper context menu, the same one the Find
+    -- driver rows open. The worst case, a 25-char name, still ends
+    -- well before the destination and price text. Created before
+    -- the answer buttons
     -- so they stay on top of it if a measurement ever overshoots.
     rowHolder.nameButton = CreateFrame("Button", nil, rowHolder)
     rowHolder.nameButton:SetSize(0, 22)
@@ -606,6 +606,7 @@ function UI:BuildPortalsTab(addTab)
         -- Rows are children of the scroll child and are created on
         -- demand by RefreshPortals, so the band covers any count.
         self.requestRows = {}
+        self.requestSectionHeaders = {}
         if modern then
             -- One raised card covering the whole offer form: 12px
             -- above the header top (-422) so the headings, their
@@ -929,32 +930,62 @@ function UI:RefreshPortals()
         end
         -- Mage blue on the rider name, like every other
         -- list name.
-        return (accepted and "Accepted: " or "") ..
-            ThemeMod.MageCode() .. UtilMod.ShortName(request.rider) .. "|r  to " ..
+        return ThemeMod.MageCode() .. UtilMod.ShortName(request.rider) .. "|r  to " ..
             (portal and portal.name or request.portalCode) .. "  " ..
             priceText .. muberEatsNote .. totalText .. paymentText
     end
 
-    for index, entry in ipairs(entries) do
+    -- Section headers pool (two groups at most), like the Find tab's
+    -- zone headers: a gold label consuming one row pitch above each
+    -- non-empty group, so the accepted and pending blocks read as
+    -- groups instead of one run distinguished only by button shape.
+    local function sectionHeader(index)
+        local header = self.requestSectionHeaders[index]
+        if not header then
+            header = CreateLabel(self.requestScrollChild, "", 0, 0, PORTAL_LIST_WIDTH, "GameFontNormal")
+            local gold = ThemeMod.Gold()
+            header:SetTextColor(gold[1], gold[2], gold[3])
+            self.requestSectionHeaders[index] = header
+        end
+        return header
+    end
+    local acceptedCount = 0
+    for _, entry in ipairs(entries) do if entry.accepted then acceptedCount = acceptedCount + 1 end end
+    local rowIndex, yOffset, headerIndex, currentAccepted = 0, 0, 0, nil
+    for _, entry in ipairs(entries) do
+        if entry.accepted ~= currentAccepted then
+            currentAccepted = entry.accepted
+            headerIndex = headerIndex + 1
+            local header = sectionHeader(headerIndex)
+            header:ClearAllPoints()
+            header:SetPoint("TOPLEFT", self.requestScrollChild, "TOPLEFT", 0, -yOffset)
+            header:SetText((entry.accepted and "Accepted (" or "Pending (") ..
+                tostring(entry.accepted and acceptedCount or pendingCount) .. ")")
+            header:Show()
+            yOffset = yOffset + REQUEST_ROW_PITCH
+        end
+        rowIndex = rowIndex + 1
+        local index = rowIndex
         local row = self.requestRows[index]
         if not row then
             row = CreateRequestRow(self.requestScrollChild, index)
             self.requestRows[index] = row
         end
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", self.requestScrollChild, "TOPLEFT", 0, -yOffset)
+        yOffset = yOffset + REQUEST_ROW_PITCH
         local request, item = entry.request, entry.request
         row.label:SetText(RequestLineText(request, entry.accepted))
         if type(row.label.GetStringWidth) == "function" then
             row.label:SetWidth(math.ceil(row.label:GetStringWidth()))
         end
-        -- The name button hugs the name glyphs only: offset past the
-        -- "Accepted: " prefix on accepted rows, sized to the measured
-        -- display name, so clicks on the destination, price or answer
-        -- buttons never whisper. The rider is the packet sender, so it
-        -- is the trusted whisper address.
+        -- The name button hugs the name glyphs only, sized to the
+        -- measured display name, so clicks on the destination, price
+        -- or answer buttons never whisper. The rider is the packet
+        -- sender, so it is the trusted whisper address.
         row.nameButton.whisperName = request.rider
         row.nameButton:ClearAllPoints()
-        row.nameButton:SetPoint("LEFT", row.label, "LEFT",
-            MeasureTextWidth(row.nameMeasure, entry.accepted and "Accepted: " or ""), 0)
+        row.nameButton:SetPoint("LEFT", row.label, "LEFT", 0, 0)
         row.nameButton:SetSize(MeasureTextWidth(row.nameMeasure, UtilMod.ShortName(request.rider)), 22)
         if entry.accepted then
             row.accept:Hide()
@@ -977,13 +1008,17 @@ function UI:RefreshPortals()
         end
         ShowWhenFree(row)
     end
-    for index = #entries + 1, #self.requestRows do
+    for index = rowIndex + 1, #self.requestRows do
         self.requestRows[index].nameButton.whisperName = nil
         self.requestRows[index]:Hide()
     end
-    -- Size the scroll child to the used extent and clamp the offset so
-    -- a shrunken list cannot leave the view scrolled past the last row.
-    self.requestScrollChild:SetSize(PORTAL_LIST_WIDTH, math.max(#entries * REQUEST_ROW_PITCH, REQUEST_ROW_PITCH))
+    for index = headerIndex + 1, #self.requestSectionHeaders do
+        self.requestSectionHeaders[index]:Hide()
+    end
+    -- Size the scroll child to the used extent (headers plus rows) and
+    -- clamp the offset so a shrunken list cannot leave the view
+    -- scrolled past the last row.
+    self.requestScrollChild:SetSize(PORTAL_LIST_WIDTH, math.max(yOffset, REQUEST_ROW_PITCH))
     local scrollRange = self.requestScroll:GetVerticalScrollRange()
     if self.requestScroll:GetVerticalScroll() > scrollRange then
         self.requestScroll:SetVerticalScroll(scrollRange)

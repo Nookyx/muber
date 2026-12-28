@@ -67,10 +67,12 @@ T.test("bounds: the Find filter row controls are disjoint and inside the Find co
     row[#row + 1] = ui.findSearchEdit
     row[#row + 1] = ui.priceDropdown.button
     row[#row + 1] = ui.findHereOnlyCheck
-    row[#row + 1] = ui.findFavFirstCheck
     row[#row + 1] = ui.ratingDropdown.button
     assertDisjoint(row, "Find filter row")
     assertWithin(row, ui.tabs.find.content, "Find filter row")
+    local row2 = { ui.sortDropdown.button, ui.findFavFirstCheck }
+    assertDisjoint(row2, "Find sort row")
+    assertWithin(row2, ui.tabs.find.content, "Find sort row")
     T.clean(world)
 end)
 
@@ -130,10 +132,12 @@ T.test("bounds: Modern Find filter bands are disjoint and inside the Find conten
     row1[#row1 + 1] = ui.findSearchEdit
     row2[#row2 + 1] = ui.priceDropdown.button
     row2[#row2 + 1] = ui.findHereOnlyCheck
-    row2[#row2 + 1] = ui.findFavFirstCheck
     row2[#row2 + 1] = ui.ratingDropdown.button
+    local row3 = { ui.sortDropdown.button, ui.findFavFirstCheck }
     assertDisjoint(row1, "Modern Find row 1")
     assertDisjoint(row2, "Modern Find row 2")
+    assertDisjoint(row3, "Modern Find row 3")
+    assertWithin(row3, ui.tabs.find.content, "Modern Find row 3")
     assertWithin(row1, ui.tabs.find.content, "Modern Find row 1")
     assertWithin(row2, ui.tabs.find.content, "Modern Find row 2")
     T.ok(not T.overlaps(T.rect(ui.driverScroll), T.rect(ui.requestBox.fill)),
