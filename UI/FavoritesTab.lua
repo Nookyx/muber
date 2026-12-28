@@ -116,15 +116,20 @@ local function CreateFavoriteRow(scrollChild, index)
     row.presenceDot:SetPoint("RIGHT", row.nameText, "LEFT", -6, 0)
 
     -- The name doubles as the whisper target: a transparent child button over
-    -- the line-1 name whose click opens a whisper. Left and right click both
-    -- whisper directly, with no context menu popup. RefreshFavorites loads
-    -- the whisper address (the live listing's, else the stored name).
+    -- the line-1 name. Left click preps a whisper straight away, right
+    -- click opens the Whisper context menu, the same one the Find driver
+    -- rows open. RefreshFavorites loads the whisper address (the live
+    -- listing's, else the stored name).
     row.nameButton = CreateFrame("Button", nil, row)
     row.nameButton:SetSize(FAV_NAME_TEXT_WIDTH, 19)
     row.nameButton:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NAME_TEXT_X, 0)
     row.nameButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    row.nameButton:SetScript("OnClick", SafeClick(function(self)
-        WidgetsMod.OpenWhisper(self.whisperName)
+    row.nameButton:SetScript("OnClick", SafeClick(function(self, button)
+        if button == "RightButton" then
+            WidgetsMod.OpenWhisperContextMenu(self, self.whisperName)
+        else
+            WidgetsMod.OpenWhisper(self.whisperName)
+        end
     end))
 
     -- The rating (bundled star plus the number) on line 1, left-aligned at the

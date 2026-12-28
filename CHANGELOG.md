@@ -14,7 +14,8 @@
   Settings tab lets you pick both sounds and turn the alerts off.
 - You can whisper a rider straight from a request by clicking their
   name, or from the request's Whisper menu with a right-click. Favorite
-  names whisper on a right-click too, just like a left-click.
+  names whisper on a left-click, and a right-click opens the same
+  Whisper menu.
 
 ## 0.20.1-beta.13
 

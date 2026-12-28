@@ -449,10 +449,10 @@ T.test("clicking a favorite's name opens a whisper", function()
     T.clean(world)
 end)
 
-T.test("right-clicking a favorite's name whispers too, with no popup", function()
-    -- The name button already whispers on left click; right click
-    -- whispers the same way, directly, instead of opening a context
-    -- menu popup.
+T.test("right-clicking a favorite's name opens a Whisper popup; left click whispers directly", function()
+    -- The name button whispers on left click; right click opens the
+    -- Whisper context menu, the same one the Find driver rows open,
+    -- and does not whisper until its entry is picked.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -472,12 +472,17 @@ T.test("right-clicking a favorite's name whispers too, with no popup", function(
     T.eq(row.nameButton.clicksRegistered[2], "RightButtonUp", "the name button registers right clicks")
 
     row.nameButton:RunScript("OnClick", "RightButton")
-    T.eq(whispered, "ZedArcher-Realm", "right-clicking the name whispers to the live listing address")
-    T.eq(row.nameButton.contextMenuButtons, nil, "right click opens no context menu popup")
+    T.eq(whispered, nil, "right click alone does not whisper")
+    T.eq(#(row.nameButton.contextMenuButtons or {}), 1, "the context menu carries one entry")
+    T.eq(row.nameButton.contextMenuButtons[1].text, "Whisper", "the context menu entry reads Whisper")
+    row.nameButton.contextMenuButtons[1].func()
+    T.eq(whispered, "ZedArcher-Realm", "the Whisper entry targets the live listing address")
 
     whispered = nil
+    row.nameButton.contextMenuButtons = nil
     row.nameButton:RunScript("OnClick", "LeftButton")
-    T.eq(whispered, "ZedArcher-Realm", "left click still whispers after the right-click addition")
+    T.eq(whispered, "ZedArcher-Realm", "left click still whispers directly")
+    T.eq(row.nameButton.contextMenuButtons, nil, "left click opens no context menu")
     T.clean(world)
 end)
 
