@@ -74,10 +74,11 @@ Seed.Presence = {
 }
 
 -- Seeded eats requests quote this price, like a live request made
--- against a driver whose own-price boxes are empty and whose eats
--- default is 1g. The quote freezes the pending row against later
--- default price changes, including the free switch.
-Seed.EatsQuote = { food = 1, water = 1 }
+-- against a driver whose own-price boxes are empty: tools/seed.lua
+-- sets the eats default to the 9.99g cap, so the quote matches the
+-- seeded settings and freezes the pending row against later default
+-- price changes, including the free switch.
+Seed.EatsQuote = { food = 9.99, water = 9.99 }
 
 Seed.Incoming = {
     { customer = "Seed Rider", portalCode = "ORG", price = 3 },
@@ -87,9 +88,9 @@ Seed.Incoming = {
     { customer = "Seed Rider 5", portalCode = "TB", price = 0, muberEats = "FW" },
     { customer = "Seed Rider 6", portalCode = "UC", price = 5, muberEats = "FW" },
     -- The worst-case row: 25-char customer, Thunder Bluff, portal
-    -- price at the 9.99g cap, both eats requested. The 25-char name
-    -- and the 9.99g portal price make it the longest row shape, so
-    -- the fixed button x can be judged.
+    -- price at the 9.99g cap, both eats requested. With the seed's
+    -- eats prices at the cap this renders the longest possible row
+    -- (92 chars, Total: 29.97g) so the fixed button x can be judged.
     { customer = "AAAAAAAAAAAA BBBBBBBBBBBB", portalCode = "TB", price = 9.99, muberEats = "FW" },
     -- Extra pending requests past the scroll viewport: with fourteen
     -- pending, the band scrolls, so the scroll layout can be judged

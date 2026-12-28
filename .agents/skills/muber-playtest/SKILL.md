@@ -43,7 +43,14 @@ local zip:
    behind and raised a TOC error at the next login (; KNOWLEDGE.md).
 3. Verify `Muber.toc`, `Core/Seed.lua` and the TOC's Lua files are
    present in the installed folder.
-4. Always state the reload decision with its reason, in the same reply
+4. Set the auto-seed flag with the client fully closed (a running
+   client clobbers SavedVariables edits on logout):
+   `lua5.1 tools/seed.lua "<_forever_>/WTF/Account/SHOXOR/93/Tinks-Ashbourne/SavedVariables/Muber.lua" seed`.
+   Without this step the installed seed build stays unseeded: the
+   zip carries `Core/Seed.lua`, but only the flag makes it apply on
+   login. If the client is open, skip the tool and refresh in-game
+   with `/muber seed` instead.
+5. Always state the reload decision with its reason, in the same reply
    as the install confirmation: a full client restart is required when
    the TOC file set changed since the last installed build (a file
    added or removed, including `Core/Seed.lua` appearing or
@@ -163,18 +170,18 @@ the data lines:
 /run Muber.State.presence={oldfriend={name="Old Friend",zone="Orgrimmar",level=42,seen=time()},seedmage1={name="Seed Mage 1",zone="Thunder Bluff",level=60,seen=time()}}; Muber.UI:Refresh()
 /run MuberDB.incoming={{customer="Seed Rider",portalCode="ORG",price=3,status="New",transport="ADDON",created=time()}}; Muber.UI:Refresh()
 /run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 2",portalCode="UC",price=0,status="New",transport="ADDON",created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 3",portalCode="TB",price=3,status="New",transport="ADDON",muberEats="F",quotedEatsPrices={food=1},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 4",portalCode="ORG",price=3,status="New",transport="ADDON",muberEats="W",quotedEatsPrices={water=1},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 5",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=1,water=1},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 6",portalCode="UC",price=5,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=1,water=1},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={customer="AAAAAAAAAAAA BBBBBBBBBBBB",portalCode="TB",price=9.99,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=1,water=1},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 3",portalCode="TB",price=3,status="New",transport="ADDON",muberEats="F",quotedEatsPrices={food=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 4",portalCode="ORG",price=3,status="New",transport="ADDON",muberEats="W",quotedEatsPrices={water=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 5",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Seed Rider 6",portalCode="UC",price=5,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="AAAAAAAAAAAA BBBBBBBBBBBB",portalCode="TB",price=9.99,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
 /run MuberDB.incoming[#MuberDB.incoming+1]={customer="Rook Vale",portalCode="ORG",price=1,status="New",transport="ADDON",created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Pell Marr",portalCode="UC",price=2,status="New",transport="ADDON",muberEats="F",quotedEatsPrices={food=1},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Quin Ash",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="W",quotedEatsPrices={water=1},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Rill Fox",portalCode="ORG",price=4,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=1,water=1},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Pell Marr",portalCode="UC",price=2,status="New",transport="ADDON",muberEats="F",quotedEatsPrices={food=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Quin Ash",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="W",quotedEatsPrices={water=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Rill Fox",portalCode="ORG",price=4,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
 /run MuberDB.incoming[#MuberDB.incoming+1]={customer="Soren Hald",portalCode="UC",price=3,status="New",transport="ADDON",created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Tamsin Cole",portalCode="TB",price=5,status="New",transport="ADDON",muberEats="F",quotedEatsPrices={food=1},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Uldric Fen",portalCode="ORG",price=0,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=1,water=1},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Tamsin Cole",portalCode="TB",price=5,status="New",transport="ADDON",muberEats="F",quotedEatsPrices={food=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={customer="Uldric Fen",portalCode="ORG",price=0,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
 /run MuberDB.outgoing={{mage="Al Bo",whisperAddress="Al Bo",portalCode="UC",price=3,transport="ADDON",status="Accepted",created=time()}}; Muber.UI:Refresh()
 /run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="AAAAAAAAAAAA BBBBBBBBBBBB",whisperAddress="AAAAAAAAAAAA BBBBBBBBBBBB",portalCode="TB",price=2,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
 /run MuberDB.outgoing[#MuberDB.outgoing+1]={mage="Seed Mage 4",whisperAddress="Seed Mage 4",portalCode="ORG",price=1,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
@@ -221,9 +228,9 @@ above; keep them when extending either):
   requests covering every price/eats combination, one carrying a
   Muber Eats flag so the "+ food + water" row note renders. Fourteen
   pending requests exceed the 12-row scroll viewport, so the band
-  scrolls. Seeded eats requests carry a 1g quote, like live requests
-  against empty own-price boxes. Requests seed at runtime only (see
-  above).
+  scrolls. Seeded eats requests carry a 9.99g quote, like live
+  requests against empty own-price boxes with the seeded default.
+  Requests seed at runtime only (see above).
 
 Mechanical rules:
 

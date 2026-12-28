@@ -77,15 +77,15 @@ T.test("seeded eats requests carry a quote that survives a default price change"
 
     local foodRow = client.env.MuberDB.incoming[3]
     T.eq(foodRow.muberEats, "F", "the third seeded request books food")
-    T.eq(foodRow.quotedEatsPrices and foodRow.quotedEatsPrices.food, 1, "the seeded food request quotes the 1g default")
-    T.eq(client.env.MuberDB.incoming[5].quotedEatsPrices and client.env.MuberDB.incoming[5].quotedEatsPrices.water, 1, "the seeded both-eats request quotes water too")
+    T.eq(foodRow.quotedEatsPrices and foodRow.quotedEatsPrices.food, 9.99, "the seeded food request quotes the 9.99g default")
+    T.eq(client.env.MuberDB.incoming[5].quotedEatsPrices and client.env.MuberDB.incoming[5].quotedEatsPrices.water, 9.99, "the seeded both-eats request quotes water too")
 
     -- Setting the default free must not move a seeded pending row.
     client.env.MuberDB.eatsDefaultPrice = 0
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
     ui:Refresh()
-    T.ok(ui.requestRows[3].label.text:find("+ food", 1, true) and ui.requestRows[3].label.text:find("1g", 1, true),
+    T.ok(ui.requestRows[3].label.text:find("+ food", 1, true) and ui.requestRows[3].label.text:find("9.99g", 1, true),
         "the seeded pending row keeps its quoted food price")
     T.ok(not ui.requestRows[3].label.text:find("FREE", 1, true), "the seeded pending row does not flip to FREE")
     T.clean(world)

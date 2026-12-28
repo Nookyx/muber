@@ -156,18 +156,29 @@ user test it without anything leaving the machine.
    (local-release path): unzip to a temp folder, replace the
    installed `Muber` folder wholesale, verify `Muber.toc`,
    `Core/Seed.lua` and the TOC's Lua files are present.
-5. Delete the switch file (`rm tools/seed-build`).
-6. Do not tag, do not push, do not run `gh`. Report back: the
-   version installed, that seeds are on, and always the reload
+5. Set the auto-seed flag, with the client fully closed (a running
+   client clobbers SavedVariables edits on logout; check with
+   `cmd.exe /c tasklist /FI "IMAGENAME eq Wow.exe"` or ask):
+   `lua5.1 tools/seed.lua "<_forever_>/WTF/Account/SHOXOR/93/Tinks-Ashbourne/SavedVariables/Muber.lua" seed`.
+   The flag (`playtestSeed = true`) makes `Core/Seed.lua` apply the
+   seed once on next login. Installing the zip alone never sets it,
+   so skipping this step leaves the local release unseeded. If the
+   client is open, do not run the tool: tell the user to close it
+   and re-run the install, or refresh in-game with `/muber seed`.
+6. Delete the switch file (`rm tools/seed-build`).
+7. Do not tag, do not push, do not run `gh`. Report back: the
+   version installed, that seeds are on (and whether the flag step
+   ran or `/muber seed` is needed instead), and always the reload
    decision with its reason: a full client restart is required
    when the TOC file set changed since the last installed build
    (a file added or removed, including `Core/Seed.lua` appearing or
    disappearing, or a first install); `/reload` is enough when only
    the contents of already-listed files changed and the TOC file
-   list is unchanged. When in doubt, say restart.
+   list is unchanged. When in doubt, say restart. A flag set by
+   step 5 needs a full restart, never just `/reload`.
 
 One local release is in flight at a time. After a local release,
-either keep iterating (steps 1-5 again, same version, same changelog
+either keep iterating (steps 1-6 again, same version, same changelog
 section) or, when the user confirms it, publish it (§3): the
 workflow builds a clean package from the same HEAD, so the seed
 build never reaches players.
