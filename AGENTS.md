@@ -35,7 +35,7 @@ not per-agent duplicates: read it fully before changing code.
 | `Core/Seed.lua` | Playtest seed data and the `/muber seed` applicator; seed builds only. Fully self-contained (own login frame and slash wrapper), so production files carry no seed references. `tools/package.lua` strips it and its TOC line unless the dev-only `tools/seed-build` switch file exists, and hard-fails a seed build for a non-prerelease version. |
 | `Core/Protocol.lua` | MUBER codec; every addon message stays within 250 bytes. |
 | `Core/Net/Transport.lua` | Outbox pacing, channel checks, whisper traffic; channel slot swaps and chat/whisper sends gate on lockdown, and `HideChannel` defers via `Util.AfterCombat`. |
-| `Core/Net/Channel.lua` | Channel join/leave and channel slot swaps; the slot swap gates on `Util.CanMutateUI()` and the boot-time clock via `Util.BootTime`. |
+| `Core/Net/Channel.lua` | Channel join/leave and channel slot swaps; the slot swap gates on `Util.CanMutateUI()` and the boot-time clock via `Util.BootTime`. Every automatic join gates on `AutoJoinEnabled`; only an explicit user `Reconnect` is ungated. |
 | `Core/Net/Presence.lua` | Hello/goodbye, heartbeats, offline tracking. |
 | `Core/Net/Discovery.lua` | Production discovery pipeline (drivers, riders, queries). |
 | `Core/Net/NotFound.lua` | Not-found correlation, chat-filter suppression and system-line diagnostics. |
@@ -288,6 +288,9 @@ the local-file tools default to the first install found - retail - so pass
 - Use the helper-table interface from `tests/harness.lua`:
   `T.test`, `T.eq`, `T.ok`, `T.newWorld()`, `world:addClient(name, opts)`,
   `T.settle(world)`, `T.clean(world)`, `world:visibleTexts()`.
+- Shared test fixtures (spell tables, window-opening sequences) live
+  in `tests/helpers.lua`; do not copy them into test files.
+  `tests/run.lua` rejects duplicate test names.
 - Do not add test-only branches to production code.
 - Gate methodology prior art (offline checks, negative tests, stub harness):
   see `.agents/skills/muber-addon-workflow/references/testing-gates.md`.

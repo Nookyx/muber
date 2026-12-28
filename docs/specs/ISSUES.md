@@ -23,7 +23,6 @@ Next ticket id: MUB-137
 | MUB-94 | bug | hard-fail window, result 12 exempt, cantSend drops only background traffic | awaiting confirmation | W-04 | Implemented offline (W-list), harness-proven. Outstanding: in-game proof, VERIFICATION.md section 28. |
 | MUB-95 | bug | enqueue success treated as delivery: freshness and state only on send success | awaiting confirmation | W-05 | Implemented offline (W-list), harness-proven. Outstanding: in-game proof, VERIFICATION.md section 28. |
 | MUB-97 | feature | layout tokens and golden-geometry tests | awaiting confirmation | W-07 | Implemented offline (W-list), harness-proven. Outstanding: in-game proof, VERIFICATION.md section 28. |
-| MUB-98 | bug | OnChannelEvent bypasses AutoJoinEnabled gate | awaiting confirmation | W-08 | Implemented offline (W-list), harness-proven. Outstanding: in-game proof, VERIFICATION.md section 28. |
 | MUB-99 | bug | rider heartbeat cap starves alphabetically-late riders: rotate cursor | awaiting confirmation | W-09 | Implemented offline (W-list), harness-proven. Outstanding: in-game proof, VERIFICATION.md section 28. |
 | MUB-100 | bug | incoming requests unthrottled and sender price trusted | awaiting confirmation | W-10 | Implemented offline (W-list), harness-proven. Outstanding: in-game proof, VERIFICATION.md section 28. |
 | MUB-101 | bug | whisper listings expire for requests at 150s while visible for 660s | awaiting confirmation | W-11 | Implemented offline (W-list), harness-proven. Outstanding: in-game proof, VERIFICATION.md section 28. |

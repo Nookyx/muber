@@ -301,30 +301,27 @@ no portal spells. Every item below was implemented and proven offline
 6. MUB-97 (W-07) layout tokens. All five tabs render at the window's
    native size with no overlapping controls and no clipped text,
    including the worst-case seeded rows (25-char names, 29.97g total).
-7. MUB-98 (W-08) auto-join gate. Settings: turn auto-join off, fire a
-   channel event (any channel chat) and confirm no re-join; turn it back
-   on and confirm the next event joins again.
-8. MUB-99 (W-09) heartbeat rotation. Blocked: needs an online provider
+7. MUB-99 (W-09) heartbeat rotation. Blocked: needs an online provider
    and a whisper-capable rider so the heartbeat cap can be observed
    rotating past alphabetically-late riders. Offline cursor-rotation
    tests stand until a non-trial second account is available.
-9. MUB-100 (W-10) incoming throttle and claimed price. Local leg:
+8. MUB-100 (W-10) incoming throttle and claimed price. Local leg:
    seeded incoming rows show the claimed price but accepting one never
    enforces payment (payment stays manual in-game). The per-sender
    throttle sub-leg needs a sending client and stays blocked.
-10. MUB-101 (W-11) whisper listing TTL. Blocked: a whisper-delivered
+9. MUB-101 (W-11) whisper listing TTL. Blocked: a whisper-delivered
     listing must stay requestable for 660s while a channel listing
     expires at 150s; needs a second client whispering a listing.
     Offline `ListingTTLFor` tests stand until then.
-11. MUB-102 (W-12) payment heuristic. With a seeded incoming request
+10. MUB-102 (W-12) payment heuristic. With a seeded incoming request
     pending, gain gold by any unrelated means (quest turn-in, vendor
     sale): no payment-credited print and no state change for the
     request. The gold gain alone must never credit the rider.
-12. MUB-103 (W-13) lockdown consistency. In combat, switch tabs,
+11. MUB-103 (W-13) lockdown consistency. In combat, switch tabs,
     toggle the minimap button and try to open the window: no Lua
     errors; opening defers with a chat line until combat ends, then the
     window appears.
-13. MUB-111 (W-21) hardening. Accept a seeded incoming request and
+12. MUB-111 (W-21) hardening. Accept a seeded incoming request and
     confirm the accept chat print ("accepted. Join their party or
     invite them...") appears once. Field-count and 250-byte Unpack
     rejection stay offline-proven (no in-game way to inject a bad

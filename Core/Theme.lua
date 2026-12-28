@@ -3,10 +3,9 @@
 -- or which texture or atlas is drawn. Window tints (WindowTint,
 -- InsetTint, BorderTint) multiply the BasicFrameTemplateWithInset
 -- textures via SetVertexColor; PanelFill and RowFill drive the
--- boxed-panel fill, the data-row fill and the faint rune layer.
--- Default carries full-brightness tints and panel and row fills at
--- their base alphas. Every theme fades the rune layer in at the
--- shared alpha. Layout tokens live with the tabs and are shared by
+-- boxed-panel fill and the data-row fill. Default carries
+-- full-brightness tints and panel and row fills at their base
+-- alphas. Layout tokens live with the tabs and are shared by
 -- every theme.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
