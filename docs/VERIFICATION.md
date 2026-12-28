@@ -246,6 +246,8 @@ Record results below when run:
 
 | WoW Forever (Interface 16001), Muber 0.20.1-beta.12 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Pass | Section 31 (MUB-145) all five steps confirmed: tab strip and Driver header, tab and Settings Connect/Disconnect tooltips, minimap first line, Modern repeat with "As a Driver", and the Offer Rides pending gold counter after /muber seed. |
 
+| WoW Forever (Interface 16001), Muber 0.20.1-beta.14 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Whisper-by-name confirmed: on request rows the mage name whispers on left-click and opens the Whisper popup on right-click, and on Favorites the name whispers on left-click and opens the Whisper popup on right-click. Section 32 (MUB-142) not run this session. |
+
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
