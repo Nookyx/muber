@@ -36,8 +36,11 @@ function Bootstrap.Initialize()
     local ruleset = UtilMod.Ruleset()
     local now = UtilMod.Now()
     local names, seen, helperCount, seedCount = {}, {}, 0, 0
-    helperState = { loaded = true, count = 0, seedCount = 0, faction = faction, ruleset = ruleset, helperMade = nil, seedMade = nil }
+    helperState = { loaded = false, count = 0, seedCount = 0, faction = faction, ruleset = ruleset, helperMade = nil, seedMade = nil }
     if not faction then return 0 end
+    -- loaded means the seed/helper lists were actually scanned; the
+    -- faction-less early return above leaves it false.
+    helperState.loaded = true
 
     local function add(name, source)
         local display = UtilMod.CleanPlayerName(name)

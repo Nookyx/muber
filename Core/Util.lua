@@ -245,6 +245,10 @@ function Util.RegionName()
     return ok and Util.Str(region, 20) or nil
 end
 
+-- Realm ruleset (EU/US + RP/PvP/PvE/HC) for helper-list matching.
+-- WoW Forever has no realm, so this returns nil there and
+-- Bootstrap only ever accepts GLOBAL helper entries; the
+-- ruleset-specific path exists for realm-shaped clients.
 function Util.Ruleset()
     local realm = Util.RealmName()
     if not realm then return nil end
