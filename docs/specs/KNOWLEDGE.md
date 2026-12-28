@@ -275,6 +275,12 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   calibration; the pre-send check is deferred to . ( eval,
   wuber@55fb4fc)
 
+## Transport: enqueue is not delivery
+
+- Enqueueing a send into the outbox is not delivery: only a
+  client-accepted send advances freshness and state, and a hard-failed
+  send drops the record instead of claiming it was sent.
+
 ## Goodbye freshness
 
 - Goodbye whispers go only to verified contacts heard within `GoodbyeFresh`

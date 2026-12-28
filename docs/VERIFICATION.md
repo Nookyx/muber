@@ -124,20 +124,6 @@ blocks.
       at most one beacon whisper to the gone rider. A rider that sends a
       goodbye instead is dropped immediately and never beaconed again.
 
-## 7. Combat and lockdown behavior
-
-- [x] Enter combat (or a BG/arena) as a client that is connected. No Lua errors
-      from Muber during combat. (confirmed.)
-- [x] While in combat, `/muber status` and `/muber peers` still work and report
-      the connection as alive. (confirmed.)
-- [x] A portal **request** while the requester is in combat is deferred or
-       cleanly refused (no protected-frame error spam); verify the exact
-       behavior matches Transport.lua's lockdown handling. (Confirmed on
-       the 0.20.1-beta.4 seed build: a seeded-listing request in
-       combat produced no error spam.)
-- [x] After combat ends, the client is still on MuberNet without relogging.
-      (confirmed.)
-
 ## 11. Network features and prices (MUB-23, MUB-25/26)
 
 Driver legs need a learned portal; the level-38 client still has none
@@ -242,6 +228,7 @@ history; this table keeps one outcome line per session.
 | 0.20.1-beta.14 | Partial pass | Checkmark at 14px inside the border but too small. Fixed to `AcceptedBadgeSize` 20. | Re-proof outstanding. |
 | 0.20.1-beta.14 | Partial pass | Checkmark at 20px confirmed; all single-client Sec. 32 rows confirmed. | Only blocked row left: switch-off chime silence. MUB-139 rider-side/Paid flip blocked. |
 | 0.20.1-beta.15 | Partial pass | MUB-140 Sec. 33 driver side: reason menu, pick, driver print, row leaves. | Rider-side print blocked (trial second client). |
+| 0.20.1-beta.15 | Partial pass | MUB-142 minimap checkmark nudge (2px left) reads centered. | Switch-off chime silence still blocked (trial second client). |
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -288,14 +275,6 @@ no portal spells. Every item below was implemented and proven offline
    after the probe interval instead of dropping the channel. Forcing a
    server rejection (result codes 5/7/12 are exempt from the window) is
    not possible single-client; that sub-leg stays offline-proven only.
-2. MUB-95 (W-05) delivery only on send success. A request starts
-   Queued and only becomes Pending (with the "sent" print and friendly
-   whisper) when the outbox accepts the send; a hard-failed send drops
-   the record and prints no delivery claim. `/muber disconnect` leaves
-   the channel only, so a whisper request still sends while
-   disconnected: request a seeded Find listing and watch `/muber
-   debug` - `sent=` rises only on an accepted send, and the Find panel
-   shows Pending only after acceptance, never before.
 3. MUB-99 (W-09) heartbeat rotation. Blocked: needs an online driver
    and a whisper-capable rider so the heartbeat cap can be observed
    rotating past alphabetically-late riders. Offline cursor-rotation
@@ -381,9 +360,9 @@ Combined with section 31: the same seed build carries both features.
       the badge hides and the tooltip counts disappear. After
       `/muber seed` the tooltip reads exactly 1 pending, 15 accepted
       (the seed's outgoing set) and the checkmark returns.
-- [ ] Minimap checkmark (beta.15): paste the Accepted `/run` line and
+- [x] Minimap checkmark (beta.15): paste the Accepted `/run` line and
       confirm the green checkmark reads centered, shifted slightly left
-      of the button's mathematical center.
+      of the button's mathematical center. (confirmed)
 - [ ] Turning the response-sound switch off silences both outcomes;
       turning it back on restores them. (Two-client chime proof
       needs a whisper-capable second client; blocked on the trial
