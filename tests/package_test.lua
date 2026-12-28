@@ -84,6 +84,8 @@ T.test("release zip contains the bundled media assets", function()
         "Media/Star.tga is missing from the release zip; the rating star would not render")
     T.ok(names["Muber/Media/Remove.tga"],
         "Media/Remove.tga is missing from the release zip; the remove icon would not render")
+    T.ok(names["Muber/Media/MuberPortal.tga"],
+        "Media/MuberPortal.tga is missing from the release zip; the header and addon-list icon would not render")
 end)
 
 T.test("release zip contains nothing outside the runtime set", function()
@@ -100,6 +102,7 @@ T.test("release zip contains nothing outside the runtime set", function()
     -- Media assets ship through the packager's explicit list, not the TOC.
     expected["Muber/Media/Star.tga"] = true
     expected["Muber/Media/Remove.tga"] = true
+    expected["Muber/Media/MuberPortal.tga"] = true
     for name in pairs(names) do
         T.ok(expected[name], "unexpected file in release zip: " .. name)
     end

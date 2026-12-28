@@ -13,6 +13,20 @@ local function injectRequest(db, customer, portalCode, price)
     }
 end
 
+T.test("the My Portals tab carries the bundled portal texture", function()
+    local world = T.newWorld()
+    local mage = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+
+    local ui = H.openWindow(mage)
+    local icon = ui.tabs.portals.button.icon
+    T.ok(icon, "the My Portals tab button carries an icon")
+    T.eq(icon.texture, mage.env.Muber.Constants.HeaderIcon,
+        "the tab icon is the bundled portal texture")
+    T.eq(icon.atlas, nil, "the tab icon draws no faction atlas")
+    T.clean(world)
+end)
+
 T.test("mages get five tabs and non-mages get four, with no offering side", function()
     -- The My Portals tab is built only for Mages: class cannot change during
     -- a session, so this stays a build-time branch. The Stats tab

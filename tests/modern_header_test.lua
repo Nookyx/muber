@@ -26,6 +26,9 @@ T.test("the title and swirl share one placement inside the window in both appear
         T.eq(ui.headerIcon.points[1][2], ui.titleText, appearance .. " swirl anchors to the title text")
         T.eq(ui.headerIcon.points[1][4], -6, appearance .. " swirl keeps its 6px gap to the title")
         T.eq(ui.headerIcon.points[1][5], 0, appearance .. " swirl shares the title centre")
+        local iconSize = appearance == "Modern" and 24 or 18
+        T.eq(ui.headerIcon.width, iconSize, appearance .. " header icon renders at " .. iconSize .. "px")
+        T.eq(ui.headerIcon.height, iconSize, appearance .. " header icon renders at " .. iconSize .. "px")
         T.clean(world)
     end
 end)

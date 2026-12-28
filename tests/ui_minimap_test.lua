@@ -23,7 +23,7 @@ end
 -- Minimap button
 -- ---------------------------------------------------------------------------
 
-T.test("minimap button uses the faction portal atlas anchored to the Minimap at the default angle", function()
+T.test("minimap button uses the bundled portal texture anchored to the Minimap at the default angle", function()
     local world = T.newWorld()
     local alliance = world:addClient("A")
     local horde = world:addClient("H", { faction = "Horde" })
@@ -31,12 +31,12 @@ T.test("minimap button uses the faction portal atlas anchored to the Minimap at 
 
     local aButton = alliance.env.Muber.MinimapButton.button
     T.ok(aButton, "alliance client has a minimap button")
-    -- rework: the atlas art moved from the full-button
-    -- SetNormalAtlas to the FDJ-style 20x20 icon child drawn with SetAtlas.
     local aIcon = alliance.env.Muber.MinimapButton.icon
     T.ok(aIcon, "the icon child exists")
-    T.eq(aIcon.atlas, "mageportalalliance")
-    T.eq(aButton.normalAtlas, nil, "the button itself no longer draws the atlas")
+    T.eq(aIcon.texture, alliance.env.Muber.Constants.HeaderIcon,
+        "the icon draws the bundled portal texture, not a faction atlas")
+    T.eq(aIcon.atlas, nil, "the icon draws no atlas")
+    T.eq(aButton.normalAtlas, nil, "the button itself draws no atlas art")
     T.eq(alliance.env.Muber.MinimapLayout.DefaultAngle, 225,
         ": the default angle is bottom-left, not the old top-right 45")
     T.eq(aButton.points[1][1], "CENTER")
@@ -48,7 +48,9 @@ T.test("minimap button uses the faction portal atlas anchored to the Minimap at 
         "first-run button sits at the default angle (" .. defaultAngle .. ")")
 
     local hIcon = horde.env.Muber.MinimapButton.icon
-    T.eq(hIcon.atlas, "mageportalhorde")
+    T.eq(hIcon.texture, horde.env.Muber.Constants.HeaderIcon,
+        "the Horde client draws the same bundled portal texture")
+    T.eq(hIcon.atlas, nil, "the Horde icon draws no faction atlas")
     T.clean(world)
 end)
 
@@ -80,14 +82,16 @@ T.test("the minimap button uses the FDJ background/icon/ring composition", funct
 
     local icon = NS.MinimapButton.icon
     T.ok(icon, "an icon texture exists")
-    T.eq(icon.width, 22, "the icon is 22px wide, enlarged from the FDJ 20px recipe")
-    T.eq(icon.height, 22, "the icon is 22px tall, enlarged from the FDJ 20px recipe")
+    T.eq(icon.width, 20, "the icon is 20px wide, the FDJ recipe size")
+    T.eq(icon.height, 20, "the icon is 20px tall, the FDJ recipe size")
+    T.eq(NS.MinimapLayout.PressedIconSize, 18, "the pressed icon shrinks to 18px")
     T.eq(icon.points[1][1], "CENTER", "the icon centers on the button")
     T.eq(icon.points[1][2], button, "the icon anchors to the button")
     T.eq(icon.points[1][3], "CENTER", "the icon aligns center-to-center")
     T.eq(icon.points[1][4], 0, "the icon x offset stays 0")
     T.eq(icon.points[1][5], 1, "the icon sits 1px up ( playtest: the glyph mass read 1px low)")
-    T.eq(icon.atlas, "mageportalalliance", "the icon draws the faction portal atlas")
+    T.eq(icon.texture, NS.Constants.HeaderIcon, "the icon draws the bundled portal texture")
+    T.eq(icon.atlas, nil, "the icon draws no faction atlas")
     T.clean(world)
 end)
 
@@ -129,12 +133,10 @@ T.test("the minimap icon shrinks while the mouse button is held", function()
     T.clean(world)
 end)
 
--- FDJ's guarded-SetAtlas pattern (Journal.lua
--- SetStepRowDungeonIcon): pcall the atlas draw, and when the API is missing
--- or errors, fall back to the button's own full-button atlas art - the
--- path, degraded but visible - instead of shipping an empty ring.
+-- The bundled texture needs no SetAtlas, so a client without that
+-- API still draws the icon (the old faction-atlas fallback is gone).
 
-T.test("the icon falls back to button atlas art when SetAtlas is missing", function()
+T.test("the icon still draws when Texture:SetAtlas is missing", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { noTextureSetAtlas = true })
     T.settle(world)
@@ -142,11 +144,12 @@ T.test("the icon falls back to button atlas art when SetAtlas is missing", funct
     local NS = client.env.Muber
     local button = NS.MinimapButton.button
     T.ok(button, "the button is still created")
-    T.eq(button.normalAtlas, "mageportalalliance", "the button draws the fallback atlas art")
     local icon = NS.MinimapButton.icon
     T.ok(icon, "the icon child still exists")
+    T.eq(icon.texture, NS.Constants.HeaderIcon, "the icon draws the bundled portal texture")
     T.eq(icon.atlas, nil, "no atlas draw happened")
-    T.eq(icon.width, 22, "the icon keeps its layout size")
+    T.eq(button.normalAtlas, nil, "no fallback atlas art is needed")
+    T.eq(icon.width, 20, "the icon keeps its layout size")
     T.ok(NS.MinimapButton.background, "the background disc still exists")
     T.ok(client.controls["MuberMinimapBorder"], "the ring still exists")
     T.clean(world)

@@ -70,9 +70,8 @@ local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop
     icon:SetPoint("LEFT", button, "LEFT", 10, 0)
     if iconSpec.Texture then
         icon:SetTexture(iconSpec.Texture)
-    elseif iconSpec.Atlas then
-        icon:SetAtlas(ConstantsMod.MinimapIcons[UtilMod.Faction()] or ConstantsMod.MinimapIcons.Alliance)
     end
+    button.icon = icon
 
     local text = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     text:SetPoint("LEFT", button, "LEFT", 36, 0)
@@ -354,7 +353,8 @@ function UI:Show()
         frame:SetScript("OnDragStop", SafeClick(function(self) self:StopMovingOrSizing() end))
 
         -- One title placement for both appearances: TOPLEFT at x 46,
-        -- leaving 16px + 24px swirl + 6px gap on the left. (A TOPLEFT
+        -- leaving 16px + swirl (24px Modern, 18px Classic) + 6px gap
+        -- on the left. (A TOPLEFT
         -- at x 16 pushed the swirl off the left edge of the window in
         -- Modern.) Modern vertically centers the title in the 52px
         -- header bar (midpoint -26: 24px font box at y -19); Classic
@@ -367,18 +367,18 @@ function UI:Show()
         end
         title:SetText("Muber - Mage Uber")
         self.titleText = title
-        -- The dungeon swirl in front of the title: the same atlas the TOC
-        -- names as the addon-list IconAtlas. Its right edge anchors to the
-        -- title's left edge with a 0 y offset, so its vertical centre rides
-        -- the title's centre whatever the font metrics are. The SetAtlas
-        -- call is guarded: clients without Texture:SetAtlas draw
-        -- nothing instead of erroring the window build.
+        -- The portal swirl in front of the title: the same bundled
+        -- texture the TOC names as the addon-list IconTexture. Its right
+        -- edge anchors to the title's left edge with a 0 y offset, so its
+        -- vertical centre rides the title's centre whatever the font
+        -- metrics are.
         local headerIcon = frame:CreateTexture(nil, "OVERLAY")
-        headerIcon:SetSize(24, 24)
+        -- Classic's template header band is 24px tall, so the icon
+        -- renders at 18px there to keep clear of the band edges;
+        -- Modern's 52px header bar takes the full 24px.
+        headerIcon:SetSize(modern and 24 or 18, modern and 24 or 18)
         headerIcon:SetPoint("RIGHT", title, "LEFT", -6, 0)
-        if headerIcon.SetAtlas then
-            pcall(headerIcon.SetAtlas, headerIcon, ConstantsMod.HeaderIcon, false)
-        end
+        headerIcon:SetTexture(ConstantsMod.HeaderIcon)
         headerIcon:Show()
         self.headerIcon = headerIcon
         -- Status bubble: the single connection indicator for both

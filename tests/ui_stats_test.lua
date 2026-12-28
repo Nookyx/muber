@@ -124,8 +124,9 @@ T.test("the stats tab renders provider and rider tables from the counters (/)", 
     -- acceptance rate (note), 4 gold spent (coin), 5 Muber Eats
     -- (conjured food), 6 subheader, 7-9 the city rows.
     local Icons = client.env.Muber.Constants
-    T.eq(ui.statsIcons.provider[1].atlas, "mageportalalliance",
-        "the portals row carries the faction portal atlas")
+    T.eq(ui.statsIcons.provider[1].texture, Icons.HeaderIcon,
+        "the portals row carries the bundled portal texture")
+    T.eq(ui.statsIcons.provider[1].atlas, nil, "the portals row draws no faction atlas")
     T.ok(ui.statsIcons.provider[1].shown, "the portals row icon shows")
     T.eq(ui.statsIcons.provider[2].texture, Icons.CoinIcon, "the gold-earned row carries the coin")
     T.eq(ui.statsIcons.provider[3].texture, Icons.CoinIcon, "the average-price row carries the coin")
@@ -190,8 +191,9 @@ T.test(" v2: the city table is faction-specific", function()
     T.ok(not riderText:find("Darnassus", 1, true),
         "a stray Alliance rider record never renders on a Horde client")
 
-    -- The Horde client's portal atlas fronts the accepted-portals row.
-    T.eq(ui.statsIcons.provider[1].atlas, "mageportalhorde", "the Horde portal atlas fronts the row")
+    -- The bundled portal fronts the accepted-portals row for both factions.
+    T.eq(ui.statsIcons.provider[1].texture, client.env.Muber.Constants.HeaderIcon,
+        "the bundled portal fronts the row")
     T.clean(world)
 end)
 

@@ -143,22 +143,15 @@ NS.Portals = {
     { code = "TB",  name = "Thunder Bluff", spellID = 11420, faction = "Horde", icon = "Interface\\Icons\\spell_arcane_portalthunderbluff" },
 }
 
--- Minimap button art: 32x32 minimap atlas elements, one per faction.
-NS.MinimapIcons = {
-    Alliance = "mageportalalliance",
-    Horde = "mageportalhorde",
-}
-
 -- Minimap button layout. Angle follows the LibDBIcon-1.0 convention: degrees,
 -- 0 = east, 90 = up (y-up frame space). Radius is the extra distance beyond
 -- the minimap frame edge the button center sits at.
 NS.MinimapLayout = {
     Radius = 5,
     DefaultAngle = 225, -- bottom-left, off the minimap cluster
-    IconSize = 22,        -- enlarged from the FDJ 20px recipe so the glyph
-                          -- reads bigger inside the ring; the background disc
-                          -- stays 20px
-    PressedIconSize = 20, -- LibDBIcon-style press shrink while held, same 2px
+    IconSize = 20,        -- the FDJ recipe size; the background disc
+                          -- stays 20px, so the icon fills it exactly
+    PressedIconSize = 18, -- LibDBIcon-style press shrink while held, same 2px
                           -- step as the FDJ recipe
 }
 
@@ -174,13 +167,17 @@ NS.FavoriteIcon = "Interface\\Icons\\INV_ValentinesBoxOfChocolates02"
 -- reads it and removing a favorite is a local-save write.
 NS.RemoveIcon = "Interface\\AddOns\\Muber\\Media\\Remove.tga"
 
--- Main window tab icons. Find and Network are texture paths; My Portals uses
--- the faction portal atlases, the only verified mage-portal art, resolved per
--- faction in UI/MainFrame.
+-- The bundled portal art, shared by the addon list (the TOC's
+-- IconTexture), the header icon, the My Portals tab icon and the
+-- minimap button.
+NS.HeaderIcon = "Interface\\AddOns\\Muber\\Media\\MuberPortal.tga"
+
+-- Main window tab icons, all texture paths. My Portals uses the bundled
+-- portal art, the same file as the header icon.
 NS.TabIcons = {
     Find = { Texture = "Interface\\Icons\\INV_Misc_Map_01" },
     Network = { Texture = "Interface\\Icons\\INV_Misc_Gear_01" },
-    MyPortals = { Atlas = true }, -- per-faction atlas from MinimapIcons
+    MyPortals = { Texture = NS.HeaderIcon },
     Stats = { Texture = "Interface\\Icons\\INV_Misc_Note_01" }, -- note
     Favorites = { Texture = NS.FavoriteIcon }, -- chocolate box
 }
@@ -199,13 +196,6 @@ NS.MuberEatsIcons = {
 -- 133785). Verified present in the Forever interface files; UI-only art, the
 -- wire never reads it.
 NS.CoinIcon = "Interface\\Icons\\Inv_misc_coin_02"
-
--- The header icon in front of the Main Frame title ("Muber - Mage Uber"):
--- the "dungeon" swirl atlas, the same art the TOC's IconAtlas names for
--- the addon list. Verified present in the Forever atlas index (50x50
--- native); drawn at 24px with useAtlasSize=false so the layout size
--- survives. UI-only art; the wire never reads it.
-NS.HeaderIcon = "dungeon"
 
 -- The driver note row's icon, fronting the note label (FileDataID 134330).
 -- Verified present in the Forever interface files; UI-only art, the wire
@@ -419,7 +409,6 @@ Constants.Network = NS.Network
 Constants.Portals = NS.Portals
 Constants.PortalByCode = NS.PortalByCode
 Constants.PortalByName = NS.PortalByName
-Constants.MinimapIcons = NS.MinimapIcons
 Constants.MinimapLayout = NS.MinimapLayout
 Constants.TabIcons = NS.TabIcons
 Constants.Defaults = NS.Defaults

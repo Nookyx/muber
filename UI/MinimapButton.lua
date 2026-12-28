@@ -57,7 +57,7 @@ end
 -- The press shrink, LibDBIcon-1.0's held-button behavior (its
 -- UpdateCoord draws an inset coord region at idle and the raw region while
 -- held, so the held icon renders slightly smaller). Muber's icon is drawn
--- with SetAtlas, which fills the texture with the whole atlas cell and
+-- with SetTexture, which fills the texture with the whole image and
 -- leaves no room to zoom back out, so the same visible effect comes from the
 -- texture size: layout.IconSize at idle, layout.PressedIconSize while held.
 -- Texture:SetSize is a region operation, not a protected frame operation
@@ -182,25 +182,17 @@ function MinimapButton:Ensure()
     bg:SetSize(20, 20)
     bg:SetPoint("CENTER", button, "CENTER")
 
-    -- Faction-specific portal atlas (32x32 minimap art); fall back to the
-    -- Alliance icon for neutral or unknown factions. FDJ's guarded SetAtlas
-    -- pattern (SetStepRowDungeonIcon in the same file): pcall the atlas draw
-    -- with useAtlasSize=false so the explicit layout size survives (22px,
-    -- enlarged from FDJ's 20px recipe so the glyph reads bigger inside the
-    -- ring; the ring is an OVERLAY, so its stroke clips the enlarged glyph's
-    -- edge, accepted), and when the API is missing or errors, fall back to
-    -- the button's own full-button atlas art instead of an empty ring.
-    local atlas = ConstantsMod.MinimapIcons[UtilMod.Faction()] or ConstantsMod.MinimapIcons.Alliance
+    -- The bundled portal texture (the same file as the header icon),
+    -- drawn at the explicit layout size (20px, the FDJ recipe size;
+    -- the ring is an OVERLAY, so its stroke clips the glyph's edge,
+    -- accepted).
     local icon = button:CreateTexture(nil, "ARTWORK")
     icon:SetSize(layout.IconSize, layout.IconSize)
     -- The ring reads centered and the enlarged glyph
     -- reads good, but the icon mass still sits 1px low inside the hole, so the
     -- icon anchors 1px up (the user retests; 2px is the fallback step).
     icon:SetPoint("CENTER", button, "CENTER", 0, 1)
-    local ok = icon.SetAtlas and pcall(icon.SetAtlas, icon, atlas, false)
-    if not ok then
-        button:SetNormalAtlas(atlas)
-    end
+    icon:SetTexture(ConstantsMod.HeaderIcon)
     self.icon = icon
     self.background = bg
 

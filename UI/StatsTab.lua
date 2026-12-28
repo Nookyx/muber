@@ -148,17 +148,13 @@ function UI:RefreshStats()
     local provider = stats.provider or {}
     local rider = stats.rider or {}
     local faction = UtilMod.Faction()
-    -- The faction portal atlas fronts the driver's "Accepted portals" row:
-    -- the same art as the My Portals tab icon, resolved per faction like
-    -- the minimap button. nil when the faction is unknown, and the icon
-    -- simply hides.
-    local factionAtlas = faction and ConstantsMod.MinimapIcons[faction]
-
+    -- The bundled portal fronts the driver's "Accepted portals" row:
+    -- the same art as the My Portals tab icon and the minimap button.
     -- Driver column rows. Every stat row carries its own icon:
-    -- the faction portal atlas for portal counts, the coin for gold, the
+    -- the bundled portal for portal counts, the coin for gold, the
     -- bundled star for reviews, the conjured-food icon for Muber Eats.
     local providerLines = {
-        { text = "Accepted portals: " .. StatsCount(provider.portals), atlas = factionAtlas },
+        { text = "Accepted portals: " .. StatsCount(provider.portals), icon = ConstantsMod.HeaderIcon },
         { text = "Gold earned: " .. UtilMod.FormatGoldText(provider.gold),
             icon = ConstantsMod.CoinIcon },
     }
