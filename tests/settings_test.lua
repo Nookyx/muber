@@ -37,7 +37,7 @@ end)
 -- ---------------------------------------------------------------------------
 -- the request chime.
 
-T.test("accepting a request plays no chime", function()
+T.test("accepting a request plays no chime for the driver", function()
     local world = T.newWorld()
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("B")
@@ -49,7 +49,8 @@ T.test("accepting a request plays no chime", function()
     T.settle(world)
     T.ok(driver.sounds and #driver.sounds >= 1, "the request chime played")
 
-    -- The accept itself is silent: only the incoming request chimes.
+    -- The driver's own accept is silent: only the incoming request
+    -- chimes for the driver (the rider hears the response chime).
     driver.sounds = {}
     T.ok(driver.env.Muber.Services.ReplyToRequest(1, true))
     T.settle(world)
@@ -270,6 +271,7 @@ T.test("the sound list is the curated era-appropriate notification set", functio
         "ALARM_CLOCK_WARNING_1", "ALARM_CLOCK_WARNING_2",
         "ALARM_CLOCK_WARNING_3", "MAP_PING", "IG_CHAT_SCROLL_DOWN",
         "ITEM_REPAIR", "JEWEL_CRAFTING_FINALIZE", "FISHING_REEL_IN",
+        "IG_QUEST_CANCEL",
     }
     T.eq(#kits, #expected, "the list carries exactly the curated kits")
     for i, kit in ipairs(expected) do
@@ -408,8 +410,77 @@ T.test("F8: Settings carries gold section headers at the normal row pitch", func
     T.eq(headers.Network.textColor[1], 1, "section headers wear the selection gold")
     T.eq(headers.Network.textColor[2], 0.82, "section headers keep the gold green")
     -- The popup draws at FULLSCREEN_DIALOG strata and closes on
-    -- click-away, so the next row keeps the normal 28px pitch.
-    T.eq(ui.autoJoinCheck.points[1][5], ui.soundMenuButton.points[1][5] - 28,
-        "the auto-join row follows the picker at one row pitch")
+    -- click-away, so the next row keeps the normal 28px pitch. The
+    -- response rows sit between the request picker and auto-join.
+    T.eq(ui.autoJoinCheck.points[1][5], ui.declineSoundMenuButton.points[1][5] - 28,
+        "the auto-join row follows the decline picker at one row pitch")
+    T.clean(world)
+end)
+
+-- ---------------------------------------------------------------------------
+-- Response alerts: the accept/decline chime controls, for every class.
+
+T.test("the response-sound row and both kit pickers exist for a non-driver", function()
+    local world = T.newWorld()
+    local client = world:addClient("W", { class = "Warrior" })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    ui:SelectTab("settings")
+
+    T.ok(ui.responseSoundCheck, "the response-sound checkbox exists for a rider")
+    T.eq(ui.responseSoundCheck.checked, true, "the response check mirrors the saved on state")
+    T.ok(ui.acceptSoundMenuButton, "the accept picker exists for a rider")
+    T.eq(ui.acceptSoundMenuButton.text, "Quest Complete",
+        "the accept picker reads the quest-complete default")
+    T.ok(ui.declineSoundMenuButton, "the decline picker exists for a rider")
+    T.eq(ui.declineSoundMenuButton.text, "Quest Failed",
+        "the decline picker reads the quest-failed default")
+    T.ok(ui.acceptSoundPlayButton, "the accept Play button exists for a rider")
+    T.ok(ui.declineSoundPlayButton, "the decline Play button exists for a rider")
+    T.clean(world)
+end)
+
+T.test("response kit picks persist and audition for a non-driver", function()
+    local world = T.newWorld()
+    local client = world:addClient("W", { class = "Warrior" })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    ui:SelectTab("settings")
+
+    ui.acceptSoundDropdown:select("READY_CHECK")
+    T.eq(client.env.MuberDB.settings.acceptSoundKit, "READY_CHECK",
+        "the accept pick persisted")
+    T.eq(client.sounds[#client.sounds], client.env.SOUNDKIT.READY_CHECK,
+        "the accept pick auditioned")
+
+    ui.declineSoundDropdown:select("MAP_PING")
+    T.eq(client.env.MuberDB.settings.declineSoundKit, "MAP_PING",
+        "the decline pick persisted")
+    T.eq(client.sounds[#client.sounds], client.env.SOUNDKIT.MAP_PING,
+        "the decline pick auditioned")
+
+    -- Play auditions the saved kit even with the switch off.
+    client.sounds = {}
+    client.env.MuberDB.settings.responseSound = false
+    ui.acceptSoundPlayButton:GetScript("OnClick")(ui.acceptSoundPlayButton)
+    T.eq(#client.sounds, 1, "accept Play auditioned exactly one kit")
+    T.eq(client.sounds[1], client.env.SOUNDKIT.READY_CHECK,
+        "accept Play played the saved kit")
+    T.clean(world)
+end)
+
+T.test("the response-sound row exists for a driver alongside the request row", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    ui:SelectTab("settings")
+
+    T.ok(ui.requestSoundCheck, "the driver request row still exists")
+    T.ok(ui.responseSoundCheck, "the response row exists for a driver too")
+    T.eq(ui.acceptSoundMenuButton.text, "Quest Complete",
+        "the accept picker defaults to quest complete for a driver")
+    T.eq(ui.declineSoundMenuButton.text, "Quest Failed",
+        "the decline picker defaults to quest failed for a driver")
     T.clean(world)
 end)

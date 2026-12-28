@@ -433,3 +433,87 @@ T.test("own minimap button escapes the LOW minimap cluster (LibDBIcon recipe)", 
     T.eq(button.level, 8, "own button uses the LibDBIcon level")
     T.clean(world)
 end)
+
+-- ---------------------------------------------------------------------------
+-- Response badge: pending and accepted state on the minimap button.
+
+local function badgeState(client)
+    client.env.Muber.MinimapButton:Refresh()
+    return client.env.Muber.MinimapButton.badge
+end
+
+T.test("the minimap badge shows pending, then accepted, then hides on completion", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local db = client.env.MuberDB
+    local badge = client.env.Muber.MinimapButton.badge
+    T.ok(badge, "the badge texture exists")
+    T.eq(badge.shown, false, "no badge with no outgoing records")
+
+    db.outgoing = { { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending", created = 0 } }
+    badgeState(client)
+    T.eq(badge.shown, true, "pending shows the badge")
+    T.eq(badge.atlas, client.env.Muber.MinimapLayout.PendingAtlas, "pending wears the clock atlas")
+    T.eq(badge.vertexColor[1], 1, "pending is amber")
+
+    db.outgoing[1].status = "Accepted"
+    badgeState(client)
+    T.eq(badge.shown, true, "accepted keeps the badge")
+    T.eq(badge.atlas, client.env.Muber.MinimapLayout.AcceptedAtlas, "accepted wears the checkmark atlas")
+    T.eq(badge.vertexColor[2], 1, "accepted is green")
+
+    -- Completion moves the record to Completed: the badge clears
+    -- with no extra state.
+    db.outgoing[1].status = "Completed"
+    badgeState(client)
+    T.eq(badge.shown, false, "completion hides the badge")
+    T.clean(world)
+end)
+
+T.test("accepted wins over pending and decline or cancel hides the badge", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local db = client.env.MuberDB
+    local badge = client.env.Muber.MinimapButton.badge
+
+    db.outgoing = {
+        { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending", created = 0 },
+        { driver = "Al Bo", portalCode = "UC", price = 3, status = "Accepted", created = 0 },
+    }
+    badgeState(client)
+    T.eq(badge.atlas, client.env.Muber.MinimapLayout.AcceptedAtlas,
+        "accepted takes precedence over pending")
+
+    db.outgoing[2].status = "Declined"
+    badgeState(client)
+    T.eq(badge.atlas, client.env.Muber.MinimapLayout.PendingAtlas,
+        "declining the accepted ride falls back to pending")
+
+    db.outgoing[1].status = "Cancelled"
+    badgeState(client)
+    T.eq(badge.shown, false, "cancelling the last pending ride hides the badge")
+    T.clean(world)
+end)
+
+T.test("the minimap tooltip counts pending and accepted rides", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    client.env.MuberDB.outgoing = {
+        { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending", created = 0 },
+        { driver = "Al Bo", portalCode = "UC", price = 3, status = "Accepted", created = 0 },
+    }
+    client.env.Muber.MinimapButton:Refresh()
+    local button = client.env.Muber.MinimapButton.button
+    button:GetScript("OnEnter")(button)
+    local parts = {}
+    for _, line in ipairs((client.env.GameTooltip and client.env.GameTooltip.lines) or {}) do
+        parts[#parts + 1] = tostring(line[1])
+    end
+    local joined = table.concat(parts, "\n")
+    T.ok(joined:find("1 pending", 1, true), "tooltip counts the pending ride: " .. joined)
+    T.ok(joined:find("1 accepted", 1, true), "tooltip counts the accepted ride: " .. joined)
+    T.clean(world)
+end)

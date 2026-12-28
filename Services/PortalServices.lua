@@ -678,6 +678,22 @@ function Services.PlaySoundTest(kit)
     return NS.Mod("Services.Sounds").PlaySoundTest(kit)
 end
 
+function Services.ResolveAcceptSoundKit()
+    return NS.Mod("Services.Sounds").ResolveAcceptSoundKit()
+end
+
+function Services.ResolveDeclineSoundKit()
+    return NS.Mod("Services.Sounds").ResolveDeclineSoundKit()
+end
+
+function Services.PlayResponseSound(status)
+    return NS.Mod("Services.Sounds").PlayResponseSound(status)
+end
+
+function Services.PlayResponseSoundTest(kit)
+    return NS.Mod("Services.Sounds").PlayResponseSoundTest(kit)
+end
+
 function Services.HandleBookingMessage(sender, fields)
     return NS.Mod("Services.Bookings").HandleBookingMessage(sender, fields)
 end

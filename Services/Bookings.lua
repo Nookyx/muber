@@ -168,6 +168,9 @@ local function UpdateOutgoing(sender, status, portalCode, reason)
         if SamePlayer(request.driver, sender) and request.portalCode == portalCode and
             (request.status == "Pending" or request.status == "Queued") then
             request.status, request.response, request.updated = status, reason, UtilMod.Now()
+            -- The rider hears the answer: this branch only runs for a
+            -- live record, so stale replies stay silent like the print.
+            SoundsMod.PlayResponseSound(status)
             if status == "Accepted" then
                 PortalServicesMod.BumpStats("rider", "accepted", request.portalCode)
                 UtilMod.Print(UtilMod.ShortName(sender) .. " accepted. Join their party or invite them so they can open the portal.")

@@ -34,16 +34,60 @@ local function ShowTooltip(button)
     GameTooltip:SetOwner(button, "ANCHOR_LEFT")
     GameTooltip:SetText("Muber - Mage Uber", 1, 1, 1, 1, true)
     GameTooltip:AddLine(MuberDB and MuberDB.online and "Offering portals - click to open." or "Not offering - click to open.", 0.8, 0.8, 0.8, 1)
+    local pending, accepted = 0, 0
+    for _, request in ipairs(MuberDB and MuberDB.outgoing or {}) do
+        if request.status == "Pending" or request.status == "Queued" then
+            pending = pending + 1
+        elseif request.status == "Accepted" then
+            accepted = accepted + 1
+        end
+    end
+    if pending > 0 then GameTooltip:AddLine(pending .. " pending", 1, 0.82, 0, 1) end
+    if accepted > 0 then GameTooltip:AddLine(accepted .. " accepted", 0.4, 1, 0.4, 1) end
     GameTooltip:Show()
 end
 
--- The icon is always 100% visible; the "not
--- offering" alpha dimming is removed. The online state stays communicated by
--- the tooltip (ShowTooltip above) and the frame's status line. Refresh()
--- remains as a documented no-op hook: UI:SetMinimapButton and UI:Refresh call
--- it (UI:Refresh pcall-wraps it as a hardening), so the contract and the
--- hardening stay intact for any future refresh behavior.
+-- The icon stays 100% visible; the "not offering" alpha dimming is
+-- removed and the online state stays communicated by the tooltip and
+-- the frame's status line. The response badge mirrors the outgoing
+-- lifecycle: a clock while a request waits (Pending or Queued), a
+-- checkmark while a ride is Accepted, and nothing once the record
+-- leaves those states (Declined, Cancelled, Expired, or Completed).
+-- The state is derived from MuberDB.outgoing on every Refresh, so a
+-- completion or cancel clears the badge with no extra bookkeeping.
+-- Refresh runs from UI:Refresh before its lockdown deferral, so the
+-- badge mutation gates on CanMutateUI and defers while locked.
 function MinimapButton:Refresh()
+    local badge = self.badge
+    if not badge then return end
+    local pending, accepted = false, false
+    for _, request in ipairs(MuberDB and MuberDB.outgoing or {}) do
+        if request.status == "Pending" or request.status == "Queued" then
+            pending = true
+        elseif request.status == "Accepted" then
+            accepted = true
+        end
+    end
+    local state = accepted and "accepted" or (pending and "pending" or nil)
+    if state == self.badgeState and (state == nil) == (not badge:IsShown()) then return end
+    if not UtilMod.CanMutateUI() then
+        UtilMod.AfterCombat("minimap-badge", function() MinimapButton:Refresh() end)
+        return
+    end
+    self.badgeState = state
+    if not state then
+        badge:Hide()
+        return
+    end
+    local layout = ConstantsMod.MinimapLayout
+    if type(badge.SetAtlas) == "function" then
+        badge:SetAtlas(state == "accepted" and layout.AcceptedAtlas or layout.PendingAtlas, true)
+    end
+    if type(badge.SetVertexColor) == "function" then
+        if state == "accepted" then badge:SetVertexColor(0.4, 1, 0.4, 1)
+        else badge:SetVertexColor(1, 0.82, 0, 1) end
+    end
+    badge:Show()
 end
 
 -- The saved angle in degrees, normalized into [0, 360). Corrupt or missing
@@ -210,6 +254,17 @@ function MinimapButton:Ensure()
     border:SetSize(54, 54)
     border:SetPoint("TOPLEFT", button, "TOPLEFT", -2, 1)
     border:SetTexture(136430)
+
+    -- The response badge: a decorative corner indicator, not a
+    -- control, so it overlaps the ring by design. Refresh() swaps
+    -- its atlas and tint between the pending clock and the accepted
+    -- checkmark and hides it when no ride is waiting or accepted.
+    local badge = button:CreateTexture(nil, "OVERLAY")
+    badge:SetSize(layout.BadgeSize, layout.BadgeSize)
+    badge:SetPoint("TOPRIGHT", button, "TOPRIGHT", -3, -3)
+    badge:Hide()
+    self.badge = badge
+    self.badgeState = nil
 
     -- The hover glow every minimap-button addon shows, the exact
     -- LibDBIcon-1.0 r57 ResetButtonHighlightTexture call: the 32x32

@@ -151,6 +151,12 @@ T.test("bounds: Settings switch rows are disjoint and inside the Settings conten
     local rows = { ui.requestSoundCheck, ui.autoJoinCheck, ui.showMinimapCheck }
     assertDisjoint(rows, "Settings switch rows")
     assertWithin(rows, ui.tabs.settings.content, "Settings switch rows")
+    -- The response rows share one pitch each: the accept picker rides
+    -- the toggle row, the decline picker takes the next row.
+    local response = { ui.responseSoundCheck, ui.acceptSoundMenuButton,
+        ui.acceptSoundPlayButton, ui.declineSoundMenuButton, ui.declineSoundPlayButton }
+    assertDisjoint(response, "Settings response rows")
+    assertWithin(response, ui.tabs.settings.content, "Settings response rows")
     T.clean(world)
 end)
 

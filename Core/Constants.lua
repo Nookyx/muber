@@ -149,6 +149,11 @@ NS.MinimapLayout = {
                           -- stays 20px, so the icon fills it exactly
     PressedIconSize = 18, -- LibDBIcon-style press shrink while held, same 2px
                           -- step as the FDJ recipe
+    -- Response badge on the corner of the button: a clock while a
+    -- request waits, a checkmark while a ride is accepted.
+    BadgeSize = 14,
+    PendingAtlas = "clock-icon",
+    AcceptedAtlas = "checkmark-minimal",
 }
 
 -- The favorite-driver icon: the chocolate box (FileDataID 135450), used for
@@ -277,8 +282,14 @@ NS.RequestSounds = {
     { label = "Repair", kit = "ITEM_REPAIR" },
     { label = "Craft Done", kit = "JEWEL_CRAFTING_FINALIZE" },
     { label = "Fishing", kit = "FISHING_REEL_IN" },
+    -- The quest-failure sting: no dedicated failed-quest kit exists
+    -- in the Forever SoundKit table, so the quest-cancel kit carries
+    -- the decline default.
+    { label = "Quest Failed", kit = "IG_QUEST_CANCEL" },
 }
 NS.DefaultRequestSoundKit = "IG_PLAYER_INVITE"
+NS.DefaultAcceptSoundKit = "IG_QUEST_LIST_COMPLETE"
+NS.DefaultDeclineSoundKit = "IG_QUEST_CANCEL"
 
 NS.Defaults = {
     schemaVersion = 2,
@@ -355,12 +366,17 @@ NS.Defaults = {
     -- Settings switches, persisted per character and shown on
     -- the Settings tab. requestSound chimes when a new portal request
     -- lands (a driver-only affordance); requestSoundKit names
-    -- the SOUNDKIT it plays, one of NS.RequestSounds; autoJoin gates the
+    -- the SOUNDKIT it plays, one of NS.RequestSounds; responseSound
+    -- chimes for a rider when their request is accepted or declined,
+    -- using acceptSoundKit and declineSoundKit; autoJoin gates the
     -- automatic MuberNet join attempts (the manual Connect/Disconnect
     -- always work); showMinimap hides the minimap button while off.
     settings = {
         requestSound = true,
         requestSoundKit = NS.DefaultRequestSoundKit,
+        responseSound = true,
+        acceptSoundKit = NS.DefaultAcceptSoundKit,
+        declineSoundKit = NS.DefaultDeclineSoundKit,
         autoJoin = true,
         showMinimap = true,
         runeGuard = true, -- pause advertising at zero Runes of Portals
@@ -411,6 +427,8 @@ Constants.TabIcons = NS.TabIcons
 Constants.Defaults = NS.Defaults
 Constants.RequestSounds = NS.RequestSounds
 Constants.DefaultRequestSoundKit = NS.DefaultRequestSoundKit
+Constants.DefaultAcceptSoundKit = NS.DefaultAcceptSoundKit
+Constants.DefaultDeclineSoundKit = NS.DefaultDeclineSoundKit
 Constants.MuberEatsIcons = NS.MuberEatsIcons
 Constants.StarIcon = NS.StarIcon
 Constants.CoinIcon = NS.CoinIcon

@@ -123,6 +123,39 @@ function UI:BuildSettingsTab(addTab)
         y = y - SETTINGS_ROW_PITCH
     end
 
+    -- The response-sound rows: unlike the driver request chime, a
+    -- rider can be any class, so these build for everyone. The
+    -- switch owns the accept and decline kit pickers below it.
+    self.responseSoundCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
+    self.responseSoundCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
+    self.responseSoundCheck:SetPoint("TOPLEFT", settings, "TOPLEFT", 14, y)
+    self.responseSoundCheck:SetScript("OnClick", SafeClick(function()
+        MuberDB.settings.responseSound = not MuberDB.settings.responseSound
+        if NS.UI then NS.UI:Refresh() end
+    end))
+    SetControlTooltip(self.responseSoundCheck, "Play a sound when a driver accepts or declines your portal request, using the sounds chosen below. The sound plays through your own client.")
+    local responseLabel = CreateLabel(settings, "Play a sound when a request is accepted or declined", 42, y + 2, 560, "GameFontHighlight")
+    responseLabel:ClearAllPoints()
+    responseLabel:SetPoint("LEFT", self.responseSoundCheck, "RIGHT", 4, 0)
+
+    -- The accept kit picker rides the toggle's row, right of the
+    -- label (the Appearance row shape): the label ends at 602, the
+    -- menu takes 620..796 and Play follows at 808, all inside the
+    -- 1228px content width. Sharing the row keeps the Settings tab
+    -- inside the fixed window height.
+    self.acceptSoundButtonX, self.acceptSoundButtonY = 620, y
+    self.acceptSoundPlayButton = CreateButton(settings, "Play", 808, y, 70, 24, function()
+        ServicesMod.PlayResponseSoundTest(ServicesMod.ResolveAcceptSoundKit())
+    end, "Play the chosen acceptance chime now.")
+    y = y - SETTINGS_ROW_PITCH
+
+    -- The decline kit picker on its own row, Play beside it.
+    self.declineSoundButtonX, self.declineSoundButtonY = 42, y
+    self.declineSoundPlayButton = CreateButton(settings, "Play", 250, y, 70, 24, function()
+        ServicesMod.PlayResponseSoundTest(ServicesMod.ResolveDeclineSoundKit())
+    end, "Play the chosen decline chime now.")
+    y = y - SETTINGS_ROW_PITCH
+
     self.autoJoinCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
     self.autoJoinCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
     self.autoJoinCheck:SetPoint("TOPLEFT", settings, "TOPLEFT", 14, y)
@@ -224,13 +257,18 @@ function UI:BuildSettingsTab(addTab)
     footer:SetWordWrap(true)
     self.networkFooter = footer
 
-    -- The kit menu is built last so it stacks above every sibling (the
-    -- network test buttons sit inside its footprint), and only for a mage,
-    -- the class that owns the sound row. The sync seeds the menu label.
+    -- The kit menus are built last so they stack above every sibling
+    -- (the network test buttons sit inside their footprint). The
+    -- request menu is Mage-only, like its row; the response menus
+    -- build for every class. The sync seeds each menu label.
     if UtilMod.IsMage() then
         self:BuildSoundPopup(settings, self.soundButtonX, self.soundButtonY)
         self:UpdateSoundPopup()
     end
+    self:BuildAcceptSoundPopup(settings, self.acceptSoundButtonX, self.acceptSoundButtonY)
+    self:UpdateAcceptSoundPopup()
+    self:BuildDeclineSoundPopup(settings, self.declineSoundButtonX, self.declineSoundButtonY)
+    self:UpdateDeclineSoundPopup()
     self:BuildAppearancePopup(settings, self.appearanceButtonX, self.appearanceButtonY)
     self:UpdateAppearancePopup()
     self:BuildThemePopup(settings, self.themeButtonX, self.themeButtonY)
@@ -325,32 +363,67 @@ function UI:UpdateAppearancePopup()
     self:RefreshSettingsDropdown("appearanceDropdown")
 end
 
--- The kit menu: the native WowStyle1 dropdown in
--- UI/Widgets.lua, one grounded kit per row. Picking one saves it
--- and auditions it: hearing the chime is how the choice lands.
--- The Menu manager closes it on select, re-click, click-away
--- and ESC.
-function UI:BuildSoundPopup(settings, x, y)
+-- A kit menu: the native WowStyle1 dropdown in UI/Widgets.lua,
+-- one grounded kit per row. Picking one saves it and auditions it:
+-- hearing the chime is how the choice lands. The Menu manager
+-- closes it on select, re-click, click-away and ESC.
+local function BuildKitPopup(self, settings, x, y, dropdownField, buttonField, getKey, setKey, tooltip)
     local options = {}
     for _, entry in ipairs(ConstantsMod.RequestSounds) do
         options[#options + 1] = { key = entry.kit, label = entry.label }
     end
     self:BuildSettingsDropdown(settings, x, y, SOUND_ITEM_W + 2 * SOUND_ITEM_PAD, options,
+        getKey,
+        function(kit)
+            setKey(kit)
+            if NS.UI then NS.UI:Refresh() end
+        end,
+        tooltip, dropdownField, buttonField)
+end
+
+function UI:BuildSoundPopup(settings, x, y)
+    BuildKitPopup(self, settings, x, y, "soundDropdown", "soundMenuButton",
         function() return ServicesMod.ResolveRequestSoundKit() end,
         function(kit)
             MuberDB.settings.requestSoundKit = kit
             ServicesMod.PlaySoundTest(kit)
-            if NS.UI then NS.UI:Refresh() end
         end,
-        "Choose the chime that plays for a new portal request.",
-        "soundDropdown", "soundMenuButton")
+        "Choose the chime that plays for a new portal request.")
 end
 
--- Sync the picker to the saved kit: the menu button reads the resolved
+function UI:BuildAcceptSoundPopup(settings, x, y)
+    BuildKitPopup(self, settings, x, y, "acceptSoundDropdown", "acceptSoundMenuButton",
+        function() return ServicesMod.ResolveAcceptSoundKit() end,
+        function(kit)
+            MuberDB.settings.acceptSoundKit = kit
+            ServicesMod.PlayResponseSoundTest(kit)
+        end,
+        "Choose the chime that plays when a driver accepts your request.")
+end
+
+function UI:BuildDeclineSoundPopup(settings, x, y)
+    BuildKitPopup(self, settings, x, y, "declineSoundDropdown", "declineSoundMenuButton",
+        function() return ServicesMod.ResolveDeclineSoundKit() end,
+        function(kit)
+            MuberDB.settings.declineSoundKit = kit
+            ServicesMod.PlayResponseSoundTest(kit)
+        end,
+        "Choose the chime that plays when a driver declines your request.")
+end
+
+-- Sync a picker to the saved kit: the menu button reads the resolved
 -- kit's label and the chosen item wears the checkmark. Runs on every
 -- settings refresh and before the menu opens.
 function UI:UpdateSoundPopup()
     self:RefreshSettingsDropdown("soundDropdown")
+end
+
+function UI:UpdateAcceptSoundPopup()
+    self:RefreshSettingsDropdown("acceptSoundDropdown")
+end
+
+function UI:UpdateDeclineSoundPopup()
+    self:RefreshSettingsDropdown("declineSoundDropdown")
 end
 
 function UI:RefreshSettings()
@@ -366,6 +439,11 @@ function UI:RefreshSettings()
         -- The picker follows the same saved state: the menu label and the
         -- gold border move with the chosen kit.
         self:UpdateSoundPopup()
+    end
+    if self.responseSoundCheck then
+        self.responseSoundCheck:SetChecked(not settings or settings.responseSound ~= false)
+        self:UpdateAcceptSoundPopup()
+        self:UpdateDeclineSoundPopup()
     end
     self.autoJoinCheck:SetChecked(not settings or settings.autoJoin ~= false)
     self.showMinimapCheck:SetChecked(not settings or settings.showMinimap ~= false)
