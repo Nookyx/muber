@@ -63,17 +63,17 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
     -- hairline divider; the side titles left the row pool for the headers.
     T.eq(ui.statsHeaders.driver.text, "As a Driver", "the driver column header")
     T.eq(ui.statsHeaders.rider.text, "As a Rider", "the rider column header")
-    T.eq(ui.statsHeaders.driver.points[1][5], -14, "the headers sit on the header row")
+    T.eq(ui.statsHeaders.driver.points[1][5], -12, "the headers sit on the header row")
     T.eq(ui.statsHeaders.driver.points[1][4], 34, "the driver header aligns with its rows")
     T.eq(ui.statsHeaders.driver.textColor[1], 1, "the driver header is gold")
     T.eq(ui.statsHeaderDividers.driver.width, 600, "the driver divider spans its column")
-    T.eq(ui.statsHeaderDividers.driver.points[1][5], -30, "the divider sits below the headers")
+    T.eq(ui.statsHeaderDividers.driver.points[1][5], -28, "the divider sits below the headers")
     T.eq(ui.statsHeaderDividers.driver.colorTexture[4], 0.25, "the divider uses the hairline treatment")
     T.eq(ui.statsHeaderDividers.rider.points[1][4], 640, "the rider divider starts at the rider column")
 
     -- The row pools start below the dividers and keep the 22px pitch.
-    T.eq(ui.statsLines.driver[1].points[1][5], -37, "the driver rows start below the divider")
-    T.eq(ui.statsLines.driver[2].points[1][5], -37 - 22, "the rows keep the 22px pitch")
+    T.eq(ui.statsLines.driver[1].points[1][5], -35, "the driver rows start below the divider")
+    T.eq(ui.statsLines.driver[2].points[1][5], -35 - 22, "the rows keep the 22px pitch")
     T.eq(ui.statsLines.driver[1].points[1][4], 34, "the driver rows indent past the coin margin")
 
     -- Collect the rendered rows from each column pool.
@@ -310,10 +310,10 @@ T.test("a non-driver sees no driver column and a full-width rider column", funct
 
     T.eq(ui.statsHeaders.rider.text, "As a Rider", "the rider header remains")
     T.eq(ui.statsHeaders.rider.points[1][4], 34, "the rider header takes the driver slot")
-    T.eq(ui.statsHeaders.rider.points[1][5], -14, "the rider header keeps the header row")
+    T.eq(ui.statsHeaders.rider.points[1][5], -12, "the rider header keeps the header row")
     T.eq(ui.statsHeaderDividers.rider.width, 1228, "the rider divider spans the full width")
     T.eq(ui.statsHeaderDividers.rider.points[1][4], 12, "the rider divider starts at the left margin")
-    T.eq(ui.statsHeaderDividers.rider.points[1][5], -30, "the rider divider keeps its row")
+    T.eq(ui.statsHeaderDividers.rider.points[1][5], -28, "the rider divider keeps its row")
     T.eq(ui.statsLines.rider[1].width, 1206, "the rider rows span to the right margin")
     T.eq(ui.statsLines.rider[1].points[1][4], 34, "the rider rows take the driver slot")
     T.eq(ui.statsLines.rider[6].points[1][4], 12, "the rider Per city subheader shares the icon margin")

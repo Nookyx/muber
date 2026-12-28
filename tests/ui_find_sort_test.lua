@@ -203,8 +203,8 @@ T.test("checkbox labels ride their checkbox vertical centre, and the rows sit on
         T.eq(label.points[1][5], 0, "the checkbox label rides the checkbox centre")
     end
     T.eq(ui.sortLabel.text, "Sort:", "the sort row label carries the colon, like Filters:")
-    T.eq(ui.sortDropdown.button.points[2][5], -40, "the sort row sits 32px below the filter row top")
-    T.eq(ui.findHereOnlyCheck.points[2][5], -8, "the filter row sits one pitch up from its old place")
+    T.eq(ui.sortDropdown.button.points[2][5], -38, "the sort row sits 32px below the filter row top")
+    T.eq(ui.findHereOnlyCheck.points[2][5], -6, "the filter row sits on the shared first-row top")
     T.clean(world)
 end)
 
@@ -214,9 +214,9 @@ T.test("the column headers keep 34px below the sort row and the list grows with 
     T.settle(world)
     local ui = H.openWindow(client)
 
-    T.eq(ui.findHeaders[1].points[1][5], -74, "the headers sit 34px below the sort row top")
-    T.eq(ui.driverScroll.points[1][5], -97, "the list starts 6px below the divider")
-    T.eq(ui.driverScroll.height, 351, "the Classic viewport shows eleven full rows")
+    T.eq(ui.findHeaders[1].points[1][5], -72, "the headers sit 34px below the sort row top")
+    T.eq(ui.driverScroll.points[1][5], -95, "the list starts 6px below the divider")
+    T.eq(ui.driverScroll.height, 353, "the Classic viewport shows eleven full rows")
     T.clean(world)
 end)
 

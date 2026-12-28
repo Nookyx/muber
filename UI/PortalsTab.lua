@@ -112,7 +112,7 @@ function UI:BuildPortalsTab(addTab)
         -- bag holds (RefreshPortals). The icon hides when the item art
         -- cannot be resolved.
         self.runeCountLabel = portals:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        self.runeCountLabel:SetPoint("TOPRIGHT", portals, "TOPRIGHT", -12, -7)
+        self.runeCountLabel:SetPoint("TOPRIGHT", portals, "TOPRIGHT", -12, -6)
         self.runeCountLabel:SetText("0")
         local runeNameColor = modern and ThemeMod.TextPrimary() or { 1, 1, 1 }
         self.runeCountLabel:SetTextColor(runeNameColor[1], runeNameColor[2], runeNameColor[3])

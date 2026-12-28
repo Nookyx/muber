@@ -63,7 +63,7 @@ function UI:BuildStatsTab(addTab)
     -- stays "stats", so selection and refresh dispatch are unchanged.
     local stats = addTab("stats", "Statistics", tabIcons.Stats)
     local modern = AppearanceMod.IsModern()
-    local headerY, dividerY, firstRowY, linePitch = modern and -24 or -14, modern and -40 or -30, modern and -48 or -37, STATS_LINE_PITCH
+    local headerY, dividerY, firstRowY, linePitch = modern and -24 or -12, modern and -40 or -28, modern and -48 or -35, STATS_LINE_PITCH
 
     -- The driver column is Mage-only, decided at build time (class cannot
     -- change during a session, the Offer Rides precedent). A rider-only

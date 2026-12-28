@@ -25,7 +25,7 @@ T.test("the Filter row left-aligns with the table headers", function()
     T.eq(ui.filterLabel.points[1][1], "TOPLEFT", "the label anchors to the content top-left")
     T.eq(ui.filterLabel.points[1][2], ui.tabs.find.content, "anchored to the Find content")
     T.eq(ui.filterLabel.points[1][4], 12, "the label left edge sits at the header x=12")
-    T.eq(ui.filterLabel.points[1][5], -14, "the label text centres on the 24px button row")
+    T.eq(ui.filterLabel.points[1][5], -12, "the label text centres on the 24px button row")
 
     local all = ui.filterButtons[1]
     T.eq(all.button.width, 40, "All is 40px wide")
@@ -35,7 +35,7 @@ T.test("the Filter row left-aligns with the table headers", function()
     T.eq(all.button.points[1][4], 6, "with a 6px gap")
     T.eq(all.button.points[2][1], "TOP", "All's row height is pinned separately")
     T.eq(all.button.points[2][2], ui.tabs.find.content, "to the Find content")
-    T.eq(all.button.points[2][5], -8, "on the button row")
+    T.eq(all.button.points[2][5], -6, "on the button row")
     T.eq(#ui.filterButtons, 1 + factionCount, "All plus the faction portals")
     for index = 2, #ui.filterButtons do
         local f = ui.filterButtons[index]
@@ -44,7 +44,7 @@ T.test("the Filter row left-aligns with the table headers", function()
         T.eq(f.button.points[1][2], prev, "off the previous filter button")
         T.eq(f.button.points[1][3], "RIGHT", "from its right edge")
         T.eq(f.button.points[1][4], 6, "with the same 6px gap")
-        T.eq(f.button.points[2][5], -8, "on the same button row")
+        T.eq(f.button.points[2][5], -6, "on the same button row")
     end
 end)
 
