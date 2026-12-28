@@ -153,6 +153,24 @@ function UI:BuildSettingsTab(addTab)
     minimapLabel:SetPoint("LEFT", self.showMinimapCheck, "RIGHT", 4, 0)
     y = y - SETTINGS_ROW_PITCH
 
+    if UtilMod.IsMage() then
+        self.runeGuardCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
+        self.runeGuardCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
+        self.runeGuardCheck:SetPoint("TOPLEFT", settings, "TOPLEFT", 14, y)
+        self.runeGuardCheck:SetScript("OnClick", SafeClick(function()
+            MuberDB.settings.runeGuard = not MuberDB.settings.runeGuard
+            -- Apply at once: turning it off resumes a paused driver,
+            -- turning it on pauses one already at zero.
+            ServicesMod.EvaluateRuneGuard()
+            if NS.UI then NS.UI:Refresh() end
+        end))
+        SetControlTooltip(self.runeGuardCheck, "Pause portal advertising when you have no Runes of Portals, so riders are not sent to a driver who cannot cast. You stay connected to MuberNet. Offering resumes automatically when you buy more runes, and you are warned once when your count drops to 3 or fewer. Turn this off to keep advertising with no runes.")
+        local runeGuardLabel = CreateLabel(settings, "Pause offering when out of Runes of Portals", 42, y + 2, 560, "GameFontHighlight")
+        runeGuardLabel:ClearAllPoints()
+        runeGuardLabel:SetPoint("LEFT", self.runeGuardCheck, "RIGHT", 4, 0)
+        y = y - SETTINGS_ROW_PITCH
+    end
+
     -- y already stepped one row pitch below the last switch row; the
     -- heading needs SECTION_TOP_GAP below it, so step the difference.
     local appearanceHeaderY = y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH)
@@ -351,6 +369,9 @@ function UI:RefreshSettings()
     end
     self.autoJoinCheck:SetChecked(not settings or settings.autoJoin ~= false)
     self.showMinimapCheck:SetChecked(not settings or settings.showMinimap ~= false)
+    if self.runeGuardCheck then
+        self.runeGuardCheck:SetChecked(not settings or settings.runeGuard ~= false)
+    end
     self:UpdateAppearancePopup()
     self:UpdateThemePopup()
 end

@@ -49,23 +49,17 @@ end
 
 -- The Rune of Portals bag count and the item's own icon, both read live and
 -- guarded (rule 5): a missing or erroring item API reads as count 0 with no
--- icon, never an error. The icon comes from the item itself, so no texture
--- path is hardcoded and the art always matches the item.
+-- icon, never an error. The count comes from the shared Services reader
+-- (the rune guard reads the same value); the icon comes from the item
+-- itself, so no texture path is hardcoded and the art always matches it.
 local function RuneInfo()
-    local itemId = ConstantsMod.RuneOfPortalsId
-    local count, icon = 0, nil
-    if type(C_Item) == "table" then
-        if type(C_Item.GetItemCount) == "function" then
-            local ok, value = pcall(C_Item.GetItemCount, itemId)
-            value = UtilMod.Plain(ok and value or nil)
-            if type(value) == "number" and value >= 0 then count = value end
-        end
-        if type(C_Item.GetItemInfoInstant) == "function" then
-            -- The icon is the fifth return: itemID, itemType, itemSubType,
-            -- itemEquipLoc, icon, classID, subClassID.
-            local ok, _, _, _, _, itemIcon = pcall(C_Item.GetItemInfoInstant, itemId)
-            icon = UtilMod.Plain(ok and itemIcon or nil)
-        end
+    local count = ServicesMod.RuneCount()
+    local icon = nil
+    if type(C_Item) == "table" and type(C_Item.GetItemInfoInstant) == "function" then
+        -- The icon is the fifth return: itemID, itemType, itemSubType,
+        -- itemEquipLoc, icon, classID, subClassID.
+        local ok, _, _, _, _, itemIcon = pcall(C_Item.GetItemInfoInstant, ConstantsMod.RuneOfPortalsId)
+        icon = UtilMod.Plain(ok and itemIcon or nil)
     end
     return count, icon
 end
@@ -132,7 +126,10 @@ function UI:BuildPortalsTab(addTab)
         counter:Hide()
         self.tabs.portals.countLabel = counter
 
-        self.portalStateLabel = CreateLabel(portals, "Portal Service: NOT OFFERING", 12, -6, 400, "GameFontNormal")
+        -- 600px, no word wrap: the longest state line (59 visible
+        -- characters) fits at over 10px/char, so no branch leaks right.
+        self.portalStateLabel = CreateLabel(portals, "Portal Service: NOT OFFERING", 12, -6, 600, "GameFontNormal")
+        self.portalStateLabel:SetWordWrap(false)
         self.onlineButton = CreateButton(portals, "Start offering", 12, -26, 130, 24, function()
             -- With nothing learned and nothing selected
             -- there is nothing to offer, so starting is refused. Stopping
@@ -576,7 +573,10 @@ function UI:RefreshPortals()
     -- The state line carries what the beacon advertises: the count of
     -- enabled portals, in the header band where a driver glances first.
     local count = learned > 0 and (" (" .. learned .. (learned == 1 and " portal)" or " portals)")) or ""
-    if MuberDB.online then
+    if MuberDB.online and ServicesMod.RunePaused() then
+        -- Intent is on but the guard paused at zero; outranks OFFERING.
+        self.portalStateLabel:SetText("Portal Service: " .. ThemeMod.WarningCode() .. "PAUSED - no Rune of Portals|r")
+    elseif MuberDB.online then
         self.portalStateLabel:SetText("Portal Service: " .. ThemeMod.PositiveCode() .. "OFFERING|r" .. count)
     elseif learned == 0 then
         self.portalStateLabel:SetText("Portal Service: " .. ThemeMod.WarningCode() .. "NOT OFFERING|r (check a learned portal below)")

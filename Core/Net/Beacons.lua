@@ -39,6 +39,7 @@ end
 
 local function IsOnlineProvider()
     return MuberDB and MuberDB.online and UtilMod.IsMage() and #ServicesMod.EnabledPortals() > 0
+        and not ServicesMod.RunePaused()
 end
 
 local function ChannelFlag()

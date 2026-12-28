@@ -363,6 +363,7 @@ NS.Defaults = {
         requestSoundKit = NS.DefaultRequestSoundKit,
         autoJoin = true,
         showMinimap = true,
+        runeGuard = true, -- pause advertising at zero Runes of Portals
         theme = "Default",
         appearance = "Classic",
         findPriceFilter = "Any",

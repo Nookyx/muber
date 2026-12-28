@@ -78,7 +78,12 @@ local function NewClient(world, name, opts)
         notFoundQuotes = opts.notFoundQuotes, -- "unicode" wraps the name in UTF-8 curly quotes
         notFoundDelay = opts.notFoundDelay,   -- seconds before the not-found response arrives
         noTextureSetAtlas = opts.noTextureSetAtlas or false,
-        itemCounts = opts.itemCounts or {}, -- C_Item.GetItemCount results, by item id
+        -- C_Item.GetItemCount results, by item id. A mage fixture
+        -- (known spells) starts stocked with 5 Runes of Portals
+        -- unless the test passes itemCounts explicitly, so offering
+        -- tests exercise the stocked path and only rune tests opt
+        -- into an empty or low bag.
+        itemCounts = opts.itemCounts or ((opts.spells and #opts.spells > 0) and { [17032] = 5 } or {}),
         noItemIcons = opts.noItemIcons or false, -- GetItemInfoInstant returns nil
         loaded = false,
     }, H.clientMeta)

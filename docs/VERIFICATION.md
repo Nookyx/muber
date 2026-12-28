@@ -341,3 +341,26 @@ no portal spells. Every item below was implemented and proven offline
       minutes) without a `/reload`: the rider gets a chat line, the
       driver's pending row disappears.
 - [x] An accepted ride does not expire on the timer.
+
+## 30. Rune-aware offering guard (MUB-141, pending in-game)
+
+Needs a Mage with a learned portal. The trial client B cannot send,
+so the two-client legs stay blocked; the single-client legs cover
+the guard itself.
+
+- [ ] Start offering with 4+ Runes of Portals, then spend or remove
+      runes down to 3: a single "Low on Runes of Portals" chat line
+      prints, offering continues, no repeat warnings at 2 or 1.
+- [ ] Drop to zero: a chat line says advertising is paused and
+      resumes automatically, the My Portals state line reads
+      `PAUSED - no Rune of Portals` on one line without wrapping or
+      running into the rune count, and the button still reads
+      Stop offering. Presence stays connected.
+- [ ] Buy or receive one rune: a resume chat line prints, the state
+      line returns to OFFERING, and (if a second client can see the
+      channel) the listing reappears.
+- [ ] Start offering with zero runes: the pause engages immediately
+      with the zero warning and no listing is advertised.
+- [ ] Settings Behavior: "Pause offering when out of Runes of
+      Portals" is on by default; turning it off while paused resumes
+      offering, turning it back on at zero pauses again.

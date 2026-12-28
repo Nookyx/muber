@@ -11,6 +11,11 @@
   updated.
 - The Settings Diagnostics section now has a Debug button that prints
   the same diagnostic report as `/muber debug`.
+- Drivers offering portals are warned once when their Rune of Portals
+  count drops to 3 or fewer, and offering pauses automatically at
+  zero runes (the My Portals state line reads PAUSED) and resumes
+  when runes return. A new Settings Behavior switch turns the guard
+  off. No wire change.
 
 ## 0.20.1-beta.9
 

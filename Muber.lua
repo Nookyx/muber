@@ -9,6 +9,7 @@ for _, event in ipairs({
     "CHAT_MSG_SYSTEM", "CHANNEL_UI_UPDATE",
     "CHAT_MSG_CHANNEL_NOTICE", "CHAT_MSG_CHANNEL_NOTICE_USER", "ZONE_CHANGED_NEW_AREA",
     "SPELLS_CHANGED", "GROUP_ROSTER_UPDATE", "PLAYER_MONEY", "PLAYER_REGEN_ENABLED",
+    "BAG_UPDATE",
 }) do
     frame:RegisterEvent(event)
 end
@@ -56,6 +57,7 @@ local function RefreshAfterLogin()
     -- (possibly inside an instance) and on every world entry.
     NS.Net.Channel.EvaluateInstancePause()
     NS.Services.InitializeLearnedPortals()
+    NS.Services.EvaluateRuneGuard()
     NS.Services.WatchMoneyReset()
     NS.Transport.RegisterPrefix()
     if NS.Transport.instancePaused then
@@ -140,6 +142,13 @@ local function HandleEvent(event, ...)
 
     elseif event == "PLAYER_REGEN_ENABLED" then
         NS.Util.FlushAfterCombat()
+
+    elseif event == "BAG_UPDATE" then
+        -- The rune guard re-evaluates against the live bag count;
+        -- the refresh also repaints the header count. The handler
+        -- mutates no frames itself: RequestRefresh defers in combat.
+        NS.Services.EvaluateRuneGuard()
+        if NS.UI then NS.UI:RequestRefresh() end
     end
 end
 

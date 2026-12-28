@@ -68,7 +68,7 @@ function Database.Initialize()
     -- falls back to the default invite chime so a bad save can never
     -- silence the request sound.
     local settings = EnsureTable(MuberDB, "settings")
-    for _, field in ipairs({ "requestSound", "autoJoin", "showMinimap" }) do
+    for _, field in ipairs({ "requestSound", "autoJoin", "showMinimap", "runeGuard" }) do
         settings[field] = (settings[field] == nil) and true or not not settings[field]
     end
     -- The request-sound kit, theme and appearance axes all sanitize

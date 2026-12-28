@@ -119,6 +119,12 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
         SendUnavailable(sender, portalCode, "Driver is offline")
         return false
     end
+    if PortalServicesMod.RunePaused() then
+        -- The guard paused advertising at zero runes; existing
+        -- bookings are untouched, only new requests are refused.
+        SendUnavailable(sender, portalCode, "No Runes of Portals")
+        return false
+    end
     if not MuberDB.destinations[portalCode] or PortalServicesMod.IsPortalLearned(portal) == false then
         SendUnavailable(sender, portalCode, "Portal not listed")
         return false

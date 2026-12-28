@@ -54,6 +54,91 @@ function Services.EnabledPortals()
     return enabled
 end
 
+-- The rune-aware offering guard. A Portal cast consumes one Rune
+-- of Portals, so advertising with an empty bag takes requests the
+-- driver cannot fulfill. The guard is runtime-only: MuberDB.online
+-- stays the driver's intent, and the paused flag only suppresses
+-- advertising (beacons and new requests) while the bag holds zero
+-- runes. The single persisted switch is settings.runeGuard.
+local runePaused = false
+local runeBand -- "high" (> 3), "low" (1-3), "zero", or nil before any read
+
+-- The Rune of Portals bag count, guarded like the header's read:
+-- a missing or erroring item API reads 0. The second return
+-- distinguishes an unreadable API from a genuine zero, so the
+-- guard never pauses on a failed read.
+function Services.RuneCount()
+    if type(C_Item) ~= "table" or type(C_Item.GetItemCount) ~= "function" then
+        return 0, false
+    end
+    local ok, value = pcall(C_Item.GetItemCount, ConstantsMod.RuneOfPortalsId)
+    value = UtilMod.Plain(ok and value or nil)
+    if type(value) == "number" and value >= 0 then return value, true end
+    return 0, false
+end
+
+function Services.RuneGuardEnabled()
+    if not MuberDB or type(MuberDB.settings) ~= "table" then return true end
+    return MuberDB.settings.runeGuard ~= false
+end
+
+function Services.RunePaused()
+    return runePaused == true
+end
+
+local function ResetRuneGuard()
+    runePaused = false
+    runeBand = nil
+end
+
+local function RuneBandFor(count)
+    if count == 0 then return "zero" end
+    if count <= 3 then return "low" end
+    return "high"
+end
+
+-- Re-evaluate the guard against the live bag count. Prints only on
+-- band transitions, so BAG_UPDATE bursts never spam: entering the
+-- low band warns once, entering zero pauses and explains, and a
+-- restock resumes. Called on BAG_UPDATE, on starting offering, on
+-- login refresh, and when the opt-out switch changes.
+function Services.EvaluateRuneGuard()
+    if not MuberDB then return end
+    if not Services.RuneGuardEnabled() or not UtilMod.IsMage() or not MuberDB.online
+        or #Services.EnabledPortals() == 0 then
+        local wasPaused = runePaused
+        ResetRuneGuard()
+        -- Turning the guard off while paused re-advertises at once;
+        -- BroadcastListing itself refuses when not online.
+        if wasPaused then Services.BroadcastListing(true) end
+        return
+    end
+    local count, readable = Services.RuneCount()
+    if not readable then return end
+    local band = RuneBandFor(count)
+    local previousBand, wasPaused = runeBand, runePaused
+    if count == 0 then
+        if not wasPaused then
+            runePaused = true
+            -- Withdraw the listing at once instead of letting it
+            -- wait out the listing TTL on peers; a first evaluation
+            -- at zero (starting offering) never advertised, so no
+            -- offline beacon is owed.
+            if previousBand ~= nil and previousBand ~= "zero" then
+                Services.BroadcastOffline(true)
+            end
+            UtilMod.Print("Out of Runes of Portals: portal advertising is paused and new requests will be refused. It resumes automatically when you buy more Runes of Portals.")
+        end
+    elseif wasPaused then
+        runePaused = false
+        Services.BroadcastListing(true)
+        UtilMod.Print("Runes of Portals restocked: portal advertising resumed.")
+    elseif band == "low" and previousBand ~= "low" then
+        UtilMod.Print("Low on Runes of Portals: " .. count .. " left. Offering continues, but it pauses automatically at zero.")
+    end
+    runeBand = band
+end
+
 function Services.PortalPrice(portalCode)
     if MuberDB.free then return 0 end
     local price = MuberDB.prices[portalCode]
@@ -122,7 +207,7 @@ function Services.BumpStats(sectionName, field, portalCode, amount)
 end
 
 function Services.BroadcastListing(quiet, channelOnly)
-    if not MuberDB or not MuberDB.online or not UtilMod.IsMage() then return false end
+    if not MuberDB or not MuberDB.online or not UtilMod.IsMage() or Services.RunePaused() then return false end
     local ok, reason = NS.Mod("Core.Net.Beacons").SendBeacon(true, channelOnly)
     if not ok and not quiet then
         UtilMod.Print("Muber couldn't send its portal beacon: " .. tostring(reason or "no route is available") .. ".")
@@ -226,15 +311,25 @@ function Services.SetOnline(enabled)
         end
 
         MuberDB.online = true
-        local ok, reason = Services.BroadcastListing(true)
-        if ok then
-            UtilMod.Print("You're online and advertising portals. Muber network presence and peer discovery are active.")
-        else
-            UtilMod.Print("Portal service is enabled. Muber will advertise when a network route becomes available. " .. tostring(reason or ""))
+        -- Fresh start: any guard state from a previous offering
+        -- session is stale. Evaluate against the live bag before
+        -- advertising, so starting at zero pauses instead of
+        -- broadcasting a listing the driver cannot fulfill (the
+        -- zero warning is the explanation; no beacon goes out).
+        ResetRuneGuard()
+        Services.EvaluateRuneGuard()
+        if not Services.RunePaused() then
+            local ok, reason = Services.BroadcastListing(true)
+            if ok then
+                UtilMod.Print("You're online and advertising portals. Muber network presence and peer discovery are active.")
+            else
+                UtilMod.Print("Portal service is enabled. Muber will advertise when a network route becomes available. " .. tostring(reason or ""))
+            end
         end
     else
         if MuberDB.online then Services.BroadcastOffline(true) end
         MuberDB.online = false
+        ResetRuneGuard()
         UtilMod.Print("Portal advertising stopped. Your Muber network connection remains active, so you can still find portals.")
     end
     NS.Mod("UI.MainFrame"):Refresh()
