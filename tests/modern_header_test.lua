@@ -2,24 +2,13 @@
 -- icon placement, the Classic borderless bubble, and Modern Settings
 -- cards with real fills.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
-local function openAppearance(world, appearance, opts)
-    opts = opts or {}
-    opts.db = opts.db or {}
-    opts.db.settings = opts.db.settings or {}
-    opts.db.settings.appearance = appearance
-    local client = world:addClient("Solo", opts)
-    T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    return client, client.env.Muber.UI
-end
-
 T.test("Modern buttons carry a normal font object so their labels render", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.scanButton.normalFontObject, "GameFontNormal", "Scan carries GameFontNormal")
     T.eq(ui.requestButton.normalFontObject, "GameFontNormal", "Request Portal carries GameFontNormal")
     T.eq(ui.connectButton.normalFontObject, "GameFontNormal", "Connect carries GameFontNormal")
@@ -29,7 +18,7 @@ end)
 T.test("the title and swirl share one placement inside the window in both appearances", function()
     for _, appearance in ipairs({ "Classic", "Modern" }) do
         local world = T.newWorld()
-        local _, ui = openAppearance(world, appearance)
+        local _, ui = H.openAppearance(world, appearance)
         T.eq(ui.titleText.points[1][1], "TOPLEFT", appearance .. " title anchors TOPLEFT")
         T.eq(ui.titleText.points[1][4], 46, appearance .. " title leaves room for the swirl")
         T.eq(ui.titleText.points[1][5], appearance == "Modern" and -19 or -5,
@@ -44,7 +33,7 @@ end)
 
 T.test("Classic bubble is borderless and fits the 24px header band", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Classic", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Classic", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.statusPill.height, 22, "Classic bubble is 22 tall")
     T.eq(ui.statusPill.points[1][5], -1, "Classic bubble sits in the header band")
     T.eq(ui.statusPillFill, nil, "Classic bubble has no fill")
@@ -55,7 +44,7 @@ end)
 
 T.test("Modern My Portals card covers the header divider and stops above the window bottom", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.offerCard.fill.points[1][5], -410, "the card starts above the header top")
     T.eq(ui.offerCard.fill.height, 206, "the card stops 4px above the content bottom")
     T.eq(ui.offerCard.fill.points[1][5] - ui.offerCard.fill.height, -616, "the card bottom leaves a gap below the note row")

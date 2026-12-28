@@ -2,24 +2,13 @@
 -- Accept/Decline row clearance, and the card top sign fixes
 -- (Settings Network header and Portals headings inside their cards).
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
-local function openAppearance(world, appearance, opts)
-    opts = opts or {}
-    opts.db = opts.db or {}
-    opts.db.settings = opts.db.settings or {}
-    opts.db.settings.appearance = appearance
-    local client = world:addClient("Solo", opts)
-    T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    return client, client.env.Muber.UI
-end
-
 T.test("Modern buttons carry a Border outline so they read on any fill", function()
     local world = T.newWorld()
-    local client, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local client, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.ok(ui.scanButton.borderStrips, "Scan carries outline strips")
     T.eq(#ui.scanButton.borderStrips, 4, "four outline strips per button")
     T.eq(ui.scanButton.borderStrips[1].height, 1, "top strip is 1px tall")
@@ -31,7 +20,7 @@ end)
 
 T.test("primary button text contrasts against its dimmed Accent fill", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern", {
+    local _, ui = H.openAppearance(world, "Modern", {
         spells = ALLIANCE_MAGE_SPELLS,
         db = { settings = { appearance = "Modern", theme = "Midnight" } },
     })
@@ -44,7 +33,7 @@ end)
 
 T.test("the disabled primary state is a distinct ghost", function()
     local world = T.newWorld()
-    local client, ui = openAppearance(world, "Modern", {
+    local client, ui = H.openAppearance(world, "Modern", {
         spells = ALLIANCE_MAGE_SPELLS,
         db = { settings = { appearance = "Modern", theme = "Midnight" } },
     })
@@ -63,7 +52,7 @@ end)
 
 T.test("Accept and Decline sit inside their request row", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     local row = ui.requestRows[1]
     T.eq(row.accept.height, 16, "Accept is 16 tall, clear of the 22-tall row fill")
     T.eq(row.decline.height, 16, "Decline is 16 tall, clear of the 22-tall row fill")
@@ -72,7 +61,7 @@ end)
 
 T.test("the Portals card covers the headings and the first icon row", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.offerCard.fill.points[1][5], -410, "the card starts 12px above the header top")
     T.eq(ui.offerCard.fill.height, 206, "the card ends 4px below the note row")
     T.eq(ui.offerCard.fill.points[1][5] - ui.offerCard.fill.height, -616, "the card bottom stays above the window edge")
@@ -81,7 +70,7 @@ end)
 
 T.test("the Settings card starts above the Network header", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("settings")
     T.eq(ui.settingsCard.fill.points[1][5], -4, "the card starts 8px above the Network header")
     T.ok(ui.settingsCard.fill.points[1][5] > ui.settingsSectionHeaders.Network.points[1][5],

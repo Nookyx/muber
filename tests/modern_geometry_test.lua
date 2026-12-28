@@ -2,24 +2,13 @@
 -- Find row parity with Classic and scrollbar fit, Modern button
 -- contrast against card fills.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
 
-local function openAppearance(world, appearance, opts)
-    opts = opts or {}
-    opts.db = opts.db or {}
-    opts.db.settings = opts.db.settings or {}
-    opts.db.settings.appearance = appearance
-    local client = world:addClient("Solo", opts)
-    T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    return client, client.env.Muber.UI
-end
-
 T.test("Modern Stats Per-city subheaders start at the divider x", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("stats")
     T.eq(ui.statsLines.provider[5].points[1][4], 20, "provider Per-city subheader aligns with the divider")
     T.eq(ui.statsLines.rider[5].points[1][4], 640, "rider Per-city subheader aligns with the divider")
@@ -28,7 +17,7 @@ end)
 
 T.test("Modern Settings card pads the Network header and the version label", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("settings")
     local cardTop = ui.settingsCard.fill.points[1][5]
     T.eq(cardTop, -4, "the card starts 8px above the Network header")
@@ -42,7 +31,7 @@ end)
 
 T.test("Modern Find rows match Classic pitch and height", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.mageScroll.height, 302, "Modern viewport fills the space above the request card")
     T.eq(ui.mageScroll.width, 1228, "Modern list width leaves room for the scrollbar")
     T.ok(T.rect(ui.mageScroll).right + 16 <= 1280,
@@ -68,7 +57,7 @@ end)
 
 T.test("Modern secondary buttons contrast against the card fill", function()
     local world = T.newWorld()
-    local client, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local client, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     local surface = client.env.Muber.Theme.Surface()
     local raised = client.env.Muber.Theme.SurfaceRaised()
     T.ok(math.abs(ui.scanButton:GetNormalTexture().colorTexture[1] - surface[1] * 0.55) < 0.01,

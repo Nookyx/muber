@@ -2,24 +2,9 @@
 -- status bubble in both appearances, gold Modern headers, and the
 -- Modern single-row Find / Favorites filter rows.
 
-local T = ...
+local T, H = ...
 
 local ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 }
-
-local function openWindow(world, name, opts)
-    local client = world:addClient(name or "Solo", opts or {})
-    T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    return client, client.env.Muber.UI
-end
-
-local function openAppearance(world, appearance, opts)
-    opts = opts or {}
-    opts.db = opts.db or {}
-    opts.db.settings = opts.db.settings or {}
-    opts.db.settings.appearance = appearance
-    return openWindow(world, "Solo", opts)
-end
 
 T.test("appearance names are Classic and Modern, Classic is default", function()
     local world = T.newWorld()
@@ -80,7 +65,7 @@ end)
 T.test("both appearances carry the header status bubble and connect toggle", function()
     for _, appearance in ipairs({ "Classic", "Modern" }) do
         local world = T.newWorld()
-        local _, ui = openAppearance(world, appearance, { spells = ALLIANCE_MAGE_SPELLS })
+        local _, ui = H.openAppearance(world, appearance, { spells = ALLIANCE_MAGE_SPELLS })
         T.ok(ui.statusPill, appearance .. " shell carries the status bubble")
         T.ok(ui.statusPillText, appearance .. " bubble carries text")
         T.ok(ui.statusDot, appearance .. " bubble carries the presence dot")
@@ -94,7 +79,7 @@ end)
 
 T.test("Modern header draws the dungeon swirl icon", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern")
+    local _, ui = H.openAppearance(world, "Modern")
     T.ok(ui.headerIcon, "Modern header carries the dungeon swirl icon")
     T.eq(ui.headerIcon.points[1][1], "RIGHT", "header icon anchors to the title")
     T.eq(ui.headerIcon.points[1][2], ui.titleText, "header icon anchors to the title text")
@@ -103,7 +88,7 @@ end)
 
 T.test("Modern Find uses one 24px filter row with a search label", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.findSearchEdit.width, 200, "Modern search field matches Classic width")
     T.eq(ui.findSearchEdit.height, 24, "Modern search field matches Classic height")
     T.ok(ui.searchLabel, "Modern search has a label")
@@ -117,7 +102,7 @@ end)
 
 T.test("Modern headers use gold text", function()
     local world = T.newWorld()
-    local client, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local client, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     local gold = client.env.Muber.Theme.Gold()
     T.eq(ui.findHeaders[1].textColor[1], gold[1], "Find header uses gold")
     T.eq(ui.findHeaders[1].textColor[2], gold[2], "Find header gold green channel")
@@ -127,7 +112,7 @@ end)
 
 T.test("Modern Favorites filter row is 24px and the Rating/Status header does not wrap", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.favSearchEdit.width, 200, "Modern favorites search matches Classic width")
     T.eq(ui.favSearchEdit.height, 24, "Modern favorites search matches Classic height")
     T.eq(ui.favHeaders[1].points[1][5], -48, "Modern favorites headers sit on the Classic row")
@@ -140,7 +125,7 @@ end)
 
 T.test("Modern My Portals offer form is one card covering the Driver note", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.ok(ui.offerCard, "Modern My Portals carries a single offer card")
     T.eq(ui.offerCard.fill.width, 1236, "the offer card spans both columns")
     T.eq(ui.offerCard.fill.points[1][4], 8, "the offer card insets 8px from the left margin")
@@ -151,7 +136,7 @@ end)
 
 T.test("Modern Statistics rows use the Classic pitch and cards align", function()
     local world = T.newWorld()
-    local _, ui = openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
+    local _, ui = H.openAppearance(world, "Modern", { spells = ALLIANCE_MAGE_SPELLS })
     T.eq(ui.statsHeaderDividers.provider.width, 588, "provider divider fits inside its card")
     T.eq(ui.statsHeaderDividers.provider.points[1][4], 20, "provider divider is inset 8px from the card edge")
     T.eq(ui.statsHeaderDividers.rider.width, 588, "rider divider fits inside its card")
