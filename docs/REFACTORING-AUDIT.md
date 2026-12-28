@@ -30,7 +30,7 @@ waits on a maintainer decision; `pending` means untouched.
 |---|---|---|
 | 0 - test truth | R-01 | done (`ef28867`) |
 | 1 - dead code | R-06, R-16, R-22 | done (`34b8fe5`, `8e8aab7`, `51c296d`, `b2c499b`, `d1db8fc`, `c708d9f`, `ea7194d`, `bfa11f6`, `5596c2b`) |
-| 2 - helper extraction | R-07, R-08, R-09, R-13, R-23 | in progress |
+| 2 - helper extraction | R-07, R-08, R-09, R-13, R-23 | done (`3e9074f`, `21bde68`, `b2dfda3`, `2cf582c`, `b601c79`, `adbe142`, `27d25c2`, `4f41eaa`, `0047f2c`, `30f984b`, `eb4f458`) |
 | 3 - splits | R-02, R-03, R-04 | done (`9c51a60`, `50cbe4a`, `68d4b46`, `054a946`, `240afe3`, `6b97573`, `acd94d2`, `c5626d8`) |
 | 4 - gate hardening | R-05, R-10, R-11, R-12, R-19 | pending |
 | 5 - decisions | R-14, R-15, R-20, R-21 | pending (decisions needed) |
@@ -45,23 +45,23 @@ Per-finding status:
 | R-04 | done | `6b97573`, `acd94d2`, `c5626d8` |
 | R-05 | pending | Phase 4 |
 | R-06 | done | Phase 1 commits above |
-| R-07 | pending | Phase 2 |
-| R-08 | partial | Dead Toggle/Hide wrappers deleted (`51c296d`); generic builder pending |
-| R-09 | pending | Phase 2 |
+| R-07 | done | `3e9074f` |
+| R-08 | done | Wrappers deleted in Phase 1; generic builder `b601c79` |
+| R-09 | done | `27d25c2` through `eb4f458` |
 | R-10 | pending | Phase 4 |
 | R-11 | pending | Phase 4 |
 | R-12 | pending | Phase 4 |
-| R-13 | pending | Phase 2; divergences to confirm before naming or unifying |
+| R-13 | done | Named only, not unified: `2cf582c` |
 | R-14 | pending | Phase 5 decision |
 | R-15 | pending | Phase 5 decision |
 | R-16 | done | `Encode` deleted, `MuberEatsPriceText` deleted keeping the colour-coded inline sites |
-| R-17 | pending | Folded into Phase 2 release |
+| R-17 | done | `3dad47b` (decimal `/muber price`) |
 | R-18 | pending | Phase 4 batch |
 | R-19 | pending | Phase 4 |
 | R-20 | decide | Phase 5 decision |
 | R-21 | pending | Phase 5 |
 | R-22 | done | `5596c2b` |
-| R-23 | pending | Phase 2, with R-13 |
+| R-23 | done | `2cf582c` |
 
 ## Verdict
 
