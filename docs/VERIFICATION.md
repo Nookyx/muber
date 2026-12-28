@@ -358,8 +358,11 @@ labels without the offer flow.
       Driver, and the request button reads Request Ride.
 - [ ] Hover the Offer Rides and Request a Ride tab buttons: the
       tooltips read "Show the Offer Rides tab." and
-      "Show the Request a Ride tab." Hover the Find-tab
-      Connect/Disconnect control: its tooltip names Offer Rides.
+      "Show the Request a Ride tab." Go to the Settings tab and
+      hover the Connect/Disconnect button at the top of the
+      Network section: its tooltip names Offer Rides ("offering
+      restarts only from Offer Rides." / "Offering stays off
+      until you restart it on Offer Rides.").
 - [ ] Hover the minimap button: the first line reads
       "Muber - Mage Uber"; the state line is unchanged.
 - [ ] Switch the appearance to Modern and repeat the tab strip and
