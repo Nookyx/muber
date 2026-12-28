@@ -26,7 +26,7 @@ end
 
 local function LocalProtocolTest()
     local packet = ProtocolMod.Pack({
-        "H", ProtocolModVersion, UtilMod.Faction() == "Alliance" and "A" or "H",
+        "H", ProtocolModVersion, UtilMod.FactionCode(),
         UtilMod.ZoneName(), UtilMod.PlayerClassToken() or "UNKNOWN", "37", "1",
     })
     if not packet then return false end

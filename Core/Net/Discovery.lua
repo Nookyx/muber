@@ -418,7 +418,8 @@ function Discovery.Probe(name, force, address, source)
     local gap = force and 15 or QueryGap(record, peer and peer.verified == true, directEntry ~= nil)
     if now - (record.lastQueryAt or 0) < gap then return false end
 
-    local faction = UtilMod.Faction() == "Alliance" and "A" or "H"
+    local faction = UtilMod.FactionCode()
+    if faction == "" then return false end
     local fields = { "Q", ConstantsMod.ProtocolVersion, faction }
     local ok = TransportMod.SendWhisper(record.address or record.whisperAddress or addr, fields, "query:" .. key)
     if ok then
@@ -525,13 +526,11 @@ end
 local function GossipNames(exceptName)
     -- Gossip is built ONLY from names in direct, populated by the actual event
     -- sender of a valid MUBER packet. Helper/seed/gossip suggestions never leak.
-    local _, direct, _, offline = NetworkTables()
+    local _, direct = NetworkTables()
     local now, except, seen, entries = Now(), Key(exceptName), {}, {}
     for key, entry in pairs(direct) do
         local at = entry.seenAt or 0
-        local blocked = offline[key]
-        local offlineNow = blocked and ((blocked.untilAt or 0) > now or (blocked.rejectedUntil or 0) > now)
-        if key ~= except and not offlineNow and at > 0 and now - at <= ConstantsMod.Network.GossipFresh and
+        if key ~= except and not Discovery.IsOffline(entry.name) and at > 0 and now - at <= ConstantsMod.Network.GossipFresh and
             not UtilMod.IsPlayerName(entry.name) and not seen[key] then
             entries[#entries + 1] = { key = key, name = entry.name, seenAt = at }
             seen[key] = true
@@ -556,7 +555,7 @@ function Discovery.SendGossip(target, force)
     if CapLeft(gossipHistory, ConstantsMod.Network.GossipCap, ConstantsMod.Network.GossipCapWindow) <= 0 then return false end
     local names = GossipNames(display)
     if #names == 0 then return false end
-    local fields = { "K", ConstantsMod.ProtocolVersion, UtilMod.Faction() == "Alliance" and "A" or "H" }
+    local fields = { "K", ConstantsMod.ProtocolVersion, UtilMod.FactionCode() }
     for _, name in ipairs(names) do fields[#fields + 1] = name end
     local payload = ProtocolMod.Pack(fields)
     while not payload and #fields > 3 do
@@ -573,8 +572,8 @@ function Discovery.SendGossip(target, force)
 end
 
 function Discovery.ReceiveGossip(sender, fields)
-    local faction = UtilMod.Faction() == "Alliance" and "A" or "H"
-    if fields[3] ~= faction then return 0 end
+    local faction = UtilMod.FactionCode()
+    if faction == "" or fields[3] ~= faction then return 0 end
     local added, sourceName = 0, CleanName(sender)
     for index = 4, math.min(#fields, 3 + ConstantsMod.Network.GossipNames) do
         local name = CleanName(fields[index])
