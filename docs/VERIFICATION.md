@@ -242,6 +242,8 @@ Record results below when run:
 
 | WoW Forever (Interface 16001), Muber 0.20.1-beta.11 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 28.5 (MUB-95) re-proof confirmed while disconnected: two seeded requests printed "Portal request sent" with `/muber debug` showing `joined=false`, `sent=` rising by one whisper per request, `lastResult=0`, `lastError=accepted`, `queue=0`. Two "No player named" lines per request confirm both the addon request and the friendly whisper went out after acceptance (the first line consumes the whisper stamp, so the second shows as unmatched - expected for nonexistent seeded names). "Accepted" means the client accepted the whisper call; no real driver received a seeded request. The Queued-before-acceptance and hard-fail halves stay offline-proven (FlushQueue fires synchronously, so Queued is not observable in game except under chat lock). Items 2-6 not yet reported. |
 
+| WoW Forever (Interface 16001), Muber 0.20.1-beta.11 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Section 28 confirmed and closed: MUB-102 payment heuristic (unrelated gold gain credits nothing), MUB-103 combat lockdown consistency (tab switch, minimap toggle, deferred window open, no errors), MUB-111 accept print exactly once (wording variant "Accepted <name> and invited them; casting remains manual" - the invite-succeeded branch, correct), and MUB-100 local leg (claimed price shown, accept enforces no payment). MUB-91, MUB-92, MUB-93 and MUB-97 confirmed in the prior session of this build and closed now. MUB-95 re-proof already recorded. MUB-71 not tested. Blocked unchanged: MUB-141 core legs (no learned portal), all two-client flows (B trial), section 28.3/28.5 (MUB-99, MUB-101). |
+
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -283,24 +285,12 @@ while client B is a trial account whose sends never reach A and A has
 no portal spells. Every item below was implemented and proven offline
 (harness tests); this section is the in-game confirmation only.
 
-1. MUB-91 (W-01) invite deferral. Seed the incoming set (`/muber seed`),
-   enter combat, then accept a seeded incoming request. No Lua errors
-   during combat and no invite attempt fires while locked; after combat
-   ends the deferred invite runs (a "not found" chat line for the seeded
-   name is acceptable, a protected-frame error is not).
-2. MUB-92 (W-02) pure-read status. Run `/muber status` and refresh the
-   Settings tab repeatedly, in and out of combat: no Lua errors, the
-   channel id and `joined` state in `/muber debug` do not churn, and no
-   chat frame visibly flickers.
-3. MUB-93 (W-03) coalesced combat-aware refresh. Enter combat with the
-   window open, send a burst of channel chat, and confirm no Muber Lua
-   errors; tab content updates only after combat ends.
-4. MUB-94 (W-04) hard-fail window. If `/muber debug` ever shows
+1. MUB-94 (W-04) hard-fail window. If `/muber debug` ever shows
    `LISTEN-ONLY` (`cantSend`), confirm Muber keeps listening and retries
    after the probe interval instead of dropping the channel. Forcing a
    server rejection (result codes 5/7/12 are exempt from the window) is
    not possible single-client; that sub-leg stays offline-proven only.
-5. MUB-95 (W-05) delivery only on send success. A request starts
+2. MUB-95 (W-05) delivery only on send success. A request starts
    Queued and only becomes Pending (with the "sent" print and friendly
    whisper) when the outbox accepts the send; a hard-failed send drops
    the record and prints no delivery claim. `/muber disconnect` leaves
@@ -308,35 +298,18 @@ no portal spells. Every item below was implemented and proven offline
    disconnected: request a seeded Find listing and watch `/muber
    debug` - `sent=` rises only on an accepted send, and the Find panel
    shows Pending only after acceptance, never before.
-6. MUB-97 (W-07) layout tokens. All five tabs render at the window's
-   native size with no overlapping controls and no clipped text,
-   including the worst-case seeded rows (25-char names, 29.97g total).
-7. MUB-99 (W-09) heartbeat rotation. Blocked: needs an online provider
+3. MUB-99 (W-09) heartbeat rotation. Blocked: needs an online provider
    and a whisper-capable rider so the heartbeat cap can be observed
    rotating past alphabetically-late riders. Offline cursor-rotation
    tests stand until a non-trial second account is available.
-8. MUB-100 (W-10) incoming throttle and claimed price. Local leg:
-   seeded incoming rows show the claimed price but accepting one never
-   enforces payment (payment stays manual in-game). The per-sender
-   throttle sub-leg needs a sending client and stays blocked.
-9. MUB-101 (W-11) whisper listing TTL. Blocked: a whisper-delivered
-    listing must stay requestable for 660s while a channel listing
-    expires at 150s; needs a second client whispering a listing.
-    Offline `ListingTTLFor` tests stand until then.
-10. MUB-102 (W-12) payment heuristic. With a seeded incoming request
-    pending, gain gold by any unrelated means (quest turn-in, vendor
-    sale): no payment-credited print and no state change for the
-    request. The gold gain alone must never credit the rider.
-11. MUB-103 (W-13) lockdown consistency. In combat, switch tabs,
-    toggle the minimap button and try to open the window: no Lua
-    errors; opening defers with a chat line until combat ends, then the
-    window appears.
-12. MUB-111 (W-21) hardening. Accept a seeded incoming request and
-    confirm the accept chat print ("accepted. Join their party or
-    invite them...") appears once. Field-count and 250-byte Unpack
-    rejection stay offline-proven (no in-game way to inject a bad
-    packet single-client); heartbeat jitter re-roll is covered by the
-    offline tests.
+4. MUB-100 (W-10) incoming throttle and claimed price. The local leg
+   (seeded incoming rows show the claimed price, accepting one never
+   enforces payment) is confirmed; the per-sender throttle sub-leg
+   needs a sending client and stays blocked.
+5. MUB-101 (W-11) whisper listing TTL. Blocked: a whisper-delivered
+   listing must stay requestable for 660s while a channel listing
+   expires at 150s; needs a second client whispering a listing.
+   Offline `ListingTTLFor` tests stand until then.
 
 ## 29. Cancel and session expiry (MUB-138, pending in-game)
 
