@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.1-beta.11
+
+- Offering portals now warns you once when your Runes of Portals drop
+  to 3 or fewer, and pauses advertising automatically when you run
+  out, so riders are not sent to a driver who cannot cast. It resumes
+  on its own when you buy more runes, and a Settings switch turns
+  the guard off.
+
 ## 0.20.1-beta.10
 
 - You can now cancel a portal request while it is still waiting for an
@@ -11,11 +19,7 @@
   updated.
 - The Settings Diagnostics section now has a Debug button that prints
   the same diagnostic report as `/muber debug`.
-- Drivers offering portals are warned once when their Rune of Portals
-  count drops to 3 or fewer, and offering pauses automatically at
-  zero runes (the My Portals state line reads PAUSED) and resumes
-  when runes return. A new Settings Behavior switch turns the guard
-  off. No wire change.
+
 
 ## 0.20.1-beta.9
 
