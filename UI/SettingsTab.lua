@@ -235,12 +235,38 @@ end
 -- one radio row per built-in theme. Picking one saves
 -- MuberDB.settings.theme and rebuilds the window (UI:Rebuild),
 -- because build-time colors cannot repaint through a plain refresh.
+-- One builder for the Settings dropdowns: the native WowStyle1
+-- menu, the button, and the label repositioning that pairs the
+-- label's midpoint with the button's. Callers supply the options
+-- and the saved-value accessors; the dropdown, button and label
+-- fields are stored under the given names.
+function UI:BuildSettingsDropdown(settings, x, y, width, options, getKey, setKey, tooltip, dropdownField, buttonField, labelField)
+    local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, width, options, getKey, setKey, tooltip,
+        { position = { x, y } })
+    self[dropdownField] = dropdown
+    self[buttonField] = dropdown.button
+    if labelField then
+        -- Center the label on the button by midpoint: a LEFT anchor
+        -- takes its vertical center from the control's vertical
+        -- center, with no hand-computed font offset (the rule for
+        -- every control+label pair).
+        self[labelField]:ClearAllPoints()
+        self[labelField]:SetWidth(100)
+        self[labelField]:SetPoint("LEFT", dropdown.button, "LEFT", -108, 0)
+    end
+end
+
+function UI:RefreshSettingsDropdown(dropdownField)
+    local dropdown = self[dropdownField]
+    if dropdown then dropdown:refresh() end
+end
+
 function UI:BuildThemePopup(settings, x, y)
     local options = {}
     for _, name in ipairs(ThemeMod.Names()) do
         options[#options + 1] = { key = name, label = ThemeMod.Label(name) }
     end
-    local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, 200, options,
+    self:BuildSettingsDropdown(settings, x, y, 200, options,
         function()
             local saved = MuberDB and MuberDB.settings and MuberDB.settings.theme
             for _, name in ipairs(ThemeMod.Names()) do
@@ -250,19 +276,11 @@ function UI:BuildThemePopup(settings, x, y)
         end,
         function(name) MuberDB.settings.theme = name; UI:Rebuild() end,
         "Choose the built-in color theme. Themes change colors only.",
-        { position = { x, y } })
-    self.themeDropdown = dropdown
-    self.themeMenuButton = dropdown.button
-    -- Center the label on the button by midpoint: a LEFT anchor takes
-    -- its vertical center from the control's vertical center, with no
-    -- hand-computed font offset (the rule for every control+label pair).
-    self.themeLabel:ClearAllPoints()
-    self.themeLabel:SetWidth(100)
-    self.themeLabel:SetPoint("LEFT", dropdown.button, "LEFT", -108, 0)
+        "themeDropdown", "themeMenuButton", "themeLabel")
 end
 
 function UI:UpdateThemePopup()
-    if self.themeDropdown then self.themeDropdown:refresh() end
+    self:RefreshSettingsDropdown("themeDropdown")
 end
 
 -- The appearance menu: one radio row per appearance. Picking one
@@ -274,20 +292,15 @@ function UI:BuildAppearancePopup(settings, x, y)
     for _, name in ipairs(AppearanceMod.Names()) do
         options[#options + 1] = { key = name, label = name }
     end
-    local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, 200, options,
+    self:BuildSettingsDropdown(settings, x, y, 200, options,
         function() return AppearanceMod.Current() end,
         function(name) MuberDB.settings.appearance = name; UI:Rebuild() end,
         "Choose the overall look. Modern is the flat app skin; Classic keeps the Blizzard template skin. Themes work with either.",
-        { position = { x, y } })
-    self.appearanceDropdown = dropdown
-    self.appearanceMenuButton = dropdown.button
-    self.appearanceLabel:ClearAllPoints()
-    self.appearanceLabel:SetWidth(100)
-    self.appearanceLabel:SetPoint("LEFT", dropdown.button, "LEFT", -108, 0)
+        "appearanceDropdown", "appearanceMenuButton", "appearanceLabel")
 end
 
 function UI:UpdateAppearancePopup()
-    if self.appearanceDropdown then self.appearanceDropdown:refresh() end
+    self:RefreshSettingsDropdown("appearanceDropdown")
 end
 
 -- The kit menu: the native WowStyle1 dropdown in
@@ -300,7 +313,7 @@ function UI:BuildSoundPopup(settings, x, y)
     for _, entry in ipairs(ConstantsMod.RequestSounds) do
         options[#options + 1] = { key = entry.kit, label = entry.label }
     end
-    local dropdown = WidgetsMod.CreateDropdown(settings, nil, 0, 0, SOUND_ITEM_W + 2 * SOUND_ITEM_PAD, options,
+    self:BuildSettingsDropdown(settings, x, y, SOUND_ITEM_W + 2 * SOUND_ITEM_PAD, options,
         function() return ServicesMod.ResolveRequestSoundKit() end,
         function(kit)
             MuberDB.settings.requestSoundKit = kit
@@ -308,16 +321,14 @@ function UI:BuildSoundPopup(settings, x, y)
             if NS.UI then NS.UI:Refresh() end
         end,
         "Choose the chime that plays for a new portal request.",
-        { position = { x, y } })
-    self.soundDropdown = dropdown
-    self.soundMenuButton = dropdown.button
+        "soundDropdown", "soundMenuButton")
 end
 
 -- Sync the picker to the saved kit: the menu button reads the resolved
 -- kit's label and the chosen item wears the checkmark. Runs on every
 -- settings refresh and before the menu opens.
 function UI:UpdateSoundPopup()
-    if self.soundDropdown then self.soundDropdown:refresh() end
+    self:RefreshSettingsDropdown("soundDropdown")
 end
 
 function UI:RefreshSettings()
