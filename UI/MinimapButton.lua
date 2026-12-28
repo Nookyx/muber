@@ -53,10 +53,9 @@ end
 -- lifecycle: an amber clock while a request waits (Pending or
 -- Queued), a green checkmark while a ride is Accepted, and nothing
 -- once the record leaves those states (Declined, Cancelled, Expired,
--- or Completed). The accepted checkmark draws at its natural atlas
--- size, so the pending clock resets the size first and draws at
--- BadgeSize: a size left over from the checkmark would cover the
--- button. The state is derived from MuberDB.outgoing on every
+-- or Completed). Both badges draw centered at BadgeSize, never at
+-- either atlas's natural size, which would cover the button and
+-- leak past the ring. The state is derived from MuberDB.outgoing on every
 -- Refresh, so a completion or cancel clears the badge with no extra
 -- bookkeeping. Refresh runs from UI:Refresh before its lockdown
 -- deferral, so the badge mutation gates on CanMutateUI and defers
@@ -84,20 +83,20 @@ function MinimapButton:Refresh()
         return
     end
     local layout = ConstantsMod.MinimapLayout
+    if type(badge.SetSize) == "function" then
+        badge:SetSize(layout.BadgeSize, layout.BadgeSize)
+    end
     if state == "accepted" then
         if type(badge.SetAtlas) == "function" then
-            badge:SetAtlas(layout.AcceptedAtlas, true)
+            badge:SetAtlas(layout.AcceptedAtlas, false)
         end
         if type(badge.SetVertexColor) == "function" then
             badge:SetVertexColor(0.4, 1, 0.4, 1)
         end
     else
         -- The clock replaces the checkmark at BadgeSize, never at
-        -- the checkmark's natural size: SetSize first, then the
+        -- either atlas's natural size: SetSize first, then the
         -- atlas without useAtlasSize so the size stays put.
-        if type(badge.SetSize) == "function" then
-            badge:SetSize(layout.BadgeSize, layout.BadgeSize)
-        end
         if type(badge.SetAtlas) == "function" then
             badge:SetAtlas(layout.PendingAtlas, false)
         end

@@ -151,9 +151,9 @@ NS.MinimapLayout = {
                           -- step as the FDJ recipe
     -- Response badge centered on the button: a clock while a
     -- request waits, a checkmark while a ride is accepted. Both
-    -- atlases have transparent backgrounds; the pending clock uses
-    -- neutral grey art so the amber tint reads amber, and draws at
-    -- BadgeSize, never at its natural size.
+    -- atlases have transparent backgrounds and draw at BadgeSize,
+    -- never at their natural size; the pending clock uses neutral
+    -- grey art so the amber tint reads amber.
     BadgeSize = 14,
     PendingAtlas = "perks-clock",
     AcceptedAtlas = "checkmark-minimal",
