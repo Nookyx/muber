@@ -300,6 +300,15 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   The driver's own rating stays in Statistics. (CHANGELOG
   <version>-, da6b432)
 
+## Portal batching
+
+- A portal cast lasts a minute and a whole group can pass through it,
+  so the batch unit is the portal cast, not the rider: accepting a
+  ride never makes the driver busy and there is no concurrent-ride
+  cap or busy flag on the beacon. Accepted lines stay visible,
+  grouped by destination, with price and booked Muber Eats
+  snapshotted at acceptance.
+
 ## Close-out and seeding
 
 - `Database.Initialize` expires every `New` incoming and `Pending`
