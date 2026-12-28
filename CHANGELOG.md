@@ -15,6 +15,9 @@
 - The My Portals request list now scrolls, so every pending and
   accepted ride is reachable instead of hiding behind a "+N more"
   line.
+- Seeded pending requests now quote eats prices the same way live
+  requests do, so playtest rows also hold their totals when prices
+  change.
 
 ## 0.20.1-beta.8
 

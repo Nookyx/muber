@@ -50,6 +50,7 @@ end
 local SeedData = LoadSeedData()
 local LISTINGS, PRESENCE, INCOMING, OUTGOING =
     SeedData.Listings, SeedData.Presence, SeedData.Incoming, SeedData.Outgoing
+local EATS_QUOTE = SeedData.EatsQuote
 
 local function Quote(value)
     return string.format("%q", value)
@@ -85,7 +86,14 @@ local function IncomingEntry(entry)
         "price=" .. tostring(entry.price),
         'status="New"', 'transport="ADDON"',
     }
-    if entry.muberEats then parts[#parts + 1] = "muberEats=" .. Quote(entry.muberEats) end
+    if entry.muberEats then
+        parts[#parts + 1] = "muberEats=" .. Quote(entry.muberEats)
+        -- The quote a live request would carry, per booked eat.
+        local quoteParts = {}
+        if entry.muberEats:find("F", 1, true) then quoteParts[#quoteParts + 1] = "food=" .. tostring(EATS_QUOTE.food) end
+        if entry.muberEats:find("W", 1, true) then quoteParts[#quoteParts + 1] = "water=" .. tostring(EATS_QUOTE.water) end
+        parts[#parts + 1] = "quotedEatsPrices={" .. table.concat(quoteParts, ",") .. "}"
+    end
     parts[#parts + 1] = "created=time()"
     return "{" .. table.concat(parts, ",") .. "}"
 end
