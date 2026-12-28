@@ -652,7 +652,13 @@ do
         if fh then
             local text = fh:read("*a"); fh:close()
             local ok, parsed = pcall(parseJson, text)
-            if ok and type(parsed) == "table" and type(parsed.methods) == "table" then snapshot = parsed.methods end
+            if ok and type(parsed) == "table" and type(parsed.methods) == "table"
+                and parsed.flavor == "forever" and type(parsed.generatedAt) == "string" and parsed.generatedAt ~= "" then
+                snapshot = parsed.methods
+            elseif ok and type(parsed) == "table" then
+                fail("tools/api-surface-forever.json failed validation (flavor must be %q and generatedAt a non-empty string, got flavor=%s generatedAt=%s); regenerate with tools/gen-api-surface.py",
+                    "forever", tostring(parsed.flavor), tostring(parsed.generatedAt))
+            end
         end
     end
     if not snapshot then

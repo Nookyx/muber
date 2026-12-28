@@ -293,14 +293,16 @@ function frameMeta:AddMessage(text)
     end
 end
 
--- Kind gates, generated from the WoW Forever API index
--- (tools/api-surface-forever.json): a method whose widget-API systems
--- exclude the frame's kind returns nil through the metatable, exactly
--- like the client, so `type(x.Method) == "function"` guards still work
--- and a direct wrong-kind call errors instead of passing offline.
--- Universal Frame/Region/Script methods are not gated. DropdownButton
--- inherits the Button API. Regenerate the gates from the snapshot
--- with tools/gen-api-surface.py when the index is refreshed.
+-- Kind gates: a hand-written static table of kind-specific
+-- methods (tools/gen-api-surface.py does not emit Lua; the
+-- snapshot it writes feeds only tools/check.lua check 12). A
+-- method whose gate excludes the frame's kind returns nil
+-- through the metatable, exactly like the client, so
+-- `type(x.Method) == "function"` guards still work and a direct
+-- wrong-kind call errors instead of passing offline. Universal
+-- Frame/Region/Script methods are not gated. DropdownButton
+-- inherits the Button API. Add a gate here when a wrong-kind
+-- call is caught in game, not by regenerating the snapshot.
 local KIND_GATES = {
     SetTextColor = { FontString = true, EditBox = true },
     SetWordWrap = { FontString = true },
