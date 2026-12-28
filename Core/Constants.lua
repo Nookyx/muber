@@ -6,8 +6,8 @@ _G.Muber = NS
 local Constants = NS.Module("Core.Constants", {})
 NS.Constants = Constants
 
-NS.Version = "0.20.1-beta.9"
-NS.ProtocolVersion = "1" -- wire field-layout gate; Inbox drops version mismatches.
+NS.Version = "0.20.1-beta.10"
+NS.ProtocolVersion = "2" -- wire field-layout gate; Inbox drops version mismatches.
 NS.AddonMessagePrefix = "MUBER" -- Intentionally distinct from Wuber's WUBER prefix.
 NS.NetworkChannel = "MuberNet" -- Muber's own hidden channel; independent from WuberNet.
 NS.ListingTTL = 150
@@ -15,6 +15,7 @@ NS.WhisperListingTTL = 660
 NS.HeartbeatSeconds = 60
 NS.BeaconJitterSeconds = 10
 NS.RequestLimit = 25
+NS.RequestTTL = 300 -- unanswered New/Pending requests age out this long after creation; Accepted rides never expire on it
 NS.MaxAddonMessageLength = 250
 NS.NoteMaxChars = 48 -- the driver note's text cap (input box and SanitizeNote).
 NS.ZoneMaxChars = 48 -- zone name cap; a longer zone truncates to this and never errors.
@@ -395,6 +396,7 @@ end
 Constants.HeartbeatSeconds = NS.HeartbeatSeconds
 Constants.BeaconJitterSeconds = NS.BeaconJitterSeconds
 Constants.RequestLimit = NS.RequestLimit
+Constants.RequestTTL = NS.RequestTTL
 Constants.MaxAddonMessageLength = NS.MaxAddonMessageLength
 Constants.NoteMaxChars = NS.NoteMaxChars
 Constants.ZoneMaxChars = NS.ZoneMaxChars

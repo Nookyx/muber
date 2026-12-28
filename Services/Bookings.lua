@@ -266,6 +266,48 @@ function Bookings.HasPendingOutgoing(sender, portalCode)
     return false
 end
 
+-- A booking the sender can withdraw: a New incoming request when the
+-- sender is the rider, or an Accepted outgoing ride when the sender is
+-- the driver. The Inbox gate for C uses this; the handler below applies
+-- the same live-only rule before changing any record.
+function Bookings.HasCancellableBooking(sender, portalCode)
+    for _, request in ipairs(MuberDB and MuberDB.incoming or {}) do
+        if SamePlayer(request.customer, sender) and request.portalCode == portalCode
+            and request.status == "New" then return true end
+    end
+    for _, request in ipairs(MuberDB and MuberDB.outgoing or {}) do
+        if SamePlayer(request.mage, sender) and request.portalCode == portalCode
+            and request.status == "Accepted" then return true end
+    end
+    return false
+end
+
+-- Apply a remote cancel. The sender is the only identity trusted: a
+-- rider's cancel matches a New incoming record, a driver's cancel
+-- matches an Accepted outgoing record. Anything else is a stale or
+-- spoofed packet and is ignored.
+local function HandleCancel(sender, portalCode)
+    for _, request in ipairs(MuberDB.incoming) do
+        if SamePlayer(request.customer, sender) and request.portalCode == portalCode
+            and request.status == "New" then
+            request.status, request.updated = "Cancelled", UtilMod.Now()
+            UtilMod.Print(UtilMod.ShortName(sender) .. " cancelled their request.")
+            NS.Mod("UI.MainFrame"):RequestRefresh()
+            return true
+        end
+    end
+    for _, request in ipairs(MuberDB.outgoing) do
+        if SamePlayer(request.mage, sender) and request.portalCode == portalCode
+            and request.status == "Accepted" then
+            request.status, request.updated = "Cancelled", UtilMod.Now()
+            UtilMod.Print(UtilMod.ShortName(sender) .. " cancelled the ride.")
+            NS.Mod("UI.MainFrame"):RequestRefresh()
+            return true
+        end
+    end
+    return false
+end
+
 function Bookings.HandleBookingMessage(sender, fields)
     local command = fields[1]
     if fields[2] ~= ConstantsMod.ProtocolVersion then return end
@@ -275,7 +317,91 @@ function Bookings.HandleBookingMessage(sender, fields)
         UpdateOutgoing(sender, "Accepted", fields[3])
     elseif command == "N" then
         UpdateOutgoing(sender, "Declined", fields[3], fields[4])
+    elseif command == "C" then
+        HandleCancel(sender, fields[3])
     end
+end
+
+-- Rider cancels an unanswered request. The record flips only when the
+-- cancel whisper is delivered, mirroring ReplyToRequest: a queued or
+-- refused send leaves the request live for a retry.
+function Bookings.CancelOutgoingRequest(mage, portalCode)
+    for _, request in ipairs(MuberDB.outgoing) do
+        if SamePlayer(request.mage, mage) and request.portalCode == portalCode
+            and (request.status == "Pending" or request.status == "Queued") then
+            local sent = SendBookingReply(mage, { "C", ConstantsMod.ProtocolVersion, portalCode }, function()
+                request.status, request.updated = "Cancelled", UtilMod.Now()
+                UtilMod.Print("Request to " .. UtilMod.ShortName(mage) .. " cancelled.")
+                NS.Mod("UI.MainFrame"):RequestRefresh()
+            end)
+            if not sent then
+                UtilMod.Print("Could not send cancel. Request remains pending.")
+                return false
+            end
+            return true
+        end
+    end
+    return false
+end
+
+-- Driver cancels an accepted ride. The nth Accepted incoming record
+-- (or a record passed directly) is the target, mirroring
+-- ReplyToRequest's nth-New selection.
+function Bookings.CancelIncomingRide(requestOrIndex)
+    local request
+    if type(requestOrIndex) == "table" then
+        request = requestOrIndex
+    else
+        local wanted, seen = tonumber(requestOrIndex) or 0, 0
+        for _, candidate in ipairs(MuberDB.incoming) do
+            if candidate.status == "Accepted" then
+                seen = seen + 1
+                if seen == wanted then request = candidate; break end
+            end
+        end
+    end
+    if not request or request.status ~= "Accepted" then return false end
+
+    local customer = request.customer
+    local sent = SendBookingReply(customer, { "C", ConstantsMod.ProtocolVersion, request.portalCode }, function()
+        request.status, request.updated = "Cancelled", UtilMod.Now()
+        UtilMod.Print("Cancelled " .. UtilMod.ShortName(customer) .. "'s ride.")
+        NS.Mod("UI.MainFrame"):RequestRefresh()
+    end)
+    if not sent then
+        UtilMod.Print("Could not send cancel. Ride remains accepted.")
+        return false
+    end
+    return true
+end
+
+-- Session TTL for unanswered requests, run from the maintenance
+-- ticker. Only New incoming and Pending/Queued outgoing records age
+-- out; Accepted rides end only through cancel or completion. The
+-- rider's own outgoing expiry gets a chat line; incoming expiry is
+-- silent, as the request was never the local player's own.
+function Bookings.ExpireStaleRequests()
+    if not MuberDB then return 0 end
+    local now, changed = UtilMod.Now(), 0
+    for _, request in ipairs(MuberDB.incoming) do
+        if request.status == "New" and type(request.created) == "number"
+            and now - request.created > ConstantsMod.RequestTTL then
+            request.status, request.updated = "Expired", now
+            changed = changed + 1
+        end
+    end
+    for _, request in ipairs(MuberDB.outgoing) do
+        if (request.status == "Pending" or request.status == "Queued")
+            and type(request.created) == "number" and now - request.created > ConstantsMod.RequestTTL then
+            request.status, request.updated = "Expired", now
+            changed = changed + 1
+            local portal = ConstantsMod.PortalByCode[request.portalCode]
+            UtilMod.Print("Your request to " .. UtilMod.ShortName(request.mage) ..
+                " for " .. (portal and portal.name or request.portalCode) .. " expired.")
+        end
+    end
+    if changed > 0 then NS.Mod("UI.MainFrame"):RequestRefresh() end
+    return changed
 end
 
 -- The total a request costs: the portal price plus the price of

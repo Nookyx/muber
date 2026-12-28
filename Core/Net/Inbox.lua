@@ -24,7 +24,7 @@ local ProtocolModVersion = ConstantsMod.ProtocolVersion
 local CHANNEL_KINDS = { D = true, X = true, Q = true, H = true, G = true, V = true }
 local VALID_KINDS = {
     D = true, X = true, Q = true, H = true, G = true,
-    K = true, R = true, A = true, N = true, V = true, S = true,
+    K = true, R = true, A = true, N = true, C = true, V = true, S = true,
 }
 
 local function IsSameFactionPacket(kind, fields, sender)
@@ -36,6 +36,12 @@ local function IsSameFactionPacket(kind, fields, sender)
     if kind == "S" then return fields[4] == faction end
     if kind == "A" or kind == "N" then
         return ServicesMod.HasPendingOutgoing(sender, fields[3])
+    end
+    -- A cancel only matches a live booking the sender can withdraw:
+    -- a New incoming request (sender is the rider) or an Accepted
+    -- outgoing ride (sender is the driver).
+    if kind == "C" then
+        return ServicesMod.HasCancellableBooking(sender, fields[3])
     end
     return fields[3] == faction
 end
@@ -147,7 +153,7 @@ function Inbox.OnAddonMessage(prefix, message, distribution, sender, target, zon
         BeaconsMod.HeardQuery(sender, fields, distribution)
     elseif kind == "K" and distribution == "WHISPER" then
         DiscoveryMod.ReceiveGossip(sender, fields)
-    elseif (kind == "R" or kind == "A" or kind == "N") and distribution == "WHISPER" then
+    elseif (kind == "R" or kind == "A" or kind == "N" or kind == "C") and distribution == "WHISPER" then
         ServicesMod.HandleBookingMessage(sender, fields)
     elseif kind == "S" and distribution == "WHISPER" then
         -- A rider's rating for the driver who drove them. The faction

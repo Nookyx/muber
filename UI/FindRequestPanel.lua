@@ -210,6 +210,18 @@ function UI:BuildFindRequestPanel(find)
         end
     end, "Send the same portal request again.")
     self.requestAgainButton:Hide()
+    -- Cancel sits 16px left of Request again (968 + 116 = 1084, then
+    -- the gap), same row and height, inside the 1228-wide request box.
+    self.cancelRequestButton = CreateButton(find, "Cancel", 968, modern and -528 or -590, 116, 22, function()
+        local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
+        -- Same selected-driver guard as Request again: a stale click
+        -- must never cancel another driver's request.
+        if latest and latest.mage and latest.portalCode and UI.selectedMage and
+            UtilMod.NameKey(latest.mage) == UtilMod.NameKey(UI.selectedMage) then
+            ServicesMod.CancelOutgoingRequest(latest.mage, latest.portalCode)
+        end
+    end, "Withdraw the pending request for this driver.")
+    self.cancelRequestButton:Hide()
 
     -- The rate-driver row. Five star buttons appear while any
     -- outgoing ride is Accepted and unreviewed (the same predicate
@@ -406,8 +418,9 @@ function UI:RefreshFindRequestPanel(selected)
         local portal = ConstantsMod.PortalByCode[latest.portalCode]
         local color = "|cffffffff"
         if latest.status == "Pending" or latest.status == "Queued" then color = "|cffffff00"
-        elseif latest.status == "Accepted" then color = ThemeMod.PositiveCode() 
-        elseif latest.status == "Declined" then color = ThemeMod.NegativeCode()  end
+        elseif latest.status == "Accepted" then color = ThemeMod.PositiveCode()
+        elseif latest.status == "Declined" or latest.status == "Cancelled" then color = ThemeMod.NegativeCode()
+        elseif latest.status == "Expired" then color = ThemeMod.WarningCode() end
         self.outgoingInfo:SetText("Latest request: " ..
             ThemeMod.MageCode() .. UtilMod.ShortName(latest.mage) .. "|r - " ..
             (portal and portal.name or latest.portalCode) .. " - " .. color .. tostring(latest.status) .. "|r")
@@ -423,6 +436,16 @@ function UI:RefreshFindRequestPanel(selected)
         -- button with it.
         self.requestAgainButton:SetShown(latest ~= nil and latest.mage ~= nil and latest.portalCode ~= nil
             and latest.status ~= "Accepted"
+            and self.selectedMage ~= nil
+            and UtilMod.NameKey(latest.mage) == UtilMod.NameKey(self.selectedMage))
+    end
+    if self.cancelRequestButton then
+        -- Cancel only withdraws a live unanswered request for the
+        -- selected driver; settled and accepted records have nothing
+        -- to withdraw.
+        local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
+        self.cancelRequestButton:SetShown(latest ~= nil and latest.mage ~= nil and latest.portalCode ~= nil
+            and (latest.status == "Pending" or latest.status == "Queued")
             and self.selectedMage ~= nil
             and UtilMod.NameKey(latest.mage) == UtilMod.NameKey(self.selectedMage))
     end

@@ -603,6 +603,22 @@ function Services.ReplyToRequest(requestOrIndex, accept)
     return NS.Mod("Services.Bookings").ReplyToRequest(requestOrIndex, accept)
 end
 
+function Services.HasCancellableBooking(sender, portalCode)
+    return NS.Mod("Services.Bookings").HasCancellableBooking(sender, portalCode)
+end
+
+function Services.CancelOutgoingRequest(mage, portalCode)
+    return NS.Mod("Services.Bookings").CancelOutgoingRequest(mage, portalCode)
+end
+
+function Services.CancelIncomingRide(requestOrIndex)
+    return NS.Mod("Services.Bookings").CancelIncomingRide(requestOrIndex)
+end
+
+function Services.ExpireStaleRequests()
+    return NS.Mod("Services.Bookings").ExpireStaleRequests()
+end
+
 function Services.SendReview(rating)
     return NS.Mod("Services.Bookings").SendReview(rating)
 end

@@ -96,13 +96,19 @@ local function CreateRequestRow(scrollChild, index)
     rowHolder.label:ClearAllPoints()
     rowHolder.label:SetPoint("LEFT", rowHolder, "LEFT", 0, 0)
     -- The creation-time handlers are no-ops so a stale row index can
-    -- never fire ReplyToRequest.
+    -- never fire ReplyToRequest or CancelIncomingRide.
     rowHolder.accept = CreateButton(rowHolder, "Accept", 0, 0, 72, 16, function() end)
     rowHolder.accept:ClearAllPoints()
     rowHolder.accept:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
     rowHolder.decline = CreateButton(rowHolder, "Decline", 0, 0, 84, 16, function() end)
     rowHolder.decline:ClearAllPoints()
     rowHolder.decline:SetPoint("LEFT", rowHolder.accept, "RIGHT", 8, 0)
+    -- Cancel takes the Accept slot on accepted rows, anchored to the
+    -- label like Accept, so pending and accepted rows share one
+    -- button column instead of a second one.
+    rowHolder.cancel = CreateButton(rowHolder, "Cancel", 0, 0, 72, 16, function() end)
+    rowHolder.cancel:ClearAllPoints()
+    rowHolder.cancel:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
     return rowHolder
 end
 
@@ -864,7 +870,11 @@ function UI:RefreshPortals()
         if entry.accepted then
             row.accept:Hide()
             row.decline:Hide()
+            row.cancel:SetScript("OnClick", SafeClick(function() ServicesMod.CancelIncomingRide(item) end))
+            SetControlTooltip(row.cancel, "Cancel this accepted ride.")
+            ShowWhenFree(row.cancel)
         else
+            row.cancel:Hide()
             row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
             row.decline:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, false) end))
             SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")

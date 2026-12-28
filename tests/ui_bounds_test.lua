@@ -172,3 +172,28 @@ T.test("bounds: the Settings Connect toggle and Modern single card stay inside t
     T.ok(T.within(T.rect(ui.statusPill), T.rect(ui.frame)), "Modern status pill stays inside the window")
     T.clean(world)
 end)
+
+T.test("bounds: the Find cancel and request again buttons are disjoint and inside the Find content", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    T.ok(ui.cancelRequestButton, "the Find request box carries a Cancel button")
+    assertDisjoint({ ui.cancelRequestButton, ui.requestAgainButton }, "Find cancel / request again")
+    assertWithin({ ui.cancelRequestButton, ui.requestAgainButton }, ui.tabs.find.content, "Find cancel / request again")
+    T.clean(world)
+end)
+
+T.test("bounds: a My Portals request row cancel stays inside its row", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    client.env.MuberDB.incoming = {
+        { customer = "Rider One", portalCode = "SW", price = 1, status = "Accepted", created = 0 },
+    }
+    ui:SelectTab("portals")
+    T.ok(ui.requestRows[1].cancel, "an accepted row carries a Cancel button")
+    assertWithin({ ui.requestRows[1].cancel }, ui.requestRows[1], "request row cancel")
+    T.clean(world)
+end)

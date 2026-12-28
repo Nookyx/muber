@@ -22,6 +22,9 @@ local function StartMaintenance()
     local ok, err = pcall(C_Timer.NewTicker, 5, function()
         local ran, failure = pcall(function()
             if not MuberDB or not NS.State or not NS.State.initialized then return end
+            -- Local bookkeeping first, so unanswered requests age out
+            -- even while the instance pause mutes network traffic.
+            NS.Services.ExpireStaleRequests()
             -- Self-heal the instance pause every tick. The zone
             -- events cover entries and exits; the tick covers teleports and
             -- any missed event.
