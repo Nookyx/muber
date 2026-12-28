@@ -33,7 +33,7 @@ waits on a maintainer decision; `pending` means untouched.
 | 2 - helper extraction | R-07, R-08, R-09, R-13, R-23 | done (`3e9074f`, `21bde68`, `b2dfda3`, `2cf582c`, `b601c79`, `adbe142`, `27d25c2`, `4f41eaa`, `0047f2c`, `30f984b`, `eb4f458`) |
 | 3 - splits | R-02, R-03, R-04 | done (`9c51a60`, `50cbe4a`, `68d4b46`, `054a946`, `240afe3`, `6b97573`, `acd94d2`, `c5626d8`) |
 | 4 - gate hardening | R-05, R-10, R-11, R-12, R-19 | done (`828e85d`, `1ccafa1`, `ed71be1`, `91c34e5`, `bdbd248`, `e15d6e0`, `e549621`) |
-| 5 - decisions | R-14, R-15, R-20, R-21 | pending (decisions needed) |
+| 5 - decisions | R-14, R-15, R-20, R-21 | done (`4b3cc81`, `159df19`, `3b79ab6`, `aeb9e8b`) |
 
 Per-finding status:
 
@@ -52,14 +52,14 @@ Per-finding status:
 | R-11 | done | `1ccafa1` (false KIND_GATES provenance comment corrected; flavor/generatedAt validated) |
 | R-12 | done | `828e85d` (lockdown enforcement, SetParent, FontString layer; caught a real PortalsTab combat Show) |
 | R-13 | done | Named only, not unified: `2cf582c` |
-| R-14 | pending | Phase 5 decision |
-| R-15 | pending | Phase 5 decision |
+| R-14 | done | `aeb9e8b` (facade collapsed onto `NS.Net.Channel`) |
+| R-15 | done | `3b79ab6` (key inventory documented at the reset site; no ownership restructure) |
 | R-16 | done | `Encode` deleted, `MuberEatsPriceText` deleted keeping the colour-coded inline sites |
 | R-17 | done | `3dad47b` (decimal `/muber price`) |
 | R-18 | done | `e549621` (Channel.lua in repo map, dropdown description corrected; MUB-105 row already closed) |
 | R-19 | done | `e15d6e0` (actions pinned by SHA, unzip installed, missing CHANGELOG section fails) |
-| R-20 | decide | Phase 5 decision |
-| R-21 | pending | Phase 5 |
+| R-20 | done | `4b3cc81` (rune layer, `Theme.Rune` tokens, and pinning tests deleted) |
+| R-21 | done | `159df19` (`loaded` only after a completed scan; `Ruleset` Forever consequence documented) |
 | R-22 | done | `5596c2b` |
 | R-23 | done | `2cf582c` |
 
