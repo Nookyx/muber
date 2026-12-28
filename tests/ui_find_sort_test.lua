@@ -208,6 +208,18 @@ T.test("checkbox labels ride their checkbox vertical centre, and the rows sit on
     T.clean(world)
 end)
 
+T.test("the column headers keep 34px below the sort row and the list grows with it", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = H.openWindow(client)
+
+    T.eq(ui.findHeaders[1].points[1][5], -74, "the headers sit 34px below the sort row top")
+    T.eq(ui.driverScroll.points[1][5], -97, "the list starts 6px below the divider")
+    T.eq(ui.driverScroll.height, 351, "the Classic viewport shows eleven full rows")
+    T.clean(world)
+end)
+
 T.test("the saved sort choice re-syncs the dropdown on refresh", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { settings = { findSort = "Name" } } })

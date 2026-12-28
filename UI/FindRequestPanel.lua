@@ -50,7 +50,7 @@ function UI:BuildFindRequestPanel(find)
     local geo = LayoutMod.CurrentGeometry()
     local LIST_WIDTH = geo.FindListWidth
     local REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = (modern and -(geo.FindRequestCardTop - 100) or geo.FindRequestCardTop), geo.FindRequestCardHeight
-    local rowTop = modern and -436 or PORTAL_ROW_TOP
+    local rowTop = modern and -450 or PORTAL_ROW_TOP
     self.requestRowTop = rowTop
     -- The request box: the hairline border around the whole
     -- request section. It spans the header through the rate row, which sits
@@ -58,7 +58,7 @@ function UI:BuildFindRequestPanel(find)
     -- no-selection hint, so there is no state where the box would be empty.
     -- insets everything inside the box by 12px so the content clears
     -- the border.
-    -- Modern request card internals shift +62 with the box top.
+    -- Modern request card internals shift +48 with the box top.
     -- Build-local, never the file-local: assigning PORTAL_ROW_TOP
     -- permanently would leak the Modern value into the next Classic
     -- build and push the rows above the Classic box top. RefreshFind
@@ -71,15 +71,15 @@ function UI:BuildFindRequestPanel(find)
 
     -- Request panel inside the box, inset 12px from the border.
     -- The driver line is the card's first inner row, 12px below the
-    -- card top (Modern -392, Default -462): same offset in both.
+    -- card top (Modern -406, Default -462): same offset in both.
     self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 24, REQUEST_BOX_TOP - 12, 430, "GameFontHighlight")
     -- Two gold column headings under the driver line, one per request
     -- column (the same AddHeader gold as the Filter and column labels).
     -- They only make sense once a driver is selected, so they start
     -- hidden and RefreshFind toggles them with the selection.
-    self.portalHeading = AddHeader(find, "Portal", 24, modern and -416 or -478, 120)
+    self.portalHeading = AddHeader(find, "Portal", 24, modern and -430 or -478, 120)
     self.portalHeading:Hide()
-    self.eatsHeading = AddHeader(find, "Muber Eats", EATS_COLUMN_X, modern and -416 or -478, 120)
+    self.eatsHeading = AddHeader(find, "Muber Eats", EATS_COLUMN_X, modern and -430 or -478, 120)
     self.eatsHeading:Hide()
     -- The vertical hairline between the portal rows and the Muber Eats
     -- column, spanning the rows like the Offer Rides divider.
@@ -198,8 +198,8 @@ function UI:BuildFindRequestPanel(find)
     self.noEatsLabel = CreateLabel(find, "No Food/Water offered", EATS_COLUMN_X, rowTop - 6, 200, "GameFontDisable")
     self.noEatsLabel:Hide()
 
-    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, modern and -532 or -594, LIST_WIDTH, "GameFontHighlight")
-    self.requestAgainButton = CreateButton(find, "Request again", 1100, modern and -528 or -590, 116, 22, function()
+    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, modern and -546 or -594, LIST_WIDTH, "GameFontHighlight")
+    self.requestAgainButton = CreateButton(find, "Request again", 1100, modern and -542 or -590, 116, 22, function()
         local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
         -- Re-sends the latest request, but only while its driver is the
         -- one selected: the button is hidden otherwise, and this guard
@@ -212,7 +212,7 @@ function UI:BuildFindRequestPanel(find)
     self.requestAgainButton:Hide()
     -- Cancel sits 16px left of Request again (968 + 116 = 1084, then
     -- the gap), same row and height, inside the 1228-wide request box.
-    self.cancelRequestButton = CreateButton(find, "Cancel", 968, modern and -528 or -590, 116, 22, function()
+    self.cancelRequestButton = CreateButton(find, "Cancel", 968, modern and -542 or -590, 116, 22, function()
         local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
         -- Same selected-driver guard as Request again: a stale click
         -- must never cancel another driver's request.
@@ -230,7 +230,7 @@ function UI:BuildFindRequestPanel(find)
     -- stale row. The rate row sits inside the request box (box bottom
     -- -629), inset 12px from the border like every other control in the
     -- box; the stars at y=-605 end well above the content bottom.
-    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, modern and -554 or -616, nil, "GameFontHighlight")
+    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, modern and -568 or -616, nil, "GameFontHighlight")
     -- One clean line at any name length: the width is the measured
     -- text width, and wrapping stays off as the backstop.
     self.rateLabel:SetWordWrap(false)
@@ -255,7 +255,7 @@ function UI:BuildFindRequestPanel(find)
     for rating = 1, 5 do
         local star = CreateFrame("Button", nil, find, nil)
         star:SetSize(20, 20)
-        star:SetPoint("TOPLEFT", find, "TOPLEFT", 24 + resetWidth + RATE_LABEL_GAP + (rating - 1) * 24, modern and -551 or -613)
+        star:SetPoint("TOPLEFT", find, "TOPLEFT", 24 + resetWidth + RATE_LABEL_GAP + (rating - 1) * 24, modern and -565 or -613)
         local starTex = star:CreateTexture(nil, "ARTWORK")
         starTex:SetSize(20, 20)
         starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
@@ -283,7 +283,7 @@ function UI:BuildFindRequestPanel(find)
         self.rateStars[rating] = star
         star:Hide()
     end
-    self.rateRatedLabel = CreateLabel(find, "", 24 + resetWidth + RATE_LABEL_GAP, modern and -554 or -616, 300, "GameFontHighlight")
+    self.rateRatedLabel = CreateLabel(find, "", 24 + resetWidth + RATE_LABEL_GAP, modern and -568 or -616, 300, "GameFontHighlight")
     self.rateLabel:Hide()
     self.rateRatedLabel:Hide()
 
@@ -293,7 +293,7 @@ function UI:BuildFindRequestPanel(find)
     -- content's left margin, inside the content bottom (-644).
     self.manualNote = CreateLabel(find,
         "Portal casting, grouping, and payment remain manual.",
-        12, modern and -600 or -638, LIST_WIDTH, "GameFontDisable")
+        12, modern and -606 or -638, LIST_WIDTH, "GameFontDisable")
 end
 
 function UI:RefreshFindRequestPanel(selected)
@@ -488,7 +488,7 @@ function UI:RefreshFindRequestPanel(selected)
         self.rateLabel:SetWidth(labelWidth)
         for index, star in ipairs(self.rateStars) do
             star:ClearAllPoints()
-            star:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + labelWidth + RATE_LABEL_GAP + (index - 1) * 24, AppearanceMod.IsModern() and -551 or -613)
+            star:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + labelWidth + RATE_LABEL_GAP + (index - 1) * 24, AppearanceMod.IsModern() and -565 or -613)
             star:Show()
         end
         self.rateLabel:Show()
@@ -498,7 +498,7 @@ function UI:RefreshFindRequestPanel(selected)
         local labelWidth = RateLabelWidth(self.rateLabel, "Rate the ride:")
         self.rateLabel:SetWidth(labelWidth)
         self.rateRatedLabel:ClearAllPoints()
-        self.rateRatedLabel:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + labelWidth + RATE_LABEL_GAP, AppearanceMod.IsModern() and -554 or -616)
+        self.rateRatedLabel:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + labelWidth + RATE_LABEL_GAP, AppearanceMod.IsModern() and -568 or -616)
         self.rateLabel:Show()
         for _, star in ipairs(self.rateStars) do star:Hide() end
         self.rateRatedLabel:SetText("Rated " .. tostring(ratedRating) .. "/5")

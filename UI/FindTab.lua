@@ -33,7 +33,7 @@ local AddRowHover = WidgetsMod.AddRowHover
 -- 12px margins as the rest of the content frame, and the columns spread with
 -- them.
 local LIST_WIDTH = LayoutMod.FindListWidth
--- The viewport still scrolls; a 336px viewport shows 11 rows of the 30px
+-- The viewport still scrolls; a 351px viewport shows 11 rows of the 30px
 -- pitch. The band between the list and the request box keeps its spacing
 -- after the note line moved into the Note column.
 local LIST_VIEWPORT = LayoutMod.FindViewport
@@ -297,7 +297,7 @@ function UI:BuildFindTab(addTab)
     -- the header text starts at the same absolute x as the cells below.
     -- The section headers ("In your zone" / "Elsewhere") render inside
     -- the scroll child above each group, below these.
-    local headerY = -70
+    local headerY = -74
     self.findHeaders = {
         AddHeader(find, "Driver", 12 + NAME_COL_X, headerY, NAME_COL_WIDTH),
         AddHeader(find, "Zone", 12 + ZONE_COL_X, headerY, ZONE_COL_WIDTH),
@@ -313,7 +313,7 @@ function UI:BuildFindTab(addTab)
     -- The divider sits 16px below the header top edge (4px of clearance
     -- under the taller GameFontNormal header box), and the first data row
     -- starts 6px below the divider: the standard table gap.
-    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -86)
+    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -90)
     local hairline = ThemeMod.Hairline()
     findHeaderDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.findHeaderDivider = findHeaderDivider
@@ -324,7 +324,7 @@ function UI:BuildFindTab(addTab)
     -- here, at creation time.
     local driverScroll = CreateFrame("ScrollFrame", nil, find, "UIPanelScrollFrameTemplate")
     driverScroll:SetSize(LIST_WIDTH, LIST_VIEWPORT)
-    driverScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -93)
+    driverScroll:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -97)
     driverScroll:EnableMouseWheel(true)
     local driverScrollChild = CreateFrame("Frame", nil, driverScroll)
     driverScroll:SetScrollChild(driverScrollChild)
@@ -338,12 +338,12 @@ function UI:BuildFindTab(addTab)
     self.driverRows = {}
     self.findVisible = {}
 
-    -- Centered on the list viewport ((93 + 93 + LIST_VIEWPORT) / 2):
+    -- Centered on the list viewport ((97 + 97 + LIST_VIEWPORT) / 2):
     -- the empty message reads in the larger highlight font; the rest of the
     -- tab keeps the small font.
     self.emptyState = CreateLabel(find,
         "No Drivers are offering portals right now. Click Scan to ask the network.",
-        12, -(93 + LIST_VIEWPORT / 2), LIST_WIDTH, "GameFontHighlight")
+        12, -(97 + LIST_VIEWPORT / 2), LIST_WIDTH, "GameFontHighlight")
     self.emptyState:SetJustifyH("CENTER")
     self.emptyState:SetShown(false)
 

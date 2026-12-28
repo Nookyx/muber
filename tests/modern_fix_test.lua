@@ -37,9 +37,9 @@ end)
 T.test("Modern Find driver line and Request button sit inside the request card", function()
     local world = T.newWorld()
     local _, ui = openModern(world, "Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
-    -- Request card top is tab -392; its first inner row is 12px below.
-    T.eq(ui.selectedInfo.points[1][5], -404, "selectedInfo inside the request card")
-    T.eq(ui.requestButton.points[1][5], -404, "Request Portal inside the request card")
+    -- Request card top is tab -406; its first inner row is 12px below.
+    T.eq(ui.selectedInfo.points[1][5], -418, "selectedInfo inside the request card")
+    T.eq(ui.requestButton.points[1][5], -418, "Request Portal inside the request card")
     T.clean(world)
 end)
 

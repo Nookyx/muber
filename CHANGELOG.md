@@ -6,10 +6,14 @@
   their own row under the filters. Choose Cheapest (the default),
   Highest rated, or Name; the order applies inside your zone and
   elsewhere separately, Favorites first still wins within each group,
-  and your choice is remembered.
+  and your choice is remembered. The filter, sort and Scan rows sit
+  closer to the tabs than before, and the driver list shows more rows
+  than before.
 - Offer Rides requests now show Accepted and Pending as separate
   headed groups, accepted first, so the two kinds are no longer told
-  apart only by their buttons.
+  apart only by their buttons. The Requests heading row is gone; the
+  Offer Rides tab counter now shows the total, accepted included,
+  since accepted rides still need casting and payment.
 
 ## 0.20.1-beta.15
 

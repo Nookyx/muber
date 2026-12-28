@@ -16,7 +16,7 @@ end)
 T.test("a Classic Find build after a Modern build keeps its own row top", function()
     local world = T.newWorld()
     local client, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
-    T.eq(ui.requestPortalRows[1].check.points[1][5], -436, "Modern portal rows start at -436")
+    T.eq(ui.requestPortalRows[1].check.points[1][5], -450, "Modern portal rows start at -450")
     -- Rebuild as Classic (appearance switch): the row top must reset,
     -- not leak the Modern value above the Classic box top (-454).
     client.env.MuberDB.settings.appearance = "Classic"

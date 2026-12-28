@@ -20,7 +20,7 @@ Layout.HeaderGap = 6 -- divider to first data row, on every tab
 -- headers, with section headers ("In your zone" / "Elsewhere") as
 -- in-scroll rows above each group.
 Layout.FindListWidth = 1228
-Layout.FindViewport = 336
+Layout.FindViewport = 351
 Layout.FindRowPitch, Layout.FindRowHeight = 30, 26
 Layout.FindSectionPitch = 28 -- the in-scroll section header row height
 Layout.FindNameColX, Layout.FindNameColWidth = 0, 232
@@ -72,13 +72,13 @@ function Layout.Geometry(appearance)
         -- Row pitch and height match Classic exactly (30/26): the
         -- taller Modern header and tab row already cost vertical
         -- space, so inflating the rows only hid more listings.
-        -- The viewport fills from the list top (-93) to 1px above
-        -- the request card (-392): 9 full rows, the most the
+        -- The viewport fills from the list top (-97) to 6px above
+        -- the request card (-406): 10 full rows, the most the
         -- Modern tab can show without clamping the card against
         -- the manual note. The list width leaves the 16px
         -- scrollbar inside the 1280 window (16 + 12 + 1228 + 16).
-        g.FindListWidth, g.FindViewport = 1228, 298
-        g.FindRequestCardTop, g.FindRequestCardHeight = 492, 196
+        g.FindListWidth, g.FindViewport = 1228, 303
+        g.FindRequestCardTop, g.FindRequestCardHeight = 506, 196
         g.FavoritesRowPitch, g.FavoritesRowHeight = 48, 44
     end
     return g

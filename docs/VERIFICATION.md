@@ -394,6 +394,9 @@ Combined with section 31: the same seed build carries both features.
 - [ ] Request a Ride with seeded listings: the filter row, sort row
       and Scan button sit one pitch closer to the tabs, with 4px more
       air between the filter and sort rows; the sort row reads "Sort:".
+      The column headings sit 34px below the sort row (4px more than
+      before) and the driver list shows more rows than before (eleven
+      Classic, ten Modern), the request card moving down in Modern.
       Picking Cheapest, Highest rated, then Name reorders drivers
       inside the In your zone and Elsewhere blocks (here group always
       first); unrated drivers sort last under Highest rated. The pick
