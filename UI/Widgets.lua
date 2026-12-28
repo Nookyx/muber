@@ -171,6 +171,39 @@ function Widgets.CreateTextEditBox(parent, width, initialValue, tooltip, onCommi
     return edit
 end
 
+-- Search input on SearchBoxTemplate: the shared template draws the
+-- magnifier, the clear button and the placeholder inside the box, so
+-- there is no hover tooltip. The template's OnTextChanged drives that
+-- chrome; the factory captures it at build time and chains the
+-- caller's onChanged after it, so a client-side template change keeps
+-- working. Focus loss and Enter take the same single path: apply the
+-- text, then release focus. The placeholder is written into both the
+-- template's instructionText and its Instructions child: the client's
+-- OnLoad may already have run by the time CreateFrame returns, so the
+-- child write is the one that lands. A client without the template
+-- still gets a working box, minus the chrome.
+function Widgets.CreateSearchBox(parent, width, placeholder, onChanged)
+    local edit = CreateFrame("EditBox", nil, parent, "SearchBoxTemplate")
+    edit.instructionText = placeholder
+    if edit.Instructions then edit.Instructions:SetText(placeholder) end
+    edit:SetSize(width, 24)
+    edit:SetAutoFocus(false)
+    edit:SetMaxLetters(48)
+    local templateOnTextChanged = edit:GetScript("OnTextChanged")
+    edit:SetScript("OnTextChanged", Widgets.SafeClick(function(self, ...)
+        if templateOnTextChanged then templateOnTextChanged(self, ...) end
+        if onChanged then onChanged(self) end
+    end))
+    edit:SetScript("OnEditFocusLost", Widgets.SafeClick(function(self)
+        if onChanged then onChanged(self) end
+    end))
+    edit:SetScript("OnEnterPressed", Widgets.SafeClick(function(self)
+        if onChanged then onChanged(self) end
+        self:ClearFocus()
+    end))
+    return edit
+end
+
 -- Standard action button: UIPanelButtonTemplate at (x, y) with the click
 -- wrapped in SafeClick and a tooltip. Used for every plain button in the
 -- window (tabs' actions, request answers, the favorites Remove). In

@@ -143,6 +143,7 @@ local function NewClient(world, name, opts)
     end
     env.UIPanelButtonTemplate = { Name = "UIPanelButtonTemplate" }
     env.InputBoxTemplate = { Name = "InputBoxTemplate" }
+    env.SearchBoxTemplate = { Name = "SearchBoxTemplate" }
     env.BasicFrameTemplateWithInset = { Name = "BasicFrameTemplateWithInset" }
     -- the offer and free-mode check buttons are built from this
     -- template. It is pure art on Forever (no OnClick script, no auto-toggle);
@@ -245,6 +246,8 @@ local function NewClient(world, name, opts)
             H.InstallScrollBox(frame)
         elseif createTemplateName == "MinimalScrollBar" then
             H.InstallMinimalScrollBar(frame)
+        elseif createTemplateName == "SearchBoxTemplate" then
+            H.InstallSearchBox(frame)
         end
         -- the BasicFrameTemplate family (BaseBasicFrameTemplate, the
         -- ancestor of BasicFrameTemplateWithInset) ships its own CloseButton,

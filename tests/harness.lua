@@ -56,8 +56,8 @@ local H = { harness = harness, Fail = Fail }
 local here = tostring(debug.getinfo(1, "S").source):gsub("^@", "")
     :match("^(.*)[/\\][^/\\]*$") or "."
 for _, part in ipairs({ "harness_world.lua", "harness_scroll.lua",
-    "harness_scrollbox.lua", "harness_client.lua", "harness_methods.lua",
-    "harness_rect.lua" }) do
+    "harness_scrollbox.lua", "harness_searchbox.lua", "harness_client.lua",
+    "harness_methods.lua", "harness_rect.lua" }) do
     local chunk = assert(loadfile(here .. "/" .. part), "cannot load harness part " .. part)
     chunk(H)
 end
