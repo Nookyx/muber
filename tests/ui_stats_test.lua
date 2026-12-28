@@ -147,7 +147,7 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
     T.eq(ui.statsIcons.rider[2].vertexColor[2], 1, "the checkmark green channel")
     T.eq(ui.statsIcons.rider[2].vertexColor[3], 0.4, "the checkmark blue channel")
     T.eq(ui.statsIcons.rider[1].vertexColor[1], 1, "texture rows reset to untinted white")
-    T.eq(ui.statsIcons.rider[3].texture, Icons.RequestIcon, "the acceptance-rate row carries the sealed-letter icon")
+    T.eq(ui.statsIcons.rider[3].texture, Icons.Note01Icon, "the acceptance-rate row carries the note_01 icon")
     T.eq(ui.statsIcons.rider[4].texture, Icons.CoinIcon, "the gold-spent row carries the coin")
     T.eq(ui.statsIcons.rider[5].texture, Icons.MuberEatsIcons.Food,
         "the rider Muber Eats row carries the conjured-food icon")

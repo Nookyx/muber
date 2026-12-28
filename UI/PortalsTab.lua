@@ -89,9 +89,10 @@ function UI:BuildPortalsTab(addTab)
 
         -- 600px, no word wrap: the longest state line (59 visible
         -- characters) fits at over 10px/char, so no branch leaks right.
-        self.portalStateLabel = CreateLabel(portals, "Portal Service: NOT OFFERING", 12, -6, 600, "GameFontNormal")
+        self.portalStateLabel = CreateLabel(portals, "Portal Service: NOT OFFERING", 12, -12, 600, "GameFontNormal")
+        self.portalStateLabel:SetHeight(14) -- same fixed height as the other tabs' first-row headers, so the text sits identically
         self.portalStateLabel:SetWordWrap(false)
-        self.onlineButton = CreateButton(portals, "Start offering", 12, -26, 130, 24, function()
+        self.onlineButton = CreateButton(portals, "Start offering", 12, -32, 130, 24, function()
             -- With nothing learned and nothing selected
             -- there is nothing to offer, so starting is refused. Stopping
             -- stays available in every state. RefreshPortals disables and

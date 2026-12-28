@@ -227,6 +227,11 @@ NS.NoteIcon = "Interface\\Icons\\inv_misc_note_04"
 -- Forever interface files; UI-only art, the wire never reads it.
 NS.RequestIcon = "Interface\\Icons\\inv_letter_01"
 
+-- The note icon fronting the rider acceptance-rate row in Statistics
+-- (FileDataID 134327). Verified present in the Forever interface
+-- files; UI-only art, the wire never reads it.
+NS.Note01Icon = "Interface\\Icons\\inv_misc_note_01"
+
 -- The Rune of Portals item id, counted in the Offer Rides header for drivers
 -- that carry the consumable. The header reads the count and the item's own
 -- icon at runtime (C_Item.GetItemCount / C_Item.GetItemInfoInstant), so no
@@ -460,6 +465,7 @@ Constants.CoinIcon = NS.CoinIcon
 Constants.HeaderIcon = NS.HeaderIcon
 Constants.NoteIcon = NS.NoteIcon
 Constants.RequestIcon = NS.RequestIcon
+Constants.Note01Icon = NS.Note01Icon
 Constants.RuneOfPortalsId = NS.RuneOfPortalsId
 Constants.FavoriteIcon = NS.FavoriteIcon
 Constants.RemoveIcon = NS.RemoveIcon

@@ -242,7 +242,7 @@ function UI:RefreshStats()
     if sent > 0 then
         table.insert(riderLines, 3, { text = "Acceptance rate: " ..
             string.format("%d%%", math.floor(accepted * 100 / sent + 0.5)),
-            icon = ConstantsMod.RequestIcon })
+            icon = ConstantsMod.Note01Icon })
     end
     if faction then
         table.insert(riderLines, #riderLines + 1, { text = "Per city:" })

@@ -222,7 +222,9 @@ function UI:BuildFavoritesTab(addTab)
     self.favOfferingOnly = false
     self.favRatingFilter = nil
     self.favFilterLabel = AddHeader(favorites, "Filters:", 12, -12, nil)
+    self.favFilterLabel:SetHeight(14) -- same fixed height as the Find tab's first-row headers, so the text sits identically
     self.favSearchLabel = AddHeader(favorites, "Search", 0, 0, nil)
+    self.favSearchLabel:SetHeight(14)
     self.favSearchLabel:ClearAllPoints()
     self.favSearchLabel:SetPoint("LEFT", self.favFilterLabel, "RIGHT", 6, 0)
     self.favSearchLabel:SetPoint("TOP", favorites, "TOP", 0, -12)
@@ -277,6 +279,7 @@ function UI:BuildFavoritesTab(addTab)
     self.favOfferingLabel:SetPoint("LEFT", self.favOfferingCheck, "RIGHT", 4, 0)
 
     self.favRatingLabel = AddHeader(favorites, "Rating", 0, 0, nil)
+    self.favRatingLabel:SetHeight(14)
     self.favRatingLabel:ClearAllPoints()
     self.favRatingLabel:SetPoint("LEFT", self.favOfferingLabel, "RIGHT", 12, 0)
     self.favRatingLabel:SetPoint("TOP", favorites, "TOP", 0, -12)
