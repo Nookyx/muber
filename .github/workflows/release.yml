@@ -32,13 +32,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Verify tag matches TOC version
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           tag="${GITHUB_REF_NAME#v}"     # e.g. <version>
-          toc="$(sed -n 's/^## Version:[[:space:]]*//p' Muber.toc)"
+          # First match, matching tools/toc.lua (first-version-wins).
+          toc="$(sed -n 's/^## Version:[[:space:]]*//p' Muber.toc | head -n 1)"
           # Exact match: under Policy B the TOC carries the prerelease suffix
           # during betas, so the tag version (suffix included) must equal it.
           if [ "$tag" != "$toc" ]; then
@@ -55,7 +56,8 @@ jobs:
       - name: Install Lua 5.1
         run: |
           sudo apt-get update
-          sudo apt-get install -y lua5.1
+          sudo apt-get install -y lua5.1 unzip
+          lua5.1 -v 2>&1 | grep -q 'Lua 5.1' || { echo "::error::lua5.1 is not Lua 5.1"; exit 1; }
 
       - name: Static checks
         run: lua5.1 tools/check.lua
@@ -74,8 +76,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # package.lua hard-fails without a CHANGELOG section; refuse
+          # to publish title-only notes if it somehow still slips through.
           if [ ! -s dist/release-notes.md ]; then
-            echo "Muber ${GITHUB_REF_NAME#v}" > dist/release-notes.md
+            echo "::error::dist/release-notes.md is missing or empty; add a CHANGELOG.md section for this version"
+            exit 1
           fi
           prerelease_flag=""
           if [ "${PRERELEASE:-}" = "true" ]; then
@@ -89,7 +94,7 @@ jobs:
 
       - name: Upload package (manual run)
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: Muber-package
           path: dist/Muber-*.zip

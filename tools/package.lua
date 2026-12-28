@@ -15,7 +15,8 @@
 --
 -- Also writes <output-dir>/release-notes.md: the CHANGELOG.md section for
 -- the release label (falling back to the TOC version's section), used as
--- the GitHub release body. The file is only written when a section exists.
+-- the GitHub release body. A package with no section for the label
+-- (or the TOC version) aborts instead of shipping title-only notes.
 --
 -- Seed builds: the dev-only tools/seed-build switch file (created
 -- only when the maintainer explicitly states a beta build to
@@ -312,12 +313,15 @@ if notes == "" and releaseLabel ~= version then
     -- back to the base version's section.
     notes = changelogSection(changelog, version)
 end
-if notes ~= "" then
-    local nh = assert(io.open(outDir .. "/release-notes.md", "wb"))
-    nh:write(notes, "\n")
-    nh:close()
-    print("release notes: " .. outDir .. "/release-notes.md")
-end
+-- A release without a changelog section is a maintainer error, not
+-- a title-only release: fail the package instead of masking it.
+assert(notes ~= "", "no CHANGELOG.md section for " .. releaseLabel ..
+    (releaseLabel ~= version and " or " .. version or "") ..
+    "; add the section before releasing")
+local nh = assert(io.open(outDir .. "/release-notes.md", "wb"))
+nh:write(notes, "\n")
+nh:close()
+print("release notes: " .. outDir .. "/release-notes.md")
 
 print(string.format("packaged version %s (release %s): %d files -> %s%s",
     version, releaseLabel, #entries, zipPath, seedBuild and " [SEED BUILD]" or ""))
