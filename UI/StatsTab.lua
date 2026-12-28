@@ -17,11 +17,13 @@ local UI = NS.UI
 local CreateLabel = WidgetsMod.CreateLabel
 local AddHeader = WidgetsMod.AddHeader
 
--- The Stats tab. Two table columns (no charts: the harness frames have no
+-- The Stats tab. Table columns (no charts: the harness frames have no
 -- texture surface and text is the proven surface), each with a gold header
--- over a hairline divider. Left: the driver side (accepted
--- portals, confirmed earnings, reviews, muberEats). Right: the rider side
--- (requests, acceptances, spend, muberEats). Every stat row carries its own
+-- over a hairline divider. Mages see two columns: the driver side (accepted
+-- portals, confirmed earnings, reviews, muberEats) on the left and the
+-- rider side (requests, acceptances, spend, muberEats) on the right.
+-- Riders see only the rider column, widened to the full width, since a
+-- driver column can never gain rows for a non-mage. Every stat row carries its own
 -- icon in the column's left margin: the coin for gold amounts,
 -- the bundled star for reviews, the portal art for portal counts, the note
 -- for requests - and the per-city rows carry the city portal icons. The
@@ -55,47 +57,69 @@ end
 -- the tab and returns its content frame.
 function UI:BuildStatsTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
-    -- Two table columns (driver side left, rider side right); the pool is
-    -- fixed and RefreshStats shows or hides each label and coin as the row
-    -- list changes. The tab sits ahead of Network; the tab id stays
-    -- "stats", so selection and refresh dispatch are unchanged.
+    -- Table columns (driver side left, rider side right for mages); the
+    -- pool is fixed and RefreshStats shows or hides each label and coin
+    -- as the row list changes. The tab sits ahead of Network; the tab id
+    -- stays "stats", so selection and refresh dispatch are unchanged.
     local stats = addTab("stats", "Statistics", tabIcons.Stats)
     local modern = AppearanceMod.IsModern()
     local headerY, dividerY, firstRowY, linePitch = modern and -24 or -14, modern and -40 or -30, modern and -48 or -37, STATS_LINE_PITCH
+
+    -- The driver column is mage-only, decided at build time (class cannot
+    -- change during a session, the My Portals precedent). A rider-only
+    -- client builds just the rider column, widened into the driver slot.
+    local showProvider = UtilMod.IsMage()
+    self.statsShowProvider = showProvider
+    local columnKeys = showProvider and { "provider", "rider" } or { "rider" }
+    local function slotKey(key)
+        if key == "rider" and not showProvider then return "provider" end
+        return key
+    end
+    local function isFullWidth(key)
+        return key == "rider" and not showProvider
+    end
 
     -- gold column headers over hairline dividers, the same
     -- treatment the Find, My Portals and Favorites tables use. The side
     -- titles ("As a Driver" / "As a Rider") moved from the row pool into
     -- the headers.
     local columnX = modern and STATS_MODERN_COLUMN_X or STATS_COLUMN_X
-    self.statsHeaders = {
-        provider = AddHeader(stats, "As a Driver", columnX.provider, headerY, 300),
-        rider = AddHeader(stats, "As a Rider", columnX.rider, headerY, 300),
-    }
+    local dividerX = modern and STATS_MODERN_DIVIDER_X or STATS_COIN_X
+    self.statsHeaders = {}
+    for _, key in ipairs(columnKeys) do
+        self.statsHeaders[key] = AddHeader(stats, key == "provider" and "As a Driver" or "As a Rider",
+            columnX[slotKey(key)], headerY, 300)
+    end
     self.statsHeaderDividers = {}
-    for _, key in ipairs({ "provider", "rider" }) do
+    for _, key in ipairs(columnKeys) do
         local divider = stats:CreateTexture(nil, "ARTWORK")
         -- Inset 8px from each Modern card edge (provider card 12..616,
         -- rider card 632..1236) so the divider never runs past its
         -- card. Classic keeps its full 600px divider at the coin x.
-        divider:SetSize(modern and 588 or 600, 1)
+        -- A full-width rider column spans the whole tab instead.
+        divider:SetSize(isFullWidth(key) and (modern and 1208 or 1228) or (modern and 588 or 600), 1)
         -- The divider sits 16px below the header top edge (4px of clearance
         -- under the taller GameFontNormal header box), and the first data
         -- row starts 6px below the divider: the standard table gap.
-        divider:SetPoint("TOPLEFT", stats, "TOPLEFT", modern and STATS_MODERN_DIVIDER_X[key] or STATS_COIN_X[key], dividerY)
+        divider:SetPoint("TOPLEFT", stats, "TOPLEFT", dividerX[slotKey(key)], dividerY)
         local hairline = ThemeMod.Hairline()
         divider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.statsHeaderDividers[key] = divider
     end
 
-    self.statsLines = { provider = {}, rider = {} }
-    self.statsIcons = { provider = {}, rider = {} }
-    self.statsLineY = { provider = {}, rider = {} }
-    for _, key in ipairs({ "provider", "rider" }) do
+    self.statsLines = {}
+    self.statsIcons = {}
+    self.statsLineY = {}
+    for _, key in ipairs(columnKeys) do
+        self.statsLines[key] = {}
+        self.statsIcons[key] = {}
+        self.statsLineY[key] = {}
         for index = 1, STATS_LABELS_PER_COLUMN do
             local y = firstRowY - (index - 1) * linePitch
-            local label = CreateLabel(stats, "", columnX[key], y,
-                STATS_LABEL_WIDTH, "GameFontHighlight")
+            -- Full-width rows run to the tab's right margin (x=1240, a
+            -- 12px inset on both sides), like the ride-history rows.
+            local label = CreateLabel(stats, "", columnX[slotKey(key)], y,
+                isFullWidth(key) and (modern and 1202 or 1206) or STATS_LABEL_WIDTH, "GameFontHighlight")
             label:Hide()
             self.statsLines[key][index] = label
             self.statsLineY[key][index] = y
@@ -134,8 +158,12 @@ function UI:BuildStatsTab(addTab)
         self.statsExtraLines[index] = label
     end
     if modern then
-        WidgetsMod.CreateBoxedPanel(stats, 12, -12, 604, 320, nil)
-        WidgetsMod.CreateBoxedPanel(stats, 632, -12, 604, 320, nil)
+        if showProvider then
+            WidgetsMod.CreateBoxedPanel(stats, 12, -12, 604, 320, nil)
+            WidgetsMod.CreateBoxedPanel(stats, 632, -12, 604, 320, nil)
+        else
+            WidgetsMod.CreateBoxedPanel(stats, 12, -12, 1224, 320, nil)
+        end
         -- Ten rows at the 22px pitch run from -380 to -578; the card
         -- bottom at -608 leaves 16px below the last row (the old 200px
         -- card ended at -544, inside the eighth row).
@@ -232,11 +260,19 @@ function UI:RefreshStats()
         end
     end
 
-    -- Paint both columns from the pool: label text plus the row icon (a
-    -- texture path or an atlas name; neither hides the margin). Stat rows
-    -- sit on the text column past the icon margin; the icon-less per-city
-    -- subheader left-aligns with the icon column itself.
-    for _, column in ipairs({ { key = "provider", lines = providerLines }, { key = "rider", lines = riderLines } }) do
+    -- Paint the built columns from the pool: label text plus the row
+    -- icon (a texture path or an atlas name; neither hides the margin).
+    -- Stat rows sit on the text column past the icon margin; the
+    -- icon-less per-city subheader left-aligns with the icon column
+    -- itself. A rider-only build paints only the rider column, on the
+    -- driver slot's geometry.
+    local columns = {}
+    if self.statsShowProvider then
+        columns[#columns + 1] = { key = "provider", lines = providerLines }
+    end
+    columns[#columns + 1] = { key = "rider", lines = riderLines }
+    for _, column in ipairs(columns) do
+        local geometryKey = column.key == "rider" and not self.statsShowProvider and "provider" or column.key
         local pool = self.statsLines and self.statsLines[column.key]
         local icons = self.statsIcons and self.statsIcons[column.key]
         local ys = self.statsLineY and self.statsLineY[column.key]
@@ -246,14 +282,14 @@ function UI:RefreshStats()
                 if line then
                     local x
                     if line.icon or line.atlas then
-                        x = AppearanceMod.IsModern() and STATS_MODERN_COLUMN_X[column.key] or STATS_COLUMN_X[column.key]
+                        x = AppearanceMod.IsModern() and STATS_MODERN_COLUMN_X[geometryKey] or STATS_COLUMN_X[geometryKey]
                     elseif AppearanceMod.IsModern() then
                         -- Icon-less subheaders ("Per city:") start on
                         -- the divider line in Modern, not on the coin
                         -- margin left of it.
-                        x = STATS_MODERN_DIVIDER_X[column.key]
+                        x = STATS_MODERN_DIVIDER_X[geometryKey]
                     else
-                        x = STATS_COIN_X[column.key]
+                        x = STATS_COIN_X[geometryKey]
                     end
                     pool[index]:ClearAllPoints()
                     pool[index]:SetPoint("TOPLEFT", pool[index]:GetParent(), "TOPLEFT", x, ys[index])
@@ -285,9 +321,14 @@ function UI:RefreshStats()
         local ok, today = pcall(os.date, "%Y-%m-%d")
         local bucket = ok and MuberDB.statsByDay and MuberDB.statsByDay[today]
         if bucket then
-            extraLines[#extraLines + 1] = "Today: " .. tostring(bucket["provider.portals"] or 0) ..
-                " portals, " .. tostring(bucket["provider.gold"] or 0) .. "g, " ..
-                tostring(bucket["rider.requests"] or 0) .. " requests sent"
+            if self.statsShowProvider then
+                extraLines[#extraLines + 1] = "Today: " .. tostring(bucket["provider.portals"] or 0) ..
+                    " portals, " .. tostring(bucket["provider.gold"] or 0) .. "g, " ..
+                    tostring(bucket["rider.requests"] or 0) .. " requests sent"
+            else
+                extraLines[#extraLines + 1] = "Today: " ..
+                    tostring(bucket["rider.requests"] or 0) .. " requests sent"
+            end
         end
     end
     for _, request in ipairs((type(MuberDB) == "table" and MuberDB.outgoing) or {}) do

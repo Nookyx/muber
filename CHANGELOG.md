@@ -2,6 +2,9 @@
 
 ## 0.20.1-beta.9
 
+- On the Statistics tab, characters that cannot offer portals now see
+  only your rider history, stretched across the whole tab, instead of a
+  driver section that would always stay at zero.
 - Accepted rides stay on My Portals, grouped by destination, so you can
   see who you have promised a portal to and cast for the right city.
 - Each accepted ride shows the price to be paid and any Muber Eats

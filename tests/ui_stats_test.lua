@@ -282,3 +282,97 @@ T.test("Stats shows ride history but no On Muber directory entries", function()
     T.ok(not joined:find("On Muber", 1, true), "no On Muber directory entries render")
     T.clean(world)
 end)
+
+T.test("a non-mage sees no driver column and a full-width rider column", function()
+    local world = T.newWorld()
+    local client = world:addClient("G", { class = "Warrior", faction = "Alliance", db = {
+        stats = {
+            provider = { portals = 9, gold = 9, reviewsReceived = 9, reviewPoints = 45, muberEats = 9 },
+            rider = {
+                requests = 5, accepted = 3, gold = 4, muberEatsRequested = 2,
+                perCity = { SW = { requests = 4, accepted = 2, gold = 3 } },
+            },
+        },
+    } })
+    T.settle(world)
+    local ok, today = pcall(os.date, "%Y-%m-%d")
+    if ok then
+        client.env.MuberDB.statsByDay = { [today] = {
+            ["provider.portals"] = 3, ["provider.gold"] = 7, ["rider.requests"] = 2 } }
+    end
+    local ui = H.openWindow(client)
+    ui:SelectTab("stats")
+
+    T.eq(ui.statsHeaders.provider, nil, "no driver header for a non-mage")
+    T.eq(ui.statsHeaderDividers.provider, nil, "no driver divider for a non-mage")
+    T.eq(ui.statsLines.provider, nil, "no driver row pool for a non-mage")
+    T.eq(ui.statsIcons.provider, nil, "no driver icon pool for a non-mage")
+
+    T.eq(ui.statsHeaders.rider.text, "As a Rider", "the rider header remains")
+    T.eq(ui.statsHeaders.rider.points[1][4], 34, "the rider header takes the driver slot")
+    T.eq(ui.statsHeaders.rider.points[1][5], -14, "the rider header keeps the header row")
+    T.eq(ui.statsHeaderDividers.rider.width, 1228, "the rider divider spans the full width")
+    T.eq(ui.statsHeaderDividers.rider.points[1][4], 12, "the rider divider starts at the left margin")
+    T.eq(ui.statsHeaderDividers.rider.points[1][5], -30, "the rider divider keeps its row")
+    T.eq(ui.statsLines.rider[1].width, 1206, "the rider rows span to the right margin")
+    T.eq(ui.statsLines.rider[1].points[1][4], 34, "the rider rows take the driver slot")
+    T.eq(ui.statsLines.rider[6].points[1][4], 12, "the rider Per city subheader shares the icon margin")
+
+    local riderText = ""
+    for _, label in ipairs(ui.statsLines.rider) do
+        if label.text and label.text ~= "" then riderText = riderText .. "\n" .. label.text end
+    end
+    T.ok(riderText:find("Requests sent: 5", 1, true), "rider rows still render: " .. riderText)
+    T.ok(riderText:find("Acceptance rate: 60%", 1, true), "the rider rate renders: " .. riderText)
+    T.ok(riderText:find("Stormwind: 4 requests, 2 accepted,", 1, true), "rider city rows render: " .. riderText)
+
+    T.eq(ui.statsExtraLines[1].text, "Today: 2 requests sent",
+        "the Today line drops the driver half for a rider")
+    T.ok(ui.statsExtraLines[1].shown, "the Today line still shows")
+    T.clean(world)
+end)
+
+T.test("a Modern non-mage widens the rider column to the full card", function()
+    local world = T.newWorld()
+    local client = world:addClient("G", { class = "Warrior", db = {
+        settings = { appearance = "Modern" },
+        stats = { rider = { requests = 1, accepted = 1, gold = 1 } },
+    } })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    ui:SelectTab("stats")
+
+    T.eq(ui.statsHeaders.provider, nil, "no driver header for a Modern non-mage")
+    T.eq(ui.statsHeaders.rider.points[1][4], 38, "the Modern rider header takes the driver slot")
+    T.eq(ui.statsHeaderDividers.rider.width, 1208, "the Modern rider divider spans the full card")
+    T.eq(ui.statsHeaderDividers.rider.points[1][4], 20, "the Modern rider divider insets 8px from the card edge")
+    T.eq(ui.statsLines.rider[1].width, 1202, "the Modern rider rows span to the right margin")
+    T.eq(ui.statsLines.rider[1].points[1][4], 38, "the Modern rider rows take the driver slot")
+    T.eq(ui.statsLines.rider[6].points[1][4], 20, "the Modern rider subheader starts on the divider line")
+    T.clean(world)
+end)
+
+T.test("a mage who has never driven still sees the zeroed driver column", function()
+    local world = T.newWorld()
+    local client = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ok, today = pcall(os.date, "%Y-%m-%d")
+    if ok then
+        client.env.MuberDB.statsByDay = { [today] = {
+            ["provider.portals"] = 0, ["provider.gold"] = 0, ["rider.requests"] = 0 } }
+    end
+    local ui = H.openWindow(client)
+    ui:SelectTab("stats")
+
+    T.eq(ui.statsHeaders.provider.text, "As a Driver", "the driver header shows for a mage")
+    local providerText = ""
+    for _, label in ipairs(ui.statsLines.provider) do
+        if label.text and label.text ~= "" then providerText = providerText .. "\n" .. label.text end
+    end
+    T.ok(providerText:find("Accepted portals: 0", 1, true), "zeroed driver rows render: " .. providerText)
+    T.ok(providerText:find("Gold earned:", 1, true), "the gold row renders: " .. providerText)
+    T.ok(providerText:find("Reviews received: 0", 1, true), "the reviews row renders: " .. providerText)
+    T.eq(ui.statsExtraLines[1].text, "Today: 0 portals, 0g, 0 requests sent",
+        "the Today line keeps both halves for a mage")
+    T.clean(world)
+end)
