@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.1-beta.13
+
+- No player-visible changes: wording and internal naming were
+  aligned with the driver and rider terminology from the previous build.
+
 ## 0.20.1-beta.12
 
 - The tabs are now Request a Ride and Offer Rides, with Driver headers
