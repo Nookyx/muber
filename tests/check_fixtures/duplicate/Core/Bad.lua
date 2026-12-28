@@ -1,0 +1,3 @@
+local ADDON_NAME, NS = ...
+local Bad = NS.Module("Core.Bad", {})
+local value = 1

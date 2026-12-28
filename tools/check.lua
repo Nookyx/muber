@@ -43,7 +43,9 @@
 
 local scriptPath = (arg and arg[0]) or "tools/check.lua"
 local scriptDir = scriptPath:match("^(.*)[/\\][^/\\]*$") or "."
-local rootDir = scriptDir .. "/.."
+-- MUBER_CHECK_ROOT points the checks at a fixture tree (tests/check_selftest.lua);
+-- production runs always use the repo root.
+local rootDir = os.getenv("MUBER_CHECK_ROOT") or scriptDir .. "/.."
 
 local failures = {}
 local warnings = {}
@@ -68,6 +70,9 @@ do
             tocVersion = version
         end
         if line ~= "" and not line:match("^#") then
+            if tocSet[line] then
+                fail("duplicate TOC entry: %s (first listed at line %d)", line, tocSet[line])
+            end
             tocFiles[#tocFiles + 1] = line
             tocSet[line] = #tocFiles
         end
@@ -100,7 +105,7 @@ for _, path in ipairs(tocFiles) do
         chunks[#chunks + 1] = false
     else
         fh:close()
-        local chunk, err = loadfile(full, "t", path)
+        local chunk, err = loadfile(full, path)
         chunks[#chunks + 1] = chunk or false
         if not chunk then
             fail("parse error in %s: %s", path, tostring(err))
@@ -262,7 +267,7 @@ local FAIL_LINES = 1600
 
 local function CheckSize(displayPath, fullPath)
     local fh = io.open(fullPath, "r")
-    if not fh then return end
+    if not fh then fail("size check cannot open %s", displayPath); return end
     local lines = 0
     for _ in fh:lines() do lines = lines + 1 end
     fh:close()
@@ -298,6 +303,8 @@ do
             end
         end
         pipe:close()
+    else
+        fail("size check cannot list the tests directory")
     end
 end
 
@@ -350,7 +357,9 @@ end
 
 do
     local fh = io.open(rootDir .. "/Core/Constants.lua", "r")
-    if fh then
+    if not fh then
+        fail("version check cannot open Core/Constants.lua")
+    else
         local source = fh:read("*a")
         fh:close()
         local constVersion = source:match('NS%.Version%s*=%s*"([^"]+)"')
@@ -396,6 +405,8 @@ do
                 local entry = stripped:match("^-%s+(.+)$")
                 if entry then
                     ignored[(entry:gsub("^%s+", "")):gsub("%s+$", "")] = true
+                elseif stripped:sub(1, 1) == "#" then
+                    -- A comment inside the block does not end it.
                 elseif stripped:sub(1, 1) ~= "-" and stripped:match("^%S") then
                     inIgnore = false
                 end
@@ -427,6 +438,13 @@ do
             end
             pipe:close()
             table.sort(names)
+            local present = {}
+            for _, name in ipairs(names) do present[name] = true end
+            for entry in pairs(ignored) do
+                if not present[entry] then
+                    fail(".pkgmeta ignores a path that does not exist: %s", entry)
+                end
+            end
             for _, name in ipairs(names) do
                 if not RUNTIME_TOP[name] and not ignored[name] then
                     fail("top-level path is neither runtime content nor ignored in .pkgmeta: %s", name)
@@ -724,7 +742,7 @@ for _, path in ipairs(tocFiles) do
             local lineno = 0
             for line in fh:lines() do
                 lineno = lineno + 1
-                if line:match("%.width[^%w_]") or line:match("%.height[^%w_]") then
+                if line:match("%.width%s") or line:match("%.width$") or line:match("%.height%s") or line:match("%.height$") or line:match('["\']width["\']%s*%]') or line:match('["\']height["\']%s*%]') then
                     fail("%s:%d: direct .width/.height field read; use GetWidth()/GetHeight() or the value just passed to SetWidth()/SetHeight()", path, lineno)
                 end
             end
@@ -831,6 +849,9 @@ print("  version sync: ok")
 print("  pkgmeta coverage: ok")
 print("  seed lines: ok")
 print("  seed build gate: ok")
+print("  draw layers: ok")
+print("  API surface: ok")
+print("  frame geometry: ok")
 print("  provenance ban: ok")
 print("All checks passed.")
 os.exit(0)

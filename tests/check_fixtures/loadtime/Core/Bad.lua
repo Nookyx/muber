@@ -1,0 +1,3 @@
+local ADDON_NAME, NS = ...
+local value = GetTime()
+local Bad = NS.Module("Core.Bad", {})

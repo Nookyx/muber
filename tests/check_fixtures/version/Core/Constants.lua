@@ -1,0 +1,3 @@
+local ADDON_NAME, NS = ...
+local Constants = NS.Module("Core.Constants", {})
+NS.Version = "2.0.0"
