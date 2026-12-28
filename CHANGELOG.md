@@ -8,6 +8,10 @@
   both the driver's and the rider's side. Free rides show neither.
 - Clients on different versions will not see each other until both are
   updated.
+- When a driver accepts or declines your request, you hear a distinct
+  chime for each outcome, and the minimap button shows a clock while
+  your request waits and a checkmark once a ride is accepted. The
+  Settings tab lets you pick both sounds and turn the alerts off.
 
 ## 0.20.1-beta.13
 

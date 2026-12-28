@@ -359,3 +359,23 @@ the guard itself.
       then flips to Paid on both sides.
 - [ ] Completing a request that is still pending is impossible: the
       row shows Accept and Decline, not Complete.
+
+## 32. Rider accept/decline alerts and minimap badge (MUB-142, pending in-game)
+
+Combined with section 31: the same seed build carries both features.
+
+- [ ] Settings Behavior (any class, no portal spells needed): the
+      "Play a sound when a request is accepted or declined" row and
+      both kit pickers show, with the accept picker on Quest Complete
+      and the decline picker on Quest Failed. Picking a kit auditions
+      it and saves; each Play button replays its saved kit.
+- [ ] Minimap badge with seeded outgoing rides: clock while a ride is
+      pending, checkmark once accepted, hidden again after a ride is
+      declined or cancelled. Hovering the button counts pending and
+      accepted rides.
+- [ ] Badge clears when a ride completes: run the section 31
+      completion flow and confirm the checkmark disappears.
+- [ ] Turning the response-sound switch off silences both outcomes;
+      turning it back on restores them. (Two-client chime proof
+      needs a whisper-capable second client; blocked on the trial
+      account, so the offline tests carry the A/N round-trip.)
