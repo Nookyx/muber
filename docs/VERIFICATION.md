@@ -254,6 +254,8 @@ Record results below when run:
 
 | WoW Forever (Interface 16001), Muber 0.20.1-beta.14 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Pending clock confirmed: centered, amber, transparent. Accepted checkmark failed: natural 30x29 atlas size leaked top right past the border. Fixed to `BadgeSize` for both badges; checkmark re-proof outstanding. |
 
+| WoW Forever (Interface 16001), Muber 0.20.1-beta.14 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Checkmark at 14px confirmed inside the border but too small. Fixed to a dedicated 20px `AcceptedBadgeSize`, pending clock unchanged at 14px; re-proof outstanding. |
+
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -384,9 +386,10 @@ Combined with section 31: the same seed build carries both features.
       incoming): paste the Pending `/run` line alone and expect a
       small amber clock centered on the button (confirmed: centered,
       amber, transparent); paste the Accepted line and expect a
-      small green checkmark centered on the button, not leaking
-      past the ring, with a tooltip counting 1 pending, 1 accepted
-      (accepted half re-proof after the size fix).
+      green checkmark centered on the button, clearly larger than
+      the 14px clock and not leaking past the ring, with a tooltip
+      counting 1 pending, 1 accepted (accepted half re-proof after
+      the 20px size fix).
 - [x] Badge clears on outgoing status change: set the seeded
       outgoing ride to `Completed` (or empty `MuberDB.outgoing` with
       `/run MuberDB.outgoing={}; Muber.UI:Refresh()`) and confirm

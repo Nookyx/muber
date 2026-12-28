@@ -57,7 +57,8 @@ work for every class, not only Mages.
 4. **Minimap badge, status-computed.** A badge texture centered on
    the minimap button: an amber `perks-clock` atlas at `BadgeSize`
    while any outgoing record is `Pending` or `Queued`; checkmark
-   atlas, green, also at `BadgeSize` while any is `Accepted`; hidden
+   atlas, green, at `AcceptedBadgeSize` (20) while any is `Accepted`;
+   hidden
    otherwise. The clock art is neutral grey with a transparent
    background, so the amber tint reads amber. The first cut drew a
    natively green clock at natural size in the corner, leaking
@@ -141,6 +142,14 @@ leaked top right past the border. Fixed by drawing both badges
 at `BadgeSize` after an explicit `SetSize`, with `useAtlasSize`
 off. Outstanding: checkmark re-proof, plus the blocked
 two-client chime and non-Mage legs.
+
+## Playtest round 5 (0.20.1-beta.14 seed build)
+
+Confirmed: the checkmark at `BadgeSize` stays inside the border,
+but reads too small. Fixed by giving the accepted badge its own
+`AcceptedBadgeSize` of 20 while the pending clock stays at 14.
+Outstanding: checkmark re-proof, plus the blocked two-client
+chime and non-Mage legs.
 
 ## Gates
 
