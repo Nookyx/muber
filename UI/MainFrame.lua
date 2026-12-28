@@ -164,12 +164,14 @@ function UI:Rebuild()
 end
 
 -- Gold "(N)" counter beside the Offer Rides tab label: the number of
--- pending incoming requests. Updated on every refresh; the only hint that a
--- Mage has work to do, since the window always opens on Find.
+-- incoming requests still open, pending plus accepted. Accepted rides
+-- still need casting and payment, so both count as work to do.
+-- Updated on every refresh; the only hint that a Mage has work to do,
+-- since the window always opens on Find.
 function UI:RefreshBadge()
     local tab = self.tabs and self.tabs.portals
     if not tab or not tab.countLabel then return end
-    local count = #ServicesMod.PendingIncoming()
+    local count = #ServicesMod.PendingIncoming() + #ServicesMod.ActiveIncoming()
     if count > 0 then
         tab.countLabel:SetText("(" .. count .. ")")
         tab.countLabel:Show()

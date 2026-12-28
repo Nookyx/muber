@@ -32,7 +32,9 @@ this list is the contract the implementation follows.
 6. The Offer Rides requests section gets **Accepted / Pending
    section headers, Accepted first**, folded into this ticket.
    The now-redundant `"Accepted: "` row prefix is dropped
-   (confirmed). The section title keeps counting pending only.
+   (confirmed). The "Requests (N)" title row is dropped: the tab
+   counter carries the total (accepted plus pending) and the section
+   headers carry the breakdown.
 
 ## Requirement
 
@@ -238,8 +240,9 @@ The `"Accepted: "` prefix is dropped from `RequestLineText`
 (`UI/PortalsTab.lua:932`) and the name-button offset measurement
 (`UI/PortalsTab.lua:956-957`) no longer adds it; the `accepted`
 flag still drives Paid/Unpaid, Cancel/Complete vs Accept/Decline,
-and the `acceptedTotal` snapshot pricing. The title keeps
-counting pending only, so existing title tests are unchanged.
+and the `acceptedTotal` snapshot pricing. The `requestsTitle`
+label is removed entirely; the tab counter in `UI:RefreshBadge`
+counts accepted plus pending.
 
 ## Explicitly out of scope
 

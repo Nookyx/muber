@@ -177,7 +177,7 @@ T.test("My Portals portal block sits lower and the Offer/Price headers do not co
     T.eq(ui.portalHeaders[3].points[1][4], 288, "the Price header clears the Offer word")
     T.eq(ui.portalHeaders[3].width, 52, "the Price header carries roomier width")
     T.eq(ui.eatsHeaders[2].points[1][4], 762, "the Muber Eats Price header clears its Offer word")
-    T.eq(ui.requestScroll.points[1][5], -84, "the lowered block frees room for the requests scroll viewport")
+    T.eq(ui.requestScroll.points[1][5], -70, "the lowered block frees room for the requests scroll viewport")
     T.eq(ui.requestScroll.height, 12 * 28, "the viewport holds twelve rows at the 28px pitch")
     T.eq(ui.noteEdit.points[1][5], -581, "the driver note sits in the lowered block")
     T.clean(world)

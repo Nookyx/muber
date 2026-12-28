@@ -25,7 +25,7 @@ T.test("requests scroll: fourteen pending all get rows and the wheel reaches the
     for index = 1, 14 do injectRequest(client.env.MuberDB, "Customer " .. index) end
     ui:Refresh()
 
-    T.eq(ui.requestsTitle.text, "Requests (14)", "the title counts all fourteen")
+    T.eq(ui.requestSectionHeaders[1].text, "Pending (14)", "the Pending header counts all fourteen")
     T.ok(ui.requestScroll, "the requests band lives in a scroll frame")
     T.ok(ui.requestScroll.mouseWheelEnabled, "wheel dispatch is enabled once at creation")
     T.eq(#ui.requestRows, 14, "rows are created on demand for every pending request")
@@ -56,7 +56,7 @@ T.test("requests scroll: accepted lines count toward the scroll range", function
     for index = 1, 12 do injectRequest(client.env.MuberDB, "Pending " .. index) end
     ui:Refresh()
 
-    T.eq(ui.requestsTitle.text, "Requests (12)", "the title still counts pending only")
+    T.eq(ui.requestSectionHeaders[2].text, "Pending (12)", "the Pending header counts the twelve below the Accepted block")
     T.eq(#ui.requestRows, 15, "accepted and pending lines all get rows")
     T.eq(ui.requestSectionHeaders[1].text, "Accepted (3)", "the Accepted header leads the band")
     T.ok(ui.requestRows[1].label.text:find("Accepted 1", 1, true), "accepted lines still come first")

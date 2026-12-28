@@ -38,7 +38,7 @@ T.test("requests group under Accepted and Pending headers, Accepted first", func
         "the pending row sits under the Pending header")
     T.ok(not ui.requestRows[1].label.text:find("Accepted: ", 1, true),
         "accepted rows no longer carry the Accepted prefix")
-    T.eq(ui.requestsTitle.text, "Requests (1)", "the title still counts pending only")
+    T.eq(#ui.requestSectionHeaders, 2, "both headers carry the counts the old title carried")
     T.clean(world)
 end)
 

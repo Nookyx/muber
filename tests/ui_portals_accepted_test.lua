@@ -50,7 +50,7 @@ T.test("accepted rides stay visible, grouped by destination with price and eats"
     ui:Refresh()
 
     T.eq(#client.env.Muber.Services.ActiveIncoming(), 3, "the active reader returns all accepted rides")
-    T.eq(ui.requestsTitle.text, "Requests (0)", "no pending requests remain")
+    T.eq(ui.requestSectionHeaders[1].text, "Accepted (3)", "all three rides sit under the Accepted header")
 
     -- Grouped by destination: the two Stormwind riders sit together,
     -- ahead of the Ironforge rider, each with price, eats and total.

@@ -473,13 +473,14 @@ function UI:BuildPortalsTab(addTab)
         self.noteLabel:ClearAllPoints()
         self.noteLabel:SetPoint("LEFT", self.noteEdit, "LEFT", -84, 0)
 
-        -- Inbound requests get their own titled section in the band
-        -- under the header band, above the offer form: requests are
+        -- Inbound requests get their own section in the band under
+        -- the header band, above the offer form: requests are
         -- time-sensitive, so a driver answers them without scrolling
-        -- past the whole form. The scroll viewport is the former
-        -- twelve-row extent (12 * REQUEST_ROW_PITCH) starting at -84,
-        -- so the offer form below keeps the 6px gaps it had above the
-        -- old requests band; rows beyond the viewport scroll into view
+        -- past the whole form. No title row: the tab counter carries
+        -- the total and the Accepted and Pending section headers carry
+        -- the breakdown. The scroll viewport is the former twelve-row
+        -- extent (12 * REQUEST_ROW_PITCH) starting at -70, 14px below
+        -- the separator; rows beyond the viewport scroll into view
         -- (RefreshPortals sizes the scroll child to the entry count).
         local separator = portals:CreateTexture(nil, "ARTWORK")
         separator:SetSize(PORTAL_LIST_WIDTH, 1)
@@ -487,10 +488,9 @@ function UI:BuildPortalsTab(addTab)
         local hairline = ThemeMod.Hairline()
         separator:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.requestSeparator = separator
-        self.requestsTitle = CreateLabel(portals, "Requests (0)", 12, -62, 300, "GameFontNormal")
         local requestScroll = CreateFrame("ScrollFrame", nil, portals, "UIPanelScrollFrameTemplate")
         requestScroll:SetSize(PORTAL_LIST_WIDTH, 12 * REQUEST_ROW_PITCH)
-        requestScroll:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -84)
+        requestScroll:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -70)
         requestScroll:EnableMouseWheel(true)
         local requestScrollChild = CreateFrame("Frame", nil, requestScroll)
         requestScroll:SetScrollChild(requestScrollChild)

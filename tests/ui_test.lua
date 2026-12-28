@@ -482,7 +482,7 @@ T.test("the window content spans the full width", function()
     T.clean(world)
 end)
 
-T.test("the My Portals tab carries a gold (N) counter with the pending request count", function()
+T.test("the My Portals tab carries a gold (N) counter with the total request count", function()
     -- , feedback: the red corner badge read as an error state;
     -- the count now reads as a gold "(N)" beside the tab label instead.
     local world = T.newWorld()
@@ -491,7 +491,7 @@ T.test("the My Portals tab carries a gold (N) counter with the pending request c
     local ui = H.openWindow(client)
     local counter = ui.tabs.portals.countLabel
     T.ok(counter, "the counter exists")
-    T.ok(not counter.shown, "no counter with zero pending requests")
+    T.ok(not counter.shown, "no counter with zero requests")
 
     injectRequest(client.env.MuberDB, "Test B", "SW", 5)
     ui:Refresh()
@@ -502,13 +502,14 @@ T.test("the My Portals tab carries a gold (N) counter with the pending request c
     ui:Refresh()
     T.eq(tostring(counter.text), "(2)", "counter counts two pending requests")
 
-    -- Answering one drops the count back. (The accept flow itself is
-    -- covered end-to-end by the two-client round-trip test; here we only
-    -- need the DB state to change.)
+    -- Answering one keeps the count: accepted rides still need casting
+    -- and payment, so the tab counts accepted plus pending. (The accept
+    -- flow itself is covered end-to-end by the two-client round-trip
+    -- test; here we only need the DB state to change.)
     local pending = client.env.Muber.Services.PendingIncoming()
     pending[1].status = "Accepted"
     ui:Refresh()
-    T.eq(tostring(counter.text), "(1)", "counter drops after one request is answered")
+    T.eq(tostring(counter.text), "(2)", "counter keeps the total after one request is answered")
     T.clean(world)
 end)
 

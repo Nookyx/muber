@@ -13,18 +13,18 @@ local function injectRequest(db, rider, portalCode, price)
     }
 end
 
-T.test("incoming requests live in their own titled section", function()
-    -- The Accept/Decline pair answers inbound
-    -- requests under a "Requests (N)" title, N counting the pending ones,
-    -- separated from the services column by a hairline.
+T.test("incoming requests live in their own section under the separator", function()
+    -- The Accept/Decline pair answers inbound requests under the
+    -- Accepted and Pending section headers, separated from the services
+    -- column by a hairline. No title row: the tab counter carries the
+    -- total and the headers carry the breakdown.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("portals")
 
-    T.ok(ui.requestsTitle, "the requests section has a stored title")
-    T.eq(ui.requestsTitle.text, "Requests (0)", "the title counts pending requests")
+    T.eq(ui.requestsTitle, nil, "the requests section has no title row")
     T.ok(ui.requestSeparator and ui.requestSeparator.colorTexture, "a drawn separator marks the section")
 
     -- With no pending requests every pooled row is hidden.
@@ -32,11 +32,11 @@ T.test("incoming requests live in their own titled section", function()
         T.ok(not row.shown, "request row " .. index .. " hidden with no pending request")
     end
 
-    -- One pending request: the title counts it and the row appears with a
-    -- live Accept handler (wired per refresh, never by a stale index).
+    -- One pending request: the row appears under the Pending header with
+    -- a live Accept handler (wired per refresh, never by a stale index).
     injectRequest(client.env.MuberDB, "Test B", "SW", 5)
     ui:Refresh()
-    T.eq(ui.requestsTitle.text, "Requests (1)", "the title counts one pending request")
+    T.eq(ui.requestSectionHeaders[1].text, "Pending (1)", "the Pending header counts the request")
     T.ok(ui.requestRows[1].shown, "the request row appears")
     T.ok(ui.requestRows[1].label.text:find("Test B", 1, true), "the row names the rider")
     T.ok(ui.requestRows[1].label.text:find("|cff3FC7EB", 1, true), "the rider name rides in driver blue")
@@ -45,7 +45,7 @@ T.test("incoming requests live in their own titled section", function()
         rider = "Test C", portalCode = "IF", price = 0, status = "New", created = 0, muberEats = "FW",
     }
     ui:Refresh()
-    T.eq(ui.requestsTitle.text, "Requests (2)", "the title counts both pending requests")
+    T.eq(ui.requestSectionHeaders[1].text, "Pending (2)", "the Pending header counts both requests")
     T.ok(ui.requestRows[2].label.text:find("+ food", 1, true), "the row names the food")
     T.ok(ui.requestRows[2].label.text:find("+ water", 1, true), "the row names the water")
     T.ok(ui.requestRows[2].label.text:find("FREE", 1, true), "unpriced eats render free")
@@ -92,19 +92,16 @@ T.test("Requests fills the band below a full-width separator", function()
     ui:SelectTab("portals")
 
     -- The separator moved below the note row and spans the content; the
-    -- title sits under it; the scroll viewport starts at -84 with the 28px
-    -- pitch and its twelve-row extent ends well inside the resized content
-    -- bottom. opened the note-row-to-separator gap to 6px; the separator,
-    -- title and viewport rise 8px with the note row's smaller icons (the note
+    -- scroll viewport starts at -70 with the 28px pitch and its twelve-row
+    -- extent ends well inside the resized content bottom. opened the
+    -- note-row-to-separator gap to 6px; the separator and viewport rise
+    -- 8px with the note row's smaller icons (the note
     -- icon's bottom edge now ends 8px higher) so the 6px note-to-separator
-    -- gap holds, keeping the 6px separator-to-title and the 22px title-to-row
-    -- gaps.
+    -- gap holds, keeping the 14px separator-to-viewport gap.
     T.eq(ui.requestSeparator.points[1][4], 12, "the separator spans the content from the left margin")
     T.eq(ui.requestSeparator.points[1][5], -56, "the separator sits 6px below the header band")
     T.eq(ui.requestSeparator.width, 1228, "the separator is full width")
-    T.eq(ui.requestsTitle.points[1][4], 12, "the title sits on the left margin")
-    T.eq(ui.requestsTitle.points[1][5], -62, "the title sits 6px below the separator")
-    T.eq(ui.requestScroll.points[1][5], -84, "the scroll viewport starts below the title")
+    T.eq(ui.requestScroll.points[1][5], -70, "the scroll viewport starts below the separator")
     T.eq(ui.requestScroll.height, 12 * 28, "the viewport holds twelve rows")
     injectRequest(client.env.MuberDB, "Test B", "SW", 5)
     injectRequest(client.env.MuberDB, "Test C", "SW", 5)
@@ -125,7 +122,7 @@ T.test("requests beyond the viewport render as real rows, not a collapse line", 
         injectRequest(client.env.MuberDB, "Customer " .. index, "SW", 5)
     end
     ui:Refresh()
-    T.eq(ui.requestsTitle.text, "Requests (14)", "the title counts all fourteen")
+    T.eq(ui.requestSectionHeaders[1].text, "Pending (14)", "the Pending header counts all fourteen")
     T.eq(#ui.requestRows, 14, "every pending request gets a row")
     for index, row in ipairs(ui.requestRows) do
         T.ok(row.shown, "row " .. index .. " shows")
@@ -137,7 +134,7 @@ T.test("requests beyond the viewport render as real rows, not a collapse line", 
     client.env.MuberDB.incoming[13].status = "Declined"
     client.env.MuberDB.incoming[14].status = "Declined"
     ui:Refresh()
-    T.eq(ui.requestsTitle.text, "Requests (12)", "the title recounts the pending twelve")
+    T.eq(ui.requestSectionHeaders[1].text, "Pending (12)", "the Pending header recounts the twelve")
     T.ok(ui.requestRows[12].accept.shown, "the twelfth row shows Accept again")
     T.ok(not ui.requestRows[13].shown, "the spare thirteenth row hides")
     T.clean(world)

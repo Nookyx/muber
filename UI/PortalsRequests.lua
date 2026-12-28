@@ -135,7 +135,8 @@ local function OpenDeclineMenu(row, item)
 end
 
 function UI:RefreshPortalsRequests(ShowWhenFree)
-    -- Requests section: title carries the pending count; rows keep the
+    -- Requests section: the Accepted and Pending headers carry the
+    -- counts (the tab counter carries the total); rows keep the
     -- per-refresh wiring of the click handlers (no stale row index).
     -- Accepted lines come first, grouped by destination (one line per
     -- rider, so price and eats stay per rider), then pending requests:
@@ -162,8 +163,6 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
     for _, request in ipairs(pending) do
         entries[#entries + 1] = { accepted = false, request = request }
     end
-    self.requestsTitle:SetText("Requests (" .. pendingCount .. ")")
-
     -- One line shape for pending and accepted rides: rider, destination,
     -- portal price, each booked Muber Eats with its price, and the
     -- total. Accepted lines price from the acceptance snapshot (the

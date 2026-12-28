@@ -382,17 +382,24 @@ Combined with section 31: the same seed build carries both features.
 
 ## 34. Find sorting and requests grouping (MUB-143, pending in-game)
 
-- [ ] Request a Ride with seeded listings: a second row under the
-      filters carries a Sort dropdown and the Favorites first checkbox.
+- [x] With Favorites first checked, a favorited driver leads only
+      its own zone block: a favorited Elsewhere driver does not jump
+      above a non-favorite In your zone driver. Confirmed in
+      0.20.1-beta.16.
+- [x] Offer Rides with seeded pending requests: accepting one shows
+      an Accepted (1) header above it and a Pending header above the
+      rest, with no "Accepted: " prefix on the row. With only pending
+      requests, only the Pending header shows. Confirmed in
+      0.20.1-beta.16.
+- [ ] Request a Ride with seeded listings: the filter row, sort row
+      and Scan button sit one pitch closer to the tabs, with 4px more
+      air between the filter and sort rows; the sort row reads "Sort:".
       Picking Cheapest, Highest rated, then Name reorders drivers
       inside the In your zone and Elsewhere blocks (here group always
       first); unrated drivers sort last under Highest rated. The pick
-      survives /reload.
-- [ ] With Favorites first checked, a favorited driver leads only
-      its own zone block: a favorited Elsewhere driver does not jump
-      above a non-favorite In your zone driver.
-- [ ] Offer Rides with seeded pending requests: accepting one shows
-      an Accepted (1) header above it and a Pending header above the
-      rest, with no "Accepted: " prefix on the row. With only pending
-      requests, only the Pending header shows; the title still counts
-      pending only.
+      survives /reload. The In your zone only and Favorites first
+      labels sit vertically centred on their checkboxes.
+- [ ] Offer Rides: the Requests title row is gone; the band starts
+      directly under the separator with Accepted / Pending headers.
+      The Offer Rides tab counter shows the total (accepted plus
+      pending), including when only accepted rides remain.
