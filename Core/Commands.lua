@@ -91,7 +91,7 @@ local function HandleSlashCommand(input)
     elseif command == "paid" then
         ServicesMod.SetFree(false)
     elseif command == "price" then
-        local destination, amount = rest:match("^(.-)%s+(%d+)$")
+        local destination, amount = rest:match("^(.-)%s+(%d*%.?%d+)$")
         if destination and amount then
             local portal = ResolvePortal(destination)
             if portal then

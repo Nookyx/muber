@@ -49,6 +49,12 @@ T.test("/muber price sets default and per-destination prices", function()
     client.env.SlashCmdList.MUBER("price stormwind 3")
     T.eq(client.env.MuberDB.prices.SW, 3)
 
+    client.env.SlashCmdList.MUBER("price 0.50")
+    T.eq(client.env.MuberDB.defaultPrice, 0.5, "decimal default price accepted")
+
+    client.env.SlashCmdList.MUBER("price stormwind 1.25")
+    T.eq(client.env.MuberDB.prices.SW, 1.25, "decimal per-destination price accepted")
+
     client.env.SlashCmdList.MUBER("price nowhere 3")
     T.ok(#textsContaining(world, "Unknown portal destination") > 0, "unknown destination reported")
     T.clean(world)
