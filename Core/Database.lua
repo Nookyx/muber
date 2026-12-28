@@ -173,6 +173,23 @@ function Database.Initialize()
         if type(request) == "table" and request.status == "Pending" then request.status = "Expired" end
     end
 
+    -- NS.State inventory: runtime-only session state, reset here on
+    -- login (the single reset site; nothing else clears keys). Keys
+    -- are owned by the module that writes them, not shared:
+    --   listings (Find) - seeded by Core.Seed, replaced by beacons
+    --   riders (Beacons) - last beacon rider set
+    --   presence (Presence) - hello/heartbeat liveness by name key
+    --   moneyWatch (Bookings) - payment baseline, set once lazily
+    --     at first money watch, not reset here
+    --   initialized, validAddonMessages, incomingStats,
+    --   selfEchoStats, channelOthersAt, offlineEvents - Inbox
+    --   diagnostics counters and last-seen stamps
+    --   secretSystemMessages, secretNotFoundSuspected,
+    --   systemMessagesSeen, notFoundPatternUnmatched,
+    --   notFoundExtractFailed, notFoundWhisperMissing,
+    --   notFoundWhisperStale, notFoundSuspectStreak,
+    --   notFoundSuspectUntil, systemLineLog - NotFound correlation
+    --   diagnostics and suspect streak state
     NS.State = NS.State or {}
     NS.State.listings = {}
     NS.State.initialized = true
