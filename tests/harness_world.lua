@@ -175,10 +175,23 @@ function frameMeta:SetColorTexture(...)
 end
 function frameMeta:SetTexture(path) self.texture = path end
 function frameMeta:SetTexCoord(...) self.texCoords = { ... } end
-function frameMeta:SetAtlas(atlas)
+-- Atlas natural sizes for the atlases the addon draws, from the
+-- Forever atlas index. With useAtlasSize the client resizes the
+-- texture to the atlas, so the fake must too: a caller that later
+-- swaps to a solid fill without resetting the size keeps the
+-- oversized texture in the real client, and only a size-modeling
+-- fake can catch that.
+local ATLAS_SIZES = {
+    ["checkmark-minimal"] = { 30, 29 },
+    ["clock-icon"] = { 32, 32 },
+}
+function frameMeta:SetAtlas(atlas, useAtlasSize)
     self.atlas = atlas
     -- Atlas art replaces any solid fill on the same texture.
     self.colorTexture = nil
+    if useAtlasSize and ATLAS_SIZES[atlas] then
+        self.width, self.height = ATLAS_SIZES[atlas][1], ATLAS_SIZES[atlas][2]
+    end
 end
 function frameMeta:SetNormalAtlas(atlas) self.normalAtlas = atlas end
 function frameMeta:RegisterForClicks(...) self.clicksRegistered = { ... } end

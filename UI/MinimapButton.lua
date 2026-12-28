@@ -50,15 +50,17 @@ end
 -- The icon stays 100% visible; the "not offering" alpha dimming is
 -- removed and the online state stays communicated by the tooltip and
 -- the frame's status line. The response badge mirrors the outgoing
--- lifecycle: a solid amber dot while a request waits (Pending or
+-- lifecycle: an amber clock while a request waits (Pending or
 -- Queued), a green checkmark while a ride is Accepted, and nothing
 -- once the record leaves those states (Declined, Cancelled, Expired,
--- or Completed). The dot has no atlas art to tint or size wrongly;
--- the checkmark atlas is the one confirmed badge shape. The state is
--- derived from MuberDB.outgoing on every Refresh, so a completion or
--- cancel clears the badge with no extra bookkeeping. Refresh runs
--- from UI:Refresh before its lockdown deferral, so the badge
--- mutation gates on CanMutateUI and defers while locked.
+-- or Completed). The accepted checkmark draws at its natural atlas
+-- size, so the pending clock resets the size first and draws at
+-- BadgeSize: a size left over from the checkmark would cover the
+-- button. The state is derived from MuberDB.outgoing on every
+-- Refresh, so a completion or cancel clears the badge with no extra
+-- bookkeeping. Refresh runs from UI:Refresh before its lockdown
+-- deferral, so the badge mutation gates on CanMutateUI and defers
+-- while locked.
 function MinimapButton:Refresh()
     local badge = self.badge
     if not badge then return end
@@ -90,13 +92,17 @@ function MinimapButton:Refresh()
             badge:SetVertexColor(0.4, 1, 0.4, 1)
         end
     else
-        -- The solid dot replaces any atlas art; reset the vertex tint
-        -- first so the accepted green cannot tint the amber fill.
-        if type(badge.SetVertexColor) == "function" then
-            badge:SetVertexColor(1, 1, 1, 1)
+        -- The clock replaces the checkmark at BadgeSize, never at
+        -- the checkmark's natural size: SetSize first, then the
+        -- atlas without useAtlasSize so the size stays put.
+        if type(badge.SetSize) == "function" then
+            badge:SetSize(layout.BadgeSize, layout.BadgeSize)
         end
-        if type(badge.SetColorTexture) == "function" then
-            badge:SetColorTexture(1, 0.82, 0, 1)
+        if type(badge.SetAtlas) == "function" then
+            badge:SetAtlas(layout.PendingAtlas, false)
+        end
+        if type(badge.SetVertexColor) == "function" then
+            badge:SetVertexColor(1, 0.82, 0, 1)
         end
     end
     badge:Show()
@@ -269,8 +275,8 @@ function MinimapButton:Ensure()
 
     -- The response badge: a decorative corner indicator, not a
     -- control, so it overlaps the ring by design. Refresh() swaps
-    -- it between the pending amber dot and the accepted checkmark
-    -- and hides it when no ride is waiting or accepted.
+    -- it between the pending clock and the accepted checkmark and
+    -- hides it when no ride is waiting or accepted.
     local badge = button:CreateTexture(nil, "OVERLAY")
     badge:SetSize(layout.BadgeSize, layout.BadgeSize)
     badge:SetPoint("TOPRIGHT", button, "TOPRIGHT", -3, -3)

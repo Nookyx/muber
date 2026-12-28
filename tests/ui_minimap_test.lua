@@ -454,9 +454,11 @@ T.test("the minimap badge shows pending, then accepted, then hides on completion
     db.outgoing = { { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending", created = 0 } }
     badgeState(client)
     T.eq(badge.shown, true, "pending shows the badge")
-    T.eq(badge.atlas, nil, "pending uses no atlas art")
-    T.eq(badge.colorTexture[1], 1, "pending is a solid amber dot")
-    T.eq(badge.colorTexture[2], 0.82, "pending dot keeps the amber green")
+    T.eq(badge.atlas, client.env.Muber.MinimapLayout.PendingAtlas, "pending wears the clock atlas")
+    T.eq(badge.vertexColor[1], 1, "pending is amber")
+    T.eq(badge.vertexColor[2], 0.82, "pending keeps the amber green")
+    T.eq(badge.width, client.env.Muber.MinimapLayout.BadgeSize, "pending stays at badge size")
+    T.eq(badge.height, client.env.Muber.MinimapLayout.BadgeSize, "pending stays at badge height")
 
     db.outgoing[1].status = "Accepted"
     badgeState(client)
@@ -489,8 +491,10 @@ T.test("accepted wins over pending and decline or cancel hides the badge", funct
 
     db.outgoing[2].status = "Declined"
     badgeState(client)
-    T.eq(badge.colorTexture[1], 1,
-        "declining the accepted ride falls back to the pending dot")
+    T.eq(badge.atlas, client.env.Muber.MinimapLayout.PendingAtlas,
+        "declining the accepted ride falls back to the pending clock")
+    T.eq(badge.width, client.env.Muber.MinimapLayout.BadgeSize,
+        "falling back from the accepted atlas resets the badge size")
 
     db.outgoing[1].status = "Cancelled"
     badgeState(client)

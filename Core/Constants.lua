@@ -149,9 +149,12 @@ NS.MinimapLayout = {
                           -- stays 20px, so the icon fills it exactly
     PressedIconSize = 18, -- LibDBIcon-style press shrink while held, same 2px
                           -- step as the FDJ recipe
-    -- Response badge on the corner of the button: a solid dot while
-    -- a request waits, a checkmark while a ride is accepted.
+    -- Response badge on the corner of the button: a clock while a
+    -- request waits, a checkmark while a ride is accepted. Both
+    -- atlases have transparent backgrounds; the pending clock is
+    -- drawn at BadgeSize, never at its natural 32px.
     BadgeSize = 14,
+    PendingAtlas = "clock-icon",
     AcceptedAtlas = "checkmark-minimal",
 }
 
