@@ -265,7 +265,8 @@ function Widgets.AddHeader(parent, text, x, y, width)
         return label
     end
     local label = Widgets.CreateLabel(parent, text, x, y, width, "GameFontNormal")
-    label:SetTextColor(unpack(ThemeMod.Gold()))
+    local gold = ThemeMod.Gold()
+    label:SetTextColor(gold[1], gold[2], gold[3])
     return label
 end
 

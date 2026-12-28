@@ -470,7 +470,8 @@ function UI:RefreshFind()
         local header = self.findSectionHeaders[index]
         if not header then
             header = CreateLabel(self.mageScrollChild, "", 0, 0, LIST_WIDTH, "GameFontNormal")
-            header:SetTextColor(unpack(ThemeMod.Gold()))
+            local gold = ThemeMod.Gold()
+            header:SetTextColor(gold[1], gold[2], gold[3])
             self.findSectionHeaders[index] = header
         end
         return header

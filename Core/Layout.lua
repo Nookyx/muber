@@ -33,6 +33,10 @@ Layout.FindPortalColX, Layout.FindPortalIconSize, Layout.FindCellPitch = 448, 20
 Layout.FindNoteColX, Layout.FindNoteColWidth = 766, 322
 Layout.FindRequestBoxTop, Layout.FindRequestBoxHeight = -454, 180
 
+-- Favorites rows: roomier than Find rows so the presence circle,
+-- name, note and rating read at a glance.
+Layout.FavoritesRowPitch, Layout.FavoritesRowHeight = 46, 42
+
 -- Merged geometry table for one appearance. The Layout.* constants
 -- above stay the Default source; Geometry() copies them into a fresh
 -- table and applies the Modern deltas. My Portals, Statistics and
@@ -58,8 +62,8 @@ function Layout.Geometry(appearance)
         FindSectionPitch = Layout.FindSectionPitch,
         FindRequestCardTop = Layout.FindRequestBoxTop,
         FindRequestCardHeight = Layout.FindRequestBoxHeight,
-        FavoritesRowPitch = 46,
-        FavoritesRowHeight = 42,
+        FavoritesRowPitch = Layout.FavoritesRowPitch,
+        FavoritesRowHeight = Layout.FavoritesRowHeight,
     }
     if modern then
         g.ContentLeft, g.ContentTop = 16, -100
@@ -74,7 +78,6 @@ function Layout.Geometry(appearance)
         -- the manual note. The list width leaves the 16px
         -- scrollbar inside the 1280 window (16 + 12 + 1228 + 16).
         g.FindListWidth, g.FindViewport = 1228, 302
-        g.FindRowPitch, g.FindRowHeight = 30, 26
         g.FindRequestCardTop, g.FindRequestCardHeight = 492, 196
         g.FavoritesRowPitch, g.FavoritesRowHeight = 48, 44
     end
