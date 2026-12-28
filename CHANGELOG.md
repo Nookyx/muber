@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.1-beta.8
+
+- You will see a new portal swirl in the addon list, in the window title
+  bar, on the minimap button, and on the My Portals tab.
+- The title-bar icon in the Classic appearance and the minimap button are
+  a little smaller, so they sit comfortably in their header and ring.
+
 ## 0.20.1-beta.7
 
 - The hidden rune motif behind the window is removed; the window
