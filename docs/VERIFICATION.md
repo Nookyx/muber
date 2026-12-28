@@ -4,14 +4,16 @@ Manual verification steps for MUBER on **WoW Forever** (Interface 16001, Classic
 content on the modern Midnight-engine client). Run through this after any change
 to networking, protocol, or UI code.
 
-When a ticket closes, its proof rows are deleted (git history retains them)
-and its durable facts move to `docs/specs/KNOWLEDGE.md` (per the
-`muber-issues` skill §3), so the live checklist holds only items still
-awaiting a session. The results table at the bottom records each
-session's outcome.
+Proof rows leave the live checklist as they are confirmed: rows for
+closed tickets are deleted (git history retains them) and a section
+whose last unchecked row is resolved is deleted in the same commit,
+whether or not its ticket closes; durable facts move to
+`docs/specs/KNOWLEDGE.md` (per the `muber-issues` skill §3). The live
+checklist holds only items still awaiting a session. The results table
+at the bottom records each session's outcome.
 
-Closed proof sections are removed as their tickets close; section
-numbers are stable and may gap. The results table below still
+Closed proof sections are removed as their last row is confirmed;
+section numbers are stable and may gap. The results table below still
 references original section numbers for past sessions.
 
 Recommended setup:

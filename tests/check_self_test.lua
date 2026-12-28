@@ -57,3 +57,7 @@ end)
 T.test("check.lua catches a Lua parse error", function()
     expectFailure("parse", "parse error")
 end)
+
+T.test("check.lua catches an all-checked verification section", function()
+    expectFailure("allchecked", "is all checked")
+end)

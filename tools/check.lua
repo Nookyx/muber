@@ -42,7 +42,10 @@
 -- stays one contiguous block of equal-width rows, one outcome line
 -- per session (no blank-line splits, no narrative-length rows);
 -- the full session narrative lives in git history, not in the table
---
+-- 16. verification sections: no `## N.` section in docs/VERIFICATION.md
+-- may have every checkbox checked; an all-checked section is deleted
+-- in the same commit that resolves its last row (muber-playtest §5),
+-- whether or not its ticket closes
 -- Usage: lua5.1 tools/check.lua (run from anywhere; paths resolve from the script)
 
 local scriptPath = (arg and arg[0]) or "tools/check.lua"
@@ -882,6 +885,47 @@ do
 end
 
 -- ---------------------------------------------------------------------------
+-- 16. Verification sections: no all-checked section survives
+-- ---------------------------------------------------------------------------
+-- The live checklist holds only items still awaiting a session. A
+-- section whose every checkbox is checked is dead weight: it leaves in
+-- the same commit that ticks its last row, whether or not its ticket
+-- closes, so the next round never re-proves it. Without this gate the
+-- section survives by inertia whenever the ticking session closes no
+-- ticket. Numbered-prose sections carry no checkboxes and stay under
+-- the same rule by hand (muber-playtest §5).
+
+do
+    local path = rootDir .. "/docs/VERIFICATION.md"
+    local fh = io.open(path, "r")
+    if not fh then
+        fail("verification sections check cannot open %s", path)
+    else
+        local section, checked, unchecked = nil, 0, 0
+        local function flush()
+            if section and checked > 0 and unchecked == 0 then
+                fail("docs/VERIFICATION.md: %q is all checked (%d rows); delete the section in the same commit that resolved its last row (muber-playtest skill §5)", section, checked)
+            end
+        end
+        for line in fh:lines() do
+            if line:match("^## %d+%.") then
+                flush()
+                section, checked, unchecked = line, 0, 0
+            elseif line:sub(1, 1) == "#" then
+                flush()
+                section = nil
+            elseif section and line:sub(1, 5) == "- [x]" then
+                checked = checked + 1
+            elseif section and line:sub(1, 5) == "- [ ]" then
+                unchecked = unchecked + 1
+            end
+        end
+        flush()
+        fh:close()
+    end
+end
+
+-- ---------------------------------------------------------------------------
 -- Report
 -- ---------------------------------------------------------------------------
 
@@ -917,5 +961,6 @@ print("  API surface: ok")
 print("  frame geometry: ok")
 print("  provenance ban: ok")
 print("  verification table: ok")
+print("  verification sections: ok")
 print("All checks passed.")
 os.exit(0)

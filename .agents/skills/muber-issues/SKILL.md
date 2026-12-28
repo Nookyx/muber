@@ -104,7 +104,10 @@ The overview lives in `docs/specs/README.md`; the code rules live in
   4. Confirm `CHANGELOG.md` covers the behavior change (AGENTS.md git
      rules).
   5. Delete the ticket's proof rows from the live `docs/VERIFICATION.md`
-     (and the whole checklist section when its last open ticket closes).
+     (and the whole checklist section when its last unchecked row is
+     resolved; section deletion follows the all-checked rule in
+     `muber-playtest` §5 and `tools/check.lua` check 16, and does not
+     itself close the ticket).
      Do not write history files: git history retains the deleted text,
      the results table records the session outcome, and durable
      facts live in `docs/specs/KNOWLEDGE.md` (step 3). The live

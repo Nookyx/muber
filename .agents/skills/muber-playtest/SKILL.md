@@ -274,8 +274,9 @@ When the user reports what they saw:
   "non-trial second account available"). The full session narrative
   stays in git history, not in the table: keep rows short and the
   table contiguous, or `tools/check.lua` check 15 fails.
-- Check the checklist rows the session exercised: tick what passed, and if
-  a row is now obsolete because its ticket closed, prune it per §5.
+- Check the checklist rows the session exercised: tick what passed, then
+  run §5 whether or not a ticket closed this round: prune rows for
+  tickets that closed, and delete any section left all-checked.
 
 ## 5. Obsolete-row pruning
 
@@ -285,21 +286,30 @@ After every round, remove what recent fixes superseded:
   `muber-issues` §3 step 5 (deleted at close, not left as dead
   checkboxes). Unchecked rows for tickets that are confirmed gone prune
   the same way; the confirmation belongs in the results-table row.
-- A whole checklist section is deleted when its last unchecked row is
-  resolved and every ticket it references is closed. Never leave an
-  all-checked section live, and never renumber the surviving sections:
-  the pointers in the tracker, the results table and KNOWLEDGE.md are
-  stable. Git history retains the deleted text; do not write history
-  files.
+- A whole checklist section is deleted in the same commit that
+  resolves its last unchecked row. Ticket closure stays gated on user
+  confirmation (`muber-issues` §3); section deletion is housekeeping,
+  not closure, so a section can leave while its ticket stays
+  `awaiting confirmation` for a leg that is no longer a checklist row.
+  Never leave an all-checked section live, and never renumber the
+  surviving sections: the pointers in the tracker, the results table
+  and KNOWLEDGE.md are stable. `tools/check.lua` check 16 fails on an
+  all-checked section, so the deletion cannot slip a round. Git
+  history retains the deleted text; do not write history files.
+- Numbered-prose sections (no checkboxes) are deleted the same way
+  once every numbered item is confirmed; a partially confirmed item
+  stays, with its unblock condition in the item text. Check 16 cannot
+  see these, so §5 is the only guard for them.
 - Notes that promise a re-run that already happened ("awaits the re-run
   after ..."), or point at a procedure that moved or a spec deleted with
   its closed ticket.
 - Tracker sentences that flag a decision the user already made.
 
 Keep: blocked rows with their unblock conditions, checked rows for tickets
-still awaiting confirmation, and anything still awaiting a session. The
-live file holds only open items; the results table is the index of what
-passed (one outcome line per session, full narratives in git history).
+still awaiting confirmation while the section still has an unchecked row,
+and anything still awaiting a session. The live file holds only open
+items; the results table is the index of what passed (one outcome line
+per session, full narratives in git history).
 
 ## 6. After the round
 
