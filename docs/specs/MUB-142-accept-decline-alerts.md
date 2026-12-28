@@ -148,8 +148,15 @@ two-client chime and non-Mage legs.
 Confirmed: the checkmark at `BadgeSize` stays inside the border,
 but reads too small. Fixed by giving the accepted badge its own
 `AcceptedBadgeSize` of 20 while the pending clock stays at 14.
-Outstanding: checkmark re-proof, plus the blocked two-client
-chime and non-Mage legs.
+
+## Playtest round 6 (0.20.1-beta.14 seed build)
+
+Confirmed: the checkmark at `AcceptedBadgeSize` (20), centered
+and inside the ring, with the 1 pending, 1 accepted tooltip.
+Every single-client section 32 row is now confirmed. Outstanding:
+only the blocked two-client chime leg (switch-off silence and
+restore) and the non-Mage rider leg, both needing a
+whisper-capable second client.
 
 ## Gates
 
