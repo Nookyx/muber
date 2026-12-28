@@ -248,6 +248,8 @@ Record results below when run:
 
 | WoW Forever (Interface 16001), Muber 0.20.1-beta.14 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | Whisper-by-name confirmed: on request rows the mage name whispers on left-click and opens the Whisper popup on right-click, and on Favorites the name whispers on left-click and opens the Whisper popup on right-click. Section 32 (MUB-142) not run this session. |
 
+| WoW Forever (Interface 16001), Muber 0.20.1-beta.14 (local seed build). Client A (Tinks-Ashbourne): level 38 Horde Mage, no portal spells learned. Client B: trial account. | Partial pass | MUB-142 section 32: Settings subrows and Quest Abandoned Play confirmed; accepted checkmark and tooltip counts confirmed; badge clears on empty outgoing and re-seeds at 1 pending, 15 accepted. Pending badge failed: solid amber square covering the button (size left over from the accepted atlas). MUB-139 section 31: 4a pending has no Complete, 4b paid Accepted shows Unpaid and Complete removes the row, 4c free ride shows no marker and completes. Blocked unchanged: 4d rider-side completion and Paid flip, two-client accept/decline chime, non-Mage rider leg (B trial restriction). |
+
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -352,21 +354,23 @@ the guard itself.
 
 ## 31. Ride completion and Paid/Unpaid markers (MUB-139, pending in-game)
 
-- [ ] Driver clicks Complete on an accepted ride in Offer Rides: both
-      sides read `Completed`, the ride leaves the driver's active list,
-      and the rider's rate row offers that ride.
-- [ ] A free (price 0) ride completes with no money change, and its
+- [ ] Driver clicks Complete on an accepted ride in Offer Rides: the
+      driver side is confirmed (row leaves the active list); both sides
+      reading `Completed` and the rider's rate row stay blocked on a
+      whisper-capable second client.
+- [x] A free (price 0) ride completes with no money change, and its
       row shows no Paid or Unpaid marker.
-- [ ] A paid ride reads Unpaid on both sides until the trade lands,
-      then flips to Paid on both sides.
-- [ ] Completing a request that is still pending is impossible: the
+- [ ] A paid ride reads Unpaid on the driver's row (confirmed) and
+      flips to Paid on both sides only after a real trade, blocked on
+      a second client.
+- [x] Completing a request that is still pending is impossible: the
       row shows Accept and Decline, not Complete.
 
 ## 32. Rider accept/decline alerts and minimap badge (MUB-142, pending in-game)
 
 Combined with section 31: the same seed build carries both features.
 
-- [ ] Settings Behavior (any class, no portal spells needed): the
+- [x] Settings Behavior (any class, no portal spells needed): the
       "Play a sound when a request is accepted or declined" row, then
       indented `accepted:` and `declined:` subrows under it. The
       accept picker reads Quest Complete and the decline picker Quest
@@ -374,9 +378,12 @@ Combined with section 31: the same seed build carries both features.
       button replays its saved kit.
 - [ ] Minimap badge, outgoing rides only (the badge never reads
       incoming): paste the Pending `/run` line alone and expect a
-      solid amber dot; paste the Accepted line and expect the green
-      checkmark with a tooltip counting 1 pending, 1 accepted.
-- [ ] Badge clears on outgoing status change: set the seeded
+      small amber clock in the corner (not a square, not covering
+      the button); paste the Accepted line and expect the green
+      checkmark with a tooltip counting 1 pending, 1 accepted
+      (checkmark half confirmed; pending half re-proof after the
+      size fix).
+- [x] Badge clears on outgoing status change: set the seeded
       outgoing ride to `Completed` (or empty `MuberDB.outgoing` with
       `/run MuberDB.outgoing={}; Muber.UI:Refresh()`) and confirm
       the badge hides and the tooltip counts disappear. After

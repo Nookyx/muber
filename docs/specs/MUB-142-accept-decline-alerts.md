@@ -55,15 +55,19 @@ work for every class, not only Mages.
    alerts as a decline; unavailable refusals stay distinguished by
    the chat text only. The completion packet `E` gets no chime.
 4. **Minimap badge, status-computed.** A badge texture on the
-   minimap button: a solid amber dot while any outgoing record is
-   `Pending` or `Queued`; checkmark atlas, green, while any is
-   `Accepted`; hidden otherwise. The first cut drew a clock atlas
-   at full atlas size, leaking past the button ring; the dot has
-   no atlas art to tint or size wrongly. `Refresh()` derives the
-   state from `MuberDB.outgoing` each call, so `Completed`
-   (MUB-139), `Cancelled`, `Declined` and `Expired` clear it
-   automatically. Paid/Unpaid is never encoded in the badge. The
-   tooltip lists pending and accepted counts.
+   minimap button: an amber `clock-icon` atlas at `BadgeSize` while
+   any outgoing record is `Pending` or `Queued`; checkmark atlas,
+   green, at its natural size while any is `Accepted`; hidden
+   otherwise. The clock art has a transparent background, but the
+   first cut drew it at natural size, leaking past the button
+   ring; the second cut used a solid fill, which kept the
+   checkmark's oversized texture and covered the button. The
+   current shape resets the size before drawing the clock, without
+   `useAtlasSize`. `Refresh()` derives the state from
+   `MuberDB.outgoing` each call, so `Completed` (MUB-139),
+   `Cancelled`, `Declined` and `Expired` clear it automatically.
+   Paid/Unpaid is never encoded in the badge. The tooltip lists
+   pending and accepted counts.
 5. **Settings for every class.** The `responseSound` row plus
    accept and decline kit pickers (each with a Play audition that
    works for non-Mages) build outside the Mage-only block. The
@@ -102,6 +106,20 @@ traced to the two lists: the completion flow empties `incoming`
 (driver side), while the badge reads `outgoing`, and the seed's
 outgoing set is exactly one `Pending` plus fifteen `Accepted`, so
 the counts were correct. Section 32 now separates the two lists.
+
+## Playtest round 2 (0.20.1-beta.14 seed build)
+
+Confirmed: Settings subrows and the Quest Abandoned Play, the
+accepted checkmark and tooltip counts, badge clearing on empty
+outgoing and on re-seed, and the MUB-139 driver legs 4a to 4c.
+Failed: the pending badge rendered as a square amber texture
+covering the whole button. Root cause: the accepted checkmark
+draws at its natural 30x29 atlas size, and the solid-fill pending
+branch never reset the size. Fixed by drawing the transparent
+`clock-icon` atlas at `BadgeSize` after an explicit `SetSize`,
+without `useAtlasSize`; the harness now models `SetAtlas` resizing
+so the regression test can see it. Outstanding: pending clock
+re-proof, plus the blocked two-client chime and non-Mage legs.
 
 ## Gates
 
