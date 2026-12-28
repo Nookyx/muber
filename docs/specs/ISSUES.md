@@ -6,7 +6,7 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-137
+Next ticket id: MUB-146
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -30,3 +30,12 @@ Next ticket id: MUB-137
 | MUB-103 | bug | one-line lockdown consistency: Portals check SetEnabled, minimap Show | awaiting confirmation | W-13 | Implemented offline (W-list), harness-proven. Outstanding: in-game proof, VERIFICATION.md section 28. |
 | MUB-111 | bug | hardening: jitter re-roll, dead condition, field counts, 250-byte Unpack, accept print | awaiting confirmation | W-21 | Implemented offline (W-list), harness-proven. Outstanding: in-game proof, VERIFICATION.md section 28. |
 | MUB-112 | docs | process tiers in AGENTS.md: Tier 1 and Tier 2, no release skipping | awaiting confirmation | W-22 | Implemented in AGENTS.md. Awaiting maintainer sign-off on the process. |
+| MUB-137 | feature | driver busy state and capacity; accepted rides stay visible | open | MUB-137-busy-capacity.md | Additive busy flag on the D beacon; concurrent-ride cap (default 1) with Unavailable refusal. Design open, recommendation in spec. |
+| MUB-138 | feature | cancel a request and expire requests during the session | open | MUB-138-cancel-expiry.md | New whisper-only cancel kind; session TTL for New and Pending records, login-only expiry is not enough. Design open, recommendation in spec. |
+| MUB-139 | feature | complete a ride and show unpaid bookings | open | MUB-139-complete-unpaid.md | Completion packet plus Paid/Unpaid markers from paidAt and one payment reminder. Depends on MUB-137 and MUB-138 lifecycle. Design open, recommendation in spec. |
+| MUB-140 | feature | rider request note and decline reasons | open | MUB-140-request-note-decline-reasons.md | Additive 48-char note field on R; fixed decline reason codes on N, no free text. Design open, recommendation in spec. |
+| MUB-141 | feature | rune-aware offering guard | open | - | Proposed: warn at low rune counts and auto-pause offering at zero with an opt-out setting, driven by BAG_UPDATE. No wire change. |
+| MUB-142 | feature | rider accept/decline alerts | open | - | Proposed: accept/decline chime reusing the sound kits for all classes, plus pending/accepted state on the minimap button. No wire change. |
+| MUB-143 | feature | user-selectable Find sorting | open | - | Proposed: sort dropdown (cheapest, highest rated, nearest, name) preserving the here/elsewhere grouping. Local only. |
+| MUB-144 | feature | rating riders | open | MUB-144-rider-rating.md | Design decided: request-time self-report (average and count as trailing fields on R) plus a driver-to-rider T rating packet after the ride. Always on, no toggle, no presence change. |
+| MUB-145 | feature | unify Driver/Rider wording in user-visible text | open | - | User-visible strings only; identifiers and saved-variable fields untouched. Keep "Mage" for class identity (Mage-only, not a Mage); use Driver/Rider for roles. Minimap tooltip first line aligns to the exact long title "Muber - Mage Uber"; state line unchanged. Minimap wording confirmed by the maintainer. |
