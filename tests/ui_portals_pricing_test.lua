@@ -146,7 +146,7 @@ end)
 T.test("the default price and the free-portals check share one left-column line", function()
     -- Beta.5 playtest feedback: both controls live in the LEFT column (the
     -- right column holds only Muber Eats), the default price FIRST, the
-    -- free-portals check after it. ONE line at the -555 band: coin + label
+    -- free-portals check after it. ONE line at the -535 band: coin + label
     -- + box + "g", then the 24px check with its label anchored to the
     -- check's right edge. shrank the box from 52px to 40px, so the
     -- "g" follows the narrower box. pushed the band down with the
@@ -174,13 +174,13 @@ T.test("the default price and the free-portals check share one left-column line"
     -- The price block shifts left with the label so the row keeps its gaps.
     T.eq(coin.width, 24, "the coin is the harmonized 24px size")
     T.eq(coin.points[1][4], 14, "the coin fronts the block at the left margin")
-    T.eq(coin.points[1][5], -555, "the coin re-centers on the free/default line")
+    T.eq(coin.points[1][5], -535, "the coin re-centers on the free/default line")
     T.eq(label.points[1][1], "LEFT", "the label anchors LEFT to the coin")
     T.eq(label.points[1][2], coin, "the label anchors to the coin icon")
     T.eq(label.points[1][4], 10, "the label sits 10px right of the coin (x=48)")
     T.eq(label.points[1][5], 0, "the label rides the coin's vertical center")
     T.eq(box.points[1][4], 142, "the box follows the label")
-    T.eq(box.points[1][5], -555, "the box sits on the coin/free-check line")
+    T.eq(box.points[1][5], -535, "the box sits on the coin/free-check line")
     T.eq(box.width, 40, "the box is the 40px width")
     T.eq(g.points[1][1], "LEFT", "the default-price g anchors LEFT to its box")
     T.eq(g.points[1][2], box, "the default-price g anchors to the box")
@@ -189,7 +189,7 @@ T.test("the default price and the free-portals check share one left-column line"
 
     -- The check follows the price block and stays left of the divider.
     T.eq(check.points[1][4], 244, "the free check clears the default FREE label")
-    T.eq(check.points[1][5], -555, "the check sits on the free/default line")
+    T.eq(check.points[1][5], -535, "the check sits on the free/default line")
     T.ok(g.points[1][4] + g.width < check.points[1][4],
         "the price block stays left of the check")
     T.clean(world)

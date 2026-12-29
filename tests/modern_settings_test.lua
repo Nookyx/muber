@@ -71,7 +71,7 @@ T.test("Modern My Portals card has clear top padding over the headings", functio
     local world = T.newWorld()
     local _, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.eq(ui.offerCard.fill.points[1][5], -412, "the card starts 12px above the header top")
-    T.eq(ui.offerCard.fill.points[1][5] - ui.offerCard.fill.height, -610, "the card still stops above the window bottom")
+    T.eq(ui.offerCard.fill.points[1][5] - ui.offerCard.fill.height, -591, "the card still stops above the window bottom")
     T.clean(world)
 end)
 

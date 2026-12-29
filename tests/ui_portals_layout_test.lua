@@ -141,15 +141,15 @@ T.test("the offer rows sit in the right column beside the portal rows", function
     T.eq(ui.foodGLabel.points[1][4], 4, "the food g label follows the box at 4px")
     T.eq(ui.foodGLabel.points[1][5], 0, "the food g label shares the box's vertical center")
     T.eq(ui.waterIcon.points[1][4], 634, "the water offer icon starts the right column")
-    T.eq(ui.waterIcon.points[1][5], -481, "the water icon re-centers one pitch below the food icon")
+    T.eq(ui.waterIcon.points[1][5], -475, "the water icon re-centers one pitch below the food icon")
     T.eq(ui.waterIcon.width, 24, "the water offer icon is the harmonized 24px size")
     T.eq(ui.waterLabel.points[1][2], ui.waterIcon, "the water name anchors to its icon")
     T.eq(ui.waterLabel.points[1][4], 10, "the water name follows its icon at the 10px gap")
     T.eq(ui.waterLabel.points[1][5], 0, "the water name shares the icon's vertical center")
     T.eq(ui.offerWaterCheck.points[1][4], 716, "the water check follows the label")
-    T.eq(ui.offerWaterCheck.points[1][5], -481, "the water check sits one pitch below the food check")
+    T.eq(ui.offerWaterCheck.points[1][5], -475, "the water check sits one pitch below the food check")
     T.eq(ui.waterEdit.points[1][4], 762, "the water price box aligns with the default price box")
-    T.eq(ui.waterEdit.points[1][5], -481, "the water box shares the check/icon line")
+    T.eq(ui.waterEdit.points[1][5], -475, "the water box shares the check/icon line")
     T.eq(ui.waterEdit.width, 40, "the water box is the 40px width")
     T.eq(ui.waterGLabel.points[1][2], ui.waterEdit, "the water g label anchors to its box")
     T.eq(ui.waterGLabel.points[1][4], 4, "the water g label follows the box at 4px")
@@ -183,14 +183,14 @@ T.test("the divider spans the portal rows and stops above the free line", functi
     ui:SelectTab("portals")
 
     -- The vertical hairline separates the portal rows from the Muber Eats
-    -- column and ends above the free/default line (-555), so that line and
+    -- column and ends above the free/default line (-535), so that line and
     -- the note line below run undivided. moved the column boundary
     -- right with the resize; grew the divider with the roomier rows;
     -- the header round moved the whole table down 4px with it.
     T.ok(ui.columnDivider, "the upper zone carries a vertical divider")
     T.eq(ui.columnDivider.points[1][4], 620, "the divider sits between the two columns")
     T.eq(ui.columnDivider.points[1][5], -447, "the divider starts at the first portal row")
-    T.eq(ui.columnDivider.height, 104, "the divider ends at -179, above the free/default line")
+    T.eq(ui.columnDivider.height, 84, "the divider ends at the last portal row bottom, above the free/default line")
     T.eq(ui.columnDivider.colorTexture[4], 0.25, "the divider uses the separator hairline treatment")
     T.clean(world)
 end)
@@ -209,7 +209,7 @@ T.test("the driver note row carries its icon and a cap-sized field", function()
     -- a 48-char note).
     T.ok(ui.noteIcon, "the note row carries an icon")
     T.eq(ui.noteIcon.points[1][4], 14, "the note icon aligns with the coin and portal icons")
-    T.eq(ui.noteIcon.points[1][5], -583, "the note icon re-centers on the note row")
+    T.eq(ui.noteIcon.points[1][5], -563, "the note icon re-centers on the note row")
     T.eq(ui.noteIcon.width, 24, "the note icon is the harmonized 24px size")
     T.eq(ui.noteIcon.texture, client.env.Muber.Constants.NoteIcon, "the icon uses the NoteIcon texture")
 
@@ -223,7 +223,7 @@ T.test("the driver note row carries its icon and a cap-sized field", function()
         "the label lands on the city-name x")
 
     T.eq(ui.noteEdit.points[1][4], 132, "the editor starts right of the icon and label")
-    T.eq(ui.noteEdit.points[1][5], -583, "the editor sits on the note row")
+    T.eq(ui.noteEdit.points[1][5], -563, "the editor sits on the note row")
     T.eq(ui.noteEdit.width, 360, "the editor is sized to the 48-char cap with buffer")
     T.clean(world)
 end)
@@ -256,9 +256,8 @@ T.test("both portal tables carry yellow headers over a hairline divider", functi
     T.eq(ui.findHeaderDivider.colorTexture[4], 0.25, "the find divider uses the hairline treatment")
 
     -- My Portals: Portal / Offer / Price headers over the first row, the
-    -- divider between them, and the rows start at -447 with the 36px pitch
-    -- (32px rows plus a 4px gap; : 4px more for the taller
-    -- headers and the 6px divider gap).
+    -- divider between them, and the rows start at -447 with the 28px
+    -- pitch (24px controls plus a 4px gap).
     ui:SelectTab("portals")
     T.eq(#ui.portalHeaders, 3, "the portal table carries three headers")
     T.eq(ui.portalHeaders[1].text, "Portal", "the first column header is Portal")
@@ -276,8 +275,8 @@ T.test("both portal tables carry yellow headers over a hairline divider", functi
     T.eq(ui.portalHeaderDivider.colorTexture[4], 0.25, "the portal divider uses the hairline treatment")
 
     T.eq(ui.portalRows[1].holder.points[1][5], -447, "the first portal row starts below the divider")
-    T.eq(ui.portalRows[2].holder.points[1][5], -447 - 36, "the rows keep the 36px pitch")
-    T.eq(ui.portalRows[3].holder.points[1][5], -447 - 72, "the last row ends above the free/default line")
+    T.eq(ui.portalRows[2].holder.points[1][5], -447 - 28, "the rows keep the 28px pitch")
+    T.eq(ui.portalRows[3].holder.points[1][5], -447 - 56, "the last row ends above the free/default line")
     T.clean(world)
 end)
 
@@ -298,7 +297,7 @@ T.test("the portal-row and rune icons harmonize their sizes", function()
     local icon = ui.portalRows[1].icon
     T.eq(icon.width, 24, "the portal-row icon is the harmonized 24px")
     T.eq(icon.points[1][4], 2, "the icon keeps its 2px left inset in the row")
-    T.eq(icon.points[1][5], -4, "the icon re-centers vertically in the 32px row")
+    T.eq(icon.points[1][5], -2, "the icon re-centers vertically in the 28px row")
 
     -- The rune icon: 24px, TOPRIGHT-anchored to the name label's left edge,
     -- top 6px above it so the icon keeps its optical center (the lift grows
