@@ -229,17 +229,12 @@ function UI:BuildFavoritesTab(addTab)
     self.favRatingFilter = nil
     self.favFilterLabel = AddHeader(favorites, "Filters:", 12, -12, nil)
     self.favFilterLabel:SetHeight(14) -- same fixed height as the Find tab's first-row headers, so the text sits identically
-    self.favSearchLabel = AddHeader(favorites, "Search", 0, 0, nil)
-    self.favSearchLabel:SetHeight(14)
-    self.favSearchLabel:ClearAllPoints()
-    self.favSearchLabel:SetPoint("LEFT", self.favFilterLabel, "RIGHT", 6, 0)
-    self.favSearchLabel:SetPoint("TOP", favorites, "TOP", 0, -12)
     self.favSearchEdit = WidgetsMod.CreateSearchBox(favorites, 200, "Character name", function(self)
         UI.favSearchQuery = self:GetText()
         UI:Refresh()
     end)
     self.favSearchEdit:ClearAllPoints()
-    self.favSearchEdit:SetPoint("LEFT", self.favSearchLabel, "RIGHT", 6, 0)
+    self.favSearchEdit:SetPoint("LEFT", self.favFilterLabel, "RIGHT", 6, 0)
     self.favSearchEdit:SetPoint("TOP", favorites, "TOP", 0, -6)
 
     self.favOnlineCheck = CreateFrame("CheckButton", nil, favorites, "UICheckButtonTemplate")

@@ -194,22 +194,17 @@ function UI:BuildFindTab(addTab)
         end
 
         -- Filter row, chained right of the city buttons on one 24px
-        -- line: the search field with its label, the price dropdown, the
-        -- here-only checkbox and the rating dropdown. The price filter
-        -- persists in MuberDB.settings (findPriceFilter); the search
-        -- text, the checkbox and rating are runtime-only, so the window
-        -- always opens with a clear search.
-        self.searchLabel = AddHeader(find, "Search", 0, 0, nil)
-        self.searchLabel:SetHeight(14)
-        self.searchLabel:ClearAllPoints()
-        self.searchLabel:SetPoint("LEFT", self.filterButtons[#self.filterButtons].button, "RIGHT", 14, 0)
-        self.searchLabel:SetPoint("TOP", find, "TOP", 0, -12)
+        -- line: the search field, the price dropdown, the here-only
+        -- checkbox and the rating dropdown. The price filter persists
+        -- in MuberDB.settings (findPriceFilter); the search text, the
+        -- checkbox and rating are runtime-only, so the window always
+        -- opens with a clear search.
         self.findSearchEdit = WidgetsMod.CreateSearchBox(find, 200, "Name or zone", function(self)
             UI.findSearchQuery = self:GetText()
             UI:Refresh()
         end)
         self.findSearchEdit:ClearAllPoints()
-        self.findSearchEdit:SetPoint("LEFT", self.searchLabel, "RIGHT", 6, 0)
+        self.findSearchEdit:SetPoint("LEFT", self.filterButtons[#self.filterButtons].button, "RIGHT", 14, 0)
         self.findSearchEdit:SetPoint("TOP", find, "TOP", 0, -6)
 
         local priceLabel = AddHeader(find, "Price", 0, 0, nil)
