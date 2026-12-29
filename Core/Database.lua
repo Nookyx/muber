@@ -223,5 +223,11 @@ function Database.Initialize()
     NS.State.notFoundSuspectStreak = 0
     NS.State.notFoundSuspectUntil = 0
     NS.State.systemLineLog = nil
+    NS.State.trimWarnIncoming = false
+    NS.State.trimWarnOutgoing = false
+    NS.State.trimEvictions = {
+        incomingTerminal = 0, incomingOpen = 0,
+        outgoingDead = 0, outgoingRated = 0, outgoingUnrated = 0, outgoingLive = 0,
+    }
     return MuberDB
 end

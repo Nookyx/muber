@@ -63,9 +63,174 @@ local function ChatWhisper(target, text)
     pcall(SendChatMessage, text, "WHISPER", nil, target)
 end
 
+-- Cap notices fire once when a list approaches its limit and
+-- re-arm when the count falls back below the threshold. They are
+-- evaluated here, which runs only on insert, with per-side
+-- latches in NS.State.
+local INCOMING_WARN_AT = 90
+local OUTGOING_WARN_AT = 45
+
+local function PortalDisplayName(code)
+    local portal = ConstantsMod.PortalByCode[code]
+    return portal and portal.name or tostring(code or "")
+end
+
+local function EvictionCount(field)
+    if type(NS.State) ~= "table" then return end
+    if type(NS.State.trimEvictions) ~= "table" then
+        NS.State.trimEvictions = { incomingTerminal = 0, incomingOpen = 0,
+            outgoingDead = 0, outgoingRated = 0, outgoingUnrated = 0, outgoingLive = 0 }
+    end
+    NS.State.trimEvictions[field] = (tonumber(NS.State.trimEvictions[field]) or 0) + 1
+end
+
+-- Incoming is a work queue: live New and Accepted records, plus
+-- unrated Completed rides still awaiting a rating, are exempt
+-- from the history cap. Only terminal history counts toward
+-- NS.RequestLimit, evicted oldest first and silently. The live
+-- queue itself is bounded by NS.LiveIncomingLimit as a safety
+-- valve, with a named notice for each evicted open record.
+local function IsTerminalIncoming(request)
+    if request.status == "Declined" or request.status == "Cancelled" or request.status == "Expired" then return true end
+    return request.status == "Completed" and (request.reviewed or request.reviewSkipped)
+end
+
+local function IsOpenIncoming(request)
+    if request.status == "New" or request.status == "Accepted" then return true end
+    return request.status == "Completed" and not request.reviewed and not request.reviewSkipped
+end
+
+local function TrimIncoming()
+    local function terminalCount()
+        local count = 0
+        for _, request in ipairs(MuberDB.incoming) do
+            if IsTerminalIncoming(request) then count = count + 1 end
+        end
+        return count
+    end
+    while terminalCount() > ConstantsMod.RequestLimit do
+        for index = #MuberDB.incoming, 1, -1 do
+            if IsTerminalIncoming(MuberDB.incoming[index]) then
+                table.remove(MuberDB.incoming, index)
+                EvictionCount("incomingTerminal")
+                break
+            end
+        end
+    end
+    local function openCount()
+        local count = 0
+        for _, request in ipairs(MuberDB.incoming) do
+            if IsOpenIncoming(request) then count = count + 1 end
+        end
+        return count
+    end
+    while openCount() > ConstantsMod.LiveIncomingLimit do
+        for index = #MuberDB.incoming, 1, -1 do
+            if IsOpenIncoming(MuberDB.incoming[index]) then
+                local request = MuberDB.incoming[index]
+                table.remove(MuberDB.incoming, index)
+                EvictionCount("incomingOpen")
+                local rider = UtilMod.ShortName(request.rider)
+                local portal = PortalDisplayName(request.portalCode)
+                if request.status == "New" then
+                    UtilMod.Print("The oldest unanswered request, from " .. rider .. " to " .. portal ..
+                        ", is no longer on your list. The list keeps the 100 most recent open requests, so ask " .. rider .. " to request again.")
+                elseif request.status == "Accepted" then
+                    UtilMod.Print("The oldest accepted ride, from " .. rider .. " to " .. portal ..
+                        ", is no longer on your list. The list keeps the 100 most recent open requests, so you cannot cast the portal for it from Muber.")
+                else
+                    UtilMod.Print("The oldest finished ride, from " .. rider .. " to " .. portal ..
+                        ", is no longer on your list. The list keeps the 100 most recent open requests; this ride will stay unrated.")
+                end
+                break
+            end
+        end
+    end
+end
+
+-- Outgoing is history, capped at NS.RequestLimit on insert, but
+-- evicted by class, oldest within a class first: dead records,
+-- then rated or skipped Completed rides, then unrated Completed
+-- rides, then live statuses last. Evicting an unrated Completed
+-- ride or a live record prints a named notice; dead and rated
+-- evictions are silent.
+local function OutgoingEvictionClass(request)
+    if request.status == "Declined" or request.status == "Cancelled" or request.status == "Expired" then
+        return 1, "outgoingDead"
+    end
+    if request.status == "Completed" then
+        if request.reviewed or request.reviewSkipped then return 2, "outgoingRated" end
+        return 3, "outgoingUnrated"
+    end
+    return 4, "outgoingLive"
+end
+
+local function TrimOutgoing()
+    while #MuberDB.outgoing > ConstantsMod.RequestLimit do
+        local evicted
+        for class = 1, 4 do
+            for index = #MuberDB.outgoing, 1, -1 do
+                local recordClass, field = OutgoingEvictionClass(MuberDB.outgoing[index])
+                if recordClass == class then
+                    evicted = MuberDB.outgoing[index]
+                    table.remove(MuberDB.outgoing, index)
+                    EvictionCount(field)
+                    break
+                end
+            end
+            if evicted then break end
+        end
+        if not evicted then break end
+        if OutgoingEvictionClass(evicted) == 3 or OutgoingEvictionClass(evicted) == 4 then
+            local driver = UtilMod.ShortName(evicted.driver)
+            local portal = PortalDisplayName(evicted.portalCode)
+            if evicted.status == "Completed" then
+                UtilMod.Print("The oldest finished ride, to " .. driver .. " for " .. portal ..
+                    ", is no longer in your history. Your history keeps the latest 50 requests; this ride will stay unrated.")
+            elseif evicted.status == "Accepted" then
+                UtilMod.Print("The oldest accepted ride, to " .. driver .. " for " .. portal ..
+                    ", is no longer in your history. Your history keeps the latest 50 requests; you can no longer rate this driver from Muber.")
+            else
+                UtilMod.Print("The oldest open request, to " .. driver .. " for " .. portal ..
+                    ", is no longer in your history. Your history keeps the latest 50 requests; the driver may still reply, but you will not see it here.")
+            end
+        end
+    end
+end
+
+local function CheckCapNotices()
+    if type(NS.State) ~= "table" then return end
+    local incomingOpen, outgoingOpen = 0, 0
+    for _, request in ipairs(MuberDB.incoming) do
+        if IsOpenIncoming(request) then incomingOpen = incomingOpen + 1 end
+    end
+    for _, request in ipairs(MuberDB.outgoing) do
+        if request.status == "Queued" or request.status == "Pending" or request.status == "Accepted" then
+            outgoingOpen = outgoingOpen + 1
+        end
+    end
+    if incomingOpen >= INCOMING_WARN_AT then
+        if not NS.State.trimWarnIncoming then
+            NS.State.trimWarnIncoming = true
+            UtilMod.Print("Your list of open requests is nearly full: 90 of 100. The oldest open requests will be removed as new ones arrive.")
+        end
+    else
+        NS.State.trimWarnIncoming = false
+    end
+    if outgoingOpen >= OUTGOING_WARN_AT then
+        if not NS.State.trimWarnOutgoing then
+            NS.State.trimWarnOutgoing = true
+            UtilMod.Print("Your sent requests are piling up: 45 of 50 are still open. The oldest open requests will be removed as new ones arrive.")
+        end
+    else
+        NS.State.trimWarnOutgoing = false
+    end
+end
+
 local function TrimRequests()
-    while #MuberDB.incoming > ConstantsMod.RequestLimit do table.remove(MuberDB.incoming) end
-    while #MuberDB.outgoing > ConstantsMod.RequestLimit do table.remove(MuberDB.outgoing) end
+    TrimIncoming()
+    TrimOutgoing()
+    CheckCapNotices()
 end
 
 local function FindIncoming(sender, portalCode)
@@ -519,7 +684,10 @@ end
 -- ticker. Only New incoming and Pending/Queued outgoing records age
 -- out; Accepted rides end only through cancel or completion. The
 -- rider's own outgoing expiry gets a chat line; incoming expiry is
--- silent, as the request was never the local player's own.
+-- silent, as the request was never the local player's own. Terminal
+-- Declined/Cancelled/Expired records are deleted once RequestTTL has
+-- passed since updated (falling back to created), iterating
+-- backwards; Completed records never TTL-delete.
 function Bookings.ExpireStaleRequests()
     if not MuberDB then return 0 end
     local now, changed = UtilMod.Now(), 0
@@ -538,6 +706,26 @@ function Bookings.ExpireStaleRequests()
             local portal = ConstantsMod.PortalByCode[request.portalCode]
             UtilMod.Print("Your request to " .. UtilMod.ShortName(request.driver) ..
                 " for " .. (portal and portal.name or request.portalCode) .. " expired.")
+        end
+    end
+    local function staleTerminalStamp(request)
+        if request.status ~= "Declined" and request.status ~= "Cancelled" and request.status ~= "Expired" then
+            return nil
+        end
+        if type(request.updated) == "number" then return request.updated end
+        if type(request.created) == "number" then return request.created end
+        return nil
+    end
+    for _, listName in ipairs({ "incoming", "outgoing" }) do
+        local list = MuberDB[listName]
+        if type(list) == "table" then
+            for index = #list, 1, -1 do
+                local stamp = staleTerminalStamp(list[index])
+                if stamp and now - stamp > ConstantsMod.RequestTTL then
+                    table.remove(list, index)
+                    changed = changed + 1
+                end
+            end
         end
     end
     if changed > 0 then NS.Mod("UI.MainFrame"):RequestRefresh() end

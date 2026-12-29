@@ -75,6 +75,33 @@ function Diagnostics.ReportInbound()
     UtilMod.Print("Verified whisper contacts: " .. #DiscoveryMod.Contacts() .. ".")
 end
 
+-- Request list sizes and session eviction counts by class, reset
+-- with the other session state. No persistent counter exists: the
+-- cap notices and this report are the only cap visibility.
+function Diagnostics.ReportRequestLists()
+    local incoming = type(MuberDB) == "table" and MuberDB.incoming or {}
+    local outgoing = type(MuberDB) == "table" and MuberDB.outgoing or {}
+    local incomingOpen, outgoingOpen = 0, 0
+    for _, request in ipairs(incoming) do
+        if request.status == "New" or request.status == "Accepted" or
+            (request.status == "Completed" and not request.reviewed and not request.reviewSkipped) then
+            incomingOpen = incomingOpen + 1
+        end
+    end
+    for _, request in ipairs(outgoing) do
+        if request.status == "Queued" or request.status == "Pending" or request.status == "Accepted" then
+            outgoingOpen = outgoingOpen + 1
+        end
+    end
+    local evictions = (NS.State and NS.State.trimEvictions) or {}
+    UtilMod.Print(string.format("Request lists: incoming %d (%d open), outgoing %d (%d still open).",
+        #incoming, incomingOpen, #outgoing, outgoingOpen))
+    UtilMod.Print(string.format("Request evictions this session: incoming terminal %d, incoming open %d; outgoing dead %d, rated %d, unrated %d, live %d.",
+        evictions.incomingTerminal or 0, evictions.incomingOpen or 0,
+        evictions.outgoingDead or 0, evictions.outgoingRated or 0,
+        evictions.outgoingUnrated or 0, evictions.outgoingLive or 0))
+end
+
 -- The secret-line counters live here so both the network self-test report
 -- and /muber debug print them.
 function Diagnostics.ReportSecretLines()

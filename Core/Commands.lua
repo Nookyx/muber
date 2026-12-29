@@ -65,6 +65,7 @@ function Commands.Debug()
     UtilMod.Print("Outgoing addon messaging restriction flag (diagnostic only): " .. tostring(TransportMod.RestrictionFlag()))
     UtilMod.Print("Transport diagnostics: " .. TransportMod.DebugText())
     DiagnosticsMod.ReportInbound()
+    DiagnosticsMod.ReportRequestLists()
     -- The secret not-found counters belong here too, not only in
     -- the network self-test report, so /muber debug shows them on its own.
     DiagnosticsMod.ReportSecretLines()

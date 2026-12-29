@@ -14,7 +14,8 @@ NS.ListingTTL = 150
 NS.WhisperListingTTL = 660
 NS.HeartbeatSeconds = 60
 NS.BeaconJitterSeconds = 10
-NS.RequestLimit = 25
+NS.RequestLimit = 50 -- history cap for terminal incoming records and outgoing history
+NS.LiveIncomingLimit = 100 -- safety valve for the live incoming open queue (New, Accepted, unrated Completed)
 NS.RequestTTL = 300 -- unanswered New/Pending requests age out this long after creation; Accepted rides never expire on it
 NS.MaxAddonMessageLength = 250
 NS.NoteMaxChars = 48 -- the driver note's text cap (input box and SanitizeNote).
@@ -451,6 +452,7 @@ end
 Constants.HeartbeatSeconds = NS.HeartbeatSeconds
 Constants.BeaconJitterSeconds = NS.BeaconJitterSeconds
 Constants.RequestLimit = NS.RequestLimit
+Constants.LiveIncomingLimit = NS.LiveIncomingLimit
 Constants.RequestTTL = NS.RequestTTL
 Constants.MaxAddonMessageLength = NS.MaxAddonMessageLength
 Constants.NoteMaxChars = NS.NoteMaxChars
