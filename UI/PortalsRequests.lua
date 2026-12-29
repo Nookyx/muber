@@ -113,7 +113,56 @@ local function CreateRequestRow(scrollChild, index)
     rowHolder.complete = CreateButton(rowHolder, "Complete", 0, 0, 72, 16, function() end)
     rowHolder.complete:ClearAllPoints()
     rowHolder.complete:SetPoint("LEFT", rowHolder.cancel, "RIGHT", 8, 0)
+    -- Rate takes the column after Complete on Accepted rows and
+    -- the Cancel column on Completed rows; the refresh re-anchors
+    -- it per kind. Remove chains right of Rate on Completed rows
+    -- (right of the last star when the star fallback shows).
+    rowHolder.rate = CreateButton(rowHolder, "Rate", 0, 0, 72, 16, function() end)
+    rowHolder.rate:ClearAllPoints()
+    rowHolder.rate:SetPoint("LEFT", rowHolder.complete, "RIGHT", 8, 0)
+    rowHolder.remove = CreateButton(rowHolder, "Remove", 0, 0, 72, 16, function() end)
+    rowHolder.remove:ClearAllPoints()
+    rowHolder.remove:SetPoint("LEFT", rowHolder.rate, "RIGHT", 8, 0)
+    -- Inline stars replace the Rate button when MenuUtil is
+    -- unavailable: five 16px buttons on a 20px pitch, chained
+    -- from the same origin as the Rate button, shown exclusively.
+    rowHolder.rateStars = {}
+    for rating = 1, 5 do
+        local star = CreateFrame("Button", nil, rowHolder)
+        star:SetSize(16, 16)
+        star:RegisterForClicks("LeftButtonUp")
+        star:SetScript("OnClick", function() end)
+        local starTex = star:CreateTexture(nil, "ARTWORK")
+        starTex:SetSize(16, 16)
+        starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
+        WidgetsMod.SetStar(starTex, false)
+        star.starTex = starTex
+        star:Hide()
+        rowHolder.rateStars[rating] = star
+    end
     return rowHolder
+end
+
+-- Rate opens a 1/5 to 5/5 menu for the row's own record,
+-- following the Decline menu pattern. Without MenuUtil there
+-- is no neutral fallback default, so the caller shows the
+-- inline stars instead of a dead button; this returns false.
+local function OpenRateMenu(row, item)
+    if type(MenuUtil) ~= "table" or type(MenuUtil.CreateContextMenu) ~= "function" then
+        return false
+    end
+    MenuUtil.CreateContextMenu(row.rate, function(_, rootDescription)
+        for rating = 1, 5 do
+            rootDescription:CreateButton(rating .. "/5", function()
+                ServicesMod.SendRiderReview(item, rating)
+            end)
+        end
+    end)
+    return true
+end
+
+local function HasRateMenu()
+    return type(MenuUtil) == "table" and type(MenuUtil.CreateContextMenu) == "function"
 end
 
 -- Decline opens a reason menu instead of declining outright: one
@@ -135,33 +184,39 @@ local function OpenDeclineMenu(row, item)
 end
 
 function UI:RefreshPortalsRequests(ShowWhenFree)
-    -- Requests section: the Accepted and Pending headers carry the
-    -- counts (the tab counter carries the total); rows keep the
-    -- per-refresh wiring of the click handlers (no stale row index).
+    -- Requests section: the Accepted, Completed, and Pending headers
+    -- carry the counts (the tab counter carries the total); rows keep
+    -- the per-refresh wiring of the click handlers (no stale row index).
     -- Accepted lines come first, grouped by destination (one line per
-    -- rider, so price and eats stay per rider), then pending requests:
-    -- an accepted cast must stay visible even when the pending pool
-    -- fills. The band scrolls, so every line is reachable.
+    -- rider, so price and eats stay per rider), then Completed rides
+    -- with an open rating opportunity, grouped the same way, then
+    -- pending requests: an accepted cast must stay visible even when
+    -- the pending pool fills. The band scrolls, so every line is
+    -- reachable.
     local pending = ServicesMod.PendingIncoming()
     local pendingCount = #pending
     local entries = {}
-    local groups, groupOrder = {}, {}
-    for _, request in ipairs(ServicesMod.ActiveIncoming()) do
-        local group = groups[request.portalCode]
-        if not group then
-            group = {}
-            groups[request.portalCode] = group
-            groupOrder[#groupOrder + 1] = request.portalCode
+    local function addGrouped(list, kind)
+        local groups, groupOrder = {}, {}
+        for _, request in ipairs(list) do
+            local group = groups[request.portalCode]
+            if not group then
+                group = {}
+                groups[request.portalCode] = group
+                groupOrder[#groupOrder + 1] = request.portalCode
+            end
+            group[#group + 1] = request
         end
-        group[#group + 1] = request
-    end
-    for _, code in ipairs(groupOrder) do
-        for _, request in ipairs(groups[code]) do
-            entries[#entries + 1] = { accepted = true, request = request }
+        for _, code in ipairs(groupOrder) do
+            for _, request in ipairs(groups[code]) do
+                entries[#entries + 1] = { kind = kind, request = request }
+            end
         end
     end
+    addGrouped(ServicesMod.ActiveIncoming(), "accepted")
+    addGrouped(ServicesMod.CompletedIncoming(), "completed")
     for _, request in ipairs(pending) do
-        entries[#entries + 1] = { accepted = false, request = request }
+        entries[#entries + 1] = { kind = "pending", request = request }
     end
     -- One line shape for pending and accepted rides: rider, destination,
     -- portal price, each booked Muber Eats with its price, and the
@@ -169,7 +224,7 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
     -- amount whispered on accept); pending lines price from the
     -- request-time quote, and only records with neither fall back to
     -- the driver's current eats prices.
-    local function RequestLineText(request, accepted)
+    local function RequestLineText(request, kind)
         local portal = ConstantsMod.PortalByCode[request.portalCode]
         local snapshotted = type(request.acceptedTotal) == "number"
         local function eatsPriceFor(kind)
@@ -229,24 +284,31 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
         -- total never sets paidAt, so marking it Unpaid would be
         -- wrong, and pending rows have nothing to pay yet.
         local paymentText = ""
-        if accepted and total > 0 then
+        if (kind == "accepted" or kind == "completed") and total > 0 then
             paymentText = request.paidAt
                 and "  " .. ThemeMod.PositiveCode() .. "Paid|r"
                 or "  " .. ThemeMod.NegativeCode() .. "Unpaid|r"
+        end
+        -- The rider's rating average, one decimal only, from the
+        -- request-time fields: absence means unrated, never zero.
+        local ratingText = ""
+        local rating = tonumber(request.rating)
+        if rating and rating > 0 and rating <= 5 then
+            ratingText = "  " .. string.format("%.1f/5", rating)
         end
         -- Mage blue on the rider name, like every other
         -- list name.
         return ThemeMod.MageCode() .. UtilMod.ShortName(request.rider) .. "|r  to " ..
             (portal and portal.name or request.portalCode) .. "  " ..
-            priceText .. muberEatsNote .. totalText .. paymentText
+            priceText .. muberEatsNote .. totalText .. paymentText .. ratingText
     end
 
-    -- Section headers pool (two groups at most), like the Find tab's
-    -- zone headers: a shipped collapsible list header consuming one
-    -- row pitch above each non-empty group, so the accepted and
-    -- pending blocks read as groups instead of one run distinguished
-    -- only by button shape. Collapse state is runtime-only, keyed by
-    -- group.
+    -- Section headers pool (three groups at most), like the Find
+    -- tab's zone headers: a shipped collapsible list header consuming
+    -- one row pitch above each non-empty group, so the accepted,
+    -- completed, and pending blocks read as groups instead of one
+    -- run distinguished only by button shape. Collapse state is
+    -- runtime-only, keyed by group.
     self.requestsCollapsed = self.requestsCollapsed or {}
     local function sectionHeader(index)
         local header = self.requestSectionHeaders[index]
@@ -260,26 +322,29 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
         end
         return header
     end
-    local acceptedCount = 0
-    for _, entry in ipairs(entries) do if entry.accepted then acceptedCount = acceptedCount + 1 end end
-    local rowIndex, yOffset, headerIndex, currentAccepted = 0, 0, 0, nil
+    local acceptedCount, completedCount = 0, 0
     for _, entry in ipairs(entries) do
-        if entry.accepted ~= currentAccepted then
-            currentAccepted = entry.accepted
+        if entry.kind == "accepted" then acceptedCount = acceptedCount + 1
+        elseif entry.kind == "completed" then completedCount = completedCount + 1 end
+    end
+    local headerLabels = { accepted = "Accepted (", completed = "Completed (", pending = "Pending (" }
+    local headerCounts = { accepted = acceptedCount, completed = completedCount, pending = pendingCount }
+    local rowIndex, yOffset, headerIndex, currentKind = 0, 0, 0, nil
+    for _, entry in ipairs(entries) do
+        if entry.kind ~= currentKind then
+            currentKind = entry.kind
             headerIndex = headerIndex + 1
             local header = sectionHeader(headerIndex)
-            local groupKey = entry.accepted and "accepted" or "pending"
-            header.groupKey = groupKey
+            header.groupKey = entry.kind
             header:ClearAllPoints()
             header:SetPoint("TOPLEFT", self.requestScrollChild, "TOPLEFT", 0, -yOffset)
-            header:SetCollapsed(not not self.requestsCollapsed[groupKey])
-            header:SetSectionText((entry.accepted and "Accepted (" or "Pending (") ..
-                tostring(entry.accepted and acceptedCount or pendingCount) .. ")")
+            header:SetCollapsed(not not self.requestsCollapsed[entry.kind])
+            header:SetSectionText(headerLabels[entry.kind] .. tostring(headerCounts[entry.kind]) .. ")")
             header:Show()
             yOffset = yOffset + REQUEST_ROW_PITCH
         end
         -- A collapsed group keeps its header but lays out no rows.
-        if not self.requestsCollapsed[entry.accepted and "accepted" or "pending"] then
+        if not self.requestsCollapsed[entry.kind] then
             rowIndex = rowIndex + 1
             local index = rowIndex
             local row = self.requestRows[index]
@@ -291,7 +356,7 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
             row:SetPoint("TOPLEFT", self.requestScrollChild, "TOPLEFT", 0, -yOffset)
             yOffset = yOffset + REQUEST_ROW_PITCH
             local request, item = entry.request, entry.request
-            row.label:SetText(RequestLineText(request, entry.accepted))
+            row.label:SetText(RequestLineText(request, entry.kind))
             if type(row.label.GetStringWidth) == "function" then
                 row.label:SetWidth(math.ceil(row.label:GetStringWidth()))
             end
@@ -303,18 +368,71 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
             row.nameButton:ClearAllPoints()
             row.nameButton:SetPoint("LEFT", row.label, "LEFT", 0, 0)
             row.nameButton:SetSize(MeasureTextWidth(row.nameMeasure, UtilMod.ShortName(request.rider)), 22)
-            if entry.accepted then
+            -- Rate control: the Rate menu when MenuUtil is
+            -- available, the inline stars otherwise. Accepted rows
+            -- rate from after Complete; Completed rows rate from
+            -- the Cancel column. A rated or skipped record hides
+            -- the control while the Accepted row stays actionable.
+            local function showRatingControls(origin, gap)
+                for _, star in ipairs(row.rateStars) do star:Hide() end
+                row.rate:Hide()
+                if entry.kind == "pending" or request.reviewed or request.reviewSkipped then return end
+                if HasRateMenu() then
+                    row.rate:SetScript("OnClick", SafeClick(function() OpenRateMenu(row, item) end))
+                    SetControlTooltip(row.rate, "Rate this rider")
+                    row.rate:ClearAllPoints()
+                    row.rate:SetPoint("LEFT", origin, "RIGHT", gap, 0)
+                    ShowWhenFree(row.rate)
+                else
+                    local previous = origin
+                    for rating, star in ipairs(row.rateStars) do
+                        star:ClearAllPoints()
+                        star:SetPoint("LEFT", previous, "RIGHT", rating == 1 and gap or 4, 0)
+                        star:SetScript("OnClick", SafeClick(function() ServicesMod.SendRiderReview(item, rating) end))
+                        SetControlTooltip(star, "Rate this rider " .. rating .. "/5")
+                        ShowWhenFree(star)
+                        previous = star
+                    end
+                    if entry.kind == "completed" then
+                        row.remove:ClearAllPoints()
+                        row.remove:SetPoint("LEFT", previous, "RIGHT", 8, 0)
+                        ShowWhenFree(row.remove)
+                    end
+                end
+            end
+            if entry.kind == "accepted" then
                 row.accept:Hide()
                 row.decline:Hide()
+                row.remove:Hide()
                 row.cancel:SetScript("OnClick", SafeClick(function() ServicesMod.CancelIncomingRide(item) end))
                 SetControlTooltip(row.cancel, "Cancel this accepted ride")
                 ShowWhenFree(row.cancel)
                 row.complete:SetScript("OnClick", SafeClick(function() ServicesMod.CompleteIncomingRide(item) end))
                 SetControlTooltip(row.complete, "Mark this accepted ride complete")
                 ShowWhenFree(row.complete)
+                showRatingControls(row.complete, 8)
+            elseif entry.kind == "completed" then
+                row.accept:Hide()
+                row.decline:Hide()
+                row.cancel:Hide()
+                row.complete:Hide()
+                row.remove:SetScript("OnClick", SafeClick(function() ServicesMod.RemoveCompletedRide(item) end))
+                SetControlTooltip(row.remove, "Remove this completed ride from your list")
+                -- With the menu, Remove chains off Rate; without
+                -- it, showRatingControls chains Remove off the
+                -- last star instead.
+                if HasRateMenu() then
+                    row.remove:ClearAllPoints()
+                    row.remove:SetPoint("LEFT", row.rate, "RIGHT", 8, 0)
+                    ShowWhenFree(row.remove)
+                end
+                showRatingControls(row.label, 12)
             else
                 row.cancel:Hide()
                 row.complete:Hide()
+                row.rate:Hide()
+                row.remove:Hide()
+                for _, star in ipairs(row.rateStars) do star:Hide() end
                 row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
                 row.decline:SetScript("OnClick", SafeClick(function() OpenDeclineMenu(row, item) end))
                 SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")

@@ -677,6 +677,19 @@ function Services.ActiveIncoming()
     return result
 end
 
+-- Completed rides with an open rating opportunity: unrated and
+-- not skipped. Rated and skipped records have left the rating
+-- surface, so the Completed group only shows these.
+function Services.CompletedIncoming()
+    local result = {}
+    for _, request in ipairs(MuberDB.incoming or {}) do
+        if request.status == "Completed" and not request.reviewed and not request.reviewSkipped then
+            result[#result + 1] = request
+        end
+    end
+    return result
+end
+
 -- Re-exports for the split modules. The forwarders resolve the target
 -- module at call time, so Services keeps one stable entry surface
 -- regardless of load order.
@@ -746,6 +759,10 @@ end
 
 function Services.CompleteIncomingRide(requestOrIndex)
     return NS.Mod("Services.Bookings").CompleteIncomingRide(requestOrIndex)
+end
+
+function Services.RemoveCompletedRide(request)
+    return NS.Mod("Services.Bookings").RemoveCompletedRide(request)
 end
 
 function Services.ExpireStaleRequests()

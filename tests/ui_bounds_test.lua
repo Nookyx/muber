@@ -205,8 +205,43 @@ T.test("bounds: a My Portals request row cancel stays inside its row", function(
     ui:SelectTab("portals")
     T.ok(ui.requestRows[1].cancel, "an accepted row carries a Cancel button")
     T.ok(ui.requestRows[1].complete, "an accepted row carries a Complete button")
-    assertDisjoint({ ui.requestRows[1].cancel, ui.requestRows[1].complete }, "request row cancel / complete")
-    assertWithin({ ui.requestRows[1].cancel, ui.requestRows[1].complete }, ui.requestRows[1], "request row cancel / complete")
+    T.ok(ui.requestRows[1].rate, "an accepted row carries a Rate button")
+    assertDisjoint({ ui.requestRows[1].cancel, ui.requestRows[1].complete, ui.requestRows[1].rate }, "request row cancel / complete / rate")
+    assertWithin({ ui.requestRows[1].cancel, ui.requestRows[1].complete, ui.requestRows[1].rate }, ui.requestRows[1], "request row cancel / complete / rate")
+    T.clean(world)
+end)
+
+T.test("bounds: a completed request row rate and remove stay inside the row", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    client.env.MuberDB.incoming = {
+        { rider = "Rider One", portalCode = "SW", price = 1, status = "Completed", created = 0 },
+    }
+    ui:SelectTab("portals")
+    T.ok(ui.requestRows[1].rate and ui.requestRows[1].remove, "a completed row carries Rate and Remove")
+    assertDisjoint({ ui.requestRows[1].rate, ui.requestRows[1].remove }, "completed request row rate / remove")
+    assertWithin({ ui.requestRows[1].rate, ui.requestRows[1].remove }, ui.requestRows[1], "completed request row rate / remove")
+    T.clean(world)
+end)
+
+T.test("bounds: inline rate stars and Remove stay inside a completed row without MenuUtil", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    client.env.MenuUtil.CreateContextMenu = nil
+    client.env.MuberDB.incoming = {
+        { rider = "Rider One", portalCode = "SW", price = 1, status = "Completed", created = 0 },
+    }
+    ui:SelectTab("portals")
+    local stars = ui.requestRows[1].rateStars
+    T.ok(stars[1] and stars[5] and ui.requestRows[1].remove, "the star fallback shows five stars and Remove")
+    assertDisjoint({ stars[1], stars[2], stars[3], stars[4], stars[5], ui.requestRows[1].remove },
+        "completed request row stars / remove")
+    assertWithin({ stars[1], stars[2], stars[3], stars[4], stars[5], ui.requestRows[1].remove },
+        ui.requestRows[1], "completed request row stars / remove")
     T.clean(world)
 end)
 

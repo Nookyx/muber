@@ -496,6 +496,25 @@ function Bookings.CompleteIncomingRide(requestOrIndex)
     return true
 end
 
+-- Local cleanup for a Completed incoming record only: no packet
+-- and no stats change, since accept, complete, and payment have
+-- already counted. The handler takes the row's table reference
+-- and refuses any record whose status is not Completed, so a
+-- live or pending record can never be deleted locally and desync
+-- the peer. Deleting an unrated Completed record forfeits its
+-- rating opportunity.
+function Bookings.RemoveCompletedRide(request)
+    if type(request) ~= "table" or request.status ~= "Completed" then return false end
+    for index, candidate in ipairs(MuberDB.incoming or {}) do
+        if candidate == request then
+            table.remove(MuberDB.incoming, index)
+            NS.Mod("UI.MainFrame"):RequestRefresh()
+            return true
+        end
+    end
+    return false
+end
+
 -- Session TTL for unanswered requests, run from the maintenance
 -- ticker. Only New incoming and Pending/Queued outgoing records age
 -- out; Accepted rides end only through cancel or completion. The
