@@ -159,11 +159,10 @@ local function NewClient(world, name, opts)
     -- the profession category header's visual + code halves. Emulated
     -- just enough for section headers: header text, title color, and
     -- the collapse button's plus/minus atlas.
-    -- The template is a registry entry, not a Lua global: this flag
-    -- stands for the registry, so tests can drop the template while
-    -- keeping the (global) mixins, and vice versa.
-    env._listHeaderTemplateRegistered = true
-    env.ListHeaderVisualTemplate = { Name = "ListHeaderVisualTemplate" }
+    -- The template is a registry entry, not a Lua global, so it is
+    -- not faked here as a global: production code must not probe for
+    -- one (the "not a Lua global" test sets it nil and expects the
+    -- header to still build).
     env.CollapseButtonMixin = {}
     function env.CollapseButtonMixin:UpdateCollapsedState(collapsed)
         self.collapsed = collapsed
@@ -382,12 +381,6 @@ local function NewClient(world, name, opts)
             -- shown state so tests cannot hide a missing Show.
             frame:Show()
         elseif templateName == "ListHeaderVisualTemplate" then
-            -- The client rejects an unregistered template name the
-            -- same way for any template; mirror it so production
-            -- code that probes the registry by global fails here too.
-            if not env._listHeaderTemplateRegistered then
-                error("CreateFrame(): unknown template 'ListHeaderVisualTemplate'", 2)
-            end
             -- The profession category header's visual half: a 20x20
             -- collapse button on the right with its icon, and the
             -- ButtonText it anchors beside. The code half (ListHeaderMixin)

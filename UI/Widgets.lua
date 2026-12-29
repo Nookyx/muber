@@ -90,33 +90,12 @@ end
 -- category header's visual and code halves), 25px tall, gold title,
 -- with the plus/minus collapse icon on the right. onToggle(header)
 -- fires after a click flips header.collapsed; the caller owns the
--- state table and refreshes. Without the shipped template or mixins
--- the header falls back to the plain gold label it replaced
--- (non-collapsible, same text). The mixins are Blizzard_SharedXML
--- globals, not API-index entries, so every use is type-guarded. The
--- template itself is an XML registry entry, never a Lua global, so
--- its availability is proven by attempting the creation and falling
--- back when the client rejects the template name.
+-- state table and refreshes. The template and its mixins ship with
+-- the Forever client's Blizzard_SharedXML, so they are used
+-- directly: a missing piece errors loudly instead of degrading to a
+-- non-collapsible label that hides the failure.
 function Widgets.CreateSectionHeader(parent, width, onToggle)
-    local available = type(ListHeaderMixin) == "table"
-        and type(ListHeaderVisualMixin) == "table"
-        and type(CollapseButtonMixin) == "table"
-        and type(CreateFromMixins) == "function"
-    local header
-    if available then
-        local ok, created = pcall(CreateFrame, "Button", nil, parent, "ListHeaderVisualTemplate")
-        if ok then header = created end
-    end
-    if not header then
-        local label = Widgets.CreateLabel(parent, "", 0, 0, width, "GameFontNormal")
-        local gold = ThemeMod.Gold()
-        label:SetTextColor(gold[1], gold[2], gold[3])
-        label.isCollapsible = false
-        label.collapsed = false
-        function label:SetSectionText(text) self:SetText(text) end
-        function label:SetCollapsed() end -- no-op: nothing to collapse
-        return label
-    end
+    local header = CreateFrame("Button", nil, parent, "ListHeaderVisualTemplate")
     header:SetSize(width, 25)
     for key, value in pairs(CreateFromMixins(ListHeaderMixin)) do
         header[key] = value

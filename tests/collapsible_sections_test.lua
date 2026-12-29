@@ -127,17 +127,3 @@ T.test("headers are collapsible when the template name is not a Lua global", fun
     T.clean(world)
 end)
 
-T.test("without the list header template, headers fall back to plain labels", function()
-    local world = T.newWorld()
-    local client = world:addClient("Solo")
-    client.env._listHeaderTemplateRegistered = false
-    T.settle(world)
-    local ui = H.openWindow(client)
-    injectFind(client)
-    ui:Refresh()
-    local header = ui.findSectionHeaders[1]
-    T.eq(header.kind, "FontString", "the fallback header is the old label")
-    T.eq(header.isCollapsible, false, "the fallback header is not collapsible")
-    T.eq(header.text, "In your zone (2)", "the fallback header still counts its group")
-    T.clean(world)
-end)

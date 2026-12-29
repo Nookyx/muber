@@ -190,9 +190,11 @@ argument, not a Lua global (only the three mixins are globals, per
 failed in game and every header took the fallback label. The harness
 masked this by faking the global. Fix: guard on the mixins only and
 prove template availability with `pcall(CreateFrame, ...)`, falling
-back on a rejected template name; the harness now enforces the
-registry separately (`_listHeaderTemplateRegistered`), so a global
-probe fails the suite.
+back on a rejected template name. That fallback was then removed:
+the addon targets only the Forever client, where the template and
+mixins are shipped Blizzard_SharedXML, so there is no second client
+to fall back for, and the fallback hid the original failure. The
+header is now created directly and a missing piece errors loudly.
 
 ## Gates
 
