@@ -349,3 +349,14 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   `auctionhouse-icon-favorite` (filled gold) and
   `auctionhouse-icon-favorite-off` (grey outline); lit/unlit is the atlas
   swap, never a vertex dim. (MUB-148)
+- The profession UI offers no distinct window skin: `ProfessionsFrameBase`
+  is a `PortraitFrameTemplate` (the same tiling rock `Bg` and
+  `TopTileStreaks` as Muber's `BasicFrameTemplate`), with a
+  `NineSlicePanelTemplate` border in the shared `PortraitFrameTemplate`
+  layout, a 62px portrait and a title container. Its only
+  profession-specific art is content art (overview cards, progress
+  bars, slot frames); no `FlatPanelBackgroundTemplate` use anywhere in
+  the package. If the Classic frame skin is revisited, the borrowable
+  piece is the `NineSlicePanelTemplate` child itself on Muber's own
+  frame (it stretches via `SetWidth`, as `ProfessionsMixin` does), not
+  the profession template or its mixin.
