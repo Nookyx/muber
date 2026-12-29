@@ -94,6 +94,53 @@ end
 -- directly: a missing piece errors loudly instead of degrading to a
 -- non-collapsible label that hides the failure.
 function Widgets.CreateSectionHeader(parent, width, onToggle)
+    if modern() then
+        -- Modern draws flat, like CreateButton: a plain button with
+        -- the white8x8 asset tinted from theme tokens, a gold
+        -- GameFontNormal label, and a text plus/minus glyph instead
+        -- of the Blizzard collapseExpand art.
+        local header = CreateFrame("Button", nil, parent)
+        header:SetSize(width, 25)
+        local raised = ThemeMod.SurfaceRaised()
+        header:SetNormalTexture(FLAT_STATE_ASSET)
+        local normal = header:GetNormalTexture()
+        normal:SetAllPoints(header)
+        normal:SetColorTexture(raised[1], raised[2], raised[3], 1)
+        local accent = ThemeMod.Accent()
+        header:SetHighlightTexture(FLAT_STATE_ASSET)
+        local highlight = header:GetHighlightTexture()
+        highlight:SetAllPoints(header)
+        highlight:SetColorTexture(accent[1], accent[2], accent[3], 0.12)
+        header:SetPushedTexture(FLAT_STATE_ASSET)
+        local pushed = header:GetPushedTexture()
+        pushed:SetAllPoints(header)
+        pushed:SetColorTexture(accent[1], accent[2], accent[3], 0.25)
+        header:SetNormalFontObject("GameFontNormal")
+        header:SetHighlightFontObject("GameFontHighlight")
+        header.isCollapsible = true
+        header.collapsed = false
+        local glyph = header:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        glyph:SetPoint("RIGHT", header, "RIGHT", -6, 0)
+        local gold = ThemeMod.Gold()
+        glyph:SetTextColor(gold[1], gold[2], gold[3])
+        header.toggleGlyph = glyph
+        function header:SetSectionText(text)
+            self:SetText(text)
+            self.text = text
+            local fontString = self:GetFontString()
+            if fontString then fontString:SetTextColor(gold[1], gold[2], gold[3]) end
+        end
+        function header:SetCollapsed(collapsed)
+            self.collapsed = collapsed
+            self.toggleGlyph:SetText(collapsed and "+" or "-")
+        end
+        header:SetScript("OnClick", Widgets.SafeClick(function(self)
+            self:SetCollapsed(not self.collapsed)
+            if onToggle then onToggle(self) end
+        end))
+        header:SetCollapsed(false)
+        return header
+    end
     local header = CreateFrame("Button", nil, parent, "ListHeaderVisualTemplate")
     header:SetSize(width, 25)
     for key, value in pairs(CreateFromMixins(ListHeaderMixin)) do

@@ -107,8 +107,12 @@ profession categories themselves compose from.
 
 ## Design
 
-1. Header construction: create the header as
-   `CreateFrame("Button", nil, scrollChild, "ListHeaderVisualTemplate")`,
+1. Header construction: Classic creates the header as
+   `CreateFrame("Button", nil, scrollChild, "ListHeaderVisualTemplate")`.
+   Modern instead builds a flat plain button (white8x8 asset tinted
+   from `SurfaceRaised`, accent hover/pushed, gold `GameFontNormal`
+   label, text plus/minus glyph) like `Widgets.CreateButton`, since
+   the Blizzard collapseExpand art does not fit the flat theme.
    height 25 (the profession template's height), width the list width,
    and attach `CreateFromMixins(ListHeaderMixin)` in Lua, mirroring
    `ProfessionsRecipeListCategoryMixin` (visual mixin already comes

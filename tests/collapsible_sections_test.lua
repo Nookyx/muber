@@ -109,6 +109,29 @@ T.test("Offer Rides headers collapse independently", function()
     T.clean(world)
 end)
 
+T.test("Modern headers are flat, not the Blizzard list-header template", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { db = { settings = { appearance = "Modern" } } })
+    T.settle(world)
+    client.env.SlashCmdList.MUBER("")
+    local ui = client.env.Muber.UI
+    injectFind(client)
+    ui:Refresh()
+    local header = ui.findSectionHeaders[1]
+    T.eq(header.kind, "Button", "the Modern header is a button")
+    T.eq(header.template, nil, "the Modern header uses no Blizzard template")
+    T.eq(header.isCollapsible, true, "the Modern header is collapsible")
+    T.eq(header.height, 25, "the Modern header keeps the 25px height")
+    T.eq(header.toggleGlyph.text, "-", "an expanded Modern header shows a minus glyph")
+    T.ok(header._normalTex and header._normalTex.colorTexture, "the Modern header has a flat color fill")
+    T.eq(header.ButtonText, nil, "the Modern header has no template ButtonText")
+    header:RunScript("OnClick", "LeftButton")
+    T.eq(header.collapsed, true, "the click collapses the group")
+    T.eq(header.toggleGlyph.text, "+", "a collapsed Modern header shows a plus glyph")
+    T.eq(ui.driverScrollChild.height, 2 * 28 + 30, "only the away row remains laid out")
+    T.clean(world)
+end)
+
 T.test("headers are collapsible when the template name is not a Lua global", function()
     -- In the real client a virtual template is a registry entry, not a
     -- global: only the mixins are globals. The availability check must
