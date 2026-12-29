@@ -46,6 +46,10 @@
 -- may have every checkbox checked; an all-checked section is deleted
 -- in the same commit that resolves its last row (muber-playtest §5),
 -- whether or not its ticket closes
+-- 17. changelog layout: CHANGELOG.md entries are one line per bullet
+-- (no wrapped continuation lines); tools/package.lua extracts the
+-- section verbatim and the release publishes it as-is, so a wrapped
+-- entry renders as broken lines on the release page
 -- Usage: lua5.1 tools/check.lua (run from anywhere; paths resolve from the script)
 
 local scriptPath = (arg and arg[0]) or "tools/check.lua"
@@ -936,6 +940,34 @@ do
 end
 
 -- ---------------------------------------------------------------------------
+-- 17. CHANGELOG layout: one line per bullet
+-- ---------------------------------------------------------------------------
+-- tools/package.lua extracts the version section verbatim into
+-- release-notes.md and the workflow publishes it with
+-- `gh release create --notes-file`, so the release page shows the
+-- file exactly as written. A wrapped entry (a continuation line
+-- indented under its bullet) therefore renders as broken lines.
+-- Every entry is a single line; the check fails on any indented
+-- non-blank line, which in this file only ever means a wrap.
+
+do
+    local path = rootDir .. "/CHANGELOG.md"
+    local fh = io.open(path, "r")
+    if not fh then
+        fail("changelog layout check cannot open %s", path)
+    else
+        local lineNo = 0
+        for line in fh:lines() do
+            lineNo = lineNo + 1
+            if line:match("^%s+%S") then
+                fail("CHANGELOG.md:%d: wrapped changelog entry (join continuation lines onto the bullet; release notes are published verbatim)", lineNo)
+            end
+        end
+        fh:close()
+    end
+end
+
+-- ---------------------------------------------------------------------------
 -- Report
 -- ---------------------------------------------------------------------------
 
@@ -972,5 +1004,6 @@ print("  frame geometry: ok")
 print("  provenance ban: ok")
 print("  verification table: ok")
 print("  verification sections: ok")
+print("  changelog layout: ok")
 print("All checks passed.")
 os.exit(0)

@@ -2,244 +2,126 @@
 
 ## 0.22.0-beta.2
 
-- The section headings on Request a Ride ("In your zone" and
-  "Elsewhere") and on Offer Rides ("Accepted" and "Pending") are now
-  collapsible, just like the categories in the game's profession
-  window: click a heading to hide its rows behind a plus, and click
-  again to bring them back. On the Modern appearance the headings
-  use the flat theme instead of the game's list-header art.
+- The section headings on Request a Ride ("In your zone" and "Elsewhere") and on Offer Rides ("Accepted" and "Pending") are now collapsible, just like the categories in the game's profession window: click a heading to hide its rows behind a plus, and click again to bring them back. On the Modern appearance the headings use the flat theme instead of the game's list-header art.
 - The sound pickers in Settings now list every sound alphabetically.
-- The search boxes hide their clear "x" again when you click away
-  after entering nothing, like the game's own search boxes.
-- Tooltips are tidied: redundant hover text that only repeats a
-  button or label is gone, and the remaining ones are shorter.
+- The search boxes hide their clear "x" again when you click away after entering nothing, like the game's own search boxes.
+- Tooltips are tidied: redundant hover text that only repeats a button or label is gone, and the remaining ones are shorter.
 
 ## 0.22.0-beta.1
 
-- The Classic window now has a new look, built from the same pieces
-  as the game's profession window: a selectable Frame background in
-  Settings (Classic only: Rock, Flat or Marble, defaulting to Rock),
-  a metal portrait border in the top-left corner, and a portrait
-  showing the portal art. Rock and Marble repeat their textures
-  instead of stretching, and the Flat background keeps its soft,
-  slightly transparent fill.
-- The Modern window carries the same portal portrait in the top-left
-  corner, ringed with a flat border instead of the textured metal.
+- The Classic window now has a new look, built from the same pieces as the game's profession window: a selectable Frame background in Settings (Classic only: Rock, Flat or Marble, defaulting to Rock), a metal portrait border in the top-left corner, and a portrait showing the portal art. Rock and Marble repeat their textures instead of stretching, and the Flat background keeps its soft, slightly transparent fill.
+- The Modern window carries the same portal portrait in the top-left corner, ringed with a flat border instead of the textured metal.
 
 ## 0.21.0-beta.1
 
-- The driver lists, favorites, and Offer Rides requests now scroll with
-  the thin scroll bar used across the game UI, which appears only when
-  the list overflows and stays where you left it when the list changes.
-- On Offer Rides, Start offering now sits on the same row as the
-  offering status, right after the status text, and the requests list
-  below it shows one more row. The row lines up with the first row of
-  the other tabs, and the offer form fits inside the window on every
-  appearance.
-- Ratings now use the Auction House star: a filled gold star beside a
-  score, and a grey outline star where there is no rating yet, including
-  when rating a driver after a ride and in Statistics. The stars in the
-  rating prompt are a little smaller and sit centred on the label, and
-  a favorite's score sits centred on its star.
-- The remove icon on Favorites rows now uses the same close mark as the
-  rest of the game, tinted red.
-- Offer Rides rows now pitch evenly, and the Driver note row sits
-  inside the offer form's background box on every appearance.
-- Find and Favorites no longer carry a "Search" label; the search box
-  sits right after the previous control.
-- In Statistics, average price earned uses a different coin icon from
-  gold earned and gold spent.
-- In Settings, the Diagnostics section sits closer to the section
-  above it, and the background box on Modern ends well above the
-  window's bottom edge.
-- The Find and Favorites search boxes now look like the game's own
-  search fields, with a magnifying glass, a placeholder inside the box,
-  and a round x that clears the search as you type.
+- The driver lists, favorites, and Offer Rides requests now scroll with the thin scroll bar used across the game UI, which appears only when the list overflows and stays where you left it when the list changes.
+- On Offer Rides, Start offering now sits on the same row as the offering status, right after the status text, and the requests list below it shows one more row. The row lines up with the first row of the other tabs, and the offer form fits inside the window on every appearance.
+- Ratings now use the Auction House star: a filled gold star beside a score, and a grey outline star where there is no rating yet, including when rating a driver after a ride and in Statistics. The stars in the rating prompt are a little smaller and sit centred on the label, and a favorite's score sits centred on its star.
+- The remove icon on Favorites rows now uses the same close mark as the rest of the game, tinted red.
+- Offer Rides rows now pitch evenly, and the Driver note row sits inside the offer form's background box on every appearance.
+- Find and Favorites no longer carry a "Search" label; the search box sits right after the previous control.
+- In Statistics, average price earned uses a different coin icon from gold earned and gold spent.
+- In Settings, the Diagnostics section sits closer to the section above it, and the background box on Modern ends well above the window's bottom edge.
+- The Find and Favorites search boxes now look like the game's own search fields, with a magnifying glass, a placeholder inside the box, and a round x that clears the search as you type.
 
 ## 0.20.1-beta.17
 
-- Request a Ride now has a Sort dropdown beside Favorites first, on
-  their own row under the filters. Choose Cheapest (the default),
-  Highest rated, or Name; the order applies inside your zone and
-  elsewhere separately, Favorites first still wins within each group,
-  and your choice is remembered. The filter, sort and Scan rows sit
-  closer to the tabs than before, and the driver list shows more rows
-  than before.
-- Offer Rides requests now show Accepted and Pending as separate
-  headed groups, accepted first, so the two kinds are no longer told
-  apart only by their buttons. The Requests heading row is gone; the
-  Offer Rides tab counter now shows the total, accepted included,
-  since accepted rides still need casting and payment.
-- Every tab now starts its first row at the same height, so switching
-  tabs no longer shifts the content by a couple of pixels.
-- Statistics icons now match their other uses: the rider Accepted
-  count carries the green checkmark from the minimap, and the
-  Requests sent count carries a sealed letter instead of a note.
+- Request a Ride now has a Sort dropdown beside Favorites first, on their own row under the filters. Choose Cheapest (the default), Highest rated, or Name; the order applies inside your zone and elsewhere separately, Favorites first still wins within each group, and your choice is remembered. The filter, sort and Scan rows sit closer to the tabs than before, and the driver list shows more rows than before.
+- Offer Rides requests now show Accepted and Pending as separate headed groups, accepted first, so the two kinds are no longer told apart only by their buttons. The Requests heading row is gone; the Offer Rides tab counter now shows the total, accepted included, since accepted rides still need casting and payment.
+- Every tab now starts its first row at the same height, so switching tabs no longer shifts the content by a couple of pixels.
+- Statistics icons now match their other uses: the rider Accepted count carries the green checkmark from the minimap, and the Requests sent count carries a sealed letter instead of a note.
 
 ## 0.20.1-beta.15
 
-- Declining a request now asks why: pick Busy, Wrong zone, No runes,
-  Changed mind, or Other, and the rider sees that reason instead of a
-  bare decline.
-- The minimap checkmark for an accepted ride now sits slightly left of
-  center, where it reads as centered.
+- Declining a request now asks why: pick Busy, Wrong zone, No runes, Changed mind, or Other, and the rider sees that reason instead of a bare decline.
+- The minimap checkmark for an accepted ride now sits slightly left of center, where it reads as centered.
 
 ## 0.20.1-beta.14
 
-- The tabs are now Request a Ride and Offer Rides, with Driver headers
-  and a Request Ride button, so the window reads in driver and rider
-  terms. The minimap tooltip's first line now matches the window title,
-  "Muber - Mage Uber".
-- Drivers can mark an accepted ride complete. Both sides see the ride
-  as done, and the rider can rate it straight away.
-- Accepted rides now show Paid or Unpaid until the payment lands, on
-  both the driver's and the rider's side. Free rides show neither.
-- Clients on different versions will not see each other until both are
-  updated.
-- When a driver accepts or declines your request, you hear a distinct
-  chime for each outcome (the decline chime uses the quest-abandoned
-  sound by default), and the minimap button shows a small clock
-  while your request waits and a checkmark once a ride is accepted.
-  The Settings tab lets you pick both sounds and turn the alerts off.
-- You can whisper a rider straight from a request by clicking their
-  name, or from the request's Whisper menu with a right-click. Favorite
-  names whisper on a left-click, and a right-click opens the same
-  Whisper menu.
+- The tabs are now Request a Ride and Offer Rides, with Driver headers and a Request Ride button, so the window reads in driver and rider terms. The minimap tooltip's first line now matches the window title, "Muber - Mage Uber".
+- Drivers can mark an accepted ride complete. Both sides see the ride as done, and the rider can rate it straight away.
+- Accepted rides now show Paid or Unpaid until the payment lands, on both the driver's and the rider's side. Free rides show neither.
+- Clients on different versions will not see each other until both are updated.
+- When a driver accepts or declines your request, you hear a distinct chime for each outcome (the decline chime uses the quest-abandoned sound by default), and the minimap button shows a small clock while your request waits and a checkmark once a ride is accepted. The Settings tab lets you pick both sounds and turn the alerts off.
+- You can whisper a rider straight from a request by clicking their name, or from the request's Whisper menu with a right-click. Favorite names whisper on a left-click, and a right-click opens the same Whisper menu.
 
 ## 0.20.1-beta.13
 
-- No player-visible changes: wording and internal naming were
-  aligned with the driver and rider terminology from the previous build.
+- No player-visible changes: wording and internal naming were aligned with the driver and rider terminology from the previous build.
 
 ## 0.20.1-beta.12
 
-- The tabs are now Request a Ride and Offer Rides, with Driver headers
-  and a Request Ride button, so the window reads in driver and rider
-  terms. The minimap tooltip's first line now matches the window title,
-  "Muber - Mage Uber".
+- The tabs are now Request a Ride and Offer Rides, with Driver headers and a Request Ride button, so the window reads in driver and rider terms. The minimap tooltip's first line now matches the window title, "Muber - Mage Uber".
 
 ## 0.20.1-beta.11
 
-- Offering portals now warns you once when your Runes of Portals drop
-  to 3 or fewer, and pauses advertising automatically when you run
-  out, so riders are not sent to a driver who cannot cast. It resumes
-  on its own when you buy more runes, and a Settings switch turns
-  the guard off.
-- A portal request now shows as Queued until the client actually
-  accepts the send, instead of claiming "sent" the moment it enters
-  the outbox; a failed send drops the request instead of leaving a
-  false Pending row. No wire change.
+- Offering portals now warns you once when your Runes of Portals drop to 3 or fewer, and pauses advertising automatically when you run out, so riders are not sent to a driver who cannot cast. It resumes on its own when you buy more runes, and a Settings switch turns the guard off.
+- A portal request now shows as Queued until the client actually accepts the send, instead of claiming "sent" the moment it enters the outbox; a failed send drops the request instead of leaving a false Pending row. No wire change.
 
 ## 0.20.1-beta.10
 
-- You can now cancel a portal request while it is still waiting for an
-  answer, and a driver can cancel an accepted ride. Both sides see the
-  ride as cancelled.
-- Unanswered requests now expire after a few minutes instead of
-  lingering until the next login.
-- Clients on different versions will not see each other until both are
-  updated.
-- The Settings Diagnostics section now has a Debug button that prints
-  the same diagnostic report as `/muber debug`.
+- You can now cancel a portal request while it is still waiting for an answer, and a driver can cancel an accepted ride. Both sides see the ride as cancelled.
+- Unanswered requests now expire after a few minutes instead of lingering until the next login.
+- Clients on different versions will not see each other until both are updated.
+- The Settings Diagnostics section now has a Debug button that prints the same diagnostic report as `/muber debug`.
 
 
 ## 0.20.1-beta.9
 
-- On the Statistics tab, characters that cannot offer portals now see
-  only your rider history, stretched across the whole tab, instead of a
-  driver section that would always stay at zero.
-- Accepted rides stay on My Portals, grouped by destination, so you can
-  see who you have promised a portal to and cast for the right city.
-- Each accepted ride shows the price to be paid and any Muber Eats
-  booked for it, so you know what to bring and what it earns.
-- Muber Eats prices are quoted when a rider requests, so a pending
-  request keeps the total the rider was promised even if you retune
-  eats prices before accepting.
-- The My Portals request list now scrolls, so every pending and
-  accepted ride is reachable instead of hiding behind a "+N more"
-  line.
-- Seeded pending requests now quote eats prices the same way live
-  requests do, so playtest rows also hold their totals when prices
-  change.
+- On the Statistics tab, characters that cannot offer portals now see only your rider history, stretched across the whole tab, instead of a driver section that would always stay at zero.
+- Accepted rides stay on My Portals, grouped by destination, so you can see who you have promised a portal to and cast for the right city.
+- Each accepted ride shows the price to be paid and any Muber Eats booked for it, so you know what to bring and what it earns.
+- Muber Eats prices are quoted when a rider requests, so a pending request keeps the total the rider was promised even if you retune eats prices before accepting.
+- The My Portals request list now scrolls, so every pending and accepted ride is reachable instead of hiding behind a "+N more" line.
+- Seeded pending requests now quote eats prices the same way live requests do, so playtest rows also hold their totals when prices change.
 
 ## 0.20.1-beta.8
 
-- You will see a new portal swirl in the addon list, in the window title
-  bar, on the minimap button, and on the My Portals tab.
-- The title-bar icon in the Classic appearance and the minimap button are
-  a little smaller, so they sit comfortably in their header and ring.
+- You will see a new portal swirl in the addon list, in the window title bar, on the minimap button, and on the My Portals tab.
+- The title-bar icon in the Classic appearance and the minimap button are a little smaller, so they sit comfortably in their header and ring.
 
 ## 0.20.1-beta.7
 
-- The hidden rune motif behind the window is removed; the window
-  renders as before. No wire or saved-variable change.
-- Internal: no other behavior change. The channel code paths now call
-  `NS.Net.Channel` directly, the harness enforces combat lockdown,
-  and the static checks and release workflow were hardened. No wire
-  or saved-variable change.
+- The hidden rune motif behind the window is removed; the window renders as before. No wire or saved-variable change.
+- Internal: no other behavior change. The channel code paths now call `NS.Net.Channel` directly, the harness enforces combat lockdown, and the static checks and release workflow were hardened. No wire or saved-variable change.
 
 ## 0.20.1-beta.6
 
-- `/muber price` now accepts decimal prices (for example `0.50`),
-  matching the price boxes. No wire or saved-variable change.
-- Internal: no other behavior change. The dead code from the audit
-  pass was removed, and the portal setters, Settings dropdowns,
-  and Net tuning constants were consolidated behind shared helpers.
-  No wire or saved-variable change.
+- `/muber price` now accepts decimal prices (for example `0.50`), matching the price boxes. No wire or saved-variable change.
+- Internal: no other behavior change. The dead code from the audit pass was removed, and the portal setters, Settings dropdowns, and Net tuning constants were consolidated behind shared helpers. No wire or saved-variable change.
 
 ## 0.20.1-beta.5
 
-- Removed the accept chime: accepting a request is silent now. The
-  incoming-request chime (Settings request-sound kit) is unchanged.
-- Internal: no other behavior change. The Find tab's driver rows and
-  request panel were split into their own modules behind the same
-  UI methods. No wire or saved-variable change.
+- Removed the accept chime: accepting a request is silent now. The incoming-request chime (Settings request-sound kit) is unchanged.
+- Internal: no other behavior change. The Find tab's driver rows and request panel were split into their own modules behind the same UI methods. No wire or saved-variable change.
 
 ## 0.20.1-beta.4
 
-- Internal: no behavior change. The booking flow and request-sound
-  playback were split out of the portal services module behind the
-  same entry points, and the test suite was deduplicated and split
-  by area. No wire or saved-variable change.
+- Internal: no behavior change. The booking flow and request-sound playback were split out of the portal services module behind the same entry points, and the test suite was deduplicated and split by area. No wire or saved-variable change.
 
 ## 0.20.1-beta.3
 
-- Internal: docs only. A full refactoring audit (dead code, duplication,
-  test and lint growth, phased fix plan) is recorded in
-  `docs/REFACTORING-AUDIT.md`. No behavior change, no wire or
-  saved-variable change.
+- Internal: docs only. A full refactoring audit (dead code, duplication, test and lint growth, phased fix plan) is recorded in `docs/REFACTORING-AUDIT.md`. No behavior change, no wire or saved-variable change.
 
 ## 0.20.1-beta.2
 
-- Versioning restored from a clean slate: the wire protocol version and
-  the saved-variables schema both start at 1. There are no migrations
-  and no legacy name mappings; saved data and addon messages from
-  earlier versions are not read. Install this version fresh.
+- Versioning restored from a clean slate: the wire protocol version and the saved-variables schema both start at 1. There are no migrations and no legacy name mappings; saved data and addon messages from earlier versions are not read. Install this version fresh.
 
 ## 0.20.1-beta.1
 
-- Breaking clean slate: the saved-variables schema and migrations and the
-  wire protocol version are gone. Saved data and addon messages from
-  earlier versions are not read; install this version fresh. No other
-  behavior change.
+- Breaking clean slate: the saved-variables schema and migrations and the wire protocol version are gone. Saved data and addon messages from earlier versions are not read; install this version fresh. No other behavior change.
 
 ## 0.20.0-beta.1
 
-- No behavior change: new version line. The ESC window close shipped in
-  the previous beta. No wire or saved-variable change.
+- No behavior change: new version line. The ESC window close shipped in the previous beta. No wire or saved-variable change.
 
 ## 0.19.0-beta.28
 
-- Pressing ESC now closes the main window instead of opening the game
-  menu. No wire or saved-variable change.
+- Pressing ESC now closes the main window instead of opening the game menu. No wire or saved-variable change.
 
 ## 0.19.0-beta.27
 
-- Internal cleanup: no behavior change. Ticket ids, calendar dates and
-  partial release strings were removed from code, tests, tools, docs and
-  skills, beta-named test files were renamed to what they test, and
-  `tools/check.lua` gained a scan that keeps them out. No wire or
-  saved-variable change.
+- Internal cleanup: no behavior change. Ticket ids, calendar dates and partial release strings were removed from code, tests, tools, docs and skills, beta-named test files were renamed to what they test, and `tools/check.lua` gained a scan that keeps them out. No wire or saved-variable change.
 
 ## 0.19.0-beta.26
 
@@ -574,16 +456,10 @@
 - : the rating stars use an original golden star bundled at `Media/Star.tga`, replaceable later by dropping a file at the same path; the FDJ-style star's texture was unlicensed, so Muber draws its own. No wire or schema change.
 
 ## 0.15.0-beta.5
-- No player-facing changes and no wire or schema changes: a maintenance
-  release that restructures internals (the not-found correlation moves to
-  `Core/Net/NotFound.lua`, the test harness and network tests split into
-  part files) and tightens the steering docs; behavior is identical to
-  <version>-.
+- No player-facing changes and no wire or schema changes: a maintenance release that restructures internals (the not-found correlation moves to `Core/Net/NotFound.lua`, the test harness and network tests split into part files) and tightens the steering docs; behavior is identical to <version>-.
 
 ## 0.15.0-beta.4
-- No player-facing changes and no wire or schema changes: a maintenance
-  release that restructures the codebase (per-tab UI files, per-area test
-  files) and slims the docs; behavior is identical to <version>-.
+- No player-facing changes and no wire or schema changes: a maintenance release that restructures the codebase (per-tab UI files, per-area test files) and slims the docs; behavior is identical to <version>-.
 
 ## 0.15.0-beta.3
 - : the main window grows from 860x600 to 1280x720 (content 1252x644) and every tab realigns to it: the lists widen to 1228px, the Find columns spread (Mage 290, Zone 180, the portal column at 496), the Find list viewport grows 262 to 340, My Portals gains a column divider at x=620 with the Muber Eats block shifted right of it and the driver note box stretching to the right margin, the request rows right-align their Accept/Decline buttons, and the Statistics columns split at x=640. The generic widget factories (buttons, headers, selection borders, numeric and text edit boxes) move to `UI/Widgets.lua`, and a new boxed-panel factory lands there for . No wire or schema change.

@@ -356,8 +356,11 @@ for the same base version takes the next suffix number).
   retrofit it.
 - One logical change per commit; do not commit unrelated churn.
 - Update `CHANGELOG.md` under a version heading when behavior changes.
-  Entries are 1-3 lines: player-facing change, wire/schema impact.
-  Implementation detail belongs in the commit and the specs.
+  Entries are one line per bullet (no wrapping): player-facing change,
+  wire/schema impact. Release notes are extracted verbatim and published
+  as-is, so a wrapped entry renders as broken lines on the release page
+  (`tools/check.lua` enforces this). Implementation detail belongs in the
+  commit and the specs.
 - Do not commit generated artifacts or anything under a local scratch
   directory.
 - Git transport is SSH: `origin` is `git@github.com:Nookyx/muber.git`. If

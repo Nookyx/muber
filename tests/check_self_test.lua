@@ -61,3 +61,7 @@ end)
 T.test("check.lua catches an all-checked verification section", function()
     expectFailure("allchecked", "is all checked")
 end)
+
+T.test("check.lua catches a wrapped CHANGELOG entry", function()
+    expectFailure("wrapped", "wrapped changelog entry")
+end)
