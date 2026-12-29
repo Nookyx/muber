@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.22.0-beta.1
+
+- The Classic window now has a new look, built from the same pieces
+  as the game's profession window: a selectable Frame background in
+  Settings (Classic only: Rock, Flat or Marble, defaulting to Rock),
+  a metal portrait border in the top-left corner, and a portrait
+  showing the portal art. Rock and Marble repeat their textures
+  instead of stretching, and the Flat background keeps its soft,
+  slightly transparent fill.
+- The Modern window carries the same portal portrait in the top-left
+  corner, ringed with a flat border instead of the textured metal.
+
 ## 0.21.0-beta.1
 
 - The driver lists, favorites, and Offer Rides requests now scroll with
