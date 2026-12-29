@@ -96,6 +96,17 @@ first stable release may be a `0.x` version.
 | Prerelease, work no longer fits the base | Open a new base per the kind (pre-`1.0.0`: minor or patch; at or above `1.0.0`: major, minor, or patch), resetting the lower components, then start at `alpha.1` for early work or `beta.1` for candidate work. Never restart the suffix at `.1` on the same base. |
 | Stable `X.Y.Z` | Never cut stable directly from stable. Open a prerelease first (§2b local release): patch to `X.Y.(Z+1)-beta.1`, minor to `X.(Y+1).0-beta.1`, major to `(X+1).0.0-beta.1` (at or above `1.0.0` only; before `1.0.0` a breaking delta is a minor, per the kind definitions above). Promote the confirmed beta to stable by dropping the suffix (§3, no new bump). Use `alpha.1` instead of `beta.1` only for early, incomplete work on the new base. |
 
+Worked example, starting from an unpromoted `<base>-beta.1` published
+release with a new feature to test locally: the default is
+`<base>-beta.2` (suffix only, no ask). A new base is never taken
+autonomously: the agent proposes one and confirms it first, and the
+kind picks the component - feature or breaking work before `1.0.0`
+opens `<X>.(Y+1).0-beta.1` (minor), fix/polish-only work opens
+`<X>.Y.(Z+1)-beta.1` (patch). A feature never lands on a patch base,
+and a mixed delta takes the highest kind. The agent decides on its
+own only when both the kind and the fit are unambiguous; otherwise
+it asks, with the options rated against the maintainer's goals.
+
 1. Bump `## Version:` in `Muber.toc` and `NS.Version` in `Core/Constants.lua`
    together, in the same commit - check 7 of `tools/check.lua` enforces the
    sync and fails if only one moved. Never reuse a released number. During
