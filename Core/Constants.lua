@@ -17,6 +17,7 @@ NS.BeaconJitterSeconds = 10
 NS.RequestLimit = 50 -- history cap for terminal incoming records and outgoing history
 NS.LiveIncomingLimit = 100 -- safety valve for the live incoming open queue (New, Accepted, unrated Completed)
 NS.RequestTTL = 300 -- unanswered New/Pending requests age out this long after creation; Accepted rides never expire on it
+NS.RuneHoldSeconds = 90 -- a request arriving while the rune guard is paused at zero is held this long before it auto-declines; restocking inside the window keeps it acceptable
 NS.MaxAddonMessageLength = 250
 NS.NoteMaxChars = 48 -- the driver note's text cap (input box and SanitizeNote).
 -- Decline reasons for the N packet, in menu order: the driver picks a
@@ -454,6 +455,7 @@ Constants.BeaconJitterSeconds = NS.BeaconJitterSeconds
 Constants.RequestLimit = NS.RequestLimit
 Constants.LiveIncomingLimit = NS.LiveIncomingLimit
 Constants.RequestTTL = NS.RequestTTL
+Constants.RuneHoldSeconds = NS.RuneHoldSeconds
 Constants.MaxAddonMessageLength = NS.MaxAddonMessageLength
 Constants.NoteMaxChars = NS.NoteMaxChars
 Constants.DeclineReasons = NS.DeclineReasons

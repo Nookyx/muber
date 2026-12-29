@@ -81,7 +81,7 @@ T.test("low band warns once, zero pauses, restock resumes", function()
     T.clean(world)
 end)
 
-T.test("the guard refuses new requests while paused but accepts existing ones", function()
+T.test("the guard holds new requests while paused and accepts existing ones", function()
     local world = T.newWorld()
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -94,7 +94,7 @@ T.test("the guard refuses new requests while paused but accepts existing ones", 
 
     setRunes(world, driver, 0)
     NS.Services.HandleBookingMessage("Test B", { "R", NS.Constants.ProtocolVersion, "IF", "1", NS.Util.FactionCode() })
-    T.eq(#driver.env.MuberDB.incoming, 1, "a new request is refused while paused")
+    T.eq(#driver.env.MuberDB.incoming, 2, "a new request is held while paused, not refused")
 
     T.ok(NS.Services.ReplyToRequest(1, true), "the existing request can still be accepted")
     T.settle(world)
