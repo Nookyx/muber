@@ -102,9 +102,10 @@ local FLAT_STATE_ASSET = 130871
 function Widgets.CreateSectionHeader(parent, width, onToggle)
     if modern() then
         -- Modern draws flat, like CreateButton: a plain button with
-        -- the white8x8 asset tinted from theme tokens, a gold
-        -- GameFontNormal label, and a text plus/minus glyph instead
-        -- of the Blizzard collapseExpand art.
+        -- the white8x8 asset tinted from theme tokens and a gold
+        -- GameFontNormal label, but keeps Classic's plus/minus
+        -- collapse icon (the same atlases, 20x20) instead of the
+        -- template's collapseExpand art.
         local header = CreateFrame("Button", nil, parent)
         header:SetSize(width, 25)
         local raised = ThemeMod.SurfaceRaised()
@@ -125,20 +126,28 @@ function Widgets.CreateSectionHeader(parent, width, onToggle)
         header:SetHighlightFontObject("GameFontHighlight")
         header.isCollapsible = true
         header.collapsed = false
-        local glyph = header:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        glyph:SetPoint("RIGHT", header, "RIGHT", -6, 0)
+        local collapseIcon = header:CreateTexture(nil, "ARTWORK")
+        collapseIcon:SetSize(20, 20)
+        collapseIcon:SetPoint("RIGHT", header, "RIGHT", -6, 0)
+        header.collapseIcon = collapseIcon
         local gold = ThemeMod.Gold()
-        glyph:SetTextColor(gold[1], gold[2], gold[3])
-        header.toggleGlyph = glyph
         function header:SetSectionText(text)
             self:SetText(text)
             self.text = text
             local fontString = self:GetFontString()
-            if fontString then fontString:SetTextColor(gold[1], gold[2], gold[3]) end
+            if fontString then
+                -- Match Classic's ButtonText: LEFT x=8, vertically
+                -- centered. A plain Button's label is centered by
+                -- default, so re-anchor and left-justify it.
+                fontString:SetPoint("LEFT", self, "LEFT", 8, 0)
+                fontString:SetJustifyH("LEFT")
+                fontString:SetTextColor(gold[1], gold[2], gold[3])
+            end
         end
         function header:SetCollapsed(collapsed)
             self.collapsed = collapsed
-            self.toggleGlyph:SetText(collapsed and "+" or "-")
+            self.collapseIcon:SetAtlas(collapsed and "common-button-list-plus"
+                or "common-button-list-minus", true)
         end
         header:SetScript("OnClick", Widgets.SafeClick(function(self)
             self:SetCollapsed(not self.collapsed)
