@@ -128,7 +128,6 @@ end
 -- name and idempotent; a hidden entry is harmless because the client
 -- only hides frames that are shown.
 local function RegisterForEscapeClose(frame)
-    if type(UISpecialFrames) ~= "table" then return end
     local name = frame:GetName()
     if not name then return end
     for _, entry in ipairs(UISpecialFrames) do
@@ -301,10 +300,6 @@ local function BuildPortalPortrait(frame, ringColor, upLeft)
     disc:SetPoint("TOPLEFT", frame, "TOPLEFT", upLeft and -11 or -5, upLeft and 13 or 7)
     disc:SetFrameLevel(frame:GetFrameLevel() + 2)
     local function circleMask(tex)
-        if type(disc.CreateMaskTexture) ~= "function"
-            or type(tex.AddMaskTexture) ~= "function" then
-            return
-        end
         local mask = disc:CreateMaskTexture(nil, "BACKGROUND")
         mask:SetPoint("TOPLEFT", tex, "TOPLEFT", 2, 0)
         mask:SetPoint("BOTTOMRIGHT", tex, "BOTTOMRIGHT", -2, 4)
@@ -406,9 +401,7 @@ end
 -- so this runs on the fresh frame.
 local function TintClassicSkin(frame)
     local function tint(tex, color)
-        if tex and type(tex.SetVertexColor) == "function" then
-            tex:SetVertexColor(color[1], color[2], color[3])
-        end
+        if tex then tex:SetVertexColor(color[1], color[2], color[3]) end
     end
     if frame.classicBg then
         tint(frame.classicBg, ThemeMod.WindowTint())
@@ -424,23 +417,16 @@ local function TintClassicSkin(frame)
         -- a direct color, exactly as the mixin does it.
         local windowTint = ThemeMod.WindowTint()
         local r, g, b = windowTint[1], windowTint[2], windowTint[3]
-        local a = 1
-        if type(PANEL_BACKGROUND_COLOR) == "table"
-            and type(PANEL_BACKGROUND_COLOR.GetRGBA) == "function" then
-            local pr, pg, pb, pa = PANEL_BACKGROUND_COLOR:GetRGBA()
-            r, g, b, a = r * pr, g * pg, b * pb, pa
-        end
+        local pr, pg, pb, pa = PANEL_BACKGROUND_COLOR:GetRGBA()
+        local a = pa
+        r, g, b = r * pr, g * pg, b * pb
         for _, key in ipairs({ "BottomLeft", "BottomRight" }) do
             local tex = frame.classicFlatPanel[key]
-            if tex and type(tex.SetVertexColor) == "function" then
-                tex:SetVertexColor(r, g, b, a)
-            end
+            if tex then tex:SetVertexColor(r, g, b, a) end
         end
         for _, key in ipairs({ "BottomEdge", "TopSection" }) do
             local tex = frame.classicFlatPanel[key]
-            if tex and type(tex.SetColorTexture) == "function" then
-                tex:SetColorTexture(r, g, b, a)
-            end
+            if tex then tex:SetColorTexture(r, g, b, a) end
         end
     end
     if frame.classicNineSlice then

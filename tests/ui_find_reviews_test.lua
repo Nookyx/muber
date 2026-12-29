@@ -238,21 +238,6 @@ T.test("a tab refresh failure cannot surface from an unrelated control", functio
     T.clean(world)
 end)
 
-T.test("the rate row survives a client without Texture:SetAtlas", function()
-    -- SetStar guards the atlas call, so a client without SetAtlas
-    -- shows the rate row with blank stars instead of erroring.
-    local world = T.newWorld()
-    local client = world:addClient("Solo", { noTextureSetAtlas = true })
-    T.settle(world)
-    local ui = H.openWindow(client)
-    client.env.MuberDB.outgoing[1] = { driver = "Test A", whisperAddress = "Test A", portalCode = "SW",
-        price = 1, status = "Accepted", created = 0 }
-    ui:Refresh()
-    T.ok(ui.rateStars[1].shown, "the stars show without SetAtlas")
-    T.eq(ui.rateStars[1].starTex.atlas, nil, "no atlas is recorded without SetAtlas")
-    T.clean(world)
-end)
-
 T.test("the rate stars are 16px at a 20px pitch, centred on the label", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")

@@ -36,13 +36,12 @@ end
 -- that explains itself on hover.
 function Widgets.SetControlTooltip(control, text)
     control:SetScript("OnEnter", Widgets.SafeClick(function(self)
-        if not GameTooltip then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(text, 1, 1, 1, 1, true)
         GameTooltip:Show()
     end))
     control:SetScript("OnLeave", Widgets.SafeClick(function()
-        if GameTooltip then GameTooltip:Hide() end
+        GameTooltip:Hide()
     end))
 end
 
@@ -132,13 +131,10 @@ end
 -- Rating star: the Auction House lit/off atlas pair. No second
 -- argument, so each caller's explicit SetSize stands (useAtlasSize
 -- would resize the icon to the atlas's 40x36). The vertex color
--- resets to white so a pooled icon never keeps a stale tint. A
--- missing or erroring SetAtlas draws nothing rather than erroring:
--- there is no bundled texture fallback for this art.
+-- resets to white so a pooled icon never keeps a stale tint.
 function Widgets.SetStar(tex, lit)
-    if not tex or type(tex.SetAtlas) ~= "function" then return end
-    local ok = pcall(tex.SetAtlas, tex, lit and ConstantsMod.StarAtlasLit or ConstantsMod.StarAtlasUnlit)
-    if ok and type(tex.SetVertexColor) == "function" then tex:SetVertexColor(1, 1, 1, 1) end
+    tex:SetAtlas(lit and ConstantsMod.StarAtlasLit or ConstantsMod.StarAtlasUnlit)
+    tex:SetVertexColor(1, 1, 1, 1)
 end
 
 -- ScrollBox + MinimalScrollBar pair for the tab lists. The scrollable
@@ -177,9 +173,7 @@ end
 -- resize already triggers this in the client; calling it explicitly
 -- keeps the order deterministic in refresh.
 function Widgets.RefreshScrollBox(scrollBox)
-    if type(scrollBox) ~= "table" or type(scrollBox.FullUpdate) ~= "function" then return end
-    local immediately = type(ScrollBoxConstants) == "table" and ScrollBoxConstants.UpdateImmediately or true
-    scrollBox:FullUpdate(immediately)
+    scrollBox:FullUpdate(ScrollBoxConstants.UpdateImmediately)
 end
 
 -- Plain-text edit box for notes (driver note, favorite notes).

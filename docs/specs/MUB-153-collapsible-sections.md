@@ -97,7 +97,8 @@ template:
 - `ListHeaderMixin`, `ListHeaderVisualMixin`, and `CollapseButtonMixin`
   are `Blizzard_SharedXML` Lua globals, absent from the API-surface
   index (same situation as `NineSliceUtil`); `CreateFromMixins` is
-  indexed. Every optional API needs a type guard (AGENTS.md rule 5).
+  indexed. They are shipped Forever UI, so they are used directly
+  (see the root-cause note below).
 
 Conclusion: the exact profession header cannot be dropped in whole,
 because it carries a RankBar and expects tree-view nodes. Its visual
@@ -131,10 +132,11 @@ profession categories themselves compose from.
    saved-variable or wire change. State survives `UI:Rebuild()` if
    stored on `UI` (headers are recreated from it); resets on relog.
    An empty group hides its header as today; its state is harmless.
-4. Fallback: if `ListHeaderVisualTemplate` or the mixins are absent
-   (type guard), keep the current gold `FontString` header
-   (non-collapsible). This preserves behavior on a client without the
-   shared template instead of crashing the refresh pass.
+4. No fallback: the template and mixins ship with the Forever
+   client, so the header is created directly and a missing piece
+   errors loudly instead of degrading to the old label. (An earlier
+   fallback design was removed after the first install showed it
+   hid the template-global bug.)
 5. Bounds: the header button spans the list width at `TOPLEFT 0,
    -yOffset` inside the scroll child; its 20x20 collapse button sits
    6px inside the right edge by template anchor, and its height 25

@@ -435,14 +435,6 @@ NewControl = function(client, kind, name)
     if kind == "Texture" then
         frame.SetVertexColor = function(self, ...) self.vertexColor = { ... } end
     end
-    -- Test option mirroring a client without Texture:SetAtlas (
-    -- fallback): shadow the inherited method with a non-function value so a
-    -- production guard like `icon.SetAtlas and pcall(icon.SetAtlas, ...)`
-    -- short-circuits exactly like the real API-missing path. An unguarded
-    -- call errors here instead of passing silently.
-    if kind == "Texture" and client and client.noTextureSetAtlas then
-        frame.SetAtlas = false
-    end
     if client then
         if name then
             local existing = client.controls[name]

@@ -302,22 +302,18 @@ function UI:RefreshStats()
                             icon:SetTexture(line.icon)
                             icon:Show()
                         elseif line.atlas then
-                            if type(icon.SetAtlas) == "function" then
-                                local ok = pcall(icon.SetAtlas, icon, line.atlas)
-                                if ok then icon:Show() end
-                            end
+                            icon:SetAtlas(line.atlas)
+                            icon:Show()
                         else
                             icon:Hide()
                         end
                         -- Per-line tint (the accepted checkmark) on the
                         -- atlas art; texture rows reset to white so a
                         -- pooled icon never keeps a previous tint.
-                        if type(icon.SetVertexColor) == "function" then
-                            if line.color then
-                                icon:SetVertexColor(line.color[1], line.color[2], line.color[3], line.color[4] or 1)
-                            else
-                                icon:SetVertexColor(1, 1, 1, 1)
-                            end
+                        if line.color then
+                            icon:SetVertexColor(line.color[1], line.color[2], line.color[3], line.color[4] or 1)
+                        else
+                            icon:SetVertexColor(1, 1, 1, 1)
                         end
                     end
                 else

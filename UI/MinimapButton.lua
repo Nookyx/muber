@@ -30,7 +30,6 @@ local function ToggleWindow()
 end
 
 local function ShowTooltip(button)
-    if not GameTooltip then return end
     GameTooltip:SetOwner(button, "ANCHOR_LEFT")
     GameTooltip:SetText("Muber - Mage Uber", 1, 1, 1, 1, true)
     GameTooltip:AddLine(MuberDB and MuberDB.online and "Offering portals - click to open." or "Not offering - click to open.", 0.8, 0.8, 0.8, 1)
@@ -87,31 +86,21 @@ function MinimapButton:Refresh()
     -- Size first, then the atlas without useAtlasSize so the size
     -- stays put; either atlas's natural size would cover the button.
     local size = state == "accepted" and layout.AcceptedBadgeSize or layout.BadgeSize
-    if type(badge.SetSize) == "function" then
-        badge:SetSize(size, size)
-    end
+    badge:SetSize(size, size)
     -- The checkmark anchors 2px left of center; the pending clock
     -- stays centered. Re-anchor on every state change, since the
     -- size above does not move the anchor.
-    if type(badge.SetPoint) == "function" and self.button then
+    if self.button then
         badge:ClearAllPoints()
         badge:SetPoint("CENTER", self.button, "CENTER",
             state == "accepted" and (layout.AcceptedBadgeXOffset or 0) or 0, 0)
     end
     if state == "accepted" then
-        if type(badge.SetAtlas) == "function" then
-            badge:SetAtlas(layout.AcceptedAtlas, false)
-        end
-        if type(badge.SetVertexColor) == "function" then
-            badge:SetVertexColor(0.4, 1, 0.4, 1)
-        end
+        badge:SetAtlas(layout.AcceptedAtlas, false)
+        badge:SetVertexColor(0.4, 1, 0.4, 1)
     else
-        if type(badge.SetAtlas) == "function" then
-            badge:SetAtlas(layout.PendingAtlas, false)
-        end
-        if type(badge.SetVertexColor) == "function" then
-            badge:SetVertexColor(1, 0.82, 0, 1)
-        end
+        badge:SetAtlas(layout.PendingAtlas, false)
+        badge:SetVertexColor(1, 0.82, 0, 1)
     end
     badge:Show()
 end
@@ -137,7 +126,7 @@ end
 function MinimapButton:SetPressed(pressed)
     self.pressed = pressed and true or false
     local icon = self.icon
-    if not icon or type(icon.SetSize) ~= "function" then return end
+    if not icon then return end
     local size = self.pressed and layout.PressedIconSize or layout.IconSize
     icon:SetSize(size, size)
 end
@@ -331,7 +320,7 @@ function MinimapButton:Ensure()
         ShowTooltip(self)
     end)
     button:SetScript("OnLeave", function()
-        if GameTooltip then GameTooltip:Hide() end
+        GameTooltip:Hide()
     end)
 
     button:SetScript("OnClick", function()

@@ -382,10 +382,8 @@ function UI:RefreshFavorites()
         -- render blank (they fall back to muted placeholders when the state
         -- cannot ground a value); the offering status always shows.
         local state = ServicesMod.FavoriteState(record.name)
-        if type(row.presenceDot.SetAtlas) == "function" then
-            row.presenceDot:SetAtlas(state.online and ConstantsMod.PresenceDots.Online
-                or ConstantsMod.PresenceDots.Offline)
-        end
+        row.presenceDot:SetAtlas(state.online and ConstantsMod.PresenceDots.Online
+            or ConstantsMod.PresenceDots.Offline)
         row.nameText:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(record.name) .. "|r")
         -- The name button whispers to the live listing's address, else the name.
         row.nameButton.whisperName = state.whisperAddress or record.name

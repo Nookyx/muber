@@ -344,9 +344,7 @@ function UI:RefreshFind()
     local allListings = ServicesMod.ListingsSorted()
     local dotAtlas = TransportMod.instancePaused and ConstantsMod.PresenceDots.Paused
         or (ChannelMod.OnNetwork() and ConstantsMod.PresenceDots.Online or ConstantsMod.PresenceDots.Offline)
-    -- SetAtlas is optional on some clients; a missing call must not
-    -- abort the rest of the refresh, so guard it like the other dots.
-    if type(self.statusDot.SetAtlas) == "function" then self.statusDot:SetAtlas(dotAtlas) end
+    self.statusDot:SetAtlas(dotAtlas)
     if TransportMod.instancePaused then
         self.statusPillText:SetText("Paused")
     elseif ChannelMod.OnNetwork() then

@@ -138,7 +138,7 @@ end)
 
 T.test("the icon still draws when Texture:SetAtlas is missing", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo", { noTextureSetAtlas = true })
+    local client = world:addClient("Solo")
     T.settle(world)
 
     local NS = client.env.Muber

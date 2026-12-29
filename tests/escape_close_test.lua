@@ -40,14 +40,3 @@ T.test("re-showing the window does not duplicate the ESC registration", function
     T.clean(world)
 end)
 
-T.test("missing UISpecialFrames global does not break opening the window", function()
-    local world = T.newWorld()
-    local driver = world:addClient("M", { spells = { 10059, 11416, 11419 } })
-    T.settle(world)
-
-    driver.env.UISpecialFrames = nil
-    driver.env.SlashCmdList.MUBER("")
-    local ui = driver.env.Muber.UI
-    T.ok(ui.frame and ui.frame:IsShown(), "window opens without UISpecialFrames")
-    T.clean(world)
-end)
