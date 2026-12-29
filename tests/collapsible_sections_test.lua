@@ -108,10 +108,29 @@ T.test("Offer Rides headers collapse independently", function()
     T.clean(world)
 end)
 
-T.test("without the list header template, headers fall back to plain labels", function()
+T.test("headers are collapsible when the template name is not a Lua global", function()
+    -- In the real client a virtual template is a registry entry, not a
+    -- global: only the mixins are globals. The availability check must
+    -- not probe for a template global or every header falls back.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     client.env.ListHeaderVisualTemplate = nil
+    T.settle(world)
+    local ui = H.openWindow(client)
+    injectFind(client)
+    ui:Refresh()
+    local header = ui.findSectionHeaders[1]
+    T.eq(header.kind, "Button", "the header is a button without a template global")
+    T.eq(header.isCollapsible, true, "the header is collapsible without a template global")
+    header:RunScript("OnClick", "LeftButton")
+    T.eq(header.collapsed, true, "the click collapses the group without a template global")
+    T.clean(world)
+end)
+
+T.test("without the list header template, headers fall back to plain labels", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    client.env._listHeaderTemplateRegistered = false
     T.settle(world)
     local ui = H.openWindow(client)
     injectFind(client)

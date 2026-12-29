@@ -92,16 +92,22 @@ end
 -- fires after a click flips header.collapsed; the caller owns the
 -- state table and refreshes. Without the shipped template or mixins
 -- the header falls back to the plain gold label it replaced
--- (non-collapsible, same text). The template and mixins are
--- Blizzard_SharedXML globals, not API-index entries, so every use is
--- type-guarded.
+-- (non-collapsible, same text). The mixins are Blizzard_SharedXML
+-- globals, not API-index entries, so every use is type-guarded. The
+-- template itself is an XML registry entry, never a Lua global, so
+-- its availability is proven by attempting the creation and falling
+-- back when the client rejects the template name.
 function Widgets.CreateSectionHeader(parent, width, onToggle)
-    local available = type(ListHeaderVisualTemplate) == "table"
-        and type(ListHeaderMixin) == "table"
+    local available = type(ListHeaderMixin) == "table"
         and type(ListHeaderVisualMixin) == "table"
         and type(CollapseButtonMixin) == "table"
         and type(CreateFromMixins) == "function"
-    if not available then
+    local header
+    if available then
+        local ok, created = pcall(CreateFrame, "Button", nil, parent, "ListHeaderVisualTemplate")
+        if ok then header = created end
+    end
+    if not header then
         local label = Widgets.CreateLabel(parent, "", 0, 0, width, "GameFontNormal")
         local gold = ThemeMod.Gold()
         label:SetTextColor(gold[1], gold[2], gold[3])
@@ -111,7 +117,6 @@ function Widgets.CreateSectionHeader(parent, width, onToggle)
         function label:SetCollapsed() end -- no-op: nothing to collapse
         return label
     end
-    local header = CreateFrame("Button", nil, parent, "ListHeaderVisualTemplate")
     header:SetSize(width, 25)
     for key, value in pairs(CreateFromMixins(ListHeaderMixin)) do
         header[key] = value
