@@ -39,3 +39,23 @@ T.test("a not-found reply settles the Pending request to Expired with an explana
     T.ok(ui.outgoingInfo.text:find("Expired", 1, true) ~= nil, "the outgoing line still names the settled request")
     T.clean(world)
 end)
+
+T.test("settlement hides Cancel at once, without waiting for the coalesced refresh", function()
+    local world = T.newWorld()
+    local client = world:addClient("Rider", { faction = "Horde" })
+    T.settle(world)
+    local NS = client.env.Muber
+    local db = client.env.MuberDB
+    H.injectListings(client, { { name = "AAAAAAAAAAAA BBBBBBBBBBBB", zone = "Stranglethorn Vale", prices = { TB = 0 } } })
+    local ui = H.openWindow(client)
+    T.ok(client.env.Muber.Services.RequestPortal("AAAAAAAAAAAA BBBBBBBBBBBB", "TB"), "the request is accepted")
+    T.eq(db.outgoing[1].status, "Pending", "the accepted whisper marks the request Pending")
+    T.ok(ui.cancelRequestButton.shown, "Cancel shows while the request is Pending")
+    -- One 0.1s step flushes the not-found delivery but not the 0.2s
+    -- coalesced refresh: a deferred refresh would leave Cancel on
+    -- screen for a split second after the record settles.
+    world:advance(0.1)
+    T.eq(db.outgoing[1].status, "Expired", "the not-found line settles the Pending request")
+    T.ok(not ui.cancelRequestButton.shown, "Cancel hides in the same step the request settles")
+    T.clean(world)
+end)

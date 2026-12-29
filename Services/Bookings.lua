@@ -513,7 +513,12 @@ function Bookings.SettleOutgoingNotFound(address)
                 " is not currently playing. It has been withdrawn.")
         end
     end
-    if settled > 0 then NS.Mod("UI.MainFrame"):RequestRefresh() end
+    -- Refresh synchronously, not through the coalesced front door:
+    -- the coalescing window would leave Cancel on screen for a
+    -- split second after the request settles, which reads as a
+    -- withdrawable request that is no longer live. UI:Refresh
+    -- still defers its tab pass under combat lockdown.
+    if settled > 0 then NS.Mod("UI.MainFrame"):Refresh() end
     return settled
 end
 
