@@ -340,6 +340,16 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
 
 ## UI art and scrollbars
 
+- A virtual XML template is an XML registry entry, never a Lua global:
+  probing `_G.ListHeaderVisualTemplate` always reads nil. Prove a
+  template by `pcall(CreateFrame, ...)` with its name, and use the
+  mixin globals (`ListHeaderMixin`, `ListHeaderVisualMixin`,
+  `CollapseButtonMixin`) directly. `ListHeaderVisualTemplate` sets
+  both `NormalFont` and `HighlightFont` to `Game15Font_Shadow`, so a
+  font swap must set both font objects or hover reverts the look.
+  A collapse icon child of a plain Button must draw on `OVERLAY`,
+  above the state textures, or it hides under the fill until pressed.
+
 - Muber's row pools are imperative with no data provider, so tab lists use
   `WowScrollBox` plus `MinimalScrollBar` (not the data-provider
   `WowScrollBoxList`); the bar is independent of box kind. The ScrollBox
