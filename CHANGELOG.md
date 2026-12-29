@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.23.0-beta.1
+
+- The section headings on Request a Ride ("In your zone" and
+  "Elsewhere") and on Offer Rides ("Accepted" and "Pending") are now
+  collapsible, just like the categories in the game's profession
+  window: click a heading to hide its rows behind a plus, and click
+  again to bring them back.
+
 ## 0.22.0-beta.1
 
 - The Classic window now has a new look, built from the same pieces
