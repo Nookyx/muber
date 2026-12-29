@@ -6,7 +6,7 @@ to `CHANGELOG.md`, and the full record stays in git history. The
 `muber-issues` skill (`.agents/skills/muber-issues/SKILL.md`) carries the
 method; ticket ids are sequential and never reused.
 
-Next ticket id: MUB-153
+Next ticket id: MUB-154
 
 | Id | Kind | Title | Status | Spec | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -29,3 +29,4 @@ Next ticket id: MUB-153
 | MUB-142 | feature | rider accept/decline alerts | awaiting confirmation | MUB-142-accept-decline-alerts.md | All single-client section 32 proof confirmed: Settings subrows, pending clock, 20px checkmark, badge clearing; checkmark nudge confirmed on 0.20.1-beta.15. No wire change. Outstanding: blocked two-client chime (switch off/on silence) and non-Mage rider leg, VERIFICATION.md section 32. |
 | MUB-143 | feature | user-selectable Find sorting | awaiting confirmation | MUB-143-find-sorting-and-request-groups.md | Implemented in local release 0.20.1-beta.16 (seed build installed): Sort dropdown (Cheapest default, Highest rated, Name) plus Favorites-first on a second Find row, persisted as settings.findSort; Accepted/Pending headers on Offer Rides requests, Accepted first, "Accepted: " prefix dropped. Verify per VERIFICATION.md section 34. "Nearest" dropped: no position data exists, only a zone string. |
 | MUB-144 | feature | rating riders | open | MUB-144-rider-rating.md | Design decided: request-time self-report (average and count as trailing fields on R) plus a driver-to-rider T rating packet after the ride. Always on, no toggle, no presence change. |
+| MUB-153 | feature | collapsible section headers on Find and Offer Rides | awaiting confirmation | MUB-153-collapsible-sections.md | Implemented in local release 0.23.0-beta.1 (seed build installed): Find and Offer Rides section headers use the shipped `ListHeaderVisualTemplate` + `ListHeaderMixin`, gold title, runtime-only collapse state, 25px header in the 28px slot. Verify in game per the spec's Gates section. |
