@@ -2,6 +2,7 @@
 
 ## 0.23.0-beta.2
 
+- Cancel disappears in the same instant a request settles when the driver is not currently playing, instead of lingering for a split second.
 - A request to a driver who is not currently playing now settles at once when the not-found reply arrives, with a chat line saying the request did not reach them, instead of hanging as Pending for five minutes. Cancel stays available while a request is Pending even if the driver's listing drops out, Request again only appears for a declined request, and a second request to the same driver and destination is refused while one is still pending. When a driver's listing drops out, riders now hear why: out of Runes of Portals (your pending request can still be accepted) or stopped offering, instead of the listing silently vanishing. A request that arrives while a driver is out of Runes of Portals is now held for 90 seconds instead of declined at once, so a driver who restocks at a vendor in time can still accept it; if still out of runes when the window closes, it declines with a chat line saying they may be back shortly.
 
 ## 0.23.0-beta.1

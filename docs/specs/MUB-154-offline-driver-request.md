@@ -331,6 +331,14 @@ clients and ignored by old ones, with no version bump.
   outgoing record becomes `Expired` (not still `Pending`), the
   listing is dropped, and a chat line names the driver as not
   currently playing. Before the fix this fails on the status.
+- Playtest feedback: the seed retest confirmed the settlement but
+  Cancel lingered for a split second, because settlement refreshed
+  through the coalesced 0.2s `RequestRefresh` while `MarkOffline`
+  (called just before it) refreshed synchronously. Settlement now
+  calls `UI:Refresh()` directly, mirroring `MarkOffline`. Failing
+  first: flush only the not-found delivery (one 0.1s step) and
+  assert Cancel is already hidden, with no manual refresh and no
+  advance past the coalesced window.
 - Duplicate guard: a second `RequestPortal` to the same
   driver+portal while one is `Pending` returns false and leaves one
   record; a different portal or a settled record still sends.

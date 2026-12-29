@@ -308,7 +308,8 @@ no portal spells. Every item below was implemented and proven offline
       confirm a chat line says the driver is not currently playing and
       the request did not reach them, the latest request reads
       `Expired` at once (not after five minutes), the listing drops,
-      and both Cancel and Request again hide.
+      and both Cancel and Request again hide. Cancel hides at once,
+      with no split-second flash before it disappears.
 - [ ] Two-client offline legs: request from a live driver, then the
       driver runs `/muber off` - the listing drops, the rider gets the
       "stopped offering portals" line, but the request stays `Pending`
