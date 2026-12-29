@@ -30,7 +30,7 @@ local AddHeader = WidgetsMod.AddHeader
 -- city table lists every city of the player's own faction, always, so a
 -- Horde client never sees an Alliance city row and vice versa; unused pool
 -- labels and icons hide.
-local STATS_LABELS_PER_COLUMN = 12
+local STATS_LABELS_PER_COLUMN = 13
 -- Label columns sit past the coin margin: the coins own x=12 / x=640, the
 -- labels and headers align at +22. The dividers span the full column.
 -- Modern shifts the text 4px right so the icon's left edge lands on the
@@ -230,7 +230,19 @@ function UI:RefreshStats()
     -- yet means no rate to show.
     local sent = tonumber(rider.requests) or 0
     local accepted = tonumber(rider.accepted) or 0
+    -- Reviews received leads the rider column, mirroring the driver
+    -- line: the rider average from the rider review counters.
+    local riderReviews = tonumber(rider.reviewsReceived) or 0
+    local riderReviewLine
+    if riderReviews > 0 then
+        local average = (tonumber(rider.reviewPoints) or 0) / riderReviews
+        riderReviewLine = { text = "Reviews received: " .. riderReviews ..
+            " (avg " .. string.format("%.1f", average) .. "/5)", atlas = ConstantsMod.StarAtlasLit }
+    else
+        riderReviewLine = { text = "Reviews received: 0", atlas = ConstantsMod.StarAtlasLit }
+    end
     local riderLines = {
+        riderReviewLine,
         { text = "Requests sent: " .. StatsCount(rider.requests), icon = ConstantsMod.RequestIcon },
         { text = "Accepted: " .. StatsCount(rider.accepted),
             atlas = ConstantsMod.MinimapLayout.AcceptedAtlas, color = { 0.4, 1, 0.4, 1 } },

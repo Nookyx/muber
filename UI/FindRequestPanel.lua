@@ -278,6 +278,23 @@ function UI:BuildFindRequestPanel(find)
         self.rateStars[rating] = star
         star:Hide()
     end
+    -- Skip and Skip all chain right of the last star and show and
+    -- hide with the stars: they leave an unrated ride out of the
+    -- rate queue permanently instead of blocking newer rides.
+    self.skipReviewButton = CreateButton(find, "Skip", 0, 0, 72, 22, function()
+        ServicesMod.SkipReview()
+    end)
+    self.skipReviewButton:ClearAllPoints()
+    self.skipReviewButton:SetPoint("LEFT", self.rateStars[5], "RIGHT", 8, 0)
+    SetControlTooltip(self.skipReviewButton, "Skip rating this ride. It leaves the rate queue permanently.")
+    self.skipAllButton = CreateButton(find, "Skip all", 0, 0, 88, 22, function()
+        ServicesMod.SkipAllReviews()
+    end)
+    self.skipAllButton:ClearAllPoints()
+    self.skipAllButton:SetPoint("LEFT", self.skipReviewButton, "RIGHT", 8, 0)
+    SetControlTooltip(self.skipAllButton, "Skip rating every unrated ride. All of them leave the rate queue permanently.")
+    self.skipReviewButton:Hide()
+    self.skipAllButton:Hide()
     self.rateRatedLabel = CreateLabel(find, "", 24 + resetWidth + RATE_LABEL_GAP, modern and -568 or -616, 300, "GameFontHighlight")
     self.rateLabel:Hide()
     self.rateRatedLabel:Hide()
@@ -488,6 +505,8 @@ function UI:RefreshFindRequestPanel(selected)
         end
         self.rateLabel:Show()
         self.rateRatedLabel:Hide()
+        self.skipReviewButton:Show()
+        self.skipAllButton:Show()
     elseif ratedRating then
         self.rateLabel:SetText("Rate the ride:")
         local labelWidth = RateLabelWidth(self.rateLabel, "Rate the ride:")
@@ -496,12 +515,16 @@ function UI:RefreshFindRequestPanel(selected)
         self.rateRatedLabel:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + labelWidth + RATE_LABEL_GAP, AppearanceMod.IsModern() and -568 or -616)
         self.rateLabel:Show()
         for _, star in ipairs(self.rateStars) do star:Hide() end
+        self.skipReviewButton:Hide()
+        self.skipAllButton:Hide()
         self.rateRatedLabel:SetText("Rated " .. tostring(ratedRating) .. "/5")
         self.rateRatedLabel:Show()
     else
         self.rateLabel:Hide()
         for _, star in ipairs(self.rateStars) do star:Hide() end
         self.rateRatedLabel:Hide()
+        self.skipReviewButton:Hide()
+        self.skipAllButton:Hide()
     end
 
     -- The request button shows only for a selected driver, and disables

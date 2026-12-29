@@ -981,6 +981,34 @@ function Bookings.HandleReview(sender, fields)
     end
 end
 
+-- Skip the newest unreviewed Accepted/Completed outgoing ride:
+-- the same predicate SendReview scans. Local-only and permanent,
+-- so the ride leaves the rate queue instead of blocking every
+-- newer ride behind it.
+function Bookings.SkipReview()
+    for _, request in ipairs(MuberDB.outgoing) do
+        if (request.status == "Accepted" or request.status == "Completed") and not request.reviewed and not request.reviewSkipped then
+            request.reviewSkipped = true
+            NS.Mod("UI.MainFrame"):Refresh()
+            return true
+        end
+    end
+    return false
+end
+
+-- Skip every unreviewed Accepted/Completed outgoing ride at once.
+function Bookings.SkipAllReviews()
+    local changed = false
+    for _, request in ipairs(MuberDB.outgoing) do
+        if (request.status == "Accepted" or request.status == "Completed") and not request.reviewed and not request.reviewSkipped then
+            request.reviewSkipped = true
+            changed = true
+        end
+    end
+    if changed then NS.Mod("UI.MainFrame"):Refresh() end
+    return changed
+end
+
 -- The driver rates the rider once per accepted ride, from the
 -- row's own record: a newest-first scan would rate a different
 -- rider than the row clicked when several rides are unrated.

@@ -120,9 +120,10 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
     -- atlas), 2 gold earned (coin), 3 average price earned (coin),
     -- 4 reviews (bundled star), 5 Muber Eats (conjured food), 6
     -- subheader, 7-9 the city rows (city portal icons).
-    -- Rider rows: 1 requests (note), 2 accepted (green circle), 3
-    -- acceptance rate (note), 4 gold spent (coin), 5 Muber Eats
-    -- (conjured food), 6 subheader, 7-9 the city rows.
+    -- Rider rows: 1 reviews (bundled star), 2 requests (note), 3
+    -- acceptance rate (note), 4 accepted (green circle), 5 gold
+    -- spent (coin), 6 Muber Eats (conjured food), 7 subheader,
+    -- 8-10 the city rows.
     local Icons = client.env.Muber.Constants
     T.eq(ui.statsIcons.driver[1].texture, Icons.HeaderIcon,
         "the portals row carries the bundled portal texture")
@@ -141,19 +142,21 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
         "the Ironforge row carries the city portal icon")
     T.eq(ui.statsIcons.driver[9].texture, Icons.Portals[3].icon,
         "the Darnassus row carries the city portal icon")
-    T.eq(ui.statsIcons.rider[1].texture, Icons.RequestIcon, "the requests row carries the sealed-letter icon")
-    T.eq(ui.statsIcons.rider[2].atlas, "checkmark-minimal",
-        "the accepted row carries the minimap accepted checkmark")
-    T.eq(ui.statsIcons.rider[2].vertexColor[1], 0.4, "the checkmark tints green like the minimap badge")
-    T.eq(ui.statsIcons.rider[2].vertexColor[2], 1, "the checkmark green channel")
-    T.eq(ui.statsIcons.rider[2].vertexColor[3], 0.4, "the checkmark blue channel")
-    T.eq(ui.statsIcons.rider[1].vertexColor[1], 1, "texture rows reset to untinted white")
+    T.eq(ui.statsIcons.rider[1].atlas, Icons.StarAtlasLit, "the rider reviews row carries the lit Auction House star")
+    T.eq(ui.statsIcons.rider[1].texture, nil, "the rider reviews row draws no texture")
+    T.eq(ui.statsIcons.rider[2].texture, Icons.RequestIcon, "the requests row carries the sealed-letter icon")
     T.eq(ui.statsIcons.rider[3].texture, Icons.Note01Icon, "the acceptance-rate row carries the note_01 icon")
-    T.eq(ui.statsIcons.rider[4].texture, Icons.CoinIcon, "the gold-spent row carries the coin")
-    T.eq(ui.statsIcons.rider[5].texture, Icons.MuberEatsIcons.Food,
+    T.eq(ui.statsIcons.rider[4].atlas, "checkmark-minimal",
+        "the accepted row carries the minimap accepted checkmark")
+    T.eq(ui.statsIcons.rider[4].vertexColor[1], 0.4, "the checkmark tints green like the minimap badge")
+    T.eq(ui.statsIcons.rider[4].vertexColor[2], 1, "the checkmark green channel")
+    T.eq(ui.statsIcons.rider[4].vertexColor[3], 0.4, "the checkmark blue channel")
+    T.eq(ui.statsIcons.rider[2].vertexColor[1], 1, "texture rows reset to untinted white")
+    T.eq(ui.statsIcons.rider[5].texture, Icons.CoinIcon, "the gold-spent row carries the coin")
+    T.eq(ui.statsIcons.rider[6].texture, Icons.MuberEatsIcons.Food,
         "the rider Muber Eats row carries the conjured-food icon")
-    T.ok(not ui.statsIcons.rider[6].shown, "the rider subheader carries no icon")
-    T.eq(ui.statsIcons.rider[7].texture, Icons.Portals[1].icon,
+    T.ok(not ui.statsIcons.rider[7].shown, "the rider subheader carries no icon")
+    T.eq(ui.statsIcons.rider[8].texture, Icons.Portals[1].icon,
         "the rider city rows carry the city portal icons")
     T.clean(world)
 end)
@@ -224,8 +227,8 @@ T.test(" v3: the city rows align with the icons and the subheader shares the mar
     -- The city rows carry no indent: the text starts on the city name.
     T.eq(ui.statsLines.driver[6].text:sub(1, 9), "Stormwind",
         "the driver city row starts on the city name: " .. tostring(ui.statsLines.driver[6].text))
-    T.eq(ui.statsLines.rider[6].text:sub(1, 9), "Stormwind",
-        "the rider city row starts on the city name: " .. tostring(ui.statsLines.rider[6].text))
+    T.eq(ui.statsLines.rider[7].text:sub(1, 9), "Stormwind",
+        "the rider city row starts on the city name: " .. tostring(ui.statsLines.rider[7].text))
 
     -- The stat rows stay on the text column past the icon margin.
     T.eq(ui.statsLines.driver[1].points[1][4], 34, "the stat rows keep the text column")
@@ -233,7 +236,7 @@ T.test(" v3: the city rows align with the icons and the subheader shares the mar
 
     -- The icon-less subheader left-aligns with the icon column instead.
     T.eq(ui.statsLines.driver[5].points[1][4], 12, "the driver subheader shares the icon margin")
-    T.eq(ui.statsLines.rider[5].points[1][4], 640, "the rider subheader shares the icon margin")
+    T.eq(ui.statsLines.rider[6].points[1][4], 640, "the rider subheader shares the icon margin")
 
     -- The icon centers vertically on the label line through its anchor:
     -- CENTER-to-LEFT of the label, its center 10px left of the label's
@@ -321,7 +324,7 @@ T.test("a non-driver sees no driver column and a full-width rider column", funct
     T.eq(ui.statsHeaderDividers.rider.points[1][5], -28, "the rider divider keeps its row")
     T.eq(ui.statsLines.rider[1].width, 1206, "the rider rows span to the right margin")
     T.eq(ui.statsLines.rider[1].points[1][4], 34, "the rider rows take the driver slot")
-    T.eq(ui.statsLines.rider[6].points[1][4], 12, "the rider Per city subheader shares the icon margin")
+    T.eq(ui.statsLines.rider[7].points[1][4], 12, "the rider Per city subheader shares the icon margin")
 
     local riderText = ""
     for _, label in ipairs(ui.statsLines.rider) do
@@ -353,7 +356,7 @@ T.test("a Modern non-driver widens the rider column to the full card", function(
     T.eq(ui.statsHeaderDividers.rider.points[1][4], 20, "the Modern rider divider insets 8px from the card edge")
     T.eq(ui.statsLines.rider[1].width, 1202, "the Modern rider rows span to the right margin")
     T.eq(ui.statsLines.rider[1].points[1][4], 38, "the Modern rider rows take the driver slot")
-    T.eq(ui.statsLines.rider[6].points[1][4], 20, "the Modern rider subheader starts on the divider line")
+    T.eq(ui.statsLines.rider[7].points[1][4], 20, "the Modern rider subheader starts on the divider line")
     T.clean(world)
 end)
 

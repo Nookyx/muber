@@ -10,7 +10,7 @@ T.test("Modern Stats Per-city subheaders start at the divider x", function()
     local _, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("stats")
     T.eq(ui.statsLines.driver[5].points[1][4], 20, "driver Per-city subheader aligns with the divider")
-    T.eq(ui.statsLines.rider[5].points[1][4], 640, "rider Per-city subheader aligns with the divider")
+    T.eq(ui.statsLines.rider[6].points[1][4], 640, "rider Per-city subheader aligns with the divider")
     T.clean(world)
 end)
 

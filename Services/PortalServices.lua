@@ -773,6 +773,14 @@ function Services.SendReview(rating)
     return NS.Mod("Services.Bookings").SendReview(rating)
 end
 
+function Services.SkipReview()
+    return NS.Mod("Services.Bookings").SkipReview()
+end
+
+function Services.SkipAllReviews()
+    return NS.Mod("Services.Bookings").SkipAllReviews()
+end
+
 function Services.SendRiderReview(request, rating)
     return NS.Mod("Services.Bookings").SendRiderReview(request, rating)
 end
