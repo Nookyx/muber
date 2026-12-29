@@ -155,6 +155,78 @@ local function NewClient(world, name, opts)
     -- NineSliceUtil.ApplyLayoutByName applies a shipped layout to a
     -- NineSlice child; the fake records the layout name so tests can
     -- pin which shipped layout a frame uses.
+    -- The shipped list-header mixins (Blizzard_SharedXML/ListTemplates.lua):
+    -- the profession category header's visual + code halves. Emulated
+    -- just enough for section headers: header text, title color, and
+    -- the collapse button's plus/minus atlas.
+    env.ListHeaderVisualTemplate = { Name = "ListHeaderVisualTemplate" }
+    env.CollapseButtonMixin = {}
+    function env.CollapseButtonMixin:UpdateCollapsedState(collapsed)
+        self.collapsed = collapsed
+        local atlas = collapsed and "common-button-list-plus" or "common-button-list-minus"
+        self.Icon:SetAtlas(atlas, true)
+        self.highlightAtlas = atlas
+    end
+    function env.CollapseButtonMixin:UpdatePressedState(pressed)
+        self.pressed = pressed
+        self.Icon:AdjustPointsOffset(pressed and 1 or -1, pressed and -1 or 1)
+    end
+    env.ListHeaderVisualMixin = {}
+    function env.ListHeaderVisualMixin:GetTitleRegion() return self.ButtonText or self.Text end
+    function env.ListHeaderVisualMixin:SetHeaderText(text)
+        self:GetTitleRegion():SetText(text)
+        self.text = text -- mirror the old FontString header shape for tests
+    end
+    function env.ListHeaderVisualMixin:GetTitleColor(useHighlight)
+        local color = self.titleColors and self.titleColors[useHighlight]
+        if color then
+            if type(color.GetRGB) == "function" then return color:GetRGB() end
+            return color[1], color[2], color[3]
+        end
+        return 1, 1, 1
+    end
+    function env.ListHeaderVisualMixin:SetTitleColor(useHighlight, color)
+        self.titleColors = self.titleColors or {}
+        self.titleColors[useHighlight] = color
+        self:CheckHighlightTitle(self:IsMouseMotionFocus())
+    end
+    function env.ListHeaderVisualMixin:CheckHighlightTitle(isMouseOver)
+        local r, g, b = self:GetTitleColor(isMouseOver)
+        self:GetTitleRegion():SetTextColor(r, g, b)
+    end
+    function env.ListHeaderVisualMixin:GetCollapseButton() return self.CollapseButton end
+    env.ListHeaderMixin = {}
+    function env.ListHeaderMixin:OnLoad()
+        self:CheckHighlightTitle(false)
+        self:SetPushedTextOffset(1, -1)
+    end
+    function env.ListHeaderMixin:OnClick(button)
+        if self.customClickHandler then self.customClickHandler(self, button) end
+    end
+    function env.ListHeaderMixin:SetClickHandler(handler) self.customClickHandler = handler end
+    function env.ListHeaderMixin:OnEnter() self:CheckHighlightTitle(true) end
+    function env.ListHeaderMixin:OnLeave() self:CheckHighlightTitle(false) end
+    function env.ListHeaderMixin:OnMouseDown()
+        self:AdjustPointsOffset(1, -1)
+        local collapseButton = self:GetCollapseButton()
+        if collapseButton then collapseButton:UpdatePressedState(true) end
+    end
+    function env.ListHeaderMixin:OnMouseUp()
+        self:AdjustPointsOffset(-1, 1)
+        local collapseButton = self:GetCollapseButton()
+        if collapseButton then collapseButton:UpdatePressedState(false) end
+    end
+    function env.ListHeaderMixin:UpdateCollapsedState(collapsed)
+        local collapseButton = self:GetCollapseButton()
+        if collapseButton then collapseButton:UpdateCollapsedState(collapsed) end
+    end
+    function env.CreateFromMixins(...)
+        local mixin = {}
+        for _, source in ipairs({ ... }) do
+            for key, value in pairs(source) do mixin[key] = value end
+        end
+        return mixin
+    end
     env.NineSliceUtil = {}
     function env.NineSliceUtil.ApplyLayoutByName(container, layoutName)
         container.appliedLayout = layoutName
@@ -305,6 +377,36 @@ local function NewClient(world, name, opts)
             -- anchors it TOPRIGHT and shows the button; model the
             -- shown state so tests cannot hide a missing Show.
             frame:Show()
+        elseif templateName == "ListHeaderVisualTemplate" then
+            -- The profession category header's visual half: a 20x20
+            -- collapse button on the right with its icon, and the
+            -- ButtonText it anchors beside. The code half (ListHeaderMixin)
+            -- is attached by production, as in Blizzard_Professions.
+            local collapse = H.NewControl(client, "Button")
+            collapse.parent = frame
+            collapse:SetSize(20, 20)
+            collapse:SetPoint("RIGHT", frame, "RIGHT", -6, 0)
+            local icon = H.NewControl(client, "Texture")
+            icon.parent = collapse
+            collapse.Icon = icon
+            frame.CollapseButton = collapse
+            -- The collapse button's XML template carries
+            -- mixin="CollapseButtonMixin".
+            if type(env.CollapseButtonMixin) == "table" then
+                for key, value in pairs(env.CollapseButtonMixin) do
+                    if collapse[key] == nil then collapse[key] = value end
+                end
+            end
+            local text = H.NewControl(client, "FontString")
+            text.parent = frame
+            frame.ButtonText = text
+            -- The XML template carries mixin="ListHeaderVisualMixin";
+            -- apply it here the way the client does.
+            if type(env.ListHeaderVisualMixin) == "table" then
+                for key, value in pairs(env.ListHeaderVisualMixin) do
+                    if frame[key] == nil then frame[key] = value end
+                end
+            end
         elseif templateName == "FlatPanelBackgroundTemplate" then
             -- Two nineslice corner textures and two flat fill pieces,
             -- all tinted with PANEL_BACKGROUND_COLOR in the client.

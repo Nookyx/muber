@@ -85,6 +85,66 @@ function Widgets.CreateLabel(parent, text, x, y, width, fontObject)
     return label
 end
 
+-- Collapsible section header: the shipped list-header button
+-- (ListHeaderVisualTemplate + ListHeaderMixin, the profession
+-- category header's visual and code halves), 25px tall, gold title,
+-- with the plus/minus collapse icon on the right. onToggle(header)
+-- fires after a click flips header.collapsed; the caller owns the
+-- state table and refreshes. Without the shipped template or mixins
+-- the header falls back to the plain gold label it replaced
+-- (non-collapsible, same text). The template and mixins are
+-- Blizzard_SharedXML globals, not API-index entries, so every use is
+-- type-guarded.
+function Widgets.CreateSectionHeader(parent, width, onToggle)
+    local available = type(ListHeaderVisualTemplate) == "table"
+        and type(ListHeaderMixin) == "table"
+        and type(ListHeaderVisualMixin) == "table"
+        and type(CollapseButtonMixin) == "table"
+        and type(CreateFromMixins) == "function"
+    if not available then
+        local label = Widgets.CreateLabel(parent, "", 0, 0, width, "GameFontNormal")
+        local gold = ThemeMod.Gold()
+        label:SetTextColor(gold[1], gold[2], gold[3])
+        label.isCollapsible = false
+        label.collapsed = false
+        function label:SetSectionText(text) self:SetText(text) end
+        function label:SetCollapsed() end -- no-op: nothing to collapse
+        return label
+    end
+    local header = CreateFrame("Button", nil, parent, "ListHeaderVisualTemplate")
+    header:SetSize(width, 25)
+    for key, value in pairs(CreateFromMixins(ListHeaderMixin)) do
+        header[key] = value
+    end
+    header.isCollapsible = true
+    header.collapsed = false
+    header:SetScript("OnLoad", function(self) ListHeaderMixin.OnLoad(self) end)
+    header:SetScript("OnEnter", function(self) ListHeaderMixin.OnEnter(self) end)
+    header:SetScript("OnLeave", function(self) ListHeaderMixin.OnLeave(self) end)
+    header:SetScript("OnMouseDown", function(self) ListHeaderMixin.OnMouseDown(self) end)
+    header:SetScript("OnMouseUp", function(self) ListHeaderMixin.OnMouseUp(self) end)
+    header:SetScript("OnClick", Widgets.SafeClick(function(self, button)
+        ListHeaderMixin.OnClick(self, button)
+        self.collapsed = not self.collapsed
+        self:UpdateCollapsedState(self.collapsed)
+        if onToggle then onToggle(self) end
+    end))
+    -- The mixin reads title colors through GetRGB(); Theme.Gold is a
+    -- plain {r, g, b} table, so wrap it in the one-method shape the
+    -- mixin calls instead of depending on a Color constructor.
+    local gold = ThemeMod.Gold()
+    local goldColor = { GetRGB = function() return gold[1], gold[2], gold[3] end }
+    header:SetTitleColor(false, goldColor)
+    header:SetTitleColor(true, goldColor)
+    function header:SetSectionText(text) self:SetHeaderText(text) end
+    function header:SetCollapsed(collapsed)
+        self.collapsed = collapsed
+        self:UpdateCollapsedState(collapsed)
+    end
+    header:UpdateCollapsedState(false)
+    return header
+end
+
 -- Rating star: the Auction House lit/off atlas pair. No second
 -- argument, so each caller's explicit SetSize stands (useAtlasSize
 -- would resize the icon to the atlas's 40x36). The vertex color

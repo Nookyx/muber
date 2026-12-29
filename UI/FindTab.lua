@@ -475,13 +475,17 @@ function UI:RefreshFind()
     if self.findHereOnlyCheck then self.findHereOnlyCheck:SetChecked(not not self.findHereOnly) end
     if self.findFavFirstCheck then self.findFavFirstCheck:SetChecked(not not self.findFavoritesFirst) end
 
-    -- Section headers pool (two groups at most).
+    -- Section headers pool (two groups at most): shipped collapsible
+    -- list headers. Collapse state is runtime-only, keyed by group.
+    self.findCollapsed = self.findCollapsed or {}
     local function sectionHeader(index)
         local header = self.findSectionHeaders[index]
         if not header then
-            header = CreateLabel(self.driverScrollChild, "", 0, 0, LIST_WIDTH, "GameFontNormal")
-            local gold = ThemeMod.Gold()
-            header:SetTextColor(gold[1], gold[2], gold[3])
+            header = WidgetsMod.CreateSectionHeader(self.driverScrollChild, LIST_WIDTH,
+                function(h)
+                    self.findCollapsed[h.groupKey] = h.collapsed
+                    self:Refresh()
+                end)
             self.findSectionHeaders[index] = header
         end
         return header
@@ -500,112 +504,117 @@ function UI:RefreshFind()
             currentGroup = group
             headerIndex = headerIndex + 1
             local header = sectionHeader(headerIndex)
+            header.groupKey = group
             header:ClearAllPoints()
             header:SetPoint("TOPLEFT", self.driverScrollChild, "TOPLEFT", 0, -yOffset)
-            header:SetText((group == "here" and "In your zone (" or "Elsewhere (") .. tostring(group == "here" and hereCount or awayCount) .. ")")
+            header:SetCollapsed(not not self.findCollapsed[group])
+            header:SetSectionText((group == "here" and "In your zone (" or "Elsewhere (") .. tostring(group == "here" and hereCount or awayCount) .. ")")
             header:Show()
             yOffset = yOffset + LayoutMod.FindSectionPitch
         end
-        rowIndex = rowIndex + 1
-        local row = rows[rowIndex]
-        if not row then
-            -- Cards are created on demand so any listing count is reachable.
-            row = FindRowsMod.CreateDriverRow(self.driverScrollChild, rowIndex)
-            rows[rowIndex] = row
-        end
-        row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", self.driverScrollChild, "TOPLEFT", 0, -yOffset)
-        yOffset = yOffset + ROW_PITCH
-        row.driverName = listing.name
-        row:Show()
-        -- Mage blue on every driver name: the class color marks a
-        -- person wherever a list identifies one.
-        row.nameText:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(listing.name) .. "|r")
-        -- The row's context menu whispers to the listing's address, else
-        -- the display name.
-        row.whisperName = listing.whisperAddress or listing.name
-        row.zoneText:SetText(listing.zone or "Unknown")
-        local selected = (self.selectedDriver == listing.name)
-        if selected then row.border:Show() else row.border:Hide() end
+        -- A collapsed group keeps its header but lays out no rows.
+        if not self.findCollapsed[group] then
+            rowIndex = rowIndex + 1
+            local row = rows[rowIndex]
+            if not row then
+                -- Cards are created on demand so any listing count is reachable.
+                row = FindRowsMod.CreateDriverRow(self.driverScrollChild, rowIndex)
+                rows[rowIndex] = row
+            end
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", self.driverScrollChild, "TOPLEFT", 0, -yOffset)
+            yOffset = yOffset + ROW_PITCH
+            row.driverName = listing.name
+            row:Show()
+            -- Mage blue on every driver name: the class color marks a
+            -- person wherever a list identifies one.
+            row.nameText:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(listing.name) .. "|r")
+            -- The row's context menu whispers to the listing's address, else
+            -- the display name.
+            row.whisperName = listing.whisperAddress or listing.name
+            row.zoneText:SetText(listing.zone or "Unknown")
+            local selected = (self.selectedDriver == listing.name)
+            if selected then row.border:Show() else row.border:Hide() end
 
-        -- One icon plus price per offered portal, own faction only
-        -- (beacons are same-faction anyway; the check keeps injected
-        -- listings honest), then Food and Water as extra cells in the
-        -- same shape, packed into the first free slots.
-        local slot = 0
-        local function FillCell(icon, tooltip, price)
-            slot = slot + 1
-            local cell = row.cells[slot]
-            if not cell then return end
-            cell.icon:SetTexture(icon)
-            cell.icon:Show()
-            cell.hover:Show()
-            SetControlTooltip(cell.hover, tooltip)
-            if UtilMod.MuberEatsIsFree(price) then
-                cell.price:SetText(ThemeMod.PositiveCode() .. "FREE|r")
+            -- One icon plus price per offered portal, own faction only
+            -- (beacons are same-faction anyway; the check keeps injected
+            -- listings honest), then Food and Water as extra cells in the
+            -- same shape, packed into the first free slots.
+            local slot = 0
+            local function FillCell(icon, tooltip, price)
+                slot = slot + 1
+                local cell = row.cells[slot]
+                if not cell then return end
+                cell.icon:SetTexture(icon)
+                cell.icon:Show()
+                cell.hover:Show()
+                SetControlTooltip(cell.hover, tooltip)
+                if UtilMod.MuberEatsIsFree(price) then
+                    cell.price:SetText(ThemeMod.PositiveCode() .. "FREE|r")
+                else
+                    cell.price:SetText(UtilMod.FormatGoldText(price))
+                end
+                cell.price:Show()
+            end
+            for _, portal in ipairs(ConstantsMod.Portals) do
+                local price = listing.prices[portal.code]
+                if price ~= nil and portal.faction == UtilMod.Faction() then
+                    FillCell(portal.icon, portal.name, price)
+                end
+            end
+            if listing.food ~= nil then
+                FillCell(ConstantsMod.MuberEatsIcons.Food, "Food", listing.food)
+            end
+            if listing.water ~= nil then
+                FillCell(ConstantsMod.MuberEatsIcons.Water, "Water", listing.water)
+            end
+            for index = slot + 1, #row.cells do
+                row.cells[index].icon:Hide()
+                row.cells[index].hover:Hide()
+                row.cells[index].price:Hide()
+            end
+
+            -- The driver's beacon note, truncated and hidden
+            -- when the listing carries none.
+            if type(listing.note) == "string" and listing.note ~= "" then
+                row.noteText:SetText(FindRowsMod.TruncateNote(listing.note))
+                row.noteText:Show()
             else
-                cell.price:SetText(UtilMod.FormatGoldText(price))
+                row.noteText:Hide()
             end
-            cell.price:Show()
-        end
-        for _, portal in ipairs(ConstantsMod.Portals) do
-            local price = listing.prices[portal.code]
-            if price ~= nil and portal.faction == UtilMod.Faction() then
-                FillCell(portal.icon, portal.name, price)
+
+            -- The driver's average rating (beacon field 11), shown for every
+            -- listing. A driver with no reviews yet gets the star dimmed
+            -- beside a "No rating" label, so a card never renders a
+            -- blank rating cell.
+            local rating = listing.rating
+            WidgetsMod.SetStar(row.ratingIcon, rating ~= nil)
+            if rating then
+                -- A grounded rating reads in the primary text color (white
+                -- in Default, TextPrimary on Modern surfaces).
+                local ratingColor = AppearanceMod.IsModern() and ThemeMod.TextPrimary() or { 1, 1, 1 }
+                row.ratingText:SetTextColor(ratingColor[1], ratingColor[2], ratingColor[3])
+                -- The average only: the ride count stays on the wire and in
+                -- the beacon, but the row shows the score alone.
+                row.ratingText:SetText(string.format("%.1f", rating))
+            else
+                row.ratingText:SetTextColor(ThemeMod.DimRGB()[1], ThemeMod.DimRGB()[2], ThemeMod.DimRGB()[3])
+                row.ratingText:SetText("No rating")
             end
-        end
-        if listing.food ~= nil then
-            FillCell(ConstantsMod.MuberEatsIcons.Food, "Food", listing.food)
-        end
-        if listing.water ~= nil then
-            FillCell(ConstantsMod.MuberEatsIcons.Water, "Water", listing.water)
-        end
-        for index = slot + 1, #row.cells do
-            row.cells[index].icon:Hide()
-            row.cells[index].hover:Hide()
-            row.cells[index].price:Hide()
-        end
+            row.ratingIcon:Show()
+            row.ratingText:Show()
 
-        -- The driver's beacon note, truncated and hidden
-        -- when the listing carries none.
-        if type(listing.note) == "string" and listing.note ~= "" then
-            row.noteText:SetText(FindRowsMod.TruncateNote(listing.note))
-            row.noteText:Show()
-        else
-            row.noteText:Hide()
-        end
-
-        -- The driver's average rating (beacon field 11), shown for every
-        -- listing. A driver with no reviews yet gets the star dimmed
-        -- beside a "No rating" label, so a card never renders a
-        -- blank rating cell.
-        local rating = listing.rating
-        WidgetsMod.SetStar(row.ratingIcon, rating ~= nil)
-        if rating then
-            -- A grounded rating reads in the primary text color (white
-            -- in Default, TextPrimary on Modern surfaces).
-            local ratingColor = AppearanceMod.IsModern() and ThemeMod.TextPrimary() or { 1, 1, 1 }
-            row.ratingText:SetTextColor(ratingColor[1], ratingColor[2], ratingColor[3])
-            -- The average only: the ride count stays on the wire and in
-            -- the beacon, but the row shows the score alone.
-            row.ratingText:SetText(string.format("%.1f", rating))
-        else
-            row.ratingText:SetTextColor(ThemeMod.DimRGB()[1], ThemeMod.DimRGB()[2], ThemeMod.DimRGB()[3])
-            row.ratingText:SetText("No rating")
-        end
-        row.ratingIcon:Show()
-        row.ratingText:Show()
-
-        -- Favorite toggle state: natural tint when favorited, dim grey
-        -- when not. The button carries the driver name for its click, and
-        -- the tooltip names the action on the current state.
-        local favorite = ServicesMod.IsFavorite(listing.name)
-        row.favButton.driverName = listing.name
-        local tint = favorite and 1 or 0.4
-        row.favIcon:SetVertexColor(tint, tint, tint)
-        SetControlTooltip(row.favButton, favorite
-            and ("Remove " .. listing.name .. " from your favorites.")
-            or ("Add " .. listing.name .. " to your favorites."))
+            -- Favorite toggle state: natural tint when favorited, dim grey
+            -- when not. The button carries the driver name for its click, and
+            -- the tooltip names the action on the current state.
+            local favorite = ServicesMod.IsFavorite(listing.name)
+            row.favButton.driverName = listing.name
+            local tint = favorite and 1 or 0.4
+            row.favIcon:SetVertexColor(tint, tint, tint)
+            SetControlTooltip(row.favButton, favorite
+                and ("Remove " .. listing.name .. " from your favorites.")
+                or ("Add " .. listing.name .. " to your favorites."))
+            end
     end
     for index = rowIndex + 1, #rows do
         rows[index].driverName = nil

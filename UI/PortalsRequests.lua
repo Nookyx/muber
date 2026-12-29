@@ -242,15 +242,20 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
     end
 
     -- Section headers pool (two groups at most), like the Find tab's
-    -- zone headers: a gold label consuming one row pitch above each
-    -- non-empty group, so the accepted and pending blocks read as
-    -- groups instead of one run distinguished only by button shape.
+    -- zone headers: a shipped collapsible list header consuming one
+    -- row pitch above each non-empty group, so the accepted and
+    -- pending blocks read as groups instead of one run distinguished
+    -- only by button shape. Collapse state is runtime-only, keyed by
+    -- group.
+    self.requestsCollapsed = self.requestsCollapsed or {}
     local function sectionHeader(index)
         local header = self.requestSectionHeaders[index]
         if not header then
-            header = CreateLabel(self.requestScrollChild, "", 0, 0, PORTAL_LIST_WIDTH, "GameFontNormal")
-            local gold = ThemeMod.Gold()
-            header:SetTextColor(gold[1], gold[2], gold[3])
+            header = WidgetsMod.CreateSectionHeader(self.requestScrollChild, PORTAL_LIST_WIDTH,
+                function(h)
+                    self.requestsCollapsed[h.groupKey] = h.collapsed
+                    self:Refresh()
+                end)
             self.requestSectionHeaders[index] = header
         end
         return header
@@ -263,56 +268,62 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
             currentAccepted = entry.accepted
             headerIndex = headerIndex + 1
             local header = sectionHeader(headerIndex)
+            local groupKey = entry.accepted and "accepted" or "pending"
+            header.groupKey = groupKey
             header:ClearAllPoints()
             header:SetPoint("TOPLEFT", self.requestScrollChild, "TOPLEFT", 0, -yOffset)
-            header:SetText((entry.accepted and "Accepted (" or "Pending (") ..
+            header:SetCollapsed(not not self.requestsCollapsed[groupKey])
+            header:SetSectionText((entry.accepted and "Accepted (" or "Pending (") ..
                 tostring(entry.accepted and acceptedCount or pendingCount) .. ")")
             header:Show()
             yOffset = yOffset + REQUEST_ROW_PITCH
         end
-        rowIndex = rowIndex + 1
-        local index = rowIndex
-        local row = self.requestRows[index]
-        if not row then
-            row = CreateRequestRow(self.requestScrollChild, index)
-            self.requestRows[index] = row
+        -- A collapsed group keeps its header but lays out no rows.
+        if not self.requestsCollapsed[entry.accepted and "accepted" or "pending"] then
+            rowIndex = rowIndex + 1
+            local index = rowIndex
+            local row = self.requestRows[index]
+            if not row then
+                row = CreateRequestRow(self.requestScrollChild, index)
+                self.requestRows[index] = row
+            end
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", self.requestScrollChild, "TOPLEFT", 0, -yOffset)
+            yOffset = yOffset + REQUEST_ROW_PITCH
+            local request, item = entry.request, entry.request
+            row.label:SetText(RequestLineText(request, entry.accepted))
+            if type(row.label.GetStringWidth) == "function" then
+                row.label:SetWidth(math.ceil(row.label:GetStringWidth()))
+            end
+            -- The name button hugs the name glyphs only, sized to the
+            -- measured display name, so clicks on the destination, price
+            -- or answer buttons never whisper. The rider is the packet
+            -- sender, so it is the trusted whisper address.
+            row.nameButton.whisperName = request.rider
+            row.nameButton:ClearAllPoints()
+            row.nameButton:SetPoint("LEFT", row.label, "LEFT", 0, 0)
+            row.nameButton:SetSize(MeasureTextWidth(row.nameMeasure, UtilMod.ShortName(request.rider)), 22)
+            if entry.accepted then
+                row.accept:Hide()
+                row.decline:Hide()
+                row.cancel:SetScript("OnClick", SafeClick(function() ServicesMod.CancelIncomingRide(item) end))
+                SetControlTooltip(row.cancel, "Cancel this accepted ride.")
+                ShowWhenFree(row.cancel)
+                row.complete:SetScript("OnClick", SafeClick(function() ServicesMod.CompleteIncomingRide(item) end))
+                SetControlTooltip(row.complete, "Mark this accepted ride complete.")
+                ShowWhenFree(row.complete)
+            else
+                row.cancel:Hide()
+                row.complete:Hide()
+                row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
+                row.decline:SetScript("OnClick", SafeClick(function() OpenDeclineMenu(row, item) end))
+                SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")
+                SetControlTooltip(row.decline, "Decline this portal request.")
+                ShowWhenFree(row.accept)
+                ShowWhenFree(row.decline)
+            end
+            ShowWhenFree(row)
         end
-        row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", self.requestScrollChild, "TOPLEFT", 0, -yOffset)
-        yOffset = yOffset + REQUEST_ROW_PITCH
-        local request, item = entry.request, entry.request
-        row.label:SetText(RequestLineText(request, entry.accepted))
-        if type(row.label.GetStringWidth) == "function" then
-            row.label:SetWidth(math.ceil(row.label:GetStringWidth()))
-        end
-        -- The name button hugs the name glyphs only, sized to the
-        -- measured display name, so clicks on the destination, price
-        -- or answer buttons never whisper. The rider is the packet
-        -- sender, so it is the trusted whisper address.
-        row.nameButton.whisperName = request.rider
-        row.nameButton:ClearAllPoints()
-        row.nameButton:SetPoint("LEFT", row.label, "LEFT", 0, 0)
-        row.nameButton:SetSize(MeasureTextWidth(row.nameMeasure, UtilMod.ShortName(request.rider)), 22)
-        if entry.accepted then
-            row.accept:Hide()
-            row.decline:Hide()
-            row.cancel:SetScript("OnClick", SafeClick(function() ServicesMod.CancelIncomingRide(item) end))
-            SetControlTooltip(row.cancel, "Cancel this accepted ride.")
-            ShowWhenFree(row.cancel)
-            row.complete:SetScript("OnClick", SafeClick(function() ServicesMod.CompleteIncomingRide(item) end))
-            SetControlTooltip(row.complete, "Mark this accepted ride complete.")
-            ShowWhenFree(row.complete)
-        else
-            row.cancel:Hide()
-            row.complete:Hide()
-            row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
-            row.decline:SetScript("OnClick", SafeClick(function() OpenDeclineMenu(row, item) end))
-            SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")
-            SetControlTooltip(row.decline, "Decline this portal request.")
-            ShowWhenFree(row.accept)
-            ShowWhenFree(row.decline)
-        end
-        ShowWhenFree(row)
     end
     for index = rowIndex + 1, #self.requestRows do
         self.requestRows[index].nameButton.whisperName = nil

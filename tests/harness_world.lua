@@ -83,6 +83,11 @@ function frameMeta:SetScript(name, fn)
     self.scripts[name] = fn
 end
 function frameMeta:GetScript(name) return self.scripts[name] end
+-- Region/Button APIs the shipped ListHeader mixins call; no-ops here
+-- (positions and hover state are not asserted for section headers).
+function frameMeta:SetPushedTextOffset(...) end
+function frameMeta:IsMouseMotionFocus() return false end
+function frameMeta:AdjustPointsOffset(...) end
 function frameMeta:RunScript(name, ...)
     local fn = self.scripts[name]
     if not fn then return nil end

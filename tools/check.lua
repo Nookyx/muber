@@ -738,6 +738,10 @@ do
         -- Color object methods on the C-side PANEL_BACKGROUND_COLOR
         -- global: absent from the index like the other legacy globals.
         allowlisted.GetRGBA = true
+        -- ListHeader mixins (Blizzard_SharedXML/ListTemplates.lua): the
+        -- shipped list-header visual and code halves, absent from the
+        -- index like NineSliceUtil.
+        for _, name in ipairs({ "SetHeaderText", "SetTitleColor", "UpdateCollapsedState", "UpdatePressedState" }) do allowlisted[name] = true end
         for _, path in ipairs(tocFiles) do
             if path:match("%.lua$") then
                 local fh = io.open(rootDir .. "/" .. path, "r")
