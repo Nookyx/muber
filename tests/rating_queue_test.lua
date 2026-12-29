@@ -54,7 +54,7 @@ T.test("a newer pending ride does not hide which accepted ride is rateable", fun
     T.clean(world)
 end)
 
-T.test("a pending latest ride does not hide a rated older ride", function()
+T.test("a newer request hides a rated older ride: the Rated state describes the latest ride only", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -64,9 +64,23 @@ T.test("a pending latest ride does not hide a rated older ride", function()
         ride("Test Rated", "Accepted", true, 3),
     }
     ui:Refresh()
-    T.ok(ui.rateLabel.shown, "the row shows the rated state")
-    T.ok(not ui.rateStars[1].shown, "no stars once everything rateable is rated")
-    T.ok(ui.rateRatedLabel.shown, "the rated label shows")
-    T.ok(ui.rateRatedLabel.text:find("Rated 3/5", 1, true), "the rated label reads the older reviewed ride")
+    T.ok(not ui.rateLabel.shown, "the row hides: the latest ride is a fresh request, not the rated one")
+    T.ok(not ui.rateStars[1].shown, "no stars for a pending ride")
+    T.ok(not ui.rateRatedLabel.shown, "an older rating is not shown beside a new request")
+    T.clean(world)
+end)
+
+T.test("a declined latest ride hides a rated older ride too", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local ui = H.openWindow(client)
+    client.env.MuberDB.outgoing = {
+        ride("Test Declined", "Declined"),
+        ride("Test Rated", "Accepted", true, 4),
+    }
+    ui:Refresh()
+    T.ok(not ui.rateLabel.shown, "the row hides behind a declined latest ride")
+    T.ok(not ui.rateRatedLabel.shown, "no stale Rated label after a decline")
     T.clean(world)
 end)

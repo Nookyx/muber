@@ -482,16 +482,17 @@ function UI:RefreshFindRequestPanel(selected)
         -- sent, so the pending rating was dropped permanently.
         if (candidate.status == "Accepted" or candidate.status == "Completed") and not candidate.reviewed and not candidate.reviewSkipped then pendingRide = candidate; break end
     end
-    -- The newest reviewed ride, not the newest ride overall: a newer
-    -- Pending or Declined ride must not hide the rated state. A
-    -- skipped newest ride does hide it: the latest rateable action
-    -- was a skip, so an older rating would read as if it belonged
-    -- to the ride just skipped.
+    -- The Rated state describes the latest ride only: it shows
+    -- when the newest outgoing record itself is the reviewed one,
+    -- as brief confirmation right after rating. Any newer record
+    -- (a sent request, a decline, a skip) hides it, since an older
+    -- rating on a request-box row reads as if it belonged to the
+    -- ride the user is looking at now.
     local ratedRating
-    for _, candidate in ipairs(MuberDB.outgoing) do
-        if candidate.reviewed and tonumber(candidate.rating) then ratedRating = tonumber(candidate.rating); break end
+    local newest = MuberDB.outgoing[1]
+    if newest and newest.reviewed and tonumber(newest.rating) then
+        ratedRating = tonumber(newest.rating)
     end
-    local newestSkipped = MuberDB.outgoing[1] and MuberDB.outgoing[1].reviewSkipped or false
     if pendingRide then
         -- Name the driver the stars will rate: with several Accepted
         -- rides the target is the newest unrated one, and a bare
@@ -511,7 +512,7 @@ function UI:RefreshFindRequestPanel(selected)
         self.rateRatedLabel:Hide()
         self.skipReviewButton:Show()
         self.skipAllButton:Show()
-    elseif ratedRating and not newestSkipped then
+    elseif ratedRating then
         self.rateLabel:SetText("Rate the ride:")
         local labelWidth = RateLabelWidth(self.rateLabel, "Rate the ride:")
         self.rateLabel:SetWidth(labelWidth)

@@ -49,9 +49,10 @@ T.test("rating the seeded rides drops each offline driver and advances", functio
     ui.rateStars[4]:RunScript("OnClick")
     T.settle(world)
     T.eq(client.env.MuberDB.outgoing[4].reviewSkipped, true, "the third offline rating is dropped")
-    -- The rate queue is empty, but older reviewed rides exist, so the
-    -- row flips to the Rated state instead of hiding.
-    T.eq(ui.rateLabel.text, "Rate the ride:", "the rate queue is empty, so the label resets")
-    T.eq(ui.rateRatedLabel.text, "Rated 5/5", "the newest reviewed ride reports its rating")
+    -- The rate queue is empty and the latest ride was dropped, so
+    -- the row hides: an older reviewed ride must not surface as a
+    -- Rated label beside the dropped one.
+    T.ok(not ui.rateLabel.shown, "the row hides once the queue is empty")
+    T.ok(not ui.rateRatedLabel.shown, "no stale Rated label from an older reviewed ride")
     T.clean(world)
 end)
