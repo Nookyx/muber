@@ -232,6 +232,7 @@ history; this table keeps one outcome line per session.
 | 0.20.1-beta.15 | Partial pass | MUB-140 Sec. 33 driver side: reason menu, pick, driver print, row leaves. | Rider-side print blocked (trial second client). |
 | 0.20.1-beta.15 | Partial pass | MUB-142 minimap checkmark nudge (2px left) reads centered. | Switch-off chime silence still blocked (trial second client). |
 | 0.20.1-beta.18 | Partial pass | Sec. 35: MUB-146 scrollbars, MUB-147 search inputs confirmed; MUB-149/148 main legs confirmed. | MUB-149 status-row y alignment and Modern card leak; MUB-148 rate-star size and Favorites centering. Two-client flows blocked. |
+| 0.20.1-beta.18 | Pass (round 2) | Sec. 35: MUB-149 pitch/card, MUB-148 star centering and red remove icon, MUB-150 coin_01, MUB-151 Diagnostics gap, Search labels dropped. | Favorites search gap too tight. Two-client flows blocked. |
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -417,39 +418,3 @@ Combined with section 31: the same seed build carries both features.
       Acceptance rate row carries the inv_misc_note_01 note icon.
       The Portal Service line and both Filters labels start at the
       same height as the other tabs' first rows.
-
-## 35. Status-row button and rating star (MUB-149, MUB-148, pending in-game)
-
-- [ ] Offer Rides: Start offering sits on the status row right after
-      the status text, centred on the row; a short status line pulls
-      it left, the longest line (no portal learned) keeps it clear of
-      the Rune block. Requests show thirteen rows. Both appearances.
-- [ ] Ratings use the Auction House star: filled gold beside a score,
-      grey outline where unrated, in Find and Favorites rows, the
-      rate-driver stars (hover lights up to the star, leaving resets),
-      and the Statistics reviews line. Both appearances.
-- [ ] Offer Rides Portal Service row lines up with the first rows of
-      Find and Favorites (compare against "Filters:" / "Favorites:")
-      on both appearances; the Modern offer form ends inside the
-      window, with the Driver note row and card clear of the bottom
-      edge.
-- [ ] Rate-driver stars are smaller than before and sit centred on
-      the label; a Favorites row's rating value is vertically centred
-      on its star.
-- [ ] Favorites remove icon is the shared close X, drawn at its
-      natural size, and still removes the favorite.
-- [ ] Offer Rides rows pitch evenly (portal, Muber Eats, default
-      price, Driver note) on both appearances; on Modern the Driver
-      Note icon and input box sit inside the background box, and the
-      box ends clear of the window bottom.
-- [ ] Rate-driver stars are vertically centred on the label text.
-- [ ] The Favorites remove icon is red-tinted and still removes.
-- [ ] Statistics: average price earned carries the coin_01 icon;
-      gold earned and gold spent keep the coin_02 icon.
-- [ ] Settings: the Diagnostics heading sits as close below the
-      Theme row as the other headings sit below theirs, on both
-      appearances; on Modern the background box ends well above the
-      window bottom.
-- [ ] Find and Favorites have no "Search" label; the search box
-      chains straight from the preceding control and the rest of
-      the row sits left of where it was.

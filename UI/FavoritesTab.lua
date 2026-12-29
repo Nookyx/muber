@@ -234,7 +234,10 @@ function UI:BuildFavoritesTab(addTab)
         UI:Refresh()
     end)
     self.favSearchEdit:ClearAllPoints()
-    self.favSearchEdit:SetPoint("LEFT", self.favFilterLabel, "RIGHT", 6, 0)
+    -- 14px clear of the Filters: label (the Find row's filter gap), so
+    -- the box does not clamp onto the label; the chained controls
+    -- follow the box right with it.
+    self.favSearchEdit:SetPoint("LEFT", self.favFilterLabel, "RIGHT", 14, 0)
     self.favSearchEdit:SetPoint("TOP", favorites, "TOP", 0, -6)
 
     self.favOnlineCheck = CreateFrame("CheckButton", nil, favorites, "UICheckButtonTemplate")

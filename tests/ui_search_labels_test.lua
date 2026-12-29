@@ -26,6 +26,6 @@ T.test("Favorites search box chains from the Filters label, no Search label", fu
     T.eq(ui.favSearchLabel, nil, "Favorites carries no Search label")
     T.eq(ui.favSearchEdit.points[1][1], "LEFT", "the search box chains left from the Filters label")
     T.eq(ui.favSearchEdit.points[1][2], ui.favFilterLabel, "the search box anchors to the Filters label")
-    T.eq(ui.favSearchEdit.points[1][4], 6, "the search box sits 6px right of the Filters label")
+    T.eq(ui.favSearchEdit.points[1][4], 14, "the search box sits 14px right of the Filters label")
     T.clean(world)
 end)
