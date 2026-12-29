@@ -74,7 +74,7 @@ function UI:BuildSettingsTab(addTab)
         else
             NS.Mod("Core.Commands").Connect()
         end
-    end, "Connect to MuberNet.")
+    end)
     -- 8px of breathing room below the 24px Connect button (-32..-56)
     -- so the status lines do not sit flush against it.
     self.networkLines = {}
@@ -116,7 +116,7 @@ function UI:BuildSettingsTab(addTab)
         -- (shared dropdown); only its position is recorded here.
         self.soundPlayButton = CreateButton(settings, "Play", 250, y, 70, 24, function()
             ServicesMod.PlaySoundTest()
-        end, "Play the chosen chime now.")
+        end)
         -- No reserved footprint: the native menu opens above the rows
         -- and the Menu manager closes it on select, re-click, click-away
         -- and ESC, so the next row keeps the normal pitch.
@@ -145,7 +145,7 @@ function UI:BuildSettingsTab(addTab)
     self.acceptSoundButtonX, self.acceptSoundButtonY = 140, y - SETTINGS_ROW_PITCH
     self.acceptSoundPlayButton = CreateButton(settings, "Play", 320, y - SETTINGS_ROW_PITCH, 70, 24, function()
         ServicesMod.PlayResponseSoundTest(ServicesMod.ResolveAcceptSoundKit())
-    end, "Play the chosen acceptance chime now.")
+    end)
     y = y - 2 * SETTINGS_ROW_PITCH
 
     -- The decline kit picker on the next subrow, same shape.
@@ -153,7 +153,7 @@ function UI:BuildSettingsTab(addTab)
     self.declineSoundButtonX, self.declineSoundButtonY = 140, y
     self.declineSoundPlayButton = CreateButton(settings, "Play", 320, y, 70, 24, function()
         ServicesMod.PlayResponseSoundTest(ServicesMod.ResolveDeclineSoundKit())
-    end, "Play the chosen decline chime now.")
+    end)
     y = y - SETTINGS_ROW_PITCH
 
     self.autoJoinCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
@@ -354,7 +354,7 @@ function UI:BuildThemePopup(settings, x, y)
             return "Default"
         end,
         function(name) MuberDB.settings.theme = name; UI:Rebuild() end,
-        "Choose the built-in color theme. Themes change colors only.",
+        "Themes change colors only",
         "themeDropdown", "themeMenuButton", "themeLabel")
 end
 
@@ -374,7 +374,7 @@ function UI:BuildAppearancePopup(settings, x, y)
     self:BuildSettingsDropdown(settings, x, y, 200, options,
         function() return AppearanceMod.Current() end,
         function(name) MuberDB.settings.appearance = name; UI:Rebuild() end,
-        "Choose the overall look. Modern is the flat app skin; Classic keeps the Blizzard template skin. Themes work with either.",
+        "Modern is the flat skin; Classic keeps the Blizzard skin. Themes work with either",
         "appearanceDropdown", "appearanceMenuButton", "appearanceLabel")
 end
 
@@ -393,7 +393,7 @@ function UI:BuildClassicBackgroundPopup(settings, x, y)
     self:BuildSettingsDropdown(settings, x, y, 200, options,
         function() return AppearanceMod.ClassicBackground() end,
         function(name) MuberDB.settings.classicBackground = name; UI:Rebuild() end,
-        "Choose the Classic window background. Rock and Marble tile the shipped textures; Flat is the nine-slice panel fill.",
+        "Rock and Marble tile; Flat is the panel fill",
         "classicBackgroundDropdown", "classicBackgroundMenuButton", "classicBackgroundLabel")
 end
 
@@ -425,7 +425,7 @@ function UI:BuildSoundPopup(settings, x, y)
             MuberDB.settings.requestSoundKit = kit
             ServicesMod.PlaySoundTest(kit)
         end,
-        "Choose the chime that plays for a new portal request.")
+        "Chime for new requests")
 end
 
 function UI:BuildAcceptSoundPopup(settings, x, y)
@@ -435,7 +435,7 @@ function UI:BuildAcceptSoundPopup(settings, x, y)
             MuberDB.settings.acceptSoundKit = kit
             ServicesMod.PlayResponseSoundTest(kit)
         end,
-        "Choose the chime that plays when a driver accepts your request.",
+        "Chime when accepted",
         "acceptSoundLabel", -88)
 end
 
@@ -446,7 +446,7 @@ function UI:BuildDeclineSoundPopup(settings, x, y)
             MuberDB.settings.declineSoundKit = kit
             ServicesMod.PlayResponseSoundTest(kit)
         end,
-        "Choose the chime that plays when a driver declines your request.",
+        "Chime when declined",
         "declineSoundLabel", -88)
 end
 

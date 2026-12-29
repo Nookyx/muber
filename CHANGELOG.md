@@ -11,6 +11,8 @@
 - The sound pickers in Settings now list every sound alphabetically.
 - The search boxes hide their clear "x" again when you click away
   after entering nothing, like the game's own search boxes.
+- Tooltips are tidied: redundant hover text that only repeats a
+  button or label is gone, and the remaining ones are shorter.
 
 ## 0.22.0-beta.1
 

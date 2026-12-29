@@ -240,7 +240,7 @@ function UI:BuildPortalsTab(addTab)
                 end))
 
                 local priceEdit = CreateNumericEditBox(holder, 40, ServicesMod.PortalPrice(portal.code),
-                    "Leave empty to use the default price.",
+                    "Leave empty to use the default price",
                     function(self, text)
                         if text == nil or text == "" then
                             -- Empty box: back to the default price. This

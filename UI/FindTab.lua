@@ -125,7 +125,7 @@ function UI:BuildFindTab(addTab)
     REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = (modern and -(geo.FindRequestCardTop - 100) or geo.FindRequestCardTop), geo.FindRequestCardHeight
 
         self.scanButton = CreateButton(find, "Scan", CONTENT_WIDTH - 88, -6, 76, 24, function() ServicesMod.ScanForDrivers() end,
-            "Ask the network for Drivers offering portals.")
+            "Ask the network for drivers")
 
         -- Destination filter: "All" plus one city icon button per own-faction
         -- portal. Exactly one is selected (gold border); the choice is not
@@ -216,7 +216,7 @@ function UI:BuildFindTab(addTab)
             { { key = "Any", label = "Any" }, { key = "Free", label = "Free" }, { key = "1", label = "<=1g" }, { key = "2", label = "<=2g" } },
             function() return (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any" end,
             function(key) MuberDB.settings.findPriceFilter = key; UI:Refresh() end,
-            "Filter drivers by price: Any, Free, or at most 1g / 2g.")
+            "Price: Any, Free, or at most 1g / 2g.")
 
         -- In-your-zone-only toggle: hides the Elsewhere group entirely.
         self.findHereOnlyCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")

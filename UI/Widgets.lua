@@ -280,7 +280,7 @@ function Widgets.CreateTextEditBox(parent, width, initialValue, tooltip, onCommi
             onCommit(self, text)
         end))
     end
-    Widgets.SetControlTooltip(edit, tooltip or "Enter text, up to the note limit.")
+    if tooltip then Widgets.SetControlTooltip(edit, tooltip) end
     return edit
 end
 
@@ -461,7 +461,7 @@ function Widgets.CreateButton(parent, text, x, y, width, height, callback, toolt
         }
     end
     button:SetScript("OnClick", Widgets.SafeClick(callback))
-    Widgets.SetControlTooltip(button, tooltip or ("Click to " .. tostring(text) .. "."))
+    if tooltip then Widgets.SetControlTooltip(button, tooltip) end
     return button
 end
 
@@ -742,6 +742,6 @@ function Widgets.CreateNumericEditBox(parent, width, initialValue, tooltip, onCo
             onCommit(self, text)
         end))
     end
-    Widgets.SetControlTooltip(edit, tooltip or "Enter a gold amount, up to two decimals.")
+    if tooltip then Widgets.SetControlTooltip(edit, tooltip) end
     return edit
 end

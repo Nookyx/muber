@@ -112,7 +112,6 @@ local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop
     selectedBar:Hide()
 
     button:SetScript("OnClick", SafeClick(function() UI:SelectTab(id) end))
-    SetControlTooltip(button, "Show the " .. label .. " tab.")
     return button, selectedBar
 end
 

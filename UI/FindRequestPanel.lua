@@ -208,7 +208,7 @@ function UI:BuildFindRequestPanel(find)
             UtilMod.NameKey(latest.driver) == UtilMod.NameKey(UI.selectedDriver) then
             ServicesMod.RequestPortal(latest.driver, latest.portalCode, latest.muberEats)
         end
-    end, "Send the same portal request again.")
+    end, "Re-send the same request")
     self.requestAgainButton:Hide()
     -- Cancel sits 16px left of Request again (968 + 116 = 1084, then
     -- the gap), same row and height, inside the 1228-wide request box.
@@ -220,7 +220,7 @@ function UI:BuildFindRequestPanel(find)
             UtilMod.NameKey(latest.driver) == UtilMod.NameKey(UI.selectedDriver) then
             ServicesMod.CancelOutgoingRequest(latest.driver, latest.portalCode)
         end
-    end, "Withdraw the pending request for this driver.")
+    end, "Withdraw this pending request")
     self.cancelRequestButton:Hide()
 
     -- The rate-driver row. Five star buttons appear while any
@@ -265,7 +265,7 @@ function UI:BuildFindRequestPanel(find)
         -- The tooltip pair goes on first, then the hover paint wraps
         -- it: SetControlTooltip assigns OnEnter/OnLeave outright, so
         -- setting the paint handlers before it would lose them.
-        SetControlTooltip(star, "Rate this driver " .. rating .. "/5.")
+        SetControlTooltip(star, "Rate this driver " .. rating .. "/5")
         local tooltipEnter, tooltipLeave = star:GetScript("OnEnter"), star:GetScript("OnLeave")
         star:SetScript("OnEnter", function(self, ...)
             tooltipEnter(self, ...)
