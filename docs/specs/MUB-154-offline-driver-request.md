@@ -332,13 +332,24 @@ clients and ignored by old ones, with no version bump.
   listing is dropped, and a chat line names the driver as not
   currently playing. Before the fix this fails on the status.
 - Playtest feedback: the seed retest confirmed the settlement but
-  Cancel lingered for a split second, because settlement refreshed
+  Cancel lingered for a split second. Settlement first refreshed
   through the coalesced 0.2s `RequestRefresh` while `MarkOffline`
-  (called just before it) refreshed synchronously. Settlement now
-  calls `UI:Refresh()` directly, mirroring `MarkOffline`. Failing
-  first: flush only the not-found delivery (one 0.1s step) and
-  assert Cancel is already hidden, with no manual refresh and no
-  advance past the coalesced window.
+  (called just before it) refreshed synchronously, so settlement
+  was switched to `UI:Refresh()` directly, mirroring `MarkOffline`.
+  Re-test still flashed: Cancel's only setter reads the record at
+  refresh time, so the flash is the pre-settlement window, not a
+  re-show after `Expired`. `RequestPortal` and its delivery
+  callback refresh synchronously, so Cancel shows for
+  `Queued`/`Pending` until the not-found line arrives a server
+  round-trip later. The harness delivers that line at the send
+  instant, so this window is not decidable offline. Decided by
+  the maintainer: accept the brief Cancel. Only the not-found
+  path settles instantly, and only for drivers not in game at
+  all (seeded fictional drivers always; real drivers only after
+  logging out within a listing's TTL with their X beacon
+  missed), so the flash is a playtest artifact while a grace
+  window would tax every real request. Cancel stays instant;
+  the synchronous settlement refresh stays.
 - Duplicate guard: a second `RequestPortal` to the same
   driver+portal while one is `Pending` returns false and leaves one
   record; a different portal or a settled record still sends.

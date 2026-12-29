@@ -304,12 +304,13 @@ no portal spells. Every item below was implemented and proven offline
       minutes) without a `/reload`: the rider gets a chat line, the
       driver's pending row disappears.
 - [x] An accepted ride does not expire on the timer.
-- [ ] Seed retest: request a portal from a seeded (fictional) driver and
+- [x] Seed retest: request a portal from a seeded (fictional) driver and
       confirm a chat line says the driver is not currently playing and
       the request did not reach them, the latest request reads
       `Expired` at once (not after five minutes), the listing drops,
-      and both Cancel and Request again hide. Cancel hides at once,
-      with no split-second flash before it disappears.
+      and both Cancel and Request again hide. Cancel shows briefly
+      while the request is genuinely Pending, then hides when the
+      not-found line arrives; that brief show is accepted behavior.
 - [ ] Two-client offline legs: request from a live driver, then the
       driver runs `/muber off` - the listing drops, the rider gets the
       "stopped offering portals" line, but the request stays `Pending`
