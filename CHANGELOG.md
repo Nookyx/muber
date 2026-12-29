@@ -1,11 +1,15 @@
 # Changelog
 
-## 0.22.0-beta.2
+## 0.23.0-beta.1
 
 - The section headings on Request a Ride ("In your zone" and "Elsewhere") and on Offer Rides ("Accepted" and "Pending") are now collapsible, just like the categories in the game's profession window: click a heading to hide its rows behind a plus, and click again to bring them back. On the Modern appearance the headings use the flat theme instead of the game's list-header art.
 - The sound pickers in Settings now list every sound alphabetically.
 - The search boxes hide their clear "x" again when you click away after entering nothing, like the game's own search boxes.
 - Tooltips are tidied: redundant hover text that only repeats a button or label is gone, and the remaining ones are shorter.
+- Drivers can now rate riders: a Rate button sits on accepted rides, and finished rides gather under their own collapsible "Completed" heading with Rate and Remove buttons, so a ride no longer vanishes before it can be rated.
+- Request rows show the rider's average rating when they have reviews, and the Statistics tab now opens with the rider's own rating average.
+- Riders can Skip a ride they do not want to rate, or Skip all, so one unrated ride no longer blocks the rest of the rating queue.
+- Request lists keep more history before old entries fall away, and a chat notice appears when a list nears its limit.
 
 ## 0.22.0-beta.1
 
