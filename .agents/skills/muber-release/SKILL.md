@@ -90,7 +90,7 @@ first stable release may be a `0.x` version.
 
 | Starting point | Outcome |
 |---|---|
-| Prerelease `<base>-alpha.N` or `<base>-beta.N`, work fits the base and is not ready | Same channel, next number: `alpha.N+1` or `beta.N+1`. No base bump for any kind while the base is unpromoted; the kind does not bump the base again once the base is in prerelease. |
+| Prerelease `<base>-alpha.N` or `<base>-beta.N`, work fits the base and is not ready | Same channel, next number: `alpha.N+1` or `beta.N+1`. No base bump for any kind while the base is unpromoted; the kind does not bump the base again once the base is in prerelease. A new feature, wire change, or saved-variable change alone does not justify a base bump here; a base bump requires the maintainer to say the work no longer fits the base. |
 | Prerelease `alpha.N`, ready for candidate testing | Move to `beta.1`; further fixes stay `beta.N+1`. |
 | Prerelease, ready for players | Drop the suffix: `<base>` stable. Promotion is not a bump kind. |
 | Prerelease, work no longer fits the base | Open a new base per the kind (pre-`1.0.0`: minor or patch; at or above `1.0.0`: major, minor, or patch), resetting the lower components, then start at `alpha.1` for early work or `beta.1` for candidate work. Never restart the suffix at `.1` on the same base. |
@@ -198,11 +198,21 @@ and playtest. It is the fast verification loop: build the current
 local release, install it into the local game client, and let the
 user test it without anything leaving the machine.
 
+0. Publish-state check, before any iteration. §2b otherwise forbids
+   `gh`, but one read-only lookup decides whether "existing local
+   release" is still unpublished: `git tag -l v<version>` and
+   `gh release view v<version>` for the TOC version. If the version
+   is already tagged or published, it is no longer in flight: bump
+   per §1 from the last published release (unpromoted prerelease
+   base: same channel, next suffix number only, whatever the kind)
+   and start a fresh changelog section, even though this is
+   iteration work. Only when the version is untagged and
+   unpublished does step 1's no-bump iteration rule apply.
 1. Version and changelog per §1, first local release only: bump and
    changelog section, `chore(release)` commit. Iterating on an
-   existing local release: no bump, no new section; update the
-   existing section in place if the fix is player-visible, and
-   commit the fix as an ordinary commit.
+   existing unpublished local release: no bump, no new section;
+   update the existing section in place if the fix is player-visible,
+   and commit the fix as an ordinary commit.
 2. Both gates green, `git status` clean on `main` (the switch file
    from step 3 is the only untracked file allowed).
 3. Seed build per §2a: `touch tools/seed-build`, then
@@ -236,8 +246,9 @@ user test it without anything leaving the machine.
    step 5 needs a full restart, never just `/reload`.
 
 One local release is in flight at a time. After a local release,
-either keep iterating (steps 1-6 again, same version, same changelog
-section) or, when the user confirms it, publish it (§3): the
+either keep iterating (steps 0-6 again; step 0 decides whether the
+version is still unpublished and may still be same-version, same
+changelog section) or, when the user confirms it, publish it (§3): the
 workflow builds a clean package from the same HEAD, so the seed
 build never reaches players.
 
@@ -247,7 +258,10 @@ Publishing a confirmed local release is the normal §1-§3 flow minus a
 fresh bump: tag the current HEAD (the `chore(release)` commit plus
 every iteration commit on top of it), after re-running both gates and
 confirming the §1 changelog section covers everything since the last
-published release. With no local release in flight, do §1 first.
+published release. With no local release in flight, do §1 first. If
+the TOC version is already tagged, do not tag it again: go back to
+§1, bump per the decision table (suffix only on an unpromoted
+prerelease base), then tag the new version.
 
 **The tag must point at a commit that contains the current workflow file**:
 Actions runs the workflow from the tagged commit, not from `main`. A tag on
