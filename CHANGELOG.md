@@ -1,12 +1,14 @@
 # Changelog
 
-## 0.23.0-beta.1
+## 0.22.0-beta.2
 
 - The section headings on Request a Ride ("In your zone" and
   "Elsewhere") and on Offer Rides ("Accepted" and "Pending") are now
   collapsible, just like the categories in the game's profession
   window: click a heading to hide its rows behind a plus, and click
-  again to bring them back.
+  again to bring them back. On the Modern appearance the headings
+  use the flat theme instead of the game's list-header art.
+- The sound pickers in Settings now list every sound alphabetically.
 
 ## 0.22.0-beta.1
 

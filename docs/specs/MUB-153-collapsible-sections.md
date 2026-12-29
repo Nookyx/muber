@@ -1,6 +1,6 @@
 # MUB-153: Collapsible section headers on Find and Offer Rides
 
-Status: implemented in the local 0.23.0-beta.1 seed build, awaiting
+Status: implemented in the local 0.22.0-beta.2 seed build, awaiting
 in-game confirmation. The implementation follows the Design below
 verbatim: `Widgets.CreateSectionHeader` in `UI/Widgets.lua`, wired
 into `UI/FindTab.lua` and `UI/PortalsRequests.lua`, with harness
@@ -187,7 +187,7 @@ profession categories themselves compose from.
 
 ## Root cause of the first install (fixed)
 
-The first 0.23.0-beta.1 install showed the old labels unchanged.
+The first 0.22.0-beta.2 install showed the old labels unchanged.
 `Widgets.CreateSectionHeader` guarded on
 `type(ListHeaderVisualTemplate) == "table"`, but a virtual XML
 template is a registry entry resolved by `CreateFrame`'s template
