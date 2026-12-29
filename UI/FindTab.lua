@@ -144,7 +144,7 @@ function UI:BuildFindTab(addTab)
         local allButton = CreateButton(find, "All", 0, 0, 40, 24, function()
             UI.findFilter = nil
             UI:Refresh()
-        end, "Show every Driver, regardless of destination.")
+        end, "Show every Driver, regardless of destination")
         allButton:ClearAllPoints()
         allButton:SetPoint("LEFT", self.filterLabel, "RIGHT", 6, 0)
         allButton:SetPoint("TOP", find, "TOP", 0, -6)
@@ -185,7 +185,7 @@ function UI:BuildFindTab(addTab)
                     end
                     UI:Refresh()
                 end))
-                SetControlTooltip(button, "Show only Drivers offering a portal to " .. portal.name .. ".")
+                SetControlTooltip(button, "Show only Drivers offering a portal to " .. portal.name)
                 self.filterButtons[#self.filterButtons + 1] = {
                     code = code, button = button, border = AddSelectionBorder(button, 50, 24),
                     icon = icon, label = label,
@@ -216,7 +216,7 @@ function UI:BuildFindTab(addTab)
             { { key = "Any", label = "Any" }, { key = "Free", label = "Free" }, { key = "1", label = "<=1g" }, { key = "2", label = "<=2g" } },
             function() return (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any" end,
             function(key) MuberDB.settings.findPriceFilter = key; UI:Refresh() end,
-            "Price: Any, Free, or at most 1g / 2g.")
+            "Price: Any, Free, or at most 1g / 2g")
 
         -- In-your-zone-only toggle: hides the Elsewhere group entirely.
         self.findHereOnlyCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
@@ -228,7 +228,7 @@ function UI:BuildFindTab(addTab)
             UI.findHereOnly = not UI.findHereOnly
             UI:Refresh()
         end))
-        SetControlTooltip(self.findHereOnlyCheck, "Show only Drivers in your current zone.")
+        SetControlTooltip(self.findHereOnlyCheck, "Show only Drivers in your current zone")
         local hereOnlyLabel = CreateLabel(find, "In your zone only", 0, 0, 110, "GameFontHighlight")
         hereOnlyLabel:ClearAllPoints()
         hereOnlyLabel:SetPoint("LEFT", self.findHereOnlyCheck, "RIGHT", 4, 0)
@@ -243,7 +243,7 @@ function UI:BuildFindTab(addTab)
             { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
             function() return UI.findRatingFilter or "Any" end,
             function(key) UI.findRatingFilter = key; UI:Refresh() end,
-            "Filter drivers by average rating.")
+            "Filter drivers by average rating")
 
         -- Second row, 32px below the filter row's top (one 28px pitch
         -- plus 4px of extra air): the ordering
@@ -271,7 +271,7 @@ function UI:BuildFindTab(addTab)
             UI.findFavoritesFirst = not UI.findFavoritesFirst
             UI:Refresh()
         end))
-        SetControlTooltip(self.findFavFirstCheck, "List favorite drivers before everyone else.")
+        SetControlTooltip(self.findFavFirstCheck, "List favorite drivers before everyone else")
         local favFirstLabel = CreateLabel(find, "Favorites first", 0, 0, 120, "GameFontHighlight")
         favFirstLabel:ClearAllPoints()
         favFirstLabel:SetPoint("LEFT", self.findFavFirstCheck, "RIGHT", 4, 0)
@@ -610,8 +610,8 @@ function UI:RefreshFind()
             local tint = favorite and 1 or 0.4
             row.favIcon:SetVertexColor(tint, tint, tint)
             SetControlTooltip(row.favButton, favorite
-                and ("Remove " .. listing.name .. " from your favorites.")
-                or ("Add " .. listing.name .. " to your favorites."))
+                and ("Remove " .. listing.name .. " from your favorites")
+                or ("Add " .. listing.name .. " to your favorites"))
             end
     end
     for index = rowIndex + 1, #rows do

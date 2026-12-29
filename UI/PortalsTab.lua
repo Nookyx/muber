@@ -43,7 +43,7 @@ local function PortalTooltip(portal, learned)
     if learned == false then
         return "You haven't learned Portal: " .. portal.name .. " yet, so it cannot be offered."
     end
-    return "Toggle whether " .. portal.name .. " is included in your portal advert."
+    return "Toggle whether " .. portal.name .. " is included in your portal advert"
 end
 
 -- The Rune of Portals bag count and the item's own icon, both read live and

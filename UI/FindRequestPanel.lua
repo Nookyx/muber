@@ -157,7 +157,7 @@ function UI:BuildFindRequestPanel(find)
         UI.findFood = not UI.findFood
         UI:Refresh()
     end))
-    SetControlTooltip(self.foodCheck, "Request conjured food with the portal.")
+    SetControlTooltip(self.foodCheck, "Request conjured food with the portal")
     -- The find* prefix keeps these handles distinct from the My
     -- Portals offer row's foodIcon/foodLabel/waterIcon/waterLabel. Both
     -- tabs once wrote the same four names, so the Offer Rides build (last)
@@ -178,7 +178,7 @@ function UI:BuildFindRequestPanel(find)
         UI.findWater = not UI.findWater
         UI:Refresh()
     end))
-    SetControlTooltip(self.waterCheck, "Request conjured water with the portal.")
+    SetControlTooltip(self.waterCheck, "Request conjured water with the portal")
     self.findWaterIcon = find:CreateTexture(nil, "ARTWORK")
     self.findWaterIcon:SetSize(24, 24)
     self.findWaterIcon:SetPoint("LEFT", self.waterCheck, "RIGHT", 8, 0)
@@ -335,7 +335,7 @@ function UI:RefreshFindRequestPanel(selected)
                     or UtilMod.FormatGoldText(price)) .. ")")
             entry.label:Show()
             entry.portalCode = portal.code
-            SetControlTooltip(entry.check, "Request a portal to " .. portal.name .. ".")
+            SetControlTooltip(entry.check, "Request a portal to " .. portal.name)
         else
             entry.check:Hide()
             entry.icon:Hide()

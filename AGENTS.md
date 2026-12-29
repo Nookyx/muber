@@ -277,6 +277,20 @@ the local-file tools default to the first install found - retail - so pass
   they must be named as such. Text fit is proven arithmetically from
   pitch constants, never from a resolved label width.
 
+## Tooltip copy
+
+- Single-clause tooltips (an imperative, a label, or a state) take no
+  trailing period. Multi-sentence tooltips and single-sentence
+  explanations of a consequence or scope keep theirs: the period is
+  what gives screen readers sentence boundaries.
+- A tooltip must not restate the control's own label or button text;
+  it earns its place by naming a consequence, a scope, or a state the
+  label does not show. The `CreateButton` factory sets no fallback
+  tooltip for this reason.
+- An icon-only control's tooltip is its accessible name: never remove
+  one, and keep it to the bare noun or action (portal name, "Food",
+  the close action). The minimap state line follows the same rule.
+
 ## Testing rules
 
 - Tests run under plain Lua 5.1 against `tests/harness.lua`, which fakes the

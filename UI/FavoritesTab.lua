@@ -249,7 +249,7 @@ function UI:BuildFavoritesTab(addTab)
         UI.favOnlineOnly = not UI.favOnlineOnly
         UI:Refresh()
     end))
-    SetControlTooltip(self.favOnlineCheck, "Show only favorites currently online.")
+    SetControlTooltip(self.favOnlineCheck, "Show only favorites currently online")
     self.favOnlineLabel = WidgetsMod.CreateLabel(favorites, "Online only", 0, 0, 90, "GameFontHighlight")
     self.favOnlineLabel:ClearAllPoints()
     self.favOnlineLabel:SetPoint("LEFT", self.favOnlineCheck, "RIGHT", 4, 0)
@@ -263,7 +263,7 @@ function UI:BuildFavoritesTab(addTab)
         UI.favOfferingOnly = not UI.favOfferingOnly
         UI:Refresh()
     end))
-    SetControlTooltip(self.favOfferingCheck, "Show only favorites currently offering portals.")
+    SetControlTooltip(self.favOfferingCheck, "Show only favorites currently offering portals")
     self.favOfferingLabel = WidgetsMod.CreateLabel(favorites, "Offering only", 0, 0, 100, "GameFontHighlight")
     self.favOfferingLabel:ClearAllPoints()
     self.favOfferingLabel:SetPoint("LEFT", self.favOfferingCheck, "RIGHT", 4, 0)
@@ -277,7 +277,7 @@ function UI:BuildFavoritesTab(addTab)
         { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
         function() return UI.favRatingFilter or "Any" end,
         function(key) UI.favRatingFilter = key; UI:Refresh() end,
-        "Filter favorites by average rating.")
+        "Filter favorites by average rating")
 
     -- Table headers: gold column headers over a hairline divider, the same
     -- treatment the Find and Offer Rides tables use. The Driver/Zone header
@@ -427,7 +427,7 @@ function UI:RefreshFavorites()
         end
         row.offeringText:Show()
 
-        WidgetsMod.SetControlTooltip(row.removeButton, "Remove " .. record.name .. " from your favorites.")
+        WidgetsMod.SetControlTooltip(row.removeButton, "Remove " .. record.name .. " from your favorites")
         -- The hairline divides this block from the block below it; the last
         -- block carries none.
         if row.divider then

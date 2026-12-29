@@ -571,7 +571,7 @@ function UI:Show()
                 -- Closing hides a plain non-secure frame, which is not a
                 -- protected call: allowed even in combat lockdown.
                 frame:Hide()
-            end, "Close the Muber window.")
+            end, "Close the Muber window")
         end
 
         -- The composed Classic skin ships its own CloseButton
@@ -591,7 +591,7 @@ function UI:Show()
                     -- a protected call: allowed even in combat lockdown.
                     frame:Hide()
                 end))
-                SetControlTooltip(closeButton, "Close the Muber window.")
+                SetControlTooltip(closeButton, "Close the Muber window")
             end
             self.closeButton = closeButton
         end
