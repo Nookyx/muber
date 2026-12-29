@@ -14,21 +14,20 @@ T.test("Modern buttons carry a normal font object so their labels render", funct
     T.clean(world)
 end)
 
-T.test("the title and swirl share one placement inside the window in both appearances", function()
+T.test("the title centers on the portrait frame in both appearances", function()
     for _, appearance in ipairs({ "Classic", "Modern" }) do
         local world = T.newWorld()
         local _, ui = H.openAppearance(world, appearance)
         T.eq(ui.titleText.points[1][1], "TOPLEFT", appearance .. " title anchors TOPLEFT")
-        T.eq(ui.titleText.points[1][4], 46, appearance .. " title leaves room for the swirl")
-        T.eq(ui.titleText.points[1][5], appearance == "Modern" and -19 or -5,
-            appearance .. " title sits centered (Modern) or in the header band (Classic)")
-        T.eq(ui.headerIcon.points[1][1], "RIGHT", appearance .. " swirl anchors to the title")
-        T.eq(ui.headerIcon.points[1][2], ui.titleText, appearance .. " swirl anchors to the title text")
-        T.eq(ui.headerIcon.points[1][4], -6, appearance .. " swirl keeps its 6px gap to the title")
-        T.eq(ui.headerIcon.points[1][5], 0, appearance .. " swirl shares the title centre")
-        local iconSize = appearance == "Modern" and 24 or 18
-        T.eq(ui.headerIcon.width, iconSize, appearance .. " header icon renders at " .. iconSize .. "px")
-        T.eq(ui.headerIcon.height, iconSize, appearance .. " header icon renders at " .. iconSize .. "px")
+        T.eq(ui.titleText.points[1][4], 72, appearance .. " title leaves room for the portrait frame")
+        T.eq(ui.titleText.points[1][5], appearance == "Modern" and -6 or -5,
+            appearance == "Modern" and "Modern title centers on the portrait frame midpoint"
+                or "Classic title stays in the top row texture")
+        T.eq(ui.titleText.fontObject, "GameFontNormal", appearance .. " title uses the profession title font")
+        T.eq(ui.headerIcon, nil, appearance .. " carries no separate header icon")
+        T.ok(ui.frame.portraitIcon, appearance .. " carries the portal art in the portrait frame")
+        T.eq(ui.frame.portraitIcon.width, 54, appearance .. " portrait icon fills most of the disc")
+        T.eq(ui.frame.portraitIcon.points[1][1], "TOPLEFT", appearance .. " portrait icon anchors top-left like the template portrait")
         T.clean(world)
     end
 end)

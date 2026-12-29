@@ -735,6 +735,9 @@ do
         -- ScrollBox mixin methods (ScrollBoxBaseMixin): Blizzard UI
         -- surface, not enumerated in the index.
         for _, name in ipairs({ "FullUpdate", "SetPanExtent" }) do allowlisted[name] = true end
+        -- Color object methods on the C-side PANEL_BACKGROUND_COLOR
+        -- global: absent from the index like the other legacy globals.
+        allowlisted.GetRGBA = true
         for _, path in ipairs(tocFiles) do
             if path:match("%.lua$") then
                 local fh = io.open(rootDir .. "/" .. path, "r")

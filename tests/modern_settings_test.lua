@@ -5,15 +5,15 @@
 local T, H = ...
 
 
-T.test("Modern title is vertically centered in the header bar", function()
+T.test("Modern title centers on the portrait frame", function()
     local world = T.newWorld()
     local _, ui = H.openAppearance(world, "Modern")
-    T.eq(ui.titleText.points[1][4], 46, "Modern title keeps the swirl margin")
-    T.eq(ui.titleText.points[1][5], -19, "Modern title centers in the 52px bar")
+    T.eq(ui.titleText.points[1][4], 72, "Modern title leaves room for the portrait frame")
+    T.eq(ui.titleText.points[1][5], -6, "Modern title centers on the portrait frame midpoint")
     T.clean(world)
 end)
 
-T.test("Classic title stays in the template header band", function()
+T.test("Classic title stays in the top row texture", function()
     local world = T.newWorld()
     local _, ui = H.openAppearance(world, "Classic")
     T.eq(ui.titleText.points[1][5], -5, "Classic title sits in the title band")

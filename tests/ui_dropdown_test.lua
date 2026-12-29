@@ -145,8 +145,8 @@ T.test("Settings Theme label centers on the dropdown and section spacing is one 
         "the rune-guard row follows the minimap switch at one row pitch")
     T.eq(headers.Appearance.points[1][5] - ui.appearanceMenuButton.points[1][5], 20,
         "the appearance row sits 20px below the Appearance header")
-    T.eq(ui.appearanceMenuButton.points[1][5] - ui.themeMenuButton.points[1][5], 28,
-        "the theme row sits one row pitch below the appearance row")
+    T.eq(ui.appearanceMenuButton.points[1][5] - ui.themeMenuButton.points[1][5], 56,
+        "the Classic background row sits between the appearance and theme rows")
     T.eq(ui.themeMenuButton.points[1][5] - headers.Diagnostics.points[1][5], 36,
         "the Diagnostics header sits one section gap below the theme row, like the other sections")
     T.eq(headers.Diagnostics.points[1][5] - ui.networkTestButton.points[1][5], 20,

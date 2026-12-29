@@ -76,12 +76,12 @@ T.test("both appearances carry the header status bubble and connect toggle", fun
     end
 end)
 
-T.test("Modern header draws the dungeon swirl icon", function()
+T.test("Modern header draws the portal portrait frame", function()
     local world = T.newWorld()
-    local _, ui = H.openAppearance(world, "Modern")
-    T.ok(ui.headerIcon, "Modern header carries the dungeon swirl icon")
-    T.eq(ui.headerIcon.points[1][1], "RIGHT", "header icon anchors to the title")
-    T.eq(ui.headerIcon.points[1][2], ui.titleText, "header icon anchors to the title text")
+    local client, ui = H.openAppearance(world, "Modern")
+    T.ok(ui.frame.portraitIcon, "Modern header carries the portal portrait icon")
+    T.eq(ui.frame.portraitIcon.texture, client.env.Muber.Constants.HeaderIcon, "the portrait icon is the bundled portal art")
+    T.eq(ui.frame.portraitIcon.points[1][1], "TOPLEFT", "the portrait icon anchors top-left like the template portrait")
     T.clean(world)
 end)
 

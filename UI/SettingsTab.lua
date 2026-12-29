@@ -219,6 +219,14 @@ function UI:BuildSettingsTab(addTab)
     -- label anchors to the button there, once the button exists.
     self.appearanceLabel = CreateLabel(settings, "Appearance", 14, y + 2, 42, "GameFontHighlight")
     y = y - SETTINGS_ROW_PITCH
+    if not AppearanceMod.IsModern() then
+        -- Classic frame background (prototype): one picker row below
+        -- Appearance. The menu builds below with the other pickers;
+        -- only its position is recorded here.
+        self.classicBackgroundButtonX, self.classicBackgroundButtonY = 120, y
+        self.classicBackgroundLabel = CreateLabel(settings, "Frame background", 14, y + 2, 42, "GameFontHighlight")
+        y = y - SETTINGS_ROW_PITCH
+    end
     -- Theme picker: the menu button reads the saved theme's label and
     -- toggles a menu of the built-in themes.
     self.themeButtonX, self.themeButtonY = 120, y
@@ -276,6 +284,9 @@ function UI:BuildSettingsTab(addTab)
     self:UpdateAppearancePopup()
     self:BuildThemePopup(settings, self.themeButtonX, self.themeButtonY)
     self:UpdateThemePopup()
+    if not AppearanceMod.IsModern() then
+        self:BuildClassicBackgroundPopup(settings, self.classicBackgroundButtonX, self.classicBackgroundButtonY)
+    end
     if AppearanceMod.IsModern() then
         -- One raised card for the whole tab: 8px above the Network
         -- header so the heading sits clearly inside it (the header
@@ -367,6 +378,21 @@ end
 
 function UI:UpdateAppearancePopup()
     self:RefreshSettingsDropdown("appearanceDropdown")
+end
+
+-- The Classic frame background picker: one radio row per shipped
+-- option. Picking one saves the setting and rebuilds the window,
+-- because build-time skin cannot repaint through a plain refresh.
+function UI:BuildClassicBackgroundPopup(settings, x, y)
+    local options = {}
+    for _, name in ipairs(AppearanceMod.ClassicBackgroundNames()) do
+        options[#options + 1] = { key = name, label = name }
+    end
+    self:BuildSettingsDropdown(settings, x, y, 200, options,
+        function() return AppearanceMod.ClassicBackground() end,
+        function(name) MuberDB.settings.classicBackground = name; UI:Rebuild() end,
+        "Choose the Classic window background. Rock and Marble tile the shipped textures; Flat is the nine-slice panel fill.",
+        "classicBackgroundDropdown", "classicBackgroundMenuButton", "classicBackgroundLabel")
 end
 
 -- A kit menu: the native WowStyle1 dropdown in UI/Widgets.lua,

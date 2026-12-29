@@ -145,6 +145,20 @@ local function NewClient(world, name, opts)
     env.InputBoxTemplate = { Name = "InputBoxTemplate" }
     env.SearchBoxTemplate = { Name = "SearchBoxTemplate" }
     env.BasicFrameTemplateWithInset = { Name = "BasicFrameTemplateWithInset" }
+    -- The shipped flat panel's base color (C-side global in the real
+    -- client). Fixture values: dark grey at 0.9 alpha, so tests can
+    -- pin the WindowTint multiplication and alpha preservation.
+    env.PANEL_BACKGROUND_COLOR = { GetRGBA = function() return 0.08, 0.08, 0.08, 0.9 end }
+    env.NineSlicePanelTemplate = { Name = "NineSlicePanelTemplate" }
+    env.FlatPanelBackgroundTemplate = { Name = "FlatPanelBackgroundTemplate" }
+    env.UIPanelCloseButtonDefaultAnchors = { Name = "UIPanelCloseButtonDefaultAnchors" }
+    -- NineSliceUtil.ApplyLayoutByName applies a shipped layout to a
+    -- NineSlice child; the fake records the layout name so tests can
+    -- pin which shipped layout a frame uses.
+    env.NineSliceUtil = {}
+    function env.NineSliceUtil.ApplyLayoutByName(container, layoutName)
+        container.appliedLayout = layoutName
+    end
     -- the offer and free-mode check buttons are built from this
     -- template. It is pure art on Forever (no OnClick script, no auto-toggle);
     -- production toggles explicitly and the harness mirrors that contract.
@@ -274,6 +288,27 @@ local function NewClient(world, name, opts)
                 "BotLeftCorner", "BotRightCorner", "BottomBorder",
                 "LeftBorder", "RightBorder",
             }) do
+                local tex = H.NewControl(client, "Texture")
+                tex.parent = frame
+                frame[key] = tex
+            end
+        elseif templateName == "NineSlicePanelTemplate" then
+            -- The setAllPoints border child. Its OnLoad applies the
+            -- parent's layoutType; production applies a shipped layout
+            -- explicitly via NineSliceUtil.ApplyLayoutByName. The
+            -- NineSlicePanelMixin SetVertexColor tints every border
+            -- piece, so install it here (a plain Frame has no region
+            -- SetVertexColor).
+            frame.SetVertexColor = function(self, ...) self.vertexColor = { ... } end
+        elseif templateName == "UIPanelCloseButtonDefaultAnchors" then
+            -- The template's OnLoad sizes the RedButton-Exit art,
+            -- anchors it TOPRIGHT and shows the button; model the
+            -- shown state so tests cannot hide a missing Show.
+            frame:Show()
+        elseif templateName == "FlatPanelBackgroundTemplate" then
+            -- Two nineslice corner textures and two flat fill pieces,
+            -- all tinted with PANEL_BACKGROUND_COLOR in the client.
+            for _, key in ipairs({ "BottomLeft", "BottomRight", "BottomEdge", "TopSection" }) do
                 local tex = H.NewControl(client, "Texture")
                 tex.parent = frame
                 frame[key] = tex

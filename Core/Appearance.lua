@@ -36,6 +36,28 @@ function Appearance.Current()
     return Appearance.Get(saved)
 end
 
+-- Classic frame composition (prototype): the Classic shell is a plain
+-- frame composed of a background (the one selectable axis), the
+-- portrait-metal NineSlice border and the portal portrait frame. Every
+-- piece is a shipped template, shipped NineSlice layout or shipped
+-- texture; the tiling backgrounds tile and the flat panel nine-slices,
+-- so nothing stretches.
+local ClassicBackgrounds = { "Rock", "Flat", "Marble" }
+
+function Appearance.ClassicBackgroundNames()
+    local names = {}
+    for _, name in ipairs(ClassicBackgrounds) do names[#names + 1] = name end
+    return names
+end
+
+function Appearance.ClassicBackground()
+    local saved = MuberDB and MuberDB.settings and MuberDB.settings.classicBackground
+    for _, name in ipairs(ClassicBackgrounds) do
+        if name == saved then return name end
+    end
+    return "Rock"
+end
+
 
 -- True when the given appearance (or the saved one, when omitted)
 -- is Modern. Build-time skin decisions read this once while a tab

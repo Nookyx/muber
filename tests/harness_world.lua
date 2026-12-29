@@ -53,6 +53,7 @@ function frameMeta:GetHeight() return self.height end
 function frameMeta:SetUserPlaced(placed) self.userPlaced = placed and true or false end
 function frameMeta:SetFrameStrata(strata) self.strata = strata end
 function frameMeta:SetFrameLevel(level) self.level = level end
+function frameMeta:GetFrameLevel() return self.level or 0 end
 function frameMeta:SetAlpha(alpha) self.alpha = alpha end
 function frameMeta:EnableMouse(enabled) AssertUnlocked(self, "EnableMouse"); self.mouseEnabled = enabled and true or false end
 function frameMeta:RegisterForDrag(...) AssertUnlocked(self, "RegisterForDrag"); self.dragRegisters = (self.dragRegisters or 0) + 1 end
@@ -173,12 +174,27 @@ function frameMeta:SetColorTexture(...)
     -- A solid fill replaces any atlas art on the same texture.
     self.atlas = nil
 end
-function frameMeta:SetTexture(path)
+function frameMeta:SetTexture(path, hWrap, vWrap)
     self.texture = path
+    self.wrapModes = { hWrap, vWrap }
     -- A texture replaces any atlas art on the same region.
     self.atlas = nil
+    -- The client takes the tile size when the texture is set; record
+    -- whether both tile flags were already on so tests pin the
+    -- points -> flags -> texture order.
+    self.tileFlagsBeforeTexture = self.horizTile and self.vertTile
 end
-function frameMeta:SetTexCoord(...) self.texCoords = { ... } end
+function frameMeta:SetTexCoord(...)
+    -- The client rejects tex coords once a mask is attached.
+    if self.masks then error("Texture:SetTextCoord(): Cannot set tex coords when texture has mask.", 2) end
+    self.texCoords = { ... }
+end
+-- The client derives the tile size from the texture's current size;
+-- setting the flags while the texture is still degenerate-size tiles
+-- at 1px and stretches after the first tile. Record whether points
+-- were already set so tests pin the order.
+function frameMeta:SetHorizTile(v) self.horizTile = v; self.tileSetAfterPoints = next(self.points) ~= nil end
+function frameMeta:SetVertTile(v) self.vertTile = v; self.tileSetAfterPoints = next(self.points) ~= nil end
 -- Atlas natural sizes for the atlases the addon draws, from the
 -- Forever atlas index. With useAtlasSize the client resizes the
 -- texture to the atlas, so the fake must too: a caller that later
@@ -300,6 +316,18 @@ function frameMeta:CreateTexture(name, layer, template)
     return tex
 end
 
+function frameMeta:CreateMaskTexture(name, layer)
+    local mask = NewControl(self.client, "Texture", name)
+    mask.layer = layer
+    mask.isMaskTexture = true
+    return mask
+end
+
+function frameMeta:AddMaskTexture(mask)
+    self.masks = self.masks or {}
+    self.masks[#self.masks + 1] = mask
+end
+
 function frameMeta:SetMinMaxValues(min, max) self.minValue, self.maxValue = min, max end
 function frameMeta:SetValue(value) self.value = value end
 function frameMeta:GetValue() return self.value end
@@ -333,6 +361,10 @@ local KIND_GATES = {
     SetAtlas = { Texture = true },
     SetColorTexture = { Texture = true },
     SetTexCoord = { Texture = true },
+    SetHorizTile = { Texture = true },
+    SetVertTile = { Texture = true },
+    SetMask = { Texture = true },
+    AddMaskTexture = { Texture = true },
     SetTexture = { Texture = true },
     GetFontString = { Button = true },
     GetDisabledTexture = { Button = true },

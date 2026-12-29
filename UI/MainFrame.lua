@@ -43,10 +43,20 @@ local CONTENT_HEIGHT = FRAME_HEIGHT + CONTENT_TOP - 12
 -- risk on Forever), 20x20 icon, label, hover highlight and a gold selected
 -- underline. The icon spec comes from Constants.TabIcons: a texture path or
 -- the per-faction portal atlas.
-local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop)
+local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop, shifted)
     tabHeight = tabHeight or TAB_HEIGHT
     tabTop = tabTop or TAB_TOP
+    -- Shifted (Classic's first tab only): the portrait disc covers
+    -- the button's left edge, so the icon and label move right by
+    -- 32px to stay visible outside the circle; the button itself
+    -- keeps its full width, and the highlight stays behind the disc.
+    local iconOffset, labelOffset = shifted and 42 or 10, shifted and 68 or 36
     local button = CreateFrame("Button", nil, parent)
+    -- One above the parent: the window frame is mouse-enabled, so a
+    -- tab at the parent's own level loses hit tests to it and can
+    -- never be clicked. The portrait disc sits one level higher
+    -- still, so it draws over the highlight.
+    button:SetFrameLevel(parent:GetFrameLevel() + 1)
     button:SetSize(TAB_WIDTH, tabHeight)
     button:SetPoint("TOPLEFT", parent, "TOPLEFT", x, tabTop)
     button:RegisterForClicks("LeftButtonUp")
@@ -67,14 +77,14 @@ local function CreateTabButton(parent, id, label, iconSpec, x, tabHeight, tabTop
 
     local icon = button:CreateTexture(nil, "ARTWORK")
     icon:SetSize(20, 20)
-    icon:SetPoint("LEFT", button, "LEFT", 10, 0)
+    icon:SetPoint("LEFT", button, "LEFT", iconOffset, 0)
     if iconSpec.Texture then
         icon:SetTexture(iconSpec.Texture)
     end
     button.icon = icon
 
     local text = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    text:SetPoint("LEFT", button, "LEFT", 36, 0)
+    text:SetPoint("LEFT", button, "LEFT", labelOffset, 0)
     text:SetJustifyH("LEFT")
     text:SetText(label)
     if AppearanceMod.IsModern() then
@@ -265,31 +275,177 @@ end
 -- frame uniquely or the new tab content would layer on the old window.
 local frameCounter = 0
 
--- Recolor the window frame's own art per theme: the template's named
--- textures (rock Bg, marble InsetBg, title band and every border
--- piece) take SetVertexColor, which multiplies the shipped textures.
--- Classic tints are white, so the default look is unchanged; a theme
--- pick rebuilds the window, so this runs on the fresh frame.
-local function TintWindow(frame)
-    local function tint(keys, color)
-        for _, key in ipairs(keys) do
-            local tex = frame[key]
+-- The portal portrait frame, on PortraitFrameBaseTemplate's own
+-- geometry: a 62px square at TOPLEFT -5, +7, barely hanging over
+-- the top-left corner edge, with a mask inset by the template's
+-- (2, 0) / (-2, 4) relative anchors. Three layers share that
+-- center, drawn ring first, then black, then the portal art, each
+-- with its own mask: the black layer covers the ring's interior,
+-- leaving a 2px annulus, and the art stays inside the black
+-- circle. Masks use CLAMPTOBLACKADDITIVE wrap modes, as every
+-- shipped portrait mask does; without them the mask repeats
+-- outside its rect and shows edge artifacts. The disc is two
+-- levels above its parent, over the Classic tab buttons, so the
+-- portrait covers their highlight; the Classic NineSlice sits
+-- one level higher still, so the metal portrait border draws
+-- over the icon instead of behind it. Classic passes black for
+-- a solid disc; Modern passes the flat Border token for a thin
+-- ring, with no textured border art.
+local function BuildPortalPortrait(frame, ringColor, upLeft)
+    local disc = CreateFrame("Frame", nil, frame)
+    disc:SetSize(62, 62)
+    -- Classic uses the template's -5, +7 barely over the corner.
+    -- Modern moves up and left 6px so the mask circle (center on
+    -- the disc, radius 29) covers the window's top-left corner
+    -- point instead of leaving the square corner showing.
+    disc:SetPoint("TOPLEFT", frame, "TOPLEFT", upLeft and -11 or -5, upLeft and 13 or 7)
+    disc:SetFrameLevel(frame:GetFrameLevel() + 2)
+    local function circleMask(tex)
+        if type(disc.CreateMaskTexture) ~= "function"
+            or type(tex.AddMaskTexture) ~= "function" then
+            return
+        end
+        local mask = disc:CreateMaskTexture(nil, "BACKGROUND")
+        mask:SetPoint("TOPLEFT", tex, "TOPLEFT", 2, 0)
+        mask:SetPoint("BOTTOMRIGHT", tex, "BOTTOMRIGHT", -2, 4)
+        mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask",
+            "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        mask:SetTexCoord(0, 1, 0, 1)
+        tex:AddMaskTexture(mask)
+    end
+    local outer = disc:CreateTexture(nil, "BACKGROUND")
+    outer:SetAllPoints(disc)
+    outer:SetColorTexture(ringColor[1], ringColor[2], ringColor[3], 1)
+    circleMask(outer)
+    local inner = disc:CreateTexture(nil, "ARTWORK")
+    inner:SetSize(58, 58)
+    inner:SetPoint("TOPLEFT", disc, "TOPLEFT", 2, -2)
+    inner:SetColorTexture(0, 0, 0, 1)
+    circleMask(inner)
+    -- OVERLAY, above the black ARTWORK layer, so the art draws
+    -- over the black disc and under the Classic NineSlice border.
+    local icon = disc:CreateTexture(nil, "OVERLAY")
+    icon:SetSize(54, 54)
+    icon:SetPoint("TOPLEFT", disc, "TOPLEFT", 4, -4)
+    icon:SetTexture(ConstantsMod.HeaderIcon)
+    circleMask(icon)
+    frame.portraitFrame = disc
+    frame.portraitRing = outer
+    frame.portraitBg = inner
+    frame.portraitIcon = icon
+    return disc
+end
+
+-- The Classic shell is composed on a plain frame from a selectable
+-- background, the portrait-metal NineSlice border and the portal
+-- portrait frame. Every piece is a shipped template, shipped
+-- NineSlice layout or shipped texture; the tiling backgrounds tile
+-- and the flat panel nine-slices, so nothing ever stretches. The
+-- border child sits three levels above the parent, above the portrait disc,
+-- so the metal edge pieces draw over the icon.
+local function BuildClassicSkin(frame)
+    local background = AppearanceMod.ClassicBackground()
+    if background == "Flat" then
+        local panel = CreateFrame("Frame", nil, frame, "FlatPanelBackgroundTemplate")
+        -- A child frame defaults above its parent, unlike the
+        -- Rock/Marble textures drawn on the frame itself: pin the
+        -- panel at the parent's level so the portrait draws over
+        -- it, as it does over the tiling fills.
+        panel:SetFrameLevel(frame:GetFrameLevel())
+        panel:SetPoint("TOPLEFT", frame, "TOPLEFT", 2, -20)
+        panel:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -2, 3)
+        frame.classicFlatPanel = panel
+    else
+        -- Points, then the tile flags, then the texture, exactly as
+        -- Blizzard's own tiling backgrounds do it: the client takes
+        -- the tile size when the texture is set, so setting the
+        -- flags after SetTexture tiles at 1px and stretches after
+        -- the first tile.
+        local bg = frame:CreateTexture(nil, "BACKGROUND")
+        if background == "Rock" then
+            bg:SetPoint("TOPLEFT", frame, "TOPLEFT", 2, -21)
+            bg:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -2, 2)
+        else
+            bg:SetPoint("TOPLEFT", frame, "TOPLEFT", 2, -2)
+            bg:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -2, 2)
+        end
+        bg:SetVertTile(true)
+        bg:SetHorizTile(true)
+        if background == "Rock" then
+            bg:SetTexture("Interface\\FrameGeneral\\UI-Background-Rock", true, true)
+        else
+            bg:SetTexture("Interface\\FrameGeneral\\UI-Background-Marble", true, true)
+        end
+        frame.classicBg = bg
+    end
+    -- The portrait-metal border: the same shipped layout the
+    -- profession window uses, applied to a setAllPoints child.
+    local slice = CreateFrame("Frame", nil, frame, "NineSlicePanelTemplate")
+    slice:SetPoint("TOPLEFT", frame, "TOPLEFT")
+    slice:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT")
+    -- Three above the parent, one above the portrait disc (parent
+    -- level + 2), so the metal border draws over the icon at any
+    -- base level the window itself lands on.
+    slice:SetFrameLevel(frame:GetFrameLevel() + 3)
+    if NineSliceUtil and type(NineSliceUtil.ApplyLayoutByName) == "function" then
+        NineSliceUtil.ApplyLayoutByName(slice, "PortraitFrameTemplate")
+    end
+    frame.classicNineSlice = slice
+    -- The portal portrait frame, shared with Modern: a solid black
+    -- disc in Classic, a flat Border ring in Modern.
+    BuildPortalPortrait(frame, { 0, 0, 0 })
+    -- The composed frame ships no CloseButton; the default-anchored
+    -- template button takes the slot the template families used to.
+    local close = CreateFrame("Button", nil, frame, "UIPanelCloseButtonDefaultAnchors")
+    frame.CloseButton = close
+end
+
+-- Recolor the composed Classic skin per theme: background pieces take
+-- the window tint and the NineSlice border the border tint, both
+-- multiplying the shipped textures. A theme pick rebuilds the window,
+-- so this runs on the fresh frame.
+local function TintClassicSkin(frame)
+    local function tint(tex, color)
+        if tex and type(tex.SetVertexColor) == "function" then
+            tex:SetVertexColor(color[1], color[2], color[3])
+        end
+    end
+    if frame.classicBg then
+        tint(frame.classicBg, ThemeMod.WindowTint())
+    elseif frame.classicFlatPanel then
+        -- The flat panel is tinted like Blizzard's own
+        -- SetBackgroundColor, but with the theme's window tint
+        -- multiplied over the template's own PANEL_BACKGROUND_COLOR:
+        -- the multiplication keeps the dark shipped base on every
+        -- theme (WindowTint is a multiplier everywhere else too),
+        -- and the template's alpha survives instead of being forced
+        -- to 1. The corners carry atlas art and take a vertex tint;
+        -- BottomEdge and TopSection are solid-color pieces and take
+        -- a direct color, exactly as the mixin does it.
+        local windowTint = ThemeMod.WindowTint()
+        local r, g, b = windowTint[1], windowTint[2], windowTint[3]
+        local a = 1
+        if type(PANEL_BACKGROUND_COLOR) == "table"
+            and type(PANEL_BACKGROUND_COLOR.GetRGBA) == "function" then
+            local pr, pg, pb, pa = PANEL_BACKGROUND_COLOR:GetRGBA()
+            r, g, b, a = r * pr, g * pg, b * pb, pa
+        end
+        for _, key in ipairs({ "BottomLeft", "BottomRight" }) do
+            local tex = frame.classicFlatPanel[key]
             if tex and type(tex.SetVertexColor) == "function" then
-                tex:SetVertexColor(color[1], color[2], color[3])
+                tex:SetVertexColor(r, g, b, a)
+            end
+        end
+        for _, key in ipairs({ "BottomEdge", "TopSection" }) do
+            local tex = frame.classicFlatPanel[key]
+            if tex and type(tex.SetColorTexture) == "function" then
+                tex:SetColorTexture(r, g, b, a)
             end
         end
     end
-    tint({ "Bg", "TitleBg", "TopTileStreaks" }, ThemeMod.WindowTint())
-    tint({ "InsetBg" }, ThemeMod.InsetTint())
-    tint({
-        "TopLeftCorner", "TopRightCorner", "TopBorder",
-        "BotLeftCorner", "BotRightCorner", "BottomBorder",
-        "LeftBorder", "RightBorder",
-        "InsetBorderTopLeft", "InsetBorderTopRight",
-        "InsetBorderBottomLeft", "InsetBorderBottomRight",
-        "InsetBorderTop", "InsetBorderBottom",
-        "InsetBorderLeft", "InsetBorderRight",
-    }, ThemeMod.BorderTint())
+    if frame.classicNineSlice then
+        tint(frame.classicNineSlice, ThemeMod.BorderTint())
+    end
 end
 
 function UI:Show()
@@ -316,12 +472,15 @@ function UI:Show()
             -- flat status pill and x button built below.
             frame = CreateFrame("Frame", "MuberMainFrame" .. frameCounter, UIParent)
         else
-            frame = CreateFrame("Frame", "MuberMainFrame" .. frameCounter, UIParent, "BasicFrameTemplateWithInset")
-            -- The template inherits the default MEDIUM
-            -- strata, so other addons' frames covered the panel. DIALOG sits
-            -- above addon frames and their own raised strata, matching the
-            -- Blizzard popup layer the window should not hide under.
-            TintWindow(frame)
+            -- Plain frame: BuildClassicSkin composes the background,
+            -- border and portrait from shipped pieces. The frame
+            -- inherits the default MEDIUM strata, so other addons'
+            -- frames covered the panel; DIALOG below sits above addon
+            -- frames and their own raised strata, matching the Blizzard
+            -- popup layer the window should not hide under.
+            frame = CreateFrame("Frame", "MuberMainFrame" .. frameCounter, UIParent)
+            BuildClassicSkin(frame)
+            TintClassicSkin(frame)
         end
         frame:SetFrameStrata("DIALOG")
         frame:SetSize(FRAME_WIDTH, FRAME_HEIGHT)
@@ -354,35 +513,22 @@ function UI:Show()
         frame:SetScript("OnDragStart", SafeClick(function(self) self:StartMoving() end))
         frame:SetScript("OnDragStop", SafeClick(function(self) self:StopMovingOrSizing() end))
 
-        -- One title placement for both appearances: TOPLEFT at x 46,
-        -- leaving 16px + swirl (24px Modern, 18px Classic) + 6px gap
-        -- on the left. (A TOPLEFT
-        -- at x 16 pushed the swirl off the left edge of the window in
-        -- Modern.) Modern vertically centers the title in the 52px
-        -- header bar (midpoint -26: 24px font box at y -19); Classic
-        -- keeps the template header band at -5.
-        local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        title:SetPoint("TOPLEFT", frame, "TOPLEFT", 46, modern and -19 or -5)
+        -- Title: GameFontNormal, the PortraitFrameBaseTemplate
+        -- title font (NORMAL_FONT_COLOR), on both appearances.
+        -- x 72 leaves the 62px portrait frame hanging over the
+        -- corner plus a gap on the left. Classic keeps the title
+        -- in the top row texture (y -5); Modern centers it on the
+        -- portrait frame (midpoint -18: 24px font box at y -6).
+        -- Classic builds its portrait frame in BuildClassicSkin;
+        -- Modern builds the flat-ring version here, above the
+        -- header bar.
+        local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        title:SetPoint("TOPLEFT", frame, "TOPLEFT", 72, modern and -6 or -5)
         if modern then
-            local primary = ThemeMod.TextPrimary()
-            title:SetTextColor(primary[1], primary[2], primary[3])
+            BuildPortalPortrait(frame, ThemeMod.Border(), true)
         end
         title:SetText("Muber - Mage Uber")
         self.titleText = title
-        -- The portal swirl in front of the title: the same bundled
-        -- texture the TOC names as the addon-list IconTexture. Its right
-        -- edge anchors to the title's left edge with a 0 y offset, so its
-        -- vertical centre rides the title's centre whatever the font
-        -- metrics are.
-        local headerIcon = frame:CreateTexture(nil, "OVERLAY")
-        -- Classic's template header band is 24px tall, so the icon
-        -- renders at 18px there to keep clear of the band edges;
-        -- Modern's 52px header bar takes the full 24px.
-        headerIcon:SetSize(modern and 24 or 18, modern and 24 or 18)
-        headerIcon:SetPoint("RIGHT", title, "LEFT", -6, 0)
-        headerIcon:SetTexture(ConstantsMod.HeaderIcon)
-        headerIcon:Show()
-        self.headerIcon = headerIcon
         -- Status bubble: the single connection indicator for both
         -- appearances, top right, with the presence dot inside it.
         -- RefreshFind repaints the dot and the text from the channel
@@ -443,16 +589,15 @@ function UI:Show()
             end, "Close the Muber window.")
         end
 
-        -- The BasicFrameTemplateWithInset family ships its
-        -- own CloseButton (UIPanelCloseButtonDefaultAnchors: RedButton-Exit
-        -- art, sized and TOPRIGHT-anchored by its own OnLoad mixin, see
-        -- Blizzard_SharedXML/SharedUIPanelTemplates.lua). The addon wires the
-        -- template's button: OnClick is replaced with the combat-gated hide -
-        -- the template default calls HideUIPanel, which Muber's plain frame
-        -- is not registered with and which carries no lockdown gate - and the
-        -- which carries no lockdown gate - and the template's own anchors
-        -- and art stay as the template placed them. The guard keeps this safe
-        -- on clients whose template never defines a CloseButton.
+        -- The composed Classic skin ships its own CloseButton
+        -- (UIPanelCloseButtonDefaultAnchors: RedButton-Exit art, sized
+        -- and TOPRIGHT-anchored by its own OnLoad mixin). The addon
+        -- wires the button: OnClick is replaced with the combat-gated
+        -- hide - the template default calls HideUIPanel, which Muber's
+        -- plain frame is not registered with and which carries no
+        -- lockdown gate - and the button's own anchors and art stay as
+        -- the template placed them. The guard keeps this safe on
+        -- clients whose template never defines a CloseButton.
         if not modern then
             local closeButton = frame.CloseButton
             if closeButton then
@@ -475,7 +620,8 @@ function UI:Show()
         local tabIcons = ConstantsMod.TabIcons
         local function AddTab(id, label, iconSpec)
             local x = contentLeft + #self.tabOrder * (TAB_WIDTH + TAB_GAP)
-            local button, selectedBar = CreateTabButton(frame, id, label, iconSpec, x, tabHeight, tabTop)
+            local button, selectedBar = CreateTabButton(frame, id, label, iconSpec, x, tabHeight, tabTop,
+                not modern and #self.tabOrder == 0)
             local content = CreateFrame("Frame", nil, frame)
             content:SetSize(contentWidth, contentHeight)
             content:SetPoint("TOPLEFT", frame, "TOPLEFT", contentLeft, contentTop)
