@@ -297,29 +297,30 @@ end
 -- fails silently in game, so never add one without checking that table.
 -- Database sanitizes the saved choice against this list; the Services
 -- chime plays the resolved kit.
+-- Alphabetical by label, so every picker shows the same order.
 NS.RequestSounds = {
-    { label = "Party Invite", kit = "IG_PLAYER_INVITE" },
-    { label = "Ready Check", kit = "READY_CHECK" },
-    { label = "Raid Warning", kit = "RAID_WARNING" },
-    { label = "Boss Warning", kit = "RAID_BOSS_EMOTE_WARNING" },
-    { label = "Boss Whisper", kit = "UI_RAID_BOSS_WHISPER_WARNING" },
-    { label = "Whisper", kit = "TELL_MESSAGE" },
-    { label = "PvP Update", kit = "IG_PVP_UPDATE" },
-    { label = "PvP Queue", kit = "PVP_ENTER_QUEUE" },
-    { label = "Queue Pop", kit = "PVP_THROUGH_QUEUE" },
-    { label = "Quest Complete", kit = "IG_QUEST_LIST_COMPLETE" },
-    { label = "Role Check", kit = "LFG_ROLE_CHECK" },
     { label = "Alarm 1", kit = "ALARM_CLOCK_WARNING_1" },
     { label = "Alarm 2", kit = "ALARM_CLOCK_WARNING_2" },
     { label = "Alarm 3", kit = "ALARM_CLOCK_WARNING_3" },
-    { label = "Map Ping", kit = "MAP_PING" },
-    { label = "New Message", kit = "IG_CHAT_SCROLL_DOWN" },
-    { label = "Repair", kit = "ITEM_REPAIR" },
+    { label = "Boss Warning", kit = "RAID_BOSS_EMOTE_WARNING" },
+    { label = "Boss Whisper", kit = "UI_RAID_BOSS_WHISPER_WARNING" },
     { label = "Craft Done", kit = "JEWEL_CRAFTING_FINALIZE" },
     { label = "Fishing", kit = "FISHING_REEL_IN" },
+    { label = "Map Ping", kit = "MAP_PING" },
+    { label = "New Message", kit = "IG_CHAT_SCROLL_DOWN" },
+    { label = "Party Invite", kit = "IG_PLAYER_INVITE" },
+    { label = "PvP Queue", kit = "PVP_ENTER_QUEUE" },
+    { label = "PvP Update", kit = "IG_PVP_UPDATE" },
+    { label = "Queue Pop", kit = "PVP_THROUGH_QUEUE" },
     -- The quest-abandon sting, the sound the client plays when a
     -- quest is abandoned: the decline default.
     { label = "Quest Abandoned", kit = "IG_QUEST_LOG_ABANDON_QUEST" },
+    { label = "Quest Complete", kit = "IG_QUEST_LIST_COMPLETE" },
+    { label = "Raid Warning", kit = "RAID_WARNING" },
+    { label = "Ready Check", kit = "READY_CHECK" },
+    { label = "Repair", kit = "ITEM_REPAIR" },
+    { label = "Role Check", kit = "LFG_ROLE_CHECK" },
+    { label = "Whisper", kit = "TELL_MESSAGE" },
 }
 NS.DefaultRequestSoundKit = "IG_PLAYER_INVITE"
 NS.DefaultAcceptSoundKit = "IG_QUEST_LIST_COMPLETE"

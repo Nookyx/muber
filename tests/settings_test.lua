@@ -254,7 +254,7 @@ end)
 -- ---------------------------------------------------------------------------
 -- the curated request-sound list. The chime pool is the
 -- vanilla-to-Cata notification family: nothing from later expansions, no
--- pure menu or click sounds, default first.
+-- pure menu or click sounds, alphabetical by label.
 
 T.test("the sound list is the curated era-appropriate notification set", function()
     local world = T.newWorld()
@@ -262,16 +262,16 @@ T.test("the sound list is the curated era-appropriate notification set", functio
     T.settle(world)
     local kits = client.env.Muber.Constants.RequestSounds
 
-    -- The exact curated list, in popup order, default first.
+    -- The exact curated list, in alphabetical popup order.
     local expected = {
-        "IG_PLAYER_INVITE", "READY_CHECK", "RAID_WARNING",
-        "RAID_BOSS_EMOTE_WARNING", "UI_RAID_BOSS_WHISPER_WARNING",
-        "TELL_MESSAGE", "IG_PVP_UPDATE", "PVP_ENTER_QUEUE",
-        "PVP_THROUGH_QUEUE", "IG_QUEST_LIST_COMPLETE", "LFG_ROLE_CHECK",
         "ALARM_CLOCK_WARNING_1", "ALARM_CLOCK_WARNING_2",
-        "ALARM_CLOCK_WARNING_3", "MAP_PING", "IG_CHAT_SCROLL_DOWN",
-        "ITEM_REPAIR", "JEWEL_CRAFTING_FINALIZE", "FISHING_REEL_IN",
-        "IG_QUEST_LOG_ABANDON_QUEST",
+        "ALARM_CLOCK_WARNING_3", "RAID_BOSS_EMOTE_WARNING",
+        "UI_RAID_BOSS_WHISPER_WARNING", "JEWEL_CRAFTING_FINALIZE",
+        "FISHING_REEL_IN", "MAP_PING", "IG_CHAT_SCROLL_DOWN",
+        "IG_PLAYER_INVITE", "PVP_ENTER_QUEUE", "IG_PVP_UPDATE",
+        "PVP_THROUGH_QUEUE", "IG_QUEST_LOG_ABANDON_QUEST",
+        "IG_QUEST_LIST_COMPLETE", "RAID_WARNING", "READY_CHECK",
+        "ITEM_REPAIR", "LFG_ROLE_CHECK", "TELL_MESSAGE",
     }
     T.eq(#kits, #expected, "the list carries exactly the curated kits")
     for i, kit in ipairs(expected) do
@@ -299,11 +299,10 @@ T.test("the sound list is the curated era-appropriate notification set", functio
         T.ok(not present[kit], "the dropped kit is absent: " .. kit)
     end
 
-    -- The default stays the first entry and remains in the list.
+    -- The default remains in the list, in its alphabetical position.
     T.eq(client.env.Muber.Constants.DefaultRequestSoundKit, "IG_PLAYER_INVITE",
         "the default kit is the party invite")
-    T.eq(kits[1].kit, client.env.Muber.Constants.DefaultRequestSoundKit,
-        "the default sits first in the popup order")
+    T.ok(present["IG_PLAYER_INVITE"], "the default kit is in the popup list")
     T.clean(world)
 end)
 
@@ -359,7 +358,7 @@ T.test("the sound picker offers the kit menu, the popup and the Play audition", 
     local kits = client.env.Muber.Constants.RequestSounds
     T.ok(ui.soundDropdown.button.menuRegistered, "the kit radio menu registered")
     T.eq(#ui.soundDropdown.button.menuEntries, #kits, "the menu lists every grounded kit")
-    T.eq(ui.soundDropdown.button.menuEntries[1][1], "Party Invite", "the first entry is the default kit")
+    T.eq(ui.soundDropdown.button.menuEntries[1][1], "Alarm 1", "the first entry is the alphabetically first kit")
     T.eq(ui.soundDropdown.button.menuIsSelected("IG_PLAYER_INVITE"), true, "the saved kit is selected")
 
     -- Picking an entry persists it, auditions it and moves the button
