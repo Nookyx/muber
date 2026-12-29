@@ -179,6 +179,21 @@ profession categories themselves compose from.
 - Migrate existing header `.text`/`.shown` assertions to the new
   header shape without weakening them.
 
+## Root cause of the first install (fixed)
+
+The first 0.23.0-beta.1 install showed the old labels unchanged.
+`Widgets.CreateSectionHeader` guarded on
+`type(ListHeaderVisualTemplate) == "table"`, but a virtual XML
+template is a registry entry resolved by `CreateFrame`'s template
+argument, not a Lua global (only the three mixins are globals, per
+`Blizzard_SharedXML/ListTemplates.lua`). The check therefore always
+failed in game and every header took the fallback label. The harness
+masked this by faking the global. Fix: guard on the mixins only and
+prove template availability with `pcall(CreateFrame, ...)`, falling
+back on a rejected template name; the harness now enforces the
+registry separately (`_listHeaderTemplateRegistered`), so a global
+probe fails the suite.
+
 ## Gates
 
 `lua5.1 tools/check.lua` and `lua5.1 tests/run.lua` green after each
