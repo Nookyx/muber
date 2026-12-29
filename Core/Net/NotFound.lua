@@ -236,6 +236,13 @@ function NotFound.OnSystemMessage(message)
         if expiry < now then NotFound.suppressedNotFound[line] = nil end
     end
     DiscoveryMod.MarkOffline(attempt.address, "NOT_FOUND")
+    -- Services.Bookings loads after this module, so look it up at
+    -- runtime: the not-found line proves any live request to this
+    -- driver was never delivered, so settle those records at once.
+    local bookings = NS.Modules and NS.Modules["Services.Bookings"]
+    if bookings and type(bookings.SettleOutgoingNotFound) == "function" then
+        pcall(bookings.SettleOutgoingNotFound, attempt.address)
+    end
     TransportMod.recentWhispers[key] = nil
     return true
 end

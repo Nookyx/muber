@@ -140,7 +140,7 @@ T.test("the cancel packet is decoded under the bumped protocol version", functio
     T.eq(client.env.MuberDB.incoming[1].status, "New")
 end)
 
-T.test("the Find cancel button shows only for a pending request to the selected driver", function()
+T.test("the Find cancel button shows only for a pending request", function()
     local world = T.newWorld()
     local client = world:addClient("B")
     T.settle(world)

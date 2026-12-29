@@ -113,6 +113,7 @@ T.test("incoming open threshold notice fires once and re-arms below the threshol
 
     world:advance(16) -- past the per-sender request throttle
     driver.env.MuberDB.incoming = {}
+    rider.env.MuberDB.outgoing = {} -- clear the phase-one Pendings so the duplicate guard allows re-sends
     requestFromRider(world, rider, "IF")
     for index = 1, 89 do injectIncoming(driver.env.MuberDB, "Rider " .. index, "New") end
     requestFromRider(world, rider, "SW")
@@ -128,7 +129,7 @@ T.test("outgoing threshold notice fires at 45 still-open requests", function()
     local world = T.newWorld()
     local driver, rider = onlinePair(world)
     for index = 1, 44 do injectOutgoing(rider.env.MuberDB, "Test A", "Pending") end
-    requestFromRider(world, rider)
+    requestFromRider(world, rider, "IF") -- distinct portal, so the duplicate guard allows the insert
 
     T.ok(chatHas(rider, "45 of 50"), "the outgoing threshold notice fires at 45 open requests")
     T.clean(world)
@@ -173,7 +174,7 @@ T.test("outgoing trim evicts a still-waiting request last, with a named notice",
     local driver, rider = onlinePair(world)
     injectOutgoing(rider.env.MuberDB, "Test A", "Pending")
     for index = 1, 49 do injectOutgoing(rider.env.MuberDB, "Test A", "Pending") end
-    requestFromRider(world, rider)
+    requestFromRider(world, rider, "IF") -- distinct portal, so the duplicate guard allows the insert
 
     T.eq(#rider.env.MuberDB.outgoing, 50, "the outgoing history caps at 50")
     T.ok(chatHas(rider, "The oldest open request"), "the eviction notice names the lost request")

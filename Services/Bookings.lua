@@ -294,12 +294,11 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
         SendUnavailable(sender, portalCode, "Driver is offline")
         return false
     end
-    if PortalServicesMod.RunePaused() then
-        -- The guard paused advertising at zero runes; existing
-        -- bookings are untouched, only new requests are refused.
-        SendUnavailable(sender, portalCode, "No Runes of Portals")
-        return false
-    end
+    -- A request arriving while the rune guard is paused at zero is
+    -- held, not refused: the driver may restock at a vendor inside
+    -- the grace window, and the accept path has no rune check. The
+    -- stamp below bounds the hold; ExpireStaleRequests declines it
+    -- if the driver is still paused when the window closes.
     if not MuberDB.destinations[portalCode] or PortalServicesMod.IsPortalLearned(portal) == false then
         SendUnavailable(sender, portalCode, "Portal not listed")
         return false
@@ -324,6 +323,7 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
         rider = sender, portalCode = portalCode, price = price, muberEats = muberEats,
         quotedEatsPrices = quotedEatsPrices, rating = riderRating, ratingCount = riderRatingCount,
         status = "New", transport = requestTransport or "ADDON", created = now,
+        runeHoldUntil = PortalServicesMod.RunePaused() and (now + ConstantsMod.RuneHoldSeconds) or nil,
     })
     TrimRequests()
     UtilMod.Print("Portal request: " .. UtilMod.ShortName(sender) .. " → " .. portal.name .. " (pays " .. UtilMod.FormatGold(price) .. "g).")
@@ -385,6 +385,9 @@ local function UpdateOutgoing(sender, status, portalCode, reason)
             elseif status == "Declined" then
                 if IsDeclineCode(reason) then
                     UtilMod.Print(UtilMod.ShortName(sender) .. " declined that portal: " .. DeclineDisplay(reason) .. ".")
+                elseif reason == "No Runes of Portals" then
+                    UtilMod.Print(UtilMod.ShortName(sender) .. " is out of Runes of Portals and cannot provide that portal right now. " ..
+                        "They may be back shortly; use Request again when their listing returns.")
                 elseif UNAVAILABLE_REASONS[reason] then
                     UtilMod.Print(UtilMod.ShortName(sender) .. " cannot provide that portal: " .. tostring(reason) .. ".")
                 else
@@ -487,6 +490,31 @@ function Bookings.HasPendingOutgoing(sender, portalCode)
         end
     end
     return false
+end
+
+-- A correlated not-found line is proof the whisper never reached the
+-- driver, so every live outgoing record to them settles at once
+-- instead of hanging as a phantom Pending until the RequestTTL. X
+-- and G withdrawals do not settle: the driver can still accept an
+-- existing booking after stopping advertising, a rune pause, or a
+-- disconnect. Only this not-found path expires records.
+function Bookings.SettleOutgoingNotFound(address)
+    if not MuberDB or type(MuberDB.outgoing) ~= "table" then return 0 end
+    local now, settled = UtilMod.Now(), 0
+    for _, request in ipairs(MuberDB.outgoing) do
+        if (request.status == "Pending" or request.status == "Queued")
+            and (SamePlayer(request.driver, address) or SamePlayer(request.whisperAddress, address)) then
+            request.status, request.updated = "Expired", now
+            settled = settled + 1
+            local portal = ConstantsMod.PortalByCode[request.portalCode]
+            UtilMod.Print("Your request to " .. UtilMod.ShortName(request.driver) ..
+                " for " .. (portal and portal.name or request.portalCode) ..
+                " did not reach them: " .. UtilMod.ShortName(request.driver) ..
+                " is not currently playing. It has been withdrawn.")
+        end
+    end
+    if settled > 0 then NS.Mod("UI.MainFrame"):RequestRefresh() end
+    return settled
 end
 
 -- A booking the sender can withdraw: a New incoming request when the
@@ -691,6 +719,30 @@ end
 function Bookings.ExpireStaleRequests()
     if not MuberDB then return 0 end
     local now, changed = UtilMod.Now(), 0
+    -- Grace hold: a request that arrived while the rune guard was
+    -- paused declines with the runes reason if the driver is still
+    -- paused when its window closes, so the rider gets a Declined
+    -- (and Request again) instead of a silent TTL expiry. Restock
+    -- inside the window clears the stamp and the request accepts
+    -- normally. A failed send leaves the record New for the next
+    -- maintenance pass.
+    for _, request in ipairs(MuberDB.incoming) do
+        if request.status == "New" and type(request.runeHoldUntil) == "number"
+            and now >= request.runeHoldUntil then
+            if PortalServicesMod.RunePaused() then
+                local sent = TransportMod.SendWhisper(request.rider,
+                    { "N", ConstantsMod.ProtocolVersion, request.portalCode, "No Runes of Portals" },
+                    "booking-unavailable:" .. string.lower(request.rider))
+                if sent then
+                    request.status, request.updated = "Declined", now
+                    changed = changed + 1
+                    UtilMod.Print("Declined " .. UtilMod.ShortName(request.rider) .. "'s held request: out of Runes of Portals.")
+                end
+            else
+                request.runeHoldUntil = nil
+            end
+        end
+    end
     for _, request in ipairs(MuberDB.incoming) do
         if request.status == "New" and type(request.created) == "number"
             and now - request.created > ConstantsMod.RequestTTL then
@@ -705,7 +757,7 @@ function Bookings.ExpireStaleRequests()
             changed = changed + 1
             local portal = ConstantsMod.PortalByCode[request.portalCode]
             UtilMod.Print("Your request to " .. UtilMod.ShortName(request.driver) ..
-                " for " .. (portal and portal.name or request.portalCode) .. " expired.")
+                " for " .. (portal and portal.name or request.portalCode) .. " expired without an answer.")
         end
     end
     local function staleTerminalStamp(request)
@@ -774,6 +826,12 @@ function Bookings.RequestPortal(driver, portalCode, muberEats)
     end
     if listing.prices[portalCode] == nil then
         UtilMod.Print("That Driver does not advertise this destination.")
+        return false
+    end
+    if Bookings.HasPendingOutgoing(driver, portalCode) then
+        local portal = ConstantsMod.PortalByCode[portalCode]
+        UtilMod.Print("You already have a pending request to " .. UtilMod.ShortName(driver) ..
+            " for " .. (portal and portal.name or portalCode) .. ".")
         return false
     end
     -- The rider may request the driver's conjured food and water.

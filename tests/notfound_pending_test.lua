@@ -1,0 +1,41 @@
+-- A request to a driver who is not currently playing: the client
+-- accepts the whisper, so the record goes Pending, then the
+-- not-found line proves the request was not delivered. The record
+-- settles to Expired with a chat line instead of hanging as a
+-- phantom Pending until the 300s RequestTTL, and the listing drops.
+
+local T, H = ...
+
+local function textsContaining(world, needle)
+    local found = {}
+    for _, text in ipairs(world:visibleTexts()) do
+        if text:find(needle, 1, true) then found[#found + 1] = text end
+    end
+    return found
+end
+
+T.test("a not-found reply settles the Pending request to Expired with an explanation", function()
+    local world = T.newWorld()
+    local client = world:addClient("Rider", { faction = "Horde" })
+    T.settle(world)
+    local NS = client.env.Muber
+    local db = client.env.MuberDB
+    H.injectListings(client, { { name = "AAAAAAAAAAAA BBBBBBBBBBBB", zone = "Stranglethorn Vale", prices = { TB = 0 } } })
+    local ui = H.openWindow(client)
+    T.ok(client.env.Muber.Services.RequestPortal("AAAAAAAAAAAA BBBBBBBBBBBB", "TB"), "the request is accepted")
+    T.eq(db.outgoing[1].status, "Pending", "the accepted whisper marks the request Pending")
+    ui.selectedDriver = "AAAAAAAAAAAA BBBBBBBBBBBB"
+    ui:Refresh()
+    T.ok(ui.cancelRequestButton.shown, "Cancel shows while the Pending driver is selected")
+    T.ok(not ui.requestAgainButton.shown, "Request again hides while the request is pending")
+    -- The not-found line for the fictional driver arrives here.
+    T.settle(world)
+    T.eq(db.outgoing[1].status, "Expired", "the not-found line settles the Pending request")
+    T.eq(NS.State.listings[NS.Util.NameKey("AAAAAAAAAAAA BBBBBBBBBBBB")], nil, "the not-found line drops the listing")
+    T.ok(#textsContaining(world, "not currently playing") > 0, "a chat line explains the request was not delivered")
+    ui:Refresh()
+    T.ok(not ui.cancelRequestButton.shown, "Cancel hides once the request is settled")
+    T.ok(not ui.requestAgainButton.shown, "Request again hides for a settled request")
+    T.ok(ui.outgoingInfo.text:find("Expired", 1, true) ~= nil, "the outgoing line still names the settled request")
+    T.clean(world)
+end)

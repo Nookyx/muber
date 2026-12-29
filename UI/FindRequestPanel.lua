@@ -201,11 +201,11 @@ function UI:BuildFindRequestPanel(find)
     self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, modern and -546 or -594, LIST_WIDTH, "GameFontHighlight")
     self.requestAgainButton = CreateButton(find, "Request again", 1100, modern and -542 or -590, 116, 22, function()
         local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
-        -- Re-sends the latest request, but only while its driver is the
-        -- one selected: the button is hidden otherwise, and this guard
-        -- keeps a stale click from re-sending to the wrong driver.
-        if latest and latest.driver and latest.portalCode and UI.selectedDriver and
-            UtilMod.NameKey(latest.driver) == UtilMod.NameKey(UI.selectedDriver) then
+        -- Acts on the latest outgoing request itself, not on the Find
+        -- selection: the handler reads latest.driver, so a click can
+        -- never re-send to the wrong driver even when the selection
+        -- has moved on or the listing has been dropped.
+        if latest and latest.driver and latest.portalCode then
             ServicesMod.RequestPortal(latest.driver, latest.portalCode, latest.muberEats)
         end
     end, "Re-send the same request")
@@ -214,10 +214,10 @@ function UI:BuildFindRequestPanel(find)
     -- the gap), same row and height, inside the 1228-wide request box.
     self.cancelRequestButton = CreateButton(find, "Cancel", 968, modern and -542 or -590, 116, 22, function()
         local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
-        -- Same selected-driver guard as Request again: a stale click
-        -- must never cancel another driver's request.
-        if latest and latest.driver and latest.portalCode and UI.selectedDriver and
-            UtilMod.NameKey(latest.driver) == UtilMod.NameKey(UI.selectedDriver) then
+        -- Same latest-request rule as Request again: the handler reads
+        -- latest.driver, so it withdraws exactly the request the
+        -- outgoing line names, selection or not.
+        if latest and latest.driver and latest.portalCode then
             ServicesMod.CancelOutgoingRequest(latest.driver, latest.portalCode)
         end
     end, "Withdraw this pending request")
@@ -448,26 +448,25 @@ function UI:RefreshFindRequestPanel(selected)
         self.outgoingInfo:SetText("No portal requests sent.")
     end
     if self.requestAgainButton then
-        -- The button re-sends the latest outgoing request, so it belongs
-        -- to the driver it was sent to: show it only while that driver
-        -- is selected and the request is still open (Pending or
-        -- Declined). An Accepted request needs no re-send, and the
-        -- selection clears when the listing expires, which hides the
-        -- button with it.
+        -- Both buttons belong to the latest outgoing request, whose
+        -- line above is selection-independent: gate them on the record
+        -- alone. Tying them to the Find selection stranded a live
+        -- Pending request with no Cancel once a not-found line dropped
+        -- the listing and cleared the selection.
+        -- Request again re-sends only a refused request. A live
+        -- Pending or Queued request is already on its way, so a
+        -- second send would be a duplicate; settled records
+        -- (Expired, Cancelled, Completed) and Accepted rides have
+        -- nothing to re-send either.
         self.requestAgainButton:SetShown(latest ~= nil and latest.driver ~= nil and latest.portalCode ~= nil
-            and latest.status ~= "Accepted"
-            and self.selectedDriver ~= nil
-            and UtilMod.NameKey(latest.driver) == UtilMod.NameKey(self.selectedDriver))
+            and latest.status == "Declined")
     end
     if self.cancelRequestButton then
-        -- Cancel only withdraws a live unanswered request for the
-        -- selected driver; settled and accepted records have nothing
-        -- to withdraw.
+        -- Cancel only withdraws a live unanswered request; settled
+        -- and accepted records have nothing to withdraw.
         local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
         self.cancelRequestButton:SetShown(latest ~= nil and latest.driver ~= nil and latest.portalCode ~= nil
-            and (latest.status == "Pending" or latest.status == "Queued")
-            and self.selectedDriver ~= nil
-            and UtilMod.NameKey(latest.driver) == UtilMod.NameKey(self.selectedDriver))
+            and (latest.status == "Pending" or latest.status == "Queued"))
     end
 
     -- The rate-driver row. Stars while any outgoing ride is

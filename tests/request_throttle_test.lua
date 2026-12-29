@@ -18,6 +18,10 @@ T.test("W-10: a burst past three requests from one sender inside the window is d
     T.ok(rider.env.Muber.Services.RequestPortal("Test A", "DN"))
     T.settle(world)
     T.eq(#driver.env.MuberDB.incoming, 3, "three requests in the window land")
+    -- Clear the rider's outgoing list so the duplicate guard allows the
+    -- re-send; only the three Alliance portals exist, and the driver-side
+    -- per-sender throttle is what this test exercises.
+    rider.env.MuberDB.outgoing = {}
     T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
     T.eq(#driver.env.MuberDB.incoming, 3, "the fourth request inside the window is throttled")
