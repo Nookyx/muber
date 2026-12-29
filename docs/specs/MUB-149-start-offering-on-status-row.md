@@ -138,6 +138,12 @@ y, divider and requests list up accordingly; on Modern the bottom box
 leaks out of the window by a few pixels, fixed by the heading y and
 moving everything below a few pixels up.
 
+## 5b. Playtest feedback round 2 (0.20.1-beta.18)
+
+Modern Driver Note icon cut the offer-form card. Offer-form rows use
+inconsistent pitches: pitch everything uniformly at 28px with 4px
+gaps and size the card to contain the Driver note row.
+
 ## 5. Test plan and in-game proof
 
 - `tests/ui_first_row_test.lua`: label height 24, button anchored

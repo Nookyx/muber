@@ -182,6 +182,12 @@ Main legs confirmed. Rate <name> stars too big: shrink them. Favorites star
 vertical center is off against the rating value: midpoint-anchor the
 rating text to the star.
 
+## 5b. Playtest feedback round 2 (0.20.1-beta.18)
+
+Rate stars still not vertically centred on the label: midpoint-anchor
+the stars to the label instead of an absolute y. The remove close
+icon also lost its SetAtlas fallback and takes a red tint.
+
 ## 6. In-game proof
 
 Find: a rated driver shows the gold star beside the score, an

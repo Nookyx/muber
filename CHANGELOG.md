@@ -16,7 +16,17 @@
   rating prompt are a little smaller, and a favorite's score sits
   centered on its star.
 - The remove icon on Favorites rows now uses the same close mark as the
-  rest of the game.
+  rest of the game, tinted red.
+- Offer Rides rows now pitch evenly, and the Driver note row sits
+  inside the offer form's background box on every appearance.
+- The stars in the rating prompt sit centred on the label text.
+- Find and Favorites no longer carry a "Search" label; the search box
+  sits right after the previous control.
+- In Statistics, average price earned uses a different coin icon from
+  gold earned and gold spent.
+- In Settings, the Diagnostics section sits closer to the section
+  above it, and the background box on Modern ends well above the
+  window's bottom edge.
 - The Find and Favorites search boxes now look like the game's own
   search fields, with a magnifying glass, a placeholder inside the box,
   and a round x that clears the search as you type.

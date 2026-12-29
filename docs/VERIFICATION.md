@@ -438,3 +438,18 @@ Combined with section 31: the same seed build carries both features.
       on its star.
 - [ ] Favorites remove icon is the shared close X, drawn at its
       natural size, and still removes the favorite.
+- [ ] Offer Rides rows pitch evenly (portal, Muber Eats, default
+      price, Driver note) on both appearances; on Modern the Driver
+      Note icon and input box sit inside the background box, and the
+      box ends clear of the window bottom.
+- [ ] Rate-driver stars are vertically centred on the label text.
+- [ ] The Favorites remove icon is red-tinted and still removes.
+- [ ] Statistics: average price earned carries the coin_01 icon;
+      gold earned and gold spent keep the coin_02 icon.
+- [ ] Settings: the Diagnostics heading sits as close below the
+      Theme row as the other headings sit below theirs, on both
+      appearances; on Modern the background box ends well above the
+      window bottom.
+- [ ] Find and Favorites have no "Search" label; the search box
+      chains straight from the preceding control and the rest of
+      the row sits left of where it was.
