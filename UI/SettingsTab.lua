@@ -349,7 +349,9 @@ function UI:BuildThemePopup(settings, x, y)
             for _, name in ipairs(ThemeMod.Names()) do
                 if name == saved then return saved end
             end
-            return ThemeMod.Names()[1]
+            -- Names() is alphabetical, so the default is named
+            -- explicitly rather than taken as the first entry.
+            return "Default"
         end,
         function(name) MuberDB.settings.theme = name; UI:Rebuild() end,
         "Choose the built-in color theme. Themes change colors only.",
@@ -404,6 +406,9 @@ local function BuildKitPopup(self, settings, x, y, dropdownField, buttonField, g
     for _, entry in ipairs(ConstantsMod.RequestSounds) do
         options[#options + 1] = { key = entry.kit, label = entry.label }
     end
+    -- Sorted by label, so adding a kit keeps every sound picker
+    -- alphabetical regardless of list order.
+    table.sort(options, function(a, b) return a.label < b.label end)
     self:BuildSettingsDropdown(settings, x, y, SOUND_ITEM_W + 2 * SOUND_ITEM_PAD, options,
         getKey,
         function(kit)

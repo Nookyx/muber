@@ -269,10 +269,15 @@ T.test("the sound list is the curated era-appropriate notification set", functio
         "UI_RAID_BOSS_WHISPER_WARNING", "JEWEL_CRAFTING_FINALIZE",
         "FISHING_REEL_IN", "MAP_PING", "IG_CHAT_SCROLL_DOWN",
         "IG_PLAYER_INVITE", "PVP_ENTER_QUEUE", "IG_PVP_UPDATE",
-        "PVP_THROUGH_QUEUE", "IG_QUEST_LOG_ABANDON_QUEST",
-        "IG_QUEST_LIST_COMPLETE", "RAID_WARNING", "READY_CHECK",
+        "IG_QUEST_LOG_ABANDON_QUEST", "IG_QUEST_LIST_COMPLETE",
+        "PVP_THROUGH_QUEUE", "RAID_WARNING", "READY_CHECK",
         "ITEM_REPAIR", "LFG_ROLE_CHECK", "TELL_MESSAGE",
     }
+    -- Labels are strictly increasing, so a new kit added out of
+    -- order fails here until it is filed alphabetically.
+    for i = 2, #kits do
+        T.ok(kits[i - 1].label < kits[i].label, "sound labels are alphabetical: " .. kits[i - 1].label .. " < " .. kits[i].label)
+    end
     T.eq(#kits, #expected, "the list carries exactly the curated kits")
     for i, kit in ipairs(expected) do
         T.eq(kits[i].kit, kit, "kit " .. i .. " is " .. kit)

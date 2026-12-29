@@ -19,6 +19,9 @@ local Appearances = {
 function Appearance.Names()
     local names = {}
     for _, entry in ipairs(Appearances) do names[#names + 1] = entry.name end
+    -- Sorted, so adding an appearance keeps the picker alphabetical
+    -- regardless of definition order.
+    table.sort(names)
     return names
 end
 
@@ -47,6 +50,9 @@ local ClassicBackgrounds = { "Rock", "Flat", "Marble" }
 function Appearance.ClassicBackgroundNames()
     local names = {}
     for _, name in ipairs(ClassicBackgrounds) do names[#names + 1] = name end
+    -- Sorted, so adding a background keeps the picker alphabetical
+    -- regardless of definition order.
+    table.sort(names)
     return names
 end
 

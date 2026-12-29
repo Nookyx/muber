@@ -84,6 +84,9 @@ local Themes = {
 function Theme.Names()
     local names = {}
     for _, entry in ipairs(Themes) do names[#names + 1] = entry.name end
+    -- Sorted, so adding a theme keeps the picker alphabetical
+    -- regardless of definition order.
+    table.sort(names)
     return names
 end
 

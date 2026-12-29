@@ -27,6 +27,31 @@ T.test("Appearance names, Get fallback and IsModern", function()
     T.clean(world)
 end)
 
+T.test("picker name lists are alphabetical", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local appearance = client.env.Muber.Appearance
+    local theme = client.env.Muber.Theme
+    -- Exact alphabetical order, not just default-first: the accessors
+    -- sort, so adding an option keeps the picker sorted.
+    T.eq(appearance.Names()[1], "Classic", "appearance 1 is Classic")
+    T.eq(appearance.Names()[2], "Modern", "appearance 2 is Modern")
+    T.eq(appearance.ClassicBackgroundNames()[1], "Flat", "background 1 is Flat")
+    T.eq(appearance.ClassicBackgroundNames()[2], "Marble", "background 2 is Marble")
+    T.eq(appearance.ClassicBackgroundNames()[3], "Rock", "background 3 is Rock")
+    T.eq(theme.Names()[1], "Dark", "theme 1 is Dark")
+    T.eq(theme.Names()[2], "Default", "theme 2 is Default")
+    T.eq(theme.Names()[3], "Midnight", "theme 3 is Midnight")
+    T.eq(theme.Names()[4], "Warm Tavern", "theme 4 is Warm Tavern")
+    for _, list in ipairs({ appearance.Names(), appearance.ClassicBackgroundNames(), theme.Names() }) do
+        for i = 2, #list do
+            T.ok(list[i - 1] < list[i], "picker list is strictly increasing: " .. list[i - 1] .. " < " .. list[i])
+        end
+    end
+    T.clean(world)
+end)
+
 T.test("fresh database carries the axis defaults", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -59,7 +84,7 @@ T.test("every palette carries the Modern surface tokens", function()
     T.settle(world)
     local theme = client.env.Muber.Theme
     T.eq(#theme.Names(), 4, "four palettes")
-    T.eq(theme.Names()[1], "Default", "Default is the first palette")
+    T.eq(theme.Names()[1], "Dark", "Dark is the first palette alphabetically")
     for _, name in ipairs(theme.Names()) do
         local tokens = theme.Get(name)
         for _, key in ipairs({ "Surface", "SurfaceRaised", "SurfaceBar", "Border", "TextPrimary", "Accent" }) do

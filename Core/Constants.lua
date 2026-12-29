@@ -311,11 +311,11 @@ NS.RequestSounds = {
     { label = "Party Invite", kit = "IG_PLAYER_INVITE" },
     { label = "PvP Queue", kit = "PVP_ENTER_QUEUE" },
     { label = "PvP Update", kit = "IG_PVP_UPDATE" },
-    { label = "Queue Pop", kit = "PVP_THROUGH_QUEUE" },
     -- The quest-abandon sting, the sound the client plays when a
     -- quest is abandoned: the decline default.
     { label = "Quest Abandoned", kit = "IG_QUEST_LOG_ABANDON_QUEST" },
     { label = "Quest Complete", kit = "IG_QUEST_LIST_COMPLETE" },
+    { label = "Queue Pop", kit = "PVP_THROUGH_QUEUE" },
     { label = "Raid Warning", kit = "RAID_WARNING" },
     { label = "Ready Check", kit = "READY_CHECK" },
     { label = "Repair", kit = "ITEM_REPAIR" },

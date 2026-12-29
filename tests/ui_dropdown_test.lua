@@ -29,7 +29,7 @@ T.test("dropdowns are native WowStyle1 buttons with a registered radio menu", fu
     T.ok(ui.themeDropdown.button.menuRegistered, "the radio menu registered with MenuUtil")
     T.eq(#ui.themeDropdown.button.menuEntries, #client.env.Muber.Theme.Names(),
         "one radio entry per theme")
-    T.eq(ui.themeDropdown.button.menuEntries[1][1], "Default", "the first entry is Default")
+    T.eq(ui.themeDropdown.button.menuEntries[1][1], "Dark", "the first entry is Dark alphabetically")
     T.eq(ui.themeMenuButton.text, "Default", "the button reads the saved theme")
     T.eq(ui.themeDropdown.button.menuIsSelected("Default"), true, "the saved theme is selected")
     T.eq(ui.themeDropdown.button.menuIsSelected("Midnight"), false, "other themes are unselected")
