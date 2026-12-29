@@ -360,3 +360,13 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   piece is the `NineSlicePanelTemplate` child itself on Muber's own
   frame (it stretches via `SetWidth`, as `ProfessionsMixin` does), not
   the profession template or its mixin.
+- The profession background atlases are usable only as raw `SetAtlas`
+  names, never via `Professions.GetProfessionBackgroundAtlas` (it needs
+  a `professionInfo`; Muber has none): `professions-recipe-background*`
+  are native 675x548 painted scene art (generic plus 13 profession
+  variants, the same art Blizzard stretches only ~1.17x onto its
+  793x553 detail pane) and `professions-specializations-background*`
+  are native 709x523 (used at atlas size). Both are roughly half
+  Muber's 1280x720 frame, so filling the window would upscale them
+  ~2x over dense data rows. The quality pane's top/middle/bottom
+  slices are a 263px-wide panel technique, not window art.
