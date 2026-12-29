@@ -414,6 +414,8 @@ T.test("F8: Settings carries gold section headers at the normal row pitch", func
     -- response rows sit between the request picker and auto-join.
     T.eq(ui.autoJoinCheck.points[1][5], ui.declineSoundMenuButton.points[1][5] - 28,
         "the auto-join row follows the decline picker at one row pitch")
+    T.eq(headers.Diagnostics.points[1][5], ui.themeButtonY - 36,
+        "the Diagnostics heading sits one section gap below the Theme row")
     T.clean(world)
 end)
 

@@ -227,11 +227,14 @@ function UI:BuildSettingsTab(addTab)
     -- anchors to the button there, once the button exists.
     self.themeLabel = CreateLabel(settings, "Theme", 14, y + 2, 42, "GameFontHighlight")
     y = y - SETTINGS_ROW_PITCH
-    local diagnosticsHeaderY = y - SECTION_TOP_GAP
+    -- y already stepped one row pitch below the Theme row; the
+    -- heading needs SECTION_TOP_GAP below it, so step the difference,
+    -- exactly like the Appearance heading above.
+    local diagnosticsHeaderY = y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH)
     self.settingsSectionHeaders.Diagnostics = AddHeader(settings, "Diagnostics", 12, diagnosticsHeaderY, SETTINGS_WIDTH)
-    -- The buttons and the footer sit below the last switch row, whatever
+    -- The buttons and the footer sit below the heading, whatever
     -- its count was.
-    y = y - SECTION_TOP_GAP - SECTION_BOTTOM_GAP
+    y = y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH) - SECTION_BOTTOM_GAP
     self.networkTestButton = CreateButton(settings, "Network Test", 12, y, 110, 26, function() DiagnosticsMod.Run() end,
         "Run the local network self-test.")
     self.networkHelpButton = CreateButton(settings, "Help", 130, y, 80, 26, function() NS.Mod("Core.Commands").Help() end,

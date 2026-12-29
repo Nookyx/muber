@@ -216,6 +216,12 @@ NS.MuberEatsIcons = {
 -- wire never reads it.
 NS.CoinIcon = "Interface\\Icons\\Inv_misc_coin_02"
 
+-- The coin_01 sibling (FileDataID 133784), fronting the Statistics
+-- average-price row so it reads as a different coin from the gold
+-- earned and gold spent rows. Verified present in the Forever
+-- interface files; UI-only art, the wire never reads it.
+NS.Coin01Icon = "Interface\\Icons\\inv_misc_coin_01"
+
 -- The driver note row's icon, fronting the note label (FileDataID 134330).
 -- Verified present in the Forever interface files; UI-only art, the wire
 -- never reads it.
@@ -463,6 +469,7 @@ Constants.MuberEatsIcons = NS.MuberEatsIcons
 Constants.StarAtlasLit = NS.StarAtlasLit
 Constants.StarAtlasUnlit = NS.StarAtlasUnlit
 Constants.CoinIcon = NS.CoinIcon
+Constants.Coin01Icon = NS.Coin01Icon
 Constants.HeaderIcon = NS.HeaderIcon
 Constants.NoteIcon = NS.NoteIcon
 Constants.RequestIcon = NS.RequestIcon

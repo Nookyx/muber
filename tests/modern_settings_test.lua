@@ -86,6 +86,10 @@ T.test("Modern Settings is one card and Connect/Disconnect lives in Network", fu
     T.ok(ui.connectButton, "Settings carries the Connect/Disconnect toggle")
     T.eq(ui.connectButton.height, 24, "the Settings toggle is 24 tall")
     T.eq(ui.connectButton.points[1][5], -32, "the toggle sits first in the Network section")
+    T.eq(ui.settingsSectionHeaders.Diagnostics.points[1][5], ui.themeButtonY - 36,
+        "the Diagnostics heading sits one section gap below the Theme row")
+    T.eq(ui.settingsCard.fill.points[1][5] - ui.settingsCard.fill.height, ui.networkTestButton.points[1][5] - 88,
+        "the card bottom follows the Diagnostics buttons up with the tighter gap")
     T.clean(world)
 end)
 

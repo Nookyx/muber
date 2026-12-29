@@ -192,7 +192,7 @@ function UI:RefreshStats()
     if portalsDone > 0 then
         driverLines[#driverLines + 1] = {
             text = "Average price earned: " .. UtilMod.FormatGoldText((tonumber(driver.gold) or 0) / portalsDone),
-            icon = ConstantsMod.CoinIcon,
+            icon = ConstantsMod.Coin01Icon,
         }
     end
     local reviews = tonumber(driver.reviewsReceived) or 0

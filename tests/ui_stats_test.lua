@@ -129,7 +129,7 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
     T.eq(ui.statsIcons.driver[1].atlas, nil, "the portals row draws no faction atlas")
     T.ok(ui.statsIcons.driver[1].shown, "the portals row icon shows")
     T.eq(ui.statsIcons.driver[2].texture, Icons.CoinIcon, "the gold-earned row carries the coin")
-    T.eq(ui.statsIcons.driver[3].texture, Icons.CoinIcon, "the average-price row carries the coin")
+    T.eq(ui.statsIcons.driver[3].texture, Icons.Coin01Icon, "the average-price row carries the coin_01 icon")
     T.eq(ui.statsIcons.driver[4].atlas, Icons.StarAtlasLit, "the reviews row carries the lit Auction House star")
     T.eq(ui.statsIcons.driver[4].texture, nil, "the reviews row draws no texture")
     T.eq(ui.statsIcons.driver[5].texture, Icons.MuberEatsIcons.Food,
