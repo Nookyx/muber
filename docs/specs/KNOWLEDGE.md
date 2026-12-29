@@ -370,3 +370,27 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   Muber's 1280x720 frame, so filling the window would upscale them
   ~2x over dense data rows. The quality pane's top/middle/bottom
   slices are a 263px-wide panel technique, not window art.
+- The Classic skin composes `PortraitFrameTemplate` pieces on a plain
+  frame instead of inheriting it: a tiling `Bg` texture (Rock or
+  Marble) or a `FlatPanelBackgroundTemplate` child, a
+  `NineSlicePanelTemplate` child with the shipped `PortraitFrameTemplate`
+  layout applied via `NineSliceUtil.ApplyLayoutByName`, and a 62px
+  portrait at `TOPLEFT -5, +7` on `PortraitFrameBaseTemplate`'s own
+  anchors with masks inset by the template's (2, 0) / (-2, 4).
+  `NineSlicePanelTemplate` carries a built-in `frameLevel="500"` and
+  `useParentLevel="true"` is the shipped pattern for its child; Muber
+  pins levels relatively (tabs parent + 1, portrait parent + 2,
+  border parent + 3) because child frames default to parent + 1 and
+  a mouse-enabled parent wins hit tests over same-level children.
+- Portrait masks (`TempPortraitAlphaMask`) need wrap modes, passed as
+  `SetTexture` arguments: every shipped mask declares
+  `hWrapMode`/`vWrapMode="CLAMPTOBLACKADDITIVE"`; omitting them
+  repeats the mask outside its rect and shows edge artifacts. Tile
+  flags for tiling backgrounds must be set after the points and
+  before `SetTexture(path, true, true)`, or the client derives a 1px
+  tile. `PANEL_BACKGROUND_COLOR`'s alpha is C-side and not readable
+  from shipped Lua/XML; the Flat panel tint multiplies the theme
+  window tint over its rgb and preserves the shipped alpha.
+- The `UI-Frame-PortraitMetal-CornerTopLeft` atlas has a transparent
+  circular hole, so the metal ring surrounds the portrait; the
+  portrait only needs to sit below the border. (MUB-152)
