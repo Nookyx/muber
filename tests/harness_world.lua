@@ -134,6 +134,12 @@ end
 -- texture the button owns, retrievable through Get*Texture() for
 -- recoloring. A texture table passed in is kept as-is.
 local function setStateTexture(self, field, texField, asset)
+    -- The client rejects a nil (or non-asset) state texture, which
+    -- is what a local declared below its call site looks like at
+    -- runtime; error here instead of recording the nil silently.
+    if asset == nil then
+        error("SetNormalTexture(): bad argument #1 (Usage: self:SetNormalTexture(asset))", 2)
+    end
     self[field] = asset
     if type(asset) == "table" then
         self[texField] = asset

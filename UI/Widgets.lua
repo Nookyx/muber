@@ -84,6 +84,12 @@ function Widgets.CreateLabel(parent, text, x, y, width, fontObject)
     return label
 end
 
+-- Flat white8x8 asset (interface/buttons/white8x8) tinted with
+-- SetColorTexture, the Modern button's fill. Declared here, above
+-- every factory that uses it: a later declaration would read as a
+-- nil global at the earlier call sites.
+local FLAT_STATE_ASSET = 130871
+
 -- Collapsible section header: the shipped list-header button
 -- (ListHeaderVisualTemplate + ListHeaderMixin, the profession
 -- category header's visual and code halves), 25px tall, gold title,
@@ -310,7 +316,6 @@ end
 -- child CreateTexture with that layer errors on the client.
 -- A primary button (the 9th argument, for the primary action of a
 -- form) dims the Accent instead of the Surface.
-local FLAT_STATE_ASSET = 130871 -- interface/buttons/white8x8
 
 -- Black or white, whichever contrasts a fill: the shipped Accent
 -- palettes are all bright, so a fixed white label washed out on
