@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.20.1-beta.18
+## 0.21.0-beta.1
 
 - The driver lists, favorites, and Offer Rides requests now scroll with
   the thin scroll bar used across the game UI, which appears only when
@@ -13,13 +13,12 @@
 - Ratings now use the Auction House star: a filled gold star beside a
   score, and a grey outline star where there is no rating yet, including
   when rating a driver after a ride and in Statistics. The stars in the
-  rating prompt are a little smaller, and a favorite's score sits
-  centered on its star.
+  rating prompt are a little smaller and sit centred on the label, and
+  a favorite's score sits centred on its star.
 - The remove icon on Favorites rows now uses the same close mark as the
   rest of the game, tinted red.
 - Offer Rides rows now pitch evenly, and the Driver note row sits
   inside the offer form's background box on every appearance.
-- The stars in the rating prompt sit centred on the label text.
 - Find and Favorites no longer carry a "Search" label; the search box
   sits right after the previous control.
 - In Statistics, average price earned uses a different coin icon from
