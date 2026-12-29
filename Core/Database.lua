@@ -21,7 +21,7 @@ end
 -- old saves included; the field lists mirror NS.Defaults.stats.
 local StatsShape = {
     driver = { counters = { "portals", "gold", "reviewsReceived", "reviewPoints", "muberEats" }, cityFields = { "portals", "gold" } },
-    rider = { counters = { "requests", "accepted", "gold", "muberEatsRequested" }, cityFields = { "requests", "accepted", "gold" } },
+    rider = { counters = { "requests", "accepted", "gold", "muberEatsRequested", "reviewsReceived", "reviewPoints" }, cityFields = { "requests", "accepted", "gold" } },
 }
 
 local function SanitizeStats()

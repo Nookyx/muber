@@ -756,6 +756,14 @@ function Services.SendReview(rating)
     return NS.Mod("Services.Bookings").SendReview(rating)
 end
 
+function Services.SendRiderReview(request, rating)
+    return NS.Mod("Services.Bookings").SendRiderReview(request, rating)
+end
+
+function Services.HandleRiderReview(sender, fields)
+    return NS.Mod("Services.Bookings").HandleRiderReview(sender, fields)
+end
+
 function Services.WatchMoneyReset()
     return NS.Mod("Services.Bookings").WatchMoneyReset()
 end

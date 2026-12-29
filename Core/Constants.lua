@@ -384,6 +384,8 @@ NS.Defaults = {
             accepted = 0,         -- requests that reached Accepted
             gold = 0,             -- confirmed spend
             muberEatsRequested = 0,
+            reviewsReceived = 0,  -- count of star reviews received
+            reviewPoints = 0,     -- sum of the star ratings behind the count
             perCity = {},         -- { [code] = { requests, accepted, gold } }
         },
     },

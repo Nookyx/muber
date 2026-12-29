@@ -106,6 +106,16 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
         local food, water = tonumber(fields[7]), tonumber(fields[8])
         if food or water then quotedEatsPrices = { food = food, water = water } end
     end
+    -- Fields 9/10 carry the rider's own average and review count,
+    -- parsed unconditionally (not gated on the eats flag above) but
+    -- stored only when well-formed: a malformed rating must never
+    -- sink the request, and a bad value must never print.
+    local riderRating, riderRatingCount
+    local ratingAverage, ratingCount = tonumber(fields[9]), tonumber(fields[10])
+    if ratingAverage and ratingAverage > 0 and ratingAverage <= 5
+        and ratingCount and ratingCount >= 1 and ratingCount == math.floor(ratingCount) then
+        riderRating, riderRatingCount = fields[9], ratingCount
+    end
     local portal = ConstantsMod.PortalByCode[portalCode]
     if requesterFaction ~= UtilMod.FactionCode() then
         SendUnavailable(sender, portalCode, "Different faction")
@@ -147,7 +157,7 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
 
     table.insert(MuberDB.incoming, 1, {
         rider = sender, portalCode = portalCode, price = price, muberEats = muberEats,
-        quotedEatsPrices = quotedEatsPrices,
+        quotedEatsPrices = quotedEatsPrices, rating = riderRating, ratingCount = riderRatingCount,
         status = "New", transport = requestTransport or "ADDON", created = now,
     })
     TrimRequests()
@@ -533,6 +543,20 @@ end
 -- price for the destination (field 3 keeps its wire position), and the
 -- requester pays that price; the driver's per-city last-price memory stays a
 -- driver-side affordance only.
+-- The rider's own rating summary for trailing R fields 9/10:
+-- the one-decimal average and the review count, or nil when the
+-- rider has no reviews yet. Reads the rider stats counters only.
+local function RiderRatingWire()
+    local stats = type(MuberDB) == "table" and MuberDB.stats or nil
+    local rider = type(stats) == "table" and stats.rider or nil
+    local count = tonumber(rider and rider.reviewsReceived) or 0
+    local points = tonumber(rider and rider.reviewPoints) or 0
+    if count < 1 or points <= 0 then return nil end
+    local average = points / count
+    if average <= 0 or average > 5 then return nil end
+    return string.format("%.1f", average), tostring(math.floor(count))
+end
+
 function Bookings.RequestPortal(driver, portalCode, muberEats)
     local portal = ConstantsMod.PortalByCode[portalCode]
     local driverKey = UtilMod.NameKey(driver)
@@ -561,6 +585,15 @@ function Bookings.RequestPortal(driver, portalCode, muberEats)
         fields[8] = listing.water or ""
         local food, water = tonumber(listing.food), tonumber(listing.water)
         if food or water then quotedEatsPrices = { food = food, water = water } end
+    end
+    -- The rider's own rating rides as trailing fields 9 and 10
+    -- whenever they have reviews, keeping fields 6 to 8 as empty
+    -- placeholders when no eats are requested so 9 and 10 stay
+    -- contiguous for the receiver's parse.
+    local average, count = RiderRatingWire()
+    if average then
+        if not muberEats then fields[6], fields[7], fields[8] = "", "", "" end
+        fields[9], fields[10] = average, count
     end
     local target = listing.whisperAddress or listing.name
     -- The record starts Queued and only advances to Pending when the
@@ -735,6 +768,61 @@ function Bookings.HandleReview(sender, fields)
             PortalServicesMod.BumpStats("driver", "reviewsReceived", request.portalCode)
             PortalServicesMod.BumpStats("driver", "reviewPoints", request.portalCode, rating)
             UtilMod.Print(UtilMod.ShortName(sender) .. " rated the ride " .. rating .. "/5.")
+            NS.Mod("UI.MainFrame"):Refresh()
+            return
+        end
+    end
+end
+
+-- The driver rates the rider once per accepted ride, from the
+-- row's own record: a newest-first scan would rate a different
+-- rider than the row clicked when several rides are unrated.
+-- The rating rides as a whisper-only T packet {T, ver, rating,
+-- faction}, mirroring SendReview; the record is only marked
+-- reviewed once the send is accepted, and a target offline
+-- failure drops the pending rating permanently (reviewSkipped),
+-- exactly as SendReview does.
+function Bookings.SendRiderReview(request, rating)
+    rating = tonumber(rating)
+    if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return false end
+    rating = math.floor(rating)
+    if type(request) ~= "table" or not request.rider then return false end
+    if (request.status ~= "Accepted" and request.status ~= "Completed") or request.reviewed or request.reviewSkipped then return false end
+    local fields = { "T", ConstantsMod.ProtocolVersion, tostring(rating), UtilMod.FactionCode() }
+    local sent = TransportMod.SendWhisper(request.rider, fields, "riderReview:" .. UtilMod.NameKey(request.rider), function()
+        request.reviewed, request.rating = true, rating
+        UtilMod.Print("Rating sent to " .. UtilMod.ShortName(request.rider) .. ".")
+        NS.Mod("UI.MainFrame"):Refresh()
+    end, function(reason)
+        if reason == "target offline" then
+            request.reviewSkipped = true
+            UtilMod.Print("Rating for " .. UtilMod.ShortName(request.rider) .. " could not be sent: the rider is offline. The pending rating was dropped.")
+            NS.Mod("UI.MainFrame"):Refresh()
+        end
+    end)
+    if not sent then
+        UtilMod.Print("Rating could not be sent through Muber's addon-message outbox. Try again when addon messaging is available.")
+        return false
+    end
+    return true
+end
+
+-- The rider side. Match the sender against a recorded accepted
+-- ride (NameKey, newest first) and fold the rating into the rider
+-- stats as global counters only: the average needs no per-city row.
+-- A T for a still-Pending request, or for a sender with no accepted
+-- ride, is dropped, so a rating never counts for a ride the driver
+-- cancelled before casting it.
+function Bookings.HandleRiderReview(sender, fields)
+    local rating = tonumber(fields[3])
+    if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return end
+    rating = math.floor(rating)
+    for _, request in ipairs(MuberDB.outgoing) do
+        if (request.status == "Accepted" or request.status == "Completed") and not request.reviewed and SamePlayer(request.driver, sender) then
+            request.reviewed, request.rating = true, rating
+            PortalServicesMod.BumpStats("rider", "reviewsReceived")
+            PortalServicesMod.BumpStats("rider", "reviewPoints", nil, rating)
+            UtilMod.Print(UtilMod.ShortName(sender) .. " rated you " .. rating .. "/5.")
             NS.Mod("UI.MainFrame"):Refresh()
             return
         end

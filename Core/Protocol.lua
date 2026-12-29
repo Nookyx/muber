@@ -35,7 +35,7 @@ end
 
 -- Minimum field counts per kind, from the senders: a short packet
 -- is malformed, not a partial message to guess at.
-local MIN_FIELDS = { H = 7, G = 3, V = 4, D = 7, X = 3, Q = 3, K = 3, R = 5, A = 3, N = 4, C = 3, E = 3, S = 4 }
+local MIN_FIELDS = { H = 7, G = 3, V = 4, D = 7, X = 3, Q = 3, K = 3, R = 5, A = 3, N = 4, C = 3, E = 3, S = 4, T = 4 }
 
 function Protocol.Unpack(text)
     -- Reject over-long packets outright: truncating to MAX_BYTES (the

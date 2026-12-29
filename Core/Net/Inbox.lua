@@ -1,7 +1,7 @@
 -- Net.Inbox
 -- Validates routes and dispatches incoming Muber packets. As in Wuber, only
--- D/X/Q/H/G/V are channel kinds; K, booking messages and the review
--- (S) are whisper-only.
+-- D/X/Q/H/G/V are channel kinds; K, booking messages and the reviews
+-- (S and T) are whisper-only.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
@@ -24,16 +24,17 @@ local ProtocolModVersion = ConstantsMod.ProtocolVersion
 local CHANNEL_KINDS = { D = true, X = true, Q = true, H = true, G = true, V = true }
 local VALID_KINDS = {
     D = true, X = true, Q = true, H = true, G = true,
-    K = true, R = true, A = true, N = true, C = true, E = true, V = true, S = true,
+    K = true, R = true, A = true, N = true, C = true, E = true, V = true, S = true, T = true,
 }
 
 local function IsSameFactionPacket(kind, fields, sender)
     local faction = UtilMod.FactionCode()
     if faction == "" then return false end
     if kind == "R" then return fields[5] == faction end
-    -- The review packet is {S, ver, rating, faction}, so the
-    -- faction code rides in field 4 (field 3 is the rating itself).
-    if kind == "S" then return fields[4] == faction end
+    -- The review packets are {S, ver, rating, faction} and
+    -- {T, ver, rating, faction}, so the faction code rides in
+    -- field 4 (field 3 is the rating itself).
+    if kind == "S" or kind == "T" then return fields[4] == faction end
     if kind == "A" or kind == "N" then
         return ServicesMod.HasPendingOutgoing(sender, fields[3])
     end
@@ -164,5 +165,9 @@ function Inbox.OnAddonMessage(prefix, message, distribution, sender, target, zon
         -- A rider's rating for the driver who drove them. The faction
         -- check above already ran on field 4, so this is same-faction traffic.
         ServicesMod.HandleReview(sender, fields)
+    elseif kind == "T" and distribution == "WHISPER" then
+        -- A driver's rating for the rider they drove. The faction
+        -- check above already ran on field 4, so this is same-faction traffic.
+        ServicesMod.HandleRiderReview(sender, fields)
     end
 end
