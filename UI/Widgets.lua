@@ -126,7 +126,10 @@ function Widgets.CreateSectionHeader(parent, width, onToggle)
         header:SetHighlightFontObject("GameFontHighlight")
         header.isCollapsible = true
         header.collapsed = false
-        local collapseIcon = header:CreateTexture(nil, "ARTWORK")
+        -- OVERLAY, above the state textures: an ARTWORK child can
+        -- draw under the button's state fill and vanish until the
+        -- pushed state shows.
+        local collapseIcon = header:CreateTexture(nil, "OVERLAY")
         collapseIcon:SetSize(20, 20)
         collapseIcon:SetPoint("RIGHT", header, "RIGHT", -6, 0)
         header.collapseIcon = collapseIcon
@@ -148,6 +151,7 @@ function Widgets.CreateSectionHeader(parent, width, onToggle)
             self.collapsed = collapsed
             self.collapseIcon:SetAtlas(collapsed and "common-button-list-plus"
                 or "common-button-list-minus", true)
+            self.collapseIcon:Show()
         end
         header:SetScript("OnClick", Widgets.SafeClick(function(self)
             self:SetCollapsed(not self.collapsed)
@@ -180,6 +184,11 @@ function Widgets.CreateSectionHeader(parent, width, onToggle)
     -- GetRGB(); Theme.Gold is a plain {r, g, b} table, so wrap it
     -- in the one-method shape the mixin calls instead of depending
     -- on a Color constructor.
+    -- Both font objects: the template sets the highlight font to
+    -- Game15Font_Shadow too, so changing only the normal font lets
+    -- hover swap the label back to the Blizzard default.
+    header:SetNormalFontObject("GameFontNormal")
+    header:SetHighlightFontObject("GameFontNormal")
     header.ButtonText:SetFontObject("GameFontNormal")
     local gold = ThemeMod.Gold()
     local goldColor = { GetRGB = function() return gold[1], gold[2], gold[3] end }
