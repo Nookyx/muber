@@ -38,20 +38,29 @@ local function InstallSearchBox(frame)
     frame.clearButton = clear
 
     frame.hasFocus = false
+    -- The template's focus handlers own the chrome (Blizzard's
+    -- SearchBoxTemplate_OnEditFocusGained/Lost): a factory that
+    -- overwrites OnEditFocusLost without chaining it loses the
+    -- empty-text hide, so SetFocus/ClearFocus only flip the flag
+    -- and dispatch, like the client.
     function frame:SetFocus()
         self.hasFocus = true
-        if self.searchIcon then self.searchIcon:SetVertexColor(1, 1, 1) end
-        if self.clearButton then self.clearButton:Show() end
         self:RunScript("OnEditFocusGained")
     end
     function frame:ClearFocus()
         self.hasFocus = false
-        if self.searchIcon then self.searchIcon:SetVertexColor(0.6, 0.6, 0.6) end
-        if self.clearButton and (self:GetText() or "") == "" then
-            self.clearButton:Hide()
-        end
         self:RunScript("OnEditFocusLost")
     end
+    frame:SetScript("OnEditFocusGained", function(self)
+        if self.searchIcon then self.searchIcon:SetVertexColor(1, 1, 1) end
+        if self.clearButton then self.clearButton:Show() end
+    end)
+    frame:SetScript("OnEditFocusLost", function(self)
+        if (self:GetText() or "") == "" then
+            if self.searchIcon then self.searchIcon:SetVertexColor(0.6, 0.6, 0.6) end
+            if self.clearButton then self.clearButton:Hide() end
+        end
+    end)
 
     -- SearchBoxTemplate_OnTextChanged: brighten the icon and show the
     -- clear button when focused or non-empty; dim and hide when

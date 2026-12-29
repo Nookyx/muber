@@ -286,11 +286,11 @@ end
 
 -- Search input on SearchBoxTemplate: the shared template draws the
 -- magnifier, the clear button and the placeholder inside the box, so
--- there is no hover tooltip. The template's OnTextChanged drives that
--- chrome; the factory captures it at build time and chains the
--- caller's onChanged after it, so a client-side template change keeps
--- working. Focus loss and Enter take the same single path: apply the
--- text, then release focus. The placeholder is written into both the
+-- there is no hover tooltip. The template's handlers drive that
+-- chrome; the factory captures them at build time and chains the
+-- caller's onChanged after them, so a client-side template change
+-- keeps working. Focus loss and Enter take the same single path:
+-- apply the text, then release focus. The placeholder is written into both the
 -- template's instructionText and its Instructions child: the client's
 -- OnLoad may already have run by the time CreateFrame returns, so the
 -- child write is the one that lands. A client without the template
@@ -307,7 +307,13 @@ function Widgets.CreateSearchBox(parent, width, placeholder, onChanged)
         if templateOnTextChanged then templateOnTextChanged(self, ...) end
         if onChanged then onChanged(self) end
     end))
+    -- Chain the template's focus-lost handler too: it hides the
+    -- clear button (and dims the icon) when the box is empty, so
+    -- replacing it outright leaves the "x" showing after a focus
+    -- that entered nothing.
+    local templateOnEditFocusLost = edit:GetScript("OnEditFocusLost")
     edit:SetScript("OnEditFocusLost", Widgets.SafeClick(function(self)
+        if templateOnEditFocusLost then templateOnEditFocusLost(self) end
         if onChanged then onChanged(self) end
     end))
     edit:SetScript("OnEnterPressed", Widgets.SafeClick(function(self)

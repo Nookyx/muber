@@ -311,6 +311,24 @@ T.test("the sound list is the curated era-appropriate notification set", functio
     T.clean(world)
 end)
 
+T.test("the picker defaults are unchanged by alphabetical ordering", function()
+    local world = T.newWorld()
+    local client = world:addClient("A")
+    T.settle(world)
+    local settings = client.env.MuberDB.settings
+    T.eq(settings.theme, "Default", "theme defaults to Default")
+    T.eq(settings.appearance, "Classic", "appearance defaults to Classic")
+    T.eq(client.env.Muber.Appearance.Current(), "Classic", "Appearance.Current defaults to Classic")
+    T.eq(client.env.Muber.Appearance.ClassicBackground(), "Rock", "frame background defaults to Rock")
+    T.eq(settings.requestSoundKit, "IG_PLAYER_INVITE", "request sound defaults to Party Invite")
+    T.eq(settings.acceptSoundKit, "IG_QUEST_LIST_COMPLETE", "accept sound defaults to Quest Complete")
+    T.eq(settings.declineSoundKit, "IG_QUEST_LOG_ABANDON_QUEST", "decline sound defaults to Quest Abandoned")
+    T.eq(client.env.Muber.Services.ResolveRequestSoundKit(), "IG_PLAYER_INVITE", "request resolver defaults to Party Invite")
+    T.eq(client.env.Muber.Services.ResolveAcceptSoundKit(), "IG_QUEST_LIST_COMPLETE", "accept resolver defaults to Quest Complete")
+    T.eq(client.env.Muber.Services.ResolveDeclineSoundKit(), "IG_QUEST_LOG_ABANDON_QUEST", "decline resolver defaults to Quest Abandoned")
+    T.clean(world)
+end)
+
 -- ---------------------------------------------------------------------------
 -- the Settings tab itself.
 

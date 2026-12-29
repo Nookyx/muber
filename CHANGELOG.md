@@ -9,6 +9,8 @@
   again to bring them back. On the Modern appearance the headings
   use the flat theme instead of the game's list-header art.
 - The sound pickers in Settings now list every sound alphabetically.
+- The search boxes hide their clear "x" again when you click away
+  after entering nothing, like the game's own search boxes.
 
 ## 0.22.0-beta.1
 
