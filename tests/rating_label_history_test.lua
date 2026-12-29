@@ -13,7 +13,7 @@ T.test("the seeded short name is a first+last name and the label is wide enough"
     client.env.Muber.Seed.Apply()
     T.eq(ui.rateLabel.text, "Rate Al Bo:", "the latest accepted ride is a valid first+last short name")
     T.eq(ui.rateLabel:GetWidth(), math.ceil(ui.rateLabel:GetStringWidth()) + 4, "the label width is the measured string width plus padding")
-    T.eq(ui.rateStars[1].points[1][4], 24 + ui.rateLabel:GetWidth() + 8, "the first star starts 8px after the label")
+    T.eq(ui.rateStars[1].points[1][4], 8, "the first star starts 8px after the label")
     T.clean(world)
 end)
 

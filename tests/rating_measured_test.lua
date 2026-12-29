@@ -22,7 +22,7 @@ T.test("the rate label width is the measured string width plus padding", functio
         "the short label hugs its measured width")
     T.ok(ui.rateLabel:GetWidth() < 9 * #ui.rateLabel.text,
         "the short label no longer over-reserves at a per-character pitch")
-    T.eq(ui.rateStars[1].points[1][4], 24 + ui.rateLabel:GetWidth() + 8,
+    T.eq(ui.rateStars[1].points[1][4], 8,
         "the first star starts 8px after the measured label")
     T.clean(world)
 end)
@@ -39,7 +39,7 @@ T.test("the 25-char label also hugs its measured width", function()
         "the max-length label hugs its measured width")
     T.ok(ui.rateLabel:GetWidth() < 10 * #ui.rateLabel.text,
         "the max-length label is not over-reserved either")
-    T.eq(ui.rateStars[1].points[1][4], 24 + ui.rateLabel:GetWidth() + 8,
+    T.eq(ui.rateStars[1].points[1][4], 8,
         "the first star follows the measured label")
     T.clean(world)
 end)

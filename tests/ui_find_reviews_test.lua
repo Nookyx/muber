@@ -265,7 +265,9 @@ T.test("the rate stars are 16px at a 20px pitch, centred on the label", function
         T.eq(star.starTex.width, 16, "star " .. index .. " texture matches the button")
         T.eq(star.starTex.height, 16, "star " .. index .. " texture matches the button")
     end
-    T.eq(ui.rateStars[1].points[1][5], -615, "the first star centres on the label row")
+    T.eq(ui.rateStars[1].points[1][1], "LEFT", "the first star midpoint-anchors to the label")
+    T.eq(ui.rateStars[1].points[1][2], ui.rateLabel, "the first star anchors to the rate label")
+    T.eq(ui.rateStars[1].points[1][5], 0, "the first star centres on the label's vertical centre")
     T.eq(ui.rateStars[2].points[1][4] - ui.rateStars[1].points[1][4], 20, "stars pitch at 20px")
     T.clean(world)
 end)
