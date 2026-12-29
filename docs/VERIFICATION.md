@@ -304,6 +304,28 @@ no portal spells. Every item below was implemented and proven offline
       minutes) without a `/reload`: the rider gets a chat line, the
       driver's pending row disappears.
 - [x] An accepted ride does not expire on the timer.
+- [ ] Seed retest: request a portal from a seeded (fictional) driver and
+      confirm a chat line says the driver is not currently playing and
+      the request did not reach them, the latest request reads
+      `Expired` at once (not after five minutes), the listing drops,
+      and both Cancel and Request again hide.
+- [ ] Two-client offline legs: request from a live driver, then the
+      driver runs `/muber off` - the listing drops, the rider gets the
+      "stopped offering portals" line, but the request stays `Pending`
+      with Cancel available. A second request to the same driver and
+      destination prints the already-pending refusal. After a decline,
+      Request again appears and re-sends.
+- [ ] Rune-pause reason: with a request `Pending` to a live driver,
+      spend their last Rune of Portals - the rider gets the "paused
+      offering: out of Runes of Portals" line, the listing drops, and
+      the request stays `Pending` and can still be accepted by the
+      driver.
+- [ ] Rune grace hold (blocked by client constraints): send a
+      request against a stale listing after the driver hits zero
+      runes - it stays `Pending`/`New` for 90 seconds; restock in
+      time and the driver accepts it, or stay out of runes and it
+      declines with the "may be back shortly" line and Request
+      again appears.
 
 ## 30. Rune-aware offering guard (MUB-141, pending in-game)
 
