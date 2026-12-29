@@ -8,7 +8,7 @@
 - Tooltips are tidied: redundant hover text that only repeats a button or label is gone, and the remaining ones are shorter.
 - Drivers can now rate riders: a Rate button sits on accepted rides, and finished rides gather under their own collapsible "Completed" heading with Rate and Remove buttons, so a ride no longer vanishes before it can be rated.
 - Request rows show the rider's average rating when they have reviews, and the Statistics tab now opens with the rider's own rating average.
-- Riders can Skip a ride they do not want to rate, or Skip all, so one unrated ride no longer blocks the rest of the rating queue.
+- Riders can Skip a ride they do not want to rate, or Skip all, so one unrated ride no longer blocks the rest of the rating queue, and the rate row clears instead of showing a previous ride's rating.
 - Request lists keep more history before old entries fall away, and a chat notice appears when a list nears its limit.
 
 ## 0.22.0-beta.1

@@ -385,7 +385,11 @@ history tab.
   `SendReview` and the rate row already exclude
   `reviewSkipped` records. The change is a `Services`
   forwarder pair over `Bookings.SkipReview` and
-  `Bookings.SkipAllReviews`.
+  `Bookings.SkipAllReviews`. When the newest outgoing record
+  is skipped, the rate row hides entirely instead of falling
+  back to the `Rated N/5` state: the latest rateable action
+  was a skip, so an older rating would read as if it belonged
+  to the ride just skipped.
 - Two buttons chain `LEFT` to the last star's `RIGHT` edge
   (8px gap, no computed pitch arithmetic) and show and
   hide with the stars: never in
