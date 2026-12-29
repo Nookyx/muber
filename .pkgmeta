@@ -22,3 +22,4 @@ ignore:
     - docs
     - .gitignore
     - AGENTS.md
+    - DESCRIPTION.md
