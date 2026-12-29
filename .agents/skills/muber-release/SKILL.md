@@ -90,7 +90,7 @@ first stable release may be a `0.x` version.
 
 | Starting point | Outcome |
 |---|---|
-| Prerelease `<base>-alpha.N` or `<base>-beta.N`, work fits the base and is not ready | Same channel, next number: `alpha.N+1` or `beta.N+1`. No base bump for any kind while the base is unpromoted; the kind does not bump the base again once the base is in prerelease. A new feature, wire change, or saved-variable change alone does not justify a base bump here; a base bump requires the maintainer to say the work no longer fits the base. |
+| Prerelease `<base>-alpha.N` or `<base>-beta.N`, work fits the base and is not ready | Same channel, next number: `alpha.N+1` or `beta.N+1`. No base bump for any kind while the base is unpromoted; the kind does not bump the base again once the base is in prerelease. The agent classifies the delta since the last published release and bumps the suffix without asking; a new feature, wire change, or saved-variable change alone does not justify a base bump here. Only when the work no longer fits the base does the agent propose a new base and confirm it with the maintainer. |
 | Prerelease `alpha.N`, ready for candidate testing | Move to `beta.1`; further fixes stay `beta.N+1`. |
 | Prerelease, ready for players | Drop the suffix: `<base>` stable. Promotion is not a bump kind. |
 | Prerelease, work no longer fits the base | Open a new base per the kind (pre-`1.0.0`: minor or patch; at or above `1.0.0`: major, minor, or patch), resetting the lower components, then start at `alpha.1` for early work or `beta.1` for candidate work. Never restart the suffix at `.1` on the same base. |
@@ -147,7 +147,8 @@ covers the whole span since the last published release, then tag. A
 local release that is superseded before publishing is re-decided
 under the §1 split decision (next number on the same base and
 channel, or a new base when the work no longer fits it) as a fresh §1 bump,
-and its draft section is merged into
+proposing the classification and asking only when it is ambiguous or
+a new base is proposed. Its draft section is merged into
 the new one rather than left behind as a second section for the same
 span.
 
