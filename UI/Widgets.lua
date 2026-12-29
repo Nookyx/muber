@@ -112,9 +112,13 @@ function Widgets.CreateSectionHeader(parent, width, onToggle)
         self:UpdateCollapsedState(self.collapsed)
         if onToggle then onToggle(self) end
     end))
-    -- The mixin reads title colors through GetRGB(); Theme.Gold is a
-    -- plain {r, g, b} table, so wrap it in the one-method shape the
-    -- mixin calls instead of depending on a Color constructor.
+    -- Match the column headers (Widgets.AddHeader): GameFontNormal
+    -- instead of the template's Game15Font_Shadow, theme gold in
+    -- both hover states. The mixin reads title colors through
+    -- GetRGB(); Theme.Gold is a plain {r, g, b} table, so wrap it
+    -- in the one-method shape the mixin calls instead of depending
+    -- on a Color constructor.
+    header.ButtonText:SetFontObject("GameFontNormal")
     local gold = ThemeMod.Gold()
     local goldColor = { GetRGB = function() return gold[1], gold[2], gold[3] end }
     header:SetTitleColor(false, goldColor)
