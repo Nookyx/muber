@@ -125,7 +125,7 @@ function Services.EvaluateRuneGuard()
             -- at zero (starting offering) never advertised, so no
             -- offline beacon is owed.
             if previousBand ~= nil and previousBand ~= "zero" then
-                Services.BroadcastOffline(true)
+                Services.BroadcastOffline(true, "RUNES")
             end
             UtilMod.Print("Out of Runes of Portals: portal advertising is paused and new requests will be refused. It resumes automatically when you buy more Runes of Portals.")
         end
@@ -215,9 +215,9 @@ function Services.BroadcastListing(quiet, channelOnly)
     return ok, reason
 end
 
-function Services.BroadcastOffline(quiet)
+function Services.BroadcastOffline(quiet, reason)
     if not MuberDB then return false end
-    local ok = NS.Mod("Core.Net.Beacons").SendOffline()
+    local ok = NS.Mod("Core.Net.Beacons").SendOffline(reason)
     if not ok and not quiet then UtilMod.Print("Muber couldn't send an offline beacon; listings will expire automatically.") end
     return ok
 end
@@ -281,7 +281,17 @@ end
 function Services.ReceiveOffline(sender, fields, distribution)
     if fields[3] ~= UtilMod.FactionCode() then return end
     local identity = UtilMod.PlayerIdentity(sender)
+    local hadListing = identity ~= nil and NS.State.listings[identity.canonicalKey] ~= nil
     if identity then NS.State.listings[identity.canonicalKey] = nil end
+    -- A reason says why the listing vanished; a pending request is
+    -- never settled by X, since the driver can still accept it.
+    if hadListing and fields[4] == "RUNES" then
+        UtilMod.Print(UtilMod.ShortName(sender) .. " paused offering: out of Runes of Portals. " ..
+            "Any request you already sent is still on their list and can still be accepted.")
+    elseif hadListing and fields[4] == "OFF" then
+        UtilMod.Print(UtilMod.ShortName(sender) .. " stopped offering portals. " ..
+            "Any request you already sent is still on their list and can still be accepted.")
+    end
     DiscoveryMod.ForgetDriver(sender)
     NS.Mod("UI.MainFrame"):RequestRefresh()
 end
@@ -327,7 +337,7 @@ function Services.SetOnline(enabled)
             end
         end
     else
-        if MuberDB.online then Services.BroadcastOffline(true) end
+        if MuberDB.online then Services.BroadcastOffline(true, "OFF") end
         MuberDB.online = false
         ResetRuneGuard()
         UtilMod.Print("Portal advertising stopped. Your Muber network connection remains active, so you can still find portals.")
@@ -337,7 +347,7 @@ function Services.SetOnline(enabled)
 end
 
 function Services.Disconnect()
-    if MuberDB.online then Services.BroadcastOffline(true) end
+    if MuberDB.online then Services.BroadcastOffline(true, "OFF") end
     MuberDB.online = false
     PresenceMod.SetEnabled(false)
     -- Leave the channel too, so the status indicator drops to
@@ -359,7 +369,7 @@ function Services.SetDestination(portalCode, enabled)
     MuberDB.destinations[portalCode] = not not enabled
     if MuberDB.online then
         if #Services.EnabledPortals() == 0 then
-            Services.BroadcastOffline(true)
+            Services.BroadcastOffline(true, "OFF")
             MuberDB.online = false
             UtilMod.Print("No portals remain enabled; you've been taken offline.")
         else

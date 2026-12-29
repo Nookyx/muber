@@ -180,9 +180,16 @@ function Beacons.SendBeacon(force, channelOnly)
     return channelOK or whisperCount > 0, nil
 end
 
-function Beacons.SendOffline()
+-- X reason codes ride as additive field 4: RUNES when the rune
+-- guard paused advertising, OFF when the driver stopped offering.
+-- Unknown or absent reasons keep the 3-field packet, so old and new
+-- clients interoperate without a protocol version bump.
+local OFFLINE_REASONS = { RUNES = true, OFF = true }
+
+function Beacons.SendOffline(reason)
     if TransportMod and TransportMod.CancelQueuedPrefix then TransportMod.CancelQueuedPrefix("channel:D") end
     local fields = { "X", ProtocolModVersion, UtilMod.FactionCode() }
+    if type(reason) == "string" and OFFLINE_REASONS[reason] then fields[4] = reason end
     local channelOK = TransportMod.SendChannel(fields, "channel:X")
     local whisperCount = SendToRiders(fields, 24)
     lastBeaconSignature = nil
