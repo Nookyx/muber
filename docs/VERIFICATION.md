@@ -92,7 +92,7 @@ learnable at 40), so every item below needs a learned portal.
 
 Blocked as framed: B as driver needs a learned portal. The accept,
 direct-whisper and invite portion is now provable with roles reversed
-(A as driver accepting a seeded incoming request naming Noken Token;
+(A as driver accepting a seeded incoming request naming Humpdy Dumpdy;
 see section 35); the portal-open legs still need a driver with a
 learned portal. The Find filter-row geometry and city-filter narrowing
 legs below are testable on A alone with seeded listings (`/muber seed`).
@@ -160,7 +160,7 @@ blocks.
 ## 11. Network features and prices (MUB-23, MUB-25/26)
 
 Run these with A as driver: paste a seeded incoming request naming
-Noken Token on A, then accept it (section 35 gives the exact line).
+Humpdy Dumpdy on A, then accept it (section 35 gives the exact line).
 The accept path needs no learned portal, and both the A->B addon
 accept packet and the direct whisper arrive. B as driver still needs
 a learned portal, and a B->A addon packet never arrives, so the
@@ -169,7 +169,7 @@ request leg below stays blocked as framed.
 - [ ] MUB-25 direct whisper on request: when A requests a portal, A's client
       sends the driver a short friendly direct whisper naming the destination
       and the price A will pay: "Hey, a Muber ride to Orgrimmar, please? 1g."
-      Testable now: seed a listing named "Noken Token" on A (ORG, 1g),
+      Testable now: seed a listing named "Humpdy Dumpdy" on A (ORG, 1g),
       request it from the Find tab, and confirm the whisper arrives on B.
       The addon request itself is refused by B (no learned portal),
       which does not affect the direct whisper.
@@ -183,7 +183,7 @@ driver legs that need a learned portal stay blocked); B is a trial account
 whose outgoing addon messages never reach A (A->B addon traffic and
 direct whispers both work). Rider-side legs that need a B->A addon
 packet stay blocked; legs that run with A as driver accepting a seeded
-incoming request naming Noken Token (items 6 and 7) are testable now.
+incoming request naming Humpdy Dumpdy (items 6 and 7) are testable now.
 The single-client legs (all of MUB-33, the MUB-36 editor and cap)
 still run fully on A.
 
@@ -346,7 +346,7 @@ no portal spells. Every item below was implemented and proven offline
       confirmed (cancel print, direct whisper to the rider). B's
       outgoing row reading `Cancelled` is testable now: seed an
       Accepted outgoing row for Tinks Ashbourne on B, accept a seeded
-      incoming request naming Noken Token on A, then Cancel on A.
+      incoming request naming Humpdy Dumpdy on A, then Cancel on A.
 - [x] An unanswered request expires during the session (about five
       minutes) without a `/reload`: the rider gets a chat line, the
       driver's pending row disappears.
@@ -411,7 +411,7 @@ the single-client legs cover the guard itself.
       driver side confirmed (row leaves the active list). B's outgoing
       row reading `Completed` with a rate row is testable now: seed an
       Accepted outgoing row for Tinks Ashbourne on B, accept a seeded
-      incoming request naming Noken Token on A, then Complete on A.
+      incoming request naming Humpdy Dumpdy on A, then Complete on A.
 - [ ] Driver rates the rider (MUB-144): after completing, use the
       Rate menu on the Completed row and pick a star; with the same
       seeded B outgoing row, B hears "Tinks Ashbourne rated you <n>/5."
@@ -453,7 +453,7 @@ Combined with section 31: the same seed build carries both features.
 - [ ] Turning the response-sound switch off silences both outcomes;
       turning it back on restores them. Testable now: seed a Pending
       outgoing row for Tinks Ashbourne on B, then accept a seeded
-      incoming request naming Noken Token on A and listen on B (the
+      incoming request naming Humpdy Dumpdy on A and listen on B (the
       chime fires for the live outgoing record). Repeat with the
       switch off (silent) and back on (chime returns), and once with
       `/muber decline 1` for the decline kit. A seeded request also
@@ -466,7 +466,7 @@ Combined with section 31: the same seed build carries both features.
 A is the driver. Paste the seeded incoming line on A each time (New
 incoming records expire on login), then accept with `/muber accept 1`
 or the Accept button. The accept path needs no learned portal; B is
-Noken Token. Each leg needs a fresh seeded request.
+Humpdy Dumpdy. Each leg needs a fresh seeded request.
 
 - [x] Accept while in combat, then leave combat: the invite fires
       and a print confirms it. (confirmed.)

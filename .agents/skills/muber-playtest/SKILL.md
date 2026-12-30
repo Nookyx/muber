@@ -87,10 +87,11 @@ with the user if a session suggests it changed):
   legs.
 - Everything else - window UI, tabs, minimap button, status indicator,
   filters, empty states, icon probes - is testable on A alone, out of combat.
-- Client C: a non-Mage trial character the user can create for the
-  non-Mage rider legs. Its display name is not recorded yet: when a
-  full playtest is requested, ask the user for the character's name
-  before writing steps that seed rows for it; do not assume one.
+- Client B (current non-Mage round): Humpdy Dumpdy, a non-Mage trial
+  character, for the non-Mage rider legs. Seed rows for B name
+  `Humpdy Dumpdy`; incoming rows on A name the rider as
+  `Humpdy Dumpdy`. If B is logged in as a different character, ask
+  the user for the current name before writing seed steps.
 
 Never propose a step the constraints block without saying why it is blocked.
 
