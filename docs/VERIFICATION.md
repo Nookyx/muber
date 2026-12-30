@@ -505,3 +505,20 @@ Noken Token. Each leg needs a fresh seeded request.
 - [x] Settings: the auto-invite row appears for a Mage on Classic
       and Modern and every theme, and Settings scrolls with the
       footer reachable. (confirmed.)
+
+## 36. Context-menu Invite and Find name-only right-click (MUB-157, pending in-game)
+
+On A with the seed build: open Find and right-click a driver's name,
+then pick Whisper and Invite in turn; right-click elsewhere on the
+row (zone, portal cell, note, rating) and confirm nothing opens.
+Repeat on a Favorite's name and on a seeded incoming request's rider
+name on Offer Rides.
+
+- [ ] Find: right-clicking the name opens Whisper and Invite; Whisper
+      preps the listing's whisper address; Invite attempts the invite
+      for the driver's `First Last` name (chat print and any client
+      invite line name it, not a concatenated or hyphenated form).
+      Right-clicking outside the name opens no menu; left click still
+      selects the driver.
+- [ ] Favorites and Offer Rides: right-clicking the name opens the
+      same two entries, and Invite attempts the `First Last` name.
