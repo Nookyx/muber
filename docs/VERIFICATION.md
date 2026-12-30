@@ -94,7 +94,8 @@ Blocked as framed: B as driver needs a learned portal. The accept,
 direct-whisper and invite portion is now provable with roles reversed
 (A as driver accepting a seeded incoming request naming Noken Token;
 see section 35); the portal-open legs still need a driver with a
-learned portal.
+learned portal. The Find filter-row geometry and city-filter narrowing
+legs below are testable on A alone with seeded listings (`/muber seed`).
 
 - [ ] B offers portals ("Start offering" on the Offer Rides tab, at least one
       destination checked, a price set).
@@ -167,10 +168,11 @@ request leg below stays blocked as framed.
 
 - [ ] MUB-25 direct whisper on request: when A requests a portal, A's client
       sends the driver a short friendly direct whisper naming the destination
-      and the price A will pay: "Hey, a Muber ride to Stormwind, please? 1g."
-      It arrives as a normal whisper from A. Blocked with a real driver:
-      B has no learned portal to offer from, and a seeded fictional driver
-      produces a not-found line, not an arrival.
+      and the price A will pay: "Hey, a Muber ride to Orgrimmar, please? 1g."
+      Testable now: seed a listing named "Noken Token" on A (ORG, 1g),
+      request it from the Find tab, and confirm the whisper arrives on B.
+      The addon request itself is refused by B (not a Mage), which does
+      not affect the direct whisper.
 - [x] MUB-26 direct whisper on accept: accepting the seeded incoming
       request naming Noken Token, A's client sends B a short friendly
       direct whisper naming the destination, eats and total. Confirm by
@@ -209,10 +211,11 @@ the item numbers below keep their originals with the gap.
    in the Note column.
 6. MUB-32 payment confirmation (needs a real ride payment): when a driver's
    gold arrives (a money delta matched to a booking), the rider auto-sends a
-   direct-whisper thank-you. Unmatched money deltas stay silent.
-   Blocked: trial accounts cannot trade, so no real payment can ever
-   reach the driver from B. Offline tests stand until a non-trial
-   second account is available.
+   direct-whisper thank-you. The positive leg is blocked: trial accounts
+   cannot trade, so no real payment can ever reach the driver from B.
+   The negative leg is testable on A alone: with no Accepted incoming
+   ride, gain gold (quest turn-in) and confirm no thank-you whisper or
+   print appears.
 7. Regression sweep: Find tab list still scrolls (the viewport shrank to
    make room for the note line); the empty state stays centered; no new Lua
    errors on load, scan, or tab switches.
@@ -332,8 +335,9 @@ no portal spells. Every item below was implemented and proven offline
 4. MUB-100 (W-10) incoming throttle and claimed price. The local leg
    (seeded incoming rows show the claimed price, accepting one never
    enforces payment) is confirmed. The per-sender throttle sub-leg is
-   testable with roles reversed: A sends repeated requests to B (A->B
-   addon traffic works) and B's incoming throttle is observed on B.
+   blocked: B refuses incoming requests before the throttle is
+   reached (not a Mage, so "Driver is offline"), so no request ever
+   reaches B's throttle; it needs an offering driver.
 5. MUB-101 (W-11) addon-whisper listing TTL. Blocked: an addon-whisper-delivered
    listing must stay requestable for 660s while a channel listing
    expires at 150s, and a whisper-delivered listing needs an offering
@@ -342,17 +346,17 @@ no portal spells. Every item below was implemented and proven offline
 
 ## 29. Cancel and session expiry (MUB-138, pending in-game)
 
-- [ ] Rider cancels a pending request from the Find tab: the driver's
-      pending row disappears and the rider's latest request reads
-      `Cancelled`. Testable with roles reversed (A as rider, B as
-      driver: A->B cancel packet arrives); the driver-row disappearance
-      on B needs a request that arrived on B, which a seeded outgoing
-      row alone does not create.
-- [x] Driver cancels an accepted ride from Offer Rides: driver side
+- [ ] Rider cancels a pending request from the Find tab: the rider's
+      latest request reads `Cancelled`. Testable on A alone: after
+      `/muber seed`, cancel the seeded Pending outgoing row; the row
+      flips on send. The driver's pending row disappearing still
+      needs a request that actually arrived on the driver, which
+      needs a B->A addon packet.
+- [ ] Driver cancels an accepted ride from Offer Rides: driver side
       confirmed (cancel print, direct whisper to the rider). B's
-      outgoing row reading `Cancelled` stays blocked: B never has a
-      real outgoing request to A, because B->A addon packets are
-      dropped; a seeded incoming row on A creates no row on B.
+      outgoing row reading `Cancelled` is testable now: seed an
+      Accepted outgoing row for Tinks Ashbourne on B, accept a seeded
+      incoming request naming Noken Token on A, then Cancel on A.
 - [x] An unanswered request expires during the session (about five
       minutes) without a `/reload`: the rider gets a chat line, the
       driver's pending row disappears.
@@ -364,12 +368,18 @@ no portal spells. Every item below was implemented and proven offline
       and both Cancel and Request again hide. Cancel shows briefly
       while the request is genuinely Pending, then hides when the
       not-found line arrives; that brief show is accepted behavior.
+- [x] Duplicate-pending refusal: a second request to the same driver
+      and destination prints "You already have a pending request ..."
+      and sends nothing. (observed during the MUB-100 throttle probe.)
 - [ ] Two-client offline legs: request from a live driver, then the
       driver runs `/muber off` - the listing drops, the rider gets the
       "stopped offering portals" line, but the request stays `Pending`
-      with Cancel available. A second request to the same driver and
-      destination prints the already-pending refusal. After a decline,
-      Request again appears and re-sends.
+      with Cancel available. Blocked: the driver's withdrawal packet
+      never reaches the rider (B->A addon traffic is dropped), and
+      neither client can offer a listing.
+- [ ] Request again after a decline: seed a Declined outgoing row on
+      A with its listing present (`/muber seed`), click Request again
+      and confirm a fresh request goes out.
 - [ ] Rune-pause reason: with a request `Pending` to a live driver,
       spend their last Rune of Portals - the rider gets the "paused
       offering: out of Runes of Portals" line, the listing drops, and
@@ -407,11 +417,15 @@ the single-client legs cover the guard itself.
 
 ## 31. Ride completion and Paid/Unpaid markers (MUB-139, pending in-game)
 
-- [x] Driver clicks Complete on an accepted ride in Offer Rides:
+- [ ] Driver clicks Complete on an accepted ride in Offer Rides:
       driver side confirmed (row leaves the active list). B's outgoing
-      row reading `Completed` with a rate row stays blocked for the
-      same reason as section 29: B never has a real outgoing request
-      to A.
+      row reading `Completed` with a rate row is testable now: seed an
+      Accepted outgoing row for Tinks Ashbourne on B, accept a seeded
+      incoming request naming Noken Token on A, then Complete on A.
+- [ ] Driver rates the rider (MUB-144): after completing, use the
+      Rate menu on the Completed row and pick a star; with the same
+      seeded B outgoing row, B hears "Tinks Ashbourne rated you <n>/5."
+      and the row marks reviewed.
 - [x] A free (price 0) ride completes with no money change, and its
       row shows no Paid or Unpaid marker.
 - [ ] A paid ride reads Unpaid on the driver's row (confirmed) and
@@ -447,14 +461,15 @@ Combined with section 31: the same seed build carries both features.
       confirm the green checkmark reads centered, shifted slightly left
       of the button's mathematical center. (confirmed)
 - [ ] Turning the response-sound switch off silences both outcomes;
-      turning it back on restores them. Blocked in this setup: the
-      chime only fires when the rider has a live outgoing record, and
-      B never does (B->A addon traffic is dropped, and the request is
-      seeded only on A), so the accept packet is correctly ignored
-      on B. The offline tests carry the A/N round-trip and the
-      toggle. A seeded request also plays no request sound on the
-      driver side, by design: seeding writes the record directly and
-      bypasses the incoming-request path that plays it.
+      turning it back on restores them. Testable now: seed a Pending
+      outgoing row for Tinks Ashbourne on B, then accept a seeded
+      incoming request naming Noken Token on A and listen on B (the
+      chime fires for the live outgoing record). Repeat with the
+      switch off (silent) and back on (chime returns), and once with
+      `/muber decline 1` for the decline kit. A seeded request also
+      plays no request sound on the driver side, by design: seeding
+      writes the record directly and bypasses the incoming-request
+      path that plays it.
 
 ## 35. Auto-invite failures and setting (MUB-156, pending in-game)
 
