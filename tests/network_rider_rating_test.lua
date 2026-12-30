@@ -25,7 +25,7 @@ T.test("a driver rates an accepted rider and the rider folds the rating into rid
     T.settle(world)
 
     T.eq(driver.env.MuberDB.incoming[1].reviewed, true, "the driver's record is marked reviewed")
-    T.eq(driver.env.MuberDB.incoming[1].rating, 5, "the driver's record stores the rating")
+    T.eq(driver.env.MuberDB.incoming[1].rating, nil, "the request-time average is not clobbered by the rating given")
     T.eq(rider.env.MuberDB.outgoing[1].ratedByDriver, true, "the rider's record carries the driver's rating separately")
     T.eq(rider.env.MuberDB.stats.rider.reviewsReceived, 1, "the rider counted the review")
     T.eq(rider.env.MuberDB.stats.rider.reviewPoints, 5, "the rider banked the points")

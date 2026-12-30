@@ -3,6 +3,7 @@
 ## 0.23.0-beta.6
 
 - Driver and rider ratings are now independent: one side rating the other no longer blocks the other side from rating back on the same ride.
+- Offer Rides no longer shows a rider's average as a whole number after you rate them; the average shown stays the one from their request.
 
 ## 0.23.0-beta.5
 
