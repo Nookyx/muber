@@ -8,7 +8,7 @@
 
 ## 0.23.0-beta.5
 
-- Right-clicking a name on Find, Offer Rides, or Favorites now offers Whisper and Invite, and Invite sends the party invite to that character by their full name. On Find the right-click now works on the mage name only, like the other tabs, instead of the whole row.
+- Right-clicking a name on Request a Ride, Offer Rides, or Favorites now offers Whisper and Invite, and Invite sends the party invite to that character by their full name. On Request a Ride the right-click now works on the mage name only, like the other tabs, instead of the whole row.
 
 ## 0.23.0-beta.4
 
@@ -54,10 +54,10 @@
 - Ratings now use the Auction House star: a filled gold star beside a score, and a grey outline star where there is no rating yet, including when rating a driver after a ride and in Statistics. The stars in the rating prompt are a little smaller and sit centred on the label, and a favorite's score sits centred on its star.
 - The remove icon on Favorites rows now uses the same close mark as the rest of the game, tinted red.
 - Offer Rides rows now pitch evenly, and the Driver note row sits inside the offer form's background box on every appearance.
-- Find and Favorites no longer carry a "Search" label; the search box sits right after the previous control.
+- Request a Ride and Favorites no longer carry a "Search" label; the search box sits right after the previous control.
 - In Statistics, average price earned uses a different coin icon from gold earned and gold spent.
 - In Settings, the Diagnostics section sits closer to the section above it, and the background box on Modern ends well above the window's bottom edge.
-- The Find and Favorites search boxes now look like the game's own search fields, with a magnifying glass, a placeholder inside the box, and a round x that clears the search as you type.
+- The Request a Ride and Favorites search boxes now look like the game's own search fields, with a magnifying glass, a placeholder inside the box, and a round x that clears the search as you type.
 
 ## 0.20.1-beta.17
 
@@ -104,15 +104,15 @@
 ## 0.20.1-beta.9
 
 - On the Statistics tab, characters that cannot offer portals now see only your rider history, stretched across the whole tab, instead of a driver section that would always stay at zero.
-- Accepted rides stay on My Portals, grouped by destination, so you can see who you have promised a portal to and cast for the right city.
+- Accepted rides stay on Offer Rides, grouped by destination, so you can see who you have promised a portal to and cast for the right city.
 - Each accepted ride shows the price to be paid and any Muber Eats booked for it, so you know what to bring and what it earns.
 - Muber Eats prices are quoted when a rider requests, so a pending request keeps the total the rider was promised even if you retune eats prices before accepting.
-- The My Portals request list now scrolls, so every pending and accepted ride is reachable instead of hiding behind a "+N more" line.
+- The Offer Rides request list now scrolls, so every pending and accepted ride is reachable instead of hiding behind a "+N more" line.
 - Seeded pending requests now quote eats prices the same way live requests do, so playtest rows also hold their totals when prices change.
 
 ## 0.20.1-beta.8
 
-- You will see a new portal swirl in the addon list, in the window title bar, on the minimap button, and on the My Portals tab.
+- You will see a new portal swirl in the addon list, in the window title bar, on the minimap button, and on the Offer Rides tab.
 - The title-bar icon in the Classic appearance and the minimap button are a little smaller, so they sit comfortably in their header and ring.
 
 ## 0.20.1-beta.7
@@ -128,7 +128,7 @@
 ## 0.20.1-beta.5
 
 - Removed the accept chime: accepting a request is silent now. The incoming-request chime (Settings request-sound kit) is unchanged.
-- Internal: no other behavior change. The Find tab's driver rows and request panel were split into their own modules behind the same UI methods. No wire or saved-variable change.
+- Internal: no other behavior change. The Request a Ride tab's driver rows and request panel were split into their own modules behind the same UI methods. No wire or saved-variable change.
 
 ## 0.20.1-beta.4
 
@@ -164,17 +164,17 @@
 
 ## 0.19.0-beta.25
 
-- fix round: the Find rate label now measures its text with `GetStringWidth`, so the stars hug the text for both short and 25-character names instead of over-reserving with a flat per-character pitch. The Statistics Ride History block shows the latest 10 entries under a heading that says so, in a taller Modern card that no longer clips the last row.
+- fix round: the Request a Ride rate label now measures its text with `GetStringWidth`, so the stars hug the text for both short and 25-character names instead of over-reserving with a flat per-character pitch. The Statistics Ride History block shows the latest 10 entries under a heading that says so, in a taller Modern card that no longer clips the last row.
 - Combat window behavior: the window now closes in combat (hiding a plain frame is not a protected call), while opening in combat defers to combat end with a chat line. No wire or saved-variable change.
 
 ## 0.19.0-beta.24
 
 - fix round: the 25-character rate label no longer clips. Its character pitch rises from 7.5px to 10px (the 12px FRIZQT capital advance), and the seed's short rating driver is now a valid first+last name ("Al Bo"). Seed builds only: the ride history now plants twenty outgoing rides (reviewed or declined history behind the three rateable ones) so Statistics renders a full block, and the seeded "Freyja Frost" listing is renamed ("Tove Lind"). No wire or saved-variable change.
-- feature: changing a Find filter (search, city, price, rating or here-only) now clears the current selection when the selected driver leaves the filtered list, keeping it when the driver still fits.
+- feature: changing a Request a Ride filter (search, city, price, rating or here-only) now clears the current selection when the selected driver leaves the filtered list, keeping it when the driver still fits.
 
 ## 0.19.0-beta.23
 
-- fix round: the Find rate row no longer crashes on refresh. The stars and "Rated" label were positioned from a `.width` field that only exists in the test harness; they now use the width just computed for the label text, and `tools/check.lua` gained a check banning direct `.width`/`.height` field reads in runtime code. UI-only; no wire or saved-variable change.
+- fix round: the Request a Ride rate row no longer crashes on refresh. The stars and "Rated" label were positioned from a `.width` field that only exists in the test harness; they now use the width just computed for the label text, and `tools/check.lua` gained a check banning direct `.width`/`.height` field reads in runtime code. UI-only; no wire or saved-variable change.
 
 ## 0.19.0-beta.22
 
@@ -186,11 +186,11 @@
 
 ## 0.19.0-beta.20
 
-- fix round: the Find rate label no longer wraps. Its width is computed from the actual text length (7px per character) with wrapping disabled, and the five stars reposition from that width, so the row stays one clean line "Rate <driver>: <stars>" hugging short names and shifting right only as far as long names need. The seed's first two Accepted rides now use a short name ("Al") and a maximum-length 12-character name ("Qwertyuiop12") to verify both ends in game. UI-only; no wire or saved-variable change.
+- fix round: the Request a Ride rate label no longer wraps. Its width is computed from the actual text length (7px per character) with wrapping disabled, and the five stars reposition from that width, so the row stays one clean line "Rate <driver>: <stars>" hugging short names and shifting right only as far as long names need. The seed's first two Accepted rides now use a short name ("Al") and a maximum-length 12-character name ("Qwertyuiop12") to verify both ends in game. UI-only; no wire or saved-variable change.
 
 ## 0.19.0-beta.19
 
-- fix round: the "Driver note" label on My Portals is white instead of the gold-by-default font object. The playtest seed now plants three Accepted unrated rides (Seed Mages 2, 3 and 4) ahead of the Pending one, so rating them in game exercises the offline-drop advance: each artificial driver is unreachable, so each rating prints the offline line and the queue moves to the next. Seed-build only; no wire or saved-variable change.
+- fix round: the "Driver note" label on Offer Rides is white instead of the gold-by-default font object. The playtest seed now plants three Accepted unrated rides (Seed Mages 2, 3 and 4) ahead of the Pending one, so rating them in game exercises the offline-drop advance: each artificial driver is unreachable, so each rating prints the offline line and the queue moves to the next. Seed-build only; no wire or saved-variable change.
 
 ## 0.19.0-beta.18
 
@@ -198,7 +198,7 @@
 
 ## 0.19.0-beta.17
 
-- fix round: the Find rate row now names the driver the stars will rate ("Rate <driver>:"), advancing newest-first through several Accepted unrated rides, and the "Rated N/5" state reads the newest reviewed ride instead of hiding behind a newer Pending request. UI-only; no wire or saved-variable change.
+- fix round: the Request a Ride rate row now names the driver the stars will rate ("Rate <driver>:"), advancing newest-first through several Accepted unrated rides, and the "Rated N/5" state reads the newest reviewed ride instead of hiding behind a newer Pending request. UI-only; no wire or saved-variable change.
 
 ## 0.19.0-beta.16
 
@@ -206,27 +206,27 @@
 
 ## 0.19.0-beta.15
 
-- fix round: the two "Default price" labels on My Portals use the standard white font object instead of the gold-by-default one; a Classic Find build after a Modern build no longer inherits the Modern portal/Muber Eats row top (a file-local state leak that pushed the selection above the Classic request box); Settings leaves an 8px gap between the Connect/Disconnect button and the status lines, and the installed-version line sits above the grey presence footer. UI-only; no wire or saved-variable change.
+- fix round: the two "Default price" labels on Offer Rides use the standard white font object instead of the gold-by-default one; a Classic Request a Ride build after a Modern build no longer inherits the Modern portal/Muber Eats row top (a file-local state leak that pushed the selection above the Classic request box); Settings leaves an 8px gap between the Connect/Disconnect button and the status lines, and the installed-version line sits above the grey presence footer. UI-only; no wire or saved-variable change.
 
 ## 0.19.0-beta.14
 
-- fix round: enabled Modern buttons now use the dimmed-base fill with contrast text (Accent dimmed for primaries, Surface dimmed for secondaries) and hover/pushed tints toward the Accent, while the disabled state becomes a distinct ghost: translucent Border fill, Dim text and a dimmed outline, so enabled and disabled can never be mistaken for each other. The My Portals Modern card widens to x 8..1244 so the header divider and row holders end inside it and the portal icons clear the left border. UI-only; no wire or saved-variable change.
+- fix round: enabled Modern buttons now use the dimmed-base fill with contrast text (Accent dimmed for primaries, Surface dimmed for secondaries) and hover/pushed tints toward the Accent, while the disabled state becomes a distinct ghost: translucent Border fill, Dim text and a dimmed outline, so enabled and disabled can never be mistaken for each other. The Offer Rides Modern card widens to x 8..1244 so the header divider and row holders end inside it and the portal icons clear the left border. UI-only; no wire or saved-variable change.
 
 ## 0.19.0-beta.13
 
-- fix round: the Modern Settings card now starts above the Network heading and the My Portals card covers the Portal/Muber Eats headings, their divider and the first icon row (both card tops had a sign error that placed them below the content they frame); every Modern button carries a 1px Border outline so it delineates against the window background as well as card fills; primary buttons pick a black or white label by Accent luminance instead of a fixed white, and the disabled state dims the button's own base color with contrast text; Accept/Decline are 16px tall inside their 22px request rows. UI-only; no wire or saved-variable change.
+- fix round: the Modern Settings card now starts above the Network heading and the Offer Rides card covers the Portal/Muber Eats headings, their divider and the first icon row (both card tops had a sign error that placed them below the content they frame); every Modern button carries a 1px Border outline so it delineates against the window background as well as card fills; primary buttons pick a black or white label by Accent luminance instead of a fixed white, and the disabled state dims the button's own base color with contrast text; Accept/Decline are 16px tall inside their 22px request rows. UI-only; no wire or saved-variable change.
 
 ## 0.19.0-beta.12
 
-- fix round: Modern Find rows now use the Classic 30px pitch and 26px height with a taller viewport (10 full rows, the most that fits above the request card), and the list width shrinks so the scrollbar stays inside the window; Modern secondary buttons use the darker Surface fill so Accept/Decline and Connect/Disconnect read as buttons on card fills; the Modern Settings card gets 20px above the Network heading and clears the version label at the bottom; Modern Statistics "Per city" subheaders align with the divider. UI-only; no wire or saved-variable change.
+- fix round: Modern Request a Ride rows now use the Classic 30px pitch and 26px height with a taller viewport (10 full rows, the most that fits above the request card), and the list width shrinks so the scrollbar stays inside the window; Modern secondary buttons use the darker Surface fill so Accept/Decline and Connect/Disconnect read as buttons on card fills; the Modern Settings card gets 20px above the Network heading and clears the version label at the bottom; Modern Statistics "Per city" subheaders align with the divider. UI-only; no wire or saved-variable change.
 
 ## 0.19.0-beta.11
 
-- fix round: Modern Settings is one card for the whole tab with the section headers inside it and no inter-section dividers; the Connect/Disconnect toggle moves from the header into the Settings Network section in both appearances (the header bubble is now status-only); the Modern title is vertically centered in the header bar; disabled Modern buttons dim their texture and label instead of looking enabled; Modern Favorites rows use the remove icon like Classic; Modern Statistics rows and dividers align on one vertical line; the Find request card shrinks so the manual note no longer clamps against it; the My Portals Modern card gets clear top padding over the headings. UI-only; no wire or saved-variable change.
+- fix round: Modern Settings is one card for the whole tab with the section headers inside it and no inter-section dividers; the Connect/Disconnect toggle moves from the header into the Settings Network section in both appearances (the header bubble is now status-only); the Modern title is vertically centered in the header bar; disabled Modern buttons dim their texture and label instead of looking enabled; Modern Favorites rows use the remove icon like Classic; Modern Statistics rows and dividers align on one vertical line; the Request a Ride request card shrinks so the manual note no longer clamps against it; the Offer Rides Modern card gets clear top padding over the headings. UI-only; no wire or saved-variable change.
 
 ## 0.19.0-beta.10
 
-- fix round: Modern button labels render again (plain buttons now get a font object via `SetNormalFontObject`); the title and dungeon swirl share one placement inside the window in both appearances; the Classic header bubble is borderless and fits the 24px title band, and the Connect/Disconnect button anchors by its right edge to the bubble instead of running off the window. The My Portals Modern card now covers the header divider and stops above the window bottom, and Modern Settings regains filled section cards. UI-only; no wire or saved-variable change.
+- fix round: Modern button labels render again (plain buttons now get a font object via `SetNormalFontObject`); the title and dungeon swirl share one placement inside the window in both appearances; the Classic header bubble is borderless and fits the 24px title band, and the Connect/Disconnect button anchors by its right edge to the bubble instead of running off the window. The Offer Rides Modern card now covers the header divider and stops above the window bottom, and Modern Settings regains filled section cards. UI-only; no wire or saved-variable change.
 
 ## 0.19.0-beta.9
 
@@ -235,7 +235,7 @@
 ## 0.19.0-beta.8
 
 - fix round: Appearance "Default" is now "Classic" and Theme "Classic" is now "Default" (the default combination is Classic appearance with Default theme); Theme "High Contrast" is now "Dark" and the old Dark palette is removed. Saved names migrate on load; a saved "Dark" now reads the High Contrast tokens. No wire change.
-- fix round: one status bubble in the top-right header in both appearances (presence dot inside, "Connected (N drivers)" / "Disconnected" / "Paused"), with the Connect/Disconnect button beside it on every tab; the duplicated Find status row is gone. Modern button text now renders (colored after SetText, when the button creates its label), Modern headers are gold again, stray Modern dividers are removed, and the Find/Favorites/Portals/Statistics Modern geometry now matches Classic pitches and keeps its boxes and dividers inside their cards. UI-only; no wire change.
+- fix round: one status bubble in the top-right header in both appearances (presence dot inside, "Connected (N drivers)" / "Disconnected" / "Paused"), with the Connect/Disconnect button beside it on every tab; the duplicated Request a Ride status row is gone. Modern button text now renders (colored after SetText, when the button creates its label), Modern headers are gold again, stray Modern dividers are removed, and the Request a Ride/Favorites/Offer Rides/Statistics Modern geometry now matches Classic pitches and keeps its boxes and dividers inside their cards. UI-only; no wire change.
 
 ## 0.19.0-beta.7
 
@@ -243,7 +243,7 @@
 
 ## 0.19.0-beta.5
 
-- fix round: Modern buttons now show their labels (secondary flat buttons, tab labels and the status pill color their text from the theme), the Find driver line and Request Portal button sit inside the request card, the Statistics ride-history header sits inside its card, and the My Portals free check aligns with the default-price row. UI-only; no wire change.
+- fix round: Modern buttons now show their labels (secondary flat buttons, tab labels and the status pill color their text from the theme), the Request a Ride driver line and Request Portal button sit inside the request card, the Statistics ride-history header sits inside its card, and the Offer Rides free check aligns with the default-price row. UI-only; no wire change.
 - : the Light theme is removed and Classic is restored with its original pre-rename palette (full-brightness frame art, original panel and row fill alphas), so Default appearance with Classic reads like the pre- window. Saved Light becomes Classic; saved pre-rename Classic stays Dark. No wire change.
 
 ## 0.19.0-beta.4
@@ -256,7 +256,7 @@
 
 ## 0.19.0-beta.2
 
-- Phase 2: Appearance Modern now restyles the whole window in Standard layout: a flat surface shell with a header bar, a read-only status pill mirroring the Find status row, flat buttons and raised cards, uppercase Accent headers, and a three-band Find filter stack with 36px rows; Favorites, My Portals, Statistics and Settings take their Modern geometry too. The Dark theme is darkened so Dark and Light read as opposites instead of two shades of the same art. No wire or saved-variable change; Layout is still Standard only, other layout values rebuild with the Standard arrangement for now.
+- Phase 2: Appearance Modern now restyles the whole window in Standard layout: a flat surface shell with a header bar, a read-only status pill mirroring the Request a Ride status row, flat buttons and raised cards, uppercase Accent headers, and a three-band Request a Ride filter stack with 36px rows; Favorites, Offer Rides, Statistics and Settings take their Modern geometry too. The Dark theme is darkened so Dark and Light read as opposites instead of two shades of the same art. No wire or saved-variable change; Layout is still Standard only, other layout values rebuild with the Standard arrangement for now.
 
 ## 0.19.0-beta.1
 
@@ -275,11 +275,11 @@
 
 ## 0.18.0-beta.8
 
-- feedback round : the Find Zone column tightens from 210 to 200px, the portal cells shift to 448, and the cell price gap narrows from 4 to 2px. UI-only; no wire or saved-variable change.
+- feedback round : the Request a Ride Zone column tightens from 210 to 200px, the portal cells shift to 448, and the cell price gap narrows from 4 to 2px. UI-only; no wire or saved-variable change.
 - feedback round : the request Accept button sits at the worst-case row width (610px) instead of 620, so the buttons hug the longest possible request. UI-only.
 - feedback round : the Muber Eats default price box and free checkbox move right so the "Default price" label and the green FREE marker no longer overlap them. UI-only.
 - The Favorites zone line widens to the name column width so zone names stay on one line.
-- The playtest seed set grows from 5 to 14 listings so the Find list scrolls in playtests . Seed builds only; no wire or saved-variable change.
+- The playtest seed set grows from 5 to 14 listings so the Request a Ride list scrolls in playtests . Seed builds only; no wire or saved-variable change.
 
 ## 0.18.0-beta.7
 
@@ -292,34 +292,34 @@
 
 ## 0.18.0-beta.5
 
-- feedback round : the Find Zone column is sized for a 32-char zone name ("Stranglethorn Vale" no longer barely fits) and the Note column tightens. UI-only; no wire or saved-variable change.
+- feedback round : the Request a Ride Zone column is sized for a 32-char zone name ("Stranglethorn Vale" no longer barely fits) and the Note column tightens. UI-only; no wire or saved-variable change.
 - The rune motif is hidden : the build and theme tokens stay in place for future use, but the window no longer draws it. UI-only; no wire or saved-variable change.
 - Requests show a green FREE instead of a golden 0g, and each requested food/water shows its price (gold or FREE) . UI-only; no wire or saved-variable change.
-- My Portals: a 0 default price shows FREE instead of the golden "g"; checking "Free portals" sets the default price field to 0 and restores it on uncheck; Muber Eats gains a default price and a matching "Free Muber Eats" checkbox . Empty Muber Eats price boxes now fall back to the eats default instead of reading free. Additive saved-variable fields (schema 20); wire shape unchanged.
+- Offer Rides: a 0 default price shows FREE instead of the golden "g"; checking "Free portals" sets the default price field to 0 and restores it on uncheck; Muber Eats gains a default price and a matching "Free Muber Eats" checkbox . Empty Muber Eats price boxes now fall back to the eats default instead of reading free. Additive saved-variable fields (schema 20); wire shape unchanged.
 - The playtest seed lines are generated by `tools/seedlines.lua` and linted by `tools/check.lua` (byte-equality with the skill file plus sandbox execution) .
 ## 0.18.0-beta.4
 
-- feedback round (): the Request Portal button stays hidden until a driver is selected; the Find table columns reclaim space so the "No rating" text and the Favorite header no longer clip and notes stay on one line; the rune background now draws above the window art at 0.30 alpha in every theme. UI-only; no wire or saved-variable change.
-- My Portals offer rows : a price of 0 shows FREE in place of the "g" suffix (the box stays editable and never dims), and the food/water and default-price inputs align on the row centre with their checkboxes. UI-only; no wire or saved-variable change.
+- feedback round (): the Request Portal button stays hidden until a driver is selected; the Request a Ride table columns reclaim space so the "No rating" text and the Favorite header no longer clip and notes stay on one line; the rune background now draws above the window art at 0.30 alpha in every theme. UI-only; no wire or saved-variable change.
+- Offer Rides offer rows : a price of 0 shows FREE in place of the "g" suffix (the box stays editable and never dims), and the food/water and default-price inputs align on the row centre with their checkboxes. UI-only; no wire or saved-variable change.
 - The Favorites tab gains a filter row : search by character name, Online only, Offering only, and a Rating select. UI-only; no wire or saved-variable change.
 - The playtest seed lines are linted by `tools/check.lua` .
 - The Main Frame header row carries the dungeon swirl icon in front of the "Muber - Mage Uber" title . UI-only; no wire or saved-variable change.
 
 ## 0.18.0-beta.3
 
-- Find request box feedback round : the Muber Eats column sits directly right of the portal rows, the Request Portal button rides the driver line at the top of the box, a driver offering neither Food nor Water gets a "No Food/Water offered" note, and the Latest request and rate-the-ride rows sit clear below the portal rows. Picking a city filter preselects that city whether the filter or the driver is chosen first. Driver rows now select on any left click (including city icons); right-clicking a row opens a Whisper context menu. Ratings show the average only, with no ride count. UI-only; no wire or saved-variable change.
+- Request a Ride request box feedback round : the Muber Eats column sits directly right of the portal rows, the Request Portal button rides the driver line at the top of the box, a driver offering neither Food nor Water gets a "No Food/Water offered" note, and the Latest request and rate-the-ride rows sit clear below the portal rows. Picking a city filter preselects that city whether the filter or the driver is chosen first. Driver rows now select on any left click (including city icons); right-clicking a row opens a Whisper context menu. Ratings show the average only, with no ride count. UI-only; no wire or saved-variable change.
 - The available mages table now shows Food and Water as icon-plus-price cells in the Portals column, packed after the offered portals . The Note, Rating and Favorite columns shift right to make room; notes still render in full. UI-only; no wire or saved-variable change.
 - The rune background motif fades in at 0.30 alpha in every theme, including Classic . UI-only; no wire or saved-variable change.
 
 ## 0.18.0-beta.2
 
-- The Find request box is now a two-column checkbox list : portals run top to down under a gold "Portal" heading as `<checkbox> <icon> <City> (<price>g/FREE)`, Food and Water run the same way under a gold "Muber Eats" heading, split by a vertical hairline. Checking a portal deselects the others, and the Request Portal button stays visible but disabled until a portal is checked (food and water alone never enable it). Portals start unchecked for each driver. UI-only; no wire or saved-variable change.
+- The Request a Ride request box is now a two-column checkbox list : portals run top to down under a gold "Portal" heading as `<checkbox> <icon> <City> (<price>g/FREE)`, Food and Water run the same way under a gold "Muber Eats" heading, split by a vertical hairline. Checking a portal deselects the others, and the Request Portal button stays visible but disabled until a portal is checked (food and water alone never enable it). Portals start unchecked for each driver. UI-only; no wire or saved-variable change.
 
 ## 0.18.0-beta.1
 
 - Classic data rows now backfill with a dark neutral at the same alpha the other themes use, instead of bare text . Only the rune layer stays transparent in Classic. UI-only; no wire or saved-variable change.
 - "Request again" now hides when the driver leaves the offering list entirely (not-found drop, goodbye, prune), not just when their listing is filtered or expired . UI-only; no wire or saved-variable change.
-- The Find search filters as you type instead of only on Enter or focus loss . The search text is still session-only and never saved.
+- The Request a Ride search filters as you type instead of only on Enter or focus loss . The search text is still session-only and never saved.
 - The request box packs the Muber Eats checks left like the portal choices (a lone water check takes the first slot), destination buttons carry their portal code beside the icon, and the Request Portal button shifts right of the widened row. UI-only; no wire or saved-variable change.
 
 ## 0.17.0-beta.11
@@ -330,14 +330,14 @@
 ## 0.17.0-beta.10
 
 - The Settings "Theme" label now centers vertically on its dropdown , and section headings get more breathing room above and sit closer to their first row. Control-plus-label centering is now a midpoint-anchor rule in the project layout rules.
-- Fixed the My Portals status line showing stray hex digits: a theme token carried eight hex digits instead of six, so a color code leaked . The line now reads "Portal Service:".
-- The "Usual price: ... (n drivers)" line is removed entirely, along with its benchmark calculation, and the My Portals "Accept all" button is gone; requests are accepted one at a time . UI-only; no wire or saved-variable change.
+- Fixed the Offer Rides status line showing stray hex digits: a theme token carried eight hex digits instead of six, so a color code leaked . The line now reads "Portal Service:".
+- The "Usual price: ... (n drivers)" line is removed entirely, along with its benchmark calculation, and the Offer Rides "Accept all" button is gone; requests are accepted one at a time . UI-only; no wire or saved-variable change.
 
 ## 0.17.0-beta.9
 
-- All dropdowns now save what you pick : the sound picker, theme picker and Find filters kept reverting to the default because the menu callback was treated as a method call; picks now stick and the button label follows.
-- The Find search box is no longer saved between sessions , the city filter row reads "Filters:", the search field reads "Search", and the Rating dropdown gains a label.
-- My Portals moves the portal and Muber Eats block down 48px to free room for twelve request rows instead of ten, and the Offer/Price column headings are unclamped. Settings gains a Theme label centered on its dropdown and uniform 28px spacing between section headings and their rows. UI-only; no wire or saved-variable change (a leftover saved search string is ignored).
+- All dropdowns now save what you pick : the sound picker, theme picker and Request a Ride filters kept reverting to the default because the menu callback was treated as a method call; picks now stick and the button label follows.
+- The Request a Ride search box is no longer saved between sessions , the city filter row reads "Filters:", the search field reads "Search", and the Rating dropdown gains a label.
+- Offer Rides moves the portal and Muber Eats block down 48px to free room for twelve request rows instead of ten, and the Offer/Price column headings are unclamped. Settings gains a Theme label centered on its dropdown and uniform 28px spacing between section headings and their rows. UI-only; no wire or saved-variable change (a leftover saved search string is ignored).
 
 ## 0.17.0-beta.8
 
@@ -360,23 +360,23 @@
 ## 0.17.0-beta.4
 
 - playtest: theme switching now visibly repaints the window. Dividers, hovers and gold labels read Theme tokens instead of hard-coded literals, so Midnight, Warm Tavern and High Contrast change the whole panel, not only the dropdown. The second grey token (Dim2) is gone; one Dim grey is used everywhere.
-- playtest: all dropdowns (Find price/rating, Settings theme/sound) are rebuilt on Blizzard's surviving primitives - BackdropTemplate backdrop, checkmark rows, FULLSCREEN_DIALOG strata, ESC via UISpecialFrames - and close on select, re-click, click-away and ESC, retaining the value. The UIDropDownMenu API is removed on WoW Forever, so its layout is reproduced rather than called.
-- playtest: the MuberNet status row moves back to the left; Find checkbox labels center on their checkboxes; the search box submits on Enter.
-- playtest: My Portals rows center every element on the row icon (city label, "(unlearned)", Offer check, price, "g"/FREE), the Muber Eats column gains Offer and Price headers, and the away-note preset is removed completely. Settings drops the 202px reservation under the sound picker. UI-only; no wire or saved-variable change.
+- playtest: all dropdowns (Request a Ride price/rating, Settings theme/sound) are rebuilt on Blizzard's surviving primitives - BackdropTemplate backdrop, checkmark rows, FULLSCREEN_DIALOG strata, ESC via UISpecialFrames - and close on select, re-click, click-away and ESC, retaining the value. The UIDropDownMenu API is removed on WoW Forever, so its layout is reproduced rather than called.
+- playtest: the MuberNet status row moves back to the left; Request a Ride checkbox labels center on their checkboxes; the search box submits on Enter.
+- playtest: Offer Rides rows center every element on the row icon (city label, "(unlearned)", Offer check, price, "g"/FREE), the Muber Eats column gains Offer and Price headers, and the away-note preset is removed completely. Settings drops the 202px reservation under the sound picker. UI-only; no wire or saved-variable change.
 
 ## 0.17.0-beta.3
 
-- Removed the "(advertised ...g)" and "(usual ...g)" notes from My Portals request rows, with the underlying customer-usual-price memory (`MuberDB.customerPrices`) and the `advertisedPrice` stamp on incoming requests. The claimed price still shows; the advertised-price concept itself (what a rider pays, the market benchmark) is unchanged. Saved variables: the `customerPrices` root is no longer created; existing saves keep the inert table until overwritten.
+- Removed the "(advertised ...g)" and "(usual ...g)" notes from Offer Rides request rows, with the underlying customer-usual-price memory (`MuberDB.customerPrices`) and the `advertisedPrice` stamp on incoming requests. The claimed price still shows; the advertised-price concept itself (what a rider pays, the market benchmark) is unchanged. Saved variables: the `customerPrices` root is no longer created; existing saves keep the inert table until overwritten.
 - Removed the "On Muber" presence-directory entries from Statistics; the section is now ride history only (plus the "Today" line). UI-only; no wire change.
 - Packet-driven UI refreshes now coalesce through the same 0.2s window as channel events instead of repainting every tab per packet; a burst of presence, beacon, booking and channel packets flushes once. Behavior only; no wire or saved-variable change.
 
 ## 0.17.0-beta.2
 
-- playtest: fixed the Find Lua error when a driver with a market benchmark was selected; the selected-driver line now builds in one pass.
-- playtest: the Find tab returns to a single-row table with its column headers, grouped under "In your zone" and "Elsewhere". Price and rating filters are dropdowns, the search field has a label, and all filters sit in one row. UI-only.
+- playtest: fixed the Request a Ride Lua error when a driver with a market benchmark was selected; the selected-driver line now builds in one pass.
+- playtest: the Request a Ride tab returns to a single-row table with its column headers, grouped under "In your zone" and "Elsewhere". Price and rating filters are dropdowns, the search field has a label, and all filters sit in one row. UI-only.
 - playtest: Favorites rating placeholders no longer wrap or clip, and Unknown zone, unrated ratings and "Not Offering" share one palette grey. UI-only.
 - playtest: the Theme label fits, and picking a theme rebuilds the window live (keeping the Settings tab) instead of waiting for a /reload. UI-only.
-- playtest: the Find status row moves together to the top-right and reads "Connected N drivers"; My Portals shows Requests above the offer form and counts enabled portals in the state line; Settings gains gold section headers with reserved space under the sound picker; Statistics shows acceptance rate and average price earned. UI-only; no wire or saved-variable change.
+- playtest: the Request a Ride status row moves together to the top-right and reads "Connected N drivers"; Offer Rides shows Requests above the offer form and counts enabled portals in the state line; Settings gains gold section headers with reserved space under the sound picker; Statistics shows acceptance rate and average price earned. UI-only; no wire or saved-variable change.
 
 ## 0.17.0-beta.1
 
@@ -385,58 +385,58 @@
 - to : built-in color themes (Classic, Midnight, Warm Tavern, High Contrast) selectable in Settings, plus shared layout tokens with golden-geometry tests. UI-only; no wire change.
 - to : the auto-join switch now gates every automatic join, rider heartbeats rotate past the first 24 names, incoming request bursts throttle per sender, and whisper listings stay requestable for the full whisper TTL. Behavior only.
 - to : payment crediting only matches deltas within 50-150% of the agreed price, preferring the closest booking, and portal row state changes gate on combat. Behavior only.
-- : the Find tab lands on the draft layout: 60px two-line driver cards grouped under "Here now" and "Elsewhere", name/zone search, a price filter, and arrow-key navigation. UI-only.
+- : the Request a Ride tab lands on the draft layout: 60px two-line driver cards grouped under "Here now" and "Elsewhere", name/zone search, a price filter, and arrow-key navigation. UI-only.
 - : a market price benchmark in the request box, batch accept, ride history and an "on Muber now" directory in Statistics, distinct accept and request sounds, and a same-zone-only filter. Behavior only.
-- : each customer's usual price is remembered and flagged when a request departs from it, plus favorites-first and rating filters in Find and a per-day Stats bucket. Saved variables gain `customerPrices` and `statsByDay` roots (no schema bump).
+- : each customer's usual price is remembered and flagged when a request departs from it, plus favorites-first and rating filters in Request a Ride and a per-day Stats bucket. Saved variables gain `customerPrices` and `statsByDay` roots (no schema bump).
 - : rating beacons now carry the review count as field 12, shown beside the average ("4.3 (12 rides)"). Additive wire change; older clients ignore field 12.
-- : an Away-note preset swaps the driver note in one click, and the Find tab can request the latest ride again. Behavior only.
+- : an Away-note preset swaps the driver note in one click, and the Request a Ride tab can request the latest ride again. Behavior only.
 - : heartbeat jitter is drawn once per due time, presence only counts an explicit active flag, and malformed or over-long packets are rejected instead of truncated. Behavior only.
 
 ## 0.16.0-beta.7
 
 - : the request box's golden "Select Portal and optional Services:" label now shows only while a driver is selected, instead of sitting above an empty choice area. UI-only.
 - : the Favorites rows never render blank: an offline driver shows "Unknown" for zone and rating, the name header reads "Mage/Zone", and an online driver without a rating shows a greyed star beside "(no rating)". UI-only.
-- : the My Portals icons re-harmonize to 24px (from 's 28px) with tighter spacing; the row labels, price controls, food/water rows and the note row shift left to match. UI-only.
-- : the Find request box renders a Food/Water price of 0 as the soft-green "FREE" the portal prices use, instead of a plain white "free". UI-only.
+- : the Offer Rides icons re-harmonize to 24px (from 's 28px) with tighter spacing; the row labels, price controls, food/water rows and the note row shift left to match. UI-only.
+- : the Request a Ride request box renders a Food/Water price of 0 as the soft-green "FREE" the portal prices use, instead of a plain white "free". UI-only.
 - : the Rune of Portals count tiers by colour: dusty-rose red at 0, the shared gold at 1-3, white at 4+. UI-only.
 
 ## 0.16.0-beta.6
 
-- : the Find portal cells tighten again (pitch 68 to 62), the tightest spacing that still fits three "FREE" prices. UI-only.
-- : hovering a Find portal icon now shows the city name as a tooltip. UI-only.
-- : clicking a mage name in Find or Favorites opens a whisper with that mage. UI-only.
+- : the Request a Ride portal cells tighten again (pitch 68 to 62), the tightest spacing that still fits three "FREE" prices. UI-only.
+- : hovering a Request a Ride portal icon now shows the city name as a tooltip. UI-only.
+- : clicking a mage name in Request a Ride or Favorites opens a whisper with that mage. UI-only.
 - : the request box gains a golden "Select Portal and optional Services:" row under the mage name, with the box contents shifted down to make room. UI-only.
-- : the Favorites mage name column widens to the Find width so 25-character names no longer truncate; the rating, note and Remove columns shift right with it. UI-only.
+- : the Favorites mage name column widens to the Request a Ride width so 25-character names no longer truncate; the rating, note and Remove columns shift right with it. UI-only.
 - : the Favorites status block is reworked: the online/offline text is gone (the presence dot carries it), the rating moves to the first row and the offering status to the second under a new "Rating/Status" header, and "Not Offering" renders explicitly. UI-only.
-- : the Find city filter buttons carry their portal-code labels (ORG/UC/TB) beside the icons, aligned on the row. UI-only.
-- : the My Portals icons harmonize to one size (28px) with consistent left-alignment and 10px icon-to-label spacing; the Default price and Driver note labels sit on the city-name column and the food/water rows shift right with the wider spacing. UI-only.
+- : the Request a Ride city filter buttons carry their portal-code labels (ORG/UC/TB) beside the icons, aligned on the row. UI-only.
+- : the Offer Rides icons harmonize to one size (28px) with consistent left-alignment and 10px icon-to-label spacing; the Default price and Driver note labels sit on the city-name column and the food/water rows shift right with the wider spacing. UI-only.
 
 ## 0.16.0-beta.5
 
-- : 25-character driver names now render on one line in Find. The name column widens to the real cap and word wrap is off, so max-length names no longer fold onto two lines. UI-only.
-- : the Find and Favorites data cells left-align with their column headers; the rows used to sit right of the headers inside the scroll frame and the Favorites name block further off, and the Favorites favorite icon moves to its column's left edge. UI-only.
-- : the Find portal cells tighten (pitch 76 to 68), removing the dead space between portals. UI-only.
+- : 25-character driver names now render on one line in Request a Ride. The name column widens to the real cap and word wrap is off, so max-length names no longer fold onto two lines. UI-only.
+- : the Request a Ride and Favorites data cells left-align with their column headers; the rows used to sit right of the headers inside the scroll frame and the Favorites name block further off, and the Favorites favorite icon moves to its column's left edge. UI-only.
+- : the Request a Ride portal cells tighten (pitch 76 to 68), removing the dead space between portals. UI-only.
 - : a data change now repaints every tab instead of only the visible one, so no tab shows stale rows until you switch to it. UI-only.
-- : the gold "g" price suffixes in My Portals render in the shared gold instead of white. UI-only.
+- : the gold "g" price suffixes in Offer Rides render in the shared gold instead of white. UI-only.
 - : the driver note and Favorites note fields size to the 48-character cap (360px) instead of running the full tab width; the Favorites Remove column shifts left with the shortened field. UI-only.
-- : the My Portals icon sizes harmonize (portal rows 28px, every other icon 24px) and the Requests separator gains a 6px gap above and below. UI-only.
+- : the Offer Rides icon sizes harmonize (portal rows 28px, every other icon 24px) and the Requests separator gains a 6px gap above and below. UI-only.
 
 ## 0.16.0-beta.4
 
-- : Muber pauses all network traffic inside dungeons, raids and battlegrounds. While paused the client stays joined to MuberNet, the Find tab shows a yellow "Paused - Disabled in Instances" status line instead of the connection state, and traffic resumes automatically on leaving. No wire or schema change.
+- : Muber pauses all network traffic inside dungeons, raids and battlegrounds. While paused the client stays joined to MuberNet, the Request a Ride tab shows a yellow "Paused - Disabled in Instances" status line instead of the connection state, and traffic resumes automatically on leaving. No wire or schema change.
 
 ## 0.16.0-beta.3
 
-- : the Find name column fits Forever's real name cap. The column assumed a 12-character name cap, but character creation caps each name field at 12 letters, so display names reach 25 characters; the column now fits the full 25 and the zone, portal, note and rating columns shift right with it. UI-only.
+- : the Request a Ride name column fits Forever's real name cap. The column assumed a 12-character name cap, but character creation caps each name field at 12 letters, so display names reach 25 characters; the column now fits the full 25 and the zone, portal, note and rating columns shift right with it. UI-only.
 - : the request chime list is reworked. The picker's 29 sounds are replaced with 19 curated classic-era notification kits (party invite, ready check, raid warning, PvP queue, quest complete, map ping and friends); the default stays the party-invite chime and a saved sound outside the new list falls back to it. No wire or schema change.
 
 ## 0.16.0-beta.2
 
 - : the request chime becomes selectable. The Settings tab (Mages) gains a sound picker with 29 in-game sounds and a Play audition button; the pick persists per character and the new-request chime plays it. Saved-variables impact: schema 19 (new `settings.requestSoundKit`); no wire change.
-- : the Find columns rebalance so driver notes never truncate. The name column fits the 12-character name cap, the note column widens to the 48-character wire cap, and the portal and rating columns tighten against it. UI-only.
-- : the Find filter row (Filter label, All and the city buttons) left-aligns with the table headers instead of indented. UI-only.
-- : the Find Connect/Disconnect button keeps its connected-state position when the status reads "Disconnected", so it no longer jumps between states. UI-only.
-- : the My Portals request rows centre their text and Accept/Decline buttons on the 22px row inside the hover highlight. UI-only.
+- : the Request a Ride columns rebalance so driver notes never truncate. The name column fits the 12-character name cap, the note column widens to the 48-character wire cap, and the portal and rating columns tighten against it. UI-only.
+- : the Request a Ride filter row (Filter label, All and the city buttons) left-aligns with the table headers instead of indented. UI-only.
+- : the Request a Ride Connect/Disconnect button keeps its connected-state position when the status reads "Disconnected", so it no longer jumps between states. UI-only.
+- : the Offer Rides request rows centre their text and Accept/Decline buttons on the 22px row inside the hover highlight. UI-only.
 - : the Favorites tab carries a "Remove" column header over the remove icon. UI-only.
 - : the Rune of Portals header name carries a colon, matching the addon's label convention. UI-only.
 
@@ -446,8 +446,8 @@
 - : the Network tab becomes Settings and carries three persisted switches: the party-invite chime on a new portal request (built for Mages only), automatic MuberNet join on login (the manual Connect still works) and the minimap button visibility. Saved-variables impact: schema 18; no wire change.
 - : accepting a portal request now invites the requester after the confirmation whisper, so the rider gets the invite and the terms together. No wire or schema change.
 - : all body text raises to the header font size; no text renders smaller than a table header anymore. UI-only.
-- , : the Find tab rework. A gold "Filter" label names the city filter row; the status label and value auto-size so the gaps read tight; the driver note moves into a Note column between Portals and Rating instead of the line above the request box. UI-only.
-- , : the My Portals rework. The pending-request count reads as a gold "(N)" beside the tab label instead of a red corner badge; the header names the rune ("Rune of Portals", count white or dusty-rose at zero); the request rows' Accept/Decline buttons travel with the request text instead of pinning to the right margin. UI-only.
+- , : the Request a Ride tab rework. A gold "Filter" label names the city filter row; the status label and value auto-size so the gaps read tight; the driver note moves into a Note column between Portals and Rating instead of the line above the request box. UI-only.
+- , : the Offer Rides rework. The pending-request count reads as a gold "(N)" beside the tab label instead of a red corner badge; the header names the rune ("Rune of Portals", count white or dusty-rose at zero); the request rows' Accept/Decline buttons travel with the request text instead of pinning to the right margin. UI-only.
 
 ## 0.15.0-beta.14
 
@@ -459,7 +459,7 @@
 
 ## 0.15.0-beta.12
 
-- : the Find rating column rework. An unrated driver's row shows the rating star dimmed grey beside a "(no rating)" label instead of rendering nothing, so the column never has a blank cell mid-list; rated rows are unchanged (gold star + one-decimal average). UI-only, no wire or schema change.
+- : the Request a Ride rating column rework. An unrated driver's row shows the rating star dimmed grey beside a "(no rating)" label instead of rendering nothing, so the column never has a blank cell mid-list; rated rows are unchanged (gold star + one-decimal average). UI-only, no wire or schema change.
 
 ## 0.15.0-beta.11
 - : a text correction to . The driver-note and favorite-note tooltips said 64 characters but the cap is 48; they now say 48, and the wire comments left stale by the realm drop and the note-cap change are refreshed to match. No behavior change - the caps were already correct in ; this fixes the text and comments.
@@ -468,26 +468,26 @@
 - : the wire tightens. The realm field is dropped from every packet (beacons, hello/goodbye, discovery queries, offline pings, portal bookings and ratings); zone names cap at 48 characters, the driver note at 48 (was 64), and gold prices at 9.99 (was 1,000,000), with the price and note input boxes shrunk to match. Wire impact: breaking - the protocol version bumps to 2, so a or earlier client cannot exchange packets with .
 
 ## 0.15.0-beta.9
-- Find listings now carry a Rating column: each driver's average score (star + one-decimal average) rides in the listing row for every user, not only the favorites they track. A driver with no reviews yet shows no star. No wire or schema change (the rating already rides beacon field 12).
-- My Portals header shows the Rune of Portals bag count with the item's own icon at the top-right, read live and guarded (a failed read degrades to 0 with no icon). No wire or schema change.
+- Request a Ride listings now carry a Rating column: each driver's average score (star + one-decimal average) rides in the listing row for every user, not only the favorites they track. A driver with no reviews yet shows no star. No wire or schema change (the rating already rides beacon field 12).
+- Offer Rides header shows the Rune of Portals bag count with the item's own icon at the top-right, read live and guarded (a failed read degrades to 0 with no icon). No wire or schema change.
 
 ## 0.15.0-beta.8
-- : every table header in every tab renders at the golden status font size (#ffd100, GameFontNormal) with a 6px gap between the header divider and the first data row (the My Portals table and its free/default, note and request bands shift down with it); every gold/price amount renders in the shared selection gold; selectable data rows (Find listings, My Portals requests, Favorites) share the white hover highlight; offline presence draws Blizzard's red DND circle instead of grey. No wire or schema change.
-- : the Find status row reads as a golden "MuberNet Status:" label, the state value ("Connected - N Drivers offering" / "Disconnected") and a Connect/Disconnect toggle moved from the Network tab to sit right of the indicator; the Find list gains a Favorite column header, row text centres vertically on each row, and the "Rate the ride" row moves inside the bordered request box, which grows to contain it. No wire or schema change.
-- : the Favorites rows carry a 19px presence circle at the Find status-dot size, a hairline divider between each driver's two-row block and a red offline indicator; the note box aligns with the two-row block. No wire or schema change.
+- : every table header in every tab renders at the golden status font size (#ffd100, GameFontNormal) with a 6px gap between the header divider and the first data row (the Offer Rides table and its free/default, note and request bands shift down with it); every gold/price amount renders in the shared selection gold; selectable data rows (Request a Ride listings, Offer Rides requests, Favorites) share the white hover highlight; offline presence draws Blizzard's red DND circle instead of grey. No wire or schema change.
+- : the Request a Ride status row reads as a golden "MuberNet Status:" label, the state value ("Connected - N Drivers offering" / "Disconnected") and a Connect/Disconnect toggle moved from the Network tab to sit right of the indicator; the Request a Ride list gains a Favorite column header, row text centres vertically on each row, and the "Rate the ride" row moves inside the bordered request box, which grows to contain it. No wire or schema change.
+- : the Favorites rows carry a 19px presence circle at the Request a Ride status-dot size, a hairline divider between each driver's two-row block and a red offline indicator; the note box aligns with the two-row block. No wire or schema change.
 - : the Statistics city rows align with the icon column (the hand-computed indent is gone), each row icon centres vertically on its label, and the "Per city:" subheader left-aligns with the icon margin. No wire or schema change.
 
 ## 0.15.0-beta.7
 - : favorites rows become two rows - presence circle, mage-blue name and green/red Online/Offline label on line one; current location, star rating and a green Offering indicator on line two (each hidden when unknown) - and the note column moves closer to the name. Wire: the driver beacon carries the average rating as additive field 12; older clients ignore it and newer clients hide the rating against them. No schema change.
 - : every Statistics row carries its own icon (faction portal atlas, coin, star, conjured food, note, green status circle; city rows the city portal icons), and the per-city tables always list every city of your own faction, zero rows included - a Horde client never sees an Alliance city. No wire or schema change.
 - : a tab refresh failure is contained and attributed: a failing badge or tab refresh prints one diagnostic naming the tab instead of surfacing from the control you clicked (the star-click error was not reproducible in the shipped code; this contains and attributes any residual failure). No wire or schema change.
-- : mage names render in mage blue (#3FC7EB) in every list: Find rows, the selection label, the latest-request line, My Portals request rows and Favorites rows. No wire or schema change.
+- : mage names render in mage blue (#3FC7EB) in every list: Request a Ride rows, the selection label, the latest-request line, Offer Rides request rows and Favorites rows. No wire or schema change.
 
 ## 0.15.0-beta.6
-- : seven playtest tweaks: My Portals rows gain a 4px gap (36px pitch, the lower bands shift down with them), the request box loses its dark fill and takes the hairline border color with its content inset 12px, the Request Portal button hides entirely while no mage and portal are selected, the Find empty-state message uses the larger highlight font, the Network Help button's tooltip names the command help, and "Portal casting, grouping, and payment remain manual." moves from the Network footer to the bottom of Find a Portal. No wire or schema change.
+- : seven playtest tweaks: Offer Rides rows gain a 4px gap (36px pitch, the lower bands shift down with them), the request box loses its dark fill and takes the hairline border color with its content inset 12px, the Request Portal button hides entirely while no mage and portal are selected, the Request a Ride empty-state message uses the larger highlight font, the Network Help button's tooltip names the command help, and "Portal casting, grouping, and payment remain manual." moves from the Network footer to the bottom of Request a Ride. No wire or schema change.
 - : the Favorites tab becomes a table: gold "Mage" / "Note" column headers over a hairline divider, aligned columns, and a right-edge remove icon (new bundled `Media/Remove.tga`) replaces the plain text button (revises ). No wire or schema change.
 - : the Statistics tab becomes two tables: "As a Driver" / "As a Rider" gold headers over hairline dividers, and a coin icon marks every row that states a gold amount. No wire or schema change.
-- : the tab strip swaps Favorites and My Portals, now reading Find, My Portals, Favorites, Statistics, Network. No wire or schema change.
+- : the tab strip swaps Favorites and Offer Rides, now reading Request a Ride, Offer Rides, Favorites, Statistics, Network. No wire or schema change.
 - : the rating stars use an original golden star bundled at `Media/Star.tga`, replaceable later by dropping a file at the same path; the FDJ-style star's texture was unlicensed, so Muber draws its own. No wire or schema change.
 
 ## 0.15.0-beta.5
@@ -497,55 +497,55 @@
 - No player-facing changes and no wire or schema changes: a maintenance release that restructures the codebase (per-tab UI files, per-area test files) and slims the docs; behavior is identical to <version>-.
 
 ## 0.15.0-beta.3
-- : the main window grows from 860x600 to 1280x720 (content 1252x644) and every tab realigns to it: the lists widen to 1228px, the Find columns spread (Mage 290, Zone 180, the portal column at 496), the Find list viewport grows 262 to 340, My Portals gains a column divider at x=620 with the Muber Eats block shifted right of it and the driver note box stretching to the right margin, the request rows right-align their Accept/Decline buttons, and the Statistics columns split at x=640. The generic widget factories (buttons, headers, selection borders, numeric and text edit boxes) move to `UI/Widgets.lua`, and a new boxed-panel factory lands there for . No wire or schema change.
-- : the Find tab's "Request a portal from <mage>" section sits in a bordered box per the draft: a dark fill (#1f1a13) with a 1px border (#5a4a2a) spanning the selection header, the destination buttons with prices, the Request Portal button, the Muber Eats row and the latest-request line; the rate row stays outside the box. The box is always shown, since the section always carries the no-selection hint. No wire or schema change.
-- : favorites rows carry a plain text "Remove" button (74x22) at the row's left edge, replacing the 20x20 chocolate-box icon that was hard to hit and read as a toggle; same remove write and a per-row tooltip. The chocolate box stays as the Favorites tab icon and the Find-row favorite toggle. No wire or schema change.
+- : the main window grows from 860x600 to 1280x720 (content 1252x644) and every tab realigns to it: the lists widen to 1228px, the Request a Ride columns spread (Mage 290, Zone 180, the portal column at 496), the Request a Ride list viewport grows 262 to 340, Offer Rides gains a column divider at x=620 with the Muber Eats block shifted right of it and the driver note box stretching to the right margin, the request rows right-align their Accept/Decline buttons, and the Statistics columns split at x=640. The generic widget factories (buttons, headers, selection borders, numeric and text edit boxes) move to `UI/Widgets.lua`, and a new boxed-panel factory lands there for . No wire or schema change.
+- : the Request a Ride tab's "Request a portal from <mage>" section sits in a bordered box per the draft: a dark fill (#1f1a13) with a 1px border (#5a4a2a) spanning the selection header, the destination buttons with prices, the Request Portal button, the Muber Eats row and the latest-request line; the rate row stays outside the box. The box is always shown, since the section always carries the no-selection hint. No wire or schema change.
+- : favorites rows carry a plain text "Remove" button (74x22) at the row's left edge, replacing the 20x20 chocolate-box icon that was hard to hit and read as a toggle; same remove write and a per-row tooltip. The chocolate box stays as the Favorites tab icon and the Request a Ride-row favorite toggle. No wire or schema change.
 - : favorites overflow is answered with the existing scroll frame (rows are created on demand, wheel scrolling, clamped offsets); the resize grows the viewport 262 to 620, showing 20 rows, and a regression test pins the scroll behavior so a future layout change cannot silently drop it. No wire or schema change.
 - : the main window steps up from HIGH to DIALOG strata and the minimap button from MEDIUM to HIGH, so other addons' frames and minimap-cluster buttons stop covering Muber. No wire or schema change.
 
 ## 0.15.0-beta.2
-- Status line: the Find tab's presence circle now anchors RIGHT-to-LEFT on the status text (the text's LEFT edge midpoint is the label's vertical centre), so the 19px circle stays vertically centred on the text at any font height. The previous hand-computed TOPLEFT offset assumed a taller line than `GameFontNormal` has, so the circle read slightly low against the text (maintainer playtest finding on <version>-). No behavior, wire or schema change.
+- Status line: the Request a Ride tab's presence circle now anchors RIGHT-to-LEFT on the status text (the text's LEFT edge midpoint is the label's vertical centre), so the 19px circle stays vertically centred on the text at any font height. The previous hand-computed TOPLEFT offset assumed a taller line than `GameFontNormal` has, so the circle read slightly low against the text (maintainer playtest finding on <version>-). No behavior, wire or schema change.
 
 ## 0.15.0-beta.1
-- : both portal tables carry yellow column headers (#ffd100, the same gold the selection borders use) with a hairline divider before the data rows: Find a Portal reads Mage / Zone / Portals (the "Driver" header renames to "Mage"), My Portals reads Portal / Offer / Price with the "Muber Eats" label joining the header band on the right. The My Portals rows move down to make room for the band, the row pitch tightens 34 -> 32 so the three-row stack still ends above the free/default line, and the free/default and note rows shift down with it; the Requests section is untouched. No wire or schema change.
-- Status line restyled: the Find tab's presence circle is drawn at the atlas's native 19px (the old 10px draw downscaled it) and vertically centred on the text; the status text uses the larger `GameFontNormal` font at the same height as the My Portals offering-state label, so both tabs' first rows line up. Connected text is green (the same colour My Portals uses for OFFERING); disconnected stays dusty rose. No behavior, wire or schema change.
+- : both portal tables carry yellow column headers (#ffd100, the same gold the selection borders use) with a hairline divider before the data rows: Request a Ride reads Mage / Zone / Portals (the "Driver" header renames to "Mage"), Offer Rides reads Portal / Offer / Price with the "Muber Eats" label joining the header band on the right. The Offer Rides rows move down to make room for the band, the row pitch tightens 34 -> 32 so the three-row stack still ends above the free/default line, and the free/default and note rows shift down with it; the Requests section is untouched. No wire or schema change.
+- Status line restyled: the Request a Ride tab's presence circle is drawn at the atlas's native 19px (the old 10px draw downscaled it) and vertically centred on the text; the status text uses the larger `GameFontNormal` font at the same height as the Offer Rides offering-state label, so both tabs' first rows line up. Connected text is green (the same colour Offer Rides uses for OFFERING); disconnected stays dusty rose. No behavior, wire or schema change.
 - : the rate-the-ride stars start dim (a grey vertex color, not alpha, so the silhouette stays fully opaque) and hovering star N colors stars 1..N back to their natural gold; leaving dims them again. Click-to-rate and the "Rated N/5" readout are unchanged. The star art moved from the button's normal texture to a texture child, because `SetVertexColor` exists on textures, not buttons.
-- : the tab strip always fills the window's content width. Each tab takes an even share (`floor((CONTENT_WIDTH - (count-1)*gap)/count)`: 161px for a mage's five tabs, 203px for a non-mage's four), left-aligned from the content's left margin, with the highlight and the gold selection bar resizing to match. The strip is laid out once after the last tab is added, so the mage-only My Portals tab simply changes the divisor. No behavior change beyond geometry; no wire or schema change.
-- : favorite drivers are local-only. The Find tab rows gain a chocolate-box toggle (`Inv_valentinesboxofchocolates02`) that marks a driver as a favorite without selecting it, and a new Favorites tab (everyone, between Find and My Portals) lists favorites alphabetically with a private note per driver (64-char cap, Enter/focus-loss commit, Escape restores) and a remove button. Saved under `MuberDB.favorites` keyed by sanitized driver name (schemaVersion 16 -> 17, sanitized on Initialize); nothing about favorites rides the wire. The shared UI helpers and the Favorites tab moved out of `UI/MainFrame.lua` into `UI/Widgets.lua` and `UI/FavoritesTab.lua` to keep the window file under its size cap.
+- : the tab strip always fills the window's content width. Each tab takes an even share (`floor((CONTENT_WIDTH - (count-1)*gap)/count)`: 161px for a mage's five tabs, 203px for a non-mage's four), left-aligned from the content's left margin, with the highlight and the gold selection bar resizing to match. The strip is laid out once after the last tab is added, so the mage-only Offer Rides tab simply changes the divisor. No behavior change beyond geometry; no wire or schema change.
+- : favorite drivers are local-only. The Request a Ride tab rows gain a chocolate-box toggle (`Inv_valentinesboxofchocolates02`) that marks a driver as a favorite without selecting it, and a new Favorites tab (everyone, between Request a Ride and Offer Rides) lists favorites alphabetically with a private note per driver (64-char cap, Enter/focus-loss commit, Escape restores) and a remove button. Saved under `MuberDB.favorites` keyed by sanitized driver name (schemaVersion 16 -> 17, sanitized on Initialize); nothing about favorites rides the wire. The shared UI helpers and the Favorites tab moved out of `UI/MainFrame.lua` into `UI/Widgets.lua` and `UI/FavoritesTab.lua` to keep the window file under its size cap.
 - : unlearned portal rows keep their offer check visible but disabled (the native grey-out) instead of hiding it, per the maintainer's research that CheckButton inherits `Button:SetEnabled` and it works on Forever. The disabled check cannot be clicked in-game; `Services.SetDestination` still refuses a stray click as defense. The stale "CheckButtons have no SetEnabled" comments and the hide behavior are replaced, with the regression test flipped to pin shown-but-disabled. No wire or schema change.
 
 ## 0.14.0-beta.6
-- (amendment): the free-portals check and the default price move entirely into the left column of the My Portals upper zone, default price first (`coin, "Default price" label, box, "g"`, then the check and its label); the right column beside the portal rows now holds only the Muber Eats block. The free state becomes unmistakable on the Muber Eats rows: a checked offer whose price reads free shows a green FREE marker in place of the "g" suffix (typing a price returns the "g", unchecking hides the marker), and the "0 means free" rule is stated in every relevant tooltip - the food and water offer checks, their price boxes, the free-portals check and the default-price box. No wire or saved-data change: the marker only renders what the existing normalization already carries.
+- (amendment): the free-portals check and the default price move entirely into the left column of the Offer Rides upper zone, default price first (`coin, "Default price" label, box, "g"`, then the check and its label); the right column beside the portal rows now holds only the Muber Eats block. The free state becomes unmistakable on the Muber Eats rows: a checked offer whose price reads free shows a green FREE marker in place of the "g" suffix (typing a price returns the "g", unchecking hides the marker), and the "0 means free" rule is stated in every relevant tooltip - the food and water offer checks, their price boxes, the free-portals check and the default-price box. No wire or saved-data change: the marker only renders what the existing normalization already carries.
 
 ## 0.14.0-beta.5
 - : the copy rename lands everywhere: "Refreshments" is now "Muber Eats" and "Drink" is now "Water" (UI strings, MuberDB keys, stats counters and code identifiers; the icon filepaths and "Food" are unchanged). Breaking wire change, compatibility waived by the maintainer: the request packet's field 7 codes rename "FD" to "FW" and "D" to "W", so old and new builds do not interoperate on that field (the beacon packet kind "D" is a different letter and is unchanged). No DB migration: the maintainer wipes SavedVariables and no other Muber users exist.
-- : the My Portals upper zone is two-column beside the portal rows: the Muber Eats block moves to the right column behind a vertical divider that stops above the free/default line; the free-portals check and the default price share one line; the note row and the Requests section run full width, with Requests filling the band below a full-width separator (up to ten visible rows and a "+N more" overflow line past that, the title keeping the true count). The per-portal Reset button is gone: emptying the price box is the one reset path (the box resyncs to the default price) and its tooltip says so. The last-price ("last: Xg") memory is removed entirely ( withdrawn): the box prefills the effective price, custom or default, typing saves it, and clearing restores the default.
+- : the Offer Rides upper zone is two-column beside the portal rows: the Muber Eats block moves to the right column behind a vertical divider that stops above the free/default line; the free-portals check and the default price share one line; the note row and the Requests section run full width, with Requests filling the band below a full-width separator (up to ten visible rows and a "+N more" overflow line past that, the title keeping the true count). The per-portal Reset button is gone: emptying the price box is the one reset path (the box resyncs to the default price) and its tooltip says so. The last-price ("last: Xg") memory is removed entirely ( withdrawn): the box prefills the effective price, custom or default, typing saves it, and clearing restores the default.
 - : all four gold price boxes (the portal rows, the default price, food and water) shrink from 52px to 40px, and the portal row reflows around the narrower boxes.
 - : the driver note row gains an icon (inv_misc_note_04) at its left margin, the "Driver note" label centers on the input box, and the box stretches to near the tab's full width.
 - : the "Set default" button is gone (reversing on the maintainer's explicit call); every price box already commits on Enter or focus loss.
 - Wire and schema: the only change is the field 7 rename above (breaking, waived); no protocol version bump and no schemaVersion change - the removed `MuberDB.lastPrices` key is simply ignored if an older save carries it.
 
 ## 0.14.0-beta.4
-- : the My Portals offer rows mirror the portal rows: icon, name, check and price box align to the portal columns, the Default Price row carries a coin icon, and the drink icon is inv_drink_18. The Find/offer frame-handle collision is fixed too: an offer check no longer steals the Find selection (pinned by a regression test).
+- : the Offer Rides offer rows mirror the portal rows: icon, name, check and price box align to the portal columns, the Default Price row carries a coin icon, and the drink icon is inv_drink_18. The Request a Ride/offer frame-handle collision is fixed too: an offer check no longer steals the Request a Ride selection (pinned by a regression test).
 - : the tab strip builds Statistics ahead of Network and the Stats tab is renamed to "Statistics" (the internal tab id stays stats), with the icon swapped to INV_Misc_Note_01. A regression test pins the strip order and the rename.
 - : the rider review's star icon is Spell_priest_divinestar_holy, swapped in during the playtest.
 - No wire, protocol or schema changes. Development-workflow only: the agent docs were slimmed and reorganized (tracker rows, the checklist moved to `docs/`, skills and the agent guide trimmed), with no runtime effect.
 
 ## 0.14.0-beta.3
-- : drivers set one global note (max 64 characters) in a new "Driver note" row on My Portals; it rides the D beacon's new field 11 (with empty placeholders at fields 9/10 when it rides without refreshment offers) and shows in the Find tab as a note line under the driver list whenever the selected driver carries one. Enter or focus loss commits (only on change), Escape restores, and the box caps typing at 64 characters; `Util.SanitizeNote` is the writer of record. `MuberDB.note` is the only stored key (schema 15 -> 16). This also fixes the -era collision where the My Portals Requests section sat on top of the refreshment rows: the section moved below the note row, and the Find tab's list viewport shrank 280 -> 262 to free the note line.
+- : drivers set one global note (max 64 characters) in a new "Driver note" row on Offer Rides; it rides the D beacon's new field 11 (with empty placeholders at fields 9/10 when it rides without refreshment offers) and shows in the Request a Ride tab as a note line under the driver list whenever the selected driver carries one. Enter or focus loss commits (only on change), Escape restores, and the box caps typing at 64 characters; `Util.SanitizeNote` is the writer of record. `MuberDB.note` is the only stored key (schema 15 -> 16). This also fixes the -era collision where the Offer Rides Requests section sat on top of the refreshment rows: the section moved below the note row, and the Request a Ride tab's list viewport shrank 280 -> 262 to free the note line.
 - : riders rate their driver 1-5 stars after an accepted ride; the rating rides the existing "S" packet as an additive field and folds into the driver's stats (unmatched ratings are counted, not attributed).
-- : mages optionally offer conjured food and drink with their portals, free or priced (offer checks plus price boxes on My Portals); riders request them per booking on the Find tab. The offers ride D beacon fields 9/10 (schema 14 -> 15).
+- : mages optionally offer conjured food and drink with their portals, free or priced (offer checks plus price boxes on Offer Rides); riders request them per booking on the Request a Ride tab. The offers ride D beacon fields 9/10 (schema 14 -> 15).
 - : a new Stats tab (ledger icon) shows portals requested, accepted, and gold earned - total and per city - in provider and rider sections, backed by `MuberDB.stats` (schema 13 -> 14).
 - : when a rider's gold lands for a booking, the rider auto-whispers the amount as a confirmation, thanking the driver and wishing a good ride; unmatched money deltas stay silent.
 - Wire changes are additive and one-way compatible within : the D beacon keeps its 8-field shape when nothing new is configured, and old peers ignore unknown trailing fields. Schema migrations 13 -> 14 -> 15 -> 16 run in order.
 
 ## 0.14.0-beta.2
-- : one driver/rider vocabulary in every player-facing string. Drivers are the mages offering portals, riders are the users who request and use them. The Find tab's column header, empty state, selection hint and status line, the Scan and city-filter tooltips, the service prints, the beacon failure reason and the diagnostics reports all say "driver" where they used to say "mage" or "provider"; the booking decline reason rides along as free text, so older peers just display it. Branding and class facts keep "Mage" on purpose: the window title, the minimap tooltip, "This character is not a Mage" and "Portal advertising is Mage-only" (which now points at drivers instead of providers).
+- : one driver/rider vocabulary in every player-facing string. Drivers are the mages offering portals, riders are the users who request and use them. The Request a Ride tab's column header, empty state, selection hint and status line, the Scan and city-filter tooltips, the service prints, the beacon failure reason and the diagnostics reports all say "driver" where they used to say "mage" or "provider"; the booking decline reason rides along as free text, so older peers just display it. Branding and class facts keep "Mage" on purpose: the window title, the minimap tooltip, "This character is not a Mage" and "Portal advertising is Mage-only" (which now points at drivers instead of providers).
 - No wire, protocol or schema changes: the wire reason strings are free text with unchanged packet shape.
 
 ## 0.14.0-beta.1
 - : the minimap button's portal icon is lifted 1px inside the tracking ring. 's playtest confirmed the ring reads centered and the enlarged glyph reads good, but the icon mass still sat 1px low; the icon now anchors at CENTER(0, 1) instead of pure center.
-- : disabled buttons keep only the native disabled grey-out. The Request Portal button (Find tab) and the offering toggle (My Portals) no longer dim to half alpha while disabled; SetEnabled gating and the click guards are unchanged. This supersedes the SetAlpha wash added with and .
+- : disabled buttons keep only the native disabled grey-out. The Request Portal button (Request a Ride tab) and the offering toggle (Offer Rides) no longer dim to half alpha while disabled; SetEnabled gating and the click guards are unchanged. This supersedes the SetAlpha wash added with and .
 - No wire, protocol or schema changes.
 
 ## 0.13.0-beta.10
@@ -555,9 +555,9 @@
 ## 0.13.0-beta.9
 - : the minimap tracking ring is re-centered on the button by measurement. 's FDJ-style TOPLEFT(-1, 1) placement leaves the ring hole 1.2px right of the button center, and the icon glyph's mass centroid sits further bottom-left inside the hole, so the ring read off-center and the icon read small. The ring now anchors at TOPLEFT(-2, 1), centering the hole to within 0.2px of the button center, and the icon grows 20x20 to 22x22 (18x18 to 20x20 while pressed). The ring draws as an overlay, so its stroke grazes the enlarged glyph's edge.
 - : the outdated-version warning now points at CurseForge and reads "Muber Version <new> is available (you have <old>). Update on CurseForge." instead of "Ask them for the latest version." The messaging model is unchanged: only bare X.Y or X.Y.Z versions participate, so suffixed beta builds stay dormant.
-- : the Find tab's Request Portal button is no longer actionable without a selection. With no offering mage and portal selected it dims to half alpha and disables; clicking it does nothing, and selecting a mage and portal enables it. Forever cannot show tooltips on disabled buttons, so the dimmed state shows no tooltip.
-- : the My Portals "Default price" row gains a "Set default" button beside the price box's "g" suffix. It commits the typed text exactly like Enter or focus loss (only when the text changed, and only when the price was accepted), so Escape and the focus-loss path stay consistent. Enter and focus-loss behavior is unchanged.
-- : the Network tab gains one network toggle button, first in its button row ahead of Network Test and Help. Connected, it reads "Leave MuberNet" and leaves the channel for real (presence stops, offering stops, and nothing re-joins behind your back); disconnected, it reads "Rejoin MuberNet" and re-joins with presence re-enabled, while offering stays off until you restart it on My Portals. The label and tooltip flip with the channel state, and the tooltip explains why network presence and portal offering are separate controls. `/muber connect` and `/muber disconnect` now run the same shared code paths as the button.
+- : the Request a Ride tab's Request Portal button is no longer actionable without a selection. With no offering mage and portal selected it dims to half alpha and disables; clicking it does nothing, and selecting a mage and portal enables it. Forever cannot show tooltips on disabled buttons, so the dimmed state shows no tooltip.
+- : the Offer Rides "Default price" row gains a "Set default" button beside the price box's "g" suffix. It commits the typed text exactly like Enter or focus loss (only when the text changed, and only when the price was accepted), so Escape and the focus-loss path stay consistent. Enter and focus-loss behavior is unchanged.
+- : the Network tab gains one network toggle button, first in its button row ahead of Network Test and Help. Connected, it reads "Leave MuberNet" and leaves the channel for real (presence stops, offering stops, and nothing re-joins behind your back); disconnected, it reads "Rejoin MuberNet" and re-joins with presence re-enabled, while offering stays off until you restart it on Offer Rides. The label and tooltip flip with the channel state, and the tooltip explains why network presence and portal offering are separate controls. `/muber connect` and `/muber disconnect` now run the same shared code paths as the button.
 - No wire, protocol or schema changes: this round is UI, warning wording, and command-path refactoring only.
 
 ## 0.13.0-beta.8
@@ -569,7 +569,7 @@
 - : the minimap button is rebuilt on the ForeverDungeonJournal construction: a 20x20 background disc plus a 20x20 icon child drawing the faction portal atlas, inside the existing 54x54 tracking ring, with geometry that compensates for the ring art's off-centre canvas - 's ring still read off-centre over the icon. The icon also shrinks slightly (20x20 to 18x18) while the mouse button is held and springs back on release, like the other minimap icons. The hover glow and the saved per-character angle are unchanged.
 - : the addon-list icon is now the `dungeon` minimap atlas (Blizzard's dungeon marker) instead of `portalblue`, the closest pinnable Blizzard asset to the map-addon dungeon swirl. A TOC icon change needs the AddOns copy reinstalled and a full client restart (not `/reload`) to show.
 - : the main window shows exactly one close button again, and this time the right one. / hid the template's close button and drew the addon's own at TOPRIGHT(-5, -5), the wrong place for the inset frame; the addon now draws no close button at all and wires the template's default CloseButton with the combat gate and tooltip.
-- : the My Portals "Default price" row is restacked per the playtest: the label sits above the price box (with the "g" suffix) instead of beside it, so the row reads aligned.
+- : the Offer Rides "Default price" row is restacked per the playtest: the label sits above the price box (with the "g" suffix) instead of beside it, so the row reads aligned.
 - : `/muber disconnect` now leaves MuberNet for real. The client leaves the channel and sets a persistent disconnected flag that nothing re-joins behind your back (the 5s maintenance ticker and the send-retry used to re-join right after the disconnect), the status circle stays grey, and listings stop advertising. `/muber on`, `/muber connect`, `/muber join` and the Start offering button re-join through a clean reconnect that also clears the automatic retry throttle.
 - : Muber now warns about outdated versions on the network, modeled on ForeverDungeonJournal's version check. Peers on MuberNet exchange a new "V" packet carrying the addon version (broadcast 8s after login and when the group roster grows, throttled to one per 10s); a client that hears a strictly newer version prints a one-line warning naming both versions, once per peer and version, remembers that peer for three days (`MuberDB.versionNotified`, schemaVersion 13) and answers with its own version on a jittered 1-5s delay. Re-hearing the same version keeps the memory alive without re-warning; a version change re-warns once. The traffic stays off while disconnected or with network presence disabled. Wire-compatible: older clients drop the unknown kind silently.
 - : portal requests no longer carry a separate "your offer" step. The rider's "Your offer" box is gone and the request carries the listing's advertised price, full stop; the per-city last-price memory stays mage-only. Wire-compatible for one cycle: R messages that still carry the old tip field keep parsing.
@@ -585,10 +585,10 @@
 ## 0.13.0-beta.5
 - : the minimap button's tracking ring now copies ForeverDungeonJournal's geometry verbatim (a 54x54 ring at TOPLEFT(-1, 1) on a 31x31 button), fixing the ring that sat off-centre over the portal icon in with a black strip beside it. The hover glow and the saved per-character angle are unchanged.
 - : the main window shows exactly one close button again. The window template's duplicate X at the top right is hidden; the addon's own combat-gated close button stays.
-- : the window content now spans the full width. The Scan button moved onto the city filter row (right-aligned), the mage list, My Portals rows and separator, the request rows and the Network text all run to the right edge, and nothing overlaps in any of the three tabs.
+- : the window content now spans the full width. The Scan button moved onto the city filter row (right-aligned), the mage list, Offer Rides rows and separator, the request rows and the Network text all run to the right edge, and nothing overlaps in any of the three tabs.
 - : the minimap button's default position is bottom-left (default angle 225), matching the other addons' default. Characters with a saved angle keep it until `/muber minimap reset`, which then applies the new default.
-- : My Portals polish. Unlearned portal rows no longer render an offer check at all, "Start offering" is greyed out and refuses to start while no learned portal is selected, and the "Free portals (all prices 0)" label is vertically centered on its checkbox.
-- : the Find tab's connection indicator is now Blizzard's own presence circle (the friends-frame `friends-status-online` / `friends-status-offline` art, untinted) instead of a bright colored square.
+- : Offer Rides polish. Unlearned portal rows no longer render an offer check at all, "Start offering" is greyed out and refuses to start while no learned portal is selected, and the "Free portals (all prices 0)" label is vertically centered on its checkbox.
+- : the Request a Ride tab's connection indicator is now Blizzard's own presence circle (the friends-frame `friends-status-online` / `friends-status-offline` art, untinted) instead of a bright colored square.
 - The status text colors are calmer: the "Not connected" red becomes a dusty rose and the FREE / OFFERING / Accepted greens become a soft green, everywhere they appear. The amber no-portals hint is unchanged.
 - No wire, protocol or schema changes. This is a UI and layout change only.
 
@@ -597,23 +597,23 @@
 - No wire, protocol or schema changes. This is a UI and dependency change only.
 
 ## 0.13.0-beta.3
-- : fixed a crash that stopped the main window from opening. In the clickable "last: Xg" label on the My Portals tab was a font string carrying a click handler, and the Forever client rejects click handlers on font strings ("script type not supported by this object"). That error aborted the window build midway, so clicking the minimap button or typing /muber threw an error and the window never appeared (the Network tab was never built either). The label's visible text stays a font string and a transparent button layered over it now carries the click and the hover, so the window opens and every tab, Network included, is built.
+- : fixed a crash that stopped the main window from opening. In the clickable "last: Xg" label on the Offer Rides tab was a font string carrying a click handler, and the Forever client rejects click handlers on font strings ("script type not supported by this object"). That error aborted the window build midway, so clicking the minimap button or typing /muber threw an error and the window never appeared (the Network tab was never built either). The label's visible text stays a font string and a transparent button layered over it now carries the click and the hover, so the window opens and every tab, Network included, is built.
 - : the minimap tracking border ring is now aligned. The ring art is a 64x64 canvas whose visible ring sits up-left of the centre, so 's CENTER anchor pushed the ring about 9px off the icon. It is now anchored to the button's top-left corner, the placement LibDBIcon-1.0 uses, and the ring lands centred on the button.
 - : the minimap button now shows the hover glow on mouseover, the same zoom-button highlight LibDBIcon-1.0 applies, matching the other minimap-button addons.
 - No wire, protocol or schema changes. Both changes are UI only: the portal-row click target and the minimap button ring and glow.
 
 ## 0.13.0-beta.2
-- The main window is back to its pre-tabbed 860x600 size: the tabbed build had shrunk it to 560x440, which crowded every column. The relayout stays coherent with the taller window: the Find tab list shows more rows (viewport 176 to 280px) with the request panel shifted down, the Scan button sits at the right edge, the My Portals requests section and the Network status lines breathe wider.
-- The Find tab filter row no longer overlaps: the first city icon button used to anchor at x=28, under the 40px-wide "All" button; cities now start at x=58 and clear it.
-- My Portals unlearned rows are redesigned per playtest feedback: icon, city name, a separate "(unlearned)" marker (unlearned rows only), and an offer check that is active only when the portal is learned. Unlearned checks are dimmed and mouse-disabled (Forever CheckButtons have no enable/disable method, so the mouse is disabled and the check dimmed; the click guard still refuses any click and prints the guidance line), and hovering the grey name explains the missing spell, because a mouse-disabled check can never show a tooltip on Forever.
+- The main window is back to its pre-tabbed 860x600 size: the tabbed build had shrunk it to 560x440, which crowded every column. The relayout stays coherent with the taller window: the Request a Ride tab list shows more rows (viewport 176 to 280px) with the request panel shifted down, the Scan button sits at the right edge, the Offer Rides requests section and the Network status lines breathe wider.
+- The Request a Ride tab filter row no longer overlaps: the first city icon button used to anchor at x=28, under the 40px-wide "All" button; cities now start at x=58 and clear it.
+- Offer Rides unlearned rows are redesigned per playtest feedback: icon, city name, a separate "(unlearned)" marker (unlearned rows only), and an offer check that is active only when the portal is learned. Unlearned checks are dimmed and mouse-disabled (Forever CheckButtons have no enable/disable method, so the mouse is disabled and the check dimmed; the click guard still refuses any click and prints the guidance line), and hovering the grey name explains the missing spell, because a mouse-disabled check can never show a tooltip on Forever.
 - : the own minimap button (the path used when LibDBIcon-1.0 is not installed) now carries the classic 53x53 tracking border ring (`Interface\Minimap\MiniMap-TrackingBorder`, FileDataID 136430, the ring Blizzard's own UI uses for the queue status frame, world map and spec rings), CENTER-anchored on the button, so it matches the look LibDBIcon-1.0 gives its buttons instead of rendering bare art. The LibDBIcon path is untouched.
 - : the last whole-gold price set for a portal is now remembered (`MuberDB.lastPrices`, per character). After a reset, the grey default state offers a clickable cyan "last: Xg" next to the "default" label; clicking it re-applies the remembered price through the normal price path (validation, print, broadcast, refresh). The grey box keeps showing the default price, the default-price path records no per-portal memory, and the memory survives resets and `/reload`. Corrupt saved entries (non-number, out of range, unknown portal code) are dropped on load and fractional values floor to whole gold.
 - No wire or protocol changes; one additive SavedVariables field (`MuberDB.lastPrices`, no schemaVersion bump: the version is informational and the migration is idempotent). The rest is UI: layout, the portal row interaction, and the minimap button.
 
 ## 0.13.0-beta.1
-- : the main window is now tabbed: Find a Portal, My Portals (Mages only) and Network. Each tab has an icon (map, faction portal atlas, gear), a gold selected bar, and combat-locked switching like the close button. The window always opens on Find a Portal; the My Portals tab carries a red badge counting pending portal requests. The old header (status, network, location lines, service note) and footer paragraph move into the Network tab as wrapped help text.
-- : the Find a Portal tab replaces the old mage list and destination cycler. Rows show the mage's name, zone, and one icon plus price per offered portal (FREE in green), sorted nearby-mages-first, then cheapest price, then name. A colored status dot reports the MuberNet connection and the live listing count. City filter buttons ("All" plus the own-faction portal icons) narrow the list to one destination. Selecting a row reveals destination icon buttons with prices (gold border on the choice) instead of the old cycle button; the request panel shows the latest outgoing request colored by status. An empty state points at Scan when no Mage is offering.
-- : the My Portals tab replaces the portal services grid and price section. One row per own-faction portal with an offer check (`UICheckButtonTemplate`, toggled explicitly since Forever's template is pure art), a per-portal price box (grey "default" number with a Reset button, or a white own price), and a grey "(not learned)" row without a price box for unlearned portals. A "Free portals (all prices 0)" checkbox hides the price boxes behind a green FREE label. A default price box commits on Enter or focus loss; the old Free/Paid button pair and "Set default" button are gone. The requests section is titled "Requests (N)" with the pending count. "Start offering"/"Stop offering" replaces the Go Online/Go Offline label.
+- : the main window is now tabbed: Request a Ride, Offer Rides (Mages only) and Network. Each tab has an icon (map, faction portal atlas, gear), a gold selected bar, and combat-locked switching like the close button. The window always opens on Request a Ride; the Offer Rides tab carries a red badge counting pending portal requests. The old header (status, network, location lines, service note) and footer paragraph move into the Network tab as wrapped help text.
+- : the Request a Ride tab replaces the old mage list and destination cycler. Rows show the mage's name, zone, and one icon plus price per offered portal (FREE in green), sorted nearby-mages-first, then cheapest price, then name. A colored status dot reports the MuberNet connection and the live listing count. City filter buttons ("All" plus the own-faction portal icons) narrow the list to one destination. Selecting a row reveals destination icon buttons with prices (gold border on the choice) instead of the old cycle button; the request panel shows the latest outgoing request colored by status. An empty state points at Scan when no Mage is offering.
+- : the Offer Rides tab replaces the portal services grid and price section. One row per own-faction portal with an offer check (`UICheckButtonTemplate`, toggled explicitly since Forever's template is pure art), a per-portal price box (grey "default" number with a Reset button, or a white own price), and a grey "(not learned)" row without a price box for unlearned portals. A "Free portals (all prices 0)" checkbox hides the price boxes behind a green FREE label. A default price box commits on Enter or focus loss; the old Free/Paid button pair and "Set default" button are gone. The requests section is titled "Requests (N)" with the pending count. "Start offering"/"Stop offering" replaces the Go Online/Go Offline label.
 - : the LibDBIcon minimap icon is repointed from `inv_12_mage_portal` (which an in-game probe on proved the Forever client does not resolve, leaving a question mark for LibDBIcon users) to `spell_arcane_portalstormwind`, the same verified portal art the portal buttons have used since .
 - No wire, protocol or schema changes. All changes are UI, the minimap icon constant, and two new service functions (`Services.ResetPrice`, `Services.ListingsForFinder`).
 
