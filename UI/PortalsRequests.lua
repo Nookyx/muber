@@ -83,6 +83,21 @@ local function CreateRequestRow(scrollChild, index)
     -- well before the destination and price text. Created before
     -- the answer buttons
     -- so they stay on top of it if a measurement ever overshoots.
+    -- The rider's request-time average as a star pair on pending
+    -- rows only, mirroring the Find rating column: a lit star beside
+    -- the one-decimal average, a dimmed star beside "No rating" when
+    -- the request carried no rating. Chained off the label's right
+    -- edge like the answer buttons, and the pending Accept re-anchors
+    -- past it per refresh. Hidden on accepted and completed rows,
+    -- which keep the label suffix.
+    rowHolder.ratingIcon = rowHolder:CreateTexture(nil, "ARTWORK")
+    rowHolder.ratingIcon:SetSize(16, 16)
+    rowHolder.ratingIcon:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
+    rowHolder.ratingIcon:Hide()
+    rowHolder.ratingText = rowHolder:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    rowHolder.ratingText:SetPoint("LEFT", rowHolder.ratingIcon, "RIGHT", 4, 0)
+    rowHolder.ratingText:SetJustifyH("LEFT")
+    rowHolder.ratingText:Hide()
     rowHolder.nameButton = CreateFrame("Button", nil, rowHolder)
     rowHolder.nameButton:SetSize(0, 22)
     rowHolder.nameButton:SetPoint("LEFT", rowHolder.label, "LEFT", 0, 0)
@@ -298,9 +313,12 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
         end
         -- The rider's rating average, one decimal only, from the
         -- request-time fields: absence means unrated, never zero.
+        -- Pending rows carry the rating in the star pair instead,
+        -- mirroring the Find rating column; the label suffix is
+        -- only for the accepted and completed rows.
         local ratingText = ""
         local rating = tonumber(request.rating)
-        if rating and rating > 0 and rating <= 5 then
+        if kind ~= "pending" and rating and rating > 0 and rating <= 5 then
             ratingText = "  " .. string.format("%.1f/5", rating)
         end
         -- Mage blue on the rider name, like every other
@@ -376,6 +394,33 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
             row.nameButton:ClearAllPoints()
             row.nameButton:SetPoint("LEFT", row.label, "LEFT", 0, 0)
             row.nameButton:SetSize(MeasureTextWidth(row.nameMeasure, UtilMod.ShortName(request.rider)), 22)
+            -- Pending rows show the rider's request-time average as
+            -- a star pair (the Find rating column): lit with the
+            -- one-decimal average, or dimmed beside "No rating".
+            -- Absence means unrated, never zero. Other kinds keep
+            -- the label suffix and hide the pair.
+            if entry.kind == "pending" then
+                local rating = tonumber(request.rating)
+                local valid = rating and rating > 0 and rating <= 5
+                WidgetsMod.SetStar(row.ratingIcon, valid and true or false)
+                if valid then
+                    local primary = ThemeMod.TextPrimary()
+                    row.ratingText:SetTextColor(primary[1], primary[2], primary[3])
+                    row.ratingText:SetText(string.format("%.1f/5", rating))
+                else
+                    local dim = ThemeMod.DimRGB()
+                    row.ratingText:SetTextColor(dim[1], dim[2], dim[3])
+                    row.ratingText:SetText("No rating")
+                end
+                if type(row.ratingText.GetStringWidth) == "function" then
+                    row.ratingText:SetWidth(math.ceil(row.ratingText:GetStringWidth()))
+                end
+                row.ratingIcon:Show()
+                row.ratingText:Show()
+            else
+                row.ratingIcon:Hide()
+                row.ratingText:Hide()
+            end
             -- Rate control: the Rate menu when MenuUtil is
             -- available, the inline stars otherwise. Accepted rows
             -- rate from after Complete; Completed rows rate from
@@ -460,6 +505,9 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
                 row.decline:SetScript("OnClick", SafeClick(function() OpenDeclineMenu(row, item) end))
                 SetControlTooltip(row.accept, "Accept this portal request and invite the requester to your party. Casting remains manual.")
                 SetControlTooltip(row.decline, "Decline this portal request")
+                -- Accept chains past the star pair, not the label.
+                row.accept:ClearAllPoints()
+                row.accept:SetPoint("LEFT", row.ratingText, "RIGHT", 12, 0)
                 ShowWhenFree(row.accept)
                 ShowWhenFree(row.decline)
             end

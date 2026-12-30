@@ -94,6 +94,10 @@ local function IncomingEntry(entry)
         if entry.muberEats:find("W", 1, true) then quoteParts[#quoteParts + 1] = "water=" .. tostring(EATS_QUOTE.water) end
         parts[#parts + 1] = "quotedEatsPrices={" .. table.concat(quoteParts, ",") .. "}"
     end
+    if entry.rating then
+        parts[#parts + 1] = "rating=" .. Quote(entry.rating)
+        parts[#parts + 1] = "ratingCount=" .. tostring(entry.ratingCount)
+    end
     parts[#parts + 1] = "created=time()"
     return "{" .. table.concat(parts, ",") .. "}"
 end

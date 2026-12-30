@@ -4,6 +4,7 @@
 
 - Driver and rider ratings are now independent: one side rating the other no longer blocks the other side from rating back on the same ride.
 - Offer Rides no longer shows a rider's average as a whole number after you rate them; the average shown stays the one from their request.
+- Pending Offer Rides rows now show the rider's request-time average rating as a star beside the score (dimmed "No rating" when the rider has none), like the Request a Ride rating column, instead of a suffix in the row text.
 
 ## 0.23.0-beta.5
 

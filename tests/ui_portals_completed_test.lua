@@ -180,9 +180,30 @@ T.test("the rating suffix shows on pending and accepted rows only", function()
     -- injection order.
     T.eq(ui.requestRows[1].label.text:find("3.0/5", 1, true) and true or false, true,
         "the accepted row shows the rating suffix")
-    T.eq(ui.requestRows[2].label.text:find("4.5/5", 1, true) and true or false, true,
-        "the pending row shows the rating suffix")
+    T.eq(ui.requestRows[2].label.text:find("4.5/5", 1, true) and true or false, false,
+        "the pending row carries its rating in the star pair, not the label")
     T.eq(ui.requestRows[3].label.text:find("/5", 1, true) and true or false, false,
         "an unrated request shows no suffix")
+    T.clean(world)
+end)
+
+T.test("pending rows show the rider average as a star pair like the Find rating column", function()
+    local world = T.newWorld()
+    local driver, rider, ui = openDriver(world)
+    injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "New", { rating = "4.5", ratingCount = 2 })
+    injectRequest(driver.env.MuberDB, "Test B", "IF", 2, "New")
+    injectRequest(driver.env.MuberDB, "Test B", "UC", 1, "Accepted", { rating = "3.0", ratingCount = 1 })
+    ui:Refresh()
+
+    -- Accepted first, then pending in record order.
+    local rated, unrated, accepted = ui.requestRows[2], ui.requestRows[3], ui.requestRows[1]
+    T.ok(rated.ratingIcon and rated.ratingText, "a pending row carries a star pair")
+    T.eq(rated.ratingIcon.shown, true, "the rated pending row shows its star")
+    T.eq(rated.ratingIcon.atlas, driver.env.Muber.Constants.StarAtlasLit, "a rated rider gets the lit star")
+    T.eq(rated.ratingText.text, "4.5/5", "the rated pending row shows the one-decimal average")
+    T.eq(unrated.ratingIcon.shown, true, "the unrated pending row still shows its star")
+    T.eq(unrated.ratingIcon.atlas, driver.env.Muber.Constants.StarAtlasUnlit, "an unrated rider gets the dimmed star")
+    T.eq(unrated.ratingText.text, "No rating", "the unrated pending row explains the missing rating")
+    T.eq(accepted.ratingIcon.shown, false, "accepted rows keep the label suffix, not the star pair")
     T.clean(world)
 end)

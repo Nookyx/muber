@@ -469,10 +469,11 @@ T.test("the window content spans the full width", function()
     local requestRow = ui.requestRows[1]
     T.eq(requestRow.label.width, math.ceil(requestRow.label:GetStringWidth()),
         "the request label is sized to its measured text")
-    T.eq(requestRow.accept.points[1][1], "LEFT", "Accept anchors to the label edge")
-    T.eq(requestRow.accept.points[1][2], requestRow.label, "Accept follows the label")
-    T.eq(requestRow.accept.points[1][3], "RIGHT", "Accept sits right of the label text")
-    T.eq(requestRow.accept.points[1][4], 12, "Accept sits 12px after the label text")
+    T.eq(requestRow.ratingIcon.points[1][2], requestRow.label, "the rating star follows the label")
+    T.eq(requestRow.accept.points[1][1], "LEFT", "Accept anchors to the rating text edge")
+    T.eq(requestRow.accept.points[1][2], requestRow.ratingText, "Accept follows the star pair on pending rows")
+    T.eq(requestRow.accept.points[1][3], "RIGHT", "Accept sits right of the rating text")
+    T.eq(requestRow.accept.points[1][4], 12, "Accept sits 12px after the rating text")
     T.eq(requestRow.decline.points[1][1], "LEFT", "Decline anchors to the label row")
     T.eq(requestRow.decline.points[1][2], requestRow.accept, "Decline anchors to Accept")
 

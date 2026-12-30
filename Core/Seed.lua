@@ -86,12 +86,15 @@ Seed.Presence = {
 Seed.EatsQuote = { food = 9.99, water = 9.99 }
 
 Seed.Incoming = {
-    { rider = "Dralvex Thorgal", portalCode = "ORG", price = 3 },
+    -- Rated and unrated riders mix throughout, so the pending
+    -- star pair shows both the lit average and the dimmed
+    -- "No rating" in one seed pass.
+    { rider = "Dralvex Thorgal", portalCode = "ORG", price = 3, rating = "4.5", ratingCount = 2 },
     { rider = "Kethrya Duvornis", portalCode = "UC", price = 0 },
-    { rider = "Vorgathen Kilrenna", portalCode = "TB", price = 3, muberEats = "F" },
-    { rider = "Ishvelyn Dunrakia", portalCode = "ORG", price = 3, muberEats = "W" },
+    { rider = "Vorgathen Kilrenna", portalCode = "TB", price = 3, muberEats = "F", rating = "3.0", ratingCount = 1 },
+    { rider = "Ishvelyn Dunrakia", portalCode = "ORG", price = 3, muberEats = "W", rating = "5.0", ratingCount = 4 },
     { rider = "Zelthara Vornik", portalCode = "TB", price = 0, muberEats = "FW" },
-    { rider = "Morthakin Vesskari", portalCode = "UC", price = 5, muberEats = "FW" },
+    { rider = "Morthakin Vesskari", portalCode = "UC", price = 5, muberEats = "FW", rating = "2.5", ratingCount = 3 },
     -- The worst-case row: 25-char rider, Thunder Bluff, portal
     -- price at the 9.99g cap, both eats requested. With the seed's
     -- eats prices at the cap this renders the longest possible row
@@ -100,13 +103,13 @@ Seed.Incoming = {
     -- Extra pending requests past the scroll viewport: with fourteen
     -- pending, the band scrolls, so the scroll layout can be judged
     -- in playtests.
-    { rider = "Rokvethen Quarrin", portalCode = "ORG", price = 1 },
+    { rider = "Rokvethen Quarrin", portalCode = "ORG", price = 1, rating = "4.0", ratingCount = 2 },
     { rider = "Pellvathen Marrenna", portalCode = "UC", price = 2, muberEats = "F" },
-    { rider = "Quinvelyn Ashkarin", portalCode = "TB", price = 0, muberEats = "W" },
+    { rider = "Quinvelyn Ashkarin", portalCode = "TB", price = 0, muberEats = "W", rating = "1.5", ratingCount = 2 },
     { rider = "Rilfoxen Varnetha", portalCode = "ORG", price = 4, muberEats = "FW" },
-    { rider = "Sorenkha Haldora", portalCode = "UC", price = 3 },
+    { rider = "Sorenkha Haldora", portalCode = "UC", price = 3, rating = "4.8", ratingCount = 5 },
     { rider = "Tamsvethen Corvelin", portalCode = "TB", price = 5, muberEats = "F" },
-    { rider = "Uldrikyn Fenvaris", portalCode = "ORG", price = 0, muberEats = "FW" },
+    { rider = "Uldrikyn Fenvaris", portalCode = "ORG", price = 0, muberEats = "FW", rating = "3.5", ratingCount = 2 },
 }
 
 -- Latest first (outgoing[1] is the newest): the Pending request to
@@ -179,6 +182,9 @@ function Seed.Apply()
             price = entry.price, status = "New", transport = "ADDON",
             created = now,
         }
+        if entry.rating then
+            record.rating, record.ratingCount = entry.rating, entry.ratingCount
+        end
         if entry.muberEats then
             record.muberEats = entry.muberEats
             local quote = {}

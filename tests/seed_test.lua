@@ -61,6 +61,17 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     T.eq(maxRow.portalCode, "TB", "the worst-case row targets Thunder Bluff")
     T.eq(maxRow.price, 9.99, "the worst-case row uses the 9.99g price cap")
     T.eq(maxRow.muberEats, "FW", "the worst-case row requests both eats")
+    -- The pending star pair needs both shapes in one pass: some
+    -- riders carry a request-time average, some carry none.
+    local rated, unrated = 0, 0
+    for _, row in ipairs(client.env.MuberDB.incoming) do
+        if row.rating then rated = rated + 1 else unrated = unrated + 1 end
+    end
+    T.ok(rated > 0, "some seeded incoming riders carry a rating")
+    T.ok(unrated > 0, "some seeded incoming riders carry no rating")
+    T.eq(client.env.MuberDB.incoming[1].rating, "4.5", "the first seeded rider carries a one-decimal average")
+    T.eq(client.env.MuberDB.incoming[1].ratingCount, 2, "the first seeded rider carries a rating count")
+    T.eq(client.env.MuberDB.incoming[2].rating, nil, "the second seeded rider carries no rating")
     T.eq(#client.env.MuberDB.outgoing, outgoingCount, "seeded outgoing count matches Core/Seed.lua")
     T.eq(client.env.MuberDB.outgoing[1].status, "Pending", "the latest outgoing request is pending, so the Latest request line and the Cancel button agree")
     T.eq(client.env.MuberDB.outgoing[1].driver, "Zevkarin Thunvel", "the pending ride targets the seeded Zevkarin Thunvel listing")

@@ -274,6 +274,35 @@ T.test("bounds: a request row name button stays inside its row and clear of the 
     T.clean(world)
 end)
 
+T.test("bounds: a pending request row star pair stays inside its row and clear of the answer buttons", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    client.env.MuberDB.incoming = {
+        { rider = "Rider One", portalCode = "SW", price = 1, status = "New", rating = "4.5", ratingCount = 2, created = 0 },
+        { rider = "Rider Two", portalCode = "IF", price = 2, status = "New", created = 0 },
+    }
+    ui:SelectTab("portals")
+    T.ok(ui.requestRows[1].ratingIcon and ui.requestRows[1].ratingText,
+        "pending rows carry the star pair")
+    -- The rating text is an auto-sized FontString (zero harness
+    -- height by design), so its geometry is pinned by anchor and
+    -- measured width; the star and the answer buttons get rects.
+    assertDisjoint({ ui.requestRows[1].ratingIcon,
+        ui.requestRows[1].accept, ui.requestRows[1].decline }, "pending request row star / answer buttons")
+    assertWithin({ ui.requestRows[1].ratingIcon,
+        ui.requestRows[1].accept, ui.requestRows[1].decline }, ui.requestRows[1], "pending request row star / answer buttons")
+    T.eq(ui.requestRows[1].ratingText.points[1][2], ui.requestRows[1].ratingIcon, "the rating text chains right of the star")
+    T.ok(ui.requestRows[1].ratingText.width > 0, "the rating text is sized to its measured text")
+    T.eq(ui.requestRows[1].accept.points[1][2], ui.requestRows[1].ratingText, "Accept chains past the rating text")
+    assertDisjoint({ ui.requestRows[2].ratingIcon,
+        ui.requestRows[2].accept, ui.requestRows[2].decline }, "unrated pending request row star / answer buttons")
+    assertWithin({ ui.requestRows[2].ratingIcon,
+        ui.requestRows[2].accept, ui.requestRows[2].decline }, ui.requestRows[2], "unrated pending request row star / answer buttons")
+    T.clean(world)
+end)
+
 T.test("bounds: a Find driver name button stays inside its row and clear of the portal cells and favorite toggle", function()
     -- The name button is the only right-click hit area on a Find row:
     -- it covers the name column only, so it must not reach the portal

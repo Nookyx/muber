@@ -55,9 +55,9 @@ end)
 T.test("the request row centres its text and buttons on the 22px row", function()
     -- The label anchors LEFT-to-LEFT: its edge midpoint sits on the row's
     -- vertical centre, so the text centres on the 22px row instead of
-    -- hanging at its top, and the 16px Accept/Decline buttons chained to
-    -- the label's RIGHT edge midpoint centre exactly on the row inside
-    -- the hover highlight.
+    -- hanging at its top, and the 16px Accept/Decline buttons chained
+    -- past the star pair (itself chained to the label) centre exactly
+    -- on the row inside the hover highlight.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -73,11 +73,13 @@ T.test("the request row centres its text and buttons on the 22px row", function(
     T.eq(row.label.points[1][3], "LEFT", "left edge to left edge")
     T.eq(row.label.points[1][4], 0, "at the row's left edge")
     T.eq(row.label.points[1][5], 0, "on the row's vertical centre")
-    T.eq(row.accept.points[1][1], "LEFT", "Accept anchors to the label edge")
-    T.eq(row.accept.points[1][2], row.label, "Accept follows the label, not a fixed x")
-    T.eq(row.accept.points[1][3], "RIGHT", "Accept sits right of the label text")
-    T.eq(row.accept.points[1][4], 12, "Accept sits 12px after the label text")
-    T.eq(row.accept.points[1][5], 0, "Accept rides the label's vertical centre")
+    T.eq(row.ratingIcon.points[1][2], row.label, "the rating star follows the label, not a fixed x")
+    T.eq(row.ratingText.points[1][2], row.ratingIcon, "the rating text follows the star")
+    T.eq(row.accept.points[1][1], "LEFT", "Accept anchors to the rating text edge")
+    T.eq(row.accept.points[1][2], row.ratingText, "Accept follows the star pair on pending rows, not a fixed x")
+    T.eq(row.accept.points[1][3], "RIGHT", "Accept sits right of the rating text")
+    T.eq(row.accept.points[1][4], 12, "Accept sits 12px after the rating text")
+    T.eq(row.accept.points[1][5], 0, "Accept rides the rating text's vertical centre")
     T.eq(row.accept.height, 16, "Accept sits inside the 22px row")
     T.eq(row.decline.points[1][2], row.accept, "Decline chains to Accept")
     T.eq(row.decline.height, 16, "Decline sits inside the 22px row")
