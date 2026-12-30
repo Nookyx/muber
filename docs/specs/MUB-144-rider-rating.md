@@ -496,3 +496,68 @@ next request shows the average, a `Completed` row stays until
 rated or removed, and a rating survives a logout longer than
 the presence TTL. The trim and TTL deletion rules are
 offline-proven; a 300-second TTL wait is not an in-game step.
+
+## Offer Rides star-pair blend (placement A)
+
+Follow-up to the rating-independence split. The driver side showed
+the rider's request-time average in two different places: a 16px
+star pair after the label on Pending rows, and a `%.1f/5` text
+suffix inside the label on Accepted and Completed rows. Once the
+driver rates a rider, the average must stay visible alongside the
+rating just given, without the two values looking interchangeable.
+
+Decided design:
+
+- One star pair, immediately after the label and before the
+  buttons, on Pending, Accepted and Completed rows. The star is
+  12x12px (the Favorites rating-star precedent; the same 16px
+  stars elsewhere stay as they are). The first button re-anchors
+  past the rating text on every kind, as Pending's Accept already
+  does.
+- The label carries no rating suffix any more. The rating text
+  beside the star is:
+  - average present, not rated by the driver: `%.1f/5`, lit star.
+  - no average, not rated: `No rating`, dimmed star.
+  - rated by the driver, average present: `%.1f/5 - Rated N/5`,
+    lit star. The decimal form is always the average, the
+    integer form always the rating just given.
+  - rated by the driver, no average: `Rated N/5`, lit star.
+  - A rated record without a stored given rating (rated before
+    this display landed) falls back to the average or `No rating`
+    form; it never prints a guessed rating.
+- `SendRiderReview` stores the rating just given on the incoming
+  record as `givenRating` in the send-success callback, alongside
+  the existing `reviewed` gate. `request.rating` keeps holding
+  only the request-time average. A skipped rating stores neither.
+- A transparent hover button spans the star and the rating text
+  and carries the tooltip (a Texture takes no mouse or scripts,
+  so the tooltip cannot ride on the star directly). The tooltip
+  changes with the state:
+  - average present: "This rider's average rating from previous
+    rides, as of this request."
+  - no average: "This rider has not been rated yet."
+  - rated, average present: "You rated this rider N/5. Their
+    average rating from previous rides, as of this request, was
+    X/5."
+  - rated, no average: "You rated this rider N/5."
+- Completed rows that are rated or skipped still leave the
+  Completed group, so the blend is only reachable on Accepted
+  rows; the star pair still shows on unrated Completed rows.
+- Debug surface: none. The rating state is directly visible on
+  the row and in its tooltip; no new counter, wire traffic, or
+  background behaviour is added. `givenRating` is a display-only
+  record field, not a stats counter.
+
+Test plan (failing first):
+
+- Pending, Accepted and Completed rows all carry the 12px star
+  pair after the label, with the first button chained past it.
+- Blend text after a real `SendRiderReview`: average plus
+  `Rated N/5`, average field untouched, `givenRating` stored;
+  without a prior average the text is `Rated N/5` only.
+- Tooltip text for each of the four states, and the hover region
+  spanning star plus rating text.
+- Bounds: star pair and first button inside the row and disjoint
+  on a worst-case row (25-char name, both eats at the cap, blend
+  text, full Accepted button set).
+- Existing suffix and anchor tests updated to the unified pair.
