@@ -152,6 +152,14 @@ House rules for this file:
   reach a peer, while a non-trial client on the same realm sends fine. The
   restriction tracks the account, not the realm (the API docs say
   realm-controlled). Two-way presence needs a non-trial second account.
+  Pending: whether the flag is also true on the paid account (client A)
+  is unconfirmed. Check `restrictionFlag=` in A's `/muber debug`
+  Transport diagnostics next session: `false` there confirms it tracks
+  the account, `true` would make it realm-wide. Until then do not treat
+  the flag alone as proof that sends are blocked: a send accepted
+  locally (`lastResult=0`) is not receipt, and the A->B addon whisper
+  was received on 0.23.0-beta.4 despite the flag being true on B (that
+  tests A's outgoing traffic, not B's). B->A receipt remains untested.
   ( playtest, <version>-)
 - `LeaveChannelByName` is a bare legacy global on Forever: there is no
   `C_ChatInfo.LeaveChannelByName` variant, and Blizzard's own `/leave` and

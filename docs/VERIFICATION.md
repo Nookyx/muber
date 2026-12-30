@@ -29,8 +29,10 @@ Recommended setup:
 
 ## 2. Join, presence, and identity
 
-Items 3 and 4 need two clients that see each other's traffic; B's trial
-restriction (its sends never reach A) blocks them.
+Items 3 and 4 need two clients that see each other's traffic. The
+A->B addon whisper was received ungrouped on 0.23.0-beta.4, but B->A
+addon-whisper receipt is still untested, so mutual visibility is not
+yet proven.
 
 - [x] After load, `/muber status` shows the addon is on the MuberNet channel.
       (confirmed.)
@@ -130,9 +132,9 @@ blocks.
 
 Driver legs need a learned portal; the level-38 client still has none
 (portals become learnable at 40), so run the single-client and requester
-legs below. Client B's trial restriction
-blocks B's outgoing whispers, which affects the MUB-26 leg only; check it with
-`/muber debug` if the reply never arrives. The closed items (the MUB-22
+legs below. B cannot initiate plain `/w` whispers (user-observed), which
+affects the MUB-26 leg only; addon-whisper receipt B->A is untested and
+separate from this. The closed items (the MUB-22
 version warning, the MUB-24 decimal prices) are recorded in the results
 table below.
 
@@ -142,8 +144,9 @@ table below.
       arrives as a normal whisper from A.
 - [ ] MUB-26 auto-whisper on accept: when B accepts, B's client whispers A a
       short friendly line: "Sure! Portal to Stormwind for 1g." The portal
-      opens as usual. (Blocked while B's trial restriction blocks outgoing
-      whispers; confirm with `/muber debug` if it does not arrive.)
+      opens as usual. (Blocked: B cannot initiate plain whispers; confirm
+      by the line's absence in A's chat, not by `/muber debug`, which
+      reports addon traffic only.)
 - [ ] No combat errors with the new whispers: requesting or accepting while in
       combat skips the auto-whisper cleanly (no message sent, no lockdown
       errors); the addon booking message still goes through the transport's
@@ -154,9 +157,11 @@ table below.
 Walk the features on the current published beta (install its zip and
 restart the client once). Client constraints as before: A is a level 38 Mage
 with no portal spells learned (portals become learnable at 40, so the
-driver legs that need a learned portal stay blocked); B is a trial account whose sends never reach A, so every
-rider-side confirmation needs A and B to see each other's traffic, which the
-trial restriction blocks. Everything below that says "B confirms" is expected
+driver legs that need a learned portal stay blocked); B is a trial account
+that cannot initiate plain whispers, and B->A addon-whisper receipt is
+untested (A->B was received ungrouped on 0.23.0-beta.4), so every
+rider-side confirmation needs A and B to see each other's traffic, which is
+not yet proven. Everything below that says "B confirms" is expected
 to be blocked; the single-client legs (all of MUB-33, the MUB-36 editor and
 cap) still run fully on A.
 
@@ -180,7 +185,8 @@ the item numbers below keep their originals with the gap.
 
 Record results below when run. All sessions: WoW Forever (Interface 16001);
 client A is a level 38 Horde Mage with no portal spells learned, client B a
-trial account whose sends never reach A. Full session narratives are in git
+trial account (plain-whisper initiation blocked; addon-whisper receipt
+B->A untested). Full session narratives are in git
 history; this table keeps one outcome line per session.
 
 | Version | Result | Confirmed | Outstanding |
@@ -235,12 +241,14 @@ history; this table keeps one outcome line per session.
 | 0.20.1-beta.18 | Pass (round 2) | Sec. 35: MUB-149 pitch/card, MUB-148 star centering and red remove icon, MUB-150 coin_01, MUB-151 Diagnostics gap, Search labels dropped. | Favorites search gap too tight. Two-client flows blocked. |
 | 0.23.0-beta.1 | Partial pass | MUB-144 single-client legs: rider reviews line, Skip/Skip all, Rated-only-latest. | Two-client T rating, rider average on next request, Completed both sides, presence-TTL logout blocked. Ticket awaiting confirmation. |
 | 0.23.0-beta.3 | Partial pass | Seed names confirmed on the local seed build: generated Title Case First Last names within the Forever cap, 25-char maxima and short rate-queue name render as expected. | `/muber debug` version/presence line not reported this round. Two-client flows blocked. |
+| 0.23.0-beta.4 | Partial pass | Seed build installed, seed applied on login; A->B addon whisper received ungrouped; Auto-invite debug line prints. | B->A ungrouped/grouped untested; A's `restrictionFlag` unconfirmed; MUB-156 invite legs outstanding. Server shutdown cut the session. |
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
-Mage with no portal spells learned; B is a trial whose sends never reach A.
-The MUB-71 items need no portal spells and no second client, so they are
-the closable leg. This section has not been run in any session since
+Mage with no portal spells learned; B is a trial account (B->A addon
+receipt untested). The MUB-71 items need no portal spells and no second
+client, so they are the closable leg. This section has not been run in
+any session since
 .
 
 1. MUB-71 pause engages inside an instance. Before entering, open Find a
@@ -272,7 +280,7 @@ the closable leg. This section has not been run in any session since
 ## 28. W-list lockdown, transport and hardening proof (MUB-91..103, MUB-111)
 
 Single client A where a leg allows it; the two-client legs stay blocked
-while client B is a trial account whose sends never reach A and A has
+while B->A addon-whisper receipt is untested and A has
 no portal spells. Every item below was implemented and proven offline
 (harness tests); this section is the in-game confirmation only.
 
