@@ -10,8 +10,9 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.SettingsTab", { "Core.Constants", "Core.Theme", "Core.Appearance", "Services.PortalServices", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Diagnostics", "UI.Widgets", "UI.MainFrame" }, { "Core.Commands" })
+NS.Module("UI.SettingsTab", { "Core.Constants", "Core.Layout", "Core.Theme", "Core.Appearance", "Services.PortalServices", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Diagnostics", "UI.Widgets", "UI.MainFrame" }, { "Core.Commands" })
 local ConstantsMod = NS.Mod("Core.Constants")
+local LayoutMod = NS.Mod("Core.Layout")
 local ThemeMod = NS.Mod("Core.Theme")
 local AppearanceMod = NS.Mod("Core.Appearance")
 local ServicesMod = NS.Mod("Services.PortalServices")
@@ -55,6 +56,18 @@ function UI:BuildSettingsTab(addTab)
     -- The taller window lets the status lines breathe (24px pitch) and
     -- pushes the buttons and footer paragraph down with them.
     local settings = addTab("settings", "Settings", tabIcons.Network)
+    -- The whole tab scrolls: every control below anchors to the
+    -- scroll child at the same relative coordinates it used to use
+    -- on the content frame, so the y-chain is unchanged and future
+    -- rows need no space reclaiming. The viewport fills the content
+    -- height for the appearance; the child is sized to the final
+    -- extent at the end of the build.
+    local geo = LayoutMod.CurrentGeometry()
+    local settingsScroll, settingsScrollChild = WidgetsMod.CreateScrollBox(
+        settings, SETTINGS_WIDTH, geo.ContentHeight, 0, 0, SETTINGS_ROW_PITCH)
+    self.settingsScroll = settingsScroll
+    self.settingsScrollChild = settingsScrollChild
+    settings = settingsScrollChild
     -- Gold section headers, like the other tabs' table headers: Network,
     -- Behavior, Appearance, Diagnostics. Each header owns its band and
     -- the rows under it step down from the header by one row pitch, and
@@ -202,6 +215,19 @@ function UI:BuildSettingsTab(addTab)
         runeGuardLabel:ClearAllPoints()
         runeGuardLabel:SetPoint("LEFT", self.runeGuardCheck, "RIGHT", 4, 0)
         y = y - SETTINGS_ROW_PITCH
+
+        self.autoInviteCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
+        self.autoInviteCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
+        self.autoInviteCheck:SetPoint("TOPLEFT", settings, "TOPLEFT", 14, y)
+        self.autoInviteCheck:SetScript("OnClick", SafeClick(function()
+            MuberDB.settings.autoInvite = not MuberDB.settings.autoInvite
+            if NS.UI then NS.UI:Refresh() end
+        end))
+        SetControlTooltip(self.autoInviteCheck, "Invite a rider to your party when you accept their request. With this off, accept still sends the terms whisper but no invite goes out; use the Invite button on the Accepted row to invite by hand. Casting remains manual.")
+        local autoInviteLabel = CreateLabel(settings, "Invite the requester automatically when accepting", 42, y + 2, 560, "GameFontHighlight")
+        autoInviteLabel:ClearAllPoints()
+        autoInviteLabel:SetPoint("LEFT", self.autoInviteCheck, "RIGHT", 4, 0)
+        y = y - SETTINGS_ROW_PITCH
     end
 
     -- y already stepped one row pitch below the last switch row; the
@@ -299,11 +325,17 @@ function UI:BuildSettingsTab(addTab)
         -- the section headers carry the grouping. Drawn last on
         -- the BACKGROUND layer so controls stay above the fill.
         -- CreateBoxedPanel takes a positive height measured
-        -- downward from the top.
+        -- downward from the top. The card fits the scroll child
+        -- (SETTINGS_WIDTH wide) with a 4px inset on each side.
         local cardTop = networkHeaderY + 8
         local cardBottom = y - 88
-        self.settingsCard = WidgetsMod.CreateBoxedPanel(settings, 4, cardTop, 1240, cardTop - cardBottom, nil)
+        self.settingsCard = WidgetsMod.CreateBoxedPanel(settings, 4, cardTop, SETTINGS_WIDTH - 8, cardTop - cardBottom, nil)
     end
+    -- Size the scroll child to the full extent (8px below the
+    -- footer/card bottom) so the bar tracks the real content and
+    -- the last rows stay reachable on both appearances.
+    settingsScrollChild:SetSize(SETTINGS_WIDTH, -(y - 88) + 8)
+    WidgetsMod.RefreshScrollBox(settingsScroll)
 end
 
 -- The theme menu: the native WowStyle1 dropdown in UI/Widgets.lua,
@@ -488,6 +520,9 @@ function UI:RefreshSettings()
     self.showMinimapCheck:SetChecked(not settings or settings.showMinimap ~= false)
     if self.runeGuardCheck then
         self.runeGuardCheck:SetChecked(not settings or settings.runeGuard ~= false)
+    end
+    if self.autoInviteCheck then
+        self.autoInviteCheck:SetChecked(not settings or settings.autoInvite ~= false)
     end
     self:UpdateAppearancePopup()
     self:UpdateThemePopup()

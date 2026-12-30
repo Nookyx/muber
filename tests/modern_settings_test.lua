@@ -81,7 +81,7 @@ T.test("Modern Settings is one card and Connect/Disconnect lives in Network", fu
     ui:SelectTab("settings")
     T.ok(ui.settingsCard, "Modern Settings carries a single card")
     T.eq(ui.settingsCard.fill.points[1][4], 4, "the card insets the content on the left")
-    T.eq(ui.settingsCard.fill.width, 1240, "the card spans the tab with side padding")
+    T.eq(ui.settingsCard.fill.width, 1220, "the card spans the scroll child with side padding")
     T.eq(ui.settingsCards, nil, "no per-section cards remain")
     T.ok(ui.connectButton, "Settings carries the Connect/Disconnect toggle")
     T.eq(ui.connectButton.height, 24, "the Settings toggle is 24 tall")

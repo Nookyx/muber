@@ -113,7 +113,14 @@ local function CreateRequestRow(scrollChild, index)
     rowHolder.complete = CreateButton(rowHolder, "Complete", 0, 0, 72, 16, function() end)
     rowHolder.complete:ClearAllPoints()
     rowHolder.complete:SetPoint("LEFT", rowHolder.cancel, "RIGHT", 8, 0)
-    -- Rate takes the column after Complete on Accepted rows and
+    -- Invite takes the column after Complete on Accepted rows whose
+    -- invite failed, is deferred, or was skipped by the auto-invite
+    -- setting; Rate chains off it on those rows. Hidden otherwise.
+    rowHolder.invite = CreateButton(rowHolder, "Invite", 0, 0, 72, 16, function() end)
+    rowHolder.invite:ClearAllPoints()
+    rowHolder.invite:SetPoint("LEFT", rowHolder.complete, "RIGHT", 8, 0)
+    -- Rate takes the column after Invite (or Complete when Invite is
+    -- hidden) on Accepted rows and
     -- the Cancel column on Completed rows; the refresh re-anchors
     -- it per kind. Remove chains right of Rate on Completed rows
     -- (right of the last star when the star fallback shows).
@@ -410,10 +417,24 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
                 row.complete:SetScript("OnClick", SafeClick(function() ServicesMod.CompleteIncomingRide(item) end))
                 SetControlTooltip(row.complete, "Mark this accepted ride complete")
                 ShowWhenFree(row.complete)
-                showRatingControls(row.complete, 8)
+                -- Invite shows only when the auto-invite failed, is
+                -- deferred, or was skipped by the setting; a sent
+                -- invite (even a declined one, which the driver sees
+                -- in chat) leaves no recovery state to act on.
+                row.invite:SetScript("OnClick", SafeClick(function() ServicesMod.InviteRider(item) end))
+                SetControlTooltip(row.invite, "Invite this rider to your party again")
+                local inviteNeeded = request.inviteState == "failed" or request.inviteState == "deferred" or request.inviteState == "off"
+                if inviteNeeded then
+                    ShowWhenFree(row.invite)
+                    showRatingControls(row.invite, 8)
+                else
+                    row.invite:Hide()
+                    showRatingControls(row.complete, 8)
+                end
             elseif entry.kind == "completed" then
                 row.accept:Hide()
                 row.decline:Hide()
+                row.invite:Hide()
                 row.cancel:Hide()
                 row.complete:Hide()
                 row.remove:SetScript("OnClick", SafeClick(function() ServicesMod.RemoveCompletedRide(item) end))
@@ -430,6 +451,7 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
             else
                 row.cancel:Hide()
                 row.complete:Hide()
+                row.invite:Hide()
                 row.rate:Hide()
                 row.remove:Hide()
                 for _, star in ipairs(row.rateStars) do star:Hide() end

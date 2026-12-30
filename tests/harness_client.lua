@@ -549,6 +549,28 @@ local function NewClient(world, name, opts)
     end
     function env.SetInstanceForTests(kind) client.instanceType = kind end
 
+    -- Group roster. client.groupMembers counts the whole group
+    -- including the player; client.roster holds the other members by
+    -- token index (party1.. for a party, raid1.. for a raid, where
+    -- the raid tokens include the player at their own slot). The
+    -- SetGroupForTests setter flips the roster mid-session, mirroring
+    -- a group joining or filling, like SetInCombatLockdownForTests.
+    function env.GetNumGroupMembers() return client.groupMembers or 0 end
+    function env.IsInRaid() return client.inRaid == true end
+    function env.UnitName(token)
+        if token == "player" then return client.playerName end
+        local prefix, index = tostring(token):match("^(%a+)(%d+)$")
+        if not prefix or not index then return nil end
+        local roster = client.roster
+        if type(roster) ~= "table" then return nil end
+        return roster[tonumber(index)]
+    end
+    function env.SetGroupForTests(count, roster, inRaid)
+        client.groupMembers = count or 0
+        client.roster = roster or {}
+        client.inRaid = inRaid == true
+    end
+
     -- Spell book. opts.spells lists known spell ids.
     local spellSet = {}
     for _, id in ipairs(client.knownSpells) do spellSet[id] = true end
@@ -872,10 +894,27 @@ local function NewClient(world, name, opts)
     end
     -- Party invite: the legacy global the production invite falls
     -- back to when C_PartyInfo is absent; records the invited name.
+    -- SetInviteResultForTests flips the client verdict: "false"
+    -- refuses the invite, "error" raises like a rejected call, and
+    -- anything else accepts it.
     function env.InviteUnit(name)
         client.invites = client.invites or {}
         client.invites[#client.invites + 1] = name
+        if client.inviteResult == "false" then return false end
+        if client.inviteResult == "error" then error("invite rejected") end
+        return true
     end
+    function env.SetInviteResultForTests(value) client.inviteResult = value end
+    -- C_PartyInfo is the published invite entry point; IsPartyFull
+    -- reads the same roster the group setter drives.
+    env.C_PartyInfo = {
+        InviteUnit = env.InviteUnit,
+        IsPartyFull = function()
+            local cap = client.inRaid and 40 or 5
+            return (client.groupMembers or 0) >= cap
+        end,
+        CanInvite = function() return true end,
+    }
     function env.UIErrorsFrame_AddMessageEventFilter(...) end
 
     return client

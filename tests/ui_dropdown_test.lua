@@ -139,10 +139,12 @@ T.test("Settings Theme label centers on the dropdown and section spacing is one 
         "the first network line sits below the header, the Connect button row and its 8px gap")
     T.eq(ui.networkLines[3].points[1][5] - headers.Behavior.points[1][5], 36,
         "the Behavior header sits 36px below the last network line, separated from the previous section")
-    T.eq(ui.runeGuardCheck.points[1][5] - headers.Appearance.points[1][5], 36,
+    T.eq(ui.autoInviteCheck.points[1][5] - headers.Appearance.points[1][5], 36,
         "the Appearance header sits 36px below the last switch row")
     T.eq(ui.showMinimapCheck.points[1][5] - ui.runeGuardCheck.points[1][5], 28,
         "the rune-guard row follows the minimap switch at one row pitch")
+    T.eq(ui.runeGuardCheck.points[1][5] - ui.autoInviteCheck.points[1][5], 28,
+        "the auto-invite row follows the rune-guard row at one row pitch")
     T.eq(headers.Appearance.points[1][5] - ui.appearanceMenuButton.points[1][5], 20,
         "the appearance row sits 20px below the Appearance header")
     T.eq(ui.appearanceMenuButton.points[1][5] - ui.themeMenuButton.points[1][5], 56,

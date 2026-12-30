@@ -28,39 +28,161 @@ end
 -- stays on the addon outbox. While chat messaging is locked the note is
 -- skipped, not queued: the outbox defers and retries the booking on its own,
 -- and a late plain chat would arrive out of order.
--- the auto-invite on accept. C_PartyInfo.InviteUnit is the published
--- entry point; the legacy global is the fallback where the namespace is
--- missing. Wrapped in pcall (the client refuses invites in some contexts)
--- and the accept whisper never depends on its outcome. Invites are
--- protected actions: during combat lockdown the invite defers to
--- PLAYER_REGEN_ENABLED through the after-combat queue instead of firing
--- and raising ADDON_ACTION_BLOCKED; pcall does not prevent that.
--- Returns true when invited, "deferred" when queued, false on failure.
-local function InvitePlayerDirect(name)
-    local api = C_PartyInfo and type(C_PartyInfo.InviteUnit) == "function" and C_PartyInfo.InviteUnit or nil
-    if not api and type(InviteUnit) == "function" then api = InviteUnit end
-    if not api or type(name) ~= "string" or name == "" then return false end
-    local ok, result = pcall(api, name)
-    return ok and result ~= false
-end
-
-local function InvitePlayer(name)
-    if not UtilMod.CanMutateUI() then
-        if type(name) == "string" and name ~= "" then
-            UtilMod.AfterCombat("invite:" .. (UtilMod.NameKey(name) or name), function() InvitePlayerDirect(name) end)
-            return "deferred"
-        end
-        return false
-    end
-    return InvitePlayerDirect(name)
-end
-
 local function ChatWhisper(target, text)
     if type(target) ~= "string" or target == "" then return end
     if type(text) ~= "string" or text == "" then return end
     if UtilMod.ChatMessagingLocked() then return end
     if type(SendChatMessage) ~= "function" then return end
     pcall(SendChatMessage, text, "WHISPER", nil, target)
+end
+
+-- The auto-invite on accept. C_PartyInfo.InviteUnit is the published
+-- entry point; the legacy global is the fallback where the namespace is
+-- missing. Wrapped in pcall (the client refuses invites in some contexts)
+-- and the accept whisper never depends on its outcome. Invites are
+-- protected actions: during combat lockdown the invite defers to
+-- PLAYER_REGEN_ENABLED through the after-combat queue instead of firing
+-- and raising ADDON_ACTION_BLOCKED; pcall does not prevent that.
+-- The checked attempt pre-filters the two cases the client can answer
+-- locally: a rider already in the group (the whole roster, up to the
+-- 40-member raid cap) needs no invite, and a full party must not be
+-- called at all. Everything else goes through InviteUnit and reports
+-- "invited" or "failed"; the caller reports the outcome. A rider in
+-- combat is not a failure: the invite popup has no combat gate, so
+-- they can accept or decline like anyone else.
+local function InvitePlayerDirect(name)
+    local api = C_PartyInfo and type(C_PartyInfo.InviteUnit) == "function" and C_PartyInfo.InviteUnit or nil
+    if not api and type(InviteUnit) == "function" then api = InviteUnit end
+    if not api or type(name) ~= "string" or name == "" then return "failed" end
+    local ok, result = pcall(api, name)
+    return ok and result ~= false and "invited" or "failed"
+end
+
+-- Whether the named rider is already a group member. The roster is
+-- scanned by token (partyN for a party, raidN for a raid) up to the
+-- 40-member raid cap; a missing or failing API reads as "not grouped"
+-- and falls through to InviteUnit, matching the guarded-API rule.
+local function IsRiderInGroup(name)
+    if type(name) ~= "string" or name == "" or type(UnitName) ~= "function" then return false end
+    local targetKey = UtilMod.NameKey(name)
+    if not targetKey then return false end
+    local prefix = "party"
+    if type(IsInRaid) == "function" then
+        local ok, inRaid = pcall(IsInRaid)
+        if ok and inRaid then prefix = "raid" end
+    end
+    for index = 1, 40 do
+        local ok, member = pcall(UnitName, prefix .. index)
+        if ok and type(member) == "string" and UtilMod.NameKey(member) == targetKey then return true end
+    end
+    return false
+end
+
+-- Whether the party is full. C_PartyInfo.IsPartyFull is the published
+-- answer; the fallback counts members against the 5-player party cap
+-- (a raid's 40 cap is the IsInRaid guard). Unknown reads as not full.
+local function PartyIsFull()
+    local api = C_PartyInfo and type(C_PartyInfo.IsPartyFull) == "function" and C_PartyInfo.IsPartyFull or nil
+    if api then
+        local ok, full = pcall(api)
+        if ok then return full == true end
+    end
+    if type(GetNumGroupMembers) ~= "function" then return false end
+    local ok, count = pcall(GetNumGroupMembers)
+    if not ok or type(count) ~= "number" or count < 5 then return false end
+    if type(IsInRaid) == "function" then
+        local okRaid, inRaid = pcall(IsInRaid)
+        if okRaid and inRaid then return false end
+    end
+    return true
+end
+
+-- One checked invite attempt, out of combat only. Returns "invited",
+-- "already", "full" or "failed".
+local function TryInvite(name)
+    if IsRiderInGroup(name) then return "already" end
+    if PartyIsFull() then return "full" end
+    return InvitePlayerDirect(name)
+end
+
+-- Invite with the combat deferral. Returns "deferred" when queued for
+-- PLAYER_REGEN_ENABLED, otherwise the attempt outcome. onDone fires
+-- exactly once with the final outcome, immediately or on flush.
+local function InvitePlayer(name, onDone)
+    if not UtilMod.CanMutateUI() then
+        if type(name) == "string" and name ~= "" then
+            UtilMod.AfterCombat("invite:" .. (UtilMod.NameKey(name) or name), function()
+                if type(onDone) == "function" then onDone(TryInvite(name)) end
+            end)
+            return "deferred"
+        end
+        if type(onDone) == "function" then onDone("failed") end
+        return "failed"
+    end
+    local outcome = TryInvite(name)
+    if type(onDone) == "function" then onDone(outcome) end
+    return outcome
+end
+
+-- The invite outcome on a request: "invited" and "already" clear the
+-- state (no recovery needed), "full" and "failed" mark it so the
+-- Accepted row shows the Invite button, and the driver hears the real
+-- reason. A rider whisper goes out only for full and failed, once per
+-- attempt, through ChatWhisper's lockdown gate.
+local function HandleInviteOutcome(request, outcome, accepted)
+    local rider = request and request.rider
+    if type(rider) ~= "string" or rider == "" then return end
+    if outcome == "invited" or outcome == "already" then
+        request.inviteState = nil
+    else
+        request.inviteState = "failed"
+    end
+    if outcome == "full" or outcome == "failed" then
+        if type(NS.State) ~= "table" then NS.State = {} end
+        NS.State.inviteFailures = (tonumber(NS.State.inviteFailures) or 0) + 1
+        NS.State.lastInviteFailure = outcome
+    end
+    if accepted then
+        if outcome == "invited" then
+            UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. " and invited them; casting remains manual.")
+        elseif outcome == "already" then
+            UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. "; they are already in your group. Casting remains manual.")
+        elseif outcome == "full" then
+            UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. " but your party is full, so the invite could not be sent; invite them manually when a slot frees up.")
+        else
+            UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. " but the invite could not be sent; invite them manually.")
+        end
+    else
+        if outcome == "invited" then
+            UtilMod.Print("Invited " .. UtilMod.ShortName(rider) .. ".")
+        elseif outcome == "already" then
+            UtilMod.Print(UtilMod.ShortName(rider) .. " is already in your group.")
+        elseif outcome == "full" then
+            UtilMod.Print("Your party is full, so " .. UtilMod.ShortName(rider) .. " could not be invited.")
+        else
+            UtilMod.Print("The invite to " .. UtilMod.ShortName(rider) .. " could not be sent.")
+        end
+    end
+    if outcome == "full" then
+        ChatWhisper(rider, "I accepted, but my party is full right now, so I cannot invite you yet. I will invite you again as soon as a slot frees up.")
+    elseif outcome == "failed" then
+        ChatWhisper(rider, "I accepted, but my invite did not go through. Please stay nearby; I will invite you again shortly.")
+    end
+end
+
+-- Manual re-invite for an Accepted ride: the same checked attempt as
+-- the auto-invite, but explicit, so it ignores the autoInvite setting.
+-- Returns false for a record that is not an Accepted incoming ride.
+function Bookings.InviteRider(request)
+    if type(request) ~= "table" or request.status ~= "Accepted" then return false end
+    if type(request.rider) ~= "string" or request.rider == "" then return false end
+    local outcome = InvitePlayer(request.rider, function(finalOutcome)
+        HandleInviteOutcome(request, finalOutcome, false)
+        NS.Mod("UI.MainFrame"):RequestRefresh()
+    end)
+    if outcome == "deferred" then request.inviteState = "deferred" end
+    NS.Mod("UI.MainFrame"):RequestRefresh()
+    return true
 end
 
 -- Cap notices fire once when a list approaches its limit and
@@ -964,17 +1086,24 @@ function Bookings.ReplyToRequest(requestOrIndex, accept, reasonCode)
             -- change cannot move what this rider was told to pay.
             request.acceptedTotal = RequestTotal(price, muberEats, foodPrice, waterPrice)
             request.acceptedEatsPrices = { food = tonumber(foodPrice) or 0, water = tonumber(waterPrice) or 0 }
-            -- the invite rides with the accept, after the confirmation
+            -- The invite rides with the accept, after the confirmation
             -- whisper, so the rider gets the invite and the terms together.
             -- The print follows the invite's real outcome: in combat the
             -- invite is deferred, and a refused invite must not be claimed.
-            local invited = InvitePlayer(rider)
-            if invited == "deferred" then
-                UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. "; the invite will follow when combat ends. Casting remains manual.")
-            elseif invited then
-                UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. " and invited them; casting remains manual.")
+            -- With autoInvite off no attempt goes out; the record marks
+            -- "off" so the Accepted row shows the manual Invite button.
+            local settings = MuberDB and MuberDB.settings
+            if settings and settings.autoInvite == false then
+                request.inviteState = "off"
+                UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. "; auto-invite is off, invite them manually. Casting remains manual.")
             else
-                UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. " but the invite could not be sent; invite them manually.")
+                local outcome = InvitePlayer(rider, function(finalOutcome)
+                    HandleInviteOutcome(request, finalOutcome, true)
+                end)
+                if outcome == "deferred" then
+                    request.inviteState = "deferred"
+                    UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. "; the invite will follow when combat ends. Casting remains manual.")
+                end
             end
         else
             UtilMod.Print("Declined " .. UtilMod.ShortName(rider) .. "'s request (" .. declineCode .. ").")

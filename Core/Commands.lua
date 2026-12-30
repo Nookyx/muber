@@ -72,6 +72,7 @@ function Commands.Debug()
     UtilMod.Print("Transport diagnostics: " .. TransportMod.DebugText())
     UtilMod.Print("Valid incoming Muber packets this session: " .. tostring(NS.State.validAddonMessages or 0))
     DiagnosticsMod.ReportInbound()
+    DiagnosticsMod.ReportInvites()
     DiagnosticsMod.ReportRequestLists()
     -- The secret not-found counters belong here too, not only in
     -- the network self-test report, so /muber debug shows them on its own.

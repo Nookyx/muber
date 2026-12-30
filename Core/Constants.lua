@@ -410,7 +410,10 @@ NS.Defaults = {
     -- chimes for a rider when their request is accepted or declined,
     -- using acceptSoundKit and declineSoundKit; autoJoin gates the
     -- automatic MuberNet join attempts (the manual Connect/Disconnect
-    -- always work); showMinimap hides the minimap button while off.
+    -- always work); showMinimap hides the minimap button while off;
+    -- autoInvite gates the invite sent with an accept (a driver-only
+    -- affordance; the manual Invite button on Accepted rows works
+    -- either way); runeGuard pauses advertising at zero runes.
     settings = {
         requestSound = true,
         requestSoundKit = NS.DefaultRequestSoundKit,
@@ -419,6 +422,7 @@ NS.Defaults = {
         declineSoundKit = NS.DefaultDeclineSoundKit,
         autoJoin = true,
         showMinimap = true,
+        autoInvite = true,
         runeGuard = true, -- pause advertising at zero Runes of Portals
         theme = "Default",
         appearance = "Classic",

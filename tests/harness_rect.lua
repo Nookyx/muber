@@ -37,11 +37,34 @@ local function resolve(frame, seen)
     seen[frame] = true
     local w, h = frame.width or 0, frame.height or 0
     local point = frame.points and frame.points[1]
-    local relativeTo = point and point[2]
-    if not point or type(relativeTo) ~= "table" or not relativeTo.points then
+    if not point then
+        -- An unanchored frame (a scroll child) sits at its parent's
+        -- top-left in the client.
+        if type(frame.parent) == "table" then
+            local parentRect = resolve(frame.parent, seen)
+            return { left = parentRect.left, top = parentRect.top,
+                right = parentRect.left + w, bottom = parentRect.top + h }
+        end
         return { left = 0, top = 0, right = w, bottom = h }
     end
-    local base = resolve(relativeTo, seen)
+    local relativeTo = point[2]
+    if type(relativeTo) ~= "table" then
+        return { left = 0, top = 0, right = w, bottom = h }
+    end
+    local base
+    if relativeTo.points then
+        base = resolve(relativeTo, seen)
+    elseif type(relativeTo.parent) == "table" then
+        -- An unanchored frame (a scroll child) sits at its parent's
+        -- top-left in the client, so anchor against the parent's
+        -- origin instead of the window origin.
+        local parentRect = resolve(relativeTo.parent, seen)
+        local rw, rh = relativeTo.width or 0, relativeTo.height or 0
+        base = { left = parentRect.left, top = parentRect.top,
+            right = parentRect.left + rw, bottom = parentRect.top + rh }
+    else
+        return { left = 0, top = 0, right = w, bottom = h }
+    end
     local ax, ay = anchorOf(base, point[3])
     -- WoW offsets: +x right, +y up. Convert to y-down.
     local ownX, ownY = ax + (point[4] or 0), ay - (point[5] or 0)

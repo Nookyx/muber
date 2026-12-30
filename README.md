@@ -41,7 +41,7 @@ Muber is a standalone World of Warcraft Forever Mage portal-services addon. It h
 - `lua5.1 tools/check.lua` validates TOC order, module dependencies, hard-rule patterns and Lua 5.1 syntax constraints.
 - `lua5.1 tests/run.lua` runs the two-client fake-WoW regression harness. It covers channel-local discovery, cross-layer addon whispers, sender identity, gossip trust boundaries, helper/seed candidates, driver-only D beacons, driver withdrawal, not-found matching, offline cooldowns, `/muber peers`, and the 250-byte protocol limit.
 - A test harness is a simulation. Live channel membership, WHISPER routing, name formatting and layer crossing still require in-game verification.
-- The addon does not automatically cast portals, invite players, conduct trades or move gold. All payment and party actions remain manual.
+- The addon does not automatically cast portals, conduct trades or move gold. Accepting a request invites the rider to your party unless the auto-invite setting is off (in which case the Invite button on the Accepted row invites by hand); casting and payment remain manual.
 - A faction-wide mesh is emergent: discovery depends on active Muber clients, valid channel visibility and directly reachable whisper contacts. No addon API can guarantee global visibility if the client/server hides all bootstrap paths.
 - The fake game is a simulation. The two-client tests do not replace a live Forever test for channel visibility, addon whisper delivery or cross-layer reachability.
 

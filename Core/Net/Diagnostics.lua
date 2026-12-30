@@ -52,6 +52,18 @@ local function PrintEntries(label, entries, timeKey, limit, detail)
     return shown
 end
 
+-- Auto-invite health: the setting and the failed-attempt count with
+-- the last failure reason. Pure read; the counters live in NS.State
+-- and reset on login like the other session diagnostics.
+function Diagnostics.ReportInvites()
+    local settings = type(MuberDB) == "table" and MuberDB.settings or nil
+    local enabled = not (settings and settings.autoInvite == false)
+    local failures = tonumber(NS.State and NS.State.inviteFailures) or 0
+    local last = NS.State and NS.State.lastInviteFailure
+    UtilMod.Print(string.format("Auto-invite: %s; failed invite attempts this session: %d%s.",
+        enabled and "on" or "off", failures, last and ("; last: " .. tostring(last)) or ""))
+end
+
 function Diagnostics.ReportInbound()
     local stats = NS.State and NS.State.incomingStats or {}
     local byRoute = stats.byRoute or {}

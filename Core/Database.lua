@@ -68,7 +68,7 @@ function Database.Initialize()
     -- falls back to the default invite chime so a bad save can never
     -- silence the request sound.
     local settings = EnsureTable(MuberDB, "settings")
-    for _, field in ipairs({ "requestSound", "responseSound", "autoJoin", "showMinimap", "runeGuard" }) do
+    for _, field in ipairs({ "requestSound", "responseSound", "autoJoin", "showMinimap", "autoInvite", "runeGuard" }) do
         settings[field] = (settings[field] == nil) and true or not not settings[field]
     end
     -- The request-sound kit, theme and appearance axes all sanitize
@@ -188,6 +188,8 @@ function Database.Initialize()
     --   initialized, validAddonMessages, incomingStats,
     --   selfEchoStats, channelOthersAt, offlineEvents - Inbox
     --   diagnostics counters and last-seen stamps
+    --   inviteFailures, lastInviteFailure - Bookings invite outcome
+    --   counters reported by /muber debug
     --   secretSystemMessages, secretNotFoundSuspected,
     --   systemMessagesSeen, notFoundPatternUnmatched,
     --   notFoundExtractFailed, notFoundWhisperMissing,
@@ -213,6 +215,8 @@ function Database.Initialize()
     }
     NS.State.channelOthersAt = nil
     NS.State.offlineEvents = 0
+    NS.State.inviteFailures = 0
+    NS.State.lastInviteFailure = nil
     NS.State.secretSystemMessages = 0
     NS.State.secretNotFoundSuspected = nil
     NS.State.systemMessagesSeen = 0

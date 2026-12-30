@@ -751,6 +751,10 @@ function Services.ReplyToRequest(requestOrIndex, accept, reasonCode)
     return NS.Mod("Services.Bookings").ReplyToRequest(requestOrIndex, accept, reasonCode)
 end
 
+function Services.InviteRider(request)
+    return NS.Mod("Services.Bookings").InviteRider(request)
+end
+
 function Services.HasCancellableBooking(sender, portalCode)
     return NS.Mod("Services.Bookings").HasCancellableBooking(sender, portalCode)
 end

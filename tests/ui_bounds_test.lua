@@ -152,9 +152,10 @@ T.test("bounds: Settings switch rows are disjoint and inside the Settings conten
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    local rows = { ui.requestSoundCheck, ui.autoJoinCheck, ui.showMinimapCheck }
+    local rows = { ui.requestSoundCheck, ui.autoJoinCheck, ui.showMinimapCheck, ui.autoInviteCheck }
     assertDisjoint(rows, "Settings switch rows")
     assertWithin(rows, ui.tabs.settings.content, "Settings switch rows")
+    assertWithin({ ui.settingsScroll }, ui.tabs.settings.content, "Settings scroll box")
     -- The response subrows take one pitch each: the accept picker
     -- under the toggle, the decline picker under the accept picker.
     local response = { ui.responseSoundCheck, ui.acceptSoundMenuButton,
@@ -178,7 +179,11 @@ T.test("bounds: the Settings Connect toggle and Modern single card stay inside t
     T.ok(not T.overlaps(T.rect(ui.connectButton), T.rect(ui.networkLines[1])),
         "the Connect toggle does not overlap the first status line")
     T.ok(ui.settingsCard, "Modern Settings carries a single card")
-    assertWithin({ ui.settingsCard.fill }, ui.tabs.settings.content, "Modern Settings card")
+    -- The card is a scroll child: it must fit the scroll child, not
+    -- the viewport (the tab scrolls past the card bottom on Modern).
+    assertWithin({ ui.settingsCard.fill }, ui.settingsScrollChild, "Modern Settings card")
+    T.ok(ui.settingsScrollChild.height > ui.settingsScroll.height,
+        "the Settings scroll child extends past the viewport on Modern")
     T.ok(T.within(T.rect(ui.statusPill), T.rect(ui.frame)), "Modern status pill stays inside the window")
     T.clean(world)
 end)

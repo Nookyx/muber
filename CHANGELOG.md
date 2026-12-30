@@ -4,6 +4,9 @@
 
 - Statistics now lines up the driver and rider columns row by row, with the same icon for the same kind of stat, and drivers now see requests received and their request acceptance rate alongside riders.
 - Statistics averages and acceptance rates stay on screen when there is nothing to average yet, showing "No rides yet" or "No requests yet" instead of disappearing.
+- Accepting a request now checks before inviting: a rider already in your party or raid (scanned across all 40 raid slots) needs no invite, and a full party fails fast with a chat line and a whisper to the rider instead of a generic failure. An invite deferred by combat now reports its real outcome when combat ends instead of failing silently, and failed invites whisper the rider.
+- Accepted rows show an Invite button after a failed or deferred invite (or when auto-invite is off), so a rider can be invited again without typing `/invite`.
+- Settings gained an auto-invite switch in Behavior (Mages only, on by default), and the whole Settings tab is now scrollable on both appearances, so future settings need no space reclaiming.
 
 ## 0.23.0-beta.3
 
