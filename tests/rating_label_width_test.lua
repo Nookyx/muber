@@ -14,7 +14,9 @@ T.test("the seeded short name keeps the label on one line with the stars right a
     T.eq(ui.rateLabel.wordWrap, false, "the rate label never wraps")
     T.eq(ui.rateLabel:GetWidth(), math.ceil(ui.rateLabel:GetStringWidth()) + 4, "the label width is the measured string width plus padding")
     T.eq(ui.rateStars[1].points[1][4], 8, "the first star starts 8px after the label")
-    T.eq(ui.rateStars[5].points[1][4], ui.rateStars[1].points[1][4] + 4 * 20, "the stars keep their 20px pitch")
+    T.eq(ui.rateStars[5].points[1][4], ui.rateStars[1].points[1][4] + 4 * 16, "the stars keep their 16px pitch")
+    T.eq(ui.rateStars[1].width, 12, "the rider-side rating stars are 12px")
+    T.eq(ui.rateStars[1].height, 12, "the rider-side rating stars are 12px")
     T.clean(world)
 end)
 
@@ -30,7 +32,7 @@ T.test("a maximum-length name shifts the stars right, still one line", function(
     T.eq(#"Threlvastrin Dunquorathen", 25, "the seed name is the Forever maximum (12 + space + 12)")
     T.eq(ui.rateLabel:GetWidth(), math.ceil(ui.rateLabel:GetStringWidth()) + 4, "the label width tracks the measured max-length text")
     T.eq(ui.rateStars[1].points[1][4], 8, "the first star follows the longer label")
-    T.ok(ui.rateStars[5].points[1][4] + 16 < 500, "the star block still sits well inside the request box")
+    T.ok(ui.rateStars[5].points[1][4] + 12 < 500, "the star block still sits well inside the request box")
     T.clean(world)
 end)
 

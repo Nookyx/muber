@@ -248,12 +248,12 @@ function UI:BuildFindRequestPanel(find)
     end
     for rating = 1, 5 do
         local star = CreateFrame("Button", nil, find, nil)
-        star:SetSize(16, 16)
+        star:SetSize(12, 12)
         -- Midpoint anchor to the label: the star centre rides the
         -- label's vertical centre whatever the font metrics are.
-        star:SetPoint("LEFT", self.rateLabel, "RIGHT", RATE_LABEL_GAP + (rating - 1) * 20, 0)
+        star:SetPoint("LEFT", self.rateLabel, "RIGHT", RATE_LABEL_GAP + (rating - 1) * 16, 0)
         local starTex = star:CreateTexture(nil, "ARTWORK")
-        starTex:SetSize(16, 16)
+        starTex:SetSize(12, 12)
         starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
         WidgetsMod.SetStar(starTex, false)
         star.starTex = starTex
@@ -504,7 +504,7 @@ function UI:RefreshFindRequestPanel(selected)
         self.rateLabel:SetWidth(labelWidth)
         for index, star in ipairs(self.rateStars) do
             star:ClearAllPoints()
-            star:SetPoint("LEFT", self.rateLabel, "RIGHT", RATE_LABEL_GAP + (index - 1) * 20, 0)
+            star:SetPoint("LEFT", self.rateLabel, "RIGHT", RATE_LABEL_GAP + (index - 1) * 16, 0)
             star:Show()
         end
         self.rateLabel:Show()

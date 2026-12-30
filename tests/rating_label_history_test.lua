@@ -27,7 +27,7 @@ T.test("the 25-char label keeps clearance from the stars at 10px/char", function
     T.settle(world)
     T.eq(ui.rateLabel.text, "Rate Threlvastrin Dunquorathen:", "the 25-char name leads after the short one drops")
     T.eq(ui.rateLabel:GetWidth(), math.ceil(ui.rateLabel:GetStringWidth()) + 4, "the label width tracks the measured max-length text")
-    T.ok(ui.rateStars[5].points[1][4] + 20 < 500, "the star block still sits well inside the request box")
+    T.ok(ui.rateStars[5].points[1][4] + 12 < 500, "the star block still sits well inside the request box")
     T.clean(world)
 end)
 

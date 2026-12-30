@@ -238,22 +238,22 @@ T.test("a tab refresh failure cannot surface from an unrelated control", functio
     T.clean(world)
 end)
 
-T.test("the rate stars are 16px at a 20px pitch, centred on the label", function()
+T.test("the rate stars are 12px at a 16px pitch, centred on the label", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = H.openWindow(client)
 
     for index, star in ipairs(ui.rateStars) do
-        T.eq(star.width, 16, "star " .. index .. " is 16px wide")
-        T.eq(star.height, 16, "star " .. index .. " is 16px tall")
-        T.eq(star.starTex.width, 16, "star " .. index .. " texture matches the button")
-        T.eq(star.starTex.height, 16, "star " .. index .. " texture matches the button")
+        T.eq(star.width, 12, "star " .. index .. " is 12px wide")
+        T.eq(star.height, 12, "star " .. index .. " is 12px tall")
+        T.eq(star.starTex.width, 12, "star " .. index .. " texture matches the button")
+        T.eq(star.starTex.height, 12, "star " .. index .. " texture matches the button")
     end
     T.eq(ui.rateStars[1].points[1][1], "LEFT", "the first star midpoint-anchors to the label")
     T.eq(ui.rateStars[1].points[1][2], ui.rateLabel, "the first star anchors to the rate label")
     T.eq(ui.rateStars[1].points[1][5], 0, "the first star centres on the label's vertical centre")
-    T.eq(ui.rateStars[2].points[1][4] - ui.rateStars[1].points[1][4], 20, "stars pitch at 20px")
+    T.eq(ui.rateStars[2].points[1][4] - ui.rateStars[1].points[1][4], 16, "stars pitch at 16px")
     T.clean(world)
 end)
 

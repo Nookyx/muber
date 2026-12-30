@@ -210,9 +210,11 @@ T.test("bounds: a My Portals request row cancel stays inside its row", function(
     ui:SelectTab("portals")
     T.ok(ui.requestRows[1].cancel, "an accepted row carries a Cancel button")
     T.ok(ui.requestRows[1].complete, "an accepted row carries a Complete button")
-    T.ok(ui.requestRows[1].rate, "an accepted row carries a Rate button")
-    assertDisjoint({ ui.requestRows[1].cancel, ui.requestRows[1].complete, ui.requestRows[1].rate }, "request row cancel / complete / rate")
-    assertWithin({ ui.requestRows[1].cancel, ui.requestRows[1].complete, ui.requestRows[1].rate }, ui.requestRows[1], "request row cancel / complete / rate")
+    T.ok(ui.requestRows[1].rateStars[1] and ui.requestRows[1].rateStars[5], "an accepted row carries rating stars")
+    assertDisjoint({ ui.requestRows[1].cancel, ui.requestRows[1].complete,
+        ui.requestRows[1].rateStars[1], ui.requestRows[1].rateStars[5] }, "request row cancel / complete / stars")
+    assertWithin({ ui.requestRows[1].cancel, ui.requestRows[1].complete,
+        ui.requestRows[1].rateStars[1], ui.requestRows[1].rateStars[5] }, ui.requestRows[1], "request row cancel / complete / stars")
     T.clean(world)
 end)
 
@@ -225,24 +227,26 @@ T.test("bounds: a completed request row rate and remove stay inside the row", fu
         { rider = "Rider One", portalCode = "SW", price = 1, status = "Completed", created = 0 },
     }
     ui:SelectTab("portals")
-    T.ok(ui.requestRows[1].rate and ui.requestRows[1].remove, "a completed row carries Rate and Remove")
-    assertDisjoint({ ui.requestRows[1].rate, ui.requestRows[1].remove }, "completed request row rate / remove")
-    assertWithin({ ui.requestRows[1].rate, ui.requestRows[1].remove }, ui.requestRows[1], "completed request row rate / remove")
+    T.ok(ui.requestRows[1].rateStars[1] and ui.requestRows[1].rateStars[5] and ui.requestRows[1].remove,
+        "a completed row carries rating stars and Remove")
+    assertDisjoint({ ui.requestRows[1].remove,
+        ui.requestRows[1].rateStars[1], ui.requestRows[1].rateStars[5] }, "completed request row remove / stars")
+    assertWithin({ ui.requestRows[1].remove,
+        ui.requestRows[1].rateStars[1], ui.requestRows[1].rateStars[5] }, ui.requestRows[1], "completed request row remove / stars")
     T.clean(world)
 end)
 
-T.test("bounds: inline rate stars and Remove stay inside a completed row without MenuUtil", function()
+T.test("bounds: inline rate stars and Remove stay inside a completed row", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.MenuUtil.CreateContextMenu = nil
     client.env.MuberDB.incoming = {
         { rider = "Rider One", portalCode = "SW", price = 1, status = "Completed", created = 0 },
     }
     ui:SelectTab("portals")
     local stars = ui.requestRows[1].rateStars
-    T.ok(stars[1] and stars[5] and ui.requestRows[1].remove, "the star fallback shows five stars and Remove")
+    T.ok(stars[1] and stars[5] and ui.requestRows[1].remove, "the completed row shows five stars and Remove")
     assertDisjoint({ stars[1], stars[2], stars[3], stars[4], stars[5], ui.requestRows[1].remove },
         "completed request row stars / remove")
     assertWithin({ stars[1], stars[2], stars[3], stars[4], stars[5], ui.requestRows[1].remove },
@@ -317,11 +321,14 @@ T.test("bounds: a worst-case accepted row star pair stays inside its row and cle
     }
     ui:SelectTab("portals")
     T.ok(ui.requestRows[1].ratingIcon and ui.requestRows[1].cancel and ui.requestRows[1].complete
-        and ui.requestRows[1].rate, "the worst-case row carries the star pair and the answer buttons")
+        and ui.requestRows[1].rateStars[1] and ui.requestRows[1].rateStars[5],
+        "the worst-case row carries the star pair and the answer buttons")
     assertDisjoint({ ui.requestRows[1].ratingIcon, ui.requestRows[1].cancel,
-        ui.requestRows[1].complete, ui.requestRows[1].rate }, "worst-case accepted row star / answer buttons")
+        ui.requestRows[1].complete, ui.requestRows[1].rateStars[1], ui.requestRows[1].rateStars[5] },
+        "worst-case accepted row star / answer buttons")
     assertWithin({ ui.requestRows[1].ratingIcon, ui.requestRows[1].cancel,
-        ui.requestRows[1].complete, ui.requestRows[1].rate }, ui.requestRows[1], "worst-case accepted row star / answer buttons")
+        ui.requestRows[1].complete, ui.requestRows[1].rateStars[1], ui.requestRows[1].rateStars[5] },
+        ui.requestRows[1], "worst-case accepted row star / answer buttons")
     T.clean(world)
 end)
 

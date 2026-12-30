@@ -134,61 +134,58 @@ local function CreateRequestRow(scrollChild, index)
     rowHolder.complete:SetPoint("LEFT", rowHolder.cancel, "RIGHT", 8, 0)
     -- Invite takes the column after Complete on Accepted rows whose
     -- invite failed, is deferred, or was skipped by the auto-invite
-    -- setting; Rate chains off it on those rows. Hidden otherwise.
+    -- setting; the rating stars chain off it on those rows. Hidden
+    -- otherwise.
     rowHolder.invite = CreateButton(rowHolder, "Invite", 0, 0, 72, 16, function() end)
     rowHolder.invite:ClearAllPoints()
     rowHolder.invite:SetPoint("LEFT", rowHolder.complete, "RIGHT", 8, 0)
-    -- Rate takes the column after Invite (or Complete when Invite is
-    -- hidden) on Accepted rows and
-    -- the Cancel column on Completed rows; the refresh re-anchors
-    -- it per kind. Remove chains right of Rate on Completed rows
-    -- (right of the last star when the star fallback shows).
-    rowHolder.rate = CreateButton(rowHolder, "Rate", 0, 0, 72, 16, function() end)
-    rowHolder.rate:ClearAllPoints()
-    rowHolder.rate:SetPoint("LEFT", rowHolder.complete, "RIGHT", 8, 0)
+    -- Remove takes the star-pair column on Completed rows; the
+    -- refresh re-anchors it past the star pair, and the rating
+    -- stars chain off it so they stay rightmost.
     rowHolder.remove = CreateButton(rowHolder, "Remove", 0, 0, 72, 16, function() end)
     rowHolder.remove:ClearAllPoints()
-    rowHolder.remove:SetPoint("LEFT", rowHolder.rate, "RIGHT", 8, 0)
-    -- Inline stars replace the Rate button when MenuUtil is
-    -- unavailable: five 16px buttons on a 20px pitch, chained
-    -- from the same origin as the Rate button, shown exclusively.
+    rowHolder.remove:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
+    -- The rating stars are the only rating control: five 12px
+    -- buttons chained from the last action button per refresh,
+    -- rightmost on Accepted and Completed rows. Hovering star N
+    -- lights stars 1..N and leaving dims them all again; the art
+    -- is a texture child because SetAtlas lives on textures, not
+    -- on Buttons. The click script is set per refresh, since it
+    -- needs the row's record.
     rowHolder.rateStars = {}
+    local function PaintStars(hovered)
+        for index, star in ipairs(rowHolder.rateStars) do
+            WidgetsMod.SetStar(star.starTex, index <= hovered)
+        end
+    end
     for rating = 1, 5 do
         local star = CreateFrame("Button", nil, rowHolder)
-        star:SetSize(16, 16)
+        star:SetSize(12, 12)
         star:RegisterForClicks("LeftButtonUp")
         star:SetScript("OnClick", function() end)
         local starTex = star:CreateTexture(nil, "ARTWORK")
-        starTex:SetSize(16, 16)
+        starTex:SetSize(12, 12)
         starTex:SetPoint("TOPLEFT", star, "TOPLEFT")
         WidgetsMod.SetStar(starTex, false)
         star.starTex = starTex
+        -- The tooltip pair goes on first, then the hover paint
+        -- wraps it: SetControlTooltip assigns OnEnter/OnLeave
+        -- outright, so setting the paint handlers before it would
+        -- lose them.
+        SetControlTooltip(star, "Rate this rider " .. rating .. "/5")
+        local tooltipEnter, tooltipLeave = star:GetScript("OnEnter"), star:GetScript("OnLeave")
+        star:SetScript("OnEnter", function(self, ...)
+            tooltipEnter(self, ...)
+            PaintStars(rating)
+        end)
+        star:SetScript("OnLeave", function(self, ...)
+            tooltipLeave(self, ...)
+            PaintStars(0)
+        end)
         star:Hide()
         rowHolder.rateStars[rating] = star
     end
     return rowHolder
-end
-
--- Rate opens a 1/5 to 5/5 menu for the row's own record,
--- following the Decline menu pattern. Without MenuUtil there
--- is no neutral fallback default, so the caller shows the
--- inline stars instead of a dead button; this returns false.
-local function OpenRateMenu(row, item)
-    if type(MenuUtil) ~= "table" or type(MenuUtil.CreateContextMenu) ~= "function" then
-        return false
-    end
-    MenuUtil.CreateContextMenu(row.rate, function(_, rootDescription)
-        for rating = 1, 5 do
-            rootDescription:CreateButton(rating .. "/5", function()
-                ServicesMod.SendRiderReview(item, rating)
-            end)
-        end
-    end)
-    return true
-end
-
-local function HasRateMenu()
-    return type(MenuUtil) == "table" and type(MenuUtil.CreateContextMenu) == "function"
 end
 
 -- Decline opens a reason menu instead of declining outright: one
@@ -439,36 +436,24 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
             row.ratingHover:SetSize(12 + 4 + ratingTextWidth, 22)
             SetControlTooltip(row.ratingHover, ratingTooltip)
             ShowWhenFree(row.ratingHover)
-            -- Rate control: the Rate menu when MenuUtil is
-            -- available, the inline stars otherwise. Accepted rows
-            -- rate from after Complete; Completed rows rate from
-            -- the Cancel column. A rated or skipped record hides
-            -- the control while the Accepted row stays actionable.
+            -- Rating control: five inline stars chained from the
+            -- last action button (Complete or Invite on Accepted
+            -- rows, Remove on Completed rows), so they stay
+            -- rightmost. A rated or skipped record hides them
+            -- while the Accepted row stays actionable.
             local function showRatingControls(origin, gap)
-                for _, star in ipairs(row.rateStars) do star:Hide() end
-                row.rate:Hide()
+                for _, star in ipairs(row.rateStars) do
+                    star:Hide()
+                    WidgetsMod.SetStar(star.starTex, false)
+                end
                 if entry.kind == "pending" or request.reviewed or request.reviewSkipped then return end
-                if HasRateMenu() then
-                    row.rate:SetScript("OnClick", SafeClick(function() OpenRateMenu(row, item) end))
-                    SetControlTooltip(row.rate, "Rate this rider")
-                    row.rate:ClearAllPoints()
-                    row.rate:SetPoint("LEFT", origin, "RIGHT", gap, 0)
-                    ShowWhenFree(row.rate)
-                else
-                    local previous = origin
-                    for rating, star in ipairs(row.rateStars) do
-                        star:ClearAllPoints()
-                        star:SetPoint("LEFT", previous, "RIGHT", rating == 1 and gap or 4, 0)
-                        star:SetScript("OnClick", SafeClick(function() ServicesMod.SendRiderReview(item, rating) end))
-                        SetControlTooltip(star, "Rate this rider " .. rating .. "/5")
-                        ShowWhenFree(star)
-                        previous = star
-                    end
-                    if entry.kind == "completed" then
-                        row.remove:ClearAllPoints()
-                        row.remove:SetPoint("LEFT", previous, "RIGHT", 8, 0)
-                        ShowWhenFree(row.remove)
-                    end
+                local previous = origin
+                for rating, star in ipairs(row.rateStars) do
+                    star:ClearAllPoints()
+                    star:SetPoint("LEFT", previous, "RIGHT", rating == 1 and gap or 4, 0)
+                    star:SetScript("OnClick", SafeClick(function() ServicesMod.SendRiderReview(item, rating) end))
+                    ShowWhenFree(star)
+                    previous = star
                 end
             end
             if entry.kind == "accepted" then
@@ -506,20 +491,16 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
                 row.complete:Hide()
                 row.remove:SetScript("OnClick", SafeClick(function() ServicesMod.RemoveCompletedRide(item) end))
                 SetControlTooltip(row.remove, "Remove this completed ride from your list")
-                -- With the menu, Remove chains off Rate; without
-                -- it, showRatingControls chains Remove off the
-                -- last star instead.
-                if HasRateMenu() then
-                    row.remove:ClearAllPoints()
-                    row.remove:SetPoint("LEFT", row.rate, "RIGHT", 8, 0)
-                    ShowWhenFree(row.remove)
-                end
-                showRatingControls(row.ratingText, 12)
+                -- Remove chains past the star pair; the stars chain
+                -- off it and stay rightmost.
+                row.remove:ClearAllPoints()
+                row.remove:SetPoint("LEFT", row.ratingText, "RIGHT", 12, 0)
+                ShowWhenFree(row.remove)
+                showRatingControls(row.remove, 8)
             else
                 row.cancel:Hide()
                 row.complete:Hide()
                 row.invite:Hide()
-                row.rate:Hide()
                 row.remove:Hide()
                 for _, star in ipairs(row.rateStars) do star:Hide() end
                 row.accept:SetScript("OnClick", SafeClick(function() ServicesMod.ReplyToRequest(item, true) end))
