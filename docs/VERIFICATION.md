@@ -171,19 +171,8 @@ request leg below stays blocked as framed.
       and the price A will pay: "Hey, a Muber ride to Orgrimmar, please? 1g."
       Testable now: seed a listing named "Noken Token" on A (ORG, 1g),
       request it from the Find tab, and confirm the whisper arrives on B.
-      The addon request itself is refused by B (not a Mage), which does
-      not affect the direct whisper.
-- [x] MUB-26 direct whisper on accept: accepting the seeded incoming
-      request naming Noken Token, A's client sends B a short friendly
-      direct whisper naming the destination, eats and total. Confirm by
-      the line's presence in B's chat; the A->B addon accept packet
-      arrives too (section 35 checks the invite that follows).
-      (confirmed.)
-- [x] No combat errors with the new direct whispers: accepting the
-      seeded incoming request while A is in combat defers the invite
-      (section 35) and the direct whisper follows the chat-messaging
-      lockdown gate, which may let it through immediately; no lockdown
-      errors. (confirmed.)
+      The addon request itself is refused by B (no learned portal),
+      which does not affect the direct whisper.
 
 ## 12. MUB-32..36 features (payment direct whisper, stats, refreshments, reviews, driver note)
 
