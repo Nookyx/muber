@@ -561,3 +561,46 @@ Test plan (failing first):
   on a worst-case row (25-char name, both eats at the cap, blend
   text, full Accepted button set).
 - Existing suffix and anchor tests updated to the unified pair.
+
+## Inline rating stars (supersedes the Rate menu)
+
+The text-only `MenuUtil` Rate menu and the no-`MenuUtil` inline-star
+fallback are both dropped. Forever is the only supported client and
+always has `MenuUtil`, but the menu cannot render stars or hover
+lighting, so the inline stars become the only rating control on
+Offer Rides rows.
+
+Decided design:
+
+- Accepted and Completed rows carry five 12x12px star buttons at
+  the far right of the row, after every other rendered button:
+  Cancel, Complete and Invite (when shown) first on Accepted rows;
+  Remove first on Completed rows. The stars are never interleaved
+  between action buttons. The star pair showing the average or
+  blend stays after the label, before the first action button.
+- Hovering star N lights stars 1..N and shows the
+  "Rate this rider N/5" tooltip; leaving the block resets all
+  five to dimmed. Clicking a star sends that rating for the row's
+  record, exactly as the menu did. A rated or skipped record
+  hides the stars; the row stays actionable as before.
+- The rider-side rate row in the Request a Ride tab uses the
+  same 12px stars. Its hover lighting, label chaining, Skip and
+  Skip all behaviour are unchanged apart from the star size.
+- Debug surface: none. The rating control is directly visible on
+  the row, as before; no new counter, wire traffic, or background
+  behaviour is added.
+
+Test plan (failing first):
+
+- Accepted rows show five 12px stars chained after Complete (or
+  after Invite when Invite is rendered), with no Rate button;
+  Completed rows show Remove chained past the star pair and the
+  five stars chained after Remove.
+- Hovering star N lights stars 1..N (checked on the star
+  textures) and leaving resets all to dimmed; clicking a star
+  marks the record reviewed and does not clobber the average.
+- The rider-side rate row stars are 12px and keep their pitch
+  geometry relative to the label and Skip.
+- Bounds: the star block stays inside the row and disjoint from
+  the action buttons on a worst-case Accepted row (long name,
+  star pair, Cancel, Complete) and on a Completed row.
