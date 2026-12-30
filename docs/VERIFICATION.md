@@ -404,6 +404,11 @@ the single-client legs cover the guard itself.
       ratings are independent since the ratedByRider/ratedByDriver
       split; retest the rider rating the driver after a driver rating
       once the fix ships.
+- [ ] Inline rating stars (MUB-144): Accepted rows rate with five
+      12px stars at the far right after Complete (or Invite), Completed
+      rows rate with stars after Remove, hovering star N lights stars
+      1..N, and clicking one rates. The Request a Ride rate row uses
+      the same 12px stars.
 - [x] Offer Rides star-pair blend (MUB-144, placement A): confirmed on
       0.23.0-beta.6, all four legs, 12px star confirmed. Pending,
       Accepted and Completed rows show a 12px star plus the average
