@@ -295,6 +295,15 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   client-accepted send advances freshness and state, and a hard-failed
   send drops the record instead of claiming it was sent.
 
+## Payment matching
+
+- Payment confirmation matches a gold delta against the agreed total
+  (portal plus quoted eats), not the portal price alone, within a
+  0.5x to 1.5x band. The driver side uses the frozen `acceptedTotal`
+  snapshot taken on accept, falling back to portal price plus quoted
+  eats prices for records saved before the snapshot existed; the
+  whispered amount stays the actual received delta.
+
 ## Goodbye freshness
 
 - Goodbye whispers go only to verified contacts heard within `GoodbyeFresh`

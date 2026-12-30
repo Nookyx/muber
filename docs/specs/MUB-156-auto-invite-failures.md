@@ -182,9 +182,8 @@ them adds nothing the driver does not already see.
   will invite again. These are the only remaining `failed` causes:
   offline or not-found, rider in another party, or a server-side
   rejection (rider combat is not one). Wording lands with
-  implementation; it is a new plain-chat template, so it joins the
-  inventory in `docs/specs/MUB-155-real-whisper-messages.md` rather
-  than pre-empting that decision.
+  implementation; it is a new plain-chat template, joining the
+  whisper inventory decided under MUB-155.
 - New service entry point `Services.InviteRider(request)` (Bookings
   implementation) for manual re-invites: validates the record is an
   incoming Accepted ride, runs the same checked attempt, prints and
