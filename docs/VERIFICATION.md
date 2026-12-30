@@ -45,11 +45,13 @@ B hears A directly, A hears B by channel only.
       (confirmed.)
 - [x] `/muber peers` lists self only (no bogus entries).
       (confirmed.)
-- [ ] On B, after A sends a targeted addon whisper to Noken Token
+- [x] On B, after A sends a targeted addon whisper to Noken Token
       (the `Presence.Announce(true, "Noken Token")` probe), A appears
       listed as a **verified whisper contact**, not just a direct
       client via channel. A plain `/muber peers` alone only shows the
       channel route; it does not prove whisper verification.
+      (confirmed: "1 verified whisper contact(s)", Tinks Ashbourne
+      via WHISPER.)
 - [ ] On A, B appears listed as a direct client (addon-whisper-verified).
       Blocked: needs a B->A addon whisper, which the trial restriction
       drops; A sees B by channel hello only.
@@ -273,6 +275,7 @@ history; this table keeps one outcome line per session.
 | 0.23.0-beta.3 | Partial pass | Seed names confirmed on the local seed build: generated Title Case First Last names within the Forever cap, 25-char maxima and short rate-queue name render as expected. | `/muber debug` version/presence line not reported this round. Two-client flows blocked. |
 | 0.23.0-beta.4 | Partial pass | Addon whisper probes ungrouped and grouped: B->A dropped server-side both ways, A->B received both ways; B direct-whisper initiation confirmed; A invites B. | MUB-156 invite legs outstanding. |
 | 0.23.0-beta.4 | Partial pass | MUB-140, MUB-143, Classic top band, Settings scroll, MUB-156 combat/already-grouped/auto-invite-off, MUB-26 confirmed. | MUB-156 offline-invite failure detection failed; Sec. 2, chime, Sec. 24, trade legs blocked. |
+| 0.23.0-beta.4 | Partial pass | Sec. 2 whisper-verified, already-grouped print, and 2c offline-invite failure detection confirmed. | Chime leg blocked (no B outgoing record); Sec. 24 untested; Invite-button spam tripped the not-found suspect pause (fixed after this pass); party-full legs blocked. |
 | 0.23.0-beta.4 | Pass | Local seed build: Classic title and connection bubble confirmed visible in the top band; first-tab hover still passes under the portrait disc and the portrait icon still shows under the metal border. | Rest of beta.4 still outstanding (see row above). |
 ## 24. Instance pause (MUB-71, pending in-game)
 
@@ -443,10 +446,14 @@ Combined with section 31: the same seed build carries both features.
       confirm the green checkmark reads centered, shifted slightly left
       of the button's mathematical center. (confirmed)
 - [ ] Turning the response-sound switch off silences both outcomes;
-      turning it back on restores them. The switch lives on the rider
-      side: set it on B, then accept or decline a seeded request
-      naming Noken Token on A and listen on B (A->B addon traffic
-      works). The offline tests carry the A/N round-trip.
+      turning it back on restores them. Blocked in this setup: the
+      chime only fires when the rider has a live outgoing record, and
+      B never does (B->A addon traffic is dropped, and the request is
+      seeded only on A), so the accept packet is correctly ignored
+      on B. The offline tests carry the A/N round-trip and the
+      toggle. A seeded request also plays no request sound on the
+      driver side, by design: seeding writes the record directly and
+      bypasses the incoming-request path that plays it.
 
 ## 35. Auto-invite failures and setting (MUB-156, pending in-game)
 
@@ -462,16 +469,21 @@ Noken Token. Each leg needs a fresh seeded request.
       Blocked: needs a full 5-player party; only two clients are
       available. The offline flush tests stand until then.
 - [x] Accept a rider already in your party: no invite prompt.
-      (confirmed; the print wording is retested after the roster-scan
-      fix, which joins `UnitName`'s firstname/surname returns.)
-- [ ] Accept with the rider offline: first print says the invite
+      (confirmed: "they are already in your group." print on the
+      roster-scan fix.)
+- [x] Accept with the rider offline: first print says the invite
       was sent (not that it landed); within ten seconds the failure
       print appears, the rider gets a direct whisper, and an Invite
-      button shows on the Accepted row. Failed before the
-      "Cannot find player" correlation: the invite call returns no
-      failure signal, so the driver was told "invited them" and no
-      button appeared. If the failure line arrives as a secret
-      value, the invite stays unverified and no button appears.
+      button shows on the Accepted row. (confirmed: "sent them an
+      invite" then "could not be sent" with the "Cannot find player"
+      line, and the Invite button usable. Manual re-invites correlate
+      too. If the failure line arrives as a secret value, the invite
+      stays unverified and no button appears.)
+      Known side effect, fixed after this pass: spamming the Invite
+      button printed both "Cannot find player" and "No player named"
+      lines, and the latter tripped the not-found suspect pause.
+      Retest on the fixed build: spam the Invite button three times
+      with the rider offline and confirm no suspect warning appears.
 - [ ] Fill the party to 5, accept: full print and rider direct
       whisper, then free a slot and use the Invite button on the
       Accepted row: the invite goes out. Blocked as above. The

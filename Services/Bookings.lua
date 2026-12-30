@@ -192,12 +192,27 @@ local function RegisterInviteCheck(request, accepted)
     pendingInviteChecks[key] = { request = request, accepted = accepted, at = now }
 end
 
+-- Both wordings the client uses for a missing invite target; field
+-- data showed one accept emitting the first and a manual re-invite
+-- emitting both, so either marks the attempt.
 local function InviteFailureName(message)
     local rest = message:match("^Cannot find player%s+(.+)$")
+        or message:match("^No player named%s+['\"‘’“”]?(.-)['\"‘’“”]?%s+is currently playing%.?$")
     if not rest then return nil end
     rest = rest:gsub("^['\"‘’“”]+", ""):gsub("['\"‘’“”%.]+$", "")
     if rest == "" then return nil end
     return rest
+end
+
+-- Whether a recent invite attempt (verdict still open or just
+-- resolved) explains a not-found line for this name. NotFound uses
+-- it so invite failures do not count as broken probe correlation.
+function Bookings.HasPendingInviteCheck(name)
+    if type(name) ~= "string" or name == "" then return false end
+    local key = UtilMod.NameKey(name)
+    if not key then return false end
+    PruneInviteChecks(UtilMod.Now())
+    return pendingInviteChecks[key] ~= nil
 end
 
 -- Whether the named rider is already a group member. The roster is
@@ -323,8 +338,8 @@ local function HandleInviteOutcome(request, outcome, accepted)
     end
 end
 
--- A "Cannot find player" system line is the only failure signal the
--- invite API gives on this client. Correlate it with a recently sent
+-- A not-found system line is the only failure signal the invite
+-- API gives on this client. Correlate it with a recently sent
 -- invite to the same rider: mark the record failed, count it, tell
 -- the driver, whisper the rider, and refresh so the Invite button
 -- appears. Secret lines cannot be read and leave the attempt
@@ -338,8 +353,10 @@ function Bookings.OnSystemMessage(message)
     local now = UtilMod.Now()
     PruneInviteChecks(now)
     local check = pendingInviteChecks[key]
-    if not check or check.request.status ~= "Accepted" or check.request.inviteState == "failed" then return end
-    pendingInviteChecks[key] = nil
+    if not check or check.done or check.request.status ~= "Accepted" or check.request.inviteState == "failed" then return end
+    -- Keep the entry until the window expires so a second wording of
+    -- the same failure does not read as an unexplained not-found line.
+    check.done = true
     local request = check.request
     request.inviteState = "failed"
     if type(NS.State) ~= "table" then NS.State = {} end

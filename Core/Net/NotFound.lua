@@ -9,7 +9,7 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-local NotFound = NS.Module("Core.Net.NotFound", { "Core.Constants", "Core.Util", "Core.Net.Transport", "Core.Net.Discovery" })
+local NotFound = NS.Module("Core.Net.NotFound", { "Core.Constants", "Core.Util", "Core.Net.Transport", "Core.Net.Discovery" }, { "Services.Bookings" })
 NS.Net = NS.Net or {}
 NS.Net.NotFound = NotFound
 local UtilMod = NS.Mod("Core.Util")
@@ -201,7 +201,18 @@ function NotFound.OnSystemMessage(message)
             -- resets the streak: it is user-caused and says nothing about
             -- the mechanism.
             local now = Now()
-            if now - lastProbeAt <= ConstantsMod.Network.ProbeFlowWindow then
+            -- A line explained by a recent invite attempt (an invite
+            -- failure prints the same not-found shape) says nothing
+            -- about probe correlation; do not count it toward the streak.
+            local bookings = NS.Modules and NS.Modules["Services.Bookings"]
+            local inviteExplained = false
+            if extracted and bookings and type(bookings.HasPendingInviteCheck) == "function" then
+                local ok, explained = pcall(bookings.HasPendingInviteCheck, extracted)
+                inviteExplained = ok and explained == true
+            end
+            if inviteExplained and now - lastProbeAt <= ConstantsMod.Network.ProbeFlowWindow then
+                -- Explained by an invite attempt: leave the streak alone.
+            elseif now - lastProbeAt <= ConstantsMod.Network.ProbeFlowWindow then
                 suspectStreak = suspectStreak + 1
                 if NS.State then NS.State.notFoundSuspectStreak = suspectStreak end
                 if suspectStreak >= ConstantsMod.Network.NotFoundSuspectStreak then

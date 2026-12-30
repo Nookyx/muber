@@ -188,6 +188,36 @@ T.test("a Cannot find player line after an invite marks the record failed", func
     T.clean(world)
 end)
 
+T.test("a No player named line after an invite also marks the record failed", function()
+    local world = T.newWorld()
+    local driver, rider = driverAndRider(world)
+    requestAndAccept(world, driver, rider)
+    driver:systemText("No player named 'Test B' is currently playing.")
+    T.settle(world)
+    T.eq(driver.env.MuberDB.incoming[1].inviteState, "failed", "the second wording marks the record failed")
+    T.clean(world)
+end)
+
+T.test("invite failures while probing do not trip the not-found suspect pause", function()
+    local world = T.newWorld()
+    local driver, rider = driverAndRider(world)
+    local Discovery = driver.env.Muber.Net.Discovery
+    T.ok(Discovery.Discover("Probe Bait", "LEGACY", "Someone"), "probe candidate seeded")
+    world:advance(10)
+    T.ok(Discovery.Probe("Probe Bait", true), "probe sent, the flow window is open")
+    T.settle(world)
+    requestAndAccept(world, driver, rider)
+    for _ = 1, 3 do
+        driver:systemText("Cannot find player 'Test B'.")
+        driver:systemText("No player named 'Test B' is currently playing.")
+    end
+    T.settle(world)
+    T.eq(driver.env.MuberDB.incoming[1].inviteState, "failed", "the invite failure still marks the record")
+    T.eq(driver.env.Muber.State.notFoundSuspectStreak or 0, 0, "invite failures do not build the suspect streak")
+    T.ok((driver.env.Muber.State.notFoundSuspectUntil or 0) <= world.time, "no suspect pause from invite failures")
+    T.clean(world)
+end)
+
 T.test("a failure line for another name or a secret line leaves the invite unverified", function()
     local world = T.newWorld()
     local driver, rider = driverAndRider(world)
