@@ -311,6 +311,7 @@ function frameMeta:CreateFontString(name, layer, template)
         error("bad argument #2 to 'CreateFontString' (invalid draw layer '" .. tostring(layer) .. "')", 2)
     end
     local fs = NewControl(self.client, "FontString", name)
+    fs.parent = self
     fs.layer = layer
     if template then fs.fontObject = template end
     return fs
@@ -323,12 +324,14 @@ function frameMeta:CreateTexture(name, layer, template)
         error("bad argument #2 to 'CreateTexture' (invalid draw layer '" .. tostring(layer) .. "')", 2)
     end
     local tex = NewControl(self.client, "Texture", name)
+    tex.parent = self
     tex.layer = layer
     return tex
 end
 
 function frameMeta:CreateMaskTexture(name, layer)
     local mask = NewControl(self.client, "Texture", name)
+    mask.parent = self
     mask.layer = layer
     mask.isMaskTexture = true
     return mask

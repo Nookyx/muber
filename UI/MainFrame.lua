@@ -498,6 +498,23 @@ function UI:Show()
         frame:SetScript("OnDragStart", SafeClick(function(self) self:StartMoving() end))
         frame:SetScript("OnDragStop", SafeClick(function(self) self:StopMovingOrSizing() end))
 
+        -- Classic header carrier: a zero-area frame one level above
+        -- the portrait-metal NineSlice (parent+4, against the disc's
+        -- +2 and the NineSlice's +3), mirroring Blizzard's
+        -- TitleContainer at 510 above its NineSlice at 500. The
+        -- NineSlice TopEdge stretches across the top band, so a
+        -- title or bubble parented to the main frame draws under
+        -- it; both ride this carrier instead, while keeping their
+        -- anchors on the main frame. Modern has no NineSlice and
+        -- keeps both as direct children.
+        local headerParent = frame
+        if not modern then
+            local header = CreateFrame("Frame", nil, frame)
+            header:SetSize(1, 1)
+            header:SetPoint("TOPLEFT", frame, "TOPLEFT")
+            header:SetFrameLevel(frame:GetFrameLevel() + 4)
+            headerParent = header
+        end
         -- Title: GameFontNormal, the PortraitFrameBaseTemplate
         -- title font (NORMAL_FONT_COLOR), on both appearances.
         -- x 72 leaves the 62px portrait frame hanging over the
@@ -507,7 +524,7 @@ function UI:Show()
         -- Classic builds its portrait frame in BuildClassicSkin;
         -- Modern builds the flat-ring version here, above the
         -- header bar.
-        local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        local title = headerParent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         title:SetPoint("TOPLEFT", frame, "TOPLEFT", 72, modern and -6 or -5)
         if modern then
             BuildPortalPortrait(frame, ThemeMod.Border(), true)
@@ -524,7 +541,7 @@ function UI:Show()
         -- bubble is borderless (dot + text only) and 22 tall at -1,
         -- fitting the band instead of spilling into the inset.
         local pillHeight, pillY = modern and 28 or 22, modern and -12 or -1
-        local pill = CreateFrame("Frame", nil, frame)
+        local pill = CreateFrame("Frame", nil, headerParent)
         pill:SetSize(176, pillHeight)
         pill:SetPoint("TOPLEFT", frame, "TOPLEFT", 1040, pillY)
         if modern then

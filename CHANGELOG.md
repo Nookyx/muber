@@ -2,6 +2,7 @@
 
 ## 0.23.0-beta.4
 
+- On Classic the "Muber - Mage Uber" title and the connection bubble are visible again in the top band: they now draw above the portrait-metal border, which was covering them.
 - Whisper messages now say what was agreed, including food and water: requests and acceptances name the destination, any eats booked (free or paid), and the total to pay; declines and cancels whisper the reason instead of going silent; payment confirmations thank the rider and wish them safe travels. Payments now also confirm against the full agreed total, so a payment covering the portal plus eats counts instead of slipping through.
 - Statistics now lines up the driver and rider columns row by row, with the same icon for the same kind of stat, and drivers now see requests received and their request acceptance rate alongside riders.
 - Statistics averages and acceptance rates stay on screen when there is nothing to average yet, showing "No rides yet" or "No requests yet" instead of disappearing.

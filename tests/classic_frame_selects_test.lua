@@ -58,6 +58,41 @@ T.test("Classic defaults to the rock background, portrait border and portal port
     T.clean(world)
 end)
 
+T.test("Classic title and status bubble sit above the portrait-metal NineSlice", function()
+    local world = T.newWorld()
+    local _, ui = openClassic(world, H.ALLIANCE_MAGE_SPELLS)
+    -- The NineSlice TopEdge stretches across the top band at parent+3, so
+    -- a title or bubble parented to the main frame draws underneath it.
+    -- Both ride a header carrier one level above the NineSlice, as
+    -- Blizzard's TitleContainer (510) sits above its NineSlice (500).
+    local header = ui.titleText.parent
+    T.ok(header, "Classic title rides a header carrier above the NineSlice")
+    T.eq(ui.statusPill.parent, header, "Classic status bubble rides the same header carrier")
+    T.ok(header.level > ui.frame.classicNineSlice.level, "the header carrier draws above the NineSlice")
+    T.ok(header.level > ui.frame.portraitFrame.level, "the header carrier draws above the portrait disc")
+    -- Raising the header must not disturb the layers below it: the
+    -- portrait disc stays over the tabs, the metal border stays over
+    -- the portrait icon, and the portrait keeps ring, background and
+    -- icon in their layers.
+    T.eq(ui.tabs.find.button.level, 1, "the first tab stays one level above the parent")
+    T.ok(ui.tabs.find.button.level < ui.frame.portraitFrame.level, "the first tab stays below the portrait")
+    T.ok(ui.frame.portraitFrame.level < ui.frame.classicNineSlice.level, "the portrait stays below the metal border")
+    T.eq(ui.frame.portraitRing.layer, "BACKGROUND", "the portrait ring stays in the background layer")
+    T.eq(ui.frame.portraitBg.layer, "ARTWORK", "the portrait background stays in the artwork layer")
+    T.eq(ui.frame.portraitIcon.layer, "OVERLAY", "the portrait icon stays in the overlay layer")
+    T.eq(ui.tabs.find.button.highlight.layer, "HIGHLIGHT", "tab hovering stays in the highlight layer")
+    -- Geometry is unchanged by the carrier: both anchors still resolve
+    -- against the main frame.
+    T.eq(ui.titleText.points[1][2], ui.frame, "the title still anchors to the main frame")
+    T.eq(ui.titleText.points[1][4], 72, "the title keeps its x offset")
+    T.eq(ui.titleText.points[1][5], -5, "the title keeps its y offset")
+    T.eq(ui.statusPill.points[1][2], ui.frame, "the bubble still anchors to the main frame")
+    T.eq(ui.statusPill.points[1][4], 1040, "the bubble keeps its x offset")
+    T.eq(ui.statusPill.points[1][5], -1, "the bubble keeps its y offset")
+    T.eq(ui.statusPill.height, 22, "the bubble keeps its height")
+    T.clean(world)
+end)
+
 T.test("Flat keeps the shipped panel color and alpha, pinned below the portrait", function()
     local world = T.newWorld()
     local client, ui = openClassic(world, H.ALLIANCE_MAGE_SPELLS)

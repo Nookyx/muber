@@ -43,6 +43,17 @@ T.test("Classic bubble is borderless and fits the 24px header band", function()
     T.clean(world)
 end)
 
+T.test("Modern title and status bubble stay direct children of the main frame", function()
+    local world = T.newWorld()
+    local _, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
+    -- Modern has no NineSlice to draw over the header, so there is
+    -- no header carrier: both stay parented to the main frame.
+    T.eq(ui.frame.classicNineSlice, nil, "Modern builds no NineSlice")
+    T.eq(ui.titleText.parent, ui.frame, "Modern title stays a direct child of the main frame")
+    T.eq(ui.statusPill.parent, ui.frame, "Modern status bubble stays a direct child of the main frame")
+    T.clean(world)
+end)
+
 T.test("Modern My Portals card covers the header divider and stops above the window bottom", function()
     local world = T.newWorld()
     local _, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
