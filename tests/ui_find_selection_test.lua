@@ -151,13 +151,13 @@ T.test("a max-length Forever name renders in full", function()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = H.openWindow(client)
-    H.injectListings(client, { { name = "AAAAAAAAAAAA BBBBBBBBBBBB", prices = { SW = 5 } } })
+    H.injectListings(client, { { name = "Threlvastrin Dunquorathen", prices = { SW = 5 } } })
     ui:Refresh()
 
     local row = ui.driverRows[1]
-    T.ok(row.nameText.text:find("AAAAAAAAAAAA BBBBBBBBBBBB", 1, true),
+    T.ok(row.nameText.text:find("Threlvastrin Dunquorathen", 1, true),
         "the 25-char max-length name renders in full")
-    T.eq(row.nameText.text, "|cff3FC7EBAAAAAAAAAAAA BBBBBBBBBBBB|r",
+    T.eq(row.nameText.text, "|cff3FC7EBThrelvastrin Dunquorathen|r",
         "the rendered name carries no ellipsis or cut")
     T.eq(row.nameText.wordWrap, false, "the name text never wraps to a second line")
     T.clean(world)

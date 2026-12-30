@@ -217,6 +217,19 @@ the local-file tools default to the first install found - retail - so pass
     the decidable patterns (ticket ids, dates, partial release
     strings, numbered `beta`/`alpha`/`rc` file names); the
     decision-history ban is enforced by review.
+21. Seeded names are Forever display names, generated, not placeholders.
+    Every name in `Core/Seed.lua` and the favorites in `tools/seed.lua`
+    is `First Last` in Title Case (first letter capital, the rest
+    lower), letters only, with no digits, hyphens or ALL-CAPS parts:
+    each part is at most 12 letters and the whole name at most 25
+    (12 + 1 space + 12). Never use repeated-letter stand-ins
+    (`AAAAAAAA BBBBBBBB`) or role labels with numbers (`Seed Mage 1`).
+    Generate each name to sound like a real Horde character name while
+    being very unlikely to exist, so a seeded name never collides with
+    a real player; keep at least one 25-char name (12 + 1 + 12) in the
+    seed so the maximum is exercised. `tools/check.lua` enforces the
+    decidable shape and `tests/seed_test.lua` pins it from the seed
+    data; the `muber-playtest` skill carries the same rules.
 
 ## Module rules
 

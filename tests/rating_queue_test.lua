@@ -16,7 +16,7 @@ T.test("the rate label names the seeded accepted driver", function()
     T.settle(world)
     local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
-    T.eq(ui.rateLabel.text, "Rate Al Bo:", "the label names the latest accepted driver")
+    T.eq(ui.rateLabel.text, "Rate Vyr Keth:", "the label names the latest accepted driver")
     T.clean(world)
 end)
 

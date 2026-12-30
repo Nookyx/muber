@@ -20,18 +20,18 @@ T.test("a not-found reply settles the Pending request to Expired with an explana
     T.settle(world)
     local NS = client.env.Muber
     local db = client.env.MuberDB
-    H.injectListings(client, { { name = "AAAAAAAAAAAA BBBBBBBBBBBB", zone = "Stranglethorn Vale", prices = { TB = 0 } } })
+    H.injectListings(client, { { name = "Threlvastrin Dunquorathen", zone = "Stranglethorn Vale", prices = { TB = 0 } } })
     local ui = H.openWindow(client)
-    T.ok(client.env.Muber.Services.RequestPortal("AAAAAAAAAAAA BBBBBBBBBBBB", "TB"), "the request is accepted")
+    T.ok(client.env.Muber.Services.RequestPortal("Threlvastrin Dunquorathen", "TB"), "the request is accepted")
     T.eq(db.outgoing[1].status, "Pending", "the accepted whisper marks the request Pending")
-    ui.selectedDriver = "AAAAAAAAAAAA BBBBBBBBBBBB"
+    ui.selectedDriver = "Threlvastrin Dunquorathen"
     ui:Refresh()
     T.ok(ui.cancelRequestButton.shown, "Cancel shows while the Pending driver is selected")
     T.ok(not ui.requestAgainButton.shown, "Request again hides while the request is pending")
     -- The not-found line for the fictional driver arrives here.
     T.settle(world)
     T.eq(db.outgoing[1].status, "Expired", "the not-found line settles the Pending request")
-    T.eq(NS.State.listings[NS.Util.NameKey("AAAAAAAAAAAA BBBBBBBBBBBB")], nil, "the not-found line drops the listing")
+    T.eq(NS.State.listings[NS.Util.NameKey("Threlvastrin Dunquorathen")], nil, "the not-found line drops the listing")
     T.ok(#textsContaining(world, "not currently playing") > 0, "a chat line explains the request was not delivered")
     ui:Refresh()
     T.ok(not ui.cancelRequestButton.shown, "Cancel hides once the request is settled")
@@ -46,9 +46,9 @@ T.test("settlement hides Cancel at once, without waiting for the coalesced refre
     T.settle(world)
     local NS = client.env.Muber
     local db = client.env.MuberDB
-    H.injectListings(client, { { name = "AAAAAAAAAAAA BBBBBBBBBBBB", zone = "Stranglethorn Vale", prices = { TB = 0 } } })
+    H.injectListings(client, { { name = "Threlvastrin Dunquorathen", zone = "Stranglethorn Vale", prices = { TB = 0 } } })
     local ui = H.openWindow(client)
-    T.ok(client.env.Muber.Services.RequestPortal("AAAAAAAAAAAA BBBBBBBBBBBB", "TB"), "the request is accepted")
+    T.ok(client.env.Muber.Services.RequestPortal("Threlvastrin Dunquorathen", "TB"), "the request is accepted")
     T.eq(db.outgoing[1].status, "Pending", "the accepted whisper marks the request Pending")
     T.ok(ui.cancelRequestButton.shown, "Cancel shows while the request is Pending")
     -- One 0.1s step flushes the not-found delivery but not the 0.2s

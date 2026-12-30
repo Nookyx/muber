@@ -38,8 +38,8 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     local count = 0
     for _ in pairs(listings) do count = count + 1 end
     T.eq(count, listingCount, "seeded listing count matches Core/Seed.lua")
-    T.eq(listings["aaaaaaaaaaaabbbbbbbbbbbb"].zone, "Stranglethorn Vale", "the AAAA listing is in Stranglethorn Vale")
-    T.eq(listings["tovelind"].prices.TB, 0, "Tove offers Thunder Bluff free")
+    T.eq(listings["threlvastrindunquorathen"].zone, "Stranglethorn Vale", "the maximum-length listing is in Stranglethorn Vale")
+    T.eq(listings["velthrisaymara"].prices.TB, 0, "the free-all listing offers Thunder Bluff free")
     local freeFood, freeWater, mixed = false, false, false
     for _, entry in pairs(listings) do
         if entry.food == 0 then freeFood = true end
@@ -57,13 +57,13 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     T.eq(presenceCount, presenceCountExpected, "seeded presence count matches Core/Seed.lua")
     T.eq(#client.env.MuberDB.incoming, incomingCount, "seeded incoming count matches Core/Seed.lua")
     local maxRow = client.env.MuberDB.incoming[7]
-    T.eq(maxRow.rider, "AAAAAAAAAAAA BBBBBBBBBBBB", "the worst-case row uses the 25-char name cap")
+    T.eq(maxRow.rider, "Threlvastrin Dunquorathen", "the worst-case row uses the 25-char name cap")
     T.eq(maxRow.portalCode, "TB", "the worst-case row targets Thunder Bluff")
     T.eq(maxRow.price, 9.99, "the worst-case row uses the 9.99g price cap")
     T.eq(maxRow.muberEats, "FW", "the worst-case row requests both eats")
     T.eq(#client.env.MuberDB.outgoing, outgoingCount, "seeded outgoing count matches Core/Seed.lua")
     T.eq(client.env.MuberDB.outgoing[1].status, "Pending", "the latest outgoing request is pending, so the Latest request line and the Cancel button agree")
-    T.eq(client.env.MuberDB.outgoing[1].driver, "Seed Mage 1", "the pending ride targets the seeded Seed Mage 1 listing")
+    T.eq(client.env.MuberDB.outgoing[1].driver, "Zevkarin Thunvel", "the pending ride targets the seeded Zevkarin Thunvel listing")
     T.eq(client.env.MuberDB.outgoing[2].status, "Accepted", "an accepted ride waits behind the pending one")
     T.eq(client.env.MuberDB.outgoing[3].status, "Accepted", "a second accepted ride waits behind that")
     T.eq(client.env.MuberDB.outgoing[4].status, "Accepted", "a third accepted ride waits behind that")
@@ -102,6 +102,66 @@ T.test("the playtestSeed flag auto-seeds on login and clears itself", function()
     T.eq(#client.env.MuberDB.incoming, 14, "login with the flag seeds the incoming requests")
     T.eq(client.env.MuberDB.playtestSeed, false, "the flag clears so a reload does not re-seed")
     T.clean(world)
+end)
+
+-- Every seeded name is a Forever display name: First Last in Title
+-- Case, letters only, each part at most 12 and the whole at most 25
+-- (12 + space + 12), with no repeated-letter placeholder part and no
+-- triple-letter run. The shape is read from Core/Seed.lua itself, so
+-- a new seed name must satisfy it or this test fails.
+local function SeedData()
+    local seedNS = { Modules = {} }
+    seedNS.Module = function(name)
+        local module = {}
+        seedNS.Modules[name] = module
+        return module
+    end
+    local chunk = assert(loadfile(T.rootDir .. "/Core/Seed.lua"))
+    local sandbox = setmetatable({ _G = nil }, { __index = _G })
+    sandbox._G = sandbox
+    setfenv(chunk, sandbox)
+    chunk("Muber", seedNS)
+    return seedNS.Seed
+end
+
+local function assertSeedName(name)
+    T.ok(type(name) == "string", "seeded name is a string")
+    local first, last = name:match("^([A-Z][a-z]+) ([A-Z][a-z]+)$")
+    T.ok(first and last, "seeded name is Title Case First Last, letters only: " .. tostring(name))
+    T.ok(#first <= 12 and #last <= 12 and #name <= 25,
+        "seeded name fits the 12 + space + 12 cap: " .. name)
+    T.ok(not first:match("^(.)%1+$") and not last:match("^(.)%1+$"),
+        "seeded name has no repeated-letter part: " .. name)
+    T.ok(not name:find("(.)%1%1", 1), "seeded name has no triple-letter run: " .. name)
+end
+
+T.test("every seeded name is a Title Case First Last within the 25-char cap", function()
+    local data = SeedData()
+    -- Drivers legitimately recur across tables (a listing is also an
+    -- outgoing ride), so uniqueness is per table, not across the set.
+    local function checkTable(names)
+        local seen = {}
+        for _, name in ipairs(names) do
+            assertSeedName(name)
+            T.ok(not seen[name], "seeded name is unique within its table: " .. name)
+            seen[name] = true
+        end
+    end
+    local listings, presence, riders, drivers = {}, {}, {}, {}
+    for _, entry in ipairs(data.Listings) do listings[#listings + 1] = entry.name end
+    for _, entry in ipairs(data.Presence) do presence[#presence + 1] = entry.name end
+    for _, entry in ipairs(data.Incoming) do riders[#riders + 1] = entry.rider end
+    for _, entry in ipairs(data.Outgoing) do drivers[#drivers + 1] = entry.driver end
+    checkTable(listings)
+    checkTable(presence)
+    checkTable(riders)
+    checkTable(drivers)
+    -- The rate queue leads with a short name and a maximum-length one,
+    -- and the worst-case incoming row rides the maximum-length name.
+    T.ok(#data.Outgoing[2].driver <= 8, "the first rateable name is short")
+    T.eq(#data.Outgoing[3].driver, 25, "the second rateable name is the 25-char maximum")
+    T.eq(data.Incoming[7].rider, data.Listings[1].name, "the worst-case rider is the maximum-length listing")
+    T.eq(#data.Listings[1].name, 25, "the everything listing carries the 25-char maximum")
 end)
 
 T.test("/muber seed re-applies the seed after the listings expire", function()

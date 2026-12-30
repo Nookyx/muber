@@ -94,11 +94,11 @@ local function seedDatabase()
         -- login when this flag is set, then clears it.
         playtestSeed = true,
         favorites = {
-            aaaaaaaaaaaabbbbbbbbbbbb = { name = "AAAAAAAAAAAA BBBBBBBBBBBB", note = "Waits by the fire mast" },
-            zedarcher = { name = "Zed Archer", note = "Fast rides" },
-            karavane = { name = "Kara Vane", note = "" },
-            abelstone = { name = "Abel Stone", note = "" },
-            oldfriend = { name = "Old Friend", note = "" },
+            threlvastrindunquorathen = { name = "Threlvastrin Dunquorathen", note = "Waits by the fire mast" },
+            khevrondralik = { name = "Khevron Dralik", note = "Fast rides" },
+            aevryssathalor = { name = "Aevryssa Thalor", note = "" },
+            krelvorndutharin = { name = "Krelvorn Dutharin", note = "" },
+            bravokhadunthrin = { name = "Bravokha Dunthrin", note = "" },
         },
         stats = {
             driver = {

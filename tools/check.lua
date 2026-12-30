@@ -541,21 +541,47 @@ do
                     if count ~= #seedData.Listings then
                         fail("seeded listings: %d, expected %d from Core/Seed.lua", count, #seedData.Listings)
                     end
-                    local function seedEntry(name)
-                        for _, entry in ipairs(seedData.Listings) do
-                            if entry.name == name then return entry end
+                    local function nameKey(name) return (name:lower():gsub("[%s%-]", "")) end
+                    -- Seeded names are Forever display names: Title Case
+                    -- First Last, letters only, each part at most 12 and
+                    -- the whole at most 25, with no repeated-letter
+                    -- placeholder part and no triple-letter run. The
+                    -- SavedVariables favorites in tools/seed.lua carry
+                    -- the same rule.
+                    local function checkSeedName(name, where)
+                        local first, last = name:match("^([A-Z][a-z]+) ([A-Z][a-z]+)$")
+                        if not first or #first > 12 or #last > 12 or #name > 25 then
+                            fail("seeded name %q (%s) is not Title Case First Last within the 12 + space + 12 cap", tostring(name), where)
+                        elseif first:match("^(.)%1+$") or last:match("^(.)%1+$") or name:find("(.)%1%1", 1) then
+                            fail("seeded name %q (%s) uses a repeated-letter placeholder", name, where)
                         end
                     end
-                    local function nameKey(name) return (name:lower():gsub("[%s%-]", "")) end
-                    local aaaa = seedEntry("AAAAAAAAAAAA BBBBBBBBBBBB")
-                    if not aaaa or not (listings[nameKey(aaaa.name)] and listings[nameKey(aaaa.name)].zone == aaaa.zone) then
-                        fail("seeded AAAA listing zone does not match Core/Seed.lua")
+                    for _, entry in ipairs(seedData.Listings) do checkSeedName(entry.name, "listing") end
+                    for _, entry in ipairs(seedData.Presence) do checkSeedName(entry.name, "presence") end
+                    for _, entry in ipairs(seedData.Incoming) do checkSeedName(entry.rider, "incoming rider") end
+                    for _, entry in ipairs(seedData.Outgoing) do checkSeedName(entry.driver, "outgoing driver") end
+                    local fhSeed = io.open(rootDir .. "/tools/seed.lua", "r")
+                    if fhSeed then
+                        local source = fhSeed:read("*a")
+                        fhSeed:close()
+                        for name in source:gmatch('name%s*=%s*"([^"]+)"') do
+                            checkSeedName(name, "tools/seed.lua favorite")
+                        end
                     end
-                    local tove = seedEntry("Tove Lind")
-                    local toveTB = nil
-                    if tove then for _, pair in ipairs(tove.prices) do if pair[1] == "TB" then toveTB = pair[2] end end end
-                    if toveTB == nil or not (listings[nameKey(tove.name)] and listings[nameKey(tove.name)].prices.TB == toveTB) then
-                        fail("seeded Tove listing price does not match Core/Seed.lua")
+                    local maxListing, freeListing
+                    for _, entry in ipairs(seedData.Listings) do
+                        if #entry.name == 25 then maxListing = entry end
+                        local allFree = true
+                        for _, pair in ipairs(entry.prices) do if pair[2] ~= 0 then allFree = false end end
+                        if allFree and #entry.prices > 0 then freeListing = entry end
+                    end
+                    if not maxListing or not (listings[nameKey(maxListing.name)] and listings[nameKey(maxListing.name)].zone == maxListing.zone) then
+                        fail("seeded 25-char listing zone does not match Core/Seed.lua")
+                    end
+                    local freeTB = nil
+                    if freeListing then for _, pair in ipairs(freeListing.prices) do if pair[1] == "TB" then freeTB = pair[2] end end end
+                    if freeTB == nil or not (listings[nameKey(freeListing.name)] and listings[nameKey(freeListing.name)].prices.TB == freeTB) then
+                        fail("seeded free-all listing price does not match Core/Seed.lua")
                     end
                     local presenceCount = 0
                     for _ in pairs(sandbox.Muber.State.presence) do presenceCount = presenceCount + 1 end

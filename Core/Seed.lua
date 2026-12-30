@@ -34,48 +34,48 @@ local Seed = NS.Module("Core.Seed", {})
 NS.Seed = Seed
 
 Seed.Listings = {
-    { name = "AAAAAAAAAAAA BBBBBBBBBBBB", zone = "Stranglethorn Vale",
+    { name = "Threlvastrin Dunquorathen", zone = "Stranglethorn Vale",
       prices = { { "ORG", 2 }, { "UC", 3 }, { "TB", 0 } },
       rating = 4.5, ratingCount = 3,
       note = "Waits by the fire mast, whisper before casting", food = 2, water = 1 },
-    { name = "Tove Lind", zone = "Thunder Bluff",
+    { name = "Velthris Aymara", zone = "Thunder Bluff",
       prices = { { "ORG", 0 }, { "UC", 0 }, { "TB", 0 } } },
-    { name = "AAAAAAAAAAAA CCCCCCCCCCCC", zone = "Thunder Bluff",
+    { name = "Zovesskarath Kelunthrimar", zone = "Thunder Bluff",
       prices = { { "ORG", 3 }, { "TB", 0 } }, rating = 4, ratingCount = 2 },
-    { name = "Zed Archer", zone = "Thunder Bluff",
+    { name = "Khevron Dralik", zone = "Thunder Bluff",
       prices = { { "ORG", 5 } }, rating = 4, ratingCount = 1 },
-    { name = "Kara Vane", zone = "Orgrimmar",
+    { name = "Aevryssa Thalor", zone = "Orgrimmar",
       prices = { { "TB", 2 } }, water = 1 },
     -- The extra listings push the Find list past the 11-row viewport
     -- so the scroll can be exercised in playtests.
-    { name = "Borin Stone", zone = "The Barrens",
+    { name = "Zumbrek Ovarin", zone = "The Barrens",
       prices = { { "ORG", 1 }, { "UC", 2 } }, rating = 3.5, ratingCount = 5, food = 0 },
-    { name = "Lyra Dawn", zone = "Durotar",
+    { name = "Ilythren Vesskai", zone = "Durotar",
       prices = { { "ORG", 0 }, { "TB", 1 } }, rating = 4, ratingCount = 1 },
-    { name = "Mogul Rex", zone = "Tirisfal Glades",
+    { name = "Ozgath Vexen", zone = "Tirisfal Glades",
       prices = { { "UC", 4 } }, rating = 2.5, ratingCount = 2, water = 0 },
-    { name = "Pippa Vale", zone = "Silverpine Forest",
+    { name = "Vypra Quellin", zone = "Silverpine Forest",
       prices = { { "ORG", 2 }, { "UC", 2 }, { "TB", 3 } }, food = 0, water = 1 },
-    { name = "Harg Stone", zone = "Thousand Needles",
+    { name = "Jargoth Drevelin", zone = "Thousand Needles",
       prices = { { "TB", 5 } }, rating = 5, ratingCount = 1 },
-    { name = "Velda Quick", zone = "Dustwallow Marsh",
+    { name = "Velquixra Zethin", zone = "Dustwallow Marsh",
       prices = { { "ORG", 3 } }, rating = 4, ratingCount = 4 },
-    { name = "Orlan Grey", zone = "Mulgore",
+    { name = "Orvalyn Grevoth", zone = "Mulgore",
       prices = { { "TB", 0 }, { "ORG", 1 } }, food = 2 },
-    { name = "Sable Moon", zone = "Western Plaguelands",
+    { name = "Zabrelle Vornika", zone = "Western Plaguelands",
       prices = { { "UC", 1 }, { "TB", 2 } }, rating = 3, ratingCount = 3, water = 1 },
-    { name = "Thane Iron", zone = "Undercity",
+    { name = "Thanevik Rungath", zone = "Undercity",
       prices = { { "UC", 0 }, { "ORG", 2 }, { "TB", 1 } }, rating = 4.5, ratingCount = 2 },
     -- The seeded Pending request's driver: a real listing, so the
     -- Find row and the Cancel button are reachable from the seed
     -- alone instead of needing a hand-made /run line.
-    { name = "Seed Mage 1", zone = "Thunder Bluff",
+    { name = "Zevkarin Thunvel", zone = "Thunder Bluff",
       prices = { { "ORG", 2 } } },
 }
 
 Seed.Presence = {
-    { name = "Old Friend", zone = "Orgrimmar", level = 42 },
-    { name = "Seed Mage 1", zone = "Thunder Bluff", level = 60 },
+    { name = "Bravokha Dunthrin", zone = "Orgrimmar", level = 42 },
+    { name = "Zevkarin Thunvel", zone = "Thunder Bluff", level = 60 },
 }
 
 -- Seeded eats requests quote this price, like a live request made
@@ -86,31 +86,31 @@ Seed.Presence = {
 Seed.EatsQuote = { food = 9.99, water = 9.99 }
 
 Seed.Incoming = {
-    { rider = "Seed Rider", portalCode = "ORG", price = 3 },
-    { rider = "Seed Rider 2", portalCode = "UC", price = 0 },
-    { rider = "Seed Rider 3", portalCode = "TB", price = 3, muberEats = "F" },
-    { rider = "Seed Rider 4", portalCode = "ORG", price = 3, muberEats = "W" },
-    { rider = "Seed Rider 5", portalCode = "TB", price = 0, muberEats = "FW" },
-    { rider = "Seed Rider 6", portalCode = "UC", price = 5, muberEats = "FW" },
+    { rider = "Dralvex Thorgal", portalCode = "ORG", price = 3 },
+    { rider = "Kethrya Duvornis", portalCode = "UC", price = 0 },
+    { rider = "Vorgathen Kilrenna", portalCode = "TB", price = 3, muberEats = "F" },
+    { rider = "Ishvelyn Dunrakia", portalCode = "ORG", price = 3, muberEats = "W" },
+    { rider = "Zelthara Vornik", portalCode = "TB", price = 0, muberEats = "FW" },
+    { rider = "Morthakin Vesskari", portalCode = "UC", price = 5, muberEats = "FW" },
     -- The worst-case row: 25-char rider, Thunder Bluff, portal
     -- price at the 9.99g cap, both eats requested. With the seed's
     -- eats prices at the cap this renders the longest possible row
     -- (92 chars, Total: 29.97g) so the fixed button x can be judged.
-    { rider = "AAAAAAAAAAAA BBBBBBBBBBBB", portalCode = "TB", price = 9.99, muberEats = "FW" },
+    { rider = "Threlvastrin Dunquorathen", portalCode = "TB", price = 9.99, muberEats = "FW" },
     -- Extra pending requests past the scroll viewport: with fourteen
     -- pending, the band scrolls, so the scroll layout can be judged
     -- in playtests.
-    { rider = "Rook Vale", portalCode = "ORG", price = 1 },
-    { rider = "Pell Marr", portalCode = "UC", price = 2, muberEats = "F" },
-    { rider = "Quin Ash", portalCode = "TB", price = 0, muberEats = "W" },
-    { rider = "Rill Fox", portalCode = "ORG", price = 4, muberEats = "FW" },
-    { rider = "Soren Hald", portalCode = "UC", price = 3 },
-    { rider = "Tamsin Cole", portalCode = "TB", price = 5, muberEats = "F" },
-    { rider = "Uldric Fen", portalCode = "ORG", price = 0, muberEats = "FW" },
+    { rider = "Rokvethen Quarrin", portalCode = "ORG", price = 1 },
+    { rider = "Pellvathen Marrenna", portalCode = "UC", price = 2, muberEats = "F" },
+    { rider = "Quinvelyn Ashkarin", portalCode = "TB", price = 0, muberEats = "W" },
+    { rider = "Rilfoxen Varnetha", portalCode = "ORG", price = 4, muberEats = "FW" },
+    { rider = "Sorenkha Haldora", portalCode = "UC", price = 3 },
+    { rider = "Tamsvethen Corvelin", portalCode = "TB", price = 5, muberEats = "F" },
+    { rider = "Uldrikyn Fenvaris", portalCode = "ORG", price = 0, muberEats = "FW" },
 }
 
 -- Latest first (outgoing[1] is the newest): the Pending request to
--- Seed Mage 1 leads so the "Latest request" line and the Cancel
+-- Zevkarin Thunvel leads so the "Latest request" line and the Cancel
 -- button are reachable from the seed alone, and the several
 -- Accepted unrated rides behind it queue up so the offline-drop
 -- advance can be exercised (artificial names never answer, so each
@@ -118,31 +118,31 @@ Seed.Incoming = {
 -- (reviewed or declined, never in the rate queue) follow so
 -- Statistics shows a full ride-history block of many entries.
 Seed.Outgoing = {
-    { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending" },
+    { driver = "Zevkarin Thunvel", portalCode = "ORG", price = 2, status = "Pending" },
     -- Short and maximum-length (25-char: 12-letter first name +
     -- space + 12-letter surname) names lead the rate queue, so the
     -- rate row's name-adaptive star placement can be verified in
     -- game. The short name is a valid first+last name, as every
     -- Forever display name is.
-    { driver = "Al Bo", portalCode = "UC", price = 3, status = "Accepted" },
-    { driver = "AAAAAAAAAAAA BBBBBBBBBBBB", portalCode = "TB", price = 2, status = "Accepted" },
-    { driver = "Seed Mage 4", portalCode = "ORG", price = 1, status = "Accepted" },
-    { driver = "Zed Archer", portalCode = "ORG", price = 5, status = "Accepted", reviewed = true, rating = 5 },
-    { driver = "Kara Vane", portalCode = "TB", price = 2, status = "Accepted", reviewed = true, rating = 4 },
-    { driver = "Borin Stone", portalCode = "UC", price = 2, status = "Accepted", reviewed = true, rating = 3 },
-    { driver = "Lyra Dawn", portalCode = "TB", price = 1, status = "Declined" },
-    { driver = "Mogul Rex", portalCode = "UC", price = 4, status = "Accepted", reviewed = true, rating = 2 },
-    { driver = "Pippa Vale", portalCode = "ORG", price = 2, status = "Accepted", reviewed = true, rating = 5 },
-    { driver = "Harg Stone", portalCode = "TB", price = 5, status = "Accepted", reviewed = true, rating = 4 },
-    { driver = "Velda Quick", portalCode = "ORG", price = 3, status = "Declined" },
-    { driver = "Orlan Grey", portalCode = "ORG", price = 1, status = "Accepted", reviewed = true, rating = 4 },
-    { driver = "Sable Moon", portalCode = "UC", price = 1, status = "Accepted", reviewed = true, rating = 5 },
-    { driver = "Thane Iron", portalCode = "TB", price = 1, status = "Accepted", reviewed = true, rating = 3 },
-    { driver = "Tove Lind", portalCode = "ORG", price = 0, status = "Accepted", reviewed = true, rating = 4 },
-    { driver = "Seed Mage 3", portalCode = "TB", price = 2, status = "Accepted", reviewed = true, rating = 5 },
-    { driver = "Seed Mage 2", portalCode = "UC", price = 3, status = "Declined" },
-    { driver = "Seed Mage 5", portalCode = "ORG", price = 2, status = "Accepted", reviewed = true, rating = 4 },
-    { driver = "Seed Mage 6", portalCode = "TB", price = 1, status = "Declined" },
+    { driver = "Vyr Keth", portalCode = "UC", price = 3, status = "Accepted" },
+    { driver = "Threlvastrin Dunquorathen", portalCode = "TB", price = 2, status = "Accepted" },
+    { driver = "Drekh Vorlanis", portalCode = "ORG", price = 1, status = "Accepted" },
+    { driver = "Khevron Dralik", portalCode = "ORG", price = 5, status = "Accepted", reviewed = true, rating = 5 },
+    { driver = "Aevryssa Thalor", portalCode = "TB", price = 2, status = "Accepted", reviewed = true, rating = 4 },
+    { driver = "Zumbrek Ovarin", portalCode = "UC", price = 2, status = "Accepted", reviewed = true, rating = 3 },
+    { driver = "Ilythren Vesskai", portalCode = "TB", price = 1, status = "Declined" },
+    { driver = "Ozgath Vexen", portalCode = "UC", price = 4, status = "Accepted", reviewed = true, rating = 2 },
+    { driver = "Vypra Quellin", portalCode = "ORG", price = 2, status = "Accepted", reviewed = true, rating = 5 },
+    { driver = "Jargoth Drevelin", portalCode = "TB", price = 5, status = "Accepted", reviewed = true, rating = 4 },
+    { driver = "Velquixra Zethin", portalCode = "ORG", price = 3, status = "Declined" },
+    { driver = "Orvalyn Grevoth", portalCode = "ORG", price = 1, status = "Accepted", reviewed = true, rating = 4 },
+    { driver = "Zabrelle Vornika", portalCode = "UC", price = 1, status = "Accepted", reviewed = true, rating = 5 },
+    { driver = "Thanevik Rungath", portalCode = "TB", price = 1, status = "Accepted", reviewed = true, rating = 3 },
+    { driver = "Velthris Aymara", portalCode = "ORG", price = 0, status = "Accepted", reviewed = true, rating = 4 },
+    { driver = "Kelvor Dunthakin", portalCode = "TB", price = 2, status = "Accepted", reviewed = true, rating = 5 },
+    { driver = "Vresh Dunvaris", portalCode = "UC", price = 3, status = "Declined" },
+    { driver = "Thornveth Kilvaris", portalCode = "ORG", price = 2, status = "Accepted", reviewed = true, rating = 4 },
+    { driver = "Grimvok Dunrelin", portalCode = "TB", price = 1, status = "Declined" },
 }
 
 -- Apply the seed set to the runtime state: listings and presence in

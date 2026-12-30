@@ -100,6 +100,13 @@ House rules for this file:
   the user's own 14-char name; the rate row first budgeted
   12, then 7.5px/char clipped an all-caps 25-char name). (
   grounded )
+- Forever display names are `First Last` in Title Case (first letter
+  capital, the rest lower), letters only, each part at most 12 and the
+  whole at most 25 (12 + 1 space + 12). Seeded names follow the same
+  shape and are generated to sound real while being very unlikely to
+  exist, so a seed never collides with a real player; repeated-letter
+  stand-ins and numbered role labels are banned (AGENTS.md rule 21,
+  enforced in `tools/check.lua` check 9).
 - Forever has no realm data: `GetRealmName` and `GetNormalizedRealmName`
   return empty strings and `GetRealmID` returns 0. Reading
   `UnitFullName[2]` as a realm yields the player's surname - that is

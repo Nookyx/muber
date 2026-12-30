@@ -159,49 +159,49 @@ the data lines:
 
 ```
 /run MuberSeed=function(d) for _,e in ipairs(d) do Muber.State.listings[e[1]]={name=e[2],zone=e[3],prices=e[4],rating=e[5],ratingCount=e[6],note=e[7],food=e[8],water=e[9],seen=time()} end; Muber.UI:Refresh() end
-/run MuberSeed({{"aaaaaaaaaaaabbbbbbbbbbbb","AAAAAAAAAAAA BBBBBBBBBBBB","Stranglethorn Vale",{ORG=2,UC=3,TB=0},4.5,3,"Waits by the fire mast, whisper before casting",2,1}})
-/run MuberSeed({{"tovelind","Tove Lind","Thunder Bluff",{ORG=0,UC=0,TB=0},nil,nil,nil,nil,nil},{"aaaaaaaaaaaacccccccccccc","AAAAAAAAAAAA CCCCCCCCCCCC","Thunder Bluff",{ORG=3,TB=0},4,2,nil,nil,nil}})
-/run MuberSeed({{"zedarcher","Zed Archer","Thunder Bluff",{ORG=5},4,1,nil,nil,nil},{"karavane","Kara Vane","Orgrimmar",{TB=2},nil,nil,nil,nil,1}})
-/run MuberSeed({{"borinstone","Borin Stone","The Barrens",{ORG=1,UC=2},3.5,5,nil,0,nil},{"lyradawn","Lyra Dawn","Durotar",{ORG=0,TB=1},4,1,nil,nil,nil}})
-/run MuberSeed({{"mogulrex","Mogul Rex","Tirisfal Glades",{UC=4},2.5,2,nil,nil,0},{"pippavale","Pippa Vale","Silverpine Forest",{ORG=2,UC=2,TB=3},nil,nil,nil,0,1}})
-/run MuberSeed({{"hargstone","Harg Stone","Thousand Needles",{TB=5},5,1,nil,nil,nil},{"veldaquick","Velda Quick","Dustwallow Marsh",{ORG=3},4,4,nil,nil,nil}})
-/run MuberSeed({{"orlangrey","Orlan Grey","Mulgore",{TB=0,ORG=1},nil,nil,nil,2,nil},{"sablemoon","Sable Moon","Western Plaguelands",{UC=1,TB=2},3,3,nil,nil,1}})
-/run MuberSeed({{"thaneiron","Thane Iron","Undercity",{UC=0,ORG=2,TB=1},4.5,2,nil,nil,nil},{"seedmage1","Seed Mage 1","Thunder Bluff",{ORG=2},nil,nil,nil,nil,nil}})
-/run Muber.State.presence={oldfriend={name="Old Friend",zone="Orgrimmar",level=42,seen=time()},seedmage1={name="Seed Mage 1",zone="Thunder Bluff",level=60,seen=time()}}; Muber.UI:Refresh()
-/run MuberDB.incoming={{rider="Seed Rider",portalCode="ORG",price=3,status="New",transport="ADDON",created=time()}}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Seed Rider 2",portalCode="UC",price=0,status="New",transport="ADDON",created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Seed Rider 3",portalCode="TB",price=3,status="New",transport="ADDON",muberEats="F",quotedEatsPrices={food=9.99},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Seed Rider 4",portalCode="ORG",price=3,status="New",transport="ADDON",muberEats="W",quotedEatsPrices={water=9.99},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Seed Rider 5",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Seed Rider 6",portalCode="UC",price=5,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={rider="AAAAAAAAAAAA BBBBBBBBBBBB",portalCode="TB",price=9.99,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Rook Vale",portalCode="ORG",price=1,status="New",transport="ADDON",created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Pell Marr",portalCode="UC",price=2,status="New",transport="ADDON",muberEats="F",quotedEatsPrices={food=9.99},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Quin Ash",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="W",quotedEatsPrices={water=9.99},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Rill Fox",portalCode="ORG",price=4,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Soren Hald",portalCode="UC",price=3,status="New",transport="ADDON",created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Tamsin Cole",portalCode="TB",price=5,status="New",transport="ADDON",muberEats="F",quotedEatsPrices={food=9.99},created=time()}; Muber.UI:Refresh()
-/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Uldric Fen",portalCode="ORG",price=0,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
-/run MuberDB.outgoing={{driver="Seed Mage 1",whisperAddress="Seed Mage 1",portalCode="ORG",price=2,transport="ADDON",status="Pending",created=time()}}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Al Bo",whisperAddress="Al Bo",portalCode="UC",price=3,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="AAAAAAAAAAAA BBBBBBBBBBBB",whisperAddress="AAAAAAAAAAAA BBBBBBBBBBBB",portalCode="TB",price=2,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Seed Mage 4",whisperAddress="Seed Mage 4",portalCode="ORG",price=1,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Zed Archer",whisperAddress="Zed Archer",portalCode="ORG",price=5,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=5}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Kara Vane",whisperAddress="Kara Vane",portalCode="TB",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Borin Stone",whisperAddress="Borin Stone",portalCode="UC",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=3}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Lyra Dawn",whisperAddress="Lyra Dawn",portalCode="TB",price=1,transport="ADDON",status="Declined",created=time()}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Mogul Rex",whisperAddress="Mogul Rex",portalCode="UC",price=4,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=2}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Pippa Vale",whisperAddress="Pippa Vale",portalCode="ORG",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=5}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Harg Stone",whisperAddress="Harg Stone",portalCode="TB",price=5,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Velda Quick",whisperAddress="Velda Quick",portalCode="ORG",price=3,transport="ADDON",status="Declined",created=time()}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Orlan Grey",whisperAddress="Orlan Grey",portalCode="ORG",price=1,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Sable Moon",whisperAddress="Sable Moon",portalCode="UC",price=1,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=5}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Thane Iron",whisperAddress="Thane Iron",portalCode="TB",price=1,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=3}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Tove Lind",whisperAddress="Tove Lind",portalCode="ORG",price=0,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Seed Mage 3",whisperAddress="Seed Mage 3",portalCode="TB",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=5}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Seed Mage 2",whisperAddress="Seed Mage 2",portalCode="UC",price=3,transport="ADDON",status="Declined",created=time()}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Seed Mage 5",whisperAddress="Seed Mage 5",portalCode="ORG",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
-/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Seed Mage 6",whisperAddress="Seed Mage 6",portalCode="TB",price=1,transport="ADDON",status="Declined",created=time()}; Muber.UI:Refresh()
+/run MuberSeed({{"threlvastrindunquorathen","Threlvastrin Dunquorathen","Stranglethorn Vale",{ORG=2,UC=3,TB=0},4.5,3,"Waits by the fire mast, whisper before casting",2,1}})
+/run MuberSeed({{"velthrisaymara","Velthris Aymara","Thunder Bluff",{ORG=0,UC=0,TB=0},nil,nil,nil,nil,nil},{"zovesskarathkelunthrimar","Zovesskarath Kelunthrimar","Thunder Bluff",{ORG=3,TB=0},4,2,nil,nil,nil}})
+/run MuberSeed({{"khevrondralik","Khevron Dralik","Thunder Bluff",{ORG=5},4,1,nil,nil,nil},{"aevryssathalor","Aevryssa Thalor","Orgrimmar",{TB=2},nil,nil,nil,nil,1}})
+/run MuberSeed({{"zumbrekovarin","Zumbrek Ovarin","The Barrens",{ORG=1,UC=2},3.5,5,nil,0,nil},{"ilythrenvesskai","Ilythren Vesskai","Durotar",{ORG=0,TB=1},4,1,nil,nil,nil}})
+/run MuberSeed({{"ozgathvexen","Ozgath Vexen","Tirisfal Glades",{UC=4},2.5,2,nil,nil,0},{"vypraquellin","Vypra Quellin","Silverpine Forest",{ORG=2,UC=2,TB=3},nil,nil,nil,0,1}})
+/run MuberSeed({{"jargothdrevelin","Jargoth Drevelin","Thousand Needles",{TB=5},5,1,nil,nil,nil},{"velquixrazethin","Velquixra Zethin","Dustwallow Marsh",{ORG=3},4,4,nil,nil,nil}})
+/run MuberSeed({{"orvalyngrevoth","Orvalyn Grevoth","Mulgore",{TB=0,ORG=1},nil,nil,nil,2,nil},{"zabrellevornika","Zabrelle Vornika","Western Plaguelands",{UC=1,TB=2},3,3,nil,nil,1}})
+/run MuberSeed({{"thanevikrungath","Thanevik Rungath","Undercity",{UC=0,ORG=2,TB=1},4.5,2,nil,nil,nil},{"zevkarinthunvel","Zevkarin Thunvel","Thunder Bluff",{ORG=2},nil,nil,nil,nil,nil}})
+/run Muber.State.presence={bravokhadunthrin={name="Bravokha Dunthrin",zone="Orgrimmar",level=42,seen=time()},zevkarinthunvel={name="Zevkarin Thunvel",zone="Thunder Bluff",level=60,seen=time()}}; Muber.UI:Refresh()
+/run MuberDB.incoming={{rider="Dralvex Thorgal",portalCode="ORG",price=3,status="New",transport="ADDON",created=time()}}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Kethrya Duvornis",portalCode="UC",price=0,status="New",transport="ADDON",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Vorgathen Kilrenna",portalCode="TB",price=3,status="New",transport="ADDON",muberEats="F",quotedEatsPrices={food=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Ishvelyn Dunrakia",portalCode="ORG",price=3,status="New",transport="ADDON",muberEats="W",quotedEatsPrices={water=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Zelthara Vornik",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Morthakin Vesskari",portalCode="UC",price=5,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Threlvastrin Dunquorathen",portalCode="TB",price=9.99,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Rokvethen Quarrin",portalCode="ORG",price=1,status="New",transport="ADDON",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Pellvathen Marrenna",portalCode="UC",price=2,status="New",transport="ADDON",muberEats="F",quotedEatsPrices={food=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Quinvelyn Ashkarin",portalCode="TB",price=0,status="New",transport="ADDON",muberEats="W",quotedEatsPrices={water=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Rilfoxen Varnetha",portalCode="ORG",price=4,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Sorenkha Haldora",portalCode="UC",price=3,status="New",transport="ADDON",created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Tamsvethen Corvelin",portalCode="TB",price=5,status="New",transport="ADDON",muberEats="F",quotedEatsPrices={food=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.incoming[#MuberDB.incoming+1]={rider="Uldrikyn Fenvaris",portalCode="ORG",price=0,status="New",transport="ADDON",muberEats="FW",quotedEatsPrices={food=9.99,water=9.99},created=time()}; Muber.UI:Refresh()
+/run MuberDB.outgoing={{driver="Zevkarin Thunvel",whisperAddress="Zevkarin Thunvel",portalCode="ORG",price=2,transport="ADDON",status="Pending",created=time()}}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Vyr Keth",whisperAddress="Vyr Keth",portalCode="UC",price=3,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Threlvastrin Dunquorathen",whisperAddress="Threlvastrin Dunquorathen",portalCode="TB",price=2,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Drekh Vorlanis",whisperAddress="Drekh Vorlanis",portalCode="ORG",price=1,transport="ADDON",status="Accepted",created=time()}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Khevron Dralik",whisperAddress="Khevron Dralik",portalCode="ORG",price=5,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=5}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Aevryssa Thalor",whisperAddress="Aevryssa Thalor",portalCode="TB",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Zumbrek Ovarin",whisperAddress="Zumbrek Ovarin",portalCode="UC",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=3}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Ilythren Vesskai",whisperAddress="Ilythren Vesskai",portalCode="TB",price=1,transport="ADDON",status="Declined",created=time()}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Ozgath Vexen",whisperAddress="Ozgath Vexen",portalCode="UC",price=4,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=2}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Vypra Quellin",whisperAddress="Vypra Quellin",portalCode="ORG",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=5}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Jargoth Drevelin",whisperAddress="Jargoth Drevelin",portalCode="TB",price=5,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Velquixra Zethin",whisperAddress="Velquixra Zethin",portalCode="ORG",price=3,transport="ADDON",status="Declined",created=time()}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Orvalyn Grevoth",whisperAddress="Orvalyn Grevoth",portalCode="ORG",price=1,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Zabrelle Vornika",whisperAddress="Zabrelle Vornika",portalCode="UC",price=1,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=5}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Thanevik Rungath",whisperAddress="Thanevik Rungath",portalCode="TB",price=1,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=3}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Velthris Aymara",whisperAddress="Velthris Aymara",portalCode="ORG",price=0,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Kelvor Dunthakin",whisperAddress="Kelvor Dunthakin",portalCode="TB",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=5}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Vresh Dunvaris",whisperAddress="Vresh Dunvaris",portalCode="UC",price=3,transport="ADDON",status="Declined",created=time()}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Thornveth Kilvaris",whisperAddress="Thornveth Kilvaris",portalCode="ORG",price=2,transport="ADDON",status="Accepted",created=time(),reviewed=true,rating=4}; Muber.UI:Refresh()
+/run MuberDB.outgoing[#MuberDB.outgoing+1]={driver="Grimvok Dunrelin",whisperAddress="Grimvok Dunrelin",portalCode="TB",price=1,transport="ADDON",status="Declined",created=time()}; Muber.UI:Refresh()
 ```
 
 **Reset.** With the client fully closed, run the tool in `clean` mode
@@ -217,8 +217,9 @@ above; keep them when extending either):
 - Several drivers, including one that offers EVERYTHING: all three Horde
   cities priced, food and water, a note near the 48-char cap and a
   rating, so every Find column, the selection box and the request panel
-  carry data at once. Include the 25-char max name
-  "AAAAAAAAAAAA BBBBBBBBBBBB" (the real Forever cap) so the name column
+  carry data at once. Include at least one 25-char max name (12-letter
+  first name + space + 12-letter surname, the real Forever cap) in
+  Title Case, as the everything driver carries, so the name column
   is exercised.
 - Favorites in varied states: an online driver with a note and a rating
   and an offline driver with no note, so the two-line block, presence
@@ -237,9 +238,19 @@ Mechanical rules:
 - Key every listing and favorite by `NameKey(name)`: lowercase, spaces
   and hyphens stripped. Never a hand-typed key: selection and favorites
   resolve by NameKey, so a mismatched key renders an empty selection or
-  a duplicate row. "AAAAAAAAAAAA BBBBBBBBBBBB" keys as
-  "aaaaaaaaaaaabbbbbbbbbbbb".
-- Display names are two words ("First Last"), 25 chars or fewer.
+  a duplicate row. A 25-char name such as "Threlvastrin Dunquorathen"
+  keys as "threlvastrindunquorathen".
+- Display names are Forever display names: `First Last` in Title Case
+  (first letter capital, the rest lower), letters only, with no
+  digits, hyphens or ALL-CAPS parts. Each part is at most 12 letters
+  and the whole name at most 25 (12 + 1 space + 12); keep at least one
+  25-char name so the maximum is exercised.
+- Seeded names are generated, never placeholders: no repeated-letter
+  stand-ins (`AAAAAAAA BBBBBBBB`) and no numbered role labels
+  (`Seed Mage 1`). Generate every seeded name to sound like a real
+  Horde character name while being very unlikely to actually exist, so
+  a seeded name never collides with a real player (a generic name
+  once did). `tools/check.lua` check 9 enforces the decidable shape.
 - Each `/run` line stays at or below the 255-character chat cap.
 - Generate the lines with `lua5.1 tools/seedlines.lua` and paste its
   output verbatim when writing a writeup; never retype them. A retyped
