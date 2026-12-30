@@ -1,4 +1,4 @@
--- Find tab filter tests: the Filter row, the city filter buttons, the
+-- Request a Ride tab filter tests: the Filter row, the city filter buttons, the
 -- destination filter, the empty state, and the header status bubble.
 -- Extracted from ui_find_test.lua; the helpers are duplicated here on
 -- purpose so the files stay independent.
@@ -23,7 +23,7 @@ T.test("the Filter row left-aligns with the table headers", function()
 
     T.ok(ui.filterLabel, "the Filter label exists")
     T.eq(ui.filterLabel.points[1][1], "TOPLEFT", "the label anchors to the content top-left")
-    T.eq(ui.filterLabel.points[1][2], ui.tabs.find.content, "anchored to the Find content")
+    T.eq(ui.filterLabel.points[1][2], ui.tabs.requestRide.content, "anchored to the Find content")
     T.eq(ui.filterLabel.points[1][4], 12, "the label left edge sits at the header x=12")
     T.eq(ui.filterLabel.points[1][5], -12, "the label text centres on the 24px button row")
 
@@ -34,7 +34,7 @@ T.test("the Filter row left-aligns with the table headers", function()
     T.eq(all.button.points[1][3], "RIGHT", "from the label's right edge")
     T.eq(all.button.points[1][4], 6, "with a 6px gap")
     T.eq(all.button.points[2][1], "TOP", "All's row height is pinned separately")
-    T.eq(all.button.points[2][2], ui.tabs.find.content, "to the Find content")
+    T.eq(all.button.points[2][2], ui.tabs.requestRide.content, "to the Find content")
     T.eq(all.button.points[2][5], -6, "on the button row")
     T.eq(#ui.filterButtons, 1 + factionCount, "All plus the faction portals")
     for index = 2, #ui.filterButtons do
@@ -86,7 +86,7 @@ end)
 -- the addon speaks one role vocabulary: drivers offer portals,
 -- riders request and use them. "Mage" stays for class facts and branding.
 
-T.test("the Find tab shows an empty state until a driver is offering", function()
+T.test("the Request a Ride tab shows an empty state until a driver is offering", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)

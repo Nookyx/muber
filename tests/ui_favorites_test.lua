@@ -72,7 +72,7 @@ T.test("a mutator Refresh repaints every tab, not just the active one", function
     T.settle(world)
     local Services = client.env.Muber.Services
     local ui = H.openWindow(client)
-    ui:SelectTab("find")
+    ui:SelectTab("requestRide")
 
     -- The favorite mutator's internal Refresh() runs while Find is the
     -- active tab; the Favorites tab must still paint its row.
@@ -342,7 +342,7 @@ T.test(" v2: the two-line driver block shows presence, location, rating and offe
     T.ok(zed.offeringText.shown, "the offering indicator shows with a fresh listing")
 
     -- Abel: online without an offer - zone from presence, and the rating row
-    -- never renders blank: the Find table's dimmed star beside
+    -- never renders blank: the Request a Ride table's dimmed star beside
     -- "No rating", with the explicit "Not Offering" status (the dot still
     -- reads online).
     T.eq(abel.presenceDot.atlas, "friends-status-online", "Abel's dot reads online")

@@ -8,7 +8,7 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.PortalsTab", { "Core.Constants", "Core.Theme", "Core.Appearance", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.OfferRidesTab", { "Core.Constants", "Core.Theme", "Core.Appearance", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
@@ -64,7 +64,7 @@ local function RuneInfo()
 end
 
 -- Row and divider width: the content width minus the 12px side margins,
--- the same rule as the Find list. Kept local like the other tab geometry.
+-- the same rule as the Request a Ride list. Kept local like the other tab geometry.
 local PORTAL_LIST_WIDTH = 1228
 
 -- Chain the Start offering button to the visible status text: the
@@ -96,22 +96,22 @@ end
 -- Built once from UI:Show() through the addTab closure, which registers
 -- the tab and returns its content frame. The Mage-only branch stays a
 -- build-time branch here (class cannot change during a session).
-function UI:BuildPortalsTab(addTab)
+function UI:BuildOfferRidesTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
     self.portalRows = {}
     self.requestRows = {}
     local modern = AppearanceMod.IsModern()
     if UtilMod.IsMage() then
-        local portals = addTab("portals", "Offer Rides", tabIcons.MyPortals)
+        local portals = addTab("offerRides", "Offer Rides", tabIcons.MyPortals)
 
         -- Gold "(N)" pending-request counter, beside the tab label:
         -- the red corner badge read as an error state. RefreshBadge (the
         -- shell's, pcall-guarded like the tab refreshes) fills and shows it.
-        local counter = self.tabs.portals.button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        counter:SetPoint("LEFT", self.tabs.portals.button.labelText, "RIGHT", 8, 0)
+        local counter = self.tabs.offerRides.button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        counter:SetPoint("LEFT", self.tabs.offerRides.button.labelText, "RIGHT", 8, 0)
         counter:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
         counter:Hide()
-        self.tabs.portals.countLabel = counter
+        self.tabs.offerRides.countLabel = counter
 
         -- 600px, no word wrap: the longest state line (59 visible
         -- characters) fits at over 10px/char, so no branch leaks right.
@@ -133,7 +133,7 @@ function UI:BuildPortalsTab(addTab)
         self.onlineButton = CreateButton(portals, "Start offering", 12, -6, 130, 24, function()
             -- With nothing learned and nothing selected
             -- there is nothing to offer, so starting is refused. Stopping
-            -- stays available in every state. RefreshPortals disables and
+            -- stays available in every state. RefreshOfferRides disables and
             -- dims the button in that state; this guard covers a stray
             -- click or a stale enabled state during lockdown.
             if not MuberDB.online and #ServicesMod.EnabledPortals() == 0 then return end
@@ -149,7 +149,7 @@ function UI:BuildPortalsTab(addTab)
         -- right margin; the name label and the icon track the count's left
         -- edge, so the [icon][name][count] block stays right-aligned at any
         -- count. The name reads white; the count tiers by how many runes the
-        -- bag holds (RefreshPortals). The icon hides when the item art
+        -- bag holds (RefreshOfferRides). The icon hides when the item art
         -- cannot be resolved.
         self.runeCountLabel = portals:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         self.runeCountLabel:SetPoint("TOPRIGHT", portals, "TOPRIGHT", -12, -6)
@@ -230,7 +230,7 @@ function UI:BuildPortalsTab(addTab)
                 -- widget from the DB; this is correct whether or not the
                 -- engine toggles CheckButtons natively. Button:SetEnabled
                 -- (inherited by CheckButton) works on Forever: unlearned
-                -- rows keep the check visible but disabled (RefreshPortals);
+                -- rows keep the check visible but disabled (RefreshOfferRides);
                 -- SetDestination still refuses a stray click as defense.
                 local check = CreateFrame("CheckButton", nil, holder, "UICheckButtonTemplate")
                 check:SetSize(24, 24)
@@ -323,7 +323,7 @@ function UI:BuildPortalsTab(addTab)
         self.defaultPriceGLabel:SetPoint("LEFT", self.defaultPriceEdit, "RIGHT", 4, 0)
         self.defaultPriceGLabel:SetTextColor(ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
         -- A 0 default replaces the "g" with a green FREE, same as the
-        -- portal and Muber Eats rows; RefreshPortals swaps the two.
+        -- portal and Muber Eats rows; RefreshOfferRides swaps the two.
         self.defaultFreeLabel = CreateLabel(portals, ThemeMod.PositiveCode() .. "FREE|r", 186, -560, 50, "GameFontHighlight")
         self.defaultFreeLabel:ClearAllPoints()
         self.defaultFreeLabel:SetPoint("LEFT", self.defaultPriceEdit, "RIGHT", 4, 0)
@@ -362,7 +362,7 @@ function UI:BuildPortalsTab(addTab)
         -- way to offer, and unchecking withdraws the offer but keeps the
         -- price string for the next check. The beacon tail carries the
         -- offers (Beacons.BuildBeacon); riders request them per booking
-        -- on the Find tab.
+        -- on the Request a Ride tab.
         -- The block is the right column beside the portal rows: the
         -- label heads it in the header band (level with the Portal /
         -- Offer / Price headers), the rows keep the
@@ -490,7 +490,7 @@ function UI:BuildPortalsTab(addTab)
         -- The row rises 4px with the smaller icons to hold the coin's
         -- 4px clearance. The note cap (NoteMaxChars) rides with
         -- SetMaxLetters and Services.SetNote is the writer of record. The
-        -- note rides the beacon's field 10 and shows in the Find tab for
+        -- note rides the beacon's field 10 and shows in the Request a Ride tab for
         -- the selected listing.
         self.noteIcon = portals:CreateTexture(nil, "ARTWORK")
         self.noteIcon:SetSize(24, 24)
@@ -520,7 +520,7 @@ function UI:BuildPortalsTab(addTab)
         -- (13 * REQUEST_ROW_PITCH) starting at -46, 14px below
         -- the separator; the separator sits 2px below the Start offering
         -- button's bottom edge. Rows beyond the viewport scroll into
-        -- view (RefreshPortals sizes the scroll child to the entry count).
+        -- view (RefreshOfferRides sizes the scroll child to the entry count).
         local separator = portals:CreateTexture(nil, "ARTWORK")
         separator:SetSize(PORTAL_LIST_WIDTH, 1)
         separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -32)
@@ -533,7 +533,7 @@ function UI:BuildPortalsTab(addTab)
         self.requestScrollChild = requestScrollChild
         self.requestScrollBar = requestScrollBar
         -- Rows are children of the scroll child and are created on
-        -- demand by RefreshPortals, so the band covers any count.
+        -- demand by RefreshOfferRides, so the band covers any count.
         self.requestRows = {}
         self.requestSectionHeaders = {}
         if modern then
@@ -558,8 +558,8 @@ function UI:BuildPortalsTab(addTab)
     end
 end
 
-function UI:RefreshPortals()
-    -- Show is protected; Hide is not. RefreshPortals runs outside
+function UI:RefreshOfferRides()
+    -- Show is protected; Hide is not. RefreshOfferRides runs outside
     -- combat via UI:Refresh, but direct callers may run it locked,
     -- so shows defer through this helper and the next refresh
     -- re-applies them.
@@ -765,7 +765,7 @@ function UI:RefreshPortals()
     end
 
     -- The requests section (grouped Accepted/Pending rows) refreshes in
-    -- UI/PortalsRequests.lua; ShowWhenFree defers its shows like the
+    -- UI/OfferRequests.lua; ShowWhenFree defers its shows like the
     -- rest of this refresh.
-    self:RefreshPortalsRequests(ShowWhenFree)
+    self:RefreshOfferRidesRequests(ShowWhenFree)
 end

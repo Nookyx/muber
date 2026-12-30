@@ -16,7 +16,7 @@ Layout.TabTop = -28
 Layout.ContentLeft, Layout.ContentTop = 14, -64
 Layout.HeaderGap = 6 -- divider to first data row, on every tab
 
--- Find tab table geometry: single-row listings under fixed column
+-- Request a Ride tab table geometry: single-row listings under fixed column
 -- headers, with section headers ("In your zone" / "Elsewhere") as
 -- in-scroll rows above each group.
 Layout.FindListWidth = 1228

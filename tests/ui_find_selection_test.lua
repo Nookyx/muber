@@ -1,4 +1,4 @@
--- Find tab selection tests: the portal check list on selection, the
+-- Request a Ride tab selection tests: the portal check list on selection, the
 -- Request Portal enable rule, selection clearing, and the two-client
 -- request round-trip. Extracted from ui_find_test.lua; the helpers are
 -- duplicated here on purpose so the files stay independent.
@@ -61,7 +61,7 @@ end)
 -- the request button must not be actionable without an offering driver
 -- selected. The playtest asked for the button to be hidden
 -- entirely instead of greyed: a disabled button still drew a dead grey block
--- inside the request box. RefreshFind shows it only with a selection; the
+-- inside the request box. RefreshRequestRide shows it only with a selection; the
 -- OnClick guard stays as defense for every path a hidden button could still
 -- take. Show/Hide is not combat-protected, so no lockdown deferral is needed.
 
@@ -137,7 +137,7 @@ end)
 -- the request button must not be actionable without an offering driver
 -- selected. The playtest asked for the button to be hidden
 -- entirely instead of greyed: a disabled button still drew a dead grey block
--- inside the request box. RefreshFind shows it only with a selection; the
+-- inside the request box. RefreshRequestRide shows it only with a selection; the
 -- OnClick guard stays as defense for every path a hidden button could still
 -- take. Show/Hide is not combat-protected, so no lockdown deferral is needed.
 
@@ -187,10 +187,10 @@ T.test("driver rows list peers and a request round-trips through the window", fu
     T.settle(world)
     T.eq(#driver.env.MuberDB.incoming, 1, "driver received the request")
 
-    -- The driver opens the window: the request waits on the My Portals tab.
+    -- The driver opens the window: the request waits on the Offer Rides tab.
     local driverUI = H.openWindow(driver)
-    T.ok(driverUI.tabs.portals.countLabel.shown, "the tab counter hints at the pending request")
-    driverUI:SelectTab("portals")
+    T.ok(driverUI.tabs.offerRides.countLabel.shown, "the tab counter hints at the pending request")
+    driverUI:SelectTab("offerRides")
     local requestRow = driverUI.requestRows[1]
     T.ok(requestRow.shown, "request row visible")
     T.ok(requestRow.label.text:find("Test B", 1, true), "request row names the rider")

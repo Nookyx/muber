@@ -31,7 +31,7 @@ local SafeClick = WidgetsMod.SafeClick
 local UtilMod = NS.Mod("Core.Util")
 
 -- Status line and footer width: the content width minus the 12px side
--- margins, the same rule as the Find list. Kept local like the other tab
+-- margins, the same rule as the Request a Ride list. Kept local like the other tab
 -- geometry.
 local SETTINGS_WIDTH = 1228
 
@@ -286,7 +286,7 @@ function UI:BuildSettingsTab(addTab)
     -- The old footer paragraph, moved here as wrapped grey help text.
     -- It explains the network concepts once, on the tab about them.
     -- moved the "Portal casting, grouping, and payment remain
-    -- manual." sentence to the bottom of the Find tab, where a rider reads
+    -- manual." sentence to the bottom of the Request a Ride tab, where a rider reads
     -- it right after the request flow.
     local footer = CreateLabel(settings,
         "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery.",

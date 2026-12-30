@@ -7,7 +7,7 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.StatsTab", { "Core.Constants", "Core.Theme", "Core.Appearance", "Core.Util", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.StatisticsTab", { "Core.Constants", "Core.Theme", "Core.Appearance", "Core.Util", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
@@ -96,13 +96,13 @@ end
 
 -- Built once from UI:Show() through the addTab closure, which registers
 -- the tab and returns its content frame.
-function UI:BuildStatsTab(addTab)
+function UI:BuildStatisticsTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
     -- Table columns (driver side left, rider side right for drivers); the
-    -- pool is fixed and RefreshStats shows or hides each label and coin
+    -- pool is fixed and RefreshStatistics shows or hides each label and coin
     -- as the row list changes. The tab sits ahead of Network; the tab id
-    -- stays "stats", so selection and refresh dispatch are unchanged.
-    local stats = addTab("stats", "Statistics", tabIcons.Stats)
+    -- stays "statistics", so selection and refresh dispatch are unchanged.
+    local stats = addTab("statistics", "Statistics", tabIcons.Stats)
     local modern = AppearanceMod.IsModern()
     local headerY, dividerY, firstRowY, linePitch = modern and -24 or -12, modern and -40 or -28, modern and -48 or -35, STATS_LINE_PITCH
 
@@ -121,7 +121,7 @@ function UI:BuildStatsTab(addTab)
     end
 
     -- gold column headers over hairline dividers, the same
-    -- treatment the Find, Offer Rides and Favorites tables use. The side
+    -- treatment the Request a Ride, Offer Rides and Favorites tables use. The side
     -- titles ("As a Driver" / "As a Rider") moved from the row pool into
     -- the headers.
     local columnX = modern and STATS_MODERN_COLUMN_X or STATS_COLUMN_X
@@ -166,7 +166,7 @@ function UI:BuildStatsTab(addTab)
             self.statsLineY[key][index] = y
             -- The row icon rides the label's left margin: one
             -- icon per stat row, texture path or atlas name, set by
-            -- RefreshStats. Hidden when the row is not a stat (the per-city
+            -- RefreshStatistics. Hidden when the row is not a stat (the per-city
             -- subheader) or the pool slot is spare. The icon anchors
             -- CENTER-to-LEFT of the label so it centers vertically on the
             -- text line at any font height (a TOPLEFT offset assumed a
@@ -212,7 +212,7 @@ function UI:BuildStatsTab(addTab)
     end
 end
 
-function UI:RefreshStats()
+function UI:RefreshStatistics()
     local stats = (type(MuberDB) == "table" and MuberDB.stats) or {}
     local driver = stats.driver or {}
     local rider = stats.rider or {}

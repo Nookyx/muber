@@ -72,22 +72,22 @@ There are two packets, and no change to presence.
    directory, no cache, and no persistence problem: every request
    carries the current average.
 4. Display: Offer Rides request rows live in
-   `UI/PortalsRequests.lua` (split out of `UI/PortalsTab.lua`, which
+   `UI/OfferRequests.lua` (split out of `UI/OfferRidesTab.lua`, which
    is now 771 lines), rendered by `RequestLineText`
-   (`UI/PortalsRequests.lua:172-242`): rider name, destination,
+   (`UI/OfferRequests.lua:172-242`): rider name, destination,
    portal price, Muber Eats notes, total, and a Paid/Unpaid suffix
    on accepted rows. The rating suffix appears there from the
    stored request fields, on both `New` (pending) and `Accepted`
    rows, since both render the same record. The suffix is the
    one-decimal average only (decided), following the Find
-   precedent at `UI/FindTab.lua:597`; the count still rides in
+   precedent at `UI/RequestRideTab.lua:597`; the count still rides in
    field 10 but is not shown on the row. No rating is shown when the rider
    has no reviews; absence means unrated, not zero. The buttons
    chain off the label's measured right edge
-   (`UI/PortalsRequests.lua:295-297`), so a suffix pushes Cancel
+   (`UI/OfferRequests.lua:295-297`), so a suffix pushes Cancel
    and Complete right rather than overlapping them; a bounds
    assertion in `tests/ui_bounds_test.lua` must prove the pushed
-   buttons stay inside the row. Statistics (`UI/StatsTab.lua`)
+   buttons stay inside the row. Statistics (`UI/StatisticsTab.lua`)
    currently shows no rider reviews line at all: the rider
    column tops out at exactly the `STATS_LABELS_PER_COLUMN = 12`
    pool (4 base rows, plus acceptance rate, plus a per-city
@@ -97,17 +97,17 @@ There are two packets, and no change to presence.
    ("Reviews received: N (avg X.X/5)", or "Reviews
    received: 0" with no reviews), so no per-city row drops. The driver-side rating control is not yet placed:
    accepted rows currently carry only Cancel and Complete
-   (`UI/PortalsRequests.lua:306-314`, 72x16 each, Complete
+   (`UI/OfferRequests.lua:306-314`, 72x16 each, Complete
    chained 8px right of Cancel), and `Completed` incoming rides
    are not rendered at all - `Services.ActiveIncoming` only
    returns `Accepted` records (`Services/PortalServices.lua:672-678`)
    - unlike the rider side, where the rate row scans both
    `Accepted` and `Completed` outgoing rides
-   (`UI/FindRequestPanel.lua:456-466`). The record itself
+   (`UI/RequestRidePanel.lua:456-466`). The record itself
    survives completion in `MuberDB.incoming` (only trimmed past
    `RequestLimit` on insert), so the data predicate can match
    `Completed` rides; the UI surface cannot. The asymmetry
-   with the Find tab is structural, not a data difference:
+   with the Request a Ride tab is structural, not a data difference:
    the rider's rate row is a separate section below the
    request box that scans `MuberDB.outgoing`, so it still
    shows after the driver completes the ride and flips the
@@ -120,7 +120,7 @@ There are two packets, and no change to presence.
    with a Rate menu.
    An Accepted row carries Cancel, Complete, and a Rate
    button chained after Complete, following the
-   `OpenDeclineMenu` pattern (`UI/PortalsRequests.lua:123-135`):
+   `OpenDeclineMenu` pattern (`UI/OfferRequests.lua:123-135`):
    the menu offers 1/5 to 5/5 for that row's record, and the
    harness already models `CreateContextMenu` and the
    decline tests exercise it. After Complete, the row moves
@@ -367,7 +367,7 @@ one cap: `incoming` is a work queue, `outgoing` is history.
 ## Skip rating drivers
 
 Folded into this issue: the rider-side rate row in the Find
-request box (`UI/FindRequestPanel.lua:456-505`) targets only
+request box (`UI/RequestRidePanel.lua:456-505`) targets only
 the newest unreviewed `Accepted`/`Completed` outgoing ride
 and offers no way past it, so unrated rides queue up
 indefinitely. The treatment mirrors the driver-side Rate and

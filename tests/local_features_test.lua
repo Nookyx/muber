@@ -43,7 +43,7 @@ T.test("W-17: Stats shows ride history (the On Muber directory is gone)", functi
         { driver = "Seed Mage", portalCode = "SW", status = "Accepted", price = 2 },
     }
     NS.State.presence = { seed = { name = "Seed Mage", zone = "Stormwind City", level = 60 } }
-    ui:RefreshStats()
+    ui:RefreshStatistics()
     T.ok(ui.statsExtraLines[1].text:find("Ride: Seed Mage", 1, true), "history names the ride")
     T.ok(not ui.statsExtraLines[2].shown, "no second extra line: the presence directory is removed")
     T.clean(world)

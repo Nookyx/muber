@@ -55,7 +55,7 @@ anyway), so the pause narrows no real use case.
 - Peer-side listing TTL is 150s (`NS.ListingTTL`), heartbeats every 60s plus
   jitter (`NS.HeartbeatSeconds`). A pause longer than 150s lets the driver's
   listing expire on peers; resume must re-broadcast it.
-- Find status row (`UI/FindTab.lua:525-548`): `Transport.OnNetwork()` picks
+- Find status row (`UI/RequestRideTab.lua:525-548`): `Transport.OnNetwork()` picks
   "Connected - NNN Drivers offering" (green) vs "Disconnected" (dusty);
   `STATUS_VALUE_WIDTH = 230` reserves the longest string so the
   Connect/Disconnect toggle keeps its x position (MUB-63). A paused string

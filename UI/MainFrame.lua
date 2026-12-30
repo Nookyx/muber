@@ -1,8 +1,8 @@
 -- Main Muber window: the tabbed shell. This file owns the frame, the tab
 -- strip and its full-width layout pass, the tab dispatch (SelectTab,
 -- Refresh, RefreshBadge) and the minimap wiring. Each tab's build and
--- refresh live in its own file (UI/FindTab.lua, UI/FavoritesTab.lua,
--- UI/PortalsTab.lua, UI/StatsTab.lua, UI/SettingsTab.lua) with methods on
+-- refresh live in its own file (UI/RequestRideTab.lua, UI/FavoritesTab.lua,
+-- UI/OfferRidesTab.lua, UI/StatisticsTab.lua, UI/SettingsTab.lua) with methods on
 -- this UI table; the shared widget factories live in UI/Widgets.lua. UI
 -- callbacks delegate to Services/Transport; no business logic lives here.
 
@@ -164,7 +164,7 @@ function UI:Rebuild()
         if self.frame then self.frame:Hide() end
         self.frame = nil
         self:Show()
-        if active and active ~= "find" and self.tabs and self.tabs[active] then
+        if active and active ~= "requestRide" and self.tabs and self.tabs[active] then
             self:SelectTab(active)
         end
     end
@@ -175,9 +175,9 @@ end
 -- incoming requests still open, pending plus accepted. Accepted rides
 -- still need casting and payment, so both count as work to do.
 -- Updated on every refresh; the only hint that a Mage has work to do,
--- since the window always opens on Find.
+-- since the window always opens on Request a Ride.
 function UI:RefreshBadge()
-    local tab = self.tabs and self.tabs.portals
+    local tab = self.tabs and self.tabs.offerRides
     if not tab or not tab.countLabel then return end
     local count = #ServicesMod.PendingIncoming() + #ServicesMod.ActiveIncoming()
     if count > 0 then
@@ -194,10 +194,10 @@ end
 -- surface from the control the user happened to click; the diagnostic names
 -- the tab that failed.
 local TAB_REFRESH = {
-    find = { name = "Request a Ride", method = "RefreshFind" },
-    portals = { name = "Offer Rides", method = "RefreshPortals" },
+    requestRide = { name = "Request a Ride", method = "RefreshRequestRide" },
+    offerRides = { name = "Offer Rides", method = "RefreshOfferRides" },
     favorites = { name = "Favorites", method = "RefreshFavorites" },
-    stats = { name = "Statistics", method = "RefreshStats" },
+    statistics = { name = "Statistics", method = "RefreshStatistics" },
     settings = { name = "Settings", method = "RefreshSettings" },
 }
 
@@ -231,7 +231,7 @@ function UI:Refresh()
         pcall(self.minimapButton.Refresh, self.minimapButton)
     end
     if not self.frame or not self.frame:IsShown() then return end
-    -- Tab refreshes create rows and re-anchor frames (Find, Stats), which
+    -- Tab refreshes create rows and re-anchor frames (Request a Ride, Statistics), which
     -- are structural mutations. In combat lockdown defer the whole pass
     -- to PLAYER_REGEN_ENABLED; the after-combat queue collapses a burst
     -- into one deferred refresh. Text-only updates wait with it: the
@@ -533,7 +533,7 @@ function UI:Show()
         self.titleText = title
         -- Status bubble: the single connection indicator for both
         -- appearances, top right, with the presence dot inside it.
-        -- RefreshFind repaints the dot and the text from the channel
+        -- RefreshRequestRide repaints the dot and the text from the channel
         -- state. The Connect/Disconnect toggle chains left of it, in
         -- the header, so it is one click away from every tab.
         -- Modern gets the raised, bordered bubble on the 52px header
@@ -618,7 +618,7 @@ function UI:Show()
         -- change during a session, so this stays a build-time branch).
         self.tabs = {}
         self.tabOrder = {}
-        self.activeTab = "find"
+        self.activeTab = "requestRide"
         local tabIcons = ConstantsMod.TabIcons
         local function AddTab(id, label, iconSpec)
             local x = contentLeft + #self.tabOrder * (TAB_WIDTH + TAB_GAP)
@@ -634,14 +634,14 @@ function UI:Show()
         end
 
         -- ----- Request a Ride tab -----
-        -- Built in UI/FindTab.lua: the driver list, the destination filter,
+        -- Built in UI/RequestRideTab.lua: the driver list, the destination filter,
         -- the request panel and the rate row. -----
-        self:BuildFindTab(AddTab)
+        self:BuildRequestRideTab(AddTab)
 
         -- ----- Offer Rides tab (Mages only) -----
-        -- Built in UI/PortalsTab.lua; the Mage branch stays a build-time
+        -- Built in UI/OfferRidesTab.lua; the Mage branch stays a build-time
         -- branch there (class cannot change during a session). -----
-        self:BuildPortalsTab(AddTab)
+        self:BuildOfferRidesTab(AddTab)
 
         -- ----- Favorites tab (everyone: riders favorite drivers, and a
         -- mage may favorite other drivers too). Built in
@@ -651,8 +651,8 @@ function UI:Show()
         self:BuildFavoritesTab(AddTab)
 
         -- ----- Statistics tab -----
-        -- Built in UI/StatsTab.lua: the driver and rider counter rows. -----
-        self:BuildStatsTab(AddTab)
+        -- Built in UI/StatisticsTab.lua: the driver and rider counter rows. -----
+        self:BuildStatisticsTab(AddTab)
 
         -- ----- Settings tab -----
         -- Built in UI/SettingsTab.lua: the status lines, the settings
@@ -661,7 +661,7 @@ function UI:Show()
 
         -- Full-width tab strip: every tab shares the content width
         -- evenly, so the strip always spans CONTENT_WIDTH whether there are
-        -- four tabs (non-mage: Find, Favorites, Statistics, Settings) or five
+        -- four tabs (non-mage: Request a Ride, Favorites, Statistics, Settings) or five
         -- (mage adds Offer Rides). The count is only final after the last
         -- AddTab, so this runs once here: each button is resized and
         -- repositioned to an equal share, left-aligned from CONTENT_LEFT.
@@ -692,12 +692,12 @@ function UI:Show()
 
     RegisterForEscapeClose(self.frame)
     self.frame:Show()
-    -- The window always opens on Find: the last
+    -- The window always opens on Request a Ride: the last
     -- tab is not remembered and pending requests do not switch a Mage to
     -- Offer Rides; the tab counter is the only hint. Under lockdown the tab switch
     -- is skipped silently and only the text refresh runs.
     if UtilMod.CanMutateUI() then
-        self:SelectTab("find")
+        self:SelectTab("requestRide")
     else
         self:Refresh()
     end

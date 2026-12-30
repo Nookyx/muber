@@ -165,7 +165,7 @@ T.test("accepted rows show Cancel and hide Accept and Decline; pending rows reve
         { rider = "Rider One", portalCode = "SW", price = 1, status = "Accepted", created = 0 },
         { rider = "Rider Two", portalCode = "IF", price = 2, status = "New", created = 0 },
     }
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.eq(ui.requestRows[1].cancel.shown, true, "accepted row shows Cancel")
     T.eq(ui.requestRows[1].accept.shown, false, "accepted row hides Accept")
     T.eq(ui.requestRows[1].decline.shown, false, "accepted row hides Decline")

@@ -1,16 +1,16 @@
 -- Offer Rides requests section: the incoming Accepted/Pending rows
--- refreshed by UI:RefreshPortalsRequests. Split out of UI/PortalsTab.lua
--- (which owns the offer form and UI:BuildPortalsTab) so the grouped
+-- refreshed by UI:RefreshOfferRidesRequests. Split out of UI/OfferRidesTab.lua
+-- (which owns the offer form and UI:BuildOfferRidesTab) so the grouped
 -- requests rendering lives in one file; the method stays on the UI
 -- table so the Refresh dispatch and the tests see it like every other
--- tab method. ShowWhenFree is passed in from UI:RefreshPortals, which
+-- tab method. ShowWhenFree is passed in from UI:RefreshOfferRides, which
 -- owns the combat-deferred show helper.
 
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.PortalsRequests", { "Core.Constants", "Core.Theme", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame", "UI.PortalsTab" })
+NS.Module("UI.OfferRequests", { "Core.Constants", "Core.Theme", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame", "UI.OfferRidesTab" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
@@ -24,13 +24,13 @@ local CreateButton = WidgetsMod.CreateButton
 local AddRowHover = WidgetsMod.AddRowHover
 
 -- Request-row geometry: must match the build-time geometry in
--- UI/PortalsTab.lua, where the scroll viewport is 13 * REQUEST_ROW_PITCH
+-- UI/OfferRidesTab.lua, where the scroll viewport is 13 * REQUEST_ROW_PITCH
 -- tall and every row is PORTAL_LIST_WIDTH wide.
 local PORTAL_LIST_WIDTH = 1228
 local REQUEST_ROW_PITCH = 28
 
 -- Fallback advance for a name measurement when GetStringWidth is
--- unavailable, matching the rate-label fallback in FindRequestPanel.
+-- unavailable, matching the rate-label fallback in RequestRidePanel.
 local REQUEST_NAME_CHAR_PITCH = 9.5
 
 -- Measured width of plain text (no colour codes) in the row's font,
@@ -45,13 +45,13 @@ local function MeasureTextWidth(measure, text)
 end
 
 -- One request row inside the scroll child. Created on demand by
--- RefreshPortals so any number of accepted and pending lines is
+-- RefreshOfferRides so any number of accepted and pending lines is
 -- reachable; the Accept/Decline handlers are wired per refresh.
 local function CreateRequestRow(scrollChild, index)
     local rowHolder = CreateFrame("Frame", nil, scrollChild)
     rowHolder:SetSize(PORTAL_LIST_WIDTH, 22)
     rowHolder:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, -((index - 1) * REQUEST_ROW_PITCH))
-    -- The request rows are data rows like the Find listing and the
+    -- The request rows are data rows like the Request a Ride listing and the
     -- favorites blocks: they take the mouse and carry the shared
     -- hover highlight (the child buttons still own their clicks).
     rowHolder:EnableMouse(true)
@@ -65,7 +65,7 @@ local function CreateRequestRow(scrollChild, index)
     rowHolder.label = CreateLabel(rowHolder, "", 0, 0, nil, "GameFontHighlight")
     rowHolder.label:ClearAllPoints()
     rowHolder.label:SetPoint("LEFT", rowHolder, "LEFT", 0, 0)
-    -- RefreshPortals sizes the label to its measured text, so the
+    -- RefreshOfferRides sizes the label to its measured text, so the
     -- answer buttons chain off a real right edge and the line never
     -- wraps onto a second line inside the 22px row.
     rowHolder.label:SetWordWrap(false)
@@ -79,7 +79,7 @@ local function CreateRequestRow(scrollChild, index)
     -- button over the name glyphs only, sized per refresh from the
     -- measured name. Left click preps a whisper straight away, right
     -- click opens the context menu (Whisper and Invite), the same one
-    -- the Find driver rows open. The worst case, a 25-char name, still ends
+    -- the Request a Ride driver rows open. The worst case, a 25-char name, still ends
     -- well before the destination and price text. Created before
     -- the answer buttons
     -- so they stay on top of it if a measurement ever overshoots.
@@ -206,7 +206,7 @@ local function OpenDeclineMenu(row, item)
     end)
 end
 
-function UI:RefreshPortalsRequests(ShowWhenFree)
+function UI:RefreshOfferRidesRequests(ShowWhenFree)
     -- Requests section: the Accepted, Completed, and Pending headers
     -- carry the counts (the tab counter carries the total); rows keep
     -- the per-refresh wiring of the click handlers (no stale row index).
@@ -321,7 +321,7 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
             priceText .. muberEatsNote .. totalText .. paymentText
     end
 
-    -- Section headers pool (three groups at most), like the Find
+    -- Section headers pool (three groups at most), like the Request a Ride
     -- tab's zone headers: a shipped collapsible list header consuming
     -- one row pitch above each non-empty group, so the accepted,
     -- completed, and pending blocks read as groups instead of one

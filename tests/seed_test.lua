@@ -95,7 +95,7 @@ T.test("seeded eats requests carry a quote that survives a default price change"
     -- Setting the default free must not move a seeded pending row.
     client.env.MuberDB.eatsDefaultPrice = 0
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     ui:Refresh()
     T.ok(ui.requestRows[3].label.text:find("+ food", 1, true) and ui.requestRows[3].label.text:find("9.99g", 1, true),
         "the seeded pending row keeps its quoted food price")

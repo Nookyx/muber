@@ -1,14 +1,14 @@
--- Find-tab driver rows: the row factory, selection and the
--- right-click context menu. The rows are children of the Find-tab
--- scroll child and are created on demand by UI:RefreshFind, so the
+-- Request a Ride tab driver rows: the row factory, selection and the
+-- right-click context menu. The rows are children of the Request a Ride tab
+-- scroll child and are created on demand by UI:RefreshRequestRide, so the
 -- pool always covers the full listing count. Row geometry comes
 -- from LayoutMod.CurrentGeometry() at creation time, the same
--- source UI:BuildFindTab reads at build time.
+-- source UI:BuildRequestRideTab reads at build time.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-local FindRows = NS.Module("UI.FindRows", { "Core.Constants", "Core.Layout", "Core.Util", "UI.Widgets", "UI.MainFrame" })
+local DriverRows = NS.Module("UI.DriverRows", { "Core.Constants", "Core.Layout", "Core.Util", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local LayoutMod = NS.Mod("Core.Layout")
@@ -29,8 +29,8 @@ local RATING_COL_X, RATING_ICON_SIZE = 1088, 16
 local FAV_COL_X = 1180
 local CELL_MAX = 5
 
--- Driver rows are children of the Find-tab scroll child and are created on
--- demand by RefreshFind(), so the pool always covers the full listing
+-- Driver rows are children of the Request a Ride tab scroll child and are created on
+-- demand by RefreshRequestRide(), so the pool always covers the full listing
 -- count. Plain buttons (no Blizzard template) with name, zone and one icon
 -- plus price per offered portal; hover highlight and a gold selection
 -- border, no text prefix.
@@ -39,7 +39,7 @@ local CELL_MAX = 5
 -- enough to carry it. The truncation remains only as a guard against
 -- over-cap data that no writer produces; character-count truncation is
 -- font-width independent enough for a single-line table column.
-function FindRows.TruncateNote(note)
+function DriverRows.TruncateNote(note)
     if #note <= NOTE_COL_MAX_CHARS then return note end
     return note:sub(1, NOTE_COL_MAX_CHARS - 3) .. "..."
 end
@@ -48,7 +48,7 @@ end
 -- Eats checked, except that an active destination filter preselects its
 -- city when the listing offers it (the filter is an explicit choice,
 -- however the driver was picked).
-function FindRows.SelectDriver(name)
+function DriverRows.SelectDriver(name)
     if not name then return end
     UI.selectedDriver = name
     UI.selectedPortal, UI.findFood, UI.findWater = nil, nil, nil
@@ -65,11 +65,11 @@ end
 -- when the listing carries none) and an Invite entry for the display
 -- name, via the shared Widgets menu. The owner is the name button
 -- (the menu's anchor); the row carries the names.
-function FindRows.OpenRowContextMenu(owner, row)
+function DriverRows.OpenRowContextMenu(owner, row)
     WidgetsMod.OpenWhisperContextMenu(owner, row.whisperName or row.driverName, row.driverName)
 end
 
-function FindRows.CreateDriverRow(scrollChild, index)
+function DriverRows.CreateDriverRow(scrollChild, index)
     local geo = LayoutMod.CurrentGeometry()
     local row = CreateFrame("Button", nil, scrollChild)
     row:SetSize(geo.FindListWidth, geo.FindRowHeight)
@@ -99,16 +99,16 @@ function FindRows.CreateDriverRow(scrollChild, index)
     -- inside the row and clear of the portal cells and the favorite
     -- toggle. Left click selects the driver, like the rest of the
     -- row; right click opens the context menu (OpenRowContextMenu).
-    -- RefreshFind loads the whisper address onto the row.
+    -- RefreshRequestRide loads the whisper address onto the row.
     row.nameButton = CreateFrame("Button", nil, row)
     row.nameButton:SetSize(NAME_COL_WIDTH, geo.FindRowHeight)
     row.nameButton:SetPoint("LEFT", row, "LEFT", NAME_COL_X, 0)
     row.nameButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     row.nameButton:SetScript("OnClick", SafeClick(function(self, button)
         if button == "RightButton" then
-            FindRows.OpenRowContextMenu(self, row)
+            DriverRows.OpenRowContextMenu(self, row)
         else
-            FindRows.SelectDriver(row.driverName)
+            DriverRows.SelectDriver(row.driverName)
         end
     end))
     row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -135,7 +135,7 @@ function FindRows.CreateDriverRow(scrollChild, index)
         hover:SetPoint("TOPLEFT", row, "TOPLEFT", PORTAL_COL_X + (slot - 1) * CELL_PITCH, -3)
         hover:RegisterForClicks("LeftButtonUp")
         hover:SetScript("OnClick", SafeClick(function()
-            FindRows.SelectDriver(row.driverName)
+            DriverRows.SelectDriver(row.driverName)
         end))
         hover:Hide()
         local price = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -146,7 +146,7 @@ function FindRows.CreateDriverRow(scrollChild, index)
     end
 
     -- The driver's beacon note: single line, truncated to the
-    -- column; RefreshFind hides it when the listing carries no note.
+    -- column; RefreshRequestRide hides it when the listing carries no note.
     row.noteText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.noteText:SetPoint("LEFT", row, "LEFT", NOTE_COL_X, 0)
     row.noteText:SetWidth(NOTE_COL_WIDTH)
@@ -158,7 +158,7 @@ function FindRows.CreateDriverRow(scrollChild, index)
     -- score, the same pair the Favorites rows draw. Every listing row
     -- carries the pair - a rated driver gets the lit star beside the
     -- average, an unrated one the off cell beside a "No rating"
-    -- label; RefreshFind fills the atlas and the text. The icon
+    -- label; RefreshRequestRide fills the atlas and the text. The icon
     -- centers on the 26px row and the text centers on the icon, one
     -- vertical line.
     row.ratingIcon = row:CreateTexture(nil, "ARTWORK")
@@ -173,7 +173,7 @@ function FindRows.CreateDriverRow(scrollChild, index)
     -- Favorite toggle: the chocolate-box icon left-aligned on the Favorite
     -- column, past the last portal cell, so the icon sits under its header
     -- like every other cell. Natural tint when the driver is a favorite,
-    -- dim grey when not; RefreshFind re-syncs the tint and the tooltip,
+    -- dim grey when not; RefreshRequestRide re-syncs the tint and the tooltip,
     -- and the click writes Services.ToggleFavorite. The child button
     -- consumes the click, so toggling a favorite does not also select the
     -- driver.
@@ -195,7 +195,7 @@ function FindRows.CreateDriverRow(scrollChild, index)
     -- argument (the harness drives bare OnClick calls) reads as a
     -- left click.
     row:SetScript("OnClick", SafeClick(function(self)
-        FindRows.SelectDriver(self.driverName)
+        DriverRows.SelectDriver(self.driverName)
     end))
     return row
 end

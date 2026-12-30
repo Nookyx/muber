@@ -18,7 +18,7 @@ T.test("Skip marks the newest unreviewed ride and hides the stars", function()
     local older = injectOutgoing(rider.env.MuberDB, "Test A", "Accepted")
     local newest = injectOutgoing(rider.env.MuberDB, "Test A", "Accepted")
     local ui = H.openWindow(rider)
-    ui:SelectTab("find")
+    ui:SelectTab("requestRide")
     ui:Refresh()
 
     T.ok(ui.skipReviewButton.shown and ui.skipAllButton.shown, "Skip buttons show with the stars")
@@ -39,7 +39,7 @@ T.test("Skip all marks every unreviewed ride and hides the rate row", function()
     injectOutgoing(rider.env.MuberDB, "Test A", "Completed")
     injectOutgoing(rider.env.MuberDB, "Test A", "Pending")
     local ui = H.openWindow(rider)
-    ui:SelectTab("find")
+    ui:SelectTab("requestRide")
     ui:Refresh()
 
     ui.skipAllButton:RunScript("OnClick")
@@ -61,7 +61,7 @@ T.test("skipping the newest ride does not resurrect an older Rated label", funct
     injectOutgoing(rider.env.MuberDB, "Test A", "Accepted", { reviewed = true, rating = 5 })
     injectOutgoing(rider.env.MuberDB, "Test A", "Accepted")
     local ui = H.openWindow(rider)
-    ui:SelectTab("find")
+    ui:SelectTab("requestRide")
     ui:Refresh()
     T.ok(ui.rateStars[1].shown, "the stars show while the newest ride is unrated")
 
@@ -96,7 +96,7 @@ T.test("the Stats rider reviews line sits on the row matched with the driver col
     rider.env.MuberDB.stats.rider.reviewsReceived = 2
     rider.env.MuberDB.stats.rider.reviewPoints = 9
     local ui = H.openWindow(rider)
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
     ui:Refresh()
 
     T.eq(ui.statsLines.rider[1].text, "Rides taken: 0", "the rides row leads the rider column")
@@ -111,7 +111,7 @@ T.test("the rider reviews line shows zero without reviews", function()
     local rider = world:addClient("B")
     T.settle(world)
     local ui = H.openWindow(rider)
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
     ui:Refresh()
 
     T.eq(ui.statsLines.rider[4].text, "Reviews received: 0", "no reviews reads as zero")

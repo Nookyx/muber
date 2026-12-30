@@ -1,4 +1,4 @@
--- Find tab layout tests: single-row table geometry, section headers,
+-- Request a Ride tab layout tests: single-row table geometry, section headers,
 -- and the scroll area's scale. Extracted from ui_find_test.lua (the
 -- cap is 1600 lines); the helpers are duplicated here on purpose so
 -- the files stay independent.
@@ -64,7 +64,7 @@ T.test("driver list scales past the old seven-row cap through the scroll area", 
     T.settle(world)
     local ui = H.openWindow(client)
 
-    -- ROW_PITCH and VIEWPORT mirror the Find tab geometry in UI/MainFrame
+    -- ROW_PITCH and VIEWPORT mirror the Request a Ride tab geometry in UI/MainFrame
     -- (LIST_VIEWPORT grew 176 -> 280 with the 860x600 window, then 280 -> 262
     -- with the note line, then 262 -> 340 with the resize).
     local ROW_PITCH, VIEWPORT, HEADER = 30, 353, 28

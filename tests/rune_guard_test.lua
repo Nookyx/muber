@@ -44,7 +44,7 @@ T.test("starting offering at zero runes pauses advertising but keeps intent", fu
     T.eq(client.env.Muber.Services.BroadcastListing(true), false,
         "no beacon goes out while paused")
 
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.ok(ui.portalStateLabel.text:find("PAUSED - no Rune of Portals", 1, true),
         "the state label reads the pause: " .. ui.portalStateLabel.text)
     T.eq(ui.onlineButton.text, "Stop offering", "the button still stops the intent")
@@ -160,7 +160,7 @@ T.test("the paused state line fits its box on one line", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.eq(ui.portalStateLabel.wordWrap, false, "the state line never wraps")
     -- Text fit is arithmetic, not a resolved width: the longest
@@ -171,7 +171,7 @@ T.test("the paused state line fits its box on one line", function()
         "the box fits the longest state line at 10px/char: " .. tostring(ui.portalStateLabel.width))
 
     startOffering(world, client, 0)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     local visible = ui.portalStateLabel.text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
     T.eq(visible, "Portal Service: PAUSED - no Rune of Portals", "the paused line reads in full")
     T.ok(#visible * 10 <= ui.portalStateLabel.width, "the paused line fits at 10px/char")

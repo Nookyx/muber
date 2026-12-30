@@ -13,14 +13,14 @@ local function injectRequest(db, rider, portalCode, price)
     }
 end
 
-T.test("the My Portals tab carries the bundled portal texture", function()
+T.test("the Offer Rides tab carries the bundled portal texture", function()
     local world = T.newWorld()
     local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
 
     local ui = H.openWindow(driver)
-    local icon = ui.tabs.portals.button.icon
-    T.ok(icon, "the My Portals tab button carries an icon")
+    local icon = ui.tabs.offerRides.button.icon
+    T.ok(icon, "the Offer Rides tab button carries an icon")
     T.eq(icon.texture, driver.env.Muber.Constants.HeaderIcon,
         "the tab icon is the bundled portal texture")
     T.eq(icon.atlas, nil, "the tab icon draws no faction atlas")
@@ -28,7 +28,7 @@ T.test("the My Portals tab carries the bundled portal texture", function()
 end)
 
 T.test("drivers get five tabs and non-drivers get four, with no offering side", function()
-    -- The My Portals tab is built only for Mages: class cannot change during
+    -- The Offer Rides tab is built only for Mages: class cannot change during
     -- a session, so this stays a build-time branch. The Stats tab
     -- and the Favorites tab exist for everyone: riders track
     -- requests, spend and favorite drivers too.
@@ -39,16 +39,16 @@ T.test("drivers get five tabs and non-drivers get four, with no offering side", 
 
     local driverUI = H.openWindow(driver)
     T.eq(#driverUI.tabOrder, 5, "driver tab strip has five tabs")
-    T.ok(driverUI.tabs.find and driverUI.tabs.favorites and driverUI.tabs.portals
-        and driverUI.tabs.settings and driverUI.tabs.stats,
+    T.ok(driverUI.tabs.requestRide and driverUI.tabs.favorites and driverUI.tabs.offerRides
+        and driverUI.tabs.settings and driverUI.tabs.statistics,
         "find, favorites, portals, settings and stats tabs all exist")
-    T.ok(driverUI.onlineButton, "the offering toggle lives on the My Portals tab")
+    T.ok(driverUI.onlineButton, "the offering toggle lives on the Offer Rides tab")
 
     local gruntUI = H.openWindow(grunt)
     T.eq(#gruntUI.tabOrder, 4, "non-driver tab strip has four tabs")
-    T.ok(gruntUI.tabs.stats, "the Stats tab exists for non-drivers too")
+    T.ok(gruntUI.tabs.statistics, "the Stats tab exists for non-drivers too")
     T.ok(gruntUI.tabs.favorites, "the Favorites tab exists for non-drivers too")
-    T.eq(gruntUI.tabs.portals, nil, "no My Portals tab for a non-driver")
+    T.eq(gruntUI.tabs.offerRides, nil, "no Offer Rides tab for a non-driver")
     T.eq(gruntUI.onlineButton, nil, "no offering toggle for a non-driver")
     T.eq(#gruntUI.portalRows, 0, "no portal rows for a non-driver")
     T.eq(#gruntUI.requestRows, 0, "no request rows for a non-driver")
@@ -59,8 +59,8 @@ T.test("drivers get five tabs and non-drivers get four, with no offering side", 
     T.eq(#gruntUI.requestPortalRows, 3, "portal check rows survive for everyone")
 
     -- Selecting the missing tab is a silent no-op.
-    gruntUI:SelectTab("portals")
-    T.eq(gruntUI.activeTab, "find", "SelectTab on a missing tab changes nothing")
+    gruntUI:SelectTab("offerRides")
+    T.eq(gruntUI.activeTab, "requestRide", "SelectTab on a missing tab changes nothing")
 
     -- The non-driver SetOnline guard still prints its message.
     grunt.env.Muber.Services.SetOnline(true)
@@ -81,24 +81,24 @@ T.test("the strip orders Statistics before Network and the tab is renamed", func
 
     -- The swap (user request ): Statistics takes the slot
     -- Network used to hold and Network moves to the end. then moved
-    -- Favorites after My Portals, so the driver strip reads find, portals,
+    -- Favorites after Offer Rides, so the driver strip reads find, portals,
     -- favorites, stats, settings; Statistics still sits immediately before
     -- Network.
-    T.eq(ui.tabOrder[1], "find", "Find stays first")
-    T.eq(ui.tabOrder[2], "portals", "My Portals sits second")
-    T.eq(ui.tabOrder[3], "favorites", "Favorites sits after My Portals")
-    T.eq(ui.tabOrder[4], "stats", "Statistics sits before Network")
+    T.eq(ui.tabOrder[1], "requestRide", "Find stays first")
+    T.eq(ui.tabOrder[2], "offerRides", "Offer Rides sits second")
+    T.eq(ui.tabOrder[3], "favorites", "Favorites sits after Offer Rides")
+    T.eq(ui.tabOrder[4], "statistics", "Statistics sits before Network")
     T.eq(ui.tabOrder[5], "settings", "Settings sits last")
-    T.eq(ui.tabs.stats.button.label, "Statistics", "the tab reads Statistics, not Stats")
-    T.eq(ui.tabs.find.button.label, "Request a Ride", "the rider tab reads Request a Ride")
-    T.eq(ui.tabs.portals.button.label, "Offer Rides", "the driver tab reads Offer Rides")
+    T.eq(ui.tabs.statistics.button.label, "Statistics", "the tab reads Statistics, not Stats")
+    T.eq(ui.tabs.requestRide.button.label, "Request a Ride", "the rider tab reads Request a Ride")
+    T.eq(ui.tabs.offerRides.button.label, "Offer Rides", "the driver tab reads Offer Rides")
     T.eq(ui.requestButton.text, "Request Ride", "the request button reads Request Ride")
 
-    -- The tab id stays "stats": selection and refresh dispatch are id-based,
+    -- The tab id stays "statistics": selection and refresh dispatch are id-based,
     -- so the swap needs no dispatch change.
-    ui:SelectTab("stats")
-    T.eq(ui.activeTab, "stats", "the Statistics tab still selects by its id")
-    T.ok(ui.tabs.stats.content.shown, "the Statistics content shows")
+    ui:SelectTab("statistics")
+    T.eq(ui.activeTab, "statistics", "the Statistics tab still selects by its id")
+    T.ok(ui.tabs.statistics.content.shown, "the Statistics content shows")
     T.clean(world)
 end)
 
@@ -107,7 +107,7 @@ T.test("the tab strip fills the content width with even tabs", function()
     -- floor((1252 - (count-1)*6)/count): 245 for the driver's five tabs, 308
     -- for the non-driver's four. Every tab (and its highlight and selection
     -- bar) takes that width, left-aligned from CONTENT_LEFT 14, so the strip
-    -- spans the content whether the My Portals tab exists or not.
+    -- spans the content whether the Offer Rides tab exists or not.
     local world = T.newWorld()
     local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     local grunt = world:addClient("G", { class = "Warrior" })
@@ -140,32 +140,32 @@ T.test("clicking a tab shows its content and hides the others", function()
     local ui = H.openWindow(client)
 
     -- The window always opens on Find (user decision ).
-    T.eq(ui.activeTab, "find", "the window opens on the Find tab")
-    T.ok(ui.tabs.find.content.shown, "Find content visible")
-    T.ok(not ui.tabs.portals.content.shown, "My Portals content hidden")
+    T.eq(ui.activeTab, "requestRide", "the window opens on the Request a Ride tab")
+    T.ok(ui.tabs.requestRide.content.shown, "Find content visible")
+    T.ok(not ui.tabs.offerRides.content.shown, "Offer Rides content hidden")
     T.ok(not ui.tabs.settings.content.shown, "Network content hidden")
-    T.ok(ui.tabs.find.selectedBar.shown, "Find tab shows its selected bar")
+    T.ok(ui.tabs.requestRide.selectedBar.shown, "Request a Ride tab shows its selected bar")
     -- the selection underline carries the full gold triple. An
     -- unpack(GoldColor) in a non-tail position truncated it to two components
     -- and crashed the window open on the client.
-    T.eq(ui.tabs.find.selectedBar.colorTexture[3], 0, "the selection underline is gold (blue-free)")
-    T.eq(ui.tabs.find.selectedBar.colorTexture[4], 1, "the selection underline is full alpha")
+    T.eq(ui.tabs.requestRide.selectedBar.colorTexture[3], 0, "the selection underline is gold (blue-free)")
+    T.eq(ui.tabs.requestRide.selectedBar.colorTexture[4], 1, "the selection underline is full alpha")
 
     ui.tabs.settings.button:RunScript("OnClick")
     T.eq(ui.activeTab, "settings", "click selects the Settings tab")
     T.ok(ui.tabs.settings.content.shown, "Network content visible")
-    T.ok(not ui.tabs.find.content.shown, "Find content hidden")
-    T.ok(not ui.tabs.find.selectedBar.shown, "Find selected bar hidden")
+    T.ok(not ui.tabs.requestRide.content.shown, "Find content hidden")
+    T.ok(not ui.tabs.requestRide.selectedBar.shown, "Find selected bar hidden")
     T.ok(ui.tabs.settings.selectedBar.shown, "Network selected bar shown")
 
-    ui.tabs.portals.button:RunScript("OnClick")
-    T.eq(ui.activeTab, "portals", "click selects the My Portals tab")
-    T.ok(ui.tabs.portals.content.shown, "My Portals content visible")
+    ui.tabs.offerRides.button:RunScript("OnClick")
+    T.eq(ui.activeTab, "offerRides", "click selects the Offer Rides tab")
+    T.ok(ui.tabs.offerRides.content.shown, "Offer Rides content visible")
 
     -- Reopening the window returns to Find.
     ui.frame:Hide()
     H.openWindow(client)
-    T.eq(ui.activeTab, "find", "reopen returns to the Find tab")
+    T.eq(ui.activeTab, "requestRide", "reopen returns to the Request a Ride tab")
     T.clean(world)
 end)
 
@@ -177,8 +177,8 @@ T.test("combat lockdown blocks tab switches silently", function()
 
     client.env.SetInCombatLockdownForTests(true)
     ui.tabs.settings.button:RunScript("OnClick")
-    T.eq(ui.activeTab, "find", "tab switch blocked during lockdown")
-    T.ok(ui.tabs.find.content.shown, "Find content stays visible")
+    T.eq(ui.activeTab, "requestRide", "tab switch blocked during lockdown")
+    T.ok(ui.tabs.requestRide.content.shown, "Find content stays visible")
     T.ok(not ui.tabs.settings.content.shown, "Network content stays hidden")
 
     client.env.SetInCombatLockdownForTests(false)
@@ -192,7 +192,7 @@ T.test("the Find status row toggle leaves and rejoins MuberNet", function()
     -- only, and the toggle lived on the Network tab. The toggle now
     -- sits on the Find status row as Connect/Disconnect, mirroring
     -- /muber disconnect and /muber connect: leave goes silent and stops
-    -- offering, rejoin restores presence but not offering (the My Portals
+    -- offering, rejoin restores presence but not offering (the Offer Rides
     -- toggle owns that). The Network tab keeps the self-test and help only.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
@@ -203,7 +203,7 @@ T.test("the Find status row toggle leaves and rejoins MuberNet", function()
 
     local ui = H.openWindow(client)
     local button = ui.connectButton
-    T.ok(button, "the Find tab has the network toggle")
+    T.ok(button, "the Request a Ride tab has the network toggle")
     T.eq(button.text, "Disconnect", "on the network the toggle offers to disconnect")
     T.ok(not ui.networkButton, "the Network tab no longer carries the toggle")
     T.eq(ui.networkTestButton.points[1][4], 12, "Network Test moves into the toggle's place")
@@ -228,7 +228,7 @@ T.test("the Find status row toggle leaves and rejoins MuberNet", function()
     button:RunScript("OnClick")
     T.ok(NS.Net.Channel.OnNetwork(), "the toggle rejoins MuberNet")
     T.eq(button.text, "Disconnect", "the label flips back after rejoining")
-    T.eq(client.env.MuberDB.online, false, "rejoining does not restart offering; that stays on My Portals")
+    T.eq(client.env.MuberDB.online, false, "rejoining does not restart offering; that stays on Offer Rides")
     T.clean(world)
 end)
 
@@ -251,10 +251,10 @@ T.test("table headers carry the status font size and the shared gold", function(
     T.eq(NS.Constants.GoldCode, "|cffffd100", "the inline gold code matches the constant")
 
     local headers = {
-        { ui.findHeaders[1], "find" },
-        { ui.portalHeaders[1], "portals" },
+        { ui.findHeaders[1], "requestRide" },
+        { ui.portalHeaders[1], "offerRides" },
         { ui.favHeaders[1], "favorites" },
-        { ui.statsHeaders.driver, "stats" },
+        { ui.statsHeaders.driver, "statistics" },
     }
     for _, pair in ipairs(headers) do
         local header, tab = pair[1], pair[2]
@@ -292,14 +292,14 @@ T.test("every table divider leaves a 6px gap before the first data row", functio
 
     local portalDivider = ui.portalHeaderDivider.points[1][5]
     T.eq((portalDivider - 1) - ui.portalRows[1].holder.points[1][5], 6,
-        "the My Portals divider leaves 6px before the first portal row")
+        "the Offer Rides divider leaves 6px before the first portal row")
 
     T.clean(world)
 end)
 
 T.test("selectable data rows light up under the mouse", function()
     -- Beta.8 playtest: the Find driver rows carried the hover highlight; the
-    -- My Portals request rows and the Favorites rows are data rows too and
+    -- Offer Rides request rows and the Favorites rows are data rows too and
     -- join the same pattern (the Find row's white 0.12-alpha HIGHLIGHT
     -- texture, shown on enter, hidden on leave).
     local world = T.newWorld()
@@ -346,7 +346,7 @@ T.test("the Help tooltip explains the commands and the manual sentence leaves th
     -- Beta.5 playtest: the Help button's default tooltip ("Click to Help.")
     -- said nothing about what the help looks like, and the "Portal casting,
  -- grouping, and payment remain manual." sentence moved to the bottom of
-    -- the Find tab (ui_find_test pins its new home), leaving the footer
+    -- the Request a Ride tab (ui_find_test pins its new home), leaving the footer
     -- about the network concepts only.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
@@ -406,13 +406,13 @@ T.test("the window is 1280x720 and content fits inside", function()
 
     T.eq(ui.frame.width, 1280, "window width")
     T.eq(ui.frame.height, 720, "window height")
-    T.eq(ui.tabs.find.content.width, 1252, "content width")
-    T.eq(ui.tabs.find.content.height, 644, "content height")
+    T.eq(ui.tabs.requestRide.content.width, 1252, "content width")
+    T.eq(ui.tabs.requestRide.content.height, 644, "content height")
 end)
 
 T.test("the window content spans the full width", function()
     -- , playtest: the old window underused its width. Every
-    -- Find list element ended short of the Scan column, and the My Portals
+    -- Find list element ended short of the Scan column, and the Offer Rides
     -- separator, the request rows and the Network text ended at that same
     -- short boundary. The content now reaches x=1240 (a 12px right margin
     -- inside the 1252px content frame) and Scan shares the city filter row,
@@ -427,7 +427,7 @@ T.test("the window content spans the full width", function()
     local scan = ui.scanButton
     T.ok(scan, "the Scan button handle is kept for the refresh path")
     T.eq(scan.points[1][1], "TOPLEFT", "Scan anchors to the content")
-    T.eq(scan.points[1][2], ui.tabs.find.content, "Scan anchors to the Find content")
+    T.eq(scan.points[1][2], ui.tabs.requestRide.content, "Scan anchors to the Find content")
     T.eq(scan.points[1][5], -6, "Scan sits on the filter row")
     T.eq(scan.points[1][5], all.button.points[2][5], "Scan shares the All button's row")
     T.eq(scan.width, 76, "Scan width")
@@ -456,7 +456,7 @@ T.test("the window content spans the full width", function()
     T.eq(row.zoneText.width, 200, "the zone column is tightened while still carrying the longest zone names")
     T.eq(row.cells[3].icon.points[1][4], 448 + 2 * 62, "the third portal cell keeps the tighter pitch")
 
-    -- My Portals: the request separator spans the content width.
+    -- Offer Rides: the request separator spans the content width.
     T.eq(ui.requestSeparator.width, 1228, "the request separator spans the content width")
 
     -- Request rows: the label widens and Accept/Decline shift right, inside
@@ -483,14 +483,14 @@ T.test("the window content spans the full width", function()
     T.clean(world)
 end)
 
-T.test("the My Portals tab carries a gold (N) counter with the total request count", function()
+T.test("the Offer Rides tab carries a gold (N) counter with the total request count", function()
     -- , feedback: the red corner badge read as an error state;
     -- the count now reads as a gold "(N)" beside the tab label instead.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    local counter = ui.tabs.portals.countLabel
+    local counter = ui.tabs.offerRides.countLabel
     T.ok(counter, "the counter exists")
     T.ok(not counter.shown, "no counter with zero requests")
 
@@ -578,7 +578,7 @@ T.test("a failing minimap refresh cannot take down the panel refresh", function(
     local ok = pcall(function() ui:Refresh() end)
     minimap.Refresh = original
     T.ok(ok, "UI:Refresh survives a broken minimap widget")
-    -- RefreshFind ran to completion after the pcall: the listing row is
+    -- RefreshRequestRide ran to completion after the pcall: the listing row is
     -- populated and the empty state resolved.
     T.ok(ui.driverRows[1].shown, "the listing row still updates")
     T.ok(not ui.emptyState.shown, "the empty state still resolves")
@@ -598,8 +598,8 @@ T.test("opening the window builds every tab including Network", function()
     T.settle(world)
     local ui = H.openWindow(client)
     T.ok(ui.frame and ui.frame.shown, "the window is shown")
-    T.ok(ui.tabs and ui.tabs.find, "the Find tab is built")
-    T.ok(ui.tabs and ui.tabs.portals, "the My Portals tab is built")
+    T.ok(ui.tabs and ui.tabs.requestRide, "the Request a Ride tab is built")
+    T.ok(ui.tabs and ui.tabs.offerRides, "the Offer Rides tab is built")
     T.ok(ui.tabs and ui.tabs.settings, "the Settings tab is built (build not aborted midway)")
     T.ok(#ui.portalRows > 0, "the portal rows are built")
     T.clean(world)

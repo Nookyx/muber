@@ -21,7 +21,7 @@ T.test("a 0g request renders green FREE, a paid one keeps golden gold", function
     inject(db, "Free Rider", "SW", 0)
     inject(db, "Paid Rider", "IF", 5)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     ui:Refresh()
 
     local freeText = ui.requestRows[1].label.text
@@ -43,7 +43,7 @@ T.test("the row shows the total gold price before the buttons", function()
     db.waterPrice = "1"
     inject(db, "Eats Rider", "SW", 3, "FW")
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     ui:Refresh()
 
     local text = ui.requestRows[1].label.text
@@ -71,7 +71,7 @@ T.test("a request whose total is zero shows a green FREE total", function()
     db.eatsDefaultPrice = 0
     inject(db, "Free Rider", "SW", 0, "FW")
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     ui:Refresh()
     local text = ui.requestRows[1].label.text
     T.ok(text:find("Total:", 1, true), "a free request still carries a total")
@@ -90,7 +90,7 @@ T.test("requested food and water show the driver's own prices", function()
     inject(db, "Eats Rider", "SW", 3, "FW")
     inject(db, "Water Rider", "IF", 3, "W")
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     ui:Refresh()
 
     local text = ui.requestRows[1].label.text

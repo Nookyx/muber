@@ -19,7 +19,7 @@ local function openDriver(world)
     local rider = world:addClient("B")
     T.settle(world)
     local ui = H.openWindow(driver)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     return driver, rider, ui
 end
 

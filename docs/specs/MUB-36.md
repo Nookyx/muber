@@ -28,7 +28,7 @@ The byte math confirms the pivot was the right call:
 - `MuberDB.note` only (default `""`, max 64 chars), sanitized in
   `Database.Initialize` like the MUB-34 refreshment keys. Schema bump
   15 -> 16 (new root key). No `cityNotes`.
-- My Portals tab gains a notes section with ONE global-note edit box,
+- Offer Rides tab gains a notes section with ONE global-note edit box,
   capped at 64 characters (`SetMaxLetters`), committed on Enter/focus
   loss like the price boxes. The edit box uses a new non-gold helper
   (`CreateTextEditBox`): `CreateNumericEditBox` is gold-specific
@@ -43,7 +43,7 @@ The byte math confirms the pivot was the right call:
   fields 9-11 contiguous (the MUB-34 tail shape rule). With nothing
   configured the beacon stays exactly 8 fields. Notes never ride inside
   the summary field (8): that field stays the bare `CODE:price` list.
-- The note is visible to riders in the Find tab: a note line sits
+- The note is visible to riders in the Request a Ride tab: a note line sits
   directly under the driver list and shows the selected driver's note.
   Selecting a different driver updates it; no note means the line hides.
   The list viewport shrinks (280 -> 262) to make room; the list still
@@ -100,12 +100,12 @@ field injects directly; commit precedent at `:880-899`:
 `ClearFocus` is a no-op, `SetMaxLetters`/`SetAutoFocus` supported at
 `harness.lua:175-176`):
 
-- My Portals: `ui.noteEdit` initial text equals `MuberDB.note`;
+- Offer Rides: `ui.noteEdit` initial text equals `MuberDB.note`;
   commit-on-focus-loss with changed text calls `Services.SetNote` (DB
   updates, `noteEdit.lastText` resyncs); unchanged text does not commit;
   the edit box declares `maxLetters == ConstantsMod.NoteMaxChars` (the
   harness stores it as `edit.maxLetters`).
-- Find tab: inject two listings, one with `note = "..."`, one without;
+- Request a Ride tab: inject two listings, one with `note = "..."`, one without;
   select the noted driver (`ui.selectedDriver = ...; ui:Refresh()`) ->
   `ui.noteText` shown with text "Note: ..."; select the driver without a
   note -> hidden; no selection -> hidden.
@@ -165,17 +165,17 @@ green.
   OnEscapePressed restores `lastText` + ClearFocus; OnEnterPressed
   ClearFocus; OnEditFocusLost commits only when `text ~= self.lastText`;
   all scripts SafeClick-wrapped; SetControlTooltip.
-- Find tab:
+- Request a Ride tab:
   - `emptyState` (`:991-995`) y -224 -> -215 (re-center on the 262px
     list: (84+346)/2 = 215). CHECK no test pins -224 (grep ui_test for
     "emptyState|-224").
   - New `self.noteText = CreateLabel(find, "", 12, -352, LIST_WIDTH,
     "GameFontHighlightSmall")`, built hidden; sits between the list
     (-346) and selectedInfo (-370).
-  - `RefreshFind` selection block (`:448-456`): in the `selected` branch
+  - `RefreshRequestRide` selection block (`:448-456`): in the `selected` branch
     show `self.noteText` with "Note: " .. selected.note when
     `selected.note` is truthy, else hide; in the else branch hide.
-- My Portals tab (build `:1113-1346`):
+- Offer Rides tab (build `:1113-1346`):
   - Note row after the drink row (drink ends -316): label "Driver note"
     at (12, -324, w72, GameFontNormalSmall); `self.noteEdit =
     CreateTextEditBox(portals, 320, MuberDB.note, tooltip, commit)`
@@ -186,7 +186,7 @@ green.
     -240 -> -360; request rows (`:1331`) `-262 - ((index - 1) *
     REQUEST_ROW_PITCH)` -> `-382 - ...`. Rows land -382/-410/-438/-466/
     -494, last ends -516, inside the -524 content bottom.
-  - `RefreshPortals`: resync `noteEdit` with the typing-guard pattern
+  - `RefreshOfferRides`: resync `noteEdit` with the typing-guard pattern
     (`if edit.lastText == nil or edit:GetText() == edit.lastText then
     edit:SetText(MuberDB.note) end`) wherever the price edits resync.
     CHECK the exact resync block (MainFrame ~`:566-744`, not yet read).
@@ -204,7 +204,7 @@ Run: `lua5.1 tests/run.lua "ui"` -> green.
      pitch 28 (ends -516): fixes the MUB-34 collision and fits the note
      row; alternatives (shrink request pitch, move note above
      refreshments) rejected.
-  2. Find tab viewport 280 -> 262 with the note line at -352 and
+  2. Request a Ride tab viewport 280 -> 262 with the note line at -352 and
      emptyState re-centered to -215; alternative (note below selectedInfo)
      rejected - no vertical room without moving the request panel.
   3. `CreateTextEditBox` as a separate helper instead of generalizing
@@ -257,7 +257,7 @@ Run: `lua5.1 tests/run.lua "ui"` -> green.
 - `CreateNumericEditBox` (`MainFrame:133-160`): SetMaxLetters(7),
   OnTextChanged gold filter with userInput guard, Escape restore, Enter
   ClearFocus, commit on focus loss only when `text ~= lastText`.
-- My Portals y-map: state -6, online button -26, portal rows
+- Offer Rides y-map: state -6, online button -26, portal rows
   -54-(i-1)*34, freeCheck -160, default price label -186 / edit -206 /
   button -207, refreshments label -238, food row -260..-286, drink row
   -290..-316; COLLIDING requests: separator -234, title -240, rows

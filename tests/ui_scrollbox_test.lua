@@ -83,7 +83,7 @@ T.test("scrollbox: requests wheel reaches the end and shrinking clamps the offse
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     for index = 1, 14 do
         client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
             rider = "Customer " .. index, portalCode = "SW", price = 5,

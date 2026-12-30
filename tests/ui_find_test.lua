@@ -90,8 +90,8 @@ T.test("a ticked Muber Eats rides the request and counts on both sides", functio
     -- The driver sees the muberEats on the request row and accepting
     -- counts them alongside the portal.
     local driverUI = H.openWindow(driver)
-    driverUI:SelectTab("portals")
-    T.ok(driverUI.requestRows[1].shown, "the request lands on My Portals")
+    driverUI:SelectTab("offerRides")
+    T.ok(driverUI.requestRows[1].shown, "the request lands on Offer Rides")
     T.ok(driverUI.requestRows[1].label.text:find("food", 1, true), "the row names the food request")
     T.ok(driverUI.requestRows[1].label.text:find("water", 1, true), "the row names the water request")
     driverUI.requestRows[1].accept:RunScript("OnClick")
@@ -171,16 +171,16 @@ T.test("ListingsForFinder keeps expired listings out and free listings cheap", f
     T.clean(world)
 end)
 
--- shown in the Find tab's driver area for the selected listing.
+-- shown in the Request a Ride tab's driver area for the selected listing.
 
 T.test("the driver note editor commits on focus loss", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
-    T.ok(ui.noteEdit, "the note editor exists on My Portals")
+    T.ok(ui.noteEdit, "the note editor exists on Offer Rides")
     T.eq(ui.noteEdit:GetText(), "", "the editor starts with the saved note (empty)")
     T.eq(ui.noteEdit.maxLetters, client.env.Muber.Constants.NoteMaxChars,
         "the editor caps at the note limit")
@@ -217,7 +217,7 @@ T.test("the driver note editor commits on focus loss", function()
     T.clean(world)
 end)
 
-T.test("the Find tab shows each driver's note in the Note column", function()
+T.test("the Request a Ride tab shows each driver's note in the Note column", function()
     local world = T.newWorld()
     local rider = world:addClient("B")
     T.settle(world)
@@ -263,7 +263,7 @@ T.test("a max-length note renders in full, never truncated", function()
     T.clean(world)
 end)
 
--- toggled from the Find tab rows and managed on the Favorites tab.
+-- toggled from the Request a Ride tab rows and managed on the Favorites tab.
 
 T.test("the Find row toggle adds and removes favorites", function()
     local world = T.newWorld()
@@ -303,7 +303,7 @@ T.test("the Find row toggle adds and removes favorites", function()
     T.clean(world)
 end)
 
-T.test("the Find tab bottom carries the manual sentence", function()
+T.test("the Request a Ride tab bottom carries the manual sentence", function()
     -- The playtest moved "Portal casting, grouping, and payment
  -- remain manual." out of the Network footer to the bottom of the Find
     -- tab, where a rider reads it right after the request flow.
@@ -312,7 +312,7 @@ T.test("the Find tab bottom carries the manual sentence", function()
     T.settle(world)
     local ui = H.openWindow(client)
 
-    T.ok(ui.manualNote, "the Find tab carries the manual note handle")
+    T.ok(ui.manualNote, "the Request a Ride tab carries the manual note handle")
     T.ok(ui.manualNote.text:find("Portal casting, grouping, and payment remain manual.", 1, true),
         "the note carries the moved sentence")
     T.eq(ui.manualNote.points[1][4], 12, "the note sits on the content's left margin")

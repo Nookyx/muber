@@ -1,4 +1,4 @@
--- My Portals header: the Rune of Portals bag count and the item's own icon.
+-- Offer Rides header: the Rune of Portals bag count and the item's own icon.
 -- The count is read live (C_Item.GetItemCount) and the icon from the item
 -- itself (C_Item.GetItemInfoInstant); both are guarded, so a failed read
 -- degrades to 0 with no icon rather than an error.
@@ -8,7 +8,7 @@ local T, H = ...
 local RUNE_ID = 17032
 local RUNE_ICON = "Interface\\Icons\\INV_Misc_Rune_01" -- the harness's fake icon
 
-T.test("the My Portals header shows the Rune of Portals bag count and icon", function()
+T.test("the Offer Rides header shows the Rune of Portals bag count and icon", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", {
         spells = H.ALLIANCE_MAGE_SPELLS,
@@ -16,7 +16,7 @@ T.test("the My Portals header shows the Rune of Portals bag count and icon", fun
     })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.eq(ui.runeCountLabel.text, "3", "the header shows the bag count")
     T.eq(ui.runeNameLabel.text, "Rune of Portals:", "the count carries its coloned name label, the addon's label-value convention")
@@ -40,7 +40,7 @@ T.test("the rune count reads zero when the driver carries none", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS, itemCounts = {} })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.eq(ui.runeCountLabel.text, "0", "no runes reads 0")
     -- the empty bag reads in the dusty-rose disconnect red.
@@ -58,7 +58,7 @@ T.test("the rune icon hides when the item art cannot be resolved", function()
     })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.eq(ui.runeCountLabel.text, "5", "the count still reads with no icon")
     -- 4+ runes read white, the abundant band.
@@ -75,7 +75,7 @@ T.test("the rune count survives a missing item API", function()
     -- with no icon instead of erroring the tab refresh.
     client.env.C_Item = nil
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.eq(ui.runeCountLabel.text, "0", "a missing item API reads 0")
     T.ok(not ui.runeIcon.shown, "a missing item API hides the icon")

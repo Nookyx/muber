@@ -84,7 +84,7 @@ T.test("ride history renders all eight slots when many rides exist", function()
             status = "Accepted", reviewed = true, rating = 4, created = index,
         }
     end
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
     local shown = 0
     for _, label in ipairs(ui.statsExtraLines) do if label.shown then shown = shown + 1 end end
     T.eq(shown, 10, "all ten ride-history slots render when twelve rides exist")
@@ -99,7 +99,7 @@ T.test("the seed plants twenty outgoing rides for the history view", function()
     local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
     T.eq(#client.env.MuberDB.outgoing, 20, "the seed plants twenty outgoing rides")
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
     local shown = 0
     for _, label in ipairs(ui.statsExtraLines) do if label.shown then shown = shown + 1 end end
     T.eq(shown, 10, "the seeded history fills every ride-history slot")

@@ -1,4 +1,4 @@
--- Find tab driver row tests: row rendering, portal cell pitch and
+-- Request a Ride tab driver row tests: row rendering, portal cell pitch and
 -- tooltip, the row context menu, and the driver's average rating.
 -- Extracted from ui_find_test.lua; the helpers are duplicated here on
 -- purpose so the files stay independent.

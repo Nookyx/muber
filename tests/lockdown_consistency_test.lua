@@ -26,15 +26,15 @@ T.test("W-13: portal row SetEnabled defers in combat", function()
     T.settle(world)
     client.env.SlashCmdList.MUBER("")
     local ui = client.env.Muber.UI
-    ui:RefreshPortals()
+    ui:RefreshOfferRides()
     local entry = ui.portalRows[1]
     T.ok(entry and entry.check, "portal row check exists")
     entry.check.enabled = true -- sentinel: unlearned row would disable it
     client.env.SetInCombatLockdownForTests(true)
-    ui:RefreshPortals()
+    ui:RefreshOfferRides()
     T.eq(entry.check.enabled, true, "SetEnabled is deferred during combat")
     client.env.SetInCombatLockdownForTests(false)
-    ui:RefreshPortals()
+    ui:RefreshOfferRides()
     T.eq(entry.check.enabled, false, "SetEnabled applies after combat for an unlearned portal")
     T.clean(world)
 end)

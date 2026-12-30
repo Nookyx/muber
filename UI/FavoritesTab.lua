@@ -26,10 +26,10 @@ local AddRowHover = WidgetsMod.AddRowHover
 local UI = NS.UI
 
 -- Row geometry: every row carries two text lines, so the pitch
--- grew from the Find tab's single-line 30px to 46px. The header band moved
+-- grew from the Request a Ride tab's single-line 30px to 46px. The header band moved
 -- the viewport top down; the height still shows a full block of rows. Kept
 -- local on purpose: each tab file owns its own layout, and the Favorites
--- tab has no note line or request panel pinning it to the Find tab's
+-- tab has no note line or request panel pinning it to the Request a Ride tab's
 -- viewport math.
 local FAV_LIST_WIDTH = 1228
 local FAV_VIEWPORT = 573
@@ -56,12 +56,12 @@ local FAV_REMOVE_X = 758
 -- both the rating (line 1) and the offering status (line 2), left-aligned.
 -- The presence dot is the native 19px circle and carries no hand-computed
 -- offset: it anchors RIGHT-to-LEFT on the name and centers on the name
--- line at any font height (the Find status circle's pattern), starting
+-- line at any font height (the Request a Ride status circle's pattern), starting
 -- the block at the column's left edge. The sub-positions are local so the
 -- row reads on its own.
 local FAV_DOT_SIZE = 19
 local FAV_LINE1_Y = -3
--- The name text takes Find's name-column width (232) so a 25-char Forever
+-- The name text takes the Request a Ride name-column width (232) so a 25-char Forever
 -- display name fits whole; it starts at x=25, past the 19px presence dot.
 local FAV_NAME_TEXT_X, FAV_NAME_TEXT_WIDTH = 25, 232
 local FAV_LINE2_Y = -21
@@ -89,20 +89,20 @@ local FAV_OFFERING_WIDTH = 90
 -- loss commits, Escape restores, SanitizeNote is the writer of record), and
 -- an icon button for removal in its own column past the note field.
 -- RefreshFavorites drives every block field from Services.FavoriteState and
--- hides what it cannot ground. The Find row's favorite toggle keeps the
+-- hides what it cannot ground. The Request a Ride row's favorite toggle keeps the
 -- chocolate box icon.
 local function CreateFavoriteRow(scrollChild, index)
     local row = CreateFrame("Frame", nil, scrollChild)
     row:SetSize(FAV_LIST_WIDTH, FAV_ROW_HEIGHT)
     row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, -((index - 1) * FAV_ROW_PITCH))
-    -- The favorites rows are data rows like the Find listing and the request
+    -- The favorites rows are data rows like the Request a Ride listing and the request
     -- rows: they take the mouse and carry the shared hover highlight (the
     -- note box and the remove button still own their own interaction).
     row:EnableMouse(true)
     AddRowHover(row)
 
     -- Line 1: the name in mage blue, the presence circle (the same
-    -- friends-status atlas the Find status line uses) centered on the name
+    -- friends-status atlas the Request a Ride status line uses) centered on the name
     -- line through its anchor, and the rating. moved the rating up
     -- from line 2 and dropped the online/offline label: the dot carries
     -- presence, so the rating now shares line 1 with the name.
@@ -118,7 +118,7 @@ local function CreateFavoriteRow(scrollChild, index)
     -- The name doubles as the whisper target: a transparent child button over
     -- the line-1 name. Left click preps a whisper straight away, right
     -- click opens the context menu (Whisper and Invite), the same one
-    -- the Find driver rows open. RefreshFavorites loads the whisper
+    -- the Request a Ride driver rows open. RefreshFavorites loads the whisper
     -- address (the live listing's, else the stored name).
     row.nameButton = CreateFrame("Button", nil, row)
     row.nameButton:SetSize(FAV_NAME_TEXT_WIDTH, 19)
@@ -220,7 +220,7 @@ function UI:BuildFavoritesTab(addTab)
     FAV_VIEWPORT = modern and 531 or 573
 
     -- Filter row, chained right of the "Filters:" label on one 24px line
-    -- like the Find tab's: search by character name, Online only,
+    -- like the Request a Ride tab's: search by character name, Online only,
     -- Offering only, and the rating select. All state is runtime-only
     -- (UI.fav*), so the window always opens unfiltered.
     self.favSearchQuery = nil
@@ -228,13 +228,13 @@ function UI:BuildFavoritesTab(addTab)
     self.favOfferingOnly = false
     self.favRatingFilter = nil
     self.favFilterLabel = AddHeader(favorites, "Filters:", 12, -12, nil)
-    self.favFilterLabel:SetHeight(14) -- same fixed height as the Find tab's first-row headers, so the text sits identically
+    self.favFilterLabel:SetHeight(14) -- same fixed height as the Request a Ride tab's first-row headers, so the text sits identically
     self.favSearchEdit = WidgetsMod.CreateSearchBox(favorites, 200, "Character name", function(self)
         UI.favSearchQuery = self:GetText()
         UI:Refresh()
     end)
     self.favSearchEdit:ClearAllPoints()
-    -- 14px clear of the Filters: label (the Find row's filter gap), so
+    -- 14px clear of the Filters: label (the Request a Ride row's filter gap), so
     -- the box does not clamp onto the label; the chained controls
     -- follow the box right with it.
     self.favSearchEdit:SetPoint("LEFT", self.favFilterLabel, "RIGHT", 14, 0)
@@ -280,7 +280,7 @@ function UI:BuildFavoritesTab(addTab)
         "Filter favorites by average rating")
 
     -- Table headers: gold column headers over a hairline divider, the same
-    -- treatment the Find and Offer Rides tables use. The Driver/Zone header
+    -- treatment the Request a Ride and Offer Rides tables use. The Driver/Zone header
     -- fronts the two-line driver block (the name over the location; the
     -- presence dot starts the block at row-local x=0, so its header sits on
     -- the 12px margin); the Rating/Status header the rating +
@@ -335,7 +335,7 @@ function UI:RefreshFavorites()
 
     -- Filters read the same FavoriteState the rows display: search matches
     -- the character name only; online/offering use the live state; a
-    -- rating threshold drops unrated drivers, like the Find tab.
+    -- rating threshold drops unrated drivers, like the Request a Ride tab.
     local query = self.favSearchQuery
     if query and query ~= "" then
         local needle = UtilMod.ShortName(query):lower()
@@ -402,7 +402,7 @@ function UI:RefreshFavorites()
         row.zoneText:Show()
         -- The rating line: a grounded rating with the lit star; an
         -- online driver without a rating gets the off cell beside
-        -- "No rating" (the Find table's treatment); an offline driver
+        -- "No rating" (the Request a Ride table's treatment); an offline driver
         -- gets the off cell beside "Unknown". The star and text always
         -- show, so the column never renders a blank cell.
         WidgetsMod.SetStar(row.ratingIcon, state.rating ~= nil)

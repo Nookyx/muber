@@ -1,13 +1,13 @@
--- Find-tab request panel: the request box build (portal and
+-- Request a Ride tab request panel: the request box build (portal and
 -- Muber Eats check rows, rate row) and its refresh. The methods
 -- live on the shared UI table; geometry is read from
 -- LayoutMod.CurrentGeometry() at build time, the same source
--- UI:BuildFindTab uses.
+-- UI:BuildRequestRideTab uses.
 local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.FindRequestPanel", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.RequestRidePanel", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
@@ -45,7 +45,7 @@ local function DestinationsForListing(listing)
 end
 
 
-function UI:BuildFindRequestPanel(find)
+function UI:BuildRequestRidePanel(requestRide)
     local modern = AppearanceMod.IsModern()
     local geo = LayoutMod.CurrentGeometry()
     local LIST_WIDTH = geo.FindListWidth
@@ -61,31 +61,31 @@ function UI:BuildFindRequestPanel(find)
     -- Modern request card internals shift +48 with the box top.
     -- Build-local, never the file-local: assigning PORTAL_ROW_TOP
     -- permanently would leak the Modern value into the next Classic
-    -- build and push the rows above the Classic box top. RefreshFind
+    -- build and push the rows above the Classic box top. RefreshRequestRide
     -- reads self.requestRowTop for the same reason.
     -- The border reads the theme panel-border token at build time, so
     -- a theme rebuild (UI:Rebuild) repaints it like every other panel;
     -- the fill follows Theme.PanelFill the same way.
-    self.requestBox = WidgetsMod.CreateBoxedPanel(find, 12, REQUEST_BOX_TOP,
+    self.requestBox = WidgetsMod.CreateBoxedPanel(requestRide, 12, REQUEST_BOX_TOP,
         LIST_WIDTH, REQUEST_BOX_HEIGHT, ThemeMod.PanelBorder())
 
     -- Request panel inside the box, inset 12px from the border.
     -- The driver line is the card's first inner row, 12px below the
     -- card top (Modern -406, Default -462): same offset in both.
-    self.selectedInfo = CreateLabel(find, "Select a Driver above to request a portal.", 24, REQUEST_BOX_TOP - 12, 430, "GameFontHighlight")
+    self.selectedInfo = CreateLabel(requestRide, "Select a Driver above to request a portal.", 24, REQUEST_BOX_TOP - 12, 430, "GameFontHighlight")
     -- Two gold column headings under the driver line, one per request
     -- column (the same AddHeader gold as the Filter and column labels).
     -- They only make sense once a driver is selected, so they start
-    -- hidden and RefreshFind toggles them with the selection.
-    self.portalHeading = AddHeader(find, "Portal", 24, modern and -430 or -478, 120)
+    -- hidden and RefreshRequestRide toggles them with the selection.
+    self.portalHeading = AddHeader(requestRide, "Portal", 24, modern and -430 or -478, 120)
     self.portalHeading:Hide()
-    self.eatsHeading = AddHeader(find, "Muber Eats", EATS_COLUMN_X, modern and -430 or -478, 120)
+    self.eatsHeading = AddHeader(requestRide, "Muber Eats", EATS_COLUMN_X, modern and -430 or -478, 120)
     self.eatsHeading:Hide()
     -- The vertical hairline between the portal rows and the Muber Eats
     -- column, spanning the rows like the Offer Rides divider.
-    local requestColumnDivider = find:CreateTexture(nil, "ARTWORK")
+    local requestColumnDivider = requestRide:CreateTexture(nil, "ARTWORK")
     requestColumnDivider:SetSize(1, PORTAL_ROW_PITCH * 2 + 24)
-    requestColumnDivider:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X - 14, rowTop)
+    requestColumnDivider:SetPoint("TOPLEFT", requestRide, "TOPLEFT", EATS_COLUMN_X - 14, rowTop)
     local dividerHairline = ThemeMod.Hairline()
     requestColumnDivider:SetColorTexture(dividerHairline[1], dividerHairline[2], dividerHairline[3], dividerHairline[4])
     requestColumnDivider:Hide()
@@ -96,18 +96,18 @@ function UI:BuildFindRequestPanel(find)
     -- tooltip rides on the check itself.
     self.requestPortalRows = {}
     for index = 1, PORTAL_MAX do
-        local check = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+        local check = CreateFrame("CheckButton", nil, requestRide, "UICheckButtonTemplate")
         check:SetSize(24, 24)
-        check:SetPoint("TOPLEFT", find, "TOPLEFT", 24, rowTop - (index - 1) * PORTAL_ROW_PITCH)
+        check:SetPoint("TOPLEFT", requestRide, "TOPLEFT", 24, rowTop - (index - 1) * PORTAL_ROW_PITCH)
         check:SetScript("OnClick", SafeClick(function(self)
             if not self.portalCode then return end
             UI.selectedPortal = (UI.selectedPortal == self.portalCode) and nil or self.portalCode
             UI:Refresh()
         end))
-        local icon = find:CreateTexture(nil, "ARTWORK")
+        local icon = requestRide:CreateTexture(nil, "ARTWORK")
         icon:SetSize(24, 24)
         icon:SetPoint("LEFT", check, "RIGHT", 8, 0)
-        local label = CreateLabel(find, "", 0, 0, 230, "GameFontHighlight")
+        local label = CreateLabel(requestRide, "", 0, 0, 230, "GameFontHighlight")
         label:ClearAllPoints()
         label:SetPoint("LEFT", icon, "RIGHT", 8, 0)
         check:Hide()
@@ -125,10 +125,10 @@ function UI:BuildFindRequestPanel(find)
     -- is ticked: food and
     -- water alone never enable it. The OnClick guard below stays as
     -- defense for every path a disabled button could still take.
-    self.requestButton = CreateButton(find, "Request Ride", 470, REQUEST_BOX_TOP - 12, 140, 26, function()
+    self.requestButton = CreateButton(requestRide, "Request Ride", 470, REQUEST_BOX_TOP - 12, 140, 26, function()
         if UI.selectedDriver and UI.selectedPortal then
             -- The ticked muberEats ride as the request flag.
-            -- Only shown checks contribute (RefreshFind clears a hidden
+            -- Only shown checks contribute (RefreshRequestRide clears a hidden
             -- check's flag), so a stale tick can never ride.
             local muberEats
             if UI.findFood and UI.findWater then muberEats = "FW"
@@ -138,52 +138,52 @@ function UI:BuildFindRequestPanel(find)
         end
     end, nil, true)
     self.requestButton:SetEnabled(false)
-    -- Hidden until a driver is selected (RefreshFind shows it, disabled,
+    -- Hidden until a driver is selected (RefreshRequestRide shows it, disabled,
     -- for a selection with no portal checked yet).
     self.requestButton:Hide()
 
     -- The Muber Eats request row. Each check shows only when the
-    -- selected Driver offers that Muber Eats (RefreshFind gates on the
+    -- selected Driver offers that Muber Eats (RefreshRequestRide gates on the
     -- listing) and the label carries the offered price. Built hidden so a
     -- client with no selection never shows a stale row; the click toggles
-    -- the rider-side flag and re-syncs through RefreshFind.
+    -- the rider-side flag and re-syncs through RefreshRequestRide.
     -- The Muber Eats checks live in the right column, same row shape as
-    -- the portal rows: check, icon, label. RefreshFind packs the offered
+    -- the portal rows: check, icon, label. RefreshRequestRide packs the offered
     -- checks from the first row, so a lone water takes the top row.
-    self.foodCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+    self.foodCheck = CreateFrame("CheckButton", nil, requestRide, "UICheckButtonTemplate")
     self.foodCheck:SetSize(24, 24)
-    self.foodCheck:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X, rowTop)
+    self.foodCheck:SetPoint("TOPLEFT", requestRide, "TOPLEFT", EATS_COLUMN_X, rowTop)
     self.foodCheck:SetScript("OnClick", SafeClick(function()
         UI.findFood = not UI.findFood
         UI:Refresh()
     end))
     SetControlTooltip(self.foodCheck, "Request conjured food with the portal")
-    -- The find* prefix keeps these handles distinct from the My
+    -- The requestRide* prefix keeps these handles distinct from the My
     -- Portals offer row's foodIcon/foodLabel/waterIcon/waterLabel. Both
     -- tabs once wrote the same four names, so the Offer Rides build (last)
-    -- left the handles pointing at its own widgets and RefreshFind's hide
+    -- left the handles pointing at its own widgets and RefreshRequestRide's hide
     -- branch hid the Offer Rides offer icons whenever no listing was
     -- selected - the missing-icons bug this naming prevents.
-    self.findFoodIcon = find:CreateTexture(nil, "ARTWORK")
+    self.findFoodIcon = requestRide:CreateTexture(nil, "ARTWORK")
     self.findFoodIcon:SetSize(24, 24)
     self.findFoodIcon:SetPoint("LEFT", self.foodCheck, "RIGHT", 8, 0)
     self.findFoodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
-    self.findFoodLabel = CreateLabel(find, "", 0, 0, 140, "GameFontHighlight")
+    self.findFoodLabel = CreateLabel(requestRide, "", 0, 0, 140, "GameFontHighlight")
     self.findFoodLabel:ClearAllPoints()
     self.findFoodLabel:SetPoint("LEFT", self.findFoodIcon, "RIGHT", 8, 0)
-    self.waterCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+    self.waterCheck = CreateFrame("CheckButton", nil, requestRide, "UICheckButtonTemplate")
     self.waterCheck:SetSize(24, 24)
-    self.waterCheck:SetPoint("TOPLEFT", find, "TOPLEFT", EATS_COLUMN_X, rowTop - PORTAL_ROW_PITCH)
+    self.waterCheck:SetPoint("TOPLEFT", requestRide, "TOPLEFT", EATS_COLUMN_X, rowTop - PORTAL_ROW_PITCH)
     self.waterCheck:SetScript("OnClick", SafeClick(function()
         UI.findWater = not UI.findWater
         UI:Refresh()
     end))
     SetControlTooltip(self.waterCheck, "Request conjured water with the portal")
-    self.findWaterIcon = find:CreateTexture(nil, "ARTWORK")
+    self.findWaterIcon = requestRide:CreateTexture(nil, "ARTWORK")
     self.findWaterIcon:SetSize(24, 24)
     self.findWaterIcon:SetPoint("LEFT", self.waterCheck, "RIGHT", 8, 0)
     self.findWaterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
-    self.findWaterLabel = CreateLabel(find, "", 0, 0, 140, "GameFontHighlight")
+    self.findWaterLabel = CreateLabel(requestRide, "", 0, 0, 140, "GameFontHighlight")
     self.findWaterLabel:ClearAllPoints()
     self.findWaterLabel:SetPoint("LEFT", self.findWaterIcon, "RIGHT", 8, 0)
     self.foodCheck:Hide()
@@ -195,13 +195,13 @@ function UI:BuildFindRequestPanel(find)
     -- The no-offer note fills the Muber Eats column's first row when the
     -- selected driver offers neither Food nor Water, so the column
     -- never reads as an empty gap.
-    self.noEatsLabel = CreateLabel(find, "No Food/Water offered", EATS_COLUMN_X, rowTop - 6, 200, "GameFontDisable")
+    self.noEatsLabel = CreateLabel(requestRide, "No Food/Water offered", EATS_COLUMN_X, rowTop - 6, 200, "GameFontDisable")
     self.noEatsLabel:Hide()
 
-    self.outgoingInfo = CreateLabel(find, "No portal requests sent.", 24, modern and -546 or -594, LIST_WIDTH, "GameFontHighlight")
-    self.requestAgainButton = CreateButton(find, "Request again", 1100, modern and -542 or -590, 116, 22, function()
+    self.outgoingInfo = CreateLabel(requestRide, "No portal requests sent.", 24, modern and -546 or -594, LIST_WIDTH, "GameFontHighlight")
+    self.requestAgainButton = CreateButton(requestRide, "Request again", 1100, modern and -542 or -590, 116, 22, function()
         local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
-        -- Acts on the latest outgoing request itself, not on the Find
+        -- Acts on the latest outgoing request itself, not on the Request a Ride
         -- selection: the handler reads latest.driver, so a click can
         -- never re-send to the wrong driver even when the selection
         -- has moved on or the listing has been dropped.
@@ -212,7 +212,7 @@ function UI:BuildFindRequestPanel(find)
     self.requestAgainButton:Hide()
     -- Cancel sits 16px left of Request again (968 + 116 = 1084, then
     -- the gap), same row and height, inside the 1228-wide request box.
-    self.cancelRequestButton = CreateButton(find, "Cancel", 968, modern and -542 or -590, 116, 22, function()
+    self.cancelRequestButton = CreateButton(requestRide, "Cancel", 968, modern and -542 or -590, 116, 22, function()
         local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
         -- Same latest-request rule as Request again: the handler reads
         -- latest.driver, so it withdraws exactly the request the
@@ -230,7 +230,7 @@ function UI:BuildFindRequestPanel(find)
     -- stale row. The rate row sits inside the request box (box bottom
     -- -629), inset 12px from the border like every other control in the
     -- box; the stars at y=-605 end well above the content bottom.
-    self.rateLabel = CreateLabel(find, "Rate the ride:", 24, modern and -568 or -616, nil, "GameFontHighlight")
+    self.rateLabel = CreateLabel(requestRide, "Rate the ride:", 24, modern and -568 or -616, nil, "GameFontHighlight")
     -- One clean line at any name length: the width is the measured
     -- text width, and wrapping stays off as the backstop.
     self.rateLabel:SetWordWrap(false)
@@ -247,7 +247,7 @@ function UI:BuildFindRequestPanel(find)
         end
     end
     for rating = 1, 5 do
-        local star = CreateFrame("Button", nil, find, nil)
+        local star = CreateFrame("Button", nil, requestRide, nil)
         star:SetSize(12, 12)
         -- Midpoint anchor to the label: the star centre rides the
         -- label's vertical centre whatever the font metrics are.
@@ -281,13 +281,13 @@ function UI:BuildFindRequestPanel(find)
     -- Skip and Skip all chain right of the last star and show and
     -- hide with the stars: they leave an unrated ride out of the
     -- rate queue permanently instead of blocking newer rides.
-    self.skipReviewButton = CreateButton(find, "Skip", 0, 0, 72, 22, function()
+    self.skipReviewButton = CreateButton(requestRide, "Skip", 0, 0, 72, 22, function()
         ServicesMod.SkipReview()
     end)
     self.skipReviewButton:ClearAllPoints()
     self.skipReviewButton:SetPoint("LEFT", self.rateStars[5], "RIGHT", 8, 0)
     SetControlTooltip(self.skipReviewButton, "Skip rating this ride. It leaves the rate queue permanently.")
-    self.skipAllButton = CreateButton(find, "Skip all", 0, 0, 88, 22, function()
+    self.skipAllButton = CreateButton(requestRide, "Skip all", 0, 0, 88, 22, function()
         ServicesMod.SkipAllReviews()
     end)
     self.skipAllButton:ClearAllPoints()
@@ -295,20 +295,20 @@ function UI:BuildFindRequestPanel(find)
     SetControlTooltip(self.skipAllButton, "Skip rating every unrated ride. All of them leave the rate queue permanently.")
     self.skipReviewButton:Hide()
     self.skipAllButton:Hide()
-    self.rateRatedLabel = CreateLabel(find, "", 24 + resetWidth + RATE_LABEL_GAP, modern and -568 or -616, 300, "GameFontHighlight")
+    self.rateRatedLabel = CreateLabel(requestRide, "", 24 + resetWidth + RATE_LABEL_GAP, modern and -568 or -616, 300, "GameFontHighlight")
     self.rateLabel:Hide()
     self.rateRatedLabel:Hide()
 
-    -- The manual-portal caveat at the bottom of the Find tab, where a
+    -- The manual-portal caveat at the bottom of the Request a Ride tab, where a
     -- rider reads it right after the
     -- request and rate flow. Below the request box (bottom -634), on the
     -- content's left margin, inside the content bottom (-644).
-    self.manualNote = CreateLabel(find,
+    self.manualNote = CreateLabel(requestRide,
         "Portal casting, grouping, and payment remain manual.",
         12, modern and -606 or -638, LIST_WIDTH, "GameFontDisable")
 end
 
-function UI:RefreshFindRequestPanel(selected)
+function UI:RefreshRequestRidePanel(selected)
     if selected then
         -- One SetText for the whole line: FontStrings have no .text field
         -- (only GetText()), so appending to a previous value must go
@@ -366,9 +366,9 @@ function UI:RefreshFindRequestPanel(selected)
     -- selected Driver offers that Muber Eats; a hidden check clears its flag
     -- so a stale tick can never ride a later request. The label carries the
     -- offered price ("free" or "<n>g").
-    -- The find* handles are the Find request row's own widgets; the
+    -- The requestRide* handles are the Request a Ride request row's own widgets; the
     -- Offer Rides offer row's foodIcon/waterIcon are never touched here, so a
-    -- Find refresh can no longer hide them.
+    -- Request a Ride refresh can no longer hide them.
     -- The Muber Eats column packs top to down in offer order (food,
     -- then water), like the portal rows: a lone water takes the first
     -- eats row instead of leaving the food row empty. The check
@@ -387,7 +387,7 @@ function UI:RefreshFindRequestPanel(selected)
                 or UtilMod.FormatGoldText(selected.food)) .. ")")
         self.findFoodLabel:Show()
         self.foodCheck:ClearAllPoints()
-        self.foodCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", EATS_COLUMN_X, self.requestRowTop - eatsRow * PORTAL_ROW_PITCH)
+        self.foodCheck:SetPoint("TOPLEFT", self.requestRideFrame, "TOPLEFT", EATS_COLUMN_X, self.requestRowTop - eatsRow * PORTAL_ROW_PITCH)
         eatsRow = eatsRow + 1
         -- The check mirrors the rider-side flag (the same resync pattern as
         -- the free and destination checks): the harness does not toggle on
@@ -408,7 +408,7 @@ function UI:RefreshFindRequestPanel(selected)
                 or UtilMod.FormatGoldText(selected.water)) .. ")")
         self.findWaterLabel:Show()
         self.waterCheck:ClearAllPoints()
-        self.waterCheck:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", EATS_COLUMN_X, self.requestRowTop - eatsRow * PORTAL_ROW_PITCH)
+        self.waterCheck:SetPoint("TOPLEFT", self.requestRideFrame, "TOPLEFT", EATS_COLUMN_X, self.requestRowTop - eatsRow * PORTAL_ROW_PITCH)
         self.waterCheck:SetChecked(not not self.findWater)
     else
         self.waterCheck:Hide()
@@ -450,7 +450,7 @@ function UI:RefreshFindRequestPanel(selected)
     if self.requestAgainButton then
         -- Both buttons belong to the latest outgoing request, whose
         -- line above is selection-independent: gate them on the record
-        -- alone. Tying them to the Find selection stranded a live
+        -- alone. Tying them to the Request a Ride selection stranded a live
         -- Pending request with no Cancel once a not-found line dropped
         -- the listing and cleared the selection.
         -- Request again re-sends only a refused request. A live
@@ -516,7 +516,7 @@ function UI:RefreshFindRequestPanel(selected)
         local labelWidth = RateLabelWidth(self.rateLabel, "Rate the ride:")
         self.rateLabel:SetWidth(labelWidth)
         self.rateRatedLabel:ClearAllPoints()
-        self.rateRatedLabel:SetPoint("TOPLEFT", self.findFrame, "TOPLEFT", 24 + labelWidth + RATE_LABEL_GAP, AppearanceMod.IsModern() and -568 or -616)
+        self.rateRatedLabel:SetPoint("TOPLEFT", self.requestRideFrame, "TOPLEFT", 24 + labelWidth + RATE_LABEL_GAP, AppearanceMod.IsModern() and -568 or -616)
         self.rateLabel:Show()
         for _, star in ipairs(self.rateStars) do star:Hide() end
         self.skipReviewButton:Hide()

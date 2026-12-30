@@ -16,7 +16,7 @@ T.test("the beacon carries Muber Eats offers and they land on the listing", func
     local beacon = Beacons.BuildBeacon()
     T.eq(#beacon, 7, "nothing rides before the muberEats are configured")
 
-    -- The My Portals checkboxes are the only writers of the offer state; the
+    -- The Offer Rides checkboxes are the only writers of the offer state; the
     -- service setter broadcasts the new beacon, so the rider hears it the
     -- same way the in-game toggle does.
     local driverServices = driver.env.Muber.Services

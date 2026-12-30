@@ -22,9 +22,9 @@ the guard.
 
 ## Grounded current behavior
 
-- The rune count is display-only. `RuneInfo` in `UI/PortalsTab.lua:54-71`
+- The rune count is display-only. `RuneInfo` in `UI/OfferRidesTab.lua:54-71`
   reads `C_Item.GetItemCount` (id 17032, `Core/Constants.lua:206`)
-  guarded, and `RefreshPortals` (`UI/PortalsTab.lua:602-620`) tiers the
+  guarded, and `RefreshOfferRides` (`UI/OfferRidesTab.lua:602-620`) tiers the
   header count red at 0, gold at 1-3, white at 4+.
 - `Services.SetOnline` (`Services/PortalServices.lua:205-242`) gates
   advertising only on being a Mage with an enabled, learned portal.
@@ -41,7 +41,7 @@ the guard.
 - Settings switches live in `MuberDB.settings`, sanitized as booleans
   in `Core/Database.lua:70-73` and built as `UICheckButtonTemplate`
   rows in the Behavior section of `UI/SettingsTab.lua`.
-- The status line is `portalStateLabel`, built at `UI/PortalsTab.lua:135`
+- The status line is `portalStateLabel`, built at `UI/OfferRidesTab.lua:135`
   with width 400 and `GameFontNormal`. Its longest existing branch,
   the no-learned-portals hint, is 59 visible characters.
 
@@ -94,7 +94,7 @@ set, from `RefreshAfterLogin`, and from the Settings opt-out handler.
 
 ### UI
 
-- `RefreshPortals` shows `Portal Service: PAUSED - no Rune of Portals`
+- `RefreshOfferRides` shows `Portal Service: PAUSED - no Rune of Portals`
   while `online` and paused, taking precedence over the OFFERING
   line. The button still reads Stop offering: intent is still on.
 - Fit: the paused line is 43 visible characters and the longest

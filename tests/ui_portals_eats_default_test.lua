@@ -61,7 +61,7 @@ T.test("the default-price row shows FREE at 0 and the free check drives the fiel
     T.settle(world)
     local db = client.env.MuberDB
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.ok(ui.defaultPriceGLabel.shown, "the g suffix shows for a paid default")
     T.ok(not ui.defaultFreeLabel.shown, "no FREE marker for a paid default")
@@ -93,7 +93,7 @@ T.test("the Muber Eats default/free line mirrors the portal line", function()
     local Services = client.env.Muber.Services
     local db = client.env.MuberDB
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.eq(ui.eatsDefaultCoin.points[1][4], 634, "the eats coin fronts the right column")
     T.eq(ui.eatsDefaultCoin.points[1][5], -503, "the eats default line sits one gap below the water row")

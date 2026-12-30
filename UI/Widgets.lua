@@ -635,7 +635,7 @@ function Widgets.AddSelectionBorder(control, width, height)
         Hide = function() for _, tex in ipairs(parts) do tex:Hide() end end }
 end
 
--- Hover highlight for a data row: the Find-tab driver-row pattern, a white
+-- Hover highlight for a data row: the Request a Ride tab driver-row pattern, a white
 -- 0.12-alpha HIGHLIGHT texture shown while the mouse is over the row and
 -- hidden when it leaves. Every selectable data row carries it so the lists
 -- read the same way; the row keeps its own name for the texture
@@ -677,7 +677,7 @@ end
 
 -- Panel box: an optional Theme.PanelFill fill plus four 1px border
 -- strips in the given color ({ r, g, b, a }, 0..1), anchored TOPLEFT to
--- the parent at (x, y). The Find tab's request section uses it:
+-- the parent at (x, y). The Request a Ride tab's request section uses it:
 -- took the dark fill off Classic (its PanelFill alpha is 0, so no fill
 -- texture is created and the box stays border-only), while themed
 -- windows get the soft panel fill. The strips and fill stay visible,

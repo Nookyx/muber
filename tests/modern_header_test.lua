@@ -54,7 +54,7 @@ T.test("Modern title and status bubble stay direct children of the main frame", 
     T.clean(world)
 end)
 
-T.test("Modern My Portals card covers the header divider and stops above the window bottom", function()
+T.test("Modern Offer Rides card covers the header divider and stops above the window bottom", function()
     local world = T.newWorld()
     local _, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.eq(ui.offerCard.fill.points[1][5], -412, "the card starts above the header top")

@@ -69,10 +69,10 @@ T.test("bounds: the Find filter row controls are disjoint and inside the Find co
     row[#row + 1] = ui.findHereOnlyCheck
     row[#row + 1] = ui.ratingDropdown.button
     assertDisjoint(row, "Find filter row")
-    assertWithin(row, ui.tabs.find.content, "Find filter row")
+    assertWithin(row, ui.tabs.requestRide.content, "Find filter row")
     local row2 = { ui.sortDropdown.button, ui.findFavFirstCheck }
     assertDisjoint(row2, "Find sort row")
-    assertWithin(row2, ui.tabs.find.content, "Find sort row")
+    assertWithin(row2, ui.tabs.requestRide.content, "Find sort row")
     T.clean(world)
 end)
 
@@ -89,21 +89,21 @@ T.test("bounds: the Find request box and its controls stay inside the Find conte
     controls[#controls + 1] = ui.foodCheck
     controls[#controls + 1] = ui.waterCheck
     controls[#controls + 1] = ui.requestButton
-    assertWithin(controls, ui.tabs.find.content, "Find request box")
+    assertWithin(controls, ui.tabs.requestRide.content, "Find request box")
     T.ok(T.rect(ui.requestPortalRows[1].check).top > T.rect(ui.requestBox.borders[1]).bottom,
         "the first portal check sits below the request box top strip")
     T.clean(world)
 end)
 
-T.test("bounds: My Portals offer rows and Muber Eats checks stay inside the content", function()
+T.test("bounds: Offer Rides offer rows and Muber Eats checks stay inside the content", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     local holders = {}
     for _, entry in ipairs(ui.portalRows) do holders[#holders + 1] = entry.holder end
-    assertWithin(holders, ui.tabs.portals.content, "My Portals offer rows")
-    assertWithin({ ui.offerFoodCheck, ui.offerWaterCheck }, ui.tabs.portals.content, "Muber Eats checks")
+    assertWithin(holders, ui.tabs.offerRides.content, "Offer Rides offer rows")
+    assertWithin({ ui.offerFoodCheck, ui.offerWaterCheck }, ui.tabs.offerRides.content, "Muber Eats checks")
     T.ok(not T.overlaps(T.rect(ui.offerFoodCheck), T.rect(ui.offerWaterCheck)),
         "food and water checks do not overlap")
     -- Row holders span the full list width (they are row bands, and the
@@ -137,9 +137,9 @@ T.test("bounds: Modern Find filter bands are disjoint and inside the Find conten
     assertDisjoint(row1, "Modern Find row 1")
     assertDisjoint(row2, "Modern Find row 2")
     assertDisjoint(row3, "Modern Find row 3")
-    assertWithin(row3, ui.tabs.find.content, "Modern Find row 3")
-    assertWithin(row1, ui.tabs.find.content, "Modern Find row 1")
-    assertWithin(row2, ui.tabs.find.content, "Modern Find row 2")
+    assertWithin(row3, ui.tabs.requestRide.content, "Modern Find row 3")
+    assertWithin(row1, ui.tabs.requestRide.content, "Modern Find row 1")
+    assertWithin(row2, ui.tabs.requestRide.content, "Modern Find row 2")
     T.ok(not T.overlaps(T.rect(ui.driverScroll), T.rect(ui.requestBox.fill)),
         "Modern driver list does not overlap the request card")
     T.ok(T.within(T.rect(ui.statusPill), T.rect(ui.frame)),
@@ -195,11 +195,11 @@ T.test("bounds: the Find cancel and request again buttons are disjoint and insid
     local ui = H.openWindow(client)
     T.ok(ui.cancelRequestButton, "the Find request box carries a Cancel button")
     assertDisjoint({ ui.cancelRequestButton, ui.requestAgainButton }, "Find cancel / request again")
-    assertWithin({ ui.cancelRequestButton, ui.requestAgainButton }, ui.tabs.find.content, "Find cancel / request again")
+    assertWithin({ ui.cancelRequestButton, ui.requestAgainButton }, ui.tabs.requestRide.content, "Find cancel / request again")
     T.clean(world)
 end)
 
-T.test("bounds: a My Portals request row cancel stays inside its row", function()
+T.test("bounds: a Offer Rides request row cancel stays inside its row", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -207,7 +207,7 @@ T.test("bounds: a My Portals request row cancel stays inside its row", function(
     client.env.MuberDB.incoming = {
         { rider = "Rider One", portalCode = "SW", price = 1, status = "Accepted", created = 0 },
     }
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.ok(ui.requestRows[1].cancel, "an accepted row carries a Cancel button")
     T.ok(ui.requestRows[1].complete, "an accepted row carries a Complete button")
     T.ok(ui.requestRows[1].rateStars[1] and ui.requestRows[1].rateStars[5], "an accepted row carries rating stars")
@@ -226,7 +226,7 @@ T.test("bounds: a completed request row rate and remove stay inside the row", fu
     client.env.MuberDB.incoming = {
         { rider = "Rider One", portalCode = "SW", price = 1, status = "Completed", created = 0 },
     }
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.ok(ui.requestRows[1].rateStars[1] and ui.requestRows[1].rateStars[5] and ui.requestRows[1].remove,
         "a completed row carries rating stars and Remove")
     assertDisjoint({ ui.requestRows[1].remove,
@@ -244,7 +244,7 @@ T.test("bounds: inline rate stars and Remove stay inside a completed row", funct
     client.env.MuberDB.incoming = {
         { rider = "Rider One", portalCode = "SW", price = 1, status = "Completed", created = 0 },
     }
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     local stars = ui.requestRows[1].rateStars
     T.ok(stars[1] and stars[5] and ui.requestRows[1].remove, "the completed row shows five stars and Remove")
     assertDisjoint({ stars[1], stars[2], stars[3], stars[4], stars[5], ui.requestRows[1].remove },
@@ -266,7 +266,7 @@ T.test("bounds: a request row name button stays inside its row and clear of the 
         { rider = "Rider One", portalCode = "SW", price = 1, status = "Accepted", created = 0 },
         { rider = "Rider Two", portalCode = "IF", price = 2, status = "New", created = 0 },
     }
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.ok(ui.requestRows[1].nameButton and ui.requestRows[2].nameButton,
         "both request rows carry a mage-name button")
     assertDisjoint({ ui.requestRows[1].nameButton, ui.requestRows[1].cancel, ui.requestRows[1].complete },
@@ -287,7 +287,7 @@ T.test("bounds: a pending request row star pair stays inside its row and clear o
         { rider = "Rider One", portalCode = "SW", price = 1, status = "New", rating = "4.5", ratingCount = 2, created = 0 },
         { rider = "Rider Two", portalCode = "IF", price = 2, status = "New", created = 0 },
     }
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.ok(ui.requestRows[1].ratingIcon and ui.requestRows[1].ratingText,
         "pending rows carry the star pair")
     -- The rating text is an auto-sized FontString (zero harness
@@ -319,7 +319,7 @@ T.test("bounds: a worst-case accepted row star pair stays inside its row and cle
         { rider = "Threlvastrin Dunquorathen", portalCode = "TB", price = 9.99,
           status = "Accepted", rating = "4.5", ratingCount = 2, created = 0 },
     }
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.ok(ui.requestRows[1].ratingIcon and ui.requestRows[1].cancel and ui.requestRows[1].complete
         and ui.requestRows[1].rateStars[1] and ui.requestRows[1].rateStars[5],
         "the worst-case row carries the star pair and the answer buttons")

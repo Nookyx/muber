@@ -21,8 +21,8 @@ T.test("Classic defaults to the rock background, portrait border and portal port
     T.eq(ui.frame.classicFlatPanel, nil, "the default background builds no flat panel")
     T.eq(ui.frame.classicNineSlice.appliedLayout, "PortraitFrameTemplate", "the border is the portrait metal layout")
     T.ok(ui.frame.portraitFrame.level < ui.frame.classicNineSlice.level, "the portrait sits below the metal border so the ring draws over the icon")
-    T.eq(ui.tabs.find.button.level, 1, "the first tab sits one level above the parent, below the portrait")
-    T.ok(ui.tabs.find.button.level < ui.frame.portraitFrame.level, "the first tab sits below the portrait so its highlight is covered")
+    T.eq(ui.tabs.requestRide.button.level, 1, "the first tab sits one level above the parent, below the portrait")
+    T.ok(ui.tabs.requestRide.button.level < ui.frame.portraitFrame.level, "the first tab sits below the portrait so its highlight is covered")
     local portrait = ui.frame.portraitFrame
     T.ok(portrait, "Classic always carries the portrait frame")
     T.eq(portrait.width, 62, "the portrait frame is the template's 62px")
@@ -51,8 +51,8 @@ T.test("Classic defaults to the rock background, portrait border and portal port
         T.eq(tex.masks[1].wrapModes[1], "CLAMPTOBLACKADDITIVE", "each mask clamps horizontally instead of repeating")
         T.eq(tex.masks[1].wrapModes[2], "CLAMPTOBLACKADDITIVE", "each mask clamps vertically instead of repeating")
     end
-    T.eq(ui.tabs.find.button.icon.points[1][4], 42, "the Classic first tab icon shifts right, clear of the portrait")
-    T.eq(ui.tabs.find.button.labelText.points[1][4], 68, "the Classic first tab label shifts right, clear of the portrait")
+    T.eq(ui.tabs.requestRide.button.icon.points[1][4], 42, "the Classic first tab icon shifts right, clear of the portrait")
+    T.eq(ui.tabs.requestRide.button.labelText.points[1][4], 68, "the Classic first tab label shifts right, clear of the portrait")
     T.eq(ui.headerIcon, nil, "Classic carries no separate header icon")
     T.ok(ui.frame.CloseButton, "the composed frame carries a close button")
     T.clean(world)
@@ -74,13 +74,13 @@ T.test("Classic title and status bubble sit above the portrait-metal NineSlice",
     -- portrait disc stays over the tabs, the metal border stays over
     -- the portrait icon, and the portrait keeps ring, background and
     -- icon in their layers.
-    T.eq(ui.tabs.find.button.level, 1, "the first tab stays one level above the parent")
-    T.ok(ui.tabs.find.button.level < ui.frame.portraitFrame.level, "the first tab stays below the portrait")
+    T.eq(ui.tabs.requestRide.button.level, 1, "the first tab stays one level above the parent")
+    T.ok(ui.tabs.requestRide.button.level < ui.frame.portraitFrame.level, "the first tab stays below the portrait")
     T.ok(ui.frame.portraitFrame.level < ui.frame.classicNineSlice.level, "the portrait stays below the metal border")
     T.eq(ui.frame.portraitRing.layer, "BACKGROUND", "the portrait ring stays in the background layer")
     T.eq(ui.frame.portraitBg.layer, "ARTWORK", "the portrait background stays in the artwork layer")
     T.eq(ui.frame.portraitIcon.layer, "OVERLAY", "the portrait icon stays in the overlay layer")
-    T.eq(ui.tabs.find.button.highlight.layer, "HIGHLIGHT", "tab hovering stays in the highlight layer")
+    T.eq(ui.tabs.requestRide.button.highlight.layer, "HIGHLIGHT", "tab hovering stays in the highlight layer")
     -- Geometry is unchanged by the carrier: both anchors still resolve
     -- against the main frame.
     T.eq(ui.titleText.points[1][2], ui.frame, "the title still anchors to the main frame")

@@ -32,7 +32,7 @@ beacon and request hits it.
   (`RememberDriver` -> `RememberDirect` -> `TouchOffline`,
   `Core/Net/Discovery.lua:146-159, 187-202`), and `MarkOffline` itself
   drops the listing (`Discovery.lua:643-647`).
-- Find rows show no per-driver online state (`UI/FindRows.lua` has no
+- Find rows show no per-driver online state (`UI/DriverRows.lua` has no
   presence use). Beacons refresh every 60s plus jitter
   (`Core/Net/Beacons.lua:159,178`); presence heartbeats run every
   120s with a 900s TTL (`Core/Net/Presence.lua:19,172`), so presence

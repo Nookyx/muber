@@ -183,7 +183,7 @@ NS.MinimapLayout = {
 }
 
 -- The favorite-driver icon: the chocolate box (FileDataID 135450), used for
--- the Favorites tab and the per-row favorite toggle on the Find tab.
+-- the Favorites tab and the per-row favorite toggle on the Request a Ride tab.
 -- Verified present in the Forever interface files; UI-only art, the wire
 -- never reads it and favorites never leave the local save.
 NS.FavoriteIcon = "Interface\\Icons\\INV_ValentinesBoxOfChocolates02"
@@ -347,7 +347,7 @@ NS.Defaults = {
     prices = {},
     -- The single global driver note. One free-form line (max
     -- NS.NoteMaxChars) that rides the D beacon's field 10 and shows in the
-    -- Find tab for the selected listing. Empty means "no note".
+    -- Request a Ride tab for the selected listing. Empty means "no note".
     note = "",
     -- Favorite drivers. Local-only: keyed by Util.NameKey, each
     -- record is { name = display name, note = private note (max

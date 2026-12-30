@@ -1,4 +1,4 @@
--- My Portals incoming request tests: the titled Requests section,
+-- Offer Rides incoming request tests: the titled Requests section,
 -- request row geometry, the band below the separator, and the
 -- scrolling band. Extracted from ui_portals_test.lua; the helpers are
 -- duplicated here on purpose so the files stay independent.
@@ -22,7 +22,7 @@ T.test("incoming requests live in their own section under the separator", functi
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.eq(ui.requestsTitle, nil, "the requests section has no title row")
     T.ok(ui.requestSeparator and ui.requestSeparator.colorTexture, "a drawn separator marks the section")
@@ -62,7 +62,7 @@ T.test("the request row centres its text and buttons on the 22px row", function(
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     injectRequest(client.env.MuberDB, "Test B", "SW", 5)
     ui:Refresh()
 
@@ -91,7 +91,7 @@ T.test("Requests fills the band below a full-width separator", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     -- The separator moved below the note row and spans the content; the
     -- scroll viewport starts at -70 with the 28px pitch and its twelve-row
@@ -118,7 +118,7 @@ T.test("requests beyond the viewport render as real rows, not a collapse line", 
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     for index = 1, 14 do
         injectRequest(client.env.MuberDB, "Customer " .. index, "SW", 5)
@@ -155,7 +155,7 @@ T.test("the request row mage name whispers on left click and opens a Whisper men
     local whispered = nil
     client.env.ChatFrameUtil = { SendTell = function(name) whispered = name end }
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     injectRequest(client.env.MuberDB, "Test B", "SW", 5)
     ui:Refresh()

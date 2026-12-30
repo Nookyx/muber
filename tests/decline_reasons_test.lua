@@ -81,7 +81,7 @@ T.test("clicking Decline opens a reason menu and picking one declines", function
     local driver, rider = setupPending(world)
 
     local ui = H.openWindow(driver)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.ok(ui.requestRows[1].decline.shown, "a pending row shows Decline")
     ui.requestRows[1].decline:RunScript("OnClick")
 
@@ -103,7 +103,7 @@ T.test("without MenuUtil the Decline button declines with Other", function()
     local driver, rider = setupPending(world)
 
     local ui = H.openWindow(driver)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     driver.env.MenuUtil.CreateContextMenu = nil
     ui.requestRows[1].decline:RunScript("OnClick")
     T.settle(world)

@@ -8,10 +8,10 @@ local T, H = ...
 
 -- ---------------------------------------------------------------------------
 -- Reviews: after an accepted ride the rider rates the driver from
--- the Find tab; the rating folds into the driver stats.
+-- the Request a Ride tab; the rating folds into the driver stats.
 -- ---------------------------------------------------------------------------
 
-T.test("the rider rates an accepted ride from the Find tab", function()
+T.test("the rider rates an accepted ride from the Request a Ride tab", function()
     local world = T.newWorld()
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("B")
@@ -26,12 +26,12 @@ T.test("the rider rates an accepted ride from the Find tab", function()
     ui.requestButton:RunScript("OnClick")
     T.settle(world)
     local driverUI = H.openWindow(driver)
-    driverUI:SelectTab("portals")
+    driverUI:SelectTab("offerRides")
     driverUI.requestRows[1].accept:RunScript("OnClick")
     T.settle(world)
     T.eq(rider.env.MuberDB.outgoing[1].status, "Accepted")
 
-    -- The rider's Find tab now shows the rate row: five stars on the
+    -- The rider's Request a Ride tab now shows the rate row: five stars on the
     -- verified star icon, no rated label yet.
     T.ok(ui.rateLabel and ui.rateRatedLabel and #ui.rateStars == 5, "the rate row widgets exist")
     T.ok(ui.rateLabel.shown, "the rate row appears after the ride is accepted")
@@ -203,11 +203,11 @@ T.test("a tab refresh failure cannot surface from an unrelated control", functio
     ui:Refresh()
     T.ok(ui.rateStars[3].shown, "the stars show for a pending ride")
 
-    -- A Find tab refresh that throws (the simulated failure shape).
+    -- A Request a Ride tab refresh that throws (the simulated failure shape).
     -- The star click must still rate, and the error must not surface as the
     -- generic "That action failed" from the clicked control.
-    local originalFind = ui.RefreshFind
-    ui.RefreshFind = function() error("simulated tab refresh failure") end
+    local originalFind = ui.RefreshRequestRide
+    ui.RefreshRequestRide = function() error("simulated tab refresh failure") end
     ui.rateStars[3]:RunScript("OnClick")
     T.settle(world)
     T.eq(client.env.MuberDB.outgoing[1].rating, 3, "the rating still lands")
@@ -219,12 +219,12 @@ T.test("a tab refresh failure cannot surface from an unrelated control", functio
     end
     T.ok(tabDiagnostic, "the failure is attributed to the tab, not the control")
     T.ok(not actionFailed, "no generic action-failed line surfaces from the star click")
-    ui.RefreshFind = originalFind
+    ui.RefreshRequestRide = originalFind
 
     -- A counter failure must not abort the tab refresh either.
     ui.RefreshBadge = function() error("simulated counter failure") end
     local refreshes = 0
-    ui.RefreshFind = function(self)
+    ui.RefreshRequestRide = function(self)
         refreshes = refreshes + 1
         return originalFind(self)
     end

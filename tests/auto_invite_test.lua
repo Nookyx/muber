@@ -262,7 +262,7 @@ T.test("Accepted row shows the Invite button only after a failed attempt", funct
         { rider = "Rider Two", portalCode = "SW", price = 1, status = "Accepted", created = 0 },
     }
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.ok(ui.requestRows[1].invite, "a failed Accepted row carries an Invite button")
     T.eq(ui.requestRows[1].invite.shown, true, "the Invite button shows after a failed attempt")
     T.eq(ui.requestRows[2].invite.shown, false, "a clean Accepted row hides the Invite button")

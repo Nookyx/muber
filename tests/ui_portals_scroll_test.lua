@@ -1,4 +1,4 @@
--- My Portals Requests band scrolls: every pending and accepted line
+-- Offer Rides Requests band scrolls: every pending and accepted line
 -- gets a row, and the scroll frame reaches the last one. There is no
 -- "+N more" collapse: the band scrolls like the Find and Favorites lists.
 
@@ -15,7 +15,7 @@ local function openPortals(world)
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     return client, ui
 end
 

@@ -1,4 +1,4 @@
--- My Portals price tests: per-portal and default price boxes, the
+-- Offer Rides price tests: per-portal and default price boxes, the
 -- free-portal check, input filtering, and the shared gold rendering.
 -- Extracted from ui_portals_test.lua; the helpers are duplicated here
 -- on purpose so the files stay independent.
@@ -11,7 +11,7 @@ T.test("price boxes show the default state, own prices and the reset path", func
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     local sw = ui.portalRows[1]
 
     -- The row carries no Reset button and no last-price affordance:
@@ -60,7 +60,7 @@ T.test("the price box filters input to a decimal gold amount", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     local sw = ui.portalRows[1]
 
     sw.priceEdit:SetText("0..5,,x")
@@ -81,7 +81,7 @@ T.test("the price box filters input to a decimal gold amount", function()
     -- Display sites render the decimal in the shared gold: a listing at
     -- 0.5g shows "0.50g" on its driver cell and destination button
     -- (FormatGold wrapped in the GoldCode).
-    ui:SelectTab("find")
+    ui:SelectTab("requestRide")
     H.injectListings(client, { { name = "Test A", prices = { SW = 0.5 } } })
     ui:Refresh()
     ui.driverRows[1]:RunScript("OnClick")
@@ -96,7 +96,7 @@ T.test("the default price box commits the new default on focus loss", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.eq(client.env.MuberDB.defaultPrice, 1, "default price starts at 1")
     ui.defaultPriceEdit:SetText("2")
@@ -123,7 +123,7 @@ T.test("the Set default button is gone and focus loss still commits", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.eq(ui.defaultPriceButton, nil, "the Set default button is gone")
     T.eq(client.env.MuberDB.defaultPrice, 1, "default price starts at 1")
@@ -157,7 +157,7 @@ T.test("the default price and the free-portals check share one left-column line"
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     local coin = ui.defaultPriceCoin
     local label = ui.defaultPriceLabel
@@ -200,7 +200,7 @@ T.test("the free checkbox hides the price boxes behind a green FREE label", func
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     local sw = ui.portalRows[1]
 
     T.ok(not ui.freeCheck:GetChecked(), "free mode starts off")
@@ -232,7 +232,7 @@ T.test("the free portals label centers vertically on its checkbox", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.ok(ui.freePortalsLabel, "the label is stored for anchoring")
     local pt = ui.freePortalsLabel.points and ui.freePortalsLabel.points[1]
@@ -250,7 +250,7 @@ T.test("every gold price box is 40px wide and the portal row reflows", function(
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     local sw = ui.portalRows[1]
 
     -- All four call sites shrink from 52px to 40px.
@@ -281,7 +281,7 @@ T.test("every gold g renders in the shared gold triple", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     local gold = client.env.Muber.Constants.GoldColor
     local gLabels = { ui.defaultPriceGLabel, ui.foodGLabel, ui.waterGLabel }
@@ -326,7 +326,7 @@ T.test("a portal priced at 0 shows FREE in the g suffix's place, undimmed", func
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     local sw = ui.portalRows[1]
 
     -- Own price 0: the box stays editable, the suffix reads FREE and the

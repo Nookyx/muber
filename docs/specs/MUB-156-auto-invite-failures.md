@@ -19,7 +19,7 @@ section of Settings, with enough room on every theme and appearance.
 - The only invite path is the accept delivery callback in
   `Bookings.ReplyToRequest` (`Services/Bookings.lua:971-978`). Every
   accept goes through it: the Offer Rides Accept button
-  (`UI/PortalsRequests.lua:436`), `/muber accept` (`Core/Commands.lua:145-151`),
+  (`UI/OfferRequests.lua:436`), `/muber accept` (`Core/Commands.lua:145-151`),
   and the service entry point. Declines never invite.
 - `InvitePlayerDirect` (`Services/Bookings.lua:39-45`) calls
   `C_PartyInfo.InviteUnit` with a legacy `InviteUnit` fallback, wrapped
@@ -47,7 +47,7 @@ section of Settings, with enough room on every theme and appearance.
   which does not say whether an invite was sent. A failed invite
   produces no whisper to the rider.
 - Accepted rows offer only Cancel, Complete and Rate
-  (`UI/PortalsRequests.lua:403-413`). There is no re-invite control
+  (`UI/OfferRequests.lua:403-413`). There is no re-invite control
   and no invite state on the record, so recovery is a manual
   `/invite` typed by the driver.
 - `C_PartyInfo.InviteUnit` is documented on Forever as requiring

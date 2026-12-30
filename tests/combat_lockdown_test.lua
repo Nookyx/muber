@@ -68,14 +68,14 @@ T.test("W-03: RequestRefresh coalesces a burst into one refresh", function()
     local ui = client.env.Muber.UI
     client.env.SlashCmdList.MUBER("")
     local runs = 0
-    local original = ui.RefreshFind
-    ui.RefreshFind = function(self) runs = runs + 1 return original(self) end
+    local original = ui.RefreshRequestRide
+    ui.RefreshRequestRide = function(self) runs = runs + 1 return original(self) end
     ui:RequestRefresh()
     ui:RequestRefresh()
     ui:RequestRefresh()
     T.settle(world)
     T.eq(runs, 1, "three RequestRefresh calls flush once")
-    ui.RefreshFind = original
+    ui.RefreshRequestRide = original
     T.clean(world)
 end)
 
@@ -86,15 +86,15 @@ T.test("W-03: Refresh in combat defers the full tab refresh until combat ends", 
     local ui = client.env.Muber.UI
     client.env.SlashCmdList.MUBER("")
     local runs = 0
-    local original = ui.RefreshFind
-    ui.RefreshFind = function(self) runs = runs + 1 return original(self) end
+    local original = ui.RefreshRequestRide
+    ui.RefreshRequestRide = function(self) runs = runs + 1 return original(self) end
     client.env.SetInCombatLockdownForTests(true)
     ui:Refresh()
     T.eq(runs, 0, "no tab refresh runs during combat lockdown")
     client.env.SetInCombatLockdownForTests(false)
     client:fire("PLAYER_REGEN_ENABLED")
     T.ok(runs >= 1, "the deferred refresh runs after combat")
-    ui.RefreshFind = original
+    ui.RefreshRequestRide = original
     T.clean(world)
 end)
 
@@ -120,8 +120,8 @@ T.test("packet handlers coalesce through RequestRefresh instead of refreshing pe
     local ui = client.env.Muber.UI
     client.env.SlashCmdList.MUBER("")
     local runs = 0
-    local original = ui.RefreshFind
-    ui.RefreshFind = function(self) runs = runs + 1 return original(self) end
+    local original = ui.RefreshRequestRide
+    ui.RefreshRequestRide = function(self) runs = runs + 1 return original(self) end
     local presence = client.env.Muber.Net.Presence
     for _, sender in ipairs({ "Peer One", "Peer Two", "Peer Three" }) do
         T.ok(presence.Receive(sender, { "H", "1", "H", "", "", "", "1" }, "CHANNEL"))
@@ -129,6 +129,6 @@ T.test("packet handlers coalesce through RequestRefresh instead of refreshing pe
     T.eq(runs, 0, "no synchronous tab refresh on packet receipt")
     T.settle(world)
     T.eq(runs, 1, "the packet burst flushes once through RequestRefresh")
-    ui.RefreshFind = original
+    ui.RefreshRequestRide = original
     T.clean(world)
 end)

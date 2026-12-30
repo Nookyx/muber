@@ -44,7 +44,7 @@ T.test("the Complete button on an accepted row completes the ride", function()
     local driver, rider = setupAccepted(world)
 
     local ui = H.openWindow(driver)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.ok(ui.requestRows[1].complete.shown, "an accepted row shows Complete")
     T.ok(ui.requestRows[1].cancel.shown, "an accepted row still shows Cancel")
     ui.requestRows[1].complete:RunScript("OnClick")
@@ -142,7 +142,7 @@ T.test("the driver row shows Unpaid until paidAt is set, then Paid", function()
     client.env.MuberDB.incoming = {
         { rider = "Rider One", portalCode = "SW", price = 5, status = "Accepted", created = 0 },
     }
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.ok(ui.requestRows[1].label.text:find("Unpaid", 1, true), "an unpaid accepted row reads Unpaid")
 
     client.env.MuberDB.incoming[1].paidAt = client.env.Muber.Util.Now()
@@ -160,7 +160,7 @@ T.test("a free accepted row shows no payment marker", function()
     client.env.MuberDB.incoming = {
         { rider = "Rider One", portalCode = "SW", price = 0, status = "Accepted", created = 0 },
     }
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.ok(not ui.requestRows[1].label.text:find("Unpaid", 1, true), "a free row is not Unpaid")
     T.ok(not ui.requestRows[1].label.text:find("Paid", 1, true), "a free row is not Paid")
     T.clean(world)

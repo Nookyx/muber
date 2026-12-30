@@ -1,4 +1,4 @@
--- My Portals layout tests: portal row geometry, the offer rows, the
+-- Offer Rides layout tests: portal row geometry, the offer rows, the
 -- driver note row, the section headers, and icon sizes. Extracted from
 -- ui_portals_test.lua; the helpers are duplicated here on purpose so
 -- the files stay independent.
@@ -26,7 +26,7 @@ T.test("portal rows carry icons, offer checks and explain unlearned portals", fu
     local learner = world:addClient("Learner", { spells = { 10059 } }) -- only Stormwind
     T.settle(world)
     local ui = H.openWindow(learner)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     local own = ownPortals(learner)
     T.eq(#ui.portalRows, #own, "one row per own-faction destination")
@@ -93,7 +93,7 @@ T.test("horde portal rows are compact: three own-faction rows, no holes", functi
     local horde = world:addClient("H", { faction = "Horde" })
     T.settle(world)
     local ui = H.openWindow(horde)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.eq(#ui.portalRows, 3, "only own-faction portals get rows")
     local names = {}
@@ -113,7 +113,7 @@ T.test("the offer rows sit in the right column beside the portal rows", function
     local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(driver)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     -- moved the Muber Eats rows to the right column beside
     -- the portal rows; shifted the column +100px with the resize.
@@ -180,7 +180,7 @@ T.test("the divider spans the portal rows and stops above the free line", functi
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     -- The vertical hairline separates the portal rows from the Muber Eats
     -- column and ends above the free/default line (-535), so that line and
@@ -200,7 +200,7 @@ T.test("the driver note row carries its icon and a cap-sized field", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     -- The note row harmonizes with the rest of the tab: the 24px icon on the
     -- left margin at x=14 (aligned with the coin and the portal icons), the
@@ -234,7 +234,7 @@ T.test("both portal tables carry yellow headers over a hairline divider", functi
     T.settle(world)
     local ui = H.openWindow(client)
 
-    -- Find tab: the column headers sit over the list, yellow, with a
+    -- Request a Ride tab: the column headers sit over the list, yellow, with a
     -- hairline divider below them (the in-list section headers group
     -- the rows below).
     T.eq(#ui.findHeaders, 6, "the find table carries six headers")
@@ -255,10 +255,10 @@ T.test("both portal tables carry yellow headers over a hairline divider", functi
     T.eq(ui.findHeaderDivider.points[1][5], -88, "the find divider sits below the headers")
     T.eq(ui.findHeaderDivider.colorTexture[4], 0.25, "the find divider uses the hairline treatment")
 
-    -- My Portals: Portal / Offer / Price headers over the first row, the
+    -- Offer Rides: Portal / Offer / Price headers over the first row, the
     -- divider between them, and the rows start at -447 with the 28px
     -- pitch (24px controls plus a 4px gap).
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.eq(#ui.portalHeaders, 3, "the portal table carries three headers")
     T.eq(ui.portalHeaders[1].text, "Portal", "the first column header is Portal")
     T.eq(ui.portalHeaders[2].text, "Offer", "the offer column header is Offer")
@@ -290,7 +290,7 @@ T.test("the portal-row and rune icons harmonize their sizes", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     -- The portal-row icon: 24px, anchored 2px in from the holder's left
     -- edge and recentered vertically in the 32px row (top -4).
@@ -310,7 +310,7 @@ T.test("the portal-row and rune icons harmonize their sizes", function()
     T.clean(world)
 end)
 
-T.test("every My Portals icon is 24px and the left column aligns", function()
+T.test("every Offer Rides icon is 24px and the left column aligns", function()
     -- The playtest confirmed the harmonization but preferred
     -- the smaller 24px icons with tighter spacing. The per-control tests
     -- above pin each piece; this pins the harmonization as a whole so a
@@ -323,7 +323,7 @@ T.test("every My Portals icon is 24px and the left column aligns", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     -- Size: every icon harmonized to 24px.
     T.eq(ui.portalRows[1].icon.width, 24, "the portal-row icon is 24px")

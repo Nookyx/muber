@@ -58,7 +58,7 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
     T.settle(world)
 
     local ui = H.openWindow(client)
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
 
     -- each column becomes a table with a gold header over a
     -- hairline divider; the side titles left the row pool for the headers.
@@ -182,7 +182,7 @@ T.test(" v2: the city table is faction-specific", function()
     } })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
 
     local function statsText(column)
         local parts = {}
@@ -231,7 +231,7 @@ T.test(" v3: the city rows align with the icons and the subheader shares the mar
     } })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
 
     -- The city rows carry no indent: the text starts on the city name.
     -- With no rides or requests the derived rows still show (as
@@ -273,7 +273,7 @@ T.test("F9: Stats shows average gold per ride on both sides and the request acce
     db.stats.rider.accepted = 3
     db.stats.rider.gold = 7
     local ui = H.openWindow(client)
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
     local texts = {}
     for _, line in ipairs(ui.statsLines.driver) do texts[#texts + 1] = line.text end
     for _, line in ipairs(ui.statsLines.rider) do texts[#texts + 1] = line.text end
@@ -291,7 +291,7 @@ T.test("derived rows stay on their matched rows with no rides or requests", func
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
 
     T.eq(ui.statsLines.driver[3].text, "Average gold earned per ride: No rides yet",
         "the driver average row stays put with no rides")
@@ -315,7 +315,7 @@ T.test("Stats shows ride history but no On Muber directory entries", function()
     NS.State.presence = { seedmage1 = { name = "Seed Mage 1", zone = "Thunder Bluff", level = 60, seen = NS.Util.Now() } }
     db.outgoing = { { driver = "Seed Mage 2", portalCode = "UC", price = 3, status = "Accepted", created = NS.Util.Now() } }
     local ui = H.openWindow(client)
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
     T.eq(ui.statsExtraHeader.text, "Ride History (latest 10)", "the extra section heads as ride history with its cap")
     local joined = ""
     for _, label in ipairs(ui.statsExtraLines) do
@@ -344,7 +344,7 @@ T.test("a non-driver sees no driver column and a full-width rider column", funct
             ["driver.portals"] = 3, ["driver.gold"] = 7, ["rider.requests"] = 2 } }
     end
     local ui = H.openWindow(client)
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
 
     T.eq(ui.statsHeaders.driver, nil, "no driver header for a non-driver")
     T.eq(ui.statsHeaderDividers.driver, nil, "no driver divider for a non-driver")
@@ -383,7 +383,7 @@ T.test("a Modern non-driver widens the rider column to the full card", function(
     } })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
 
     T.eq(ui.statsHeaders.driver, nil, "no driver header for a Modern non-driver")
     T.eq(ui.statsHeaders.rider.points[1][4], 38, "the Modern rider header takes the driver slot")
@@ -405,7 +405,7 @@ T.test("a driver who has never driven still sees the zeroed driver column", func
             ["driver.portals"] = 0, ["driver.gold"] = 0, ["rider.requests"] = 0 } }
     end
     local ui = H.openWindow(client)
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
 
     T.eq(ui.statsHeaders.driver.text, "As a Driver", "the driver header shows for a driver")
     local driverText = ""

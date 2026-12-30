@@ -34,7 +34,7 @@ T.test("a request quotes the listing's eats prices, frozen against later price c
     T.eq(driver.env.MuberDB.incoming[1].quotedEatsPrices.water, 1, "the quoted water price survives the retune")
 
     local ui = H.openWindow(driver)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     ui:Refresh()
     local label = ui.requestRows[1].label.text
     T.ok(label:find("+ food", 1, true) and label:find("2g", 1, true), "the pending row shows the quoted food price")
@@ -72,7 +72,7 @@ T.test("the eats default price quotes too: setting it free after the request doe
     T.eq(driver.env.MuberDB.incoming[1].quotedEatsPrices.food, 1, "the quote survives the free switch")
 
     local ui = H.openWindow(driver)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     ui:Refresh()
     local label = ui.requestRows[1].label.text
     T.ok(label:find("+ food", 1, true) and label:find("1g", 1, true), "the pending row still charges the quoted food price")
@@ -104,7 +104,7 @@ T.test("a portal price change after the request does not move the pending row", 
     T.eq(driver.env.MuberDB.incoming[1].price, 5, "the stored portal price survives the retune")
 
     local ui = H.openWindow(driver)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     ui:Refresh()
     local label = ui.requestRows[1].label.text
     T.ok(label:find("5g", 1, true), "the pending row still shows the price at request time")

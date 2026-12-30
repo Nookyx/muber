@@ -16,8 +16,8 @@ T.test("all TOC modules register", function()
         "Core.Net.NotFound", "Core.Net.Bootstrap", "Core.Net.Beacons",
         "Core.Net.VersionCheck", "Core.Net.Inbox", "Core.Net.Diagnostics",
         "Services.PortalServices", "Services.Sounds", "Services.Bookings",
-        "UI.Widgets", "UI.MainFrame", "UI.FindRows", "UI.FindRequestPanel", "UI.FindTab", "UI.FavoritesTab",
-        "UI.PortalsTab", "UI.PortalsRequests", "UI.StatsTab", "UI.SettingsTab", "UI.MinimapButton",
+        "UI.Widgets", "UI.MainFrame", "UI.DriverRows", "UI.RequestRidePanel", "UI.RequestRideTab", "UI.FavoritesTab",
+        "UI.OfferRidesTab", "UI.OfferRequests", "UI.StatisticsTab", "UI.SettingsTab", "UI.MinimapButton",
         "Core.Commands",
     }) do
         T.ok(NS.Modules[name], "module registered: " .. name)

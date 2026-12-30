@@ -40,12 +40,12 @@ end)
 T.test(" Phase 2: Modern content frame and tab row follow geometry", function()
     local world = T.newWorld()
     local _, ui = openModern(world)
-    local content = ui.tabs.find.content
+    local content = ui.tabs.requestRide.content
     T.eq(content.width, 1248, "Modern content is 1248 wide")
     T.eq(content.height, 620, "Modern content is 620 tall")
     T.eq(content.points[1][4], 16, "Modern content anchors at x 16")
     T.eq(content.points[1][5], -100, "Modern content anchors at y -100")
-    local tabButton = ui.tabs.find.button
+    local tabButton = ui.tabs.requestRide.button
     T.eq(tabButton.height, 34, "Modern tab row is 34 tall")
     T.eq(tabButton.points[1][5], -56, "Modern tab row starts at y -56")
     T.clean(world)

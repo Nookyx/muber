@@ -1,6 +1,6 @@
--- My Portals tab tests: the offering toggle and state line, the Muber
+-- Offer Rides tab tests: the offering toggle and state line, the Muber
 -- Eats offer rows, and the separation between the Find request row and
--- the My Portals offer row. Price boxes live in
+-- the Offer Rides offer row. Price boxes live in
 -- ui_portals_pricing_test.lua, row and band layout in
 -- ui_portals_layout_test.lua, and incoming requests in
 -- ui_portals_incoming_test.lua.
@@ -25,7 +25,7 @@ local function injectRequest(db, rider, portalCode, price)
 end
 
 -- ---------------------------------------------------------------------------
--- My Portals tab
+-- Offer Rides tab
 -- ---------------------------------------------------------------------------
 
 T.test("the offering toggle flips the service state and its label", function()
@@ -33,7 +33,7 @@ T.test("the offering toggle flips the service state and its label", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.eq(ui.onlineButton.text, "Start offering")
     T.ok(ui.onlineButton.enabled, "Start offering is live while portals are learned and selected")
@@ -57,7 +57,7 @@ T.test("F7: the state line counts the enabled portals", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.ok(ui.portalStateLabel.text:find("(3 portals)", 1, true),
         "the state line counts the enabled portals: " .. ui.portalStateLabel.text)
     T.clean(world)
@@ -68,7 +68,7 @@ T.test("the state label hints at learned portals when none are known", function(
     local client = world:addClient("Solo") -- no portal spells at all
     T.settle(world)
     local ui = H.openWindow(client)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     T.ok(ui.portalStateLabel.text:find("check a learned portal below", 1, true),
         "the no-learned-portals hint shows: " .. ui.portalStateLabel.text)
@@ -86,15 +86,15 @@ end)
 
 -- service, the rider requests them alongside the portal.
 
-T.test("My Portals Muber Eats rows offer food and water with a price", function()
+T.test("Offer Rides Muber Eats rows offer food and water with a price", function()
     local world = T.newWorld()
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(driver)
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
 
     -- Both rows exist, unchecked, with empty price boxes (0 = free once the
-    -- offer stands). The offer checks carry the offer* prefix: the Find tab
+    -- offer stands). The offer checks carry the offer* prefix: the Request a Ride tab
     -- owns the bare foodCheck/waterCheck names for the request row, and the
     -- driver client builds both tabs, so the two rows cannot share widget
     -- names. Each row also carries a green FREE marker that replaces the "g"
@@ -162,7 +162,7 @@ T.test("My Portals Muber Eats rows offer food and water with a price", function(
     T.clean(world)
 end)
 
-T.test("the Find request row and the My Portals offer row own separate widgets", function()
+T.test("the Find request row and the Offer Rides offer row own separate widgets", function()
     local world = T.newWorld()
     local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -170,23 +170,23 @@ T.test("the Find request row and the My Portals offer row own separate widgets",
 
     -- Structural: the Find request row owns find-prefixed icon/label handles.
     -- Before the fix both tabs wrote the same four handles (foodIcon,
-    -- foodLabel, waterIcon, waterLabel); the My Portals build, running last,
+    -- foodLabel, waterIcon, waterLabel); the Offer Rides build, running last,
     -- left those pointing at its own widgets and orphaned the Find ones.
     T.ok(ui.findFoodIcon and ui.findFoodLabel and ui.findWaterIcon and ui.findWaterLabel,
         "the Find request row owns findFoodIcon/findFoodLabel/findWaterIcon/findWaterLabel")
     T.ok(ui.findFoodIcon ~= ui.foodIcon and ui.findWaterIcon ~= ui.waterIcon,
-        "the Find icons are distinct from the My Portals offer icons")
+        "the Find icons are distinct from the Offer Rides offer icons")
 
     -- Behavioral: the harness starts controls hidden, so Show the offer icons
     -- first to model their in-game default (visible). A Find refresh with no
-    -- listing selected must not hide them: pre-fix, RefreshFind's hide branch
-    -- hid the My Portals widgets through the collided handles, which is the
+    -- listing selected must not hide them: pre-fix, RefreshRequestRide's hide branch
+    -- hid the Offer Rides widgets through the collided handles, which is the
     -- missing-icons bug the user reported.
     ui.foodIcon:Show()
     ui.waterIcon:Show()
     ui:Refresh()
-    T.ok(ui.foodIcon.shown, "the My Portals food offer icon survives a Find refresh with no selection")
-    T.ok(ui.waterIcon.shown, "the My Portals water offer icon survives a Find refresh with no selection")
+    T.ok(ui.foodIcon.shown, "the Offer Rides food offer icon survives a Find refresh with no selection")
+    T.ok(ui.waterIcon.shown, "the Offer Rides water offer icon survives a Find refresh with no selection")
     T.eq(ui.findFoodIcon.shown, false, "the Find food icon stays hidden with no selection")
     T.eq(ui.findWaterIcon.shown, false, "the Find water icon stays hidden with no selection")
 

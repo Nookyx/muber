@@ -121,10 +121,10 @@ T.test("Modern Favorites filter row is 24px and the Rating/Status header does no
     T.clean(world)
 end)
 
-T.test("Modern My Portals offer form is one card covering the Driver note", function()
+T.test("Modern Offer Rides offer form is one card covering the Driver note", function()
     local world = T.newWorld()
     local _, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
-    T.ok(ui.offerCard, "Modern My Portals carries a single offer card")
+    T.ok(ui.offerCard, "Modern Offer Rides carries a single offer card")
     T.eq(ui.offerCard.fill.width, 1236, "the offer card spans both columns")
     T.eq(ui.offerCard.fill.points[1][4], 8, "the offer card insets 8px from the left margin")
     T.eq(ui.offerCard.fill.points[1][5], -412, "the offer card starts above the header top")

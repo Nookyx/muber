@@ -8,7 +8,7 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-NS.Module("UI.FindTab", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.RequestRideTab", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
@@ -18,7 +18,7 @@ local ServicesMod = NS.Mod("Services.PortalServices")
 local TransportMod = NS.Mod("Core.Net.Transport")
 local ChannelMod = NS.Mod("Core.Net.Channel")
 local WidgetsMod = NS.Mod("UI.Widgets")
-local FindRowsMod = NS.Mod("UI.FindRows")
+local DriverRowsMod = NS.Mod("UI.DriverRows")
 local UI = NS.UI
 local SafeClick = WidgetsMod.SafeClick
 local SetControlTooltip = WidgetsMod.SetControlTooltip
@@ -28,7 +28,7 @@ local AddHeader = WidgetsMod.AddHeader
 local AddSelectionBorder = WidgetsMod.AddSelectionBorder
 local AddRowHover = WidgetsMod.AddRowHover
 
--- Find tab list: row pitch/height, column offsets and the scroll viewport.
+-- Request a Ride tab list: row pitch/height, column offsets and the scroll viewport.
 -- The content spans the full width: lists and rows run x=12..1240, the same
 -- 12px margins as the rest of the content frame, and the columns spread with
 -- them.
@@ -80,7 +80,7 @@ local FAV_COL_X = 1180
 
 -- Rate row geometry: the label width is the measured width of the
 -- actual text (GetStringWidth, plus 4px of padding), and the stars
--- chain off that width in RefreshFind, so the star block hugs
+-- chain off that width in RefreshRequestRide, so the star block hugs
 -- short names and shifts right only as far as the name needs. A
 -- flat per-character pitch over-reserves for both ends (mixed case
 -- runs narrower than capitals), which is why the width is measured
@@ -104,15 +104,15 @@ local CONTENT_WIDTH = 1252
 -- A filter dropdown: the native WowStyle1 dropdown in
 -- UI/Widgets.lua (MenuUtil radio menu; the Menu manager closes it
 -- on re-click, click-away and ESC). setKey writes the choice and
--- refreshes; RefreshFind re-syncs the button text through the
+-- refreshes; RefreshRequestRide re-syncs the button text through the
 -- returned refresh.
 
 -- Built once from UI:Show() through the addTab closure, which registers
 -- the tab and returns its content frame.
-function UI:BuildFindTab(addTab)
+function UI:BuildRequestRideTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
-    local find = addTab("find", "Request a Ride", tabIcons.Find)
-    self.findFrame = find
+    local requestRide = addTab("requestRide", "Request a Ride", tabIcons.Find)
+    self.requestRideFrame = requestRide
     -- Geometry for this appearance, read once at build time. Modern
     -- widens the list, grows the rows and moves the request card to a
     -- window-absolute top; Default keeps the file-local defaults.
@@ -124,7 +124,7 @@ function UI:BuildFindTab(addTab)
     -- frame starts at window y 100, so convert to tab-relative.
     REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = (modern and -(geo.FindRequestCardTop - 100) or geo.FindRequestCardTop), geo.FindRequestCardHeight
 
-        self.scanButton = CreateButton(find, "Scan", CONTENT_WIDTH - 88, -6, 76, 24, function() ServicesMod.ScanForDrivers() end,
+        self.scanButton = CreateButton(requestRide, "Scan", CONTENT_WIDTH - 88, -6, 76, 24, function() ServicesMod.ScanForDrivers() end,
             "Ask the network for drivers")
 
         -- Destination filter: "All" plus one city icon button per own-faction
@@ -139,15 +139,15 @@ function UI:BuildFindTab(addTab)
         -- The separate TOP anchor holds every button on the row's top edge.
         self.findFilter = nil
         self.filterButtons = {}
-        self.filterLabel = AddHeader(find, "Filters:", 12, -12, nil)
+        self.filterLabel = AddHeader(requestRide, "Filters:", 12, -12, nil)
         self.filterLabel:SetHeight(14) -- the real GameFontNormal height, so midpoint-anchored controls resolve against the text centre
-        local allButton = CreateButton(find, "All", 0, 0, 40, 24, function()
+        local allButton = CreateButton(requestRide, "All", 0, 0, 40, 24, function()
             UI.findFilter = nil
             UI:Refresh()
         end, "Show every Driver, regardless of destination")
         allButton:ClearAllPoints()
         allButton:SetPoint("LEFT", self.filterLabel, "RIGHT", 6, 0)
-        allButton:SetPoint("TOP", find, "TOP", 0, -6)
+        allButton:SetPoint("TOP", requestRide, "TOP", 0, -6)
         self.filterButtons[#self.filterButtons + 1] = {
             code = nil, button = allButton, border = AddSelectionBorder(allButton, 40, 24),
         }
@@ -159,11 +159,11 @@ function UI:BuildFindTab(addTab)
                 -- to fit the 16px icon, a gap and the code; the icon sits left and
                 -- the label right of it, both centred on the 24px row, so nothing
                 -- overlaps or cramps and the chain keeps its 6px pitch.
-                local button = CreateFrame("Button", nil, find)
+                local button = CreateFrame("Button", nil, requestRide)
                 button:SetSize(50, 24)
                 local prev = self.filterButtons[#self.filterButtons].button
                 button:SetPoint("LEFT", prev, "RIGHT", 6, 0)
-                button:SetPoint("TOP", find, "TOP", 0, -6)
+                button:SetPoint("TOP", requestRide, "TOP", 0, -6)
                 button:RegisterForClicks("LeftButtonUp")
                 local icon = button:CreateTexture(nil, "ARTWORK")
                 icon:SetSize(16, 16)
@@ -199,47 +199,47 @@ function UI:BuildFindTab(addTab)
         -- in MuberDB.settings (findPriceFilter); the search text, the
         -- checkbox and rating are runtime-only, so the window always
         -- opens with a clear search.
-        self.findSearchEdit = WidgetsMod.CreateSearchBox(find, 200, "Name or zone", function(self)
+        self.findSearchEdit = WidgetsMod.CreateSearchBox(requestRide, 200, "Name or zone", function(self)
             UI.findSearchQuery = self:GetText()
             UI:Refresh()
         end)
         self.findSearchEdit:ClearAllPoints()
         self.findSearchEdit:SetPoint("LEFT", self.filterButtons[#self.filterButtons].button, "RIGHT", 14, 0)
-        self.findSearchEdit:SetPoint("TOP", find, "TOP", 0, -6)
+        self.findSearchEdit:SetPoint("TOP", requestRide, "TOP", 0, -6)
 
-        local priceLabel = AddHeader(find, "Price", 0, 0, nil)
+        local priceLabel = AddHeader(requestRide, "Price", 0, 0, nil)
         priceLabel:SetHeight(14)
         priceLabel:ClearAllPoints()
         priceLabel:SetPoint("LEFT", self.findSearchEdit, "RIGHT", 12, 0)
-        priceLabel:SetPoint("TOP", find, "TOP", 0, -12)
-        self.priceDropdown = WidgetsMod.CreateDropdown(find, priceLabel, 6, -6, 110,
+        priceLabel:SetPoint("TOP", requestRide, "TOP", 0, -12)
+        self.priceDropdown = WidgetsMod.CreateDropdown(requestRide, priceLabel, 6, -6, 110,
             { { key = "Any", label = "Any" }, { key = "Free", label = "Free" }, { key = "1", label = "<=1g" }, { key = "2", label = "<=2g" } },
             function() return (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any" end,
             function(key) MuberDB.settings.findPriceFilter = key; UI:Refresh() end,
             "Price: Any, Free, or at most 1g / 2g")
 
         -- In-your-zone-only toggle: hides the Elsewhere group entirely.
-        self.findHereOnlyCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+        self.findHereOnlyCheck = CreateFrame("CheckButton", nil, requestRide, "UICheckButtonTemplate")
         self.findHereOnlyCheck:SetSize(24, 24)
         self.findHereOnlyCheck:ClearAllPoints()
         self.findHereOnlyCheck:SetPoint("LEFT", self.priceDropdown.button, "RIGHT", 12, 0)
-        self.findHereOnlyCheck:SetPoint("TOP", find, "TOP", 0, -6)
+        self.findHereOnlyCheck:SetPoint("TOP", requestRide, "TOP", 0, -6)
         self.findHereOnlyCheck:SetScript("OnClick", SafeClick(function()
             UI.findHereOnly = not UI.findHereOnly
             UI:Refresh()
         end))
         SetControlTooltip(self.findHereOnlyCheck, "Show only Drivers in your current zone")
-        local hereOnlyLabel = CreateLabel(find, "In your zone only", 0, 0, 110, "GameFontHighlight")
+        local hereOnlyLabel = CreateLabel(requestRide, "In your zone only", 0, 0, 110, "GameFontHighlight")
         hereOnlyLabel:ClearAllPoints()
         hereOnlyLabel:SetPoint("LEFT", self.findHereOnlyCheck, "RIGHT", 4, 0)
         self.findHereOnlyLabel = hereOnlyLabel
 
-        self.ratingLabel = AddHeader(find, "Rating", 0, 0, nil)
+        self.ratingLabel = AddHeader(requestRide, "Rating", 0, 0, nil)
         self.ratingLabel:SetHeight(14)
         self.ratingLabel:ClearAllPoints()
         self.ratingLabel:SetPoint("LEFT", hereOnlyLabel, "RIGHT", 12, 0)
-        self.ratingLabel:SetPoint("TOP", find, "TOP", 0, -12)
-        self.ratingDropdown = WidgetsMod.CreateDropdown(find, self.ratingLabel, 6, -6, 90,
+        self.ratingLabel:SetPoint("TOP", requestRide, "TOP", 0, -12)
+        self.ratingDropdown = WidgetsMod.CreateDropdown(requestRide, self.ratingLabel, 6, -6, 90,
             { { key = "Any", label = "Any" }, { key = "4", label = "4+" }, { key = "3", label = "3+" } },
             function() return UI.findRatingFilter or "Any" end,
             function(key) UI.findRatingFilter = key; UI:Refresh() end,
@@ -251,9 +251,9 @@ function UI:BuildFindTab(addTab)
         -- remove rows. The Sort dropdown picks the order inside each zone
         -- group and persists in MuberDB.settings (findSort); Favorites
         -- first is its companion ordering toggle, still runtime-only.
-        self.sortLabel = AddHeader(find, "Sort:", 12, -44, nil)
+        self.sortLabel = AddHeader(requestRide, "Sort:", 12, -44, nil)
         self.sortLabel:SetHeight(14)
-        self.sortDropdown = WidgetsMod.CreateDropdown(find, self.sortLabel, 6, -38, 130,
+        self.sortDropdown = WidgetsMod.CreateDropdown(requestRide, self.sortLabel, 6, -38, 130,
             { { key = "Cheapest", label = "Cheapest" }, { key = "Highest rated", label = "Highest rated" }, { key = "Name", label = "Name" } },
             function() return (MuberDB and MuberDB.settings and MuberDB.settings.findSort) or "Cheapest" end,
             function(key)
@@ -262,17 +262,17 @@ function UI:BuildFindTab(addTab)
             end,
             "Sort Drivers within each zone group: cheapest price, highest average rating, or name.")
 
-        self.findFavFirstCheck = CreateFrame("CheckButton", nil, find, "UICheckButtonTemplate")
+        self.findFavFirstCheck = CreateFrame("CheckButton", nil, requestRide, "UICheckButtonTemplate")
         self.findFavFirstCheck:SetSize(24, 24)
         self.findFavFirstCheck:ClearAllPoints()
         self.findFavFirstCheck:SetPoint("LEFT", self.sortDropdown.button, "RIGHT", 12, 0)
-        self.findFavFirstCheck:SetPoint("TOP", find, "TOP", 0, -38)
+        self.findFavFirstCheck:SetPoint("TOP", requestRide, "TOP", 0, -38)
         self.findFavFirstCheck:SetScript("OnClick", SafeClick(function()
             UI.findFavoritesFirst = not UI.findFavoritesFirst
             UI:Refresh()
         end))
         SetControlTooltip(self.findFavFirstCheck, "List favorite drivers before everyone else")
-        local favFirstLabel = CreateLabel(find, "Favorites first", 0, 0, 120, "GameFontHighlight")
+        local favFirstLabel = CreateLabel(requestRide, "Favorites first", 0, 0, 120, "GameFontHighlight")
         favFirstLabel:ClearAllPoints()
         favFirstLabel:SetPoint("LEFT", self.findFavFirstCheck, "RIGHT", 4, 0)
         self.findFavFirstLabel = favFirstLabel
@@ -285,21 +285,21 @@ function UI:BuildFindTab(addTab)
     -- the scroll child above each group, below these.
     local headerY = -72
     self.findHeaders = {
-        AddHeader(find, "Driver", 12 + NAME_COL_X, headerY, NAME_COL_WIDTH),
-        AddHeader(find, "Zone", 12 + ZONE_COL_X, headerY, ZONE_COL_WIDTH),
-        AddHeader(find, "Portals", 12 + PORTAL_COL_X, headerY, 200),
-        AddHeader(find, "Note", 12 + NOTE_COL_X, headerY, NOTE_COL_WIDTH),
-        AddHeader(find, "Rating", 12 + RATING_COL_X, headerY, 80),
+        AddHeader(requestRide, "Driver", 12 + NAME_COL_X, headerY, NAME_COL_WIDTH),
+        AddHeader(requestRide, "Zone", 12 + ZONE_COL_X, headerY, ZONE_COL_WIDTH),
+        AddHeader(requestRide, "Portals", 12 + PORTAL_COL_X, headerY, 200),
+        AddHeader(requestRide, "Note", 12 + NOTE_COL_X, headerY, NOTE_COL_WIDTH),
+        AddHeader(requestRide, "Rating", 12 + RATING_COL_X, headerY, 80),
         -- Favorite over the toggle column: the header reaches the x=1240
         -- right margin.
-        AddHeader(find, "Favorite", 12 + FAV_COL_X, headerY, 60),
+        AddHeader(requestRide, "Favorite", 12 + FAV_COL_X, headerY, 60),
     }
-    local findHeaderDivider = find:CreateTexture(nil, "ARTWORK")
+    local findHeaderDivider = requestRide:CreateTexture(nil, "ARTWORK")
     findHeaderDivider:SetSize(LIST_WIDTH, 1)
     -- The divider sits 16px below the header top edge (4px of clearance
     -- under the taller GameFontNormal header box), and the first data row
     -- starts 6px below the divider: the standard table gap.
-    findHeaderDivider:SetPoint("TOPLEFT", find, "TOPLEFT", 12, -88)
+    findHeaderDivider:SetPoint("TOPLEFT", requestRide, "TOPLEFT", 12, -88)
     local hairline = ThemeMod.Hairline()
     findHeaderDivider:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
     self.findHeaderDivider = findHeaderDivider
@@ -308,30 +308,30 @@ function UI:BuildFindTab(addTab)
     -- reachable. The factory wires the MinimalScrollBar and the
     -- managed visibility behavior once, at creation time.
     local driverScroll, driverScrollChild, driverScrollBar =
-        WidgetsMod.CreateScrollBox(find, LIST_WIDTH, LIST_VIEWPORT, 12, -95, ROW_PITCH)
+        WidgetsMod.CreateScrollBox(requestRide, LIST_WIDTH, LIST_VIEWPORT, 12, -95, ROW_PITCH)
     self.driverScroll = driverScroll
     self.driverScrollChild = driverScrollChild
     self.driverScrollBar = driverScrollBar
     self.findSectionHeaders = {}
 
     -- Rows are children of the scroll child and are created on demand by
-    -- RefreshFind() (CreateDriverRow above), so the pool covers any count.
+    -- RefreshRequestRide() (CreateDriverRow above), so the pool covers any count.
     self.driverRows = {}
     self.findVisible = {}
 
     -- Centered on the list viewport ((95 + 95 + LIST_VIEWPORT) / 2):
     -- the empty message reads in the larger highlight font; the rest of the
     -- tab keeps the small font.
-    self.emptyState = CreateLabel(find,
+    self.emptyState = CreateLabel(requestRide,
         "No Drivers are offering portals right now. Click Scan to ask the network.",
         12, -(95 + LIST_VIEWPORT / 2), LIST_WIDTH, "GameFontHighlight")
     self.emptyState:SetJustifyH("CENTER")
     self.emptyState:SetShown(false)
 
-    self:BuildFindRequestPanel(find)
+    self:BuildRequestRidePanel(requestRide)
 end
 
-function UI:RefreshFind()
+function UI:RefreshRequestRide()
     -- The header status bubble: the Blizzard presence circle (untinted
     -- atlases, colors baked into the art) plus the connection text, the
     -- single indicator for both appearances. N counts every current
@@ -355,7 +355,7 @@ function UI:RefreshFind()
     -- The toggle mirrors the channel state, including while paused:
     -- the client is still joined, so the button stays "Disconnect".
     -- It is built with the Settings tab, which Refresh builds before
-    -- the first RefreshFind runs; guard anyway for a partial build.
+    -- the first RefreshRequestRide runs; guard anyway for a partial build.
     if self.connectButton then
         if ChannelMod.OnNetwork() then
             self.connectButton:SetText("Disconnect")
@@ -516,7 +516,7 @@ function UI:RefreshFind()
             local row = rows[rowIndex]
             if not row then
                 -- Cards are created on demand so any listing count is reachable.
-                row = FindRowsMod.CreateDriverRow(self.driverScrollChild, rowIndex)
+                row = DriverRowsMod.CreateDriverRow(self.driverScrollChild, rowIndex)
                 rows[rowIndex] = row
             end
             row:ClearAllPoints()
@@ -575,7 +575,7 @@ function UI:RefreshFind()
             -- The driver's beacon note, truncated and hidden
             -- when the listing carries none.
             if type(listing.note) == "string" and listing.note ~= "" then
-                row.noteText:SetText(FindRowsMod.TruncateNote(listing.note))
+                row.noteText:SetText(DriverRowsMod.TruncateNote(listing.note))
                 row.noteText:Show()
             else
                 row.noteText:Hide()
@@ -652,5 +652,5 @@ function UI:RefreshFind()
             selected = nil
         end
     end
-    self:RefreshFindRequestPanel(selected)
+    self:RefreshRequestRidePanel(selected)
 end

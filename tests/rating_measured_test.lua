@@ -50,7 +50,7 @@ T.test("ride history shows the latest ten with a heading that says so", function
     T.settle(world)
     local ui = H.openWindow(client)
     client.env.Muber.Seed.Apply()
-    ui:SelectTab("stats")
+    ui:SelectTab("statistics")
     T.eq(ui.statsExtraHeader.text, "Ride History (latest 10)", "the heading states the ten-entry cap")
     local shown = 0
     for _, label in ipairs(ui.statsExtraLines) do if label.shown then shown = shown + 1 end end

@@ -148,7 +148,7 @@ T.test("boxed panels fill and border through the theme, rows fill through RowFil
     local ui = client.env.Muber.UI
     T.ok(ui.requestBox.fill, "Default boxed panels carry a backfill")
     T.eq(ui.requestBox.fill.colorTexture[4], 0.45, "Default fills the request box at its original alpha")
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
         rider = "Test B", portalCode = "SW", price = 5, status = "New", created = 0,
     }
@@ -160,7 +160,7 @@ T.test("boxed panels fill and border through the theme, rows fill through RowFil
     T.eq(ui.requestBox.fill.colorTexture[1], 0.08, "Midnight fills the request box navy")
     T.eq(ui.requestBox.fill.colorTexture[4], 0.45, "the Midnight panel fill alpha follows")
     T.eq(ui.requestBox.borders[1].colorTexture[1], 0.6, "Midnight borders the box in blue")
-    ui:SelectTab("portals")
+    ui:SelectTab("offerRides")
     T.eq(ui.requestRows[1].fillTex.colorTexture[4], 0.35, "Midnight fills data rows at card alpha")
     T.clean(world)
 end)
