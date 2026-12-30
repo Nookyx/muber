@@ -157,15 +157,47 @@ end
 -- locally: a rider already in the group (the whole roster, up to the
 -- 40-member raid cap) needs no invite, and a full party must not be
 -- called at all. Everything else goes through InviteUnit and reports
--- "invited" or "failed"; the caller reports the outcome. A rider in
--- combat is not a failure: the invite popup has no combat gate, so
--- they can accept or decline like anyone else.
+-- "sent" or "failed". The invite API returns no failure signal on this
+-- client (a missing rider is only reported by a system line), so a
+-- "sent" attempt is unverified until OnSystemMessage correlates a
+-- "Cannot find player" line with it. A rider in combat is not a
+-- failure: the invite popup has no combat gate, so they can accept
+-- or decline like anyone else.
 local function InvitePlayerDirect(name)
     local api = C_PartyInfo and type(C_PartyInfo.InviteUnit) == "function" and C_PartyInfo.InviteUnit or nil
     if not api and type(InviteUnit) == "function" then api = InviteUnit end
     if not api or type(name) ~= "string" or name == "" then return "failed" end
     local ok, result = pcall(api, name)
-    return ok and result ~= false and "invited" or "failed"
+    return ok and result ~= false and "sent" or "failed"
+end
+
+-- Sent invites awaiting a failure-line verdict, keyed by rider key.
+-- Cleared on correlation or expiry; a secret system line cannot be
+-- read and leaves the attempt unverified, by design.
+local pendingInviteChecks = {}
+
+local function PruneInviteChecks(now)
+    for key, check in pairs(pendingInviteChecks) do
+        if now - (check.at or 0) > ConstantsMod.Network.InviteFailureWindow then
+            pendingInviteChecks[key] = nil
+        end
+    end
+end
+
+local function RegisterInviteCheck(request, accepted)
+    local key = request and UtilMod.NameKey(request.rider)
+    if not key then return end
+    local now = UtilMod.Now()
+    PruneInviteChecks(now)
+    pendingInviteChecks[key] = { request = request, accepted = accepted, at = now }
+end
+
+local function InviteFailureName(message)
+    local rest = message:match("^Cannot find player%s+(.+)$")
+    if not rest then return nil end
+    rest = rest:gsub("^['\"‘’“”]+", ""):gsub("['\"‘’“”%.]+$", "")
+    if rest == "" then return nil end
+    return rest
 end
 
 -- Whether the named rider is already a group member. The roster is
@@ -216,7 +248,7 @@ local function PartyIsFull()
     return true
 end
 
--- One checked invite attempt, out of combat only. Returns "invited",
+-- One checked invite attempt, out of combat only. Returns "sent",
 -- "already", "full" or "failed".
 local function TryInvite(name)
     if IsRiderInGroup(name) then return "already" end
@@ -243,15 +275,16 @@ local function InvitePlayer(name, onDone)
     return outcome
 end
 
--- The invite outcome on a request: "invited" and "already" clear the
--- state (no recovery needed), "full" and "failed" mark it so the
--- Accepted row shows the Invite button, and the driver hears the real
--- reason. A rider whisper goes out only for full and failed, once per
--- attempt, through ChatWhisper's lockdown gate.
+-- The invite outcome on a request: "sent" and "already" clear the
+-- state (a sent invite is unverified until a failure line lands),
+-- "full" and "failed" mark it so the Accepted row shows the Invite
+-- button, and the driver hears the real reason. A rider whisper goes
+-- out only for full and failed, once per attempt, through
+-- ChatWhisper's lockdown gate.
 local function HandleInviteOutcome(request, outcome, accepted)
     local rider = request and request.rider
     if type(rider) ~= "string" or rider == "" then return end
-    if outcome == "invited" or outcome == "already" then
+    if outcome == "sent" or outcome == "already" then
         request.inviteState = nil
     else
         request.inviteState = "failed"
@@ -261,9 +294,10 @@ local function HandleInviteOutcome(request, outcome, accepted)
         NS.State.inviteFailures = (tonumber(NS.State.inviteFailures) or 0) + 1
         NS.State.lastInviteFailure = outcome
     end
+    if outcome == "sent" then RegisterInviteCheck(request, accepted) end
     if accepted then
-        if outcome == "invited" then
-            UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. " and invited them; casting remains manual.")
+        if outcome == "sent" then
+            UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. " and sent them an invite; casting remains manual.")
         elseif outcome == "already" then
             UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. "; they are already in your group. Casting remains manual.")
         elseif outcome == "full" then
@@ -272,8 +306,8 @@ local function HandleInviteOutcome(request, outcome, accepted)
             UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. " but the invite could not be sent; invite them manually.")
         end
     else
-        if outcome == "invited" then
-            UtilMod.Print("Invited " .. UtilMod.ShortName(rider) .. ".")
+        if outcome == "sent" then
+            UtilMod.Print("Invite sent to " .. UtilMod.ShortName(rider) .. ".")
         elseif outcome == "already" then
             UtilMod.Print(UtilMod.ShortName(rider) .. " is already in your group.")
         elseif outcome == "full" then
@@ -287,6 +321,38 @@ local function HandleInviteOutcome(request, outcome, accepted)
     elseif outcome == "failed" then
         ChatWhisper(rider, "I accepted, but my invite did not go through. Please stay nearby; I will invite you again shortly.")
     end
+end
+
+-- A "Cannot find player" system line is the only failure signal the
+-- invite API gives on this client. Correlate it with a recently sent
+-- invite to the same rider: mark the record failed, count it, tell
+-- the driver, whisper the rider, and refresh so the Invite button
+-- appears. Secret lines cannot be read and leave the attempt
+-- unverified, by design.
+function Bookings.OnSystemMessage(message)
+    if type(message) ~= "string" then return end
+    local name = InviteFailureName(message)
+    if not name then return end
+    local key = UtilMod.NameKey(name)
+    if not key then return end
+    local now = UtilMod.Now()
+    PruneInviteChecks(now)
+    local check = pendingInviteChecks[key]
+    if not check or check.request.status ~= "Accepted" or check.request.inviteState == "failed" then return end
+    pendingInviteChecks[key] = nil
+    local request = check.request
+    request.inviteState = "failed"
+    if type(NS.State) ~= "table" then NS.State = {} end
+    NS.State.inviteFailures = (tonumber(NS.State.inviteFailures) or 0) + 1
+    NS.State.lastInviteFailure = "failed"
+    if check.accepted then
+        UtilMod.Print("Accepted " .. UtilMod.ShortName(request.rider) .. " but the invite could not be sent; invite them manually.")
+    else
+        UtilMod.Print("The invite to " .. UtilMod.ShortName(request.rider) .. " could not be sent.")
+    end
+    ChatWhisper(request.rider, "I accepted, but my invite did not go through. Please stay nearby; I will invite you again shortly.")
+    local ui = NS.Mod and NS.Mod("UI.MainFrame")
+    if ui and type(ui.RequestRefresh) == "function" then ui:RequestRefresh() end
 end
 
 -- Manual re-invite for an Accepted ride: the same checked attempt as

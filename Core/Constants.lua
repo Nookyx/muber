@@ -122,6 +122,12 @@ NS.Network = {
     -- The stale counter keeps counting anything later; if in-game data shows
     -- a real tail past 60s, widen it from measurement, not from a guess.
     WhisperNotFoundWindow = 60,
+    -- How long after an invite attempt a "Cannot find player" system
+    -- line stays correlatable with that attempt. The invite API
+    -- returns no failure signal on this client, so the line is the
+    -- only offline-rider signal; it lands within a second in field
+    -- data, and a wide window risks matching an unrelated line.
+    InviteFailureWindow = 10,
     -- Cap on the correlatable whisper table. Query pacing keeps normal traffic
     -- far under this, but the cap must never evict an entry whose response has
     -- not arrived yet.

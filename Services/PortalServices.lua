@@ -810,3 +810,7 @@ end
 function Services.OnPlayerMoney()
     return NS.Mod("Services.Bookings").OnPlayerMoney()
 end
+
+function Services.OnSystemMessage(message)
+    return NS.Mod("Services.Bookings").OnSystemMessage(message)
+end

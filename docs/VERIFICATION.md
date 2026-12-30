@@ -464,17 +464,20 @@ Noken Token. Each leg needs a fresh seeded request.
 - [x] Accept a rider already in your party: no invite prompt.
       (confirmed; the print wording is retested after the roster-scan
       fix, which joins `UnitName`'s firstname/surname returns.)
-- [ ] Accept with the rider offline: failure print, rider direct
-      whisper, and an Invite button on the Accepted row. Failed in
-      game: the invite call returns no failure signal, so the
-      driver was told "invited them" and no button appeared. A
-      detection design is pending; see the MUB-156 tracker row.
+- [ ] Accept with the rider offline: first print says the invite
+      was sent (not that it landed); within ten seconds the failure
+      print appears, the rider gets a direct whisper, and an Invite
+      button shows on the Accepted row. Failed before the
+      "Cannot find player" correlation: the invite call returns no
+      failure signal, so the driver was told "invited them" and no
+      button appeared. If the failure line arrives as a secret
+      value, the invite stays unverified and no button appears.
 - [ ] Fill the party to 5, accept: full print and rider direct
       whisper, then free a slot and use the Invite button on the
       Accepted row: the invite goes out. Blocked as above. The
       button appearing only after a failed/deferred attempt is
-      proven by the auto-invite-off leg below and the failed-invite
-      leg (failed, not yet fixed).
+      proven by the auto-invite-off leg below and the offline-invite
+      leg.
 - [x] Accept with auto-invite off: no invite, the terms direct
       whisper still arrives, and the Invite button on the Accepted
       row invites by hand. (confirmed.)

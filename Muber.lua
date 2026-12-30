@@ -113,6 +113,9 @@ local function HandleEvent(event, ...)
     elseif event == "CHAT_MSG_SYSTEM" then
         local message = ...
         NS.Net.NotFound.OnSystemMessage(message)
+        if NS.Services and type(NS.Services.OnSystemMessage) == "function" then
+            NS.Services.OnSystemMessage(message)
+        end
 
     elseif event == "CHANNEL_UI_UPDATE" or event == "CHAT_MSG_CHANNEL_NOTICE" or
         event == "CHAT_MSG_CHANNEL_NOTICE_USER" then
