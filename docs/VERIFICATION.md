@@ -234,6 +234,7 @@ history; this table keeps one outcome line per session.
 | 0.20.1-beta.18 | Partial pass | Sec. 35: MUB-146 scrollbars, MUB-147 search inputs confirmed; MUB-149/148 main legs confirmed. | MUB-149 status-row y alignment and Modern card leak; MUB-148 rate-star size and Favorites centering. Two-client flows blocked. |
 | 0.20.1-beta.18 | Pass (round 2) | Sec. 35: MUB-149 pitch/card, MUB-148 star centering and red remove icon, MUB-150 coin_01, MUB-151 Diagnostics gap, Search labels dropped. | Favorites search gap too tight. Two-client flows blocked. |
 | 0.23.0-beta.1 | Partial pass | MUB-144 single-client legs: rider reviews line, Skip/Skip all, Rated-only-latest. | Two-client T rating, rider average on next request, Completed both sides, presence-TTL logout blocked. Ticket awaiting confirmation. |
+| 0.23.0-beta.3 | Partial pass | Seed names confirmed on the local seed build: generated Title Case First Last names within the Forever cap, 25-char maxima and short rate-queue name render as expected. | `/muber debug` version/presence line not reported this round. Two-client flows blocked. |
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
