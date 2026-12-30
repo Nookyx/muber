@@ -255,6 +255,7 @@ history; this table keeps one outcome line per session.
 | 0.23.0-beta.4 | Pass | Local seed build: Classic title and connection bubble confirmed visible in the top band; first-tab hover still passes under the portrait disc and the portrait icon still shows under the metal border. | Rest of beta.4 still outstanding (see row above). |
 | 0.23.0-beta.5 | Pass | Sec. 36 (MUB-157): context-menu Invite on Find, Favorites and Offer Rides, and Find name-only right-click, both legs confirmed. | None for MUB-157. |
 | 0.23.0-beta.5 | Partial pass | MUB-142 chime; MUB-25; MUB-138 cancel; MUB-139/144 Complete and rating; filter geometry, note, MUB-32 negative, sweep. | Request-again and rating-independence retests pending; MUB-71 held. |
+| 0.23.0-beta.6 | Partial pass | Rating independence both orders; Request again re-sends and settles Expired on offline seeded driver; driver rating no longer clobbers rider average. | MUB-71 held; MUB-144 average-on-next-request and presence-TTL logout still blocked. |
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -350,12 +351,12 @@ no portal spells. Every item below was implemented and proven offline
       with Cancel available. Blocked: the driver's withdrawal packet
       never reaches the rider (B->A addon traffic is dropped), and
       neither client can offer a listing.
-- [ ] Request again after a decline: Request again acts only on
-      `MuberDB.outgoing[1]`, so the seed's older Declined rows are
-      unreachable. On A: `/muber seed` first (listings), then
-      `/run MuberDB.outgoing={{driver="Zevkarin Thunvel",whisperAddress="Zevkarin Thunvel",portalCode="ORG",price=2,transport="ADDON",status="Declined",created=time()}}; Muber.UI:Refresh()`,
-      then click Request again on the Request a Ride tab and confirm a
-      fresh request goes out.
+- [x] Request again after a decline: confirmed on 0.23.0-beta.6.
+      Request again acts only on `MuberDB.outgoing[1]`, so the test
+      seeds a Declined row first (after `/muber seed` for listings),
+      clicks Request again, and the request re-sends; it then
+      expires at once because the seeded driver is not playing,
+      which is the expected not-found settlement.
 - [ ] Rune-pause reason: with a request `Pending` to a live driver,
       spend their last Rune of Portals - the rider gets the "paused
       offering: out of Runes of Portals" line, the listing drops, and
