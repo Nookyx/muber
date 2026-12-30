@@ -438,9 +438,12 @@ Combined with section 31: the same seed build carries both features.
       Rides, Favorites, Statistics, and Settings; the first row of
       each tab starts at the same height, and the Find sort row,
       headers, and list still clear each other as above.
-- [ ] Statistics: the rider Accepted row carries the green checkmark
-      (the same art as the minimap's accepted-ride badge), the
-      Requests sent row carries a sealed-letter icon, and the
-      Acceptance rate row carries the inv_misc_note_01 note icon.
+- [ ] Statistics: rows 1-7 line up with the same icon on both
+      sides (bundled portal art for rides, coin for gold, coin_01
+      for average gold per ride, lit star for reviews, conjured
+      food for Muber Eats, sealed letter for requests, note for
+      acceptance rate), the average and acceptance rows read
+      "No rides yet" / "No requests yet" at zero instead of
+      dropping out, and Per city sits at row 8 on both sides.
       The Portal Service line and both Filters labels start at the
       same height as the other tabs' first rows.

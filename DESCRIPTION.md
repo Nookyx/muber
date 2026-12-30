@@ -37,7 +37,7 @@ discovery, advertising and bookings over its own network channel,
 
 ## Statistics
 
-- A Statistics tab tracks both sides of the trade: portals cast, gold earned, average price, Muber Eats provided, requests sent, accepted rides, gold spent and acceptance rate.
+- A Statistics tab tracks both sides of the trade on row-matched rows: rides given and taken, gold earned and spent, average gold per ride, reviews received, Muber Eats, requests sent and received, and the request acceptance rate.
 
 ## Quality of life
 

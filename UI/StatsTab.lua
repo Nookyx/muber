@@ -19,13 +19,16 @@ local AddHeader = WidgetsMod.AddHeader
 
 -- The Stats tab. Table columns (no charts: the harness frames have no
 -- texture surface and text is the proven surface), each with a gold header
--- over a hairline divider. Mages see two columns: the driver side (accepted
--- portals, confirmed earnings, reviews, muberEats) on the left and the
--- rider side (requests, acceptances, spend, muberEats) on the right.
--- Riders see only the rider column, widened to the full width, since a
--- driver column can never gain rows for a non-Mage. Every stat row carries its own
--- icon in the column's left margin: the coin for gold amounts,
--- the bundled star for reviews, the portal art for portal counts, the note
+-- over a hairline divider. Mages see two columns, row-matched for the
+-- stats both sides share: rides, gold, average gold per ride, reviews
+-- and Muber Eats sit on the same row with the same icon in both
+-- columns, and the request funnel (requests, acceptance rate)
+-- follows below the matched block on both sides. Riders see only
+-- the rider column, widened to the full width, since a driver column
+-- can never gain rows for a non-Mage. Every stat row carries its own
+-- icon in the column's left margin: the bundled portal art for rides,
+-- the coin for gold amounts,
+-- the lit star for reviews, the conjured food for Muber Eats
 -- for requests - and the per-city rows carry the city portal icons. The
 -- city table lists every city of the player's own faction, always, so a
 -- Horde client never sees an Alliance city row and vice versa; unused pool
@@ -51,6 +54,44 @@ end
 
 local function Plural(count, word)
     return count == 1 and word or (word .. "s")
+end
+
+-- The reviews row, identical on both sides: the count, and the
+-- average star rating in parentheses once any review exists.
+local function ReviewsLine(received, points)
+    received = tonumber(received) or 0
+    if received > 0 then
+        return { text = "Reviews received: " .. received ..
+            " (avg " .. string.format("%.1f", (tonumber(points) or 0) / received) .. "/5)",
+            atlas = ConstantsMod.StarAtlasLit }
+    end
+    return { text = "Reviews received: 0", atlas = ConstantsMod.StarAtlasLit }
+end
+
+-- The average gold per ride row: confirmed gold over completed
+-- rides. Always shown, on the same row on both sides: with no
+-- completed rides it reads "No rides yet" instead of inventing
+-- an average or shifting the rows below it.
+local function AverageLine(label, gold, rides)
+    rides = tonumber(rides) or 0
+    if rides > 0 then
+        return { text = label .. " " .. UtilMod.FormatGoldText((tonumber(gold) or 0) / rides),
+            icon = ConstantsMod.Coin01Icon }
+    end
+    return { text = label .. " No rides yet", icon = ConstantsMod.Coin01Icon }
+end
+
+-- The request acceptance rate row, always shown on the same row
+-- on both sides: accepted over requests. With no requests it
+-- reads "No requests yet" instead of dropping out.
+local function AcceptanceLine(accepted, sent)
+    sent = tonumber(sent) or 0
+    if sent > 0 then
+        return { text = "Request acceptance rate: " ..
+            string.format("%d%%", math.floor((tonumber(accepted) or 0) * 100 / sent + 0.5)),
+            icon = ConstantsMod.Note01Icon }
+    end
+    return { text = "Request acceptance rate: No requests yet", icon = ConstantsMod.Note01Icon }
 end
 
 -- Built once from UI:Show() through the addTab closure, which registers
@@ -176,35 +217,23 @@ function UI:RefreshStats()
     local driver = stats.driver or {}
     local rider = stats.rider or {}
     local faction = UtilMod.Faction()
-    -- The bundled portal fronts the driver's "Accepted portals" row:
-    -- the same art as the Offer Rides tab icon and the minimap button.
-    -- Driver column rows. Every stat row carries its own icon:
-    -- the bundled portal for portal counts, the coin for gold, the
-    -- bundled star for reviews, the conjured-food icon for Muber Eats.
+    -- Driver column rows: the matched block, in the same order with
+    -- the same icons as the rider column. The bundled portal art
+    -- fronts both rides rows; the verbs distinguish the
+    -- perspective.
     local driverLines = {
-        { text = "Accepted portals: " .. StatsCount(driver.portals), icon = ConstantsMod.HeaderIcon },
+        { text = "Rides given: " .. StatsCount(driver.portals),
+            icon = ConstantsMod.HeaderIcon },
         { text = "Gold earned: " .. UtilMod.FormatGoldText(driver.gold),
             icon = ConstantsMod.CoinIcon },
     }
-    -- Average price earned: confirmed gold over accepted portals. A
-    -- driver with no accepted portals has no average to show.
-    local portalsDone = tonumber(driver.portals) or 0
-    if portalsDone > 0 then
-        driverLines[#driverLines + 1] = {
-            text = "Average price earned: " .. UtilMod.FormatGoldText((tonumber(driver.gold) or 0) / portalsDone),
-            icon = ConstantsMod.Coin01Icon,
-        }
-    end
-    local reviews = tonumber(driver.reviewsReceived) or 0
-    if reviews > 0 then
-        local average = (tonumber(driver.reviewPoints) or 0) / reviews
-        driverLines[#driverLines + 1] = { text = "Reviews received: " .. reviews ..
-            " (avg " .. string.format("%.1f", average) .. "/5)", atlas = ConstantsMod.StarAtlasLit }
-    else
-        driverLines[#driverLines + 1] = { text = "Reviews received: 0", atlas = ConstantsMod.StarAtlasLit }
-    end
-    driverLines[#driverLines + 1] = { text = "Muber Eats provided: " .. StatsCount(driver.muberEats),
+    driverLines[#driverLines + 1] = AverageLine("Average gold earned per ride:", driver.gold, driver.portals)
+    driverLines[#driverLines + 1] = ReviewsLine(driver.reviewsReceived, driver.reviewPoints)
+    driverLines[#driverLines + 1] = { text = "Muber Eats served: " .. StatsCount(driver.muberEats),
         icon = ConstantsMod.MuberEatsIcons.Food }
+    driverLines[#driverLines + 1] = { text = "Requests received: " .. StatsCount(driver.requestsReceived),
+        icon = ConstantsMod.RequestIcon }
+    driverLines[#driverLines + 1] = AcceptanceLine(driver.portals, driver.requestsReceived)
     -- The per-city table: every city of the player's own faction, always
     -- shown (a zero row is a stat too), each with the city portal icon.
     if faction then
@@ -223,39 +252,22 @@ function UI:RefreshStats()
         end
     end
 
-    -- Rider column rows. Requests ride the sealed-letter icon, acceptances the
-    -- green checkmark (the same atlas the minimap badge wears for an
-    -- accepted ride), gold the coin, Muber Eats the conjured-food icon.
-    -- Acceptance rate: accepted requests over requests sent. No requests
-    -- yet means no rate to show.
-    local sent = tonumber(rider.requests) or 0
-    local accepted = tonumber(rider.accepted) or 0
-    -- Reviews received leads the rider column, mirroring the driver
-    -- line: the rider average from the rider review counters.
-    local riderReviews = tonumber(rider.reviewsReceived) or 0
-    local riderReviewLine
-    if riderReviews > 0 then
-        local average = (tonumber(rider.reviewPoints) or 0) / riderReviews
-        riderReviewLine = { text = "Reviews received: " .. riderReviews ..
-            " (avg " .. string.format("%.1f", average) .. "/5)", atlas = ConstantsMod.StarAtlasLit }
-    else
-        riderReviewLine = { text = "Reviews received: 0", atlas = ConstantsMod.StarAtlasLit }
-    end
+    -- Rider column rows, in the same order with the same icons as
+    -- the driver column. The verbs distinguish the perspective:
+    -- requests sent against requests received.
     local riderLines = {
-        riderReviewLine,
-        { text = "Requests sent: " .. StatsCount(rider.requests), icon = ConstantsMod.RequestIcon },
-        { text = "Accepted: " .. StatsCount(rider.accepted),
-            atlas = ConstantsMod.MinimapLayout.AcceptedAtlas, color = { 0.4, 1, 0.4, 1 } },
+        { text = "Rides taken: " .. StatsCount(rider.accepted),
+            icon = ConstantsMod.HeaderIcon },
         { text = "Gold spent: " .. UtilMod.FormatGoldText(rider.gold),
             icon = ConstantsMod.CoinIcon },
-        { text = "Muber Eats requested: " .. StatsCount(rider.muberEatsRequested),
-            icon = ConstantsMod.MuberEatsIcons.Food },
     }
-    if sent > 0 then
-        table.insert(riderLines, 3, { text = "Acceptance rate: " ..
-            string.format("%d%%", math.floor(accepted * 100 / sent + 0.5)),
-            icon = ConstantsMod.Note01Icon })
-    end
+    riderLines[#riderLines + 1] = AverageLine("Average gold spent per ride:", rider.gold, rider.accepted)
+    riderLines[#riderLines + 1] = ReviewsLine(rider.reviewsReceived, rider.reviewPoints)
+    riderLines[#riderLines + 1] = { text = "Muber Eats requested: " .. StatsCount(rider.muberEatsRequested),
+        icon = ConstantsMod.MuberEatsIcons.Food }
+    riderLines[#riderLines + 1] = { text = "Requests sent: " .. StatsCount(rider.requests),
+        icon = ConstantsMod.RequestIcon }
+    riderLines[#riderLines + 1] = AcceptanceLine(rider.accepted, rider.requests)
     if faction then
         table.insert(riderLines, #riderLines + 1, { text = "Per city:" })
         for _, portal in ipairs(ConstantsMod.Portals) do
@@ -319,9 +331,9 @@ function UI:RefreshStats()
                         else
                             icon:Hide()
                         end
-                        -- Per-line tint (the accepted checkmark) on the
-                        -- atlas art; texture rows reset to white so a
-                        -- pooled icon never keeps a previous tint.
+                        -- Per-line tint on the atlas art; texture rows
+                        -- reset to white so a pooled icon never keeps
+                        -- a previous tint.
                         if line.color then
                             icon:SetVertexColor(line.color[1], line.color[2], line.color[3], line.color[4] or 1)
                         else

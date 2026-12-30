@@ -219,9 +219,9 @@ NS.MuberEatsIcons = {
 NS.CoinIcon = "Interface\\Icons\\Inv_misc_coin_02"
 
 -- The coin_01 sibling (FileDataID 133784), fronting the Statistics
--- average-price row so it reads as a different coin from the gold
--- earned and gold spent rows. Verified present in the Forever
--- interface files; UI-only art, the wire never reads it.
+-- average-gold-per-ride rows so it reads as a different coin from
+-- the gold earned and gold spent rows. Verified present in the
+-- Forever interface files; UI-only art, the wire never reads it.
 NS.Coin01Icon = "Interface\\Icons\\inv_misc_coin_01"
 
 -- The driver note row's icon, fronting the note label (FileDataID 134330).
@@ -376,6 +376,7 @@ NS.Defaults = {
         driver = {
             portals = 0,          -- accepted incoming bookings
             gold = 0,             -- confirmed earnings
+            requestsReceived = 0, -- requests that became incoming records
             reviewsReceived = 0,  -- count of star reviews received
             reviewPoints = 0,     -- sum of the star ratings behind the count
             muberEats = 0,        -- bookings that carried food/water

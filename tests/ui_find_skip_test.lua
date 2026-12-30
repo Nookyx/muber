@@ -89,7 +89,7 @@ T.test("Skip is local only: no stats change and no review sent", function()
     T.clean(world)
 end)
 
-T.test("the Stats rider column leads with the reviews line", function()
+T.test("the Stats rider reviews line sits on the row matched with the driver column", function()
     local world = T.newWorld()
     local rider = world:addClient("B")
     T.settle(world)
@@ -99,9 +99,10 @@ T.test("the Stats rider column leads with the reviews line", function()
     ui:SelectTab("stats")
     ui:Refresh()
 
-    T.eq(ui.statsLines.rider[1].text, "Reviews received: 2 (avg 4.5/5)", "the rider reviews line leads the column")
-    T.eq(ui.statsLines.rider[2].text:find("Requests sent", 1, true) and true or false, true,
-        "the requests row follows the reviews line")
+    T.eq(ui.statsLines.rider[1].text, "Rides taken: 0", "the rides row leads the rider column")
+    T.eq(ui.statsLines.rider[4].text, "Reviews received: 2 (avg 4.5/5)", "the rider reviews line sits on the matched row")
+    T.eq(ui.statsLines.rider[6].text:find("Requests sent", 1, true) and true or false, true,
+        "the requests row follows the matched block")
     T.clean(world)
 end)
 
@@ -113,6 +114,6 @@ T.test("the rider reviews line shows zero without reviews", function()
     ui:SelectTab("stats")
     ui:Refresh()
 
-    T.eq(ui.statsLines.rider[1].text, "Reviews received: 0", "no reviews reads as zero")
+    T.eq(ui.statsLines.rider[4].text, "Reviews received: 0", "no reviews reads as zero")
     T.clean(world)
 end)

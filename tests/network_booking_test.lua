@@ -222,18 +222,22 @@ T.test("driver counters track accepted bookings and confirmed gold", function()
     local driverStats = driver.env.MuberDB.stats.driver
     T.eq(driverStats.portals, 0, "counters start at zero")
     T.eq(driverStats.gold, 0)
+    T.eq(driverStats.requestsReceived, 0, "the requests-received counter starts at zero")
 
     local driverServices = driver.env.Muber.Services
     T.ok(driverServices.SetOnline(true))
     T.settle(world)
     T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
-    -- A pending request is not yet an accepted portal.
+    -- A pending request is not yet an accepted portal, but it did
+    -- become an incoming record, so it counts as received.
     T.eq(driverStats.portals, 0, "a pending request does not count")
+    T.eq(driverStats.requestsReceived, 1, "an incoming request counts as received")
 
     T.ok(driverServices.ReplyToRequest(1, true))
     T.settle(world)
     T.eq(driverStats.portals, 1, "an accepted booking counts as a portal")
+    T.eq(driverStats.requestsReceived, 1, "accepting does not recount the request")
     T.eq(driverStats.perCity.SW.portals, 1, "the accepted portal counts for its city")
     T.eq(driverStats.gold, 0, "no gold before the payment lands")
 

@@ -102,7 +102,7 @@ local function seedDatabase()
         },
         stats = {
             driver = {
-                portals = 12, gold = 34, reviewsReceived = 3, reviewPoints = 13, muberEats = 5,
+                portals = 12, gold = 34, requestsReceived = 16, reviewsReceived = 3, reviewPoints = 13, muberEats = 5,
                 perCity = {
                     ORG = { portals = 5, gold = 14 },
                     UC = { portals = 4, gold = 12 },
@@ -111,6 +111,7 @@ local function seedDatabase()
             },
             rider = {
                 requests = 4, accepted = 2, gold = 9, muberEatsRequested = 3,
+                reviewsReceived = 2, reviewPoints = 9,
                 perCity = {
                     ORG = { requests = 2, accepted = 1, gold = 4 },
                     UC = { requests = 1, accepted = 1, gold = 3 },

@@ -20,7 +20,7 @@ end
 -- so a corrupt save can never feed the Stats tab. Runs on every Initialize,
 -- old saves included; the field lists mirror NS.Defaults.stats.
 local StatsShape = {
-    driver = { counters = { "portals", "gold", "reviewsReceived", "reviewPoints", "muberEats" }, cityFields = { "portals", "gold" } },
+    driver = { counters = { "portals", "gold", "requestsReceived", "reviewsReceived", "reviewPoints", "muberEats" }, cityFields = { "portals", "gold" } },
     rider = { counters = { "requests", "accepted", "gold", "muberEatsRequested", "reviewsReceived", "reviewPoints" }, cityFields = { "requests", "accepted", "gold" } },
 }
 

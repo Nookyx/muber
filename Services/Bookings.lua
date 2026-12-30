@@ -325,6 +325,11 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
         status = "New", transport = requestTransport or "ADDON", created = now,
         runeHoldUntil = PortalServicesMod.RunePaused() and (now + ConstantsMod.RuneHoldSeconds) or nil,
     })
+    -- Count only requests that became incoming records: the gates,
+    -- duplicate and rate-limit returns above excluded them, so the
+    -- acceptance rate is over requests the driver could act on.
+    -- No portal code: the per-city table is unchanged.
+    PortalServicesMod.BumpStats("driver", "requestsReceived", nil)
     TrimRequests()
     UtilMod.Print("Portal request: " .. UtilMod.ShortName(sender) .. " → " .. portal.name .. " (pays " .. UtilMod.FormatGold(price) .. "g).")
     SoundsMod.PlayRequestSound()

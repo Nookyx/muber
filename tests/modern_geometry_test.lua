@@ -7,10 +7,12 @@ local T, H = ...
 
 T.test("Modern Stats Per-city subheaders start at the divider x", function()
     local world = T.newWorld()
+    -- The derived rows always show, so the subheader sits at row 8
+    -- in both columns regardless of activity.
     local _, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("stats")
-    T.eq(ui.statsLines.driver[5].points[1][4], 20, "driver Per-city subheader aligns with the divider")
-    T.eq(ui.statsLines.rider[6].points[1][4], 640, "rider Per-city subheader aligns with the divider")
+    T.eq(ui.statsLines.driver[8].points[1][4], 20, "driver Per-city subheader aligns with the divider")
+    T.eq(ui.statsLines.rider[8].points[1][4], 640, "rider Per-city subheader aligns with the divider")
     T.clean(world)
 end)
 
