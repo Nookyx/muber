@@ -104,6 +104,25 @@ T.test("unknown commands fall back to help", function()
     T.clean(world)
 end)
 
+T.test("/muber debug prints the installed version and presence state", function()
+    -- Bug reports need the version the player is running and the
+    -- presence state; both must be in the report itself, not only
+    -- in Settings or /muber status.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    client.env.SlashCmdList.MUBER("debug")
+    local versionLines = textsContaining(world, "Muber version:")
+    T.ok(#versionLines == 1, "debug prints one version line")
+    T.ok(versionLines[1]:find(client.env.Muber.Constants.Version, 1, true), "the version line carries the installed version")
+    T.ok(versionLines[1]:find(client.env.Muber.Constants.ProtocolVersion, 1, true), "the version line carries the protocol version")
+    local presenceLines = textsContaining(world, "presence")
+    T.ok(#presenceLines >= 1, "debug prints the presence state")
+    T.ok(#textsContaining(world, "Valid incoming Muber packets") == 1, "debug prints the valid-packet count")
+    T.ok(#textsContaining(world, "Network channel:") == 0, "no duplicate network-channel line beside Transport diagnostics")
+    T.clean(world)
+end)
+
 T.test("/muber debug shows the region next to the realm identity", function()
     -- Forever has no realm: the identity line must say so and carry the
     -- region (GetCurrentRegionName) instead of a surname-as-realm value.

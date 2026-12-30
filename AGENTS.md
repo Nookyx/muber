@@ -309,6 +309,37 @@ the local-file tools default to the first install found - retail - so pass
 - Gate methodology prior art (offline checks, negative tests, stub harness):
   see `.agents/skills/muber-addon-workflow/references/testing-gates.md`.
 
+## Diagnostics upkeep and housekeeping
+
+- `/muber debug` (`Commands.Debug`, with `Core/Net/Diagnostics.lua` reports)
+  is the single diagnostic report, shared by the Settings Diagnostics Debug
+  button. Its first line always carries the installed version and protocol
+  version: a bug report without them cannot be matched to a build.
+- Trigger test (upkeep): a debug surface is required only when the
+  feature adds at least one of: a new wire kind or field; new `NS.State`
+  or `MuberDB` state; a background timer, retry, back-off, pause or
+  throttle; new channel or whisper traffic; or a failure, threshold,
+  queue or eviction the UI does not already surface. Presentational work
+  (layout, copy, color, sorting or filtering data already visible, input
+  with immediate visible feedback) needs no debug line and no record of
+  the decision: no line is the default.
+- When a trigger applies, decide the surface at spec or tracker-row
+  time and land it with the feature, via a pure-read
+  `StatusText`/`DebugText`/`Report*` function on its own module, with a
+  test pinning the printed line. Never store secret values in the report;
+  report verdicts and counts instead. Do not add placeholder lines or
+  counters ahead of the feature that feeds them, and revisit the decision
+  in the same change if the design changes.
+- Housekeeping (removing or changing functionality): audit the report in
+  the same change. Delete lines, counters and ring buffers that only the
+  removed behaviour fed, update lines whose meaning changed, and remove
+  orphaned `NS.State` counters and `Core/Database.lua` defaults. No line
+  may print the same fact twice, and no counter may survive its feature.
+  Update every place that enumerates the report's contents (the Settings
+  Debug tooltip, `docs/VERIFICATION.md` expectations) in the same change.
+- Both directions are one commit with both gates. `tools/check.lua` fails
+  when `Commands.Debug` stops printing the version line.
+
 ## Process tiers
 
 Work falls into two tiers; no tier skips the release, both gates, or a
@@ -317,11 +348,14 @@ Work falls into two tiers; no tier skips the release, both gates, or a
 - **Tier 1 (layout, copy, color, geometry):** behavior tests or none,
   both gates (`tools/check.lua`, `tests/run.lua`), a changelog line, and
   one playtest line. Tier 1 rows batch into the next release instead of
-  each taking a release of its own.
+  each taking a release of its own. Tier 1 needs a debug surface only
+  when a trigger in the Diagnostics section applies.
 - **Tier 2 (wire, saved variables, network, behavior):** the full
   process: failing test first for bug fixes, a test for every new
   behavior, both gates after each row, one Conventional Commits commit
-  per row, and in-game proof where the harness cannot decide.
+  per row, and in-game proof where the harness cannot decide. When a
+  debug trigger applies, the `/muber debug` surface is decided before the
+  first commit and lands with the feature.
 
 Verification is batched by proof shape, not by ticket: single-client UI
 checks, two-client flows, and negative tests each get one pass per

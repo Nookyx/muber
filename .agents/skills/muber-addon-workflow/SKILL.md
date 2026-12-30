@@ -46,18 +46,27 @@ repository root.
   behavior, and timing quirks are the classic misses). Never call a UI or
   network change done before it has been seen working in game.
 
-## 4. A fix round
+## 4. A change round (fix or new feature)
 
-1. Reproduce the finding as a failing test against today's code. If no test
-   can fail, it is not a bug yet - say so.
+0. Apply the trigger test in `AGENTS.md` §Diagnostics upkeep and
+   housekeeping before coding: only when the change hits a trigger (new
+   wire kind, new state, timer/retry/back-off, new traffic, or a failure
+   the UI does not surface) settle the `/muber debug` surface in the spec
+   or tracker row first. Presentational work needs no decision or record.
+1. For a bug fix, reproduce the finding as a failing test against today's
+   code. If no test can fail, it is not a bug yet - say so.
 2. Grep every helper and API you plan to call before writing it; confirm it
    exists in the fake and in the real API surface.
-3. Make the fix minimal and local. Do not fix adjacent things in the same
+3. Make the change minimal and local. Do not fix adjacent things in the same
    change.
-4. Run `lua5.1 tools/check.lua` and the affected tests; then the full suite.
-5. If the change alters player-visible behavior, update `CHANGELOG.md` under
+4. Audit `/muber debug` in both directions, per `AGENTS.md`
+   §Diagnostics upkeep and housekeeping: add a surface when a trigger
+   applies, and delete or update any line or counter the change removes,
+   changes, or feeds. Pin the result with a test.
+5. Run `lua5.1 tools/check.lua` and the affected tests; then the full suite.
+6. If the change alters player-visible behavior, update `CHANGELOG.md` under
    the next version heading.
-6. Summarize: what changed, what the failing test now proves, and what still
+7. Summarize: what changed, what the failing test now proves, and what still
    needs in-game verification.
 
 ## 5. In-game proof (the maintainer)

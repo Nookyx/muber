@@ -11,6 +11,7 @@ local ServicesMod = NS.Mod("Services.PortalServices")
 local DiagnosticsMod = NS.Mod("Core.Net.Diagnostics")
 local DiscoveryMod = NS.Mod("Core.Net.Discovery")
 local TransportMod = NS.Mod("Core.Net.Transport")
+local PresenceMod = NS.Mod("Core.Net.Presence")
 local ChannelMod = NS.Mod("Core.Net.Channel")
 local UIMod = NS.Mod("UI.MainFrame")
 local MinimapMod = NS.Mod("UI.MinimapButton")
@@ -57,13 +58,19 @@ end
 -- Diagnostics Debug button.
 function Commands.Debug()
     ChannelMod.RefreshChannel()
+    -- First line: bug reports are useless without knowing which build
+    -- and wire layout the player is running.
+    UtilMod.Print("Muber version: " .. tostring(ConstantsMod.Version)
+        .. " (protocol " .. tostring(ConstantsMod.ProtocolVersion) .. ")")
     UtilMod.Print("Realm identity: " .. tostring(UtilMod.RealmName() or "hidden by client")
         .. "; region: " .. tostring(UtilMod.RegionName() or "unknown")
         .. "; faction: " .. tostring(UtilMod.Faction()))
-    UtilMod.Print("Network channel: " .. tostring(NS.NetworkChannel) .. "; local channel ID: " .. tostring(TransportMod.channelID))
     UtilMod.Print("Automatic discovery: " .. DiscoveryMod.StatusText())
-    UtilMod.Print("Outgoing addon messaging restriction flag (diagnostic only): " .. tostring(TransportMod.RestrictionFlag()))
+    UtilMod.Print("Presence: " .. PresenceMod.StatusText())
+    -- Channel, channel ID, restriction flag and the rest live in
+    -- Transport.DebugText alone; the old standalone lines duplicated it.
     UtilMod.Print("Transport diagnostics: " .. TransportMod.DebugText())
+    UtilMod.Print("Valid incoming Muber packets this session: " .. tostring(NS.State.validAddonMessages or 0))
     DiagnosticsMod.ReportInbound()
     DiagnosticsMod.ReportRequestLists()
     -- The secret not-found counters belong here too, not only in

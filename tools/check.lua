@@ -968,6 +968,29 @@ do
 end
 
 -- ---------------------------------------------------------------------------
+-- 18. Debug report version line: Commands.Debug must print the installed
+-- version (AGENTS.md §Diagnostics upkeep and housekeeping). A bug report
+-- without the version cannot be matched to a build, and the regression
+-- is invisible to the harness, so gate the decidable form by text.
+-- ---------------------------------------------------------------------------
+
+do
+    local fh = io.open(rootDir .. "/Core/Commands.lua", "r")
+    if not fh then
+        fail("debug version-line check cannot open Core/Commands.lua")
+    else
+        local source = fh:read("*a")
+        fh:close()
+        if not source:find("Muber version:", 1, true) then
+            fail("Core/Commands.lua: Commands.Debug no longer prints the 'Muber version:' line")
+        end
+        if not source:find("ConstantsMod.Version", 1, true) then
+            fail("Core/Commands.lua: the debug report no longer prints ConstantsMod.Version")
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------
 -- Report
 -- ---------------------------------------------------------------------------
 
@@ -1005,5 +1028,6 @@ print("  provenance ban: ok")
 print("  verification table: ok")
 print("  verification sections: ok")
 print("  changelog layout: ok")
+print("  debug version line: ok")
 print("All checks passed.")
 os.exit(0)

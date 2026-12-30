@@ -95,7 +95,10 @@ never grow over time.
 - One logical change per commit, Conventional Commits subjects per
   `AGENTS.md` §Git rules.
 - Bug fixes follow `muber-addon-workflow`: failing test first, then the
-  fix, then green gates. New behavior gets a test.
+  fix, then green gates. New behavior gets a test; when a debug trigger
+  applies, its `/muber debug` surface is decided before coding per
+  `muber-addon-workflow` §4 step 0, recorded in the decision log when
+  decided unattended.
 - Scope discipline: complete exactly the requested task. Out-of-scope
   problems found along the way get filed as MUB tickets (`muber-issues`)
   and left unfixed, unless they directly block the task.

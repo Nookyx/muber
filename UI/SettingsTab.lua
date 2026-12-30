@@ -249,7 +249,7 @@ function UI:BuildSettingsTab(addTab)
         "Show the slash-command help in chat: window, connect, pricing, scan, peers and status commands.")
     -- 8px right of Help (130 + 80), same row and height as its neighbours.
     self.debugButton = CreateButton(settings, "Debug", 218, y, 80, 26, function() NS.Mod("Core.Commands").Debug() end,
-        "Print the diagnostic report in chat: realm and region, network channel, discovery, messaging restriction and transport counters. The same report as /muber debug.")
+        "Print the diagnostic report in chat: version, realm and region, discovery, presence and transport counters. The same report as /muber debug.")
 
     -- The installed version first, directly under the Diagnostics
     -- buttons, then the grey presence explanation below it. The

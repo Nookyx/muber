@@ -77,13 +77,18 @@ The overview lives in `docs/specs/README.md`; the code rules live in
   `docs/specs/MUB-<id>-<topic>.md`. The spec is self-contained: requirement,
   grounded current behavior with file and line references, root cause once
   confirmed, design (decided, or options with a recommendation and a rate),
-  test plan, gates. Implementation must not require re-analyzing the project.
+  test plan, gates. When a debug trigger applies (see `AGENTS.md`
+  §Diagnostics upkeep and housekeeping), the spec also carries a debug
+  plan: what `/muber debug` will show, plus any housekeeping for lines
+  whose feature is removed or changed. No trigger means no debug plan:
+  no line is the default. Implementation must not require re-analyzing
+  the project.
 - Link the spec from the tracker row's Spec column.
 - Untriggered issues (a known small fix, a quick feature, a user-specified
   cosmetic tweak) need no spec file; the tracker row carries the minimum
-  design facts needed to confirm the fix in game. That escape hatch applies
-  only when no trigger applies; it is never a home for a triggered issue's
-  analysis.
+  design facts needed to confirm the fix in game, plus a debug plan only
+  when a debug trigger applies. That escape hatch applies only when no
+  trigger applies; it is never a home for a triggered issue's analysis.
 - `KNOWLEDGE.md` and `docs/DECISIONS.md` are not spec substitutes: durable
   facts move to KNOWLEDGE.md at close time (§3) and unattended decisions log
   in DECISIONS.md, but a triggered issue still gets its spec as the analysis
