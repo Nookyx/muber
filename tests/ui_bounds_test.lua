@@ -303,6 +303,28 @@ T.test("bounds: a pending request row star pair stays inside its row and clear o
     T.clean(world)
 end)
 
+T.test("bounds: a worst-case accepted row star pair stays inside its row and clear of the answer buttons", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    -- Longest name and the full Accepted button set; eats text is
+    -- covered arithmetically, since the harness counts colour
+    -- codes as glyphs and inflates the measured label.
+    client.env.MuberDB.incoming = {
+        { rider = "Threlvastrin Dunquorathen", portalCode = "TB", price = 9.99,
+          status = "Accepted", rating = "4.5", ratingCount = 2, created = 0 },
+    }
+    ui:SelectTab("portals")
+    T.ok(ui.requestRows[1].ratingIcon and ui.requestRows[1].cancel and ui.requestRows[1].complete
+        and ui.requestRows[1].rate, "the worst-case row carries the star pair and the answer buttons")
+    assertDisjoint({ ui.requestRows[1].ratingIcon, ui.requestRows[1].cancel,
+        ui.requestRows[1].complete, ui.requestRows[1].rate }, "worst-case accepted row star / answer buttons")
+    assertWithin({ ui.requestRows[1].ratingIcon, ui.requestRows[1].cancel,
+        ui.requestRows[1].complete, ui.requestRows[1].rate }, ui.requestRows[1], "worst-case accepted row star / answer buttons")
+    T.clean(world)
+end)
+
 T.test("bounds: a Find driver name button stays inside its row and clear of the portal cells and favorite toggle", function()
     -- The name button is the only right-click hit area on a Find row:
     -- it covers the name column only, so it must not reach the portal

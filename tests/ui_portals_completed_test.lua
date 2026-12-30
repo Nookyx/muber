@@ -168,42 +168,86 @@ T.test("without MenuUtil the inline stars rate the row's record", function()
     T.clean(world)
 end)
 
-T.test("the rating suffix shows on pending and accepted rows only", function()
+T.test("the star pair shows on pending, accepted and completed rows", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
     injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "New", { rating = "4.5", ratingCount = 2 })
     injectRequest(driver.env.MuberDB, "Test B", "IF", 2, "Accepted", { rating = "3.0", ratingCount = 1 })
+    injectRequest(driver.env.MuberDB, "Test B", "UC", 1, "Completed", { rating = "2.5", ratingCount = 3 })
     injectRequest(driver.env.MuberDB, "Test B", "SW", 1, "New")
     ui:Refresh()
 
-    -- Display order is Accepted first, then Pending, regardless of
-    -- injection order.
-    T.eq(ui.requestRows[1].label.text:find("3.0/5", 1, true) and true or false, true,
-        "the accepted row shows the rating suffix")
-    T.eq(ui.requestRows[2].label.text:find("4.5/5", 1, true) and true or false, false,
-        "the pending row carries its rating in the star pair, not the label")
-    T.eq(ui.requestRows[3].label.text:find("/5", 1, true) and true or false, false,
-        "an unrated request shows no suffix")
+    -- Display order is Accepted, Completed, then Pending.
+    local accepted, completed, pending, unrated = ui.requestRows[1], ui.requestRows[2], ui.requestRows[3], ui.requestRows[4]
+    for _, row in ipairs({ accepted, completed, pending, unrated }) do
+        T.ok(row.ratingIcon and row.ratingText, "every kind carries a star pair")
+        T.eq(row.ratingIcon.width, 12, "the star pair uses the 12px star")
+        T.eq(row.ratingIcon.height, 12, "the star pair uses the 12px star")
+        T.eq(row.ratingIcon.shown, true, "every kind shows its star")
+        T.eq(row.label.text:find("/5", 1, true) and true or false, false,
+            "the label carries no rating suffix on any kind")
+    end
+    T.eq(accepted.ratingText.text, "3.0/5", "the accepted row shows the one-decimal average")
+    T.eq(completed.ratingText.text, "2.5/5", "the completed row shows the one-decimal average")
+    T.eq(pending.ratingText.text, "4.5/5", "the pending row shows the one-decimal average")
+    T.eq(unrated.ratingText.text, "No rating", "the unrated pending row explains the missing rating")
+    T.eq(unrated.ratingIcon.atlas, driver.env.Muber.Constants.StarAtlasUnlit, "an unrated rider gets the dimmed star")
+    T.eq(accepted.cancel.points[1][2], accepted.ratingText, "Cancel chains past the star pair")
+    T.eq(completed.rate.points[1][2], completed.ratingText, "Rate chains past the star pair")
+    T.eq(pending.accept.points[1][2], pending.ratingText, "Accept chains past the star pair")
     T.clean(world)
 end)
 
-T.test("pending rows show the rider average as a star pair like the Find rating column", function()
+T.test("a rated accepted row blends the average with the rating just given", function()
+    local world = T.newWorld()
+    local driver, rider, ui = openDriver(world)
+    injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "Accepted",
+        { rating = "4.5", ratingCount = 2, reviewed = true, givenRating = 5 })
+    injectRequest(driver.env.MuberDB, "Test B", "IF", 2, "Accepted",
+        { reviewed = true, givenRating = 3 })
+    injectRequest(driver.env.MuberDB, "Test B", "UC", 1, "Accepted",
+        { rating = "3.0", ratingCount = 1, reviewed = true })
+    ui:Refresh()
+
+    T.eq(ui.requestRows[1].ratingText.text, "4.5/5 - Rated 5/5",
+        "the blend keeps the decimal average and the integer rating given")
+    T.eq(ui.requestRows[1].ratingIcon.atlas, driver.env.Muber.Constants.StarAtlasLit,
+        "a rated row keeps the lit star")
+    T.eq(ui.requestRows[2].ratingText.text, "Rated 3/5",
+        "a rating without a prior average shows only the rating given")
+    T.eq(ui.requestRows[3].ratingText.text, "3.0/5",
+        "a rated record without a stored given rating falls back to the average")
+    T.clean(world)
+end)
+
+T.test("the star pair tooltip names the average, the missing rating, and the rating given", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
     injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "New", { rating = "4.5", ratingCount = 2 })
     injectRequest(driver.env.MuberDB, "Test B", "IF", 2, "New")
-    injectRequest(driver.env.MuberDB, "Test B", "UC", 1, "Accepted", { rating = "3.0", ratingCount = 1 })
+    injectRequest(driver.env.MuberDB, "Test B", "UC", 1, "Accepted",
+        { rating = "4.5", ratingCount = 2, reviewed = true, givenRating = 5 })
+    injectRequest(driver.env.MuberDB, "Test B", "TB", 1, "Accepted",
+        { reviewed = true, givenRating = 4 })
     ui:Refresh()
 
-    -- Accepted first, then pending in record order.
-    local rated, unrated, accepted = ui.requestRows[2], ui.requestRows[3], ui.requestRows[1]
-    T.ok(rated.ratingIcon and rated.ratingText, "a pending row carries a star pair")
-    T.eq(rated.ratingIcon.shown, true, "the rated pending row shows its star")
-    T.eq(rated.ratingIcon.atlas, driver.env.Muber.Constants.StarAtlasLit, "a rated rider gets the lit star")
-    T.eq(rated.ratingText.text, "4.5/5", "the rated pending row shows the one-decimal average")
-    T.eq(unrated.ratingIcon.shown, true, "the unrated pending row still shows its star")
-    T.eq(unrated.ratingIcon.atlas, driver.env.Muber.Constants.StarAtlasUnlit, "an unrated rider gets the dimmed star")
-    T.eq(unrated.ratingText.text, "No rating", "the unrated pending row explains the missing rating")
-    T.eq(accepted.ratingIcon.shown, false, "accepted rows keep the label suffix, not the star pair")
+    -- Accepted first, then Pending.
+    local rated, ratedNoAverage, pending, unrated = ui.requestRows[1], ui.requestRows[2], ui.requestRows[3], ui.requestRows[4]
+    T.ok(pending.ratingHover, "the star pair carries a hover region")
+    T.eq(pending.ratingHover.points[1][2], pending.label, "the hover region spans the star pair after the label")
+    pending.ratingHover:RunScript("OnEnter")
+    T.ok((driver.env.GameTooltip.text or ""):find("average rating from previous rides", 1, true),
+        "the average tooltip names the average")
+    unrated.ratingHover:RunScript("OnEnter")
+    T.ok((driver.env.GameTooltip.text or ""):find("has not been rated yet", 1, true),
+        "the missing-rating tooltip says so")
+    rated.ratingHover:RunScript("OnEnter")
+    T.ok((driver.env.GameTooltip.text or ""):find("You rated this rider 5/5", 1, true),
+        "the rated tooltip names the rating given")
+    T.ok((driver.env.GameTooltip.text or ""):find("was 4.5/5", 1, true),
+        "the rated tooltip keeps the request-time average")
+    ratedNoAverage.ratingHover:RunScript("OnEnter")
+    T.eq(driver.env.GameTooltip.text, "You rated this rider 4/5.",
+        "the rated tooltip without an average names only the rating given")
     T.clean(world)
 end)

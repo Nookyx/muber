@@ -1453,10 +1453,11 @@ function Bookings.SendRiderReview(request, rating)
     if (request.status ~= "Accepted" and request.status ~= "Completed") or request.reviewed or request.reviewSkipped then return false end
     local fields = { "T", ConstantsMod.ProtocolVersion, tostring(rating), UtilMod.FactionCode() }
     local sent = TransportMod.SendWhisper(request.rider, fields, "riderReview:" .. UtilMod.NameKey(request.rider), function()
-        -- Gate only: request.rating carries the rider's request-time
-        -- average, which the Offer Rides row displays; storing the
-        -- rating just given here would overwrite that average.
+        -- Gate plus display: request.rating carries the rider's
+        -- request-time average, so the rating just given is stored
+        -- separately as givenRating for the row's blend display.
         request.reviewed = true
+        request.givenRating = rating
         UtilMod.Print("Rating sent to " .. UtilMod.ShortName(request.rider) .. ".")
         NS.Mod("UI.MainFrame"):Refresh()
     end, function(reason)

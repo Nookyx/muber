@@ -83,21 +83,25 @@ local function CreateRequestRow(scrollChild, index)
     -- well before the destination and price text. Created before
     -- the answer buttons
     -- so they stay on top of it if a measurement ever overshoots.
-    -- The rider's request-time average as a star pair on pending
-    -- rows only, mirroring the Find rating column: a lit star beside
-    -- the one-decimal average, a dimmed star beside "No rating" when
-    -- the request carried no rating. Chained off the label's right
-    -- edge like the answer buttons, and the pending Accept re-anchors
-    -- past it per refresh. Hidden on accepted and completed rows,
-    -- which keep the label suffix.
+    -- The rider's rating as a star pair after the label, on every
+    -- kind: the request-time average, or the blend with the rating
+    -- just given once the driver rates the rider. Chained off the
+    -- label's right edge like the answer buttons, and the first
+    -- button re-anchors past it per refresh. A transparent hover
+    -- button spans the pair for the tooltip: a Texture takes no
+    -- mouse or scripts, so the tooltip cannot ride on the star.
     rowHolder.ratingIcon = rowHolder:CreateTexture(nil, "ARTWORK")
-    rowHolder.ratingIcon:SetSize(16, 16)
+    rowHolder.ratingIcon:SetSize(12, 12)
     rowHolder.ratingIcon:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
     rowHolder.ratingIcon:Hide()
     rowHolder.ratingText = rowHolder:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     rowHolder.ratingText:SetPoint("LEFT", rowHolder.ratingIcon, "RIGHT", 4, 0)
     rowHolder.ratingText:SetJustifyH("LEFT")
     rowHolder.ratingText:Hide()
+    rowHolder.ratingHover = CreateFrame("Button", nil, rowHolder)
+    rowHolder.ratingHover:SetSize(0, 22)
+    rowHolder.ratingHover:SetPoint("LEFT", rowHolder.label, "RIGHT", 12, 0)
+    rowHolder.ratingHover:Hide()
     rowHolder.nameButton = CreateFrame("Button", nil, rowHolder)
     rowHolder.nameButton:SetSize(0, 22)
     rowHolder.nameButton:SetPoint("LEFT", rowHolder.label, "LEFT", 0, 0)
@@ -311,21 +315,13 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
                 and "  " .. ThemeMod.PositiveCode() .. "Paid|r"
                 or "  " .. ThemeMod.NegativeCode() .. "Unpaid|r"
         end
-        -- The rider's rating average, one decimal only, from the
-        -- request-time fields: absence means unrated, never zero.
-        -- Pending rows carry the rating in the star pair instead,
-        -- mirroring the Find rating column; the label suffix is
-        -- only for the accepted and completed rows.
-        local ratingText = ""
-        local rating = tonumber(request.rating)
-        if kind ~= "pending" and rating and rating > 0 and rating <= 5 then
-            ratingText = "  " .. string.format("%.1f/5", rating)
-        end
+        -- The rider's rating lives in the star pair after the
+        -- label, never in this text.
         -- Mage blue on the rider name, like every other
         -- list name.
         return ThemeMod.MageCode() .. UtilMod.ShortName(request.rider) .. "|r  to " ..
             (portal and portal.name or request.portalCode) .. "  " ..
-            priceText .. muberEatsNote .. totalText .. paymentText .. ratingText
+            priceText .. muberEatsNote .. totalText .. paymentText
     end
 
     -- Section headers pool (three groups at most), like the Find
@@ -394,33 +390,55 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
             row.nameButton:ClearAllPoints()
             row.nameButton:SetPoint("LEFT", row.label, "LEFT", 0, 0)
             row.nameButton:SetSize(MeasureTextWidth(row.nameMeasure, UtilMod.ShortName(request.rider)), 22)
-            -- Pending rows show the rider's request-time average as
-            -- a star pair (the Find rating column): lit with the
-            -- one-decimal average, or dimmed beside "No rating".
-            -- Absence means unrated, never zero. Other kinds keep
-            -- the label suffix and hide the pair.
-            if entry.kind == "pending" then
-                local rating = tonumber(request.rating)
-                local valid = rating and rating > 0 and rating <= 5
-                WidgetsMod.SetStar(row.ratingIcon, valid and true or false)
-                if valid then
-                    local primary = ThemeMod.TextPrimary()
-                    row.ratingText:SetTextColor(primary[1], primary[2], primary[3])
-                    row.ratingText:SetText(string.format("%.1f/5", rating))
+            -- The star pair after the label, on every kind: the
+            -- request-time average (absence means unrated, never
+            -- zero), blended with the rating just given once the
+            -- driver rates the rider. The decimal form is always
+            -- the average, the integer form always the rating given.
+            local average = tonumber(request.rating)
+            local validAverage = average and average > 0 and average <= 5
+            local given = tonumber(request.givenRating)
+            local validGiven = request.reviewed and given
+                and given == math.floor(given) and given >= 1 and given <= 5
+            local ratingTooltip
+            if validGiven then
+                WidgetsMod.SetStar(row.ratingIcon, true)
+                local primary = ThemeMod.TextPrimary()
+                row.ratingText:SetTextColor(primary[1], primary[2], primary[3])
+                if validAverage then
+                    row.ratingText:SetText(string.format("%.1f/5 - Rated %d/5", average, given))
+                    ratingTooltip = string.format(
+                        "You rated this rider %d/5. Their average rating from previous rides, as of this request, was %.1f/5.",
+                        given, average)
                 else
-                    local dim = ThemeMod.DimRGB()
-                    row.ratingText:SetTextColor(dim[1], dim[2], dim[3])
-                    row.ratingText:SetText("No rating")
+                    row.ratingText:SetText(string.format("Rated %d/5", given))
+                    ratingTooltip = string.format("You rated this rider %d/5.", given)
                 end
-                if type(row.ratingText.GetStringWidth) == "function" then
-                    row.ratingText:SetWidth(math.ceil(row.ratingText:GetStringWidth()))
-                end
-                row.ratingIcon:Show()
-                row.ratingText:Show()
+            elseif validAverage then
+                WidgetsMod.SetStar(row.ratingIcon, true)
+                local primary = ThemeMod.TextPrimary()
+                row.ratingText:SetTextColor(primary[1], primary[2], primary[3])
+                row.ratingText:SetText(string.format("%.1f/5", average))
+                ratingTooltip = "This rider's average rating from previous rides, as of this request."
             else
-                row.ratingIcon:Hide()
-                row.ratingText:Hide()
+                WidgetsMod.SetStar(row.ratingIcon, false)
+                local dim = ThemeMod.DimRGB()
+                row.ratingText:SetTextColor(dim[1], dim[2], dim[3])
+                row.ratingText:SetText("No rating")
+                ratingTooltip = "This rider has not been rated yet."
             end
+            local ratingTextWidth = 40
+            if type(row.ratingText.GetStringWidth) == "function" then
+                ratingTextWidth = math.ceil(row.ratingText:GetStringWidth())
+                row.ratingText:SetWidth(ratingTextWidth)
+            end
+            row.ratingIcon:Show()
+            row.ratingText:Show()
+            row.ratingHover:ClearAllPoints()
+            row.ratingHover:SetPoint("LEFT", row.label, "RIGHT", 12, 0)
+            row.ratingHover:SetSize(12 + 4 + ratingTextWidth, 22)
+            SetControlTooltip(row.ratingHover, ratingTooltip)
+            ShowWhenFree(row.ratingHover)
             -- Rate control: the Rate menu when MenuUtil is
             -- available, the inline stars otherwise. Accepted rows
             -- rate from after Complete; Completed rows rate from
@@ -459,6 +477,9 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
                 row.remove:Hide()
                 row.cancel:SetScript("OnClick", SafeClick(function() ServicesMod.CancelIncomingRide(item) end))
                 SetControlTooltip(row.cancel, "Cancel this accepted ride")
+                -- Cancel chains past the star pair, not the label.
+                row.cancel:ClearAllPoints()
+                row.cancel:SetPoint("LEFT", row.ratingText, "RIGHT", 12, 0)
                 ShowWhenFree(row.cancel)
                 row.complete:SetScript("OnClick", SafeClick(function() ServicesMod.CompleteIncomingRide(item) end))
                 SetControlTooltip(row.complete, "Mark this accepted ride complete")
@@ -493,7 +514,7 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
                     row.remove:SetPoint("LEFT", row.rate, "RIGHT", 8, 0)
                     ShowWhenFree(row.remove)
                 end
-                showRatingControls(row.label, 12)
+                showRatingControls(row.ratingText, 12)
             else
                 row.cancel:Hide()
                 row.complete:Hide()
