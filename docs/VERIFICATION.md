@@ -276,6 +276,7 @@ history; this table keeps one outcome line per session.
 | 0.23.0-beta.4 | Partial pass | Addon whisper probes ungrouped and grouped: B->A dropped server-side both ways, A->B received both ways; B direct-whisper initiation confirmed; A invites B. | MUB-156 invite legs outstanding. |
 | 0.23.0-beta.4 | Partial pass | MUB-140, MUB-143, Classic top band, Settings scroll, MUB-156 combat/already-grouped/auto-invite-off, MUB-26 confirmed. | MUB-156 offline-invite failure detection failed; Sec. 2, chime, Sec. 24, trade legs blocked. |
 | 0.23.0-beta.4 | Partial pass | Sec. 2 whisper-verified, already-grouped print, and 2c offline-invite failure detection confirmed. | Chime leg blocked (no B outgoing record); Sec. 24 untested; Invite-button spam tripped the not-found suspect pause (fixed after this pass); party-full legs blocked. |
+| 0.23.0-beta.4 | Partial pass | Invite-button spam retest on the fixed build: repeated offline invites, no suspect warning. | Sec. 24 held by the user, kept awaiting confirmation; party-full legs blocked. |
 | 0.23.0-beta.4 | Pass | Local seed build: Classic title and connection bubble confirmed visible in the top band; first-tab hover still passes under the portrait disc and the portrait icon still shows under the metal border. | Rest of beta.4 still outstanding (see row above). |
 ## 24. Instance pause (MUB-71, pending in-game)
 
@@ -479,11 +480,11 @@ Noken Token. Each leg needs a fresh seeded request.
       line, and the Invite button usable. Manual re-invites correlate
       too. If the failure line arrives as a secret value, the invite
       stays unverified and no button appears.)
-      Known side effect, fixed after this pass: spamming the Invite
-      button printed both "Cannot find player" and "No player named"
-      lines, and the latter tripped the not-found suspect pause.
-      Retest on the fixed build: spam the Invite button three times
-      with the rider offline and confirm no suspect warning appears.
+      Side effect fixed after this pass and retested: spamming the
+      Invite button printed both "Cannot find player" and "No player
+      named" lines, and the latter used to trip the not-found suspect
+      pause. On the fixed build the button was spammed repeatedly
+      with the rider offline and no suspect warning appeared.
 - [ ] Fill the party to 5, accept: full print and rider direct
       whisper, then free a slot and use the Invite button on the
       Accepted row: the invite goes out. Blocked as above. The
