@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.0-beta.6
+
+- Driver and rider ratings are now independent: one side rating the other no longer blocks the other side from rating back on the same ride.
+
 ## 0.23.0-beta.5
 
 - Right-clicking a name on Find, Offer Rides, or Favorites now offers Whisper and Invite, and Invite sends the party invite to that character by their full name. On Find the right-click now works on the mage name only, like the other tabs, instead of the whole row.
