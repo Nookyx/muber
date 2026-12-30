@@ -36,19 +36,23 @@ whispers from B arrive. Never use bare "whisper" for either.
 
 ## 2. Join, presence, and identity
 
-Items 3 and 4 need two clients that see each other's traffic. The
-A->B addon whisper was received ungrouped on 0.23.0-beta.4, but B's
-outgoing addon messages (channel and whisper) are dropped server-side
-and never reach A, so mutual visibility is not possible with B.
+The A->B addon whisper was received ungrouped and grouped on
+0.23.0-beta.4, but B's outgoing addon messages (channel and whisper)
+are dropped server-side and never reach A, so visibility is one-way:
+B hears A directly, A hears B by channel only.
 
 - [x] After load, `/muber status` shows the addon is on the MuberNet channel.
       (confirmed.)
 - [x] `/muber peers` lists self only (no bogus entries).
       (confirmed.)
-- [ ] With client B also loaded, within one heartbeat each client sees the other
-      listed as a **direct client** (addon-whisper-verified), not just a suggestion.
+- [ ] On B, within one heartbeat, A appears listed as a **direct client**
+      (addon-whisper-verified), not just a suggestion.
+- [ ] On A, B appears listed as a direct client (addon-whisper-verified).
+      Blocked: needs a B->A addon whisper, which the trial restriction
+      drops; A sees B by channel hello only.
 - [ ] A third client joining later appears for existing clients without a
-      `/reload` on either side.
+      `/reload` on either side. Needs a third client in the setup (B
+      cannot serve as one: its channel sends are dropped too).
 - [x] `/muber disconnect` removes the client from the network (others drop it
       from peers after the presence timeout); `/muber on` rejoins cleanly.
       (confirmed; re-confirmed on with MUB-21.)
@@ -81,6 +85,12 @@ learnable at 40), so every item below needs a learned portal.
 
 ## 4. Two-client portal flow (A = requester, B = driver)
 
+Blocked as framed: B as driver needs a learned portal. The accept,
+direct-whisper and invite portion is now provable with roles reversed
+(A as driver accepting a seeded incoming request naming Noken Token;
+see section 35); the portal-open legs still need a driver with a
+learned portal.
+
 - [ ] B offers portals ("Start offering" on the Offer Rides tab, at least one
       destination checked, a price set).
 - [ ] A's Request a Ride tab lists B as a driver (via driver-only D
@@ -109,6 +119,9 @@ learnable at 40), so every item below needs a learned portal.
 
 ## 5. Negative tests (driver-only beacons, untrusted senders)
 
+Needs a third client C in the setup; B cannot serve as one (its
+channel sends are dropped server-side and it has no learned portal).
+
 - [ ] Client C (non-Mage / not offering) never appears as a portal driver for
       anyone, even if it sends channel chatter.
 - [ ] A client that only *requests* portals does not advertise itself as a
@@ -134,42 +147,48 @@ blocks.
       log that client out: after the first not-found line, `/muber debug` shows
       at most one beacon whisper to the gone rider. A rider that sends a
       goodbye instead is dropped immediately and never beaconed again.
+      Blocked: the rider query must arrive as an addon whisper (B->A is
+      dropped) or the driver must be B with a learned portal, which it
+      does not have.
 
 ## 11. Network features and prices (MUB-23, MUB-25/26)
 
-Driver legs need a learned portal; the level-38 client still has none
-(portals become learnable at 40), so run the single-client and requester
-legs below. B's plain `/w` whispers do arrive, so the MUB-26 leg is
-testable as a plain-chat send; what B cannot do is send addon messages
-(dropped server-side). The closed items (the MUB-22
-version warning, the MUB-24 decimal prices) are recorded in the results
-table below.
+Run these with A as driver: paste a seeded incoming request naming
+Noken Token on A, then accept it (section 35 gives the exact line).
+The accept path needs no learned portal, and both the A->B addon
+accept packet and the direct whisper arrive. B as driver still needs
+a learned portal, and a B->A addon packet never arrives, so the
+request leg below stays blocked as framed.
 
 - [ ] MUB-25 direct whisper on request: when A requests a portal, A's client
-      sends B a short friendly direct whisper naming the destination and the price A
-      will pay: "Hey, a Muber ride to Stormwind, please? 1g." It
-      arrives as a normal whisper from A.
-- [ ] MUB-26 direct whisper on accept: when B accepts, B's client sends A a
-      short friendly direct whisper: "Hey, your Muber ride to Stormwind is confirmed, 1g. Join my party, and I will get you there." The portal
-      opens as usual. (Direct whisper: B initiates fine; confirm by
-      the line's presence in A's chat. The addon accept packet itself
-      is A->B, which works.)
-- [ ] No combat errors with the new direct whispers: requesting or accepting while in
-      combat skips the direct whisper cleanly (no message sent, no lockdown
-      errors); the addon booking message still goes through the transport's
-      normal lockdown handling.
+      sends the driver a short friendly direct whisper naming the destination
+      and the price A will pay: "Hey, a Muber ride to Stormwind, please? 1g."
+      It arrives as a normal whisper from A. Blocked with a real driver:
+      B has no learned portal to offer from, and a seeded fictional driver
+      produces a not-found line, not an arrival.
+- [ ] MUB-26 direct whisper on accept: accepting the seeded incoming
+      request naming Noken Token, A's client sends B a short friendly
+      direct whisper naming the destination, eats and total. Confirm by
+      the line's presence in B's chat; the A->B addon accept packet
+      arrives too (section 35 checks the invite that follows).
+- [ ] No combat errors with the new direct whispers: accepting the
+      seeded incoming request while A is in combat skips the direct
+      whisper cleanly (no message sent, no lockdown errors) and the
+      addon booking message still goes through the transport's normal
+      lockdown handling.
 
 ## 12. MUB-32..36 features (payment direct whisper, stats, refreshments, reviews, driver note)
 
-Walk the features on the current published beta (install its zip and
-restart the client once). Client constraints as before: A is a level 38 Mage
+Walk the features on the local 0.23.0-beta.4 seed build (install per
+the muber-playtest skill §1, then restart the client once). Client constraints as before: A is a level 38 Mage
 with no portal spells learned (portals become learnable at 40, so the
 driver legs that need a learned portal stay blocked); B is a trial account
-whose outgoing addon messages never reach A (A->B addon traffic and plain
-whispers both work), so every rider-side confirmation that needs a
-B->A addon packet is blocked. Everything below that says "B confirms" is
-expected to be blocked on that leg; the single-client legs (all of MUB-33,
-the MUB-36 editor and cap) still run fully on A.
+whose outgoing addon messages never reach A (A->B addon traffic and
+direct whispers both work). Rider-side legs that need a B->A addon
+packet stay blocked; legs that run with A as driver accepting a seeded
+incoming request naming Noken Token (items 6 and 7) are testable now.
+The single-client legs (all of MUB-33, the MUB-36 editor and cap)
+still run fully on A.
 
 The session confirmed MUB-35 (the review rating gate);
 the item numbers below keep their originals with the gap.
@@ -178,13 +197,17 @@ the item numbers below keep their originals with the gap.
    B opens the Find tab, selects A's row, and the note line under the list
    reads "Note: <the note>". Deselect (or select a driver without a note):
    the line hides. With A offline or the listing expired, the line is gone.
-   (Blocked on the wire leg - the B-to-A beacon needs a sending client. The
-   rendering leg is seed-testable on A alone: a seeded listing carrying a
-   note shows it in the Note column.)
+   Blocked on a learned portal: A->B channel beacons do arrive, but A
+   cannot offer a listing without one. The rendering leg is
+   seed-testable on A alone: a seeded listing carrying a note shows it
+   in the Note column.
 6. MUB-32 payment confirmation (needs a real ride payment): when a driver's
    gold arrives (a money delta matched to a booking), the rider auto-sends a
-   direct-whisper thank-you. Unmatched money deltas stay silent. Blocked this session
-   (no ride completes without B).
+   direct-whisper thank-you. Unmatched money deltas stay silent. Now
+   testable in principle with A as driver (seeded incoming naming Noken
+   Token, accept, invite, real trade, Complete): the A->B accept packet
+   and B's direct-whisper thank-you both arrive. Needs a trade B can
+   make; verify the trade window opens first.
 7. Regression sweep: Find tab list still scrolls (the viewport shrank to
    make room for the note line); the empty state stays centered; no new Lua
    errors on load, scan, or tab switches.
@@ -293,28 +316,34 @@ no portal spells. Every item below was implemented and proven offline
    after the probe interval instead of dropping the channel. Forcing a
    server rejection (result codes 5/7/12 are exempt from the window) is
    not possible single-client; that sub-leg stays offline-proven only.
-3. MUB-99 (W-09) heartbeat rotation. Blocked: needs an online driver
-   and a rider whose addon whispers reach the driver (B's do not) so
-   the heartbeat cap can be observed rotating past alphabetically-late
-   riders. Offline cursor-rotation tests stand until a non-trial
-   second account is available.
+3. MUB-99 (W-09) heartbeat rotation. Blocked: needs an offering driver
+   (a learned portal, so neither A nor B can be one) whose heartbeats
+   rotate past alphabetically-late riders. Offline cursor-rotation
+   tests stand until a driver with a learned portal is available.
 4. MUB-100 (W-10) incoming throttle and claimed price. The local leg
    (seeded incoming rows show the claimed price, accepting one never
-   enforces payment) is confirmed; the per-sender throttle sub-leg
-   needs a sending client and stays blocked.
+   enforces payment) is confirmed. The per-sender throttle sub-leg is
+   testable with roles reversed: A sends repeated requests to B (A->B
+   addon traffic works) and B's incoming throttle is observed on B.
 5. MUB-101 (W-11) addon-whisper listing TTL. Blocked: an addon-whisper-delivered
    listing must stay requestable for 660s while a channel listing
-   expires at 150s; needs a second client whose addon whispers reach
-   the receiver (B's do not).
-   Offline `ListingTTLFor` tests stand until then.
+   expires at 150s, and a whisper-delivered listing needs an offering
+   driver (a learned portal) replying by whisper. Offline
+   `ListingTTLFor` tests stand until then.
 
 ## 29. Cancel and session expiry (MUB-138, pending in-game)
 
 - [ ] Rider cancels a pending request from the Find tab: the driver's
       pending row disappears and the rider's latest request reads
-      `Cancelled`.
+      `Cancelled`. Testable with roles reversed (A as rider, B as
+      driver: A->B cancel packet arrives); the driver-row disappearance
+      on B needs a request that arrived on B, which a seeded outgoing
+      row alone does not create.
 - [ ] Driver cancels an accepted ride from Offer Rides: both sides read
-      `Cancelled` and no rating prompt appears for the rider.
+      `Cancelled` and no rating prompt appears for the rider. Testable
+      with A as driver: accept the seeded incoming request naming
+      Noken Token, then Cancel it on A and confirm B's outgoing row
+      reads `Cancelled` (A->B cancel packet).
 - [x] An unanswered request expires during the session (about five
       minutes) without a `/reload`: the rider gets a chat line, the
       driver's pending row disappears.
@@ -371,14 +400,15 @@ the single-client legs cover the guard itself.
 
 - [ ] Driver clicks Complete on an accepted ride in Offer Rides: the
       driver side is confirmed (row leaves the active list); both sides
-      reading `Completed` and the rider's rate row stay blocked on an
-      addon-whisper-capable second client (B's addon whispers never
-      reach A).
+      reading `Completed` and the rider's rate row are testable with A
+      as driver (accept the seeded incoming request naming Noken
+      Token, then Complete on A and confirm B's outgoing row reads
+      `Completed` with a rate row; A->B complete packet).
 - [x] A free (price 0) ride completes with no money change, and its
       row shows no Paid or Unpaid marker.
 - [ ] A paid ride reads Unpaid on the driver's row (confirmed) and
-      flips to Paid on both sides only after a real trade, blocked on
-      a second client.
+      flips to Paid on both sides only after a real trade. Needs a
+      trade B can make; verify the trade window opens first.
 - [x] Completing a request that is still pending is impossible: the
       row shows Accept and Decline, not Complete.
 
@@ -421,8 +451,9 @@ Combined with section 31: the same seed build carries both features.
       parentheses and the row leaves the active list.
 - [ ] Two-client request declined with a code: the rider hears
       "declined that portal: <code>." (or "Driver declined" for
-      Other). Blocked on an addon-whisper-capable second client (B's
-      addon whispers never reach A).
+      Other). Testable with A as driver: decline the seeded incoming
+      request naming Noken Token with a code and confirm the line on B
+      (A->B decline packet plus direct whisper).
 
 ## 34. Find sorting and requests grouping (MUB-143, pending in-game)
 
@@ -463,3 +494,31 @@ Combined with section 31: the same seed build carries both features.
       dropping out, and Per city sits at row 8 on both sides.
       The Portal Service line and both Filters labels start at the
       same height as the other tabs' first rows.
+
+## 35. Auto-invite failures and setting (MUB-156, pending in-game)
+
+A is the driver. Paste the seeded incoming line on A each time (New
+incoming records expire on login), then accept with `/muber accept 1`
+or the Accept button. The accept path needs no learned portal; B is
+Noken Token. Each leg needs a fresh seeded request.
+
+- [ ] Accept while in combat, then leave combat: the invite fires and
+      a print confirms it. Accept in combat and make the flushed
+      attempt fail (party full): the failure print and rider direct
+      whisper appear.
+- [ ] Accept a rider already in your party: no invite prompt, print
+      says already in group. (Portal casting itself needs a learned
+      portal, so check the print only.)
+- [ ] Fill the party to 5, accept: full print and rider direct
+      whisper, then free a slot and use the Invite button on the
+      Accepted row: the invite goes out. The button appears only
+      after a failed or deferred attempt, not on every Accepted row.
+- [ ] Accept with auto-invite off: no invite, the terms direct
+      whisper still arrives, and the Invite button on the Accepted
+      row invites by hand.
+- [ ] Rider in combat accepts the invite: it works. Rider declines:
+      the driver sees the decline line in system chat, then
+      Re-invites successfully.
+- [ ] Settings: the auto-invite row appears for a Mage on Classic
+      and Modern and every theme, and Settings scrolls with the
+      footer reachable.
