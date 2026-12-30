@@ -7,8 +7,9 @@ local ADDON_NAME, NS = ...
 NS = NS or _G.Muber or {}
 _G.Muber = NS
 
-local Widgets = NS.Module("UI.Widgets", { "Core.Constants", "Core.Util", "Core.Theme", "Core.Appearance" })
+local Widgets = NS.Module("UI.Widgets", { "Core.Constants", "Core.Util", "Core.Theme", "Core.Appearance", "Services.PortalServices" })
 local UtilMod = NS.Mod("Core.Util")
+local ServicesMod = NS.Mod("Services.PortalServices")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
 local AppearanceMod = NS.Mod("Core.Appearance")
@@ -57,16 +58,35 @@ function Widgets.OpenWhisper(name)
     end
 end
 
--- Right-click Whisper context menu: the native MenuUtil menu, one
--- Whisper entry prepping a chat whisper to the given address. Guarded
--- like every optional modern API; without MenuUtil a right click is a
--- no-op. Callers pass the whisper address, not a display name.
-function Widgets.OpenWhisperContextMenu(owner, whisperName)
+-- Invite a character by display name through the checked invite
+-- path. The name must be in First Last form; anything else (a
+-- whisper address, a concatenated key, a hyphenated form) is
+-- refused before it can reach the invite API.
+function Widgets.InviteName(name)
+    local display = UtilMod.CleanPlayerName(name)
+    if not display then return false end
+    return ServicesMod.InviteName(display)
+end
+
+-- Right-click context menu: a Whisper entry prepping a chat whisper
+-- to the given address, plus an Invite entry inviting the given
+-- display name. Guarded like every optional modern API; without
+-- MenuUtil a right click is a no-op. Callers pass the whisper
+-- address and the display name separately: an address such as
+-- "ZedArcher-Realm" is never an invite target. The Invite entry
+-- appears only when the display name is in First Last form.
+function Widgets.OpenWhisperContextMenu(owner, whisperName, inviteName)
     if type(MenuUtil) ~= "table" or type(MenuUtil.CreateContextMenu) ~= "function" then return end
     MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
         rootDescription:CreateButton("Whisper", function()
             Widgets.OpenWhisper(whisperName)
         end)
+        local display = UtilMod.CleanPlayerName(inviteName)
+        if display then
+            rootDescription:CreateButton("Invite", function()
+                Widgets.InviteName(display)
+            end)
+        end
     end)
 end
 

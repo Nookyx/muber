@@ -274,6 +274,24 @@ T.test("bounds: a request row name button stays inside its row and clear of the 
     T.clean(world)
 end)
 
+T.test("bounds: a Find driver name button stays inside its row and clear of the portal cells and favorite toggle", function()
+    -- The name button is the only right-click hit area on a Find row:
+    -- it covers the name column only, so it must not reach the portal
+    -- cells or the favorite toggle, and must stay inside the row.
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    H.injectListings(client, { { name = "Threlvastrin Dunquorathen", zone = "Thunder Bluff", prices = { ORG = 2 } } })
+    ui:Refresh()
+    local row = ui.driverRows[1]
+    T.ok(row.nameButton, "the Find driver row carries a name button")
+    assertWithin({ row.nameButton }, row, "Find driver row name button")
+    assertDisjoint({ row.nameButton, row.cells[1].hover, row.favButton },
+        "Find driver row name button / portal cells / favorite toggle")
+    T.clean(world)
+end)
+
 T.test("bounds: the Diagnostics buttons are disjoint and inside the Settings content", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })

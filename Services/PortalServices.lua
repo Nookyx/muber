@@ -755,6 +755,10 @@ function Services.InviteRider(request)
     return NS.Mod("Services.Bookings").InviteRider(request)
 end
 
+function Services.InviteName(name)
+    return NS.Mod("Services.Bookings").InviteName(name)
+end
+
 function Services.HasCancellableBooking(sender, portalCode)
     return NS.Mod("Services.Bookings").HasCancellableBooking(sender, portalCode)
 end

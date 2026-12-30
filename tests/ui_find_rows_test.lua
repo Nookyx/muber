@@ -89,12 +89,14 @@ T.test("the portal icons carry a city-name hover tooltip", function()
     T.clean(world)
 end)
 
-T.test("right-clicking a Find driver row opens a Whisper context menu; left click only selects", function()
-    -- The row takes both buttons: left selects the driver (like every
-    -- other column), right opens the native MenuUtil context menu whose
-    -- single Whisper entry preps a chat whisper through ChatFrameUtil.
+T.test("right-clicking a Find driver name opens a Whisper and Invite context menu; left click selects", function()
+    -- The row takes left clicks only: left selects the driver (like
+    -- every other column), right click does nothing on the row itself.
+    -- The name carries a transparent button like the other tabs: left
+    -- click selects, right click opens the native MenuUtil context
+    -- menu. Whisper targets the listing's whisper address; Invite
+    -- targets the display name in First Last form, never the address.
     -- SendTell only preps the edit box, so this is not a protected send.
-    -- The name no longer carries a whisper child button.
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
@@ -107,22 +109,39 @@ T.test("right-clicking a Find driver row opens a Whisper context menu; left clic
     })
     ui:Refresh()
     local row = ui.driverRows[1]
-    T.eq(row.nameButton, nil, "the Find row carries no name whisper button")
+    T.ok(row.nameButton, "the Find row carries a name button")
     T.eq(row.clicksRegistered[1], "LeftButtonUp", "the row registers left clicks")
-    T.eq(row.clicksRegistered[2], "RightButtonUp", "the row registers right clicks")
+    T.eq(#row.clicksRegistered, 1, "the row registers no right click: right-clicking the row opens no menu")
+    T.eq(row.nameButton.clicksRegistered[1], "LeftButtonUp", "the name button registers left clicks")
+    T.eq(row.nameButton.clicksRegistered[2], "RightButtonUp", "the name button registers right clicks")
 
-    -- Left click selects and never whispers.
+    -- Left click on the row selects and never whispers.
     row:RunScript("OnClick", "LeftButton")
     T.eq(ui.selectedDriver, "Test A", "left click selects the driver")
     T.eq(whispered, nil, "left click does not whisper")
 
-    -- Right click opens the menu and selects nothing new.
+    -- Right click on the row itself opens no menu.
     row:RunScript("OnClick", "RightButton")
-    T.eq(#(row.contextMenuButtons or {}), 1, "the context menu carries one entry")
-    T.eq(row.contextMenuButtons[1].text, "Whisper", "the context menu entry reads Whisper")
+    T.eq(row.contextMenuButtons, nil, "right-clicking outside the name opens no menu")
+
+    -- Left click on the name selects too.
+    ui.selectedDriver = nil
+    row.nameButton:RunScript("OnClick", "LeftButton")
+    T.eq(ui.selectedDriver, "Test A", "left-clicking the name selects the driver")
+    T.eq(row.nameButton.contextMenuButtons, nil, "left-clicking the name opens no menu")
+
+    -- Right click on the name opens the menu and invites by display name.
+    row.nameButton:RunScript("OnClick", "RightButton")
+    T.eq(#(row.nameButton.contextMenuButtons or {}), 2, "the context menu carries Whisper and Invite entries")
+    T.eq(row.nameButton.contextMenuButtons[1].text, "Whisper", "the first context menu entry reads Whisper")
+    T.eq(row.nameButton.contextMenuButtons[2].text, "Invite", "the second context menu entry reads Invite")
     T.eq(whispered, nil, "opening the menu does not whisper yet")
-    row.contextMenuButtons[1].func()
+    T.eq(#(client.invites or {}), 0, "opening the menu does not invite yet")
+    row.nameButton.contextMenuButtons[1].func()
     T.eq(whispered, "TestA-Realm", "the Whisper entry targets the listing's whisper address")
+    row.nameButton.contextMenuButtons[2].func()
+    T.eq(#(client.invites or {}), 1, "the Invite entry invites once")
+    T.eq(client.invites[1], "Test A", "the Invite entry invites the display name, not the whisper address")
 
     -- Clicking a city icon in the row selects the driver too.
     ui.selectedDriver = nil
@@ -133,9 +152,11 @@ T.test("right-clicking a Find driver row opens a Whisper context menu; left clic
     H.injectListings(client, { { name = "Test B", zone = "Stormwind City", prices = {} } })
     ui:Refresh()
     row = ui.driverRows[1]
-    row:RunScript("OnClick", "RightButton")
-    row.contextMenuButtons[1].func()
+    row.nameButton:RunScript("OnClick", "RightButton")
+    row.nameButton.contextMenuButtons[1].func()
     T.eq(whispered, "Test B", "without an address the whisper falls back to the display name")
+    row.nameButton.contextMenuButtons[2].func()
+    T.eq(client.invites[2], "Test B", "without an address the invite still targets the display name")
     T.clean(world)
 end)
 

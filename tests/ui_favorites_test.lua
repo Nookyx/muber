@@ -494,10 +494,15 @@ T.test("right-clicking a favorite's name opens a Whisper popup; left click whisp
 
     row.nameButton:RunScript("OnClick", "RightButton")
     T.eq(whispered, nil, "right click alone does not whisper")
-    T.eq(#(row.nameButton.contextMenuButtons or {}), 1, "the context menu carries one entry")
-    T.eq(row.nameButton.contextMenuButtons[1].text, "Whisper", "the context menu entry reads Whisper")
+    T.eq(#(client.invites or {}), 0, "right click alone does not invite")
+    T.eq(#(row.nameButton.contextMenuButtons or {}), 2, "the context menu carries Whisper and Invite entries")
+    T.eq(row.nameButton.contextMenuButtons[1].text, "Whisper", "the first context menu entry reads Whisper")
+    T.eq(row.nameButton.contextMenuButtons[2].text, "Invite", "the second context menu entry reads Invite")
     row.nameButton.contextMenuButtons[1].func()
     T.eq(whispered, "ZedArcher-Realm", "the Whisper entry targets the live listing address")
+    row.nameButton.contextMenuButtons[2].func()
+    T.eq(#(client.invites or {}), 1, "the Invite entry invites once")
+    T.eq(client.invites[1], "Zed Archer", "the Invite entry targets the display name, not the listing address")
 
     whispered = nil
     row.nameButton.contextMenuButtons = nil

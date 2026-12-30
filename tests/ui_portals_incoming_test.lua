@@ -178,10 +178,15 @@ T.test("the request row mage name whispers on left click and opens a Whisper men
     whispered = nil
     row.nameButton:RunScript("OnClick", "RightButton")
     T.eq(whispered, nil, "right click alone does not whisper")
-    T.eq(#(row.nameButton.contextMenuButtons or {}), 1, "the context menu carries one entry")
-    T.eq(row.nameButton.contextMenuButtons[1].text, "Whisper", "the context menu entry reads Whisper")
+    T.eq(#(client.invites or {}), 0, "right click alone does not invite")
+    T.eq(#(row.nameButton.contextMenuButtons or {}), 2, "the context menu carries Whisper and Invite entries")
+    T.eq(row.nameButton.contextMenuButtons[1].text, "Whisper", "the first context menu entry reads Whisper")
+    T.eq(row.nameButton.contextMenuButtons[2].text, "Invite", "the second context menu entry reads Invite")
     row.nameButton.contextMenuButtons[1].func()
     T.eq(whispered, "Test B", "the Whisper entry targets the rider")
+    row.nameButton.contextMenuButtons[2].func()
+    T.eq(#(client.invites or {}), 1, "the Invite entry invites once")
+    T.eq(client.invites[1], "Test B", "the Invite entry targets the rider by display name")
 
     -- Clicking the row itself (destination, price, empty space) whispers
     -- nothing and opens no menu.

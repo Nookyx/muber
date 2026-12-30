@@ -60,11 +60,13 @@ function FindRows.SelectDriver(name)
     UI:Refresh()
 end
 
--- The row's right-click context menu: one Whisper entry prepping a
--- chat whisper to the listing's address (the display name when the
--- listing carries none), via the shared Widgets menu.
-function FindRows.OpenRowContextMenu(row)
-    WidgetsMod.OpenWhisperContextMenu(row, row.whisperName or row.driverName)
+-- The name button's right-click context menu: a Whisper entry
+-- prepping a chat whisper to the listing's address (the display name
+-- when the listing carries none) and an Invite entry for the display
+-- name, via the shared Widgets menu. The owner is the name button
+-- (the menu's anchor); the row carries the names.
+function FindRows.OpenRowContextMenu(owner, row)
+    WidgetsMod.OpenWhisperContextMenu(owner, row.whisperName or row.driverName, row.driverName)
 end
 
 function FindRows.CreateDriverRow(scrollChild, index)
@@ -72,7 +74,9 @@ function FindRows.CreateDriverRow(scrollChild, index)
     local row = CreateFrame("Button", nil, scrollChild)
     row:SetSize(geo.FindListWidth, geo.FindRowHeight)
     row:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 0, 0)
-    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    -- Left clicks only: selection anywhere on the row. Right-click
+    -- belongs to the name button below, like the other tabs.
+    row:RegisterForClicks("LeftButtonUp")
 
     AddRowHover(row)
 
@@ -88,10 +92,25 @@ function FindRows.CreateDriverRow(scrollChild, index)
     -- max-length name onto a second line inside the 26px row.
     row.nameText:SetWordWrap(false)
 
-    -- The name is plain text: left click anywhere on the row selects
-    -- the driver, and right click opens the Whisper context menu
-    -- (OpenRowContextMenu). RefreshFind loads the whisper address
-    -- onto the row.
+    -- The name doubles as the context-menu hit area: a transparent
+    -- child button over the name column only. Its worst case is the
+    -- full name-column width (232px at x=0, ending 8px before the
+    -- zone column at 240) and the full row height, so it stays
+    -- inside the row and clear of the portal cells and the favorite
+    -- toggle. Left click selects the driver, like the rest of the
+    -- row; right click opens the context menu (OpenRowContextMenu).
+    -- RefreshFind loads the whisper address onto the row.
+    row.nameButton = CreateFrame("Button", nil, row)
+    row.nameButton:SetSize(NAME_COL_WIDTH, geo.FindRowHeight)
+    row.nameButton:SetPoint("LEFT", row, "LEFT", NAME_COL_X, 0)
+    row.nameButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    row.nameButton:SetScript("OnClick", SafeClick(function(self, button)
+        if button == "RightButton" then
+            FindRows.OpenRowContextMenu(self, row)
+        else
+            FindRows.SelectDriver(row.driverName)
+        end
+    end))
     row.zoneText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.zoneText:SetPoint("LEFT", row, "LEFT", ZONE_COL_X, 0)
     row.zoneText:SetWidth(ZONE_COL_WIDTH)
@@ -171,14 +190,12 @@ function FindRows.CreateDriverRow(scrollChild, index)
     end))
 
     row.border = AddSelectionBorder(row, geo.FindListWidth, geo.FindRowHeight)
-    row:SetScript("OnClick", SafeClick(function(self, button)
-        -- A click with no button argument (the harness drives bare
-        -- OnClick calls) reads as a left click.
-        if button == "RightButton" then
-            FindRows.OpenRowContextMenu(self)
-        else
-            FindRows.SelectDriver(self.driverName)
-        end
+    -- Left click anywhere on the row selects the driver; the name
+    -- button above owns right clicks. A click with no button
+    -- argument (the harness drives bare OnClick calls) reads as a
+    -- left click.
+    row:SetScript("OnClick", SafeClick(function(self)
+        FindRows.SelectDriver(self.driverName)
     end))
     return row
 end

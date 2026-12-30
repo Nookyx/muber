@@ -117,16 +117,16 @@ local function CreateFavoriteRow(scrollChild, index)
 
     -- The name doubles as the whisper target: a transparent child button over
     -- the line-1 name. Left click preps a whisper straight away, right
-    -- click opens the Whisper context menu, the same one the Find driver
-    -- rows open. RefreshFavorites loads the whisper address (the live
-    -- listing's, else the stored name).
+    -- click opens the context menu (Whisper and Invite), the same one
+    -- the Find driver rows open. RefreshFavorites loads the whisper
+    -- address (the live listing's, else the stored name).
     row.nameButton = CreateFrame("Button", nil, row)
     row.nameButton:SetSize(FAV_NAME_TEXT_WIDTH, 19)
     row.nameButton:SetPoint("TOPLEFT", row, "TOPLEFT", FAV_NAME_TEXT_X, 0)
     row.nameButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     row.nameButton:SetScript("OnClick", SafeClick(function(self, button)
         if button == "RightButton" then
-            WidgetsMod.OpenWhisperContextMenu(self, self.whisperName)
+            WidgetsMod.OpenWhisperContextMenu(self, self.whisperName, self.inviteName)
         else
             WidgetsMod.OpenWhisper(self.whisperName)
         end
@@ -385,8 +385,10 @@ function UI:RefreshFavorites()
         row.presenceDot:SetAtlas(state.online and ConstantsMod.PresenceDots.Online
             or ConstantsMod.PresenceDots.Offline)
         row.nameText:SetText(ThemeMod.MageCode() .. UtilMod.ShortName(record.name) .. "|r")
-        -- The name button whispers to the live listing's address, else the name.
+        -- The name button whispers to the live listing's address, else
+        -- the name; the Invite entry uses the display name only.
         row.nameButton.whisperName = state.whisperAddress or record.name
+        row.nameButton.inviteName = record.name
         -- The zone line: a grounded zone in white, else the muted "Unknown"
         -- placeholder (an offline driver has no fresh zone to show).
         if state.zone then
@@ -446,6 +448,7 @@ function UI:RefreshFavorites()
         rows[index].removeButton.driverName = nil
         rows[index].noteEdit.driverName = nil
         rows[index].nameButton.whisperName = nil
+        rows[index].nameButton.inviteName = nil
         rows[index]:Hide()
     end
 

@@ -290,6 +290,36 @@ local function InvitePlayer(name, onDone)
     return outcome
 end
 
+-- The chat line for a manual (non-accept) invite outcome, shared by
+-- the re-invite on an Accepted row and the context-menu Invite.
+local function PrintInviteOutcome(name, outcome)
+    if outcome == "sent" then
+        UtilMod.Print("Invite sent to " .. UtilMod.ShortName(name) .. ".")
+    elseif outcome == "already" then
+        UtilMod.Print(UtilMod.ShortName(name) .. " is already in your group.")
+    elseif outcome == "full" then
+        UtilMod.Print("Your party is full, so " .. UtilMod.ShortName(name) .. " could not be invited.")
+    else
+        UtilMod.Print("The invite to " .. UtilMod.ShortName(name) .. " could not be sent.")
+    end
+end
+
+-- Invite a named character by display name, for the context-menu
+-- Invite entry. The name must be in First Last form: a whisper
+-- address, a concatenated key, or a hyphenated form is refused, so a
+-- wrong name never reaches the invite API. The attempt goes through
+-- the same checked, combat-deferred path as the auto-invite, but
+-- carries no request record: no inviteState, no failure check, and no
+-- whisper to the target. Returns false for a malformed name.
+function Bookings.InviteName(name)
+    local display = UtilMod.CleanPlayerName(name)
+    if not display then return false end
+    InvitePlayer(display, function(finalOutcome)
+        PrintInviteOutcome(display, finalOutcome)
+    end)
+    return true
+end
+
 -- The invite outcome on a request: "sent" and "already" clear the
 -- state (a sent invite is unverified until a failure line lands),
 -- "full" and "failed" mark it so the Accepted row shows the Invite
@@ -321,15 +351,7 @@ local function HandleInviteOutcome(request, outcome, accepted)
             UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. " but the invite could not be sent; invite them manually.")
         end
     else
-        if outcome == "sent" then
-            UtilMod.Print("Invite sent to " .. UtilMod.ShortName(rider) .. ".")
-        elseif outcome == "already" then
-            UtilMod.Print(UtilMod.ShortName(rider) .. " is already in your group.")
-        elseif outcome == "full" then
-            UtilMod.Print("Your party is full, so " .. UtilMod.ShortName(rider) .. " could not be invited.")
-        else
-            UtilMod.Print("The invite to " .. UtilMod.ShortName(rider) .. " could not be sent.")
-        end
+        PrintInviteOutcome(rider, outcome)
     end
     if outcome == "full" then
         ChatWhisper(rider, "I accepted, but my party is full right now, so I cannot invite you yet. I will invite you again as soon as a slot frees up.")

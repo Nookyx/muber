@@ -78,8 +78,8 @@ local function CreateRequestRow(scrollChild, index)
     -- The mage name is the row's only whisper hit area: a transparent
     -- button over the name glyphs only, sized per refresh from the
     -- measured name. Left click preps a whisper straight away, right
-    -- click opens the Whisper context menu, the same one the Find
-    -- driver rows open. The worst case, a 25-char name, still ends
+    -- click opens the context menu (Whisper and Invite), the same one
+    -- the Find driver rows open. The worst case, a 25-char name, still ends
     -- well before the destination and price text. Created before
     -- the answer buttons
     -- so they stay on top of it if a measurement ever overshoots.
@@ -89,7 +89,7 @@ local function CreateRequestRow(scrollChild, index)
     rowHolder.nameButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     rowHolder.nameButton:SetScript("OnClick", SafeClick(function(self, button)
         if button == "RightButton" then
-            WidgetsMod.OpenWhisperContextMenu(self, self.whisperName)
+            WidgetsMod.OpenWhisperContextMenu(self, self.whisperName, self.inviteName)
         else
             WidgetsMod.OpenWhisper(self.whisperName)
         end
@@ -372,6 +372,7 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
             -- or answer buttons never whisper. The rider is the packet
             -- sender, so it is the trusted whisper address.
             row.nameButton.whisperName = request.rider
+            row.nameButton.inviteName = request.rider
             row.nameButton:ClearAllPoints()
             row.nameButton:SetPoint("LEFT", row.label, "LEFT", 0, 0)
             row.nameButton:SetSize(MeasureTextWidth(row.nameMeasure, UtilMod.ShortName(request.rider)), 22)
@@ -467,6 +468,7 @@ function UI:RefreshPortalsRequests(ShowWhenFree)
     end
     for index = rowIndex + 1, #self.requestRows do
         self.requestRows[index].nameButton.whisperName = nil
+        self.requestRows[index].nameButton.inviteName = nil
         self.requestRows[index]:Hide()
     end
     for index = headerIndex + 1, #self.requestSectionHeaders do

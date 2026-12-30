@@ -616,6 +616,7 @@ function UI:RefreshFind()
     end
     for index = rowIndex + 1, #rows do
         rows[index].driverName = nil
+        rows[index].whisperName = nil
         rows[index].favButton.driverName = nil
         rows[index]:Hide()
     end
