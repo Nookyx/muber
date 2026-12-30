@@ -1,7 +1,7 @@
 # MUB-155: real (plain-chat) whisper messages, final wording
 
-Status: **open, wording decided, implementation pending**.
-No copy has been changed yet. This file is the implementation
+Status: **implemented, awaiting in-game confirmation**.
+This file is the implementation
 verdict: current send sites, final wording, the payment matcher
 fix, and the implementation shape.
 
