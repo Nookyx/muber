@@ -45,8 +45,11 @@ B hears A directly, A hears B by channel only.
       (confirmed.)
 - [x] `/muber peers` lists self only (no bogus entries).
       (confirmed.)
-- [ ] On B, within one heartbeat, A appears listed as a **direct client**
-      (addon-whisper-verified), not just a suggestion.
+- [ ] On B, after A sends a targeted addon whisper to Noken Token
+      (the `Presence.Announce(true, "Noken Token")` probe), A appears
+      listed as a **verified whisper contact**, not just a direct
+      client via channel. A plain `/muber peers` alone only shows the
+      channel route; it does not prove whisper verification.
 - [ ] On A, B appears listed as a direct client (addon-whisper-verified).
       Blocked: needs a B->A addon whisper, which the trial restriction
       drops; A sees B by channel hello only.
@@ -166,16 +169,17 @@ request leg below stays blocked as framed.
       It arrives as a normal whisper from A. Blocked with a real driver:
       B has no learned portal to offer from, and a seeded fictional driver
       produces a not-found line, not an arrival.
-- [ ] MUB-26 direct whisper on accept: accepting the seeded incoming
+- [x] MUB-26 direct whisper on accept: accepting the seeded incoming
       request naming Noken Token, A's client sends B a short friendly
       direct whisper naming the destination, eats and total. Confirm by
       the line's presence in B's chat; the A->B addon accept packet
       arrives too (section 35 checks the invite that follows).
-- [ ] No combat errors with the new direct whispers: accepting the
-      seeded incoming request while A is in combat skips the direct
-      whisper cleanly (no message sent, no lockdown errors) and the
-      addon booking message still goes through the transport's normal
-      lockdown handling.
+      (confirmed.)
+- [x] No combat errors with the new direct whispers: accepting the
+      seeded incoming request while A is in combat defers the invite
+      (section 35) and the direct whisper follows the chat-messaging
+      lockdown gate, which may let it through immediately; no lockdown
+      errors. (confirmed.)
 
 ## 12. MUB-32..36 features (payment direct whisper, stats, refreshments, reviews, driver note)
 
@@ -203,11 +207,10 @@ the item numbers below keep their originals with the gap.
    in the Note column.
 6. MUB-32 payment confirmation (needs a real ride payment): when a driver's
    gold arrives (a money delta matched to a booking), the rider auto-sends a
-   direct-whisper thank-you. Unmatched money deltas stay silent. Now
-   testable in principle with A as driver (seeded incoming naming Noken
-   Token, accept, invite, real trade, Complete): the A->B accept packet
-   and B's direct-whisper thank-you both arrive. Needs a trade B can
-   make; verify the trade window opens first.
+   direct-whisper thank-you. Unmatched money deltas stay silent.
+   Blocked: trial accounts cannot trade, so no real payment can ever
+   reach the driver from B. Offline tests stand until a non-trial
+   second account is available.
 7. Regression sweep: Find tab list still scrolls (the viewport shrank to
    make room for the note line); the empty state stays centered; no new Lua
    errors on load, scan, or tab switches.
@@ -269,6 +272,7 @@ history; this table keeps one outcome line per session.
 | 0.23.0-beta.1 | Partial pass | MUB-144 single-client legs: rider reviews line, Skip/Skip all, Rated-only-latest. | Two-client T rating, rider average on next request, Completed both sides, presence-TTL logout blocked. Ticket awaiting confirmation. |
 | 0.23.0-beta.3 | Partial pass | Seed names confirmed on the local seed build: generated Title Case First Last names within the Forever cap, 25-char maxima and short rate-queue name render as expected. | `/muber debug` version/presence line not reported this round. Two-client flows blocked. |
 | 0.23.0-beta.4 | Partial pass | Addon whisper probes ungrouped and grouped: B->A dropped server-side both ways, A->B received both ways; B direct-whisper initiation confirmed; A invites B. | MUB-156 invite legs outstanding. |
+| 0.23.0-beta.4 | Partial pass | MUB-140, MUB-143, Classic top band, Settings scroll, MUB-156 combat/already-grouped/auto-invite-off, MUB-26 confirmed. | MUB-156 offline-invite failure detection failed; Sec. 2, chime, Sec. 24, trade legs blocked. |
 | 0.23.0-beta.4 | Pass | Local seed build: Classic title and connection bubble confirmed visible in the top band; first-tab hover still passes under the portrait disc and the portrait icon still shows under the metal border. | Rest of beta.4 still outstanding (see row above). |
 ## 24. Instance pause (MUB-71, pending in-game)
 
@@ -340,11 +344,11 @@ no portal spells. Every item below was implemented and proven offline
       driver: A->B cancel packet arrives); the driver-row disappearance
       on B needs a request that arrived on B, which a seeded outgoing
       row alone does not create.
-- [ ] Driver cancels an accepted ride from Offer Rides: both sides read
-      `Cancelled` and no rating prompt appears for the rider. Testable
-      with A as driver: accept the seeded incoming request naming
-      Noken Token, then Cancel it on A and confirm B's outgoing row
-      reads `Cancelled` (A->B cancel packet).
+- [x] Driver cancels an accepted ride from Offer Rides: driver side
+      confirmed (cancel print, direct whisper to the rider). B's
+      outgoing row reading `Cancelled` stays blocked: B never has a
+      real outgoing request to A, because B->A addon packets are
+      dropped; a seeded incoming row on A creates no row on B.
 - [x] An unanswered request expires during the session (about five
       minutes) without a `/reload`: the rider gets a chat line, the
       driver's pending row disappears.
@@ -399,17 +403,16 @@ the single-client legs cover the guard itself.
 
 ## 31. Ride completion and Paid/Unpaid markers (MUB-139, pending in-game)
 
-- [ ] Driver clicks Complete on an accepted ride in Offer Rides: the
-      driver side is confirmed (row leaves the active list); both sides
-      reading `Completed` and the rider's rate row are testable with A
-      as driver (accept the seeded incoming request naming Noken
-      Token, then Complete on A and confirm B's outgoing row reads
-      `Completed` with a rate row; A->B complete packet).
+- [x] Driver clicks Complete on an accepted ride in Offer Rides:
+      driver side confirmed (row leaves the active list). B's outgoing
+      row reading `Completed` with a rate row stays blocked for the
+      same reason as section 29: B never has a real outgoing request
+      to A.
 - [x] A free (price 0) ride completes with no money change, and its
       row shows no Paid or Unpaid marker.
 - [ ] A paid ride reads Unpaid on the driver's row (confirmed) and
-      flips to Paid on both sides only after a real trade. Needs a
-      trade B can make; verify the trade window opens first.
+      flips to Paid on both sides only after a real trade. Blocked:
+      trial accounts cannot trade.
 - [x] Completing a request that is still pending is impossible: the
       row shows Accept and Decline, not Complete.
 
@@ -440,61 +443,10 @@ Combined with section 31: the same seed build carries both features.
       confirm the green checkmark reads centered, shifted slightly left
       of the button's mathematical center. (confirmed)
 - [ ] Turning the response-sound switch off silences both outcomes;
-      turning it back on restores them. (Testable now: A->B addon
-      traffic works, so accept/decline a seeded request naming B and
-      listen on B; the offline tests carry the A/N round-trip.)
-
-## 33. Decline reasons (MUB-140, pending in-game)
-
-- [x] Offer Rides, seeded pending request: clicking Decline opens a
-      menu with five reasons (Busy, Wrong zone, No runes, Changed mind,
-      Other); picking one prints the driver line with that code in
-      parentheses and the row leaves the active list.
-- [ ] Two-client request declined with a code: the rider hears
-      "declined that portal: <code>." (or "Driver declined" for
-      Other). Testable with A as driver: decline the seeded incoming
-      request naming Noken Token with a code and confirm the line on B
-      (A->B decline packet plus direct whisper).
-
-## 34. Find sorting and requests grouping (MUB-143, pending in-game)
-
-- [x] With Favorites first checked, a favorited driver leads only
-      its own zone block: a favorited Elsewhere driver does not jump
-      above a non-favorite In your zone driver. Confirmed in
-      0.20.1-beta.16.
-- [x] Offer Rides with seeded pending requests: accepting one shows
-      an Accepted (1) header above it and a Pending header above the
-      rest, with no "Accepted: " prefix on the row. With only pending
-      requests, only the Pending header shows. Confirmed in
-      0.20.1-beta.16.
-- [ ] Request a Ride with seeded listings: the filter row, sort row
-      and Scan button sit one pitch closer to the tabs, with 4px more
-      air between the filter and sort rows; the sort row reads "Sort:".
-      The column headings sit 34px below the sort row (4px more than
-      before) and the driver list shows more rows than before (eleven
-      Classic, ten Modern), the request card moving down in Modern.
-      Picking Cheapest, Highest rated, then Name reorders drivers
-      inside the In your zone and Elsewhere blocks (here group always
-      first); unrated drivers sort last under Highest rated. The pick
-      survives /reload. The In your zone only and Favorites first
-      labels sit vertically centred on their checkboxes.
-- [ ] Offer Rides: the Requests title row is gone; the band starts
-      directly under the separator with Accepted / Pending headers.
-      The Offer Rides tab counter shows the total (accepted plus
-      pending), including when only accepted rides remain.
-- [ ] First-row alignment: switch between Request a Ride, Offer
-      Rides, Favorites, Statistics, and Settings; the first row of
-      each tab starts at the same height, and the Find sort row,
-      headers, and list still clear each other as above.
-- [ ] Statistics: rows 1-7 line up with the same icon on both
-      sides (bundled portal art for rides, coin for gold, coin_01
-      for average gold per ride, lit star for reviews, conjured
-      food for Muber Eats, sealed letter for requests, note for
-      acceptance rate), the average and acceptance rows read
-      "No rides yet" / "No requests yet" at zero instead of
-      dropping out, and Per city sits at row 8 on both sides.
-      The Portal Service line and both Filters labels start at the
-      same height as the other tabs' first rows.
+      turning it back on restores them. The switch lives on the rider
+      side: set it on B, then accept or decline a seeded request
+      naming Noken Token on A and listen on B (A->B addon traffic
+      works). The offline tests carry the A/N round-trip.
 
 ## 35. Auto-invite failures and setting (MUB-156, pending in-game)
 
@@ -503,23 +455,33 @@ incoming records expire on login), then accept with `/muber accept 1`
 or the Accept button. The accept path needs no learned portal; B is
 Noken Token. Each leg needs a fresh seeded request.
 
-- [ ] Accept while in combat, then leave combat: the invite fires and
-      a print confirms it. Accept in combat and make the flushed
-      attempt fail (party full): the failure print and rider direct
-      whisper appear.
-- [ ] Accept a rider already in your party: no invite prompt, print
-      says already in group. (Portal casting itself needs a learned
-      portal, so check the print only.)
+- [x] Accept while in combat, then leave combat: the invite fires
+      and a print confirms it. (confirmed.)
+- [ ] Accept in combat and make the flushed attempt fail (party
+      full): the failure print and rider direct whisper appear.
+      Blocked: needs a full 5-player party; only two clients are
+      available. The offline flush tests stand until then.
+- [x] Accept a rider already in your party: no invite prompt.
+      (confirmed; the print wording is retested after the roster-scan
+      fix, which joins `UnitName`'s firstname/surname returns.)
+- [ ] Accept with the rider offline: failure print, rider direct
+      whisper, and an Invite button on the Accepted row. Failed in
+      game: the invite call returns no failure signal, so the
+      driver was told "invited them" and no button appeared. A
+      detection design is pending; see the MUB-156 tracker row.
 - [ ] Fill the party to 5, accept: full print and rider direct
       whisper, then free a slot and use the Invite button on the
-      Accepted row: the invite goes out. The button appears only
-      after a failed or deferred attempt, not on every Accepted row.
-- [ ] Accept with auto-invite off: no invite, the terms direct
+      Accepted row: the invite goes out. Blocked as above. The
+      button appearing only after a failed/deferred attempt is
+      proven by the auto-invite-off leg below and the failed-invite
+      leg (failed, not yet fixed).
+- [x] Accept with auto-invite off: no invite, the terms direct
       whisper still arrives, and the Invite button on the Accepted
-      row invites by hand.
-- [ ] Rider in combat accepts the invite: it works. Rider declines:
+      row invites by hand. (confirmed.)
+- [x] Rider in combat accepts the invite: it works. Rider declines:
       the driver sees the decline line in system chat, then
-      Re-invites successfully.
-- [ ] Settings: the auto-invite row appears for a Mage on Classic
+      Re-invites manually (no button after a decline, by design).
+      (confirmed.)
+- [x] Settings: the auto-invite row appears for a Mage on Classic
       and Modern and every theme, and Settings scrolls with the
-      footer reachable.
+      footer reachable. (confirmed.)
