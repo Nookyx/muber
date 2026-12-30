@@ -74,16 +74,14 @@ with the user if a session suggests it changed):
 - Client A: level 38 Mage, **no portal spells learned** (portals become
   learnable at 40). Everything that needs a learned portal (price boxes,
   offer flow, D beacons, driver rows) is blocked on A.
-- Client B: **trial account** (`restrictionFlag=true` on B; the value on
-  paid account A is unconfirmed). Cannot initiate plain `/w` whispers
-  (user-observed; replying to a whisper A sent first works). Addon
-  traffic is separate: the A->B addon whisper was received ungrouped on
-  0.23.0-beta.4, but B->A addon-whisper receipt is still untested.
-  `restrictionFlag` is display-only in `/muber debug` and never proves a
-  send is blocked (local acceptance is not receipt; see
-  docs/specs/KNOWLEDGE.md). Two-way presence, rider-side confirmations
-  and the driver/request flow stay blocked pending the B->A probe and
-  a learned portal.
+- Client B: **trial account**. Outgoing **addon** messages (channel
+  and whisper) are accepted locally but dropped server-side and never
+  reach A; plain `/w` whispers from B do arrive, and A can invite B
+  (B cannot invite). `restrictionFlag` is `true` on both A and B and
+  has no impact on sending: display-only, never infer blocked sends
+  from it (see docs/specs/KNOWLEDGE.md). One-way A->B addon traffic
+  works. Two-way presence, B-initiated requests and ratings stay
+  blocked; a learned portal is still needed for driver legs.
 - Everything else - window UI, tabs, minimap button, status indicator,
   filters, empty states, icon probes - is testable on A alone, out of combat.
 

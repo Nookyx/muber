@@ -83,7 +83,8 @@ function VersionCheck.Broadcast()
 end
 
 -- One jittered reply per peer at a time. The reply is a plain version
--- broadcast (not a whisper: trial accounts cannot whisper, and the packet is
+-- broadcast (not a whisper: a trial account's outgoing addon whispers
+-- never reach a peer, and the packet is
 -- not secret), bypassing the announcement throttle because it is an answer,
 -- not a broadcast. The gates are re-checked when the reply fires: the
 -- network may be disabled or disconnected while it is pending.

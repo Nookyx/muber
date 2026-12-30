@@ -147,20 +147,17 @@ House rules for this file:
   template table) and is pure art: no OnClick script and no auto-toggle,
   so production must toggle explicitly via `SetChecked`. The arrow glyph
   `->` (U+2192) renders in the game font. (<version>-)
-- `C_ChatInfo.AreOutgoingAddonChatMessagesRestricted()` is true on a
-  trial-account client: its sends are accepted into the outbox but never
-  reach a peer, while a non-trial client on the same realm sends fine. The
-  restriction tracks the account, not the realm (the API docs say
-  realm-controlled). Two-way presence needs a non-trial second account.
-  Pending: whether the flag is also true on the paid account (client A)
-  is unconfirmed. Check `restrictionFlag=` in A's `/muber debug`
-  Transport diagnostics next session: `false` there confirms it tracks
-  the account, `true` would make it realm-wide. Until then do not treat
-  the flag alone as proof that sends are blocked: a send accepted
-  locally (`lastResult=0`) is not receipt, and the A->B addon whisper
-  was received on 0.23.0-beta.4 despite the flag being true on B (that
-  tests A's outgoing traffic, not B's). B->A receipt remains untested.
-  ( playtest, <version>-)
+- `C_ChatInfo.AreOutgoingAddonChatMessagesRestricted()` is true on both
+  the paid and the trial account on this realm, and has no impact on
+  sending: the paid account's addon whispers and channel hellos arrive
+  with the flag true. The flag is display-only (`/muber debug`); never
+  infer blocked sends from it. The trial restriction is account-based
+  and narrower: the trial client's outgoing **addon** messages (channel
+  and whisper alike) are accepted locally (`lastResult=0`) but dropped
+  server-side and never reach a peer, while its plain `/w` whispers do
+  arrive and its invites are refused. Two-way addon presence needs a
+  non-trial second account; one-way A->B addon traffic and plain-chat
+  traffic both work. ( playtest, 0.23.0-beta.4)
 - `LeaveChannelByName` is a bare legacy global on Forever: there is no
   `C_ChatInfo.LeaveChannelByName` variant, and Blizzard's own `/leave` and
   the ChannelList UI call the bare global with a plain name. A channel

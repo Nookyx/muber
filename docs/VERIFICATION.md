@@ -30,9 +30,9 @@ Recommended setup:
 ## 2. Join, presence, and identity
 
 Items 3 and 4 need two clients that see each other's traffic. The
-A->B addon whisper was received ungrouped on 0.23.0-beta.4, but B->A
-addon-whisper receipt is still untested, so mutual visibility is not
-yet proven.
+A->B addon whisper was received ungrouped on 0.23.0-beta.4, but B's
+outgoing addon messages (channel and whisper) are dropped server-side
+and never reach A, so mutual visibility is not possible with B.
 
 - [x] After load, `/muber status` shows the addon is on the MuberNet channel.
       (confirmed.)
@@ -132,9 +132,9 @@ blocks.
 
 Driver legs need a learned portal; the level-38 client still has none
 (portals become learnable at 40), so run the single-client and requester
-legs below. B cannot initiate plain `/w` whispers (user-observed), which
-affects the MUB-26 leg only; addon-whisper receipt B->A is untested and
-separate from this. The closed items (the MUB-22
+legs below. B's plain `/w` whispers do arrive, so the MUB-26 leg is
+testable as a plain-chat send; what B cannot do is send addon messages
+(dropped server-side). The closed items (the MUB-22
 version warning, the MUB-24 decimal prices) are recorded in the results
 table below.
 
@@ -144,9 +144,9 @@ table below.
       arrives as a normal whisper from A.
 - [ ] MUB-26 auto-whisper on accept: when B accepts, B's client whispers A a
       short friendly line: "Hey, your Muber ride to Stormwind is confirmed, 1g. Join my party, and I will get you there." The portal
-      opens as usual. (Blocked: B cannot initiate plain whispers; confirm
-      by the line's absence in A's chat, not by `/muber debug`, which
-      reports addon traffic only.)
+      opens as usual. (Plain-chat send: B initiates fine; confirm by
+      the line's presence in A's chat. The addon accept packet itself
+      is A->B, which works.)
 - [ ] No combat errors with the new whispers: requesting or accepting while in
       combat skips the auto-whisper cleanly (no message sent, no lockdown
       errors); the addon booking message still goes through the transport's
@@ -158,12 +158,11 @@ Walk the features on the current published beta (install its zip and
 restart the client once). Client constraints as before: A is a level 38 Mage
 with no portal spells learned (portals become learnable at 40, so the
 driver legs that need a learned portal stay blocked); B is a trial account
-that cannot initiate plain whispers, and B->A addon-whisper receipt is
-untested (A->B was received ungrouped on 0.23.0-beta.4), so every
-rider-side confirmation needs A and B to see each other's traffic, which is
-not yet proven. Everything below that says "B confirms" is expected
-to be blocked; the single-client legs (all of MUB-33, the MUB-36 editor and
-cap) still run fully on A.
+whose outgoing addon messages never reach A (A->B addon traffic and plain
+whispers both work), so every rider-side confirmation that needs a
+B->A addon packet is blocked. Everything below that says "B confirms" is
+expected to be blocked on that leg; the single-client legs (all of MUB-33,
+the MUB-36 editor and cap) still run fully on A.
 
 The session confirmed MUB-35 (the review rating gate);
 the item numbers below keep their originals with the gap.
@@ -185,8 +184,8 @@ the item numbers below keep their originals with the gap.
 
 Record results below when run. All sessions: WoW Forever (Interface 16001);
 client A is a level 38 Horde Mage with no portal spells learned, client B a
-trial account (plain-whisper initiation blocked; addon-whisper receipt
-B->A untested). Full session narratives are in git
+trial account (outgoing addon messages dropped server-side; plain
+whispers and A->B addon traffic work). Full session narratives are in git
 history; this table keeps one outcome line per session.
 
 | Version | Result | Confirmed | Outstanding |
@@ -242,11 +241,12 @@ history; this table keeps one outcome line per session.
 | 0.23.0-beta.1 | Partial pass | MUB-144 single-client legs: rider reviews line, Skip/Skip all, Rated-only-latest. | Two-client T rating, rider average on next request, Completed both sides, presence-TTL logout blocked. Ticket awaiting confirmation. |
 | 0.23.0-beta.3 | Partial pass | Seed names confirmed on the local seed build: generated Title Case First Last names within the Forever cap, 25-char maxima and short rate-queue name render as expected. | `/muber debug` version/presence line not reported this round. Two-client flows blocked. |
 | 0.23.0-beta.4 | Partial pass | Seed build installed, seed applied on login; A->B addon whisper received ungrouped; Auto-invite debug line prints. | B->A ungrouped/grouped untested; A's `restrictionFlag` unconfirmed; MUB-156 invite legs outstanding. Server shutdown cut the session. |
+| 0.23.0-beta.4 | Partial pass | A->B addon whisper received; B->A addon whisper dropped server-side; B plain-whisper initiation confirmed; A invites B. | Grouped addon probe untested; `restrictionFlag=true` on both, no impact; MUB-156 invite legs outstanding. |
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
-Mage with no portal spells learned; B is a trial account (B->A addon
-receipt untested). The MUB-71 items need no portal spells and no second
+Mage with no portal spells learned; B is a trial account whose outgoing
+addon messages never reach A. The MUB-71 items need no portal spells and no second
 client, so they are the closable leg. This section has not been run in
 any session since
 .
@@ -280,7 +280,7 @@ any session since
 ## 28. W-list lockdown, transport and hardening proof (MUB-91..103, MUB-111)
 
 Single client A where a leg allows it; the two-client legs stay blocked
-while B->A addon-whisper receipt is untested and A has
+while B's outgoing addon messages never reach A and A has
 no portal spells. Every item below was implemented and proven offline
 (harness tests); this section is the in-game confirmation only.
 
@@ -290,9 +290,10 @@ no portal spells. Every item below was implemented and proven offline
    server rejection (result codes 5/7/12 are exempt from the window) is
    not possible single-client; that sub-leg stays offline-proven only.
 3. MUB-99 (W-09) heartbeat rotation. Blocked: needs an online driver
-   and a whisper-capable rider so the heartbeat cap can be observed
-   rotating past alphabetically-late riders. Offline cursor-rotation
-   tests stand until a non-trial second account is available.
+   and a rider whose addon whispers reach the driver (B's do not) so
+   the heartbeat cap can be observed rotating past alphabetically-late
+   riders. Offline cursor-rotation tests stand until a non-trial
+   second account is available.
 4. MUB-100 (W-10) incoming throttle and claimed price. The local leg
    (seeded incoming rows show the claimed price, accepting one never
    enforces payment) is confirmed; the per-sender throttle sub-leg
@@ -340,9 +341,9 @@ no portal spells. Every item below was implemented and proven offline
 
 ## 30. Rune-aware offering guard (MUB-141, pending in-game)
 
-Needs a Mage with a learned portal. The trial client B cannot send,
-so the two-client legs stay blocked; the single-client legs cover
-the guard itself.
+Needs a Mage with a learned portal. The trial client B's outgoing
+addon messages never reach A, so the two-client legs stay blocked;
+the single-client legs cover the guard itself.
 
 - [ ] Start offering with 4+ Runes of Portals, then spend or remove
       runes down to 3: a single "Low on Runes of Portals" chat line
@@ -402,9 +403,9 @@ Combined with section 31: the same seed build carries both features.
       confirm the green checkmark reads centered, shifted slightly left
       of the button's mathematical center. (confirmed)
 - [ ] Turning the response-sound switch off silences both outcomes;
-      turning it back on restores them. (Two-client chime proof
-      needs a whisper-capable second client; blocked on the trial
-      account, so the offline tests carry the A/N round-trip.)
+      turning it back on restores them. (Testable now: A->B addon
+      traffic works, so accept/decline a seeded request naming B and
+      listen on B; the offline tests carry the A/N round-trip.)
 
 ## 33. Decline reasons (MUB-140, pending in-game)
 
