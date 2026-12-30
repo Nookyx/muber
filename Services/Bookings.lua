@@ -182,8 +182,17 @@ local function IsRiderInGroup(name)
         if ok and inRaid then prefix = "raid" end
     end
     for index = 1, 40 do
-        local ok, member = pcall(UnitName, prefix .. index)
-        if ok and type(member) == "string" and UtilMod.NameKey(member) == targetKey then return true end
+        -- UnitName returns (firstname, surname) as two values on this
+        -- client; joining them rebuilds the full display name the
+        -- roster entry was recorded under.
+        local results = { pcall(UnitName, prefix .. index) }
+        if results[1] then
+            local parts = {}
+            for partIndex = 2, #results do
+                if type(results[partIndex]) == "string" then parts[#parts + 1] = results[partIndex] end
+            end
+            if UtilMod.NameKey(table.concat(parts, " ")) == targetKey then return true end
+        end
     end
     return false
 end

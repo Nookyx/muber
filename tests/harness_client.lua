@@ -563,7 +563,14 @@ local function NewClient(world, name, opts)
         if not prefix or not index then return nil end
         local roster = client.roster
         if type(roster) ~= "table" then return nil end
-        return roster[tonumber(index)]
+        local name = roster[tonumber(index)]
+        -- Roster names use the Forever shape: (firstname, surname) as
+        -- two values, never a joined string.
+        if type(name) == "string" then
+            local first, last = name:match("^(%S+)%s+(.+)$")
+            if first then return first, last end
+        end
+        return name
     end
     function env.SetGroupForTests(count, roster, inRaid)
         client.groupMembers = count or 0
