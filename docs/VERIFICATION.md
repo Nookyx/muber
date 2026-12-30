@@ -256,6 +256,7 @@ history; this table keeps one outcome line per session.
 | 0.23.0-beta.5 | Pass | Sec. 36 (MUB-157): context-menu Invite on Find, Favorites and Offer Rides, and Find name-only right-click, both legs confirmed. | None for MUB-157. |
 | 0.23.0-beta.5 | Partial pass | MUB-142 chime; MUB-25; MUB-138 cancel; MUB-139/144 Complete and rating; filter geometry, note, MUB-32 negative, sweep. | Request-again and rating-independence retests pending; MUB-71 held. |
 | 0.23.0-beta.6 | Partial pass | Rating independence both orders; Request again re-sends and settles Expired on offline seeded driver; driver rating no longer clobbers rider average. | MUB-71 held; MUB-144 average-on-next-request and presence-TTL logout still blocked. |
+| 0.23.0-beta.6 | Partial pass | Offer Rides star-pair blend: Pending, Accepted (with and without average), and Completed rows; tooltips per state; 12px star. | MUB-144 average-on-next-request and presence-TTL logout still blocked (B->A trial drop); MUB-71 held. |
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -403,7 +404,8 @@ the single-client legs cover the guard itself.
       ratings are independent since the ratedByRider/ratedByDriver
       split; retest the rider rating the driver after a driver rating
       once the fix ships.
-- [ ] Offer Rides star-pair blend (MUB-144, placement A): Pending,
+- [x] Offer Rides star-pair blend (MUB-144, placement A): confirmed on
+      0.23.0-beta.6, all four legs, 12px star confirmed. Pending,
       Accepted and Completed rows show a 12px star plus the average
       (or dimmed "No rating"); after the driver rates an Accepted
       rider the row blends both, like `4.5/5 - Rated 5/5`, and
