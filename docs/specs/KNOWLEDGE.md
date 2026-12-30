@@ -155,7 +155,9 @@ House rules for this file:
   and narrower: the trial client's outgoing **addon** messages (channel
   and whisper alike) are accepted locally (`lastResult=0`) but dropped
   server-side and never reach a peer, while its direct whispers (plain
-  `/w`) do arrive and its invites are refused. Two-way addon presence needs a
+  `/w`) do arrive and its invites are refused. Grouping does not change
+  this: the B->A addon whisper was dropped ungrouped and grouped alike,
+  while A->B arrived in both states. Two-way addon presence needs a
   non-trial second account; one-way A->B addon traffic and plain-chat
   traffic both work. ( playtest, 0.23.0-beta.4)
 - `LeaveChannelByName` is a bare legacy global on Forever: there is no
