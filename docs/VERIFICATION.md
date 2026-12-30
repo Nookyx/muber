@@ -103,10 +103,10 @@ legs below are testable on A alone with seeded listings (`/muber seed`).
       beacons): the row shows B's name, zone, and one icon plus price per
       offered portal. The city filter buttons ("All" plus the own-faction
       portal icons) narrow the list to one destination.
-- [ ] The filter row never overlaps: "All" sits alone at the left edge and
-      every city icon clears it (the first city used to land under "All";
-      fixed in the feedback round). The Scan button sits at the
-      right edge, clear of the status line.
+- [x] The filter row never overlaps: "All" sits alone at the left edge and
+      every city icon clears it (confirmed on 0.23.0-beta.5; the status
+      now lives in the top band, not beside the filter row). The Scan
+      button sits at the right edge.
 - [ ] A selects B's row, picks a destination icon below the list (gold border
       marks the choice), optionally sets the offer, and clicks Request (or
       uses the request flow) → B receives the request and the Offer Rides tab
@@ -157,26 +157,9 @@ blocks.
       dropped) or the driver must be B with a learned portal, which it
       does not have.
 
-## 11. Network features and prices (MUB-23, MUB-25/26)
-
-Run these with A as driver: paste a seeded incoming request naming
-Humpdy Dumpdy on A, then accept it (section 35 gives the exact line).
-The accept path needs no learned portal, and both the A->B addon
-accept packet and the direct whisper arrive. B as driver still needs
-a learned portal, and a B->A addon packet never arrives, so the
-request leg below stays blocked as framed.
-
-- [ ] MUB-25 direct whisper on request: when A requests a portal, A's client
-      sends the driver a short friendly direct whisper naming the destination
-      and the price A will pay: "Hey, a Muber ride to Orgrimmar, please? 1g."
-      Testable now: seed a listing named "Humpdy Dumpdy" on A (ORG, 1g),
-      request it from the Find tab, and confirm the whisper arrives on B.
-      The addon request itself is refused by B (no learned portal),
-      which does not affect the direct whisper.
-
 ## 12. MUB-32..36 features (payment direct whisper, stats, refreshments, reviews, driver note)
 
-Walk the features on the local 0.23.0-beta.4 seed build (install per
+Walk the features on the local 0.23.0-beta.5 seed build (install per
 the muber-playtest skill §1, then restart the client once). Client constraints as before: A is a level 38 Mage
 with no portal spells learned (portals become learnable at 40, so the
 driver legs that need a learned portal stay blocked); B is a trial account
@@ -271,6 +254,7 @@ history; this table keeps one outcome line per session.
 | 0.23.0-beta.4 | Partial pass | Invite-button spam retest on the fixed build: repeated offline invites, no suspect warning. | Sec. 24 held by the user, kept awaiting confirmation; party-full legs blocked. |
 | 0.23.0-beta.4 | Pass | Local seed build: Classic title and connection bubble confirmed visible in the top band; first-tab hover still passes under the portrait disc and the portrait icon still shows under the metal border. | Rest of beta.4 still outstanding (see row above). |
 | 0.23.0-beta.5 | Pass | Sec. 36 (MUB-157): context-menu Invite on Find, Favorites and Offer Rides, and Find name-only right-click, both legs confirmed. | None for MUB-157. |
+| 0.23.0-beta.5 | Partial pass | MUB-142 chime; MUB-25; MUB-138 cancel; MUB-139/144 Complete and rating; filter geometry, note, MUB-32 negative, sweep. | Request-again and rating-independence retests pending; MUB-71 held. |
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -336,17 +320,16 @@ no portal spells. Every item below was implemented and proven offline
 
 ## 29. Cancel and session expiry (MUB-138, pending in-game)
 
-- [ ] Rider cancels a pending request from the Find tab: the rider's
-      latest request reads `Cancelled`. Testable on A alone: after
-      `/muber seed`, cancel the seeded Pending outgoing row; the row
-      flips on send. The driver's pending row disappearing still
+- [x] Rider cancels a pending request from the Request a Ride tab: the
+      rider's latest request reads `Cancelled`. (confirmed on
+      0.23.0-beta.5: `/muber seed`, Cancel the Pending Zevkarin
+      Thunvel row.) The driver's pending row disappearing still
       needs a request that actually arrived on the driver, which
       needs a B->A addon packet.
-- [ ] Driver cancels an accepted ride from Offer Rides: driver side
-      confirmed (cancel print, direct whisper to the rider). B's
-      outgoing row reading `Cancelled` is testable now: seed an
-      Accepted outgoing row for Tinks Ashbourne on B, accept a seeded
-      incoming request naming Humpdy Dumpdy on A, then Cancel on A.
+- [x] Driver cancels an accepted ride from Offer Rides: B-side row
+      confirmed on 0.23.0-beta.5 via a Pending-first seed on B
+      (Pending, then A accepts, then Cancel on A: B's row went
+      Pending to Accepted to Cancelled, with the direct whisper).
 - [x] An unanswered request expires during the session (about five
       minutes) without a `/reload`: the rider gets a chat line, the
       driver's pending row disappears.
@@ -367,9 +350,12 @@ no portal spells. Every item below was implemented and proven offline
       with Cancel available. Blocked: the driver's withdrawal packet
       never reaches the rider (B->A addon traffic is dropped), and
       neither client can offer a listing.
-- [ ] Request again after a decline: seed a Declined outgoing row on
-      A with its listing present (`/muber seed`), click Request again
-      and confirm a fresh request goes out.
+- [ ] Request again after a decline: Request again acts only on
+      `MuberDB.outgoing[1]`, so the seed's older Declined rows are
+      unreachable. On A: `/muber seed` first (listings), then
+      `/run MuberDB.outgoing={{driver="Zevkarin Thunvel",whisperAddress="Zevkarin Thunvel",portalCode="ORG",price=2,transport="ADDON",status="Declined",created=time()}}; Muber.UI:Refresh()`,
+      then click Request again on the Request a Ride tab and confirm a
+      fresh request goes out.
 - [ ] Rune-pause reason: with a request `Pending` to a live driver,
       spend their last Rune of Portals - the rider gets the "paused
       offering: out of Runes of Portals" line, the listing drops, and
@@ -407,15 +393,15 @@ the single-client legs cover the guard itself.
 
 ## 31. Ride completion and Paid/Unpaid markers (MUB-139, pending in-game)
 
-- [ ] Driver clicks Complete on an accepted ride in Offer Rides:
-      driver side confirmed (row leaves the active list). B's outgoing
-      row reading `Completed` with a rate row is testable now: seed an
-      Accepted outgoing row for Tinks Ashbourne on B, accept a seeded
-      incoming request naming Humpdy Dumpdy on A, then Complete on A.
-- [ ] Driver rates the rider (MUB-144): after completing, use the
-      Rate menu on the Completed row and pick a star; with the same
-      seeded B outgoing row, B hears "Tinks Ashbourne rated you <n>/5."
-      and the row marks reviewed.
+- [x] Driver clicks Complete on an accepted ride in Offer Rides:
+      B-side row confirmed on 0.23.0-beta.5 (Pending-first seed on B,
+      A accepts, Complete on A: B's row reads `Completed` with a rate
+      row).
+- [x] Driver rates the rider (MUB-144): confirmed on 0.23.0-beta.5
+      ("Tinks Ashbourne rated you 5/5." on B). Inbound and outbound
+      ratings are independent since the ratedByRider/ratedByDriver
+      split; retest the rider rating the driver after a driver rating
+      once the fix ships.
 - [x] A free (price 0) ride completes with no money change, and its
       row shows no Paid or Unpaid marker.
 - [ ] A paid ride reads Unpaid on the driver's row (confirmed) and
@@ -423,43 +409,6 @@ the single-client legs cover the guard itself.
       trial accounts cannot trade.
 - [x] Completing a request that is still pending is impossible: the
       row shows Accept and Decline, not Complete.
-
-## 32. Rider accept/decline alerts and minimap badge (MUB-142, pending in-game)
-
-Combined with section 31: the same seed build carries both features.
-
-- [x] Settings Behavior (any class, no portal spells needed): the
-      "Play a sound when a request is accepted or declined" row, then
-      indented `accepted:` and `declined:` subrows under it. The
-      accept picker reads Quest Complete and the decline picker Quest
-      Abandoned. Picking a kit auditions it and saves; each Play
-      button replays its saved kit.
-- [x] Minimap badge, outgoing rides only (the badge never reads
-      incoming): paste the Pending `/run` line alone and expect a
-      small amber clock centered on the button (confirmed: centered,
-      amber, transparent); paste the Accepted line and expect a
-      green checkmark centered on the button, clearly larger than
-      the 14px clock and not leaking past the ring, with a tooltip
-      counting 1 pending, 1 accepted (confirmed at 20px).
-- [x] Badge clears on outgoing status change: set the seeded
-      outgoing ride to `Completed` (or empty `MuberDB.outgoing` with
-      `/run MuberDB.outgoing={}; Muber.UI:Refresh()`) and confirm
-      the badge hides and the tooltip counts disappear. After
-      `/muber seed` the tooltip reads exactly 1 pending, 15 accepted
-      (the seed's outgoing set) and the checkmark returns.
-- [x] Minimap checkmark (beta.15): paste the Accepted `/run` line and
-      confirm the green checkmark reads centered, shifted slightly left
-      of the button's mathematical center. (confirmed)
-- [ ] Turning the response-sound switch off silences both outcomes;
-      turning it back on restores them. Testable now: seed a Pending
-      outgoing row for Tinks Ashbourne on B, then accept a seeded
-      incoming request naming Humpdy Dumpdy on A and listen on B (the
-      chime fires for the live outgoing record). Repeat with the
-      switch off (silent) and back on (chime returns), and once with
-      `/muber decline 1` for the decline kit. A seeded request also
-      plays no request sound on the driver side, by design: seeding
-      writes the record directly and bypasses the incoming-request
-      path that plays it.
 
 ## 35. Auto-invite failures and setting (MUB-156, pending in-game)
 

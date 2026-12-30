@@ -196,12 +196,13 @@ T.test("a rider's rating lands after an accepted ride and counts once", function
     T.eq(driver.env.MuberDB.stats.driver.reviewsReceived, 1, "the driver's review count bumps")
     T.eq(driver.env.MuberDB.stats.driver.reviewPoints, 4, "the rating points bump")
 
-    -- Both sides mark the ride reviewed: the rider cannot send twice, and a
-    -- duplicate packet cannot double-count on the driver.
+    -- The rider's own rating marks reviewed, and the driver's record
+    -- carries the inbound rating separately: the rider cannot send
+    -- twice, and a duplicate packet cannot double-count on the driver.
     T.eq(rider.env.MuberDB.outgoing[1].reviewed, true)
     T.eq(rider.env.MuberDB.outgoing[1].rating, 4)
-    T.eq(driver.env.MuberDB.incoming[1].reviewed, true)
-    T.eq(driver.env.MuberDB.incoming[1].rating, 4)
+    T.eq(driver.env.MuberDB.incoming[1].ratedByRider, true)
+    T.eq(driver.env.MuberDB.incoming[1].receivedRating, 4)
 
     T.eq(customerServices.SendReview(5), false, "a second rating for the same ride is refused")
     T.settle(world)

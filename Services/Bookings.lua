@@ -1389,15 +1389,17 @@ end
 -- The driver side. Match the sender against a recorded accepted ride
 -- (NameKey, newest first) and fold the rating into the driver stats. A rider
 -- with no matching accepted incoming record is counted by the inbox diagnostics
--- but not attributed here (DECISIONS.md); the driver side also marks the matched
--- record reviewed so a duplicate S packet can never double-count.
+-- but not attributed here (DECISIONS.md); the matched record is marked
+-- ratedByRider so a duplicate S packet can never double-count. The
+-- inbound mark is separate from `reviewed`, which tracks the driver's
+-- own rating of the rider: either side may rate first.
 function Bookings.HandleReview(sender, fields)
     local rating = tonumber(fields[3])
     if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return end
     rating = math.floor(rating)
     for _, request in ipairs(MuberDB.incoming) do
-        if (request.status == "Accepted" or request.status == "Completed") and not request.reviewed and SamePlayer(request.rider, sender) then
-            request.reviewed, request.rating = true, rating
+        if (request.status == "Accepted" or request.status == "Completed") and not request.ratedByRider and SamePlayer(request.rider, sender) then
+            request.ratedByRider, request.receivedRating = true, rating
             PortalServicesMod.BumpStats("driver", "reviewsReceived", request.portalCode)
             PortalServicesMod.BumpStats("driver", "reviewPoints", request.portalCode, rating)
             UtilMod.Print(UtilMod.ShortName(sender) .. " rated the ride " .. rating .. "/5.")
@@ -1479,8 +1481,8 @@ function Bookings.HandleRiderReview(sender, fields)
     if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return end
     rating = math.floor(rating)
     for _, request in ipairs(MuberDB.outgoing) do
-        if (request.status == "Accepted" or request.status == "Completed") and not request.reviewed and SamePlayer(request.driver, sender) then
-            request.reviewed, request.rating = true, rating
+        if (request.status == "Accepted" or request.status == "Completed") and not request.ratedByDriver and SamePlayer(request.driver, sender) then
+            request.ratedByDriver, request.receivedRating = true, rating
             PortalServicesMod.BumpStats("rider", "reviewsReceived")
             PortalServicesMod.BumpStats("rider", "reviewPoints", nil, rating)
             UtilMod.Print(UtilMod.ShortName(sender) .. " rated you " .. rating .. "/5.")
