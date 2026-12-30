@@ -403,6 +403,12 @@ the single-client legs cover the guard itself.
       ratings are independent since the ratedByRider/ratedByDriver
       split; retest the rider rating the driver after a driver rating
       once the fix ships.
+- [ ] Offer Rides star-pair blend (MUB-144, placement A): Pending,
+      Accepted and Completed rows show a 12px star plus the average
+      (or dimmed "No rating"); after the driver rates an Accepted
+      rider the row blends both, like `4.5/5 - Rated 5/5`, and
+      hovering the star names the average, the missing rating, or
+      the rating given. See section 31 steps in the playtest writeup.
 - [x] A free (price 0) ride completes with no money change, and its
       row shows no Paid or Unpaid marker.
 - [ ] A paid ride reads Unpaid on the driver's row (confirmed) and
