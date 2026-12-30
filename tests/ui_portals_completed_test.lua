@@ -112,7 +112,7 @@ T.test("rating from the Rate menu marks the record reviewed and exits the Comple
     T.settle(world)
 
     T.eq(driver.env.MuberDB.incoming[1].reviewed, true, "the record is marked reviewed")
-    T.eq(driver.env.MuberDB.incoming[1].rating, 5, "the record stores the rating")
+    T.eq(driver.env.MuberDB.incoming[1].rating, nil, "the request-time average is not clobbered by the rating given")
     ui:Refresh()
     T.ok(not ui.requestSectionHeaders[1].shown, "the rated row exits the Completed group")
     T.clean(world)
@@ -164,7 +164,7 @@ T.test("without MenuUtil the inline stars rate the row's record", function()
     T.ok(ui.requestRows[1].rateStars[3].shown, "the inline stars show")
     ui.requestRows[1].rateStars[3]:RunScript("OnClick")
     T.settle(world)
-    T.eq(driver.env.MuberDB.incoming[1].rating, 3, "the clicked star rates the record")
+    T.eq(driver.env.MuberDB.incoming[1].rating, nil, "the request-time average is not clobbered by the rating given")
     T.clean(world)
 end)
 
