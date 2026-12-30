@@ -257,6 +257,7 @@ history; this table keeps one outcome line per session.
 | 0.23.0-beta.5 | Partial pass | MUB-142 chime; MUB-25; MUB-138 cancel; MUB-139/144 Complete and rating; filter geometry, note, MUB-32 negative, sweep. | Request-again and rating-independence retests pending; MUB-71 held. |
 | 0.23.0-beta.6 | Partial pass | Rating independence both orders; Request again re-sends and settles Expired on offline seeded driver; driver rating no longer clobbers rider average. | MUB-71 held; MUB-144 average-on-next-request and presence-TTL logout still blocked. |
 | 0.23.0-beta.6 | Partial pass | Offer Rides star-pair blend: Pending, Accepted (with and without average), and Completed rows; tooltips per state; 12px star. | MUB-144 average-on-next-request and presence-TTL logout still blocked (B->A trial drop); MUB-71 held. |
+| 0.23.0-beta.6 | Partial pass | Inline rating stars: Accepted (after Complete, hover lighting, click rates), Completed (stars after Remove), rider-side Request a Ride rate row at 12px. | MUB-144 average-on-next-request and presence-TTL logout still blocked (B->A trial drop); MUB-71 held. |
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -404,7 +405,8 @@ the single-client legs cover the guard itself.
       ratings are independent since the ratedByRider/ratedByDriver
       split; retest the rider rating the driver after a driver rating
       once the fix ships.
-- [ ] Inline rating stars (MUB-144): Accepted rows rate with five
+- [x] Inline rating stars (MUB-144): confirmed on
+      0.23.0-beta.6, all legs, 12px stars on both sides. Accepted rows rate with five
       12px stars at the far right after Complete (or Invite), Completed
       rows rate with stars after Remove, hovering star N lights stars
       1..N, and clicking one rates. The Request a Ride rate row uses
