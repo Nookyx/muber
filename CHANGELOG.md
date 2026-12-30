@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.0-beta.7
+
+- Internal cleanup only: no player-visible changes in this release.
+
 ## 0.23.0-beta.6
 
 - Driver and rider ratings are now independent: one side rating the other no longer blocks the other side from rating back on the same ride.
