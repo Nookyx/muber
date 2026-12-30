@@ -1,10 +1,11 @@
 # MUB-155: inventory of real (plain-chat) whisper messages
 
-Status: **open, proposals recorded, awaiting user approval**. No copy has
-been changed. The first half of this file is the inventory of every whisper
-Muber itself sends as readable plain chat. The second half proposes
-revised wording and additional send points; nothing there is decided until
-the user approves it.
+Status: **open, round-two suggestions recorded, awaiting user decisions**.
+No copy has been changed. The first half of this file is the inventory of
+every whisper Muber itself sends as readable plain chat. The second half
+proposes revised wording and additional send points; nothing there is
+decided until the user approves it. The decline and cancel sends are
+confirmed; their wording is still open (see round two below).
 
 ## Definition used
 
@@ -145,7 +146,11 @@ three sites below, the helper, tests and the harness only.
 - `UtilMod.Print` lines go to the local chat frame only; no recipient
   receives them as a whisper.
 
-## Proposed wording (not yet approved)
+## Proposed wording, round one (superseded)
+
+Superseded by round two below, which replaces the itemized breakdown
+with plainer phrasing and adds decision groups. Kept for the record of
+what was rejected and why.
 
 Design principles, grounded in the current code:
 
@@ -229,7 +234,8 @@ decision rather than folded into this pass.
 ## More interaction points: should new whispers be added?
 
 Recommendation: yes for declines and cancels, no for everything else in
-the first pass. The test is whether the event changes what the other
+the first pass. Declines and cancels are confirmed to be added; their
+wording options are in round two below. The test is whether the event changes what the other
 party should do or expect, and whether they would otherwise only learn
 about it from a local print inside Muber. Declines and cancels meet it;
 the rest do not.
@@ -308,6 +314,173 @@ rider may be waiting in the open.
   `ChatWhisper`'s silent skip semantics, the packet (not the whisper) is
   the source of truth, and there is no new state, queue, threshold or
   failure the UI does not surface. Recorded decision for this pass.
+
+## Proposed wording, round two: decision groups
+
+Round one was rejected as too long and too receipt-like: a parenthetical
+price breakdown reads like a machine-parsed field, not a friendly note.
+Round two keeps the same information (destination, what food and water
+was booked, what it costs, free when it is free, what to do next on
+accept) in plain sentences, opens every message with `Hey!` or `Sorry!`
+as fits, and mentions Muber once at most. The decline and cancel sends
+are confirmed to be added; only their wording is open here.
+
+How to read each group: three options, each shown rendered for the
+cases that matter (paid portal only, food and water paid, free portal,
+portal paid with free eats, everything free). Food-only and water-only
+requests follow the same shape with just that one item named. Each
+option carries a rating out of 10 against the goals of friendly,
+non-technical, and still complete. The recommendation is marked.
+
+### Global: where does the Muber brand go?
+
+- Brand in agreement and payment only (recommended, 9/10): `Muber portal`
+  in the request and accept, `ride with Muber` in the payment
+  confirmation, no brand in declines or cancels, where an apology should
+  sound like a person, not a company.
+- Brand in every message (5/10): declines and cancels would open with
+  `Sorry! Muber can't...`, which reads as corporate cover for a personal
+  refusal.
+- Brand only in the payment confirmation, as today (6/10): safest, but
+  the request and accept are the two messages a new player is most
+  likely to read, and they would still sound like any other whisper.
+
+### Group 1: request note (rider to driver)
+
+**Option A, warm and simple (recommended, 9/10).** One brand mention,
+total only, eats named naturally:
+
+- Paid, no eats: `Hey! A Muber portal to Stormwind, please? Happy to pay 1g.`
+- Food and water, all paid: `Hey! A Muber portal to Stormwind, plus food and water, please? Happy to pay 4g.`
+- Free portal: `Hey! A free Muber portal to Stormwind, please?`
+- Portal paid, eats free: `Hey! A Muber portal to Stormwind, plus free food and water. Happy to pay 1g for the portal.`
+- Everything free: `Hey! A free Muber portal to Stormwind, plus free food and water. No charge, thanks!`
+
+**Option B, transparent breakdown (7/10).** No brand, prices itemized
+in words rather than a parenthetical list:
+
+- Paid, no eats: `Hey! I'd like a portal to Stormwind. 1g, please?`
+- Food and water, all paid: `Hey! I'd like a portal to Stormwind, plus food and water. That's 1g for the portal, 2g for food and 1g for water, so 4g all up.`
+- Free portal: `Hey! I'd like a free portal to Stormwind, please.`
+- Portal paid, eats free: `Hey! I'd like a portal to Stormwind, plus food and water. That's 1g for the portal, and the food and water are free, so 1g all up.`
+- Everything free: `Hey! I'd like a free portal to Stormwind, plus free food and water. All free, thank you!`
+
+**Option C, playful (6/10).** Warmer, but `I've got ... ready` over-
+promises: the gold is a promise to pay, not money already handed over.
+
+- Paid, no eats: `Hey there! Muber portal to Stormwind, please? I've got 1g ready.`
+- Food and water, all paid: `Hey there! Muber portal to Stormwind, plus food and water, please? I've got 4g ready.`
+- Free portal: `Hey there! Free Muber portal to Stormwind, please?`
+- Portal paid, eats free: `Hey there! Muber portal to Stormwind, plus free food and water. I've got 1g ready for the portal.`
+- Everything free: `Hey there! Free Muber portal to Stormwind, plus free food and water. All on the house, thanks!`
+
+### Group 2: accept reply (driver to rider)
+
+**Option A, warm and simple (recommended, 9/10).** Mirrors the request,
+says what to do next:
+
+- Paid, no eats: `Hey! Your Muber portal to Stormwind is all yours for 1g. Hop in my party when you're ready.`
+- Food and water, all paid: `Hey! Your Muber portal to Stormwind is all yours, plus food and water, for 4g. Hop in my party when you're ready.`
+- Free portal: `Hey! Your Muber portal to Stormwind is free of charge. Hop in my party when you're ready.`
+- Portal paid, eats free: `Hey! Your Muber portal to Stormwind is all yours, plus free food and water, for 1g. Hop in my party when you're ready.`
+- Everything free: `Hey! Free Muber portal to Stormwind, plus free food and water. Hop in my party when you're ready.`
+
+**Option B, transparent breakdown (7/10).** Same shape as request
+option B:
+
+- Paid, no eats: `Hey! Portal to Stormwind for 1g. Hop in my party when you're ready.`
+- Food and water, all paid: `Hey! Portal to Stormwind, plus food and water. That's 1g for the portal, 2g for food and 1g for water, so 4g all up. Hop in my party when you're ready.`
+- Free portal: `Hey! Free portal to Stormwind. Hop in my party when you're ready.`
+- Portal paid, eats free: `Hey! Portal to Stormwind, plus food and water. That's 1g for the portal, and the food and water are free, so 1g all up. Hop in my party when you're ready.`
+- Everything free: `Hey! Free portal to Stormwind, plus free food and water. Hop in my party when you're ready.`
+
+**Option C, playful (7/10).** Confident and warm; `on the house` for
+free rides is friendlier than `free of charge`:
+
+- Paid, no eats: `Hey! Your Muber portal to Stormwind is ready for 1g. Hop in my party and I'll get you there!`
+- Food and water, all paid: `Hey! Your Muber portal to Stormwind, plus food and water, is ready for 4g. Hop in my party and I'll get you there!`
+- Free portal: `Hey! Your Muber portal to Stormwind is on the house. Hop in my party and I'll get you there!`
+- Portal paid, eats free: `Hey! Your Muber portal to Stormwind, plus free food and water, is ready for 1g. Hop in my party and I'll get you there!`
+- Everything free: `Hey! Your Muber portal to Stormwind, plus free food and water, is on the house. Hop in my party and I'll get you there!`
+
+### Group 3: payment confirmation (driver to rider)
+
+One case only: the matcher requires a price above zero and a positive
+gold delta, so there is no free variant and no food/water split (the
+matcher keys on the portal price only, see round one).
+
+**Option A, warm and simple (recommended, 9/10).**
+
+- `Got your 1g for Stormwind, thank you! Have a great ride with Muber and safe travels!`
+
+**Option B, plain thanks (8/10).** Clearest about what was paid for,
+no brand:
+
+- `Thanks! Got your 1g for the portal to Stormwind. Enjoy the ride and safe travels!`
+
+**Option C, warm and branded (7/10).**
+
+- `Thank you! Got your 1g for Stormwind, and I hope you enjoy your Muber ride. Safe travels!`
+
+### Group 4: decline (driver to rider, confirmed to be added)
+
+The reason always comes from the `N` packet code, so the rider hears
+the same reason as the local print. `SendUnavailable` refusals
+(cross-faction, unlisted portal) stay whisper-free, as decided above.
+
+**Option A, warm and simple (recommended, 9/10).**
+
+- Busy: `Sorry! Can't make Stormwind right now, I'm busy. Feel free to try again.`
+- Wrong zone: `Sorry! I'm in the wrong zone for Stormwind right now. Feel free to try again.`
+- No runes: `Sorry! I'm out of Runes of Portals, so no Stormwind from me right now. Try again when I'm restocked.`
+- Changed mind: `Sorry! I changed my mind on Stormwind. Apologies!`
+- Other: `Sorry! Can't take that Stormwind trip right now.`
+
+**Option B, branded (6/10).** Same reasons, brand up front:
+
+- Busy: `Sorry! Muber can't get you to Stormwind right now, I'm busy. Feel free to try again soon.`
+- No runes: `Sorry! Muber can't get you to Stormwind right now, I'm out of Runes of Portals. Try again when I'm restocked.`
+- Wrong zone, changed mind and other follow the same pattern.
+
+**Option C, helpful next step (7/10).** Adds another driver as an
+alternative; longer, and wrong for `Changed mind`, where suggesting
+another driver is fine but the refusal itself is already plain:
+
+- Busy: `Sorry about that! I can't do Stormwind right now, I'm busy. Another driver might be free, or try me again soon.`
+- Wrong zone: `Sorry about that! I'm in the wrong zone for Stormwind. Another driver might be free, or try me again soon.`
+- No runes: `Sorry about that! I'm out of Runes of Portals. Another driver might be free, or try me again when I'm restocked.`
+- Changed mind: `Sorry about that! I changed my mind on Stormwind. Another driver might be free.`
+- Other: `Sorry about that! I can't take that Stormwind trip. Another driver might be free.`
+
+### Group 5: cancel (confirmed to be added, both directions)
+
+**Option A, warm and simple (recommended, 9/10).**
+
+- Rider cancels a pending request: `Hey, sorry! I need to cancel my Stormwind request.`
+- Driver cancels an accepted ride: `Hey, sorry! I need to cancel the Stormwind portal. Apologies, and thanks for understanding.`
+
+**Option B, branded (8/10).**
+
+- Rider cancels a pending request: `Hey! I need to cancel my Muber trip to Stormwind, sorry!`
+- Driver cancels an accepted ride: `Hey! I need to cancel your Muber portal to Stormwind, sorry!`
+
+**Option C, helpful next step (7/10).** Only fits the driver cancel:
+the rider who cancels has changed their own mind, so suggesting
+another driver is wrong there.
+
+- Rider cancels a pending request: `Hey, sorry! I need to cancel my Stormwind request.`
+- Driver cancels an accepted ride: `Hey, sorry! I need to cancel the Stormwind portal. Hope another driver can help you out.`
+
+### Implementation shape once decided
+
+One shared agreement builder (request and accept) formatting the
+destination, the eats clause and a total-or-free payment clause from
+the prices each call site already resolves; one decline helper for the
+two `N` send sites; one cancel helper for the two `C` delivery
+callbacks. No wire, saved-variable or protocol change. Exact-match
+tests for every chosen variant, including food-only, water-only, a
+free component, an all-free booking and a fractional amount. The
+round-one update checklist below still applies.
 
 ## Update preparation: what a wording pass must touch
 
