@@ -270,6 +270,7 @@ history; this table keeps one outcome line per session.
 | 0.23.0-beta.4 | Partial pass | Sec. 2 whisper-verified, already-grouped print, and 2c offline-invite failure detection confirmed. | Chime leg blocked (no B outgoing record); Sec. 24 untested; Invite-button spam tripped the not-found suspect pause (fixed after this pass); party-full legs blocked. |
 | 0.23.0-beta.4 | Partial pass | Invite-button spam retest on the fixed build: repeated offline invites, no suspect warning. | Sec. 24 held by the user, kept awaiting confirmation; party-full legs blocked. |
 | 0.23.0-beta.4 | Pass | Local seed build: Classic title and connection bubble confirmed visible in the top band; first-tab hover still passes under the portrait disc and the portrait icon still shows under the metal border. | Rest of beta.4 still outstanding (see row above). |
+| 0.23.0-beta.5 | Pass | Sec. 36 (MUB-157): context-menu Invite on Find, Favorites and Offer Rides, and Find name-only right-click, both legs confirmed. | None for MUB-157. |
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -505,20 +506,3 @@ Noken Token. Each leg needs a fresh seeded request.
 - [x] Settings: the auto-invite row appears for a Mage on Classic
       and Modern and every theme, and Settings scrolls with the
       footer reachable. (confirmed.)
-
-## 36. Context-menu Invite and Find name-only right-click (MUB-157, pending in-game)
-
-On A with the seed build: open Find and right-click a driver's name,
-then pick Whisper and Invite in turn; right-click elsewhere on the
-row (zone, portal cell, note, rating) and confirm nothing opens.
-Repeat on a Favorite's name and on a seeded incoming request's rider
-name on Offer Rides.
-
-- [ ] Find: right-clicking the name opens Whisper and Invite; Whisper
-      preps the listing's whisper address; Invite attempts the invite
-      for the driver's `First Last` name (chat print and any client
-      invite line name it, not a concatenated or hyphenated form).
-      Right-clicking outside the name opens no menu; left click still
-      selects the driver.
-- [ ] Favorites and Offer Rides: right-clicking the name opens the
-      same two entries, and Invite attempts the `First Last` name.

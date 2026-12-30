@@ -107,6 +107,11 @@ House rules for this file:
   exist, so a seed never collides with a real player; repeated-letter
   stand-ins and numbered role labels are banned (AGENTS.md rule 21,
   enforced in `tools/check.lua` check 9).
+- A listing's whisper address is a transport form and may be
+  concatenated with a hyphenated suffix (`ZedArcher-Realm`); it is not
+  an invite target. Invites go to the stored `First Last` display name
+  only (`listing.name`, `record.name`, or the packet sender), gated
+  through `Util.CleanPlayerName` so a key or hyphenated form is refused.
 - Forever has no realm data: `GetRealmName` and `GetNormalizedRealmName`
   return empty strings and `GetRealmID` returns 0. Reading
   `UnitFullName[2]` as a realm yields the player's surname - that is
