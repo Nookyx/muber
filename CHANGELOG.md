@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.0-beta.5
+
+- Right-clicking a name on Find, Offer Rides, or Favorites now offers Whisper and Invite, and Invite sends the party invite to that character by their full name. On Find the right-click now works on the mage name only, like the other tabs, instead of the whole row.
+
 ## 0.23.0-beta.4
 
 - On Classic the "Muber - Mage Uber" title and the connection bubble are visible again in the top band: they now draw above the portrait-metal border, which was covering them.
