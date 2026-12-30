@@ -154,8 +154,8 @@ House rules for this file:
   infer blocked sends from it. The trial restriction is account-based
   and narrower: the trial client's outgoing **addon** messages (channel
   and whisper alike) are accepted locally (`lastResult=0`) but dropped
-  server-side and never reach a peer, while its plain `/w` whispers do
-  arrive and its invites are refused. Two-way addon presence needs a
+  server-side and never reach a peer, while its direct whispers (plain
+  `/w`) do arrive and its invites are refused. Two-way addon presence needs a
   non-trial second account; one-way A->B addon traffic and plain-chat
   traffic both work. ( playtest, 0.23.0-beta.4)
 - `LeaveChannelByName` is a bare legacy global on Forever: there is no

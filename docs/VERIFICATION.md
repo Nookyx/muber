@@ -20,10 +20,17 @@ Recommended setup:
 
 - **Client A**: a Mage (or any character) with Muber loaded.
 - **Client B**: a second character/account, ideally also a Mage, in the same
-  party/raid or nearby so channel/whisper delivery is realistic.
+  party/raid or nearby so channel/addon-whisper delivery is realistic.
 - **Client C** (optional): a non-Mage alt for negative tests.
 - Keep the chat filter showing addon messages if the client has one, and watch
   for red error text (`/console scriptErrors 1`).
+
+Terms used below: a **direct whisper** is a plain chat `/w`
+(`SendChatMessage`, via the `ChatWhisper` helper) and shows in chat; an
+**addon whisper** is an addon message on the WHISPER route
+(`Transport.SendWhisper`, `SendAddonMessage`) and never shows in chat.
+The trial restriction drops outgoing addon whispers only; direct
+whispers from B arrive. Never use bare "whisper" for either.
 
 ---
 
@@ -39,7 +46,7 @@ and never reach A, so mutual visibility is not possible with B.
 - [x] `/muber peers` lists self only (no bogus entries).
       (confirmed.)
 - [ ] With client B also loaded, within one heartbeat each client sees the other
-      listed as a **direct client** (whisper-verified), not just a suggestion.
+      listed as a **direct client** (addon-whisper-verified), not just a suggestion.
 - [ ] A third client joining later appears for existing clients without a
       `/reload` on either side.
 - [x] `/muber disconnect` removes the client from the network (others drop it
@@ -138,21 +145,21 @@ testable as a plain-chat send; what B cannot do is send addon messages
 version warning, the MUB-24 decimal prices) are recorded in the results
 table below.
 
-- [ ] MUB-25 auto-whisper on request: when A requests a portal, A's client
-      whispers B a short friendly line naming the destination and the price A
+- [ ] MUB-25 direct whisper on request: when A requests a portal, A's client
+      sends B a short friendly direct whisper naming the destination and the price A
       will pay: "Hey, a Muber ride to Stormwind, please? 1g." It
       arrives as a normal whisper from A.
-- [ ] MUB-26 auto-whisper on accept: when B accepts, B's client whispers A a
-      short friendly line: "Hey, your Muber ride to Stormwind is confirmed, 1g. Join my party, and I will get you there." The portal
-      opens as usual. (Plain-chat send: B initiates fine; confirm by
+- [ ] MUB-26 direct whisper on accept: when B accepts, B's client sends A a
+      short friendly direct whisper: "Hey, your Muber ride to Stormwind is confirmed, 1g. Join my party, and I will get you there." The portal
+      opens as usual. (Direct whisper: B initiates fine; confirm by
       the line's presence in A's chat. The addon accept packet itself
       is A->B, which works.)
-- [ ] No combat errors with the new whispers: requesting or accepting while in
-      combat skips the auto-whisper cleanly (no message sent, no lockdown
+- [ ] No combat errors with the new direct whispers: requesting or accepting while in
+      combat skips the direct whisper cleanly (no message sent, no lockdown
       errors); the addon booking message still goes through the transport's
       normal lockdown handling.
 
-## 12. MUB-32..36 features (payment whisper, stats, refreshments, reviews, driver note)
+## 12. MUB-32..36 features (payment direct whisper, stats, refreshments, reviews, driver note)
 
 Walk the features on the current published beta (install its zip and
 restart the client once). Client constraints as before: A is a level 38 Mage
@@ -175,8 +182,8 @@ the item numbers below keep their originals with the gap.
    rendering leg is seed-testable on A alone: a seeded listing carrying a
    note shows it in the Note column.)
 6. MUB-32 payment confirmation (needs a real ride payment): when a driver's
-   gold arrives (a money delta matched to a booking), the rider auto-whispers
-   a thank-you. Unmatched money deltas stay silent. Blocked this session
+   gold arrives (a money delta matched to a booking), the rider auto-sends a
+   direct-whisper thank-you. Unmatched money deltas stay silent. Blocked this session
    (no ride completes without B).
 7. Regression sweep: Find tab list still scrolls (the viewport shrank to
    make room for the note line); the empty state stays centered; no new Lua
@@ -190,11 +197,9 @@ history; this table keeps one outcome line per session.
 
 | Version | Result | Confirmed | Outstanding |
 | ------- | ------ | --------- | ----------- |
-| unversioned | Partial pass | Sec. 1 all; Sec. 2 status/peers/disconnect (MUB-5); Sec. 7-9; Sec. 10 icons except `inv_12_mage_portal` (MUB-11). | Two-way presence blocked (B `restrictionFlag`, 0 sends reached A); Sec. 3-6 blocked; MUB-1 unconfirmed. |
 | unversioned | Partial pass | MUB-18, MUB-19. | MUB-13 ring off-center; MUB-17 close button; MUB-20(d); MUB-21 disconnect. Filed: version warning, decimal prices, auto-whispers. |
 | unversioned | Partial pass | MUB-14, MUB-17, MUB-20, MUB-21, MUB-24; MUB-22 model (restart leg); MUB-13 partial. | MUB-22 warning wording unconfirmed; MUB-13 re-check. Filed MUB-27/28/29. |
 | unversioned | Partial pass | MUB-13, MUB-30, MUB-31; Sec. 16 single-client legs: MUB-36 editor, MUB-34, MUB-33. | MUB-32, MUB-35, MUB-36 wire, MUB-34 broadcast blocked. |
-| unversioned | Partial pass | MUB-38, MUB-37. | MUB-1 unconfirmed; A `restrictionFlag` flagged. Filed MUB-39 to MUB-43. |
 | unversioned | Partial pass | MUB-41, MUB-42, MUB-43; MUB-39 1a/1b. | MUB-39 1c blocked; MUB-40 amendment awaiting re-test. |
 | unversioned | Partial pass | MUB-44, MUB-46, MUB-48 6a/6b/6d, MUB-45 partial, MUB-40 amendment. | MUB-48 6c, MUB-45 favoriting flow; status circle alignment failed (fixed, re-test pending). |
 | unversioned | Partial pass | MUB-52, MUB-51, MUB-53, Sec. 14.5 status circle. | MUB-50 superseded by MUB-55; MUB-49 untested. Filed MUB-54, MUB-55 to MUB-58. |
@@ -234,14 +239,13 @@ history; this table keeps one outcome line per session.
 | 0.20.1-beta.14 | Partial pass | Pending clock confirmed. Fixed: both badges at BadgeSize. | Checkmark leaked at natural size; re-proof outstanding. |
 | 0.20.1-beta.14 | Partial pass | Checkmark at 14px inside the border but too small. Fixed to `AcceptedBadgeSize` 20. | Re-proof outstanding. |
 | 0.20.1-beta.14 | Partial pass | Checkmark at 20px confirmed; all single-client Sec. 32 rows confirmed. | Only blocked row left: switch-off chime silence. MUB-139 rider-side/Paid flip blocked. |
-| 0.20.1-beta.15 | Partial pass | MUB-140 Sec. 33 driver side: reason menu, pick, driver print, row leaves. | Rider-side print blocked (trial second client). |
-| 0.20.1-beta.15 | Partial pass | MUB-142 minimap checkmark nudge (2px left) reads centered. | Switch-off chime silence still blocked (trial second client). |
+| 0.20.1-beta.15 | Partial pass | MUB-140 Sec. 33 driver side: reason menu, pick, driver print, row leaves. | Rider-side print blocked (needs B->A addon packet). |
+| 0.20.1-beta.15 | Partial pass | MUB-142 minimap checkmark nudge (2px left) reads centered. | Switch-off chime silence still blocked (needs B->A addon packet). |
 | 0.20.1-beta.18 | Partial pass | Sec. 35: MUB-146 scrollbars, MUB-147 search inputs confirmed; MUB-149/148 main legs confirmed. | MUB-149 status-row y alignment and Modern card leak; MUB-148 rate-star size and Favorites centering. Two-client flows blocked. |
 | 0.20.1-beta.18 | Pass (round 2) | Sec. 35: MUB-149 pitch/card, MUB-148 star centering and red remove icon, MUB-150 coin_01, MUB-151 Diagnostics gap, Search labels dropped. | Favorites search gap too tight. Two-client flows blocked. |
 | 0.23.0-beta.1 | Partial pass | MUB-144 single-client legs: rider reviews line, Skip/Skip all, Rated-only-latest. | Two-client T rating, rider average on next request, Completed both sides, presence-TTL logout blocked. Ticket awaiting confirmation. |
 | 0.23.0-beta.3 | Partial pass | Seed names confirmed on the local seed build: generated Title Case First Last names within the Forever cap, 25-char maxima and short rate-queue name render as expected. | `/muber debug` version/presence line not reported this round. Two-client flows blocked. |
-| 0.23.0-beta.4 | Partial pass | Seed build installed, seed applied on login; A->B addon whisper received ungrouped; Auto-invite debug line prints. | B->A ungrouped/grouped untested; A's `restrictionFlag` unconfirmed; MUB-156 invite legs outstanding. Server shutdown cut the session. |
-| 0.23.0-beta.4 | Partial pass | A->B addon whisper received; B->A addon whisper dropped server-side; B plain-whisper initiation confirmed; A invites B. | Grouped addon probe untested; `restrictionFlag=true` on both, no impact; MUB-156 invite legs outstanding. |
+| 0.23.0-beta.4 | Partial pass | A->B addon whisper received; B->A addon whisper dropped server-side; B direct-whisper initiation confirmed; A invites B. | Grouped addon probe untested; MUB-156 invite legs outstanding. |
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -260,9 +264,9 @@ any session since
    with no chat print on entry (by design), and the Connect/Disconnect
    toggle still reads "Disconnect" because the client stays joined.
 2. MUB-71 silence while paused. Stay inside past the 60s heartbeat and the
-   discovery round (a couple of minutes is enough). No Muber whispers or
-   channel messages appear in chat while inside. Run `/muber debug` again:
-   the `sent=` number (and both the channel and whisper sub-counters) is
+   discovery round (a couple of minutes is enough). No Muber addon
+   whispers or channel messages appear in chat while inside. Run `/muber debug` again:
+   the `sent=` number (and both the channel and addon-whisper sub-counters) is
    unchanged from the pre-entry value.
 3. MUB-71 resume on leaving. Leave the instance. The status line returns
    to the normal reading and traffic resumes: a fresh `/muber debug` shows
@@ -298,9 +302,10 @@ no portal spells. Every item below was implemented and proven offline
    (seeded incoming rows show the claimed price, accepting one never
    enforces payment) is confirmed; the per-sender throttle sub-leg
    needs a sending client and stays blocked.
-5. MUB-101 (W-11) whisper listing TTL. Blocked: a whisper-delivered
+5. MUB-101 (W-11) addon-whisper listing TTL. Blocked: an addon-whisper-delivered
    listing must stay requestable for 660s while a channel listing
-   expires at 150s; needs a second client whispering a listing.
+   expires at 150s; needs a second client whose addon whispers reach
+   the receiver (B's do not).
    Offline `ListingTTLFor` tests stand until then.
 
 ## 29. Cancel and session expiry (MUB-138, pending in-game)
@@ -366,8 +371,9 @@ the single-client legs cover the guard itself.
 
 - [ ] Driver clicks Complete on an accepted ride in Offer Rides: the
       driver side is confirmed (row leaves the active list); both sides
-      reading `Completed` and the rider's rate row stay blocked on a
-      whisper-capable second client.
+      reading `Completed` and the rider's rate row stay blocked on an
+      addon-whisper-capable second client (B's addon whispers never
+      reach A).
 - [x] A free (price 0) ride completes with no money change, and its
       row shows no Paid or Unpaid marker.
 - [ ] A paid ride reads Unpaid on the driver's row (confirmed) and
@@ -415,7 +421,8 @@ Combined with section 31: the same seed build carries both features.
       parentheses and the row leaves the active list.
 - [ ] Two-client request declined with a code: the rider hears
       "declined that portal: <code>." (or "Driver declined" for
-      Other). Blocked on a whisper-capable second client.
+      Other). Blocked on an addon-whisper-capable second client (B's
+      addon whispers never reach A).
 
 ## 34. Find sorting and requests grouping (MUB-143, pending in-game)
 

@@ -74,14 +74,17 @@ with the user if a session suggests it changed):
 - Client A: level 38 Mage, **no portal spells learned** (portals become
   learnable at 40). Everything that needs a learned portal (price boxes,
   offer flow, D beacons, driver rows) is blocked on A.
-- Client B: **trial account**. Outgoing **addon** messages (channel
-  and whisper) are accepted locally but dropped server-side and never
-  reach A; plain `/w` whispers from B do arrive, and A can invite B
-  (B cannot invite). `restrictionFlag` is `true` on both A and B and
-  has no impact on sending: display-only, never infer blocked sends
-  from it (see docs/specs/KNOWLEDGE.md). One-way A->B addon traffic
-  works. Two-way presence, B-initiated requests and ratings stay
-  blocked; a learned portal is still needed for driver legs.
+- Client B: **trial account**. Terminology matters: a **direct whisper**
+  is a plain chat `/w` (`ChatWhisper`); an **addon whisper** is a
+  `SendAddonMessage` on the WHISPER route. B's outgoing addon messages
+  (channel and addon whisper) are accepted locally but dropped
+  server-side and never reach A; direct whispers from B do arrive, and
+  A can invite B (B cannot invite). `restrictionFlag` is `true` on both
+  A and B and has no impact on sending: display-only, never infer
+  blocked sends from it (see docs/specs/KNOWLEDGE.md). One-way A->B
+  addon traffic works. Two-way presence, B-initiated requests and
+  ratings stay blocked; a learned portal is still needed for driver
+  legs.
 - Everything else - window UI, tabs, minimap button, status indicator,
   filters, empty states, icon probes - is testable on A alone, out of combat.
 
