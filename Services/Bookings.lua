@@ -22,18 +22,128 @@ local function SendBookingReply(target, fields, onDone)
     return TransportMod.SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":" .. fields[1], onDone)
 end
 
--- The only plain-chat sends Muber makes, the two courtesy
--- touches around a booking (a note to the driver when a request goes out, a
--- reply to the requester when the driver accepts). The booking protocol itself
--- stays on the addon outbox. While chat messaging is locked the note is
--- skipped, not queued: the outbox defers and retries the booking on its own,
--- and a late plain chat would arrive out of order.
+-- The plain-chat sends Muber makes are the courtesy whispers
+-- around a booking: the request and accept agreement notes, the
+-- payment confirmation, decline and cancel whispers, and the
+-- invite-failure whispers. The booking protocol itself stays on
+-- the addon outbox. While chat messaging is locked a whisper is
+-- skipped, not queued: the outbox defers and retries the booking
+-- on its own, and a late plain chat would arrive out of order.
 local function ChatWhisper(target, text)
     if type(target) ~= "string" or target == "" then return end
     if type(text) ~= "string" or text == "" then return end
     if UtilMod.ChatMessagingLocked() then return end
     if type(SendChatMessage) ~= "function" then return end
     pcall(SendChatMessage, text, "WHISPER", nil, target)
+end
+
+-- The total a request costs: the portal price plus the price of
+-- each requested Muber Eats. The friendly whispers state this total,
+-- so the rider hears one number that matches the request row. The
+-- caller supplies the eats prices: the rider reads the listing's
+-- advertised food/water, the driver reads its own EatsPrice.
+local function RequestTotal(portalPrice, muberEats, foodPrice, waterPrice)
+    local total = tonumber(portalPrice) or 0
+    if muberEats then
+        if muberEats:find("F", 1, true) then total = total + (tonumber(foodPrice) or 0) end
+        if muberEats:find("W", 1, true) then total = total + (tonumber(waterPrice) or 0) end
+    end
+    return total
+end
+
+local function PortalName(portalCode)
+    local portal = ConstantsMod.PortalByCode[portalCode]
+    return portal and portal.name or portalCode
+end
+
+local function BookedEats(muberEats)
+    local kinds = {}
+    if type(muberEats) == "string" then
+        if muberEats:find("F", 1, true) then kinds[#kinds + 1] = "food" end
+        if muberEats:find("W", 1, true) then kinds[#kinds + 1] = "water" end
+    end
+    return kinds
+end
+
+-- The request and accept agreement notes. The free marker always
+-- binds to the component that is free: a free portal with paid eats
+-- says "free portal", never a free ride, and a mixed pair names the
+-- paid eat first, then "and free" plus the other. The bare total is
+-- the agreed total (portal plus booked eats) in every case.
+local function AgreementNote(kind, portalName, portalPrice, muberEats, foodPrice, waterPrice)
+    local gold = UtilMod.FormatGold(RequestTotal(portalPrice, muberEats, foodPrice, waterPrice)) .. "g"
+    local portalFree = (tonumber(portalPrice) or 0) <= 0
+    local kinds = BookedEats(muberEats)
+    if #kinds == 0 then
+        if kind == "request" then
+            if portalFree then return "Hey, a free Muber ride to " .. portalName .. ", please?" end
+            return "Hey, a Muber ride to " .. portalName .. ", please? " .. gold .. "."
+        end
+        if portalFree then
+            return "Hey, your free Muber ride to " .. portalName .. " is confirmed. Join my party, and I will get you there."
+        end
+        return "Hey, your Muber ride to " .. portalName .. " is confirmed, " .. gold .. ". Join my party, and I will get you there."
+    end
+    local prices = { food = foodPrice, water = waterPrice }
+    local freeCount, paidKind, freeKind = 0, nil, nil
+    for _, eat in ipairs(kinds) do
+        if UtilMod.MuberEatsIsFree(prices[eat]) then
+            freeCount = freeCount + 1
+            freeKind = eat
+        else
+            paidKind = eat
+        end
+    end
+    local phrase = kinds[1]
+    if #kinds > 1 then phrase = kinds[1] .. " and " .. kinds[2] end
+    if freeCount == #kinds then
+        if kind == "request" then
+            if portalFree then return "Hey, a Muber ride to " .. portalName .. ", plus " .. phrase .. ". All free, thank you <3" end
+            return "Hey, a Muber ride to " .. portalName .. ", plus free " .. phrase .. ". " .. gold .. " for the portal."
+        end
+        if portalFree then
+            return "Hey, your Muber ride to " .. portalName .. " is confirmed, plus " .. phrase .. ", all free. Join my party, and I will get you there."
+        end
+        return "Hey, your Muber ride to " .. portalName .. " is confirmed, plus free " .. phrase .. ", " .. gold .. ". Join my party, and I will get you there."
+    end
+    if freeCount == 0 then
+        if kind == "request" then
+            if portalFree then
+                return "Hey, a Muber ride to " .. portalName .. ", free portal, plus " .. phrase .. ", please? " .. gold .. "."
+            end
+            return "Hey, a Muber ride to " .. portalName .. ", plus " .. phrase .. ", please? " .. gold .. "."
+        end
+        if portalFree then
+            return "Hey, your Muber ride to " .. portalName .. " is confirmed, free portal, plus " .. phrase .. ", " .. gold .. ". Join my party, and I will get you there."
+        end
+        return "Hey, your Muber ride to " .. portalName .. " is confirmed, plus " .. phrase .. ", " .. gold .. ". Join my party, and I will get you there."
+    end
+    if kind == "request" then
+        if portalFree then
+            return "Hey, a Muber ride to " .. portalName .. ", free portal, plus " .. paidKind .. ", and free " .. freeKind .. ". " .. gold .. "."
+        end
+        return "Hey, a Muber ride to " .. portalName .. ", plus " .. paidKind .. ", and free " .. freeKind .. ". " .. gold .. "."
+    end
+    if portalFree then
+        return "Hey, your Muber ride to " .. portalName .. " is confirmed, free portal, plus " .. paidKind .. ", and free " .. freeKind .. ", " .. gold .. ". Join my party, and I will get you there."
+    end
+    return "Hey, your Muber ride to " .. portalName .. " is confirmed, plus " .. paidKind .. ", and free " .. freeKind .. ", " .. gold .. ". Join my party, and I will get you there."
+end
+
+local function DeclineWhisperText(code, portalName)
+    if code == "Busy" then return "Sorry, I'm busy right now, so " .. portalName .. " isn't possible." end
+    if code == "Wrong zone" then return "Sorry, wrong zone for " .. portalName .. " right now." end
+    if code == "No runes" then return "Sorry, out of Runes of Portals right now." end
+    if code == "Changed mind" then return "Sorry, I changed my mind on " .. portalName .. "." end
+    return "Sorry, I can't take that one right now."
+end
+
+local function RiderCancelText(portalName)
+    return "Sorry, I need to cancel my " .. portalName .. " request."
+end
+
+local function DriverCancelText(portalName)
+    return "Sorry, I need to cancel the " .. portalName .. " portal. Apologies, and thanks for understanding."
 end
 
 -- The auto-invite on accept. C_PartyInfo.InviteUnit is the published
@@ -539,8 +649,25 @@ local function ReadMoney()
     return UtilMod.Plain(raw)
 end
 
--- Pick the unpaid Accepted booking whose agreed price the delta
--- plausibly pays: within 50% to 150% of the price, preferring the
+-- The agreed total a payment is matched against: the frozen
+-- acceptedTotal snapshot on an incoming record when the accept
+-- captured one, otherwise the portal price plus the quoted eats
+-- prices for the booked kinds. A kind with no quote contributes
+-- zero, so a legacy record without a snapshot still matches on
+-- what the rider was quoted.
+local function AgreedTotal(request)
+    if type(request.acceptedTotal) == "number" then return request.acceptedTotal end
+    local total = tonumber(request.price) or 0
+    local quoted = type(request.quotedEatsPrices) == "table" and request.quotedEatsPrices or nil
+    if type(request.muberEats) == "string" then
+        if request.muberEats:find("F", 1, true) then total = total + (tonumber(quoted and quoted.food) or 0) end
+        if request.muberEats:find("W", 1, true) then total = total + (tonumber(quoted and quoted.water) or 0) end
+    end
+    return total
+end
+
+-- Pick the unpaid Accepted booking whose agreed total the delta
+-- plausibly pays: within 50% to 150% of the total, preferring the
 -- closest match. Any other delta (loot, vendors, mail, tips) is
 -- ignored on purpose; PLAYER_MONEY fires on every money change, so
 -- crediting the first booking whatever the delta was fabricated
@@ -548,9 +675,9 @@ end
 local function BestPaymentMatch(requests, copper)
     local best, bestDistance
     for _, request in ipairs(requests) do
-        local price = tonumber(request.price) or 0
-        if request.status == "Accepted" and not request.paidAt and price > 0 then
-            local ratio = copper / (price * 10000)
+        local total = AgreedTotal(request)
+        if request.status == "Accepted" and not request.paidAt and total > 0 then
+            local ratio = copper / (total * 10000)
             if ratio >= 0.5 and ratio <= 1.5 then
                 local distance = math.abs(ratio - 1)
                 if not bestDistance or distance < bestDistance then
@@ -571,8 +698,8 @@ local function RecordPaymentReceived(copper)
     request.paidAt = UtilMod.Now()
     local gold = copper / 10000
     PortalServicesMod.BumpStats("driver", "gold", request.portalCode, gold)
-    ChatWhisper(request.rider, "Payment of " .. UtilMod.FormatGold(gold) ..
-        "g received. Thank you! Have a good ride with Muber and safe travels!")
+    ChatWhisper(request.rider, "Hey, got your " .. UtilMod.FormatGold(gold) ..
+        "g for " .. PortalName(request.portalCode) .. ". Thank you <3 Enjoy your Muber ride and safe travels!")
 end
 
 -- Mark the rider's own spend against the most plausibly-paying
@@ -744,6 +871,7 @@ function Bookings.CancelOutgoingRequest(driver, portalCode)
             and (request.status == "Pending" or request.status == "Queued") then
             local sent = SendBookingReply(driver, { "C", ConstantsMod.ProtocolVersion, portalCode }, function()
                 request.status, request.updated = "Cancelled", UtilMod.Now()
+                ChatWhisper(driver, RiderCancelText(PortalName(portalCode)))
                 UtilMod.Print("Request to " .. UtilMod.ShortName(driver) .. " cancelled.")
                 NS.Mod("UI.MainFrame"):RequestRefresh()
             end)
@@ -778,6 +906,7 @@ function Bookings.CancelIncomingRide(requestOrIndex)
     local rider = request.rider
     local sent = SendBookingReply(rider, { "C", ConstantsMod.ProtocolVersion, request.portalCode }, function()
         request.status, request.updated = "Cancelled", UtilMod.Now()
+        ChatWhisper(rider, DriverCancelText(PortalName(request.portalCode)))
         UtilMod.Print("Cancelled " .. UtilMod.ShortName(rider) .. "'s ride.")
         NS.Mod("UI.MainFrame"):RequestRefresh()
     end)
@@ -864,7 +993,8 @@ function Bookings.ExpireStaleRequests()
             if PortalServicesMod.RunePaused() then
                 local sent = TransportMod.SendWhisper(request.rider,
                     { "N", ConstantsMod.ProtocolVersion, request.portalCode, "No Runes of Portals" },
-                    "booking-unavailable:" .. string.lower(request.rider))
+                    "booking-unavailable:" .. string.lower(request.rider),
+                    function() ChatWhisper(request.rider, DeclineWhisperText("No runes")) end)
                 if sent then
                     request.status, request.updated = "Declined", now
                     changed = changed + 1
@@ -914,20 +1044,6 @@ function Bookings.ExpireStaleRequests()
     end
     if changed > 0 then NS.Mod("UI.MainFrame"):RequestRefresh() end
     return changed
-end
-
--- The total a request costs: the portal price plus the price of
--- each requested Muber Eats. The friendly whispers state this total,
--- so the rider hears one number that matches the request row. The
--- caller supplies the eats prices: the rider reads the listing's
--- advertised food/water, the driver reads its own EatsPrice.
-local function RequestTotal(portalPrice, muberEats, foodPrice, waterPrice)
-    local total = tonumber(portalPrice) or 0
-    if muberEats then
-        if muberEats:find("F", 1, true) then total = total + (tonumber(foodPrice) or 0) end
-        if muberEats:find("W", 1, true) then total = total + (tonumber(waterPrice) or 0) end
-    end
-    return total
 end
 
 -- No tip rider anymore. The request carries the listing's advertised
@@ -1017,8 +1133,7 @@ function Bookings.RequestPortal(driver, portalCode, muberEats)
         -- A short friendly note so the driver knows the destination and
         -- the total the requester pays (portal plus requested eats).
         -- Plain chat, never the booking path.
-        ChatWhisper(target, "Hi! I'd like a portal to " .. portal.name .. ". Happy to pay " ..
-            UtilMod.FormatGold(RequestTotal(price, muberEats, listing.food, listing.water)) .. "g.")
+        ChatWhisper(target, AgreementNote("request", portal.name, price, muberEats, listing.food, listing.water))
         NS.Mod("UI.MainFrame"):Refresh()
     end, function(reason)
         dropQueuedRecord()
@@ -1079,8 +1194,7 @@ function Bookings.ReplyToRequest(requestOrIndex, accept, reasonCode)
             end
             local foodPrice, waterPrice = eatsPriceFor("food"), eatsPriceFor("water")
             local portal = ConstantsMod.PortalByCode[portalCode]
-            ChatWhisper(rider, "Sure! Portal to " .. (portal and portal.name or portalCode) ..
-                " for " .. UtilMod.FormatGold(RequestTotal(price, muberEats, foodPrice, waterPrice)) .. "g.")
+            ChatWhisper(rider, AgreementNote("accept", portal and portal.name or portalCode, price, muberEats, foodPrice, waterPrice))
             -- Freeze the promised amount on the record: Offer Rides shows
             -- accepted lines from this snapshot, so a later eats price
             -- change cannot move what this rider was told to pay.
@@ -1106,6 +1220,7 @@ function Bookings.ReplyToRequest(requestOrIndex, accept, reasonCode)
                 end
             end
         else
+            ChatWhisper(rider, DeclineWhisperText(declineCode, PortalName(portalCode)))
             UtilMod.Print("Declined " .. UtilMod.ShortName(rider) .. "'s request (" .. declineCode .. ").")
         end
         NS.Mod("UI.MainFrame"):Refresh()

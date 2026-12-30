@@ -133,10 +133,7 @@ T.test("a received payment whispers the rider a confirmation", function()
     T.eq(#driver.plainChats, 1, "one confirmation whisper")
     T.eq(driver.plainChats[1].chatType, "WHISPER")
     T.eq(driver.plainChats[1].target, "Test B")
-    T.ok(driver.plainChats[1].text:find("1g", 1, true), "the amount is stated: " .. driver.plainChats[1].text)
-    T.ok(driver.plainChats[1].text:find("Thank you", 1, true), "the rider is thanked")
-    T.ok(driver.plainChats[1].text:find("good ride with Muber", 1, true), "the good-ride wish is there")
-    T.ok(driver.plainChats[1].text:find("safe travels", 1, true), "the safe-travels wish is there")
+    T.eq(driver.plainChats[1].text, "Hey, got your 1g for Stormwind. Thank you <3 Enjoy your Muber ride and safe travels!")
     T.ok(driver.env.MuberDB.incoming[1].paidAt, "the booking is marked paid")
 
     -- A second identical payment matches nothing (paidAt is set): silent, no

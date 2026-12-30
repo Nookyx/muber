@@ -14,7 +14,7 @@ discovery, advertising and bookings over its own network channel,
 - Browse every online driver: name, zone, destination icons, prices and rating stars.
 - Drivers are grouped "In your zone" first, then "Elsewhere", and sorted by Cheapest, Highest rated or Name. A "Favorites first" toggle pins your favorites to the top of each group.
 - Filter by destination with one click, search by name or zone, cap the price (Any, Free, up to 1g, up to 2g), show only drivers in your zone, or set a minimum star rating.
-- Request a portal in one click. Your client whispers the driver ("Hi! I'd like a portal to Stormwind. Happy to pay 1g."), the driver accepts with one click and whispers back ("Sure! Portal to Stormwind for 1g."). Both agreements are plain chat whispers, so everyone in the conversation can read them.
+- Request a portal in one click. Your client whispers the driver ("Hey, a Muber ride to Stormwind, please? 1g."), the driver accepts with one click and whispers back ("Hey, your Muber ride to Stormwind is confirmed, 1g. Join my party, and I will get you there."). Both agreements are plain chat whispers, so everyone in the conversation can read them.
 - Add conjured food and water to a request, cancel a pending request, and mark the ride as paid once it is done.
 - Rate the driver 1 to 5 stars after a ride, and keep your favorite drivers in the Favorites tab with a personal note.
 

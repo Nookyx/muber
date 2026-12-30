@@ -140,10 +140,10 @@ table below.
 
 - [ ] MUB-25 auto-whisper on request: when A requests a portal, A's client
       whispers B a short friendly line naming the destination and the price A
-      will pay: "Hi! I'd like a portal to Stormwind. Happy to pay 1g." It
+      will pay: "Hey, a Muber ride to Stormwind, please? 1g." It
       arrives as a normal whisper from A.
 - [ ] MUB-26 auto-whisper on accept: when B accepts, B's client whispers A a
-      short friendly line: "Sure! Portal to Stormwind for 1g." The portal
+      short friendly line: "Hey, your Muber ride to Stormwind is confirmed, 1g. Join my party, and I will get you there." The portal
       opens as usual. (Blocked: B cannot initiate plain whispers; confirm
       by the line's absence in A's chat, not by `/muber debug`, which
       reports addon traffic only.)
