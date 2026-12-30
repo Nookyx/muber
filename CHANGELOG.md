@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.0-beta.4
+
+- Statistics now lines up the driver and rider columns row by row, with the same icon for the same kind of stat, and drivers now see requests received and their request acceptance rate alongside riders.
+- Statistics averages and acceptance rates stay on screen when there is nothing to average yet, showing "No rides yet" or "No requests yet" instead of disappearing.
+
 ## 0.23.0-beta.3
 
 - `/muber debug` now starts with the installed Muber and protocol versions and also reports presence and valid incoming packets, so a bug report can be matched to a build and a discovery state; duplicate channel lines are gone.
