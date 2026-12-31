@@ -294,14 +294,14 @@ T.test("the portal-row icon harmonizes and the header rune icon stays small", fu
     T.eq(icon.points[1][4], 2, "the icon keeps its 2px left inset in the row")
     T.eq(icon.points[1][5], -2, "the icon re-centers vertically in the 28px row")
 
-    -- The rune icon lives in the top band now: 20px so it stays inside
+    -- The rune icon lives in the top band now: 16px so it stays inside
     -- the 22px Classic pill height, TOPRIGHT-anchored to the name
     -- label's left edge and centred on the pill by the
-    -- (pillHeight - 20) / 2 offset (-1 in Classic).
-    T.eq(ui.runeIcon.width, 20, "the header rune icon is 20px")
+    -- (pillHeight - 16) / 2 offset (-3 in Classic).
+    T.eq(ui.runeIcon.width, 16, "the header rune icon is 16px")
     T.eq(ui.runeIcon.points[1][1], "TOPRIGHT", "the rune icon anchors to the name label")
     T.eq(ui.runeIcon.points[1][4], -4, "the icon sits 4px left of the name label")
-    T.eq(ui.runeIcon.points[1][5], -1, "the icon centres on the 22px Classic pill")
+    T.eq(ui.runeIcon.points[1][5], -3, "the icon centres on the 22px Classic pill")
     T.eq(ui.runeCountLabel.points[1][2], ui.statusPill, "the rune count pins to the bubble")
 
     T.clean(world)

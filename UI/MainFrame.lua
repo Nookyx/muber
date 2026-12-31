@@ -589,9 +589,9 @@ function UI:Show()
         -- aligned as a chain so the block stays put at any count.
         -- The count auto-sizes with its right edge pinned 8px left
         -- of the bubble; the name and icon track the count's left
-        -- edge. The icon is 20px, inside the Classic pill height
+        -- edge. The icon is 16px, inside the Classic pill height
         -- instead of the 24px the tab rows use, and centred on the
-        -- pill by the (pillHeight - 20) / 2 offset. The icon hides
+        -- pill by the (pillHeight - 16) / 2 offset. The icon hides
         -- when the item art cannot be resolved; RefreshRequestRide
         -- repaints the count and icon like the bubble itself.
         if isMage then
@@ -613,8 +613,8 @@ function UI:Show()
             runeNameLabel:SetTextColor(runeNameColor[1], runeNameColor[2], runeNameColor[3])
             self.runeNameLabel = runeNameLabel
             local runeIcon = headerParent:CreateTexture(nil, "ARTWORK")
-            runeIcon:SetSize(20, 20)
-            runeIcon:SetPoint("TOPRIGHT", runeNameLabel, "TOPLEFT", -4, -(pillHeight - 20) / 2)
+            runeIcon:SetSize(16, 16)
+            runeIcon:SetPoint("TOPRIGHT", runeNameLabel, "TOPLEFT", -4, -(pillHeight - 16) / 2)
             runeIcon:Hide()
             self.runeIcon = runeIcon
         end

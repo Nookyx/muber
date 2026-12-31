@@ -418,13 +418,13 @@ function UI:BuildOfferRidesTab(addTab)
         self.noteLabel:ClearAllPoints()
         self.noteLabel:SetPoint("LEFT", self.noteEdit, "LEFT", -84, 0)
 
-        -- The Start/Stop offering button, right-aligned on the Driver
-        -- note row: the form's footer, below every portal, price,
-        -- Muber Eats and note control it acts on. The note box ends
-        -- at x 492, so the 130px button at the content's right margin
-        -- (ending at 1236, inside the Modern offer card) clears it
-        -- and every other control on the row. The top band's bubble
-        -- carries the state, so the button only carries the action.
+        -- The Start/Stop offering button on the Driver note row,
+        -- left-aligned at x 634 with the Muber Eats icons above it:
+        -- the form's footer, below every portal, price, Muber Eats
+        -- and note control it acts on. The note box ends at x 492,
+        -- so the 130px button at x 634 clears it and every other
+        -- control on the row. The top band's bubble carries the
+        -- state, so the button only carries the action.
         self.onlineButton = CreateButton(portals, "Start offering", 12, -563, 130, 24, function()
             -- With nothing learned and nothing selected
             -- there is nothing to offer, so starting is refused. Stopping
@@ -435,7 +435,7 @@ function UI:BuildOfferRidesTab(addTab)
             ServicesMod.SetOnline(not MuberXDB.online)
         end, "Offer or stop offering portal services. Network presence is unaffected. Check a learned portal in the list above before starting.", modern and true or nil)
         self.onlineButton:ClearAllPoints()
-        self.onlineButton:SetPoint("TOPRIGHT", portals, "TOPRIGHT", -12, -563)
+        self.onlineButton:SetPoint("TOPLEFT", portals, "TOPLEFT", 634, -563)
 
         -- Inbound requests get their own section at the top of the
         -- tab, above the offer form: requests are time-sensitive, so

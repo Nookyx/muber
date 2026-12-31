@@ -32,13 +32,12 @@ T.test("the Start offering button is the Driver note row footer", function()
 
     T.eq(ui.onlineButton.width, 130, "the offering button keeps its 130px width")
     T.eq(ui.onlineButton.height, 24, "the offering button is 24px tall")
-    T.eq(ui.onlineButton.points[1][1], "TOPRIGHT", "the button anchors by its right edge")
+    T.eq(ui.onlineButton.points[1][1], "TOPLEFT", "the button anchors by its left edge")
     T.eq(ui.onlineButton.points[1][2], ui.tabs.offerRides.content, "the button anchors to the tab content")
-    T.eq(ui.onlineButton.points[1][4], -12, "the button sits on the right margin")
+    T.eq(ui.onlineButton.points[1][4], 634, "the button left-aligns with the Muber Eats icons")
     T.eq(ui.onlineButton.points[1][5], -563, "the button shares the Driver note row")
     T.eq(ui.onlineButton.points[1][5], ui.noteEdit.points[1][5], "the button tops up with the note box")
-    T.ok(T.rect(ui.onlineButton).right <= T.rect(ui.tabs.offerRides.content).right - 12,
-        "the button stays inside the content")
+    T.eq(ui.onlineButton.points[1][4], ui.foodIcon.points[1][4], "the button sits below the food icon")
     T.ok(T.rect(ui.onlineButton).left > T.rect(ui.noteEdit).right,
         "the button clears the note box")
 
