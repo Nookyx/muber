@@ -259,6 +259,7 @@ history; this table keeps one outcome line per session.
 | 0.23.0-beta.6 | Partial pass | Offer Rides star-pair blend: Pending, Accepted (with and without average), and Completed rows; tooltips per state; 12px star. | MUB-144 average-on-next-request and presence-TTL logout still blocked (B->A trial drop); MUB-71 held. |
 | 0.23.0-beta.6 | Partial pass | Inline rating stars: Accepted (after Complete, hover lighting, click rates), Completed (stars after Remove), rider-side Request a Ride rate row at 12px. | MUB-144 average-on-next-request and presence-TTL logout still blocked (B->A trial drop); MUB-71 held. |
 | 0.24.0-beta.1 | Partial pass | MUB-158 rebrand proof legs 1-4 and leg 5 display (Muber Eats under MuberX title); MuberXMesh joined, other clients heard. | Leg 5 whisper blocked (seed mages); legs 6-7 blocked (trial B, no old-build client). MUB-158 awaiting confirmation. |
+| 0.24.0-beta.1 | Partial pass | MUB-158 leg 5 confirmed both passes (plain and food/water whisper copy on B); leg 6 B status Accepted and A outgoing stays Pending. | Leg 6 accept whisper not seen on A; control re-run pending. MUB-158 awaiting confirmation. |
 ## 24. Instance pause (MUB-71, pending in-game)
 
 Single client A, out of combat for the setup. Client A is a level 38 Horde
@@ -483,5 +484,5 @@ clients need the rebranded install before the two-client legs mean anything.
 - [x] On login the load print says `Type /muberx to open the window`, and `/muberx` opens the window; `/muber` does nothing. Proves the slash rename. (confirmed.)
 - [x] `/muberx debug` first line reads `MuberX version:` with protocol 4, `Addon prefix MUBERX: registered`, and `MuberXMesh: joined`. Proves wire identity. (confirmed.)
 - [x] With the client closed, `SavedVariables/MuberX.lua` exists and contains `MuberXDB`; `SavedVariables/Muber.lua` is untouched or absent. Proves the persistence cut. (confirmed.)
-- [ ] Offer Rides still shows `Muber Eats` (display unchanged) under the `MuberX` window title; a request whisper reads `a MuberX ride`. Proves the feature rename end to end. (Display confirmed; whisper: seed a driver with `/run` on A, request from Find, watch system chat for `a MuberX ride`.)
-- [ ] A and B complete a request and accept flow with `MuberX` whisper copy, using `/run` seeds for presence, listings and incoming requests on each client. Proves the new network works. (Payment-confirmation excluded: trial accounts cannot trade, tracked by MUB-32.)
+- [x] Offer Rides still shows `Muber Eats` (display unchanged) under the `MuberX` window title; a request whisper reads `a MuberX ride`. Proves the feature rename end to end. (confirmed, both passes: plain and food/water.)
+- [ ] A and B complete a request and accept flow with `MuberX` whisper copy, using `/run` seeds for presence, listings and incoming requests on each client. Proves the new network works. (Payment-confirmation excluded: trial accounts cannot trade, tracked by MUB-32.) (Partial: B's seeded incoming flips to Accepted and A's outgoing stays Pending as expected; the accept whisper was not seen on A. Re-run with a plain-whisper control pending.)
