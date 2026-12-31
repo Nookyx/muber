@@ -317,7 +317,7 @@ function UI:BuildFavoritesTab(addTab)
     self.favScrollBar = favScrollBar
     self.favRows = {}
     self.favEmpty = WidgetsMod.CreateLabel(favorites,
-        "No favorite drivers yet. Use the chocolate box icon on a Request a Ride row.",
+        "No favorite drivers yet. Click the Favorite icon on a Request a Ride row to save a driver here.",
         12, modern and -342 or -165, FAV_LIST_WIDTH, "GameFontHighlight")
     self.favEmpty:SetJustifyH("CENTER")
     self.favEmpty:SetShown(false)
@@ -332,6 +332,7 @@ function UI:RefreshFavorites()
         list[#list + 1] = record
     end
     table.sort(list, function(a, b) return (a.name or "") < (b.name or "") end)
+    local hadFavorites = #list > 0
 
     -- Filters read the same FavoriteState the rows display: search matches
     -- the character name only; online/offering use the live state; a
@@ -454,6 +455,12 @@ function UI:RefreshFavorites()
 
     self.favOnlineCheck:SetChecked(not not self.favOnlineOnly)
     self.favOfferingCheck:SetChecked(not not self.favOfferingOnly)
+    -- A filtered-out list is not an empty favorites book: say so, so the
+    -- "no favorites yet" wording only appears when there really are none.
+    if #list == 0 then
+        self.favEmpty:SetText(hadFavorites and "No favorite drivers match these filters."
+            or "No favorite drivers yet. Click the Favorite icon on a Request a Ride row to save a driver here.")
+    end
     self.favEmpty:SetShown(#list == 0)
     self.favScrollChild:SetSize(FAV_LIST_WIDTH, math.max(#list * FAV_ROW_PITCH, FAV_ROW_PITCH))
     WidgetsMod.RefreshScrollBox(self.favScroll)

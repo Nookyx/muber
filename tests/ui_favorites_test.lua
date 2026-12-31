@@ -49,6 +49,27 @@ T.test("the Favorites tab lists, notes and removes favorites", function()
     T.clean(world)
 end)
 
+T.test("the Favorites empty state distinguishes no favorites from filtered-out favorites", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    client.env.MuberX.Services.ToggleFavorite("Abel Stone")
+    local ui = H.openWindow(client)
+    ui:SelectTab("favorites")
+    T.eq(ui.favEmpty.shown, false, "the empty label hides with a favorite present")
+
+    ui.favSearchQuery = "no such driver"
+    ui:Refresh()
+    T.eq(ui.favEmpty.shown, true, "the empty label shows when filters hide every favorite")
+    T.eq(ui.favEmpty.text, "No favorite drivers match these filters.",
+        "filtered-out favorites do not read as no favorites yet")
+
+    ui.favSearchQuery = nil
+    ui:Refresh()
+    T.eq(ui.favEmpty.shown, false, "the empty label hides again once the filter clears")
+    T.clean(world)
+end)
+
 T.test("SetFavoriteNote refuses a driver that is not a favorite", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
