@@ -159,12 +159,16 @@ House rules for this file:
   infer blocked sends from it. The trial restriction is account-based
   and narrower: the trial client's outgoing **addon** messages (channel
   and whisper alike) are accepted locally (`lastResult=0`) but dropped
-  server-side and never reach a peer, while its direct whispers (plain
-  `/w`) do arrive and its invites are refused. Grouping does not change
+  server-side and never reach a peer, and its invites are refused.
+  Plain whispers from a trial account only arrive as a reply: an
+  unprompted trial `/w` (or addon `ChatWhisper`) reaches nobody, while
+  the trial can whisper back once a non-trial account has whispered it
+  first. Grouping does not change
   this: the B->A addon whisper was dropped ungrouped and grouped alike,
   while A->B arrived in both states. Two-way addon presence needs a
   non-trial second account; one-way A->B addon traffic and plain-chat
-  traffic both work. ( playtest, 0.23.0-beta.4)
+  traffic both work. ( playtest, 0.23.0-beta.4; trial whisper
+  response-only rule confirmed, 0.24.0-beta.1)
 - `LeaveChannelByName` is a bare legacy global on Forever: there is no
   `C_ChatInfo.LeaveChannelByName` variant, and Blizzard's own `/leave` and
   the ChannelList UI call the bare global with a plain name. A channel
@@ -361,6 +365,13 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   deleted on close (git history retains the text), durable facts move
   here, and `docs/DECISIONS.md` holds only the current cycle. No
   history files are written. ( decision, DECISIONS.md)
+- The MuberX rebrand guards (`tests/identity_test.lua`, `tools/check.lua`
+  check 19, `tests/check_fixtures/legacy/` and its self-test case) exist
+  only to prove the network cut while old clients still matter. Remove
+  them in one commit at the first minor bump above 0.24.0, any suffix
+  included, folding the protocol-gate test into
+  `tests/protocol_test.lua` first. Old and new builds cannot exchange
+  traffic by construction: distinct addon prefix and hidden channel.
 - Classic data rows backfill with a dark-neutral `RowFill` at 0.35 like
   every other theme. The rune layer is built and themed at 0.30 alpha
   in every theme (Classic in a neutral tint) but hidden; drawing it
