@@ -4,6 +4,7 @@
 
 - Mages now see whether they are offering portals in the top band of the window, beside the connection status, so you no longer need to open Offer Rides to check.
 - The Rune of Portals count sits beside that status in the top band, and the Start offering and Stop offering buttons now sit at the bottom of the Offer Rides form, below your portal, price, food and water settings.
+- The number of drivers currently offering shows in the network diagnostics in Settings and in `/muberx debug`, alongside the other network counts.
 
 ## 0.24.0-beta.1
 
