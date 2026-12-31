@@ -123,6 +123,29 @@ T.test("/muberx debug prints the installed version and presence state", function
     T.clean(world)
 end)
 
+T.test("/muberx debug appends the active driver count to the count rows", function()
+    -- The driver count the status bubble used to carry (active
+    -- listings) belongs in the network diagnostics rows, appended to
+    -- the existing count rows, not as a new row.
+    local world = T.newWorld()
+    local client = world:addClient("Solo")
+    T.settle(world)
+    local NS = client.env.MuberX
+    NS.State.listings = {
+        testa = { name = "Test A", zone = "Stormwind City", prices = { SW = 5 }, seen = NS.Util.Now() },
+        testb = { name = "Test B", zone = "Stormwind City", prices = { SW = 3 }, seen = NS.Util.Now() },
+    }
+    client.env.SlashCmdList.MUBERX("debug")
+    local presence = textsContaining(world, "Presence:")
+    T.eq(#presence, 1, "one Presence row")
+    T.ok(presence[1]:find("2 driver(s)", 1, true), "Presence row carries the driver count: " .. presence[1])
+    local discovery = textsContaining(world, "Automatic discovery:")
+    T.eq(#discovery, 1, "one Automatic discovery row")
+    T.ok(discovery[1]:find("2 driver listing(s)", 1, true),
+        "Automatic discovery row carries the driver count: " .. discovery[1])
+    T.clean(world)
+end)
+
 T.test("/muberx debug shows the region next to the realm identity", function()
     -- Forever has no realm: the identity line must say so and carry the
     -- region (GetCurrentRegionName) instead of a surname-as-realm value.

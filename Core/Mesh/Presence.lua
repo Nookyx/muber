@@ -173,11 +173,23 @@ function Presence.Tick()
     end
 end
 
+-- Active listings, the same TTL rule Services.ListingsSorted uses:
+-- the driver count the status bubble used to carry, counted here
+-- directly so Presence stays independent of the Services module.
+local function ActiveListingCount()
+    local count, now = 0, Now()
+    for _, listing in pairs((NS.State and NS.State.listings) or {}) do
+        if now - (listing.seen or 0) <= ConstantsMod.ListingTTLFor(listing) then count = count + 1 end
+    end
+    return count
+end
+
 function Presence.StatusText()
     if not Presence.IsEnabled() then return "presence disabled" end
     local count, now = 0, Now()
     for _, entry in pairs((NS.State and NS.State.presence) or {}) do
         if now - (entry.seen or 0) <= ConstantsMod.PresenceTTL then count = count + 1 end
     end
-    return string.format("presence enabled; %d other MuberX client(s) heard recently", count)
+    return string.format("presence enabled; %d other MuberX client(s) heard recently; %d driver(s)",
+        count, ActiveListingCount())
 end

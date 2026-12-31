@@ -700,12 +700,25 @@ function Discovery.QueryKnown()
     return Discovery.WhisperRound("full", true)
 end
 
+-- Active listings, the same TTL rule Services.ListingsSorted uses:
+-- the driver count the status bubble used to carry, counted here
+-- directly so Discovery stays independent of the Services module.
+-- Kept beside the discovery-known driver count above, which the
+-- TTL of the seen-drivers table can leave behind the listings.
+local function ActiveListingCount()
+    local count, now = 0, Now()
+    for _, listing in pairs((NS.State and NS.State.listings) or {}) do
+        if now - (listing.seen or 0) <= ConstantsMod.ListingTTLFor(listing) then count = count + 1 end
+    end
+    return count
+end
+
 function Discovery.StatusText()
     local contacts = #Discovery.Contacts()
     local direct = #Discovery.DirectClients()
     local gossip = #Discovery.Candidates("GOSSIP")
     local helper = #Discovery.Candidates("HELPER") + #Discovery.Candidates("SEED")
     local offline = #Discovery.Offline()
-    return string.format("%d whisper contacts, %d directly heard clients, %d drivers, %d gossip, %d helper/seed and %d cooling down",
-        contacts, direct, #Discovery.Drivers(), gossip, helper, offline)
+    return string.format("%d whisper contacts, %d directly heard clients, %d drivers, %d gossip, %d helper/seed and %d cooling down; %d driver listing(s)",
+        contacts, direct, #Discovery.Drivers(), gossip, helper, offline, ActiveListingCount())
 end
