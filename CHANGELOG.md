@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.24.0-beta.2
+
+- Mages now see whether they are offering portals in the top band of the window, beside the connection status, so you no longer need to open Offer Rides to check.
+- The Rune of Portals count sits beside that status in the top band, and the Start offering and Stop offering buttons now sit at the bottom of the Offer Rides form, below your portal, price, food and water settings.
+
 ## 0.24.0-beta.1
 
 - Muber is now MuberX: the addon has been renamed because another addon already uses the Muber name, and you need to install fresh, since the old and new builds no longer see each other on the network.

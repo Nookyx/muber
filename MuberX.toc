@@ -5,7 +5,7 @@
 ## Category: Portal & Travel Services
 ## X-License: GPL-3.0-only
 ## Author: MuberX contributors
-## Version: 0.24.0-beta.1
+## Version: 0.24.0-beta.2
 ## SavedVariablesPerCharacter: MuberXDB
 
 Core/Module.lua
