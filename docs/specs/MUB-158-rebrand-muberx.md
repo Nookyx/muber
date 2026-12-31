@@ -1049,6 +1049,11 @@ are confirmed and the section goes with its last row.
 
 - `tests/identity_test.lua` (the whole file: wire constants,
   slash absence, TOC directives, protocol gate, clean break).
+  Fold the protocol-gate test (accept the current and previous
+  version, drop the next) into `tests/protocol_test.lua` before
+  deleting the file: it tests codec behavior, not the brand,
+  and `protocol_test.lua` still pins Pack/Unpack round-trips
+  with explicit versions only.
 - `tools/check.lua` check 19 (the legacy-brand do-block and
   its header-list entry).
 - `tests/check_fixtures/legacy/` (the `MuberX.toc` and
