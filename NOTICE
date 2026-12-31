@@ -1,4 +1,4 @@
-MuberX is an independent Mage portal-service addon. MuberX is not affiliated with the other Muber addon.
+MuberX is an independent Mage portal-service addon. MuberX is not affiliated with the other Muber addons.
 
 Its networking implementation adapts the architecture and relevant behaviors of the Wuber project and its contributors (https://github.com/WuberAddon/wuber), including the paced addon-message transport, hidden-channel lifecycle, provider beacons, whisper discovery and bounded peer gossip. Wuber is licensed GPL-3.0-only. MuberX is also distributed under GPL-3.0-only; see LICENSE.
 
