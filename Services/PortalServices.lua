@@ -232,14 +232,16 @@ function Services.ScanForDrivers()
     local channelOK = NS.Mod("Core.Mesh.Beacons").PingChannel(true)
     local knownPeers = DiscoveryMod.QueryKnown()
 
-    if channelOK and knownPeers > 0 then
-        UtilMod.Print("Scanning MuberXMesh and refreshing " .. knownPeers .. " saved whisper contact(s).")
-    elseif channelOK then
-        UtilMod.Print("Scanning MuberXMesh. Whisper discovery and peer gossip will refresh the Driver directory.")
+    if channelOK then
+        if knownPeers > 0 then
+            UtilMod.Print("Asking other MuberX players to refresh their portal listings and checking in with " .. knownPeers .. " players you already know.")
+        else
+            UtilMod.Print("Asking other MuberX players to refresh their portal listings.")
+        end
     elseif knownPeers > 0 then
-        UtilMod.Print("MuberXMesh is not joined; refreshing " .. knownPeers .. " known whisper contact(s).")
+        UtilMod.Print("You're not connected yet, so this only checks in with " .. knownPeers .. " players you already know. MuberX will reconnect on its own.")
     else
-        UtilMod.Print("MuberXMesh is not joined and no known whisper contacts are due for a refresh. MuberX keeps retrying the channel automatically.")
+        UtilMod.Print("You're not connected yet and there is nobody to check in with. MuberX will reconnect on its own and keep looking for listings.")
     end
     NS.Mod("UI.MainFrame"):Refresh()
     return channelOK or knownPeers > 0

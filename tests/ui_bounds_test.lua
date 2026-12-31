@@ -357,7 +357,8 @@ T.test("bounds: the Diagnostics buttons are disjoint and inside the Settings con
     local ui = H.openWindow(client)
     ui:SelectTab("settings")
     T.ok(ui.debugButton, "the Diagnostics section carries a Debug button")
-    local row = { ui.networkTestButton, ui.networkHelpButton, ui.debugButton }
+    T.ok(ui.peersButton, "the Diagnostics section carries a Peers button")
+    local row = { ui.networkHelpButton, ui.networkTestButton, ui.peersButton, ui.debugButton }
     assertDisjoint(row, "Diagnostics buttons")
     assertWithin(row, ui.tabs.settings.content, "Diagnostics buttons")
     T.clean(world)

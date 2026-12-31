@@ -125,7 +125,7 @@ function UI:BuildRequestRideTab(addTab)
     REQUEST_BOX_TOP, REQUEST_BOX_HEIGHT = (modern and -(geo.FindRequestCardTop - 100) or geo.FindRequestCardTop), geo.FindRequestCardHeight
 
         self.scanButton = CreateButton(requestRide, "Scan", CONTENT_WIDTH - 88, -6, 76, 24, function() ServicesMod.ScanForDrivers() end,
-            "Ask the network for drivers")
+            "Ask drivers to refresh their listings now")
 
         -- Destination filter: "All" plus one city icon button per own-faction
         -- portal. Exactly one is selected (gold border); the choice is not
@@ -323,7 +323,7 @@ function UI:BuildRequestRideTab(addTab)
     -- the empty message reads in the larger highlight font; the rest of the
     -- tab keeps the small font.
     self.emptyState = CreateLabel(requestRide,
-        "No Drivers are offering portals right now. Click Scan to ask the network.",
+        "No Mages are offering portals right now. MuberX checks for new listings on its own; press Scan to ask again right away.",
         12, -(95 + LIST_VIEWPORT / 2), LIST_WIDTH, "GameFontHighlight")
     self.emptyState:SetJustifyH("CENTER")
     self.emptyState:SetShown(false)

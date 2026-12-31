@@ -6,6 +6,7 @@
 - Delete the old Muber folder before installing MuberX, and use the new `/muberx` command (short form `/mx`); your prices, favorites, notes and settings start fresh under the new name.
 - Everything else works as before: request portals from drivers, offer portals at your own price, add food and water with Muber Eats, and rate rides.
 - Settings now leads with the Behavior switches, followed by the Network connection controls, Appearance, and Diagnostics last with the status lines inside it.
+- The Scan button and its messages now use plain language, the empty driver list explains that MuberX checks on its own, and Settings > Diagnostics gains a Peers button beside Help, Network Test and Debug.
 
 ## 0.23.0-beta.7
 

@@ -206,7 +206,7 @@ T.test("the Find status row toggle leaves and rejoins MuberXMesh", function()
     T.ok(button, "the Request a Ride tab has the network toggle")
     T.eq(button.text, "Disconnect", "on the network the toggle offers to disconnect")
     T.ok(not ui.networkButton, "the Network tab no longer carries the toggle")
-    T.eq(ui.networkTestButton.points[1][4], 12, "Network Test moves into the toggle's place")
+    T.eq(ui.networkTestButton.points[1][4], 100, "Network Test sits right of Help")
 
     button:RunScript("OnEnter")
     local tip = client.env.GameTooltip.text or ""
@@ -378,7 +378,7 @@ T.test("the Diagnostics Debug button runs the /muberx debug report", function()
 
     T.ok(ui.debugButton, "the Diagnostics section stores a Debug button handle")
     T.eq(ui.debugButton.text, "Debug", "the button reads Debug")
-    T.eq(ui.debugButton.points[1][4], 218, "the Debug button sits right of Help")
+    T.eq(ui.debugButton.points[1][4], 306, "the Debug button sits right of Peers")
     T.eq(ui.debugButton.points[1][5], ui.networkHelpButton.points[1][5],
         "the Debug button shares the Diagnostics button row")
 
@@ -392,6 +392,31 @@ T.test("the Diagnostics Debug button runs the /muberx debug report", function()
     ui.debugButton:RunScript("OnEnter")
     local tip = client.env.GameTooltip.text or ""
     T.ok(tip:find("/muberx debug", 1, true), "the Debug tooltip names the slash command it runs: " .. tip)
+    T.clean(world)
+end)
+
+T.test("the Diagnostics Peers button runs the /muberx peers report", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = H.openWindow(client)
+
+    T.ok(ui.peersButton, "the Diagnostics section stores a Peers button handle")
+    T.eq(ui.peersButton.text, "Peers", "the button reads Peers")
+    T.eq(ui.peersButton.points[1][4], 218, "the Peers button sits right of Network Test")
+    T.eq(ui.peersButton.points[1][5], ui.debugButton.points[1][5],
+        "the Peers button shares the Diagnostics button row")
+
+    ui.peersButton:RunScript("OnClick")
+    local seen = false
+    for _, text in ipairs(world:visibleTexts()) do
+        if text:find("MuberX directory:", 1, true) then seen = true end
+    end
+    T.ok(seen, "clicking Peers prints the same directory line as /muberx peers")
+
+    ui.peersButton:RunScript("OnEnter")
+    local tip = client.env.GameTooltip.text or ""
+    T.ok(tip:find("/muberx peers", 1, true), "the Peers tooltip names the slash command it runs: " .. tip)
     T.clean(world)
 end)
 

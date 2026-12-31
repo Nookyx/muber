@@ -93,7 +93,7 @@ T.test("the Request a Ride tab shows an empty state until a driver is offering",
     local ui = H.openWindow(client)
 
     T.ok(ui.emptyState.shown, "empty state visible with no listings")
-    T.ok(ui.emptyState.text:find("No Drivers are offering portals right now", 1, true),
+    T.ok(ui.emptyState.text:find("No Mages are offering portals right now", 1, true),
         "empty state explains the Scan fallback")
     T.eq(ui.emptyState.fontObject, "GameFontHighlight",
         "the empty message uses the larger font ( tweak 5)")

@@ -274,13 +274,17 @@ function UI:BuildSettingsTab(addTab)
         self.networkLines[index] = CreateLabel(settings, "", 12, y, SETTINGS_WIDTH, "GameFontHighlight")
         y = y - 24
     end
-    -- The buttons and the footer sit below the status lines.
-    self.networkTestButton = CreateButton(settings, "Network Test", 12, y, 110, 26, function() DiagnosticsMod.Run() end,
-        "Run the local network self-test.")
-    self.networkHelpButton = CreateButton(settings, "Help", 130, y, 80, 26, function() NS.Mod("Core.Commands").Help() end,
+    -- The buttons and the footer sit below the status lines: Help,
+    -- Network Test, Peers and Debug, each 8px right of its neighbour,
+    -- same row and height (the row ends at x 386, well inside the
+    -- 1228px content width).
+    self.networkHelpButton = CreateButton(settings, "Help", 12, y, 80, 26, function() NS.Mod("Core.Commands").Help() end,
         "Show the slash-command help in chat: window, connect, pricing, scan, peers and status commands.")
-    -- 8px right of Help (130 + 80), same row and height as its neighbours.
-    self.debugButton = CreateButton(settings, "Debug", 218, y, 80, 26, function() NS.Mod("Core.Commands").Debug() end,
+    self.networkTestButton = CreateButton(settings, "Network Test", 100, y, 110, 26, function() DiagnosticsMod.Run() end,
+        "Run the local network self-test.")
+    self.peersButton = CreateButton(settings, "Peers", 218, y, 80, 26, function() DiagnosticsMod.ReportPeers() end,
+        "Show the players MuberX knows about in chat: drivers, contacts and unverified suggestions, and who is offline. The same report as /muberx peers.")
+    self.debugButton = CreateButton(settings, "Debug", 306, y, 80, 26, function() NS.Mod("Core.Commands").Debug() end,
         "Print the diagnostic report in chat: version, realm and region, discovery, presence and transport counters. The same report as /muberx debug.")
 
     -- The installed version first, directly under the Diagnostics
