@@ -5,16 +5,16 @@ advertise your own at your price.
 
 MuberX connects Mages who need portals with Mages who cast them. Whether
 you are a Mage without a portal spell stuck in a zone, or a Mage who
-wants to earn gold casting portals for others, MuberX handles the
-discovery, advertising and bookings over its own network channel,
-`MuberXMesh`.
+wants to earn gold casting portals for others, MuberX finds drivers,
+shows their prices, and handles the booking by whisper. No setup, no
+accounts, and nothing to install besides the addon itself.
 
 ## Find a portal
 
 - Browse every online driver: name, zone, destination icons, prices and rating stars.
 - Drivers are grouped "In your zone" first, then "Elsewhere", and sorted by Cheapest, Highest rated or Name. A "Favorites first" toggle pins your favorites to the top of each group.
 - Filter by destination with one click, search by name or zone, cap the price (Any, Free, up to 1g, up to 2g), show only drivers in your zone, or set a minimum star rating.
-- Request a portal in one click. Your client whispers the driver ("Hey, a MuberX ride to Stormwind, please? 1g."), the driver accepts with one click and whispers back ("Hey, your MuberX ride to Stormwind is confirmed, 1g. Join my party, and I will get you there."). Both agreements are plain chat whispers, so everyone in the conversation can read them.
+- Request a portal in one click. MuberX whispers the driver ("Hey, a MuberX ride to Stormwind, please? 1g."), the driver accepts with one click and whispers back ("Hey, your MuberX ride to Stormwind is confirmed, 1g. Join my party, and I will get you there."). Both agreements are plain chat whispers, so everyone in the conversation can read them.
 - Add conjured food and water to a request, cancel a pending request, and mark the ride as paid once it is done.
 - Rate the driver 1 to 5 stars after a ride, and keep your favorite drivers in the Favorites tab with a personal note.
 
@@ -26,24 +26,25 @@ discovery, advertising and bookings over its own network channel,
 - Add a driver note that shows next to your listings, so riders know what to expect before they request.
 - Pending requests are counted on a badge; accept or decline with one click, and pick a decline reason (Busy, Wrong zone, No runes, Changed mind) so the rider knows why.
 - Mark accepted rides complete and track Paid/Unpaid, so you know who still owes you.
-- Your last price per portal is remembered, so re-listing after a reset is one click. A rune guard warns when your Runes of Portals run low and pauses advertising at zero, resuming automatically when you restock (Settings, can be turned off).
+- Your last price per portal is remembered, so re-listing after a reset is one click.
+- A rune guard warns when your Runes of Portals run low and pauses advertising at zero, resuming automatically when you restock. It can be turned off in Settings.
 
-## Network
+## How it connects
 
-- MuberX joins `MuberXMesh` automatically on login. No setup, no accounts, no seed lists: discovery runs over the channel and verified whispers.
-- Presence and offering are separate controls: stay discoverable without advertising, or leave the network entirely with one button.
-- Version warnings keep the network on current builds.
-- All traffic is paced and bounded, and every addon message stays within 250 bytes. MuberX never floods chat.
+- MuberX connects automatically when you log in. There is nothing to configure.
+- Being discoverable and advertising portals are separate switches: stay findable without offering anything, or leave the network entirely with one button.
+- If a driver is running an older version, you get a gentle warning so the booking does not fail halfway.
+- MuberX stays quiet: it never floods chat, and it only whispers the people you actually book with.
 
 ## Statistics
 
-- A Statistics tab tracks both sides of the trade on row-matched rows: rides given and taken, gold earned and spent, average gold per ride, reviews received, Muber Eats, requests sent and received, and the request acceptance rate.
+- A Statistics tab tracks both sides of the trade, side by side: rides given and taken, gold earned and spent, average gold per ride, reviews received, Muber Eats served, requests sent and received, and the request acceptance rate.
 
 ## Quality of life
 
 - Modern and Classic appearances, with a shared look for every tab.
 - Draggable minimap button with a position saved per character.
-- Combat-safe: window and offer actions are gated during combat lockdown.
+- Safe in combat: opening the window waits until combat ends.
 - Dependency-free and GPL-3.0 licensed. MuberX does not depend on Wuber or any other addon, and it is not affiliated with the other Muber addons.
 
 ## Commands
@@ -56,19 +57,18 @@ discovery, advertising and bookings over its own network channel,
 | `/muberx on` / `/muberx off` | Start or stop offering portals (the network stays connected) |
 | `/muberx connect` | Rejoin the network after a disconnect |
 | `/muberx disconnect` | Leave the network |
-| `/muberx scan` | Refresh `MuberXMesh` and known whisper contacts |
-| `/muberx status` | Show network and offering status |
-| `/muberx peers` | Show verified contacts, drivers and unverified suggestions by source |
+| `/muberx scan` | Look for drivers again right now |
+| `/muberx status` | Show whether you are offering and connected |
+| `/muberx peers` | List the players MuberX has heard from |
 | `/muberx price <gold>` / `/muberx price <destination> <gold>` | Set a price for all portals, or for one destination |
 | `/muberx free` / `/muberx paid` | Offer everything free, or restore saved prices |
 | `/muberx dest <destination>` | Toggle one portal on or off |
 | `/muberx accept <number>` / `/muberx decline <number>` | Answer a pending request by its number |
 | `/muberx minimap reset` | Restore the default minimap button position |
-| `/muberx test` | Run a single-client network self-test |
-| `/muberx debug` | Print network and diagnostics information |
+| `/muberx test` | Run a quick self-test |
+| `/muberx debug` | Print detailed diagnostics |
 
-Destinations: Stormwind, Ironforge, Darnassus, Orgrimmar, Undercity,
-Thunder Bluff.
+Destinations: Stormwind, Ironforge, Darnassus, Orgrimmar, Undercity, Thunder Bluff.
 
 ## A note on trust
 
