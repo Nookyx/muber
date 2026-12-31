@@ -1,13 +1,8 @@
 # MuberX - Mage Uber
 
-Mage portal services for WoW Forever: find a Mage offering portals, or
-advertise your own at your price.
+Mage portal services for WoW Forever: find a Mage offering portals, or advertise your own at your price.
 
-MuberX connects Mages who need portals with Mages who cast them. Whether
-you are a Mage without a portal spell stuck in a zone, or a Mage who
-wants to earn gold casting portals for others, MuberX finds drivers,
-shows their prices, and handles the booking by whisper. No setup, no
-accounts, and nothing to install besides the addon itself.
+MuberX connects Mages who need portals with Mages who cast them. Whether you are a Mage without a portal spell stuck in a zone, or a Mage who wants to earn gold casting portals for others, MuberX finds drivers, shows their prices, and handles the booking by whisper. No setup, no accounts, and nothing to install besides the addon itself.
 
 ## Find a portal
 
@@ -72,10 +67,6 @@ Destinations: Stormwind, Ironforge, Darnassus, Orgrimmar, Undercity, Thunder Blu
 
 ## A note on trust
 
-MuberX never automates your character. It does not cast portals,
-trade or move gold; the booking is a whispered agreement, and the
-cast and the payment stay in your hands. Accepting a request sends
-the terms whisper and, unless you turn it off in Settings, invites
-the rider to your party.
+MuberX never automates your character. It does not cast portals, trade or move gold; the booking is a whispered agreement, and the cast and the payment stay in your hands. Accepting a request sends the terms whisper and, unless you turn it off in Settings, invites the rider to your party.
 
 Built for WoW Forever.
