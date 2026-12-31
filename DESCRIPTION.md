@@ -73,7 +73,9 @@ Thunder Bluff.
 ## A note on trust
 
 MuberX never automates your character. It does not cast portals,
-invite, trade or move gold; the booking is a whispered agreement, and
-the cast and the payment stay in your hands.
+trade or move gold; the booking is a whispered agreement, and the
+cast and the payment stay in your hands. Accepting a request sends
+the terms whisper and, unless you turn it off in Settings, invites
+the rider to your party.
 
 Built for WoW Forever.
