@@ -65,7 +65,7 @@ the rider's goodbye packet.
 
 Keep tests short (`tests/network_test.lua`), failing before the fix:
 
-- An online driver (Mage with portals, `/muber on`) receives
+- An online driver (Mage with portals, `/muberx on`) receives
   `Beacons.HeardQuery("Gone Rider", { "Q", "1", <own faction code>, "" }, "WHISPER")`
   for a name that is not a client in the world, so the harness answers every
   whisper with a not-found line. Advance 300 s; whispers to "Gone Rider" in
@@ -79,7 +79,7 @@ Keep tests short (`tests/network_test.lua`), failing before the fix:
   container, removed afterwards).
 - `CHANGELOG.md` entry at release time.
 - `docs/VERIFICATION.md` section 6: as a driver, have a second client query you
-  and log out; `/muber debug` shows at most one whisper to it afterwards.
+  and log out; `/muberx debug` shows at most one whisper to it afterwards.
 
 ## Decisions
 

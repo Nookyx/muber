@@ -124,9 +124,9 @@ immediately but leave a `Pending` request hanging, while silent
 disappearances leave both.
 
 - **Announced withdrawal** (listing gone at once, if the rider hears
-  it): `/muber off` sends the `X` offline beacon
+  it): `/muberx off` sends the `X` offline beacon
   (`Services.SetOnline`, `Beacons.SendOffline`: channel plus whispers
-  to queryers seen within 330s, cap 24 rotating); `/muber
+  to queryers seen within 330s, cap 24 rotating); `/muberx
   disconnect` also sends the `G` goodbye (`Presence.SetEnabled`,
   `Presence.SendGoodbye`: channel plus whispers to peers heard
   within 1800s); running out of Runes of Portals sends `X` too
@@ -162,7 +162,7 @@ at zero runes, but existing bookings are deliberately untouched
 no rune check, only new requests are declined with "No Runes of
 Portals"). Settling on `X` would expire a request the driver can
 still fulfil, and the rider cannot distinguish a temporary rune
-pause from a deliberate `/muber off` because `X` carries only the
+pause from a deliberate `/muberx off` because `X` carries only the
 faction field. `G` is likewise not proof a request is unfulfillable:
 the driver's `MuberDB.incoming` survives a disconnect, and they can
 rejoin and accept. Only the not-found line is proof of

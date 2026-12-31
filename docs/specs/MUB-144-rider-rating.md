@@ -348,7 +348,7 @@ one cap: `incoming` is a work queue, `outgoing` is history.
   plus `Pending` plus `Accepted`) at 45 of 50: "Your
   sent requests are piling up: 45 of 50 are still
   open. The oldest open requests will be removed as
-  new ones arrive." The `/muber debug` report also
+  new ones arrive." The `/muberx debug` report also
   shows both list sizes, their open counts, and
   session eviction counts by class, reset with the
   other session state in `NS.State`.
@@ -469,7 +469,7 @@ history tab.
 - The cap threshold notice prints once at 90 incoming
   open requests and once at 45 outgoing still-open
   requests, re-arms below each threshold, and the
-  `/muber debug` report shows both list sizes, open
+  `/muberx debug` report shows both list sizes, open
   counts, and session eviction counts by class.
 - `ExpireStaleRequests` deletes `Declined`/`Cancelled`/
   `Expired` records past `RequestTTL` from `updated` (or

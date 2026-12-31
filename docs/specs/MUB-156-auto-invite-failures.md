@@ -19,7 +19,7 @@ section of Settings, with enough room on every theme and appearance.
 - The only invite path is the accept delivery callback in
   `Bookings.ReplyToRequest` (`Services/Bookings.lua:971-978`). Every
   accept goes through it: the Offer Rides Accept button
-  (`UI/OfferRequests.lua:436`), `/muber accept` (`Core/Commands.lua:145-151`),
+  (`UI/OfferRequests.lua:436`), `/muberx accept` (`Core/Commands.lua:145-151`),
   and the service entry point. Declines never invite.
 - `InvitePlayerDirect` (`Services/Bookings.lua:39-45`) calls
   `C_PartyInfo.InviteUnit` with a legacy `InviteUnit` fallback, wrapped
@@ -203,7 +203,7 @@ them adds nothing the driver does not already see.
 ### Diagnostics
 
 - A trigger applies (new failure surface the UI does not show), so
-  `/muber debug` gains one line from a pure-read report: auto-invite
+  `/muberx debug` gains one line from a pure-read report: auto-invite
   on/off and failed invite attempts this session with the last
   reason. Counters live in `NS.State` and reset in
   `Database.Initialize`. Pinned by a test. No placeholder counters
