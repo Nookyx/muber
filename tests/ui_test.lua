@@ -618,6 +618,20 @@ end)
 -- last-price label it protected; the build-completion pins stay so any
 -- future widget that aborts the build mid-way fails here.
 
+T.test("the Offer Rides requests section names its empty case", function()
+    local world = T.newWorld()
+    local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
+    T.settle(world)
+    local ui = H.openWindow(client)
+    ui:SelectTab("offerRides")
+    T.ok(ui.requestsEmpty, "the requests section stores an empty-state label")
+    T.eq(ui.requestsEmpty.shown, true, "the empty label shows with no requests")
+    T.eq(ui.requestsEmpty.text, "No requests yet. Riders will appear here when they ask for a portal.",
+        "the empty label says riders will appear when they ask")
+    T.eq(ui.requestsEmpty.width, 1228, "the empty label spans the requests band")
+    T.clean(world)
+end)
+
 T.test("opening the window builds every tab including Network", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = { 10059 } })

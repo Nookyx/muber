@@ -524,6 +524,23 @@ function UI:RefreshOfferRidesRequests(ShowWhenFree)
     for index = headerIndex + 1, #self.requestSectionHeaders do
         self.requestSectionHeaders[index]:Hide()
     end
+    -- With no accepted, completed or pending requests the band would
+    -- be blank: say so, like the Request a Ride and Favorites empty
+    -- states. The label sits in the scroll child at the first row's
+    -- spot, so it scrolls away as soon as a request arrives.
+    if #entries == 0 then
+        if not self.requestsEmpty then
+            self.requestsEmpty = CreateLabel(self.requestScrollChild,
+                "No requests yet. Riders will appear here when they ask for a portal.",
+                0, 0, PORTAL_LIST_WIDTH, "GameFontHighlight")
+            self.requestsEmpty:SetJustifyH("CENTER")
+        end
+        -- Show is lockdown-sensitive like the rows' ShowWhenFree;
+        -- Hide is not, so the else branch stays direct.
+        ShowWhenFree(self.requestsEmpty)
+    elseif self.requestsEmpty then
+        self.requestsEmpty:Hide()
+    end
     -- Size the scroll child to the used extent (headers plus rows)
     -- and re-layout the scroll box, clamping the scroll position so
     -- a shrunken list cannot leave the view past the last row.
