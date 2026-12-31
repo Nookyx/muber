@@ -1,4 +1,4 @@
-# Muber grounded knowledge
+# MuberX grounded knowledge
 
 Facts discovered and grounded over time that MUST be retained so they do
 not need to be re-analyzed: platform quirks, engine behavior, and design
@@ -43,7 +43,7 @@ House rules for this file:
   restart. (; ; playtest)
 - Forever has no `SetMotionScriptsWhileAllowed` and its CheckButtons have
   no `SetEnabled` (regular Buttons do); a mouse-disabled control can never
-  show a tooltip (OnEnter never fires). Muber hides unlearned portal checks
+  show a tooltip (OnEnter never fires). MuberX hides unlearned portal checks
   entirely () and disables the Request Ride button while
   nothing is selected, accepting that its tooltip does not show in that
   state; disabled buttons rely on the native grey-out, the extra SetAlpha
@@ -70,14 +70,14 @@ House rules for this file:
   non-nil; unnamed addon frames are invisible to it. ()
 - No LibStub/LibDBIcon-1.0 dependency by design: (<version>-)
   removed the optional grouping path (a fragile cross-addon dependency that
-  never engaged; hard rule 3 requires a dependency-free addon). Muber draws
+  never engaged; hard rule 3 requires a dependency-free addon). MuberX draws
   its own minimap button and names the frame so button-manager addons can
   still list it. (<version>-)
 - Minimap ring geometry (measured ): the FDJ ring atlas 136430
   (64x64, drawn 54x54) has its hole bbox center off the cell center, and
   the `mageportalalliance` glyph mass centroid sits 0.675px left / 1.3px
   below it; WoW `SetPoint` offsetY is y-up. FDJ's own TOPLEFT(-1, 1) lands
-  the hole 1.2px right of a 31x31 button's center; Muber's TOPLEFT(-2, 1)
+  the hole 1.2px right of a 31x31 button's center; MuberX's TOPLEFT(-2, 1)
   centers the hole to within 0.2px. ( revision 4)
 - Forever's name APIs return two values: `UnitName`, `UnitFullName` and
   `UnitNameUnmodified` each return (firstname, surname); neither value
@@ -129,7 +129,7 @@ House rules for this file:
   `Util.Ruleset()` therefore always returns nil on Forever and the
   helper/seed registry accepts only GLOBAL data. 
 - `UnitFactionGroup("player")` on Forever returns (faction, faction),
-  e.g. "Horde", "Horde"; retail returns (group, race). Muber reads only
+  e.g. "Horde", "Horde"; retail returns (group, race). MuberX reads only
   the first value. 
 - `Util.PlayerKey()` reads both `UnitName` return values and rejoins them,
   so on Forever it is the FULL-NAME key ("tinksashbourne"), not
@@ -177,10 +177,10 @@ House rules for this file:
   `/run` line at or below 255 chars or deliver state through SavedVariables
   edits instead. ( playtest; the 
   `RequestCanLocalWhisperTarget` probe above hit the same truncation.)
-- Test seed commands that write `Muber.State.*` / `MuberDB.*` tables directly
+- Test seed commands that write `MuberX.State.*` / `MuberXDB.*` tables directly
   bypass the production mutators and their refresh calls, so the seeded state
   never reaches the rendered UI on its own. Every seed snippet therefore ends
-  with a trailing `; Muber.UI:Refresh()` to force one redraw. Seed listings
+  with a trailing `; MuberX.UI:Refresh()` to force one redraw. Seed listings
   also expire with the normal ListingTTL, so a seeded proof must be run in the
   same session it is typed. ( feedback, section 22)
 - Seeded listings and favorites must be keyed by `Util.NameKey(display name)`,
@@ -193,7 +193,7 @@ House rules for this file:
   round)
 - The Forever client's TOC loader cannot open a non-Lua entry: listing a
   media asset in MuberX.toc raises "MuberX.toc:36 Couldn't open
-  Interface/AddOns/Muber/Media/Star.tga" at every login, even though the
+  Interface/AddOns/MuberX/Media/Star.tga" at every login, even though the
   file is a valid TGA, byte-identical in repo, zip and install, and the
   runtime SetTexture loads it fine. It is not a copy race - a clean
   delete-then-copy install reproduced it on . Media must never be
@@ -211,7 +211,7 @@ House rules for this file:
 - The star-click path was audited and found clean (no reachable Lua
   error) and confirmed in game ( session): stars render, clicking
   rates, no error. UI:Refresh() pcall-guards the badge and the active
-  tab, so any widget failure prints "Muber's <Tab> tab refresh failed:
+  tab, so any widget failure prints "MuberX's <Tab> tab refresh failed:
   ..." with the tab named instead of a bare error; that diagnostic plus
   `/muberx debug` grounds any future refresh error in one report.
   (closed)
@@ -247,7 +247,7 @@ a clock-origin mismatch. `Transport.RememberWhisperAttempt` stamped whisper
 attempts with `GetTime()` (seconds since boot) while
 `NotFound.MatchRecentNotFound` correlated with `time()` (Unix epoch,
 ~1.8e9 larger), so the window test (`now - attempt.at <=
-WhisperNotFoundWindow`) was always false: no Muber not-found line was ever
+WhisperNotFoundWindow`) was always false: no MuberX not-found line was ever
 hidden and the reactive `NOT_FOUND` back-off never ran. stamps
 attempts (and the sweep) with `UtilMod.Now()`, the epoch clock every reader
 uses; Transport keeps `GetTime()` only for its internal pacing. The test
@@ -269,7 +269,7 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   per silent episode, then goes offline with reason `SILENT` and a
   five-minute cooldown; inbound traffic or rediscovery restores it with
   a fresh budget. The first line of an episode may still be visible.
-- Trade-off (60s window): a manual user whisper to a name Muber probed
+- Trade-off (60s window): a manual user whisper to a name MuberX probed
   within the window is hidden; the failure mode is a missing line, not
   wrong data.
 - Full investigation, the branch-by-branch `/muberx debug` revisit
@@ -279,9 +279,9 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
 ## Removed features
 
 - WHO Mage search removed in (): `/who` returned every
-  online Mage, almost all without Muber, and probing them burned the shared
-  whisper budget (the storm); MuberNet `H`/`D` traffic and verified
-  contacts already find Muber Mages. Do not re-add without this history.
+  online Mage, almost all without MuberX, and probing them burned the shared
+  whisper budget (the storm); MuberXMesh `H`/`D` traffic and verified
+  contacts already find MuberX Mages. Do not re-add without this history.
   (CHANGELOG <version>-)
 
 ## Whisper/not-found design prior art
@@ -289,7 +289,7 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
 - Wuber hides not-found lines with a claim-based CHAT_MSG_SYSTEM chat
   filter built from the client's own `ERR_CHAT_PLAYER_NOT_FOUND_S` format
   string (10 s window), plus a pre-send `RequestCanLocalWhisperTarget`
-  check, freshness-gated targeting, and escalating back-off. Muber's
+  check, freshness-gated targeting, and escalating back-off. MuberX's
    (Option B) adopted the freshness gate, back-off, and
   calibration; the pre-send check is deferred to . ( eval,
   wuber@55fb4fc)
@@ -353,7 +353,7 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   are runtime-only `/run` lines (favorites and stats still go through
   `tools/seed.lua`). ( feedback; tools/seed.lua, playtest skill)
 - Seed builds are local only: `Core/Seed.lua` auto-seeds on login via
-  the `playtestSeed` flag and re-seeds with `/muber seed`. The
+  the `playtestSeed` flag and re-seeds with `/muberx seed`. The
   `tools/seed-build` switch file (untracked, never packaged) keeps it
   in local packages; both gates refuse it for non-prerelease versions,
   so published releases always strip seed code. ()
@@ -378,7 +378,7 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   A collapse icon child of a plain Button must draw on `OVERLAY`,
   above the state textures, or it hides under the fill until pressed.
 
-- Muber's row pools are imperative with no data provider, so tab lists use
+- MuberX's row pools are imperative with no data provider, so tab lists use
   `WowScrollBox` plus `MinimalScrollBar` (not the data-provider
   `WowScrollBoxList`); the bar is independent of box kind. The ScrollBox
   mixin methods (`FullUpdate`, `SetPanExtent`) are not in the API index;
@@ -389,23 +389,23 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   swap, never a vertex dim. (MUB-148)
 - The profession UI offers no distinct window skin: `ProfessionsFrameBase`
   is a `PortraitFrameTemplate` (the same tiling rock `Bg` and
-  `TopTileStreaks` as Muber's `BasicFrameTemplate`), with a
+  `TopTileStreaks` as MuberX's `BasicFrameTemplate`), with a
   `NineSlicePanelTemplate` border in the shared `PortraitFrameTemplate`
   layout, a 62px portrait and a title container. Its only
   profession-specific art is content art (overview cards, progress
   bars, slot frames); no `FlatPanelBackgroundTemplate` use anywhere in
   the package. If the Classic frame skin is revisited, the borrowable
-  piece is the `NineSlicePanelTemplate` child itself on Muber's own
+  piece is the `NineSlicePanelTemplate` child itself on MuberX's own
   frame (it stretches via `SetWidth`, as `ProfessionsMixin` does), not
   the profession template or its mixin.
 - The profession background atlases are usable only as raw `SetAtlas`
   names, never via `Professions.GetProfessionBackgroundAtlas` (it needs
-  a `professionInfo`; Muber has none): `professions-recipe-background*`
+  a `professionInfo`; MuberX has none): `professions-recipe-background*`
   are native 675x548 painted scene art (generic plus 13 profession
   variants, the same art Blizzard stretches only ~1.17x onto its
   793x553 detail pane) and `professions-specializations-background*`
   are native 709x523 (used at atlas size). Both are roughly half
-  Muber's 1280x720 frame, so filling the window would upscale them
+  MuberX's 1280x720 frame, so filling the window would upscale them
   ~2x over dense data rows. The quality pane's top/middle/bottom
   slices are a 263px-wide panel technique, not window art.
 - The Classic skin composes `PortraitFrameTemplate` pieces on a plain
@@ -416,7 +416,7 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   portrait at `TOPLEFT -5, +7` on `PortraitFrameBaseTemplate`'s own
   anchors with masks inset by the template's (2, 0) / (-2, 4).
   `NineSlicePanelTemplate` carries a built-in `frameLevel="500"` and
-  `useParentLevel="true"` is the shipped pattern for its child; Muber
+  `useParentLevel="true"` is the shipped pattern for its child; MuberX
   pins levels relatively (tabs parent + 1, portrait parent + 2,
   border parent + 3) because child frames default to parent + 1 and
   a mouse-enabled parent wins hit tests over same-level children.
