@@ -331,26 +331,73 @@ function UI:BuildRequestRideTab(addTab)
     self:BuildRequestRidePanel(requestRide)
 end
 
+-- The Rune of Portals bag count and the item's own icon, both read live and
+-- guarded (rule 5): a missing or erroring item API reads as count 0 with no
+-- icon, never an error. The count comes from the shared Services reader
+-- (the rune guard reads the same value); the icon comes from the item
+-- itself, so no texture path is hardcoded and the art always matches it.
+local function RuneInfo()
+    local count = ServicesMod.RuneCount()
+    local icon = nil
+    if type(C_Item) == "table" and type(C_Item.GetItemInfoInstant) == "function" then
+        -- The icon is the fifth return: itemID, itemType, itemSubType,
+        -- itemEquipLoc, icon, classID, subClassID.
+        local ok, _, _, _, _, itemIcon = pcall(C_Item.GetItemInfoInstant, ConstantsMod.RuneOfPortalsId)
+        icon = UtilMod.Plain(ok and itemIcon or nil)
+    end
+    return count, icon
+end
+
 function UI:RefreshRequestRide()
     -- The header status bubble: the Blizzard presence circle (untinted
-    -- atlases, colors baked into the art) plus the connection text, the
-    -- single indicator for both appearances. N counts every current
-    -- listing and ignores the destination filter. The instance pause
-    -- takes precedence over both readings: while paused inside a
-    -- dungeon, raid or battleground the yellow away dot reads
-    -- "Paused", never the red offline one, and the Connect/Disconnect
-    -- toggle keeps mirroring the channel, because the client stays
-    -- joined while paused.
-    local allListings = ServicesMod.ListingsSorted()
+    -- atlases, colors baked into the art) carries the connection state
+    -- as a dot, and the text carries connection plus, for mages, the
+    -- offering state. The instance pause takes precedence over both
+    -- readings: while paused inside a dungeon, raid or battleground
+    -- the yellow away dot reads "Paused", never the red offline one,
+    -- and the Connect/Disconnect toggle keeps mirroring the channel,
+    -- because the client stays joined while paused.
+    local onNetwork = ChannelMod.OnNetwork()
     local dotAtlas = TransportMod.instancePaused and ConstantsMod.PresenceDots.Paused
-        or (ChannelMod.OnNetwork() and ConstantsMod.PresenceDots.Online or ConstantsMod.PresenceDots.Offline)
+        or (onNetwork and ConstantsMod.PresenceDots.Online or ConstantsMod.PresenceDots.Offline)
     self.statusDot:SetAtlas(dotAtlas)
+    local connection = onNetwork and "Connected" or "Disconnected"
     if TransportMod.instancePaused then
         self.statusPillText:SetText("Paused")
-    elseif ChannelMod.OnNetwork() then
-        self.statusPillText:SetText("Connected (" .. #allListings .. " drivers)")
+    elseif UtilMod.IsMage() and ServicesMod.RunePaused() then
+        -- Intent is on but the guard paused at zero; outranks Offering.
+        self.statusPillText:SetText(connection .. " - Paused (no runes)")
+    elseif UtilMod.IsMage() and MuberXDB and MuberXDB.online then
+        self.statusPillText:SetText(connection .. " - Offering")
+    elseif UtilMod.IsMage() then
+        self.statusPillText:SetText(connection .. " - Not offering")
     else
-        self.statusPillText:SetText("Disconnected")
+        self.statusPillText:SetText(connection)
+    end
+    -- The Rune of Portals count beside the bubble (mages only, built
+    -- with the shell): the count tiers by how many runes the bag
+    -- holds, dusty-rose at zero, shared gold at 1-3, plain at 4+.
+    -- The icon shows only when the item art resolves, and Show
+    -- defers while locked like every other header mutation.
+    if self.runeCountLabel then
+        local runeCount, runeIcon = RuneInfo()
+        self.runeCountLabel:SetText(tostring(runeCount))
+        if runeCount > 3 then
+            local countColor = AppearanceMod.IsModern() and ThemeMod.TextPrimary() or { 1, 1, 1 }
+            self.runeCountLabel:SetTextColor(countColor[1], countColor[2], countColor[3])
+        elseif runeCount > 0 then
+            self.runeCountLabel:SetTextColor(
+                ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
+        else
+            local negative = ThemeMod.NegativeRGB()
+            self.runeCountLabel:SetTextColor(negative[1], negative[2], negative[3])
+        end
+        if runeIcon ~= nil then
+            self.runeIcon:SetTexture(runeIcon)
+            if UtilMod.CanMutateUI() then self.runeIcon:Show() end
+        else
+            self.runeIcon:Hide()
+        end
     end
     -- The toggle mirrors the channel state, including while paused:
     -- the client is still joined, so the button stays "Disconnect".

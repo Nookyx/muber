@@ -13,12 +13,9 @@ T.test("every tab's first row starts at the same y", function()
 
     T.eq(ui.filterLabel.points[1][5], -12, "Find first label row")
     T.eq(ui.scanButton.points[1][5], -6, "Find first control row")
-    T.eq(ui.portalStateLabel.points[1][5], -6, "Offer Rides first row")
-    T.eq(ui.portalStateLabel.height, 24, "the state row is 24px tall, the button's height")
-    T.eq(ui.onlineButton.points[1][1], "LEFT", "the Start offering button chains to the status text")
-    T.eq(ui.onlineButton.points[1][2], ui.portalStateLabel, "the button anchors to the status label")
-    T.eq(ui.onlineButton.points[1][5], 0, "the button midpoint-centers on the status row")
-    T.eq(ui.runeCountLabel.points[1][5], -6, "Offer Rides rune count shares the first row")
+    -- Offer Rides opens on the requests: the status and rune count
+    -- live in the top band, so the tab has no first control row.
+    T.ok(ui.portalStateLabel == nil, "Offer Rides carries no state line of its own")
     T.eq(ui.favFilterLabel.points[1][5], -12, "Favorites first label row")
     T.eq(ui.favFilterLabel.height, 14, "the Favorites Filters label shares the Request a Ride tab's header height")
     T.eq(ui.favSearchEdit.points[2][5], -6, "Favorites first control row")
@@ -27,26 +24,29 @@ T.test("every tab's first row starts at the same y", function()
     T.clean(world)
 end)
 
-T.test("the Start offering button keeps a fixed 8px gap from the visible status text", function()
+T.test("the Start offering button is the Driver note row footer", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
 
-    local function expectedX()
-        ui.statusMeasure:SetText(ui.statusMeasure.text)
-        return 12 + math.ceil(ui.statusMeasure:GetStringWidth()) + 8
-    end
-    -- Default state: the longest line, the no-learned-portals hint.
-    T.eq(ui.onlineButton.points[1][4], expectedX(), "the gap is 8px past the longest status line")
-    local longX = ui.onlineButton.points[1][4]
-    T.ok(T.rect(ui.onlineButton).right < T.rect(ui.runeIcon).left, "the button stays left of the Rune block at the longest line")
+    T.eq(ui.onlineButton.width, 130, "the offering button keeps its 130px width")
+    T.eq(ui.onlineButton.height, 24, "the offering button is 24px tall")
+    T.eq(ui.onlineButton.points[1][1], "TOPRIGHT", "the button anchors by its right edge")
+    T.eq(ui.onlineButton.points[1][2], ui.tabs.offerRides.content, "the button anchors to the tab content")
+    T.eq(ui.onlineButton.points[1][4], -12, "the button sits on the right margin")
+    T.eq(ui.onlineButton.points[1][5], -563, "the button shares the Driver note row")
+    T.eq(ui.onlineButton.points[1][5], ui.noteEdit.points[1][5], "the button tops up with the note box")
+    T.ok(T.rect(ui.onlineButton).right <= T.rect(ui.tabs.offerRides.content).right - 12,
+        "the button stays inside the content")
+    T.ok(T.rect(ui.onlineButton).left > T.rect(ui.noteEdit).right,
+        "the button clears the note box")
 
-    -- Short state: OFFERING pulls the button in by the text difference.
+    -- The bubble carries the state; the button only carries the action.
+    T.eq(ui.statusPillText.text, "Connected - Not offering", "the bubble starts not offering")
     client.env.MuberXDB.online = true
     ui:Refresh()
-    T.eq(ui.portalStateLabel.text:find("OFFERING", 1, true) and true or false, true, "the status reads OFFERING")
-    T.eq(ui.onlineButton.points[1][4], expectedX(), "the gap stays 8px past the short status line")
-    T.ok(ui.onlineButton.points[1][4] < longX, "a shorter status line pulls the button left")
+    T.eq(ui.statusPillText.text, "Connected - Offering", "the bubble reads offering")
+    T.eq(ui.onlineButton.text, "Stop offering", "the button flips to Stop offering")
     T.clean(world)
 end)

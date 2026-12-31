@@ -45,8 +45,8 @@ T.test("starting offering at zero runes pauses advertising but keeps intent", fu
         "no beacon goes out while paused")
 
     ui:SelectTab("offerRides")
-    T.ok(ui.portalStateLabel.text:find("PAUSED - no Rune of Portals", 1, true),
-        "the state label reads the pause: " .. ui.portalStateLabel.text)
+    T.eq(ui.statusPillText.text, "Connected - Paused (no runes)",
+        "the bubble reads the pause: " .. ui.statusPillText.text)
     T.eq(ui.onlineButton.text, "Stop offering", "the button still stops the intent")
     T.clean(world)
 end)
@@ -155,25 +155,19 @@ T.test("the Settings opt-out defaults on, sanitizes, and toggles", function()
     T.clean(world3)
 end)
 
-T.test("the paused state line fits its box on one line", function()
+T.test("the paused bubble line fits its box on one line", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("offerRides")
 
-    T.eq(ui.portalStateLabel.wordWrap, false, "the state line never wraps")
-    -- Text fit is arithmetic, not a resolved width: the longest
-    -- visible state line ("Portal Service: NOT OFFERING (check a
-    -- learned portal below)") is 59 characters, the paused line 43;
-    -- both must fit the box at the 10px/char rating-label pitch.
-    T.ok(ui.portalStateLabel.width >= 59 * 10,
-        "the box fits the longest state line at 10px/char: " .. tostring(ui.portalStateLabel.width))
+    T.eq(ui.statusPillText.width, 196, "the mage bubble text area holds the longest line")
 
     startOffering(world, client, 0)
     ui:SelectTab("offerRides")
-    local visible = ui.portalStateLabel.text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-    T.eq(visible, "Portal Service: PAUSED - no Rune of Portals", "the paused line reads in full")
-    T.ok(#visible * 10 <= ui.portalStateLabel.width, "the paused line fits at 10px/char")
+    T.eq(ui.statusPillText.text, "Connected - Paused (no runes)", "the paused line reads in full")
+    T.ok(ui.statusPillText:GetStringWidth() <= ui.statusPillText.width,
+        "the paused line fits the text area at the harness font model")
     T.clean(world)
 end)

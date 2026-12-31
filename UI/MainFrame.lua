@@ -534,20 +534,24 @@ function UI:Show()
         -- Status bubble: the single connection indicator for both
         -- appearances, top right, with the presence dot inside it.
         -- RefreshRequestRide repaints the dot and the text from the channel
-        -- state. The Connect/Disconnect toggle chains left of it, in
-        -- the header, so it is one click away from every tab.
+        -- state. For mages the text also carries the offering state
+        -- ("Connected - Offering"), so the bubble widens to hold the
+        -- longest mage line; the right edge stays at 1216 either way,
+        -- so the close button position is shared.
         -- Modern gets the raised, bordered bubble on the 52px header
         -- bar; Classic keeps the template's 24px title band, so its
         -- bubble is borderless (dot + text only) and 22 tall at -1,
         -- fitting the band instead of spilling into the inset.
+        local isMage = UtilMod.IsMage()
         local pillHeight, pillY = modern and 28 or 22, modern and -12 or -1
+        local pillWidth, pillX, pillTextWidth = isMage and 216 or 176, isMage and 1000 or 1040, isMage and 196 or 146
         local pill = CreateFrame("Frame", nil, headerParent)
-        pill:SetSize(176, pillHeight)
-        pill:SetPoint("TOPLEFT", frame, "TOPLEFT", 1040, pillY)
+        pill:SetSize(pillWidth, pillHeight)
+        pill:SetPoint("TOPLEFT", frame, "TOPLEFT", pillX, pillY)
         if modern then
             local raised = ThemeMod.SurfaceRaised()
             local pillFill = pill:CreateTexture(nil, "BACKGROUND")
-            pillFill:SetSize(176, pillHeight)
+            pillFill:SetSize(pillWidth, pillHeight)
             pillFill:SetPoint("TOPLEFT", pill, "TOPLEFT")
             pillFill:SetColorTexture(raised[1], raised[2], raised[3], 1)
             self.statusPillFill = pillFill
@@ -560,8 +564,8 @@ function UI:Show()
                 return tex
             end
             self.statusPillStrips = {
-                pillStrip(176, 1, "TOPLEFT", 0, 0),
-                pillStrip(176, 1, "BOTTOMLEFT", 0, 0),
+                pillStrip(pillWidth, 1, "TOPLEFT", 0, 0),
+                pillStrip(pillWidth, 1, "BOTTOMLEFT", 0, 0),
                 pillStrip(1, pillHeight, "TOPLEFT", 0, 0),
                 pillStrip(1, pillHeight, "TOPRIGHT", 0, 0),
             }
@@ -572,13 +576,48 @@ function UI:Show()
         self.statusDot = statusDot
         local pillText = pill:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         pillText:SetPoint("LEFT", statusDot, "RIGHT", 6, 0)
-        pillText:SetWidth(146)
+        pillText:SetWidth(pillTextWidth)
         pillText:SetJustifyH("LEFT")
         local pillTextColor = modern and ThemeMod.TextPrimary() or { 1, 1, 1 }
         pillText:SetTextColor(pillTextColor[1], pillTextColor[2], pillTextColor[3])
         pillText:SetText("Disconnected")
         self.statusPill = pill
         self.statusPillText = pillText
+        -- Rune of Portals count, mages only, immediately left of the
+        -- bubble on its vertical centre: the item's own icon, a
+        -- "Rune of Portals:" name label and the bag count, right-
+        -- aligned as a chain so the block stays put at any count.
+        -- The count auto-sizes with its right edge pinned 8px left
+        -- of the bubble; the name and icon track the count's left
+        -- edge. The icon is 20px, inside the Classic pill height
+        -- instead of the 24px the tab rows use, and centred on the
+        -- pill by the (pillHeight - 20) / 2 offset. The icon hides
+        -- when the item art cannot be resolved; RefreshRequestRide
+        -- repaints the count and icon like the bubble itself.
+        if isMage then
+            local runeNameColor = modern and ThemeMod.TextPrimary() or { 1, 1, 1 }
+            local function centreVertically(label)
+                label:SetHeight(pillHeight)
+                if type(label.SetJustifyV) == "function" then label:SetJustifyV("MIDDLE") end
+            end
+            local runeCountLabel = headerParent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            runeCountLabel:SetPoint("TOPRIGHT", pill, "TOPLEFT", -8, 0)
+            centreVertically(runeCountLabel)
+            runeCountLabel:SetText("0")
+            runeCountLabel:SetTextColor(runeNameColor[1], runeNameColor[2], runeNameColor[3])
+            self.runeCountLabel = runeCountLabel
+            local runeNameLabel = headerParent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            runeNameLabel:SetPoint("TOPRIGHT", runeCountLabel, "TOPLEFT", -6, 0)
+            centreVertically(runeNameLabel)
+            runeNameLabel:SetText("Rune of Portals:")
+            runeNameLabel:SetTextColor(runeNameColor[1], runeNameColor[2], runeNameColor[3])
+            self.runeNameLabel = runeNameLabel
+            local runeIcon = headerParent:CreateTexture(nil, "ARTWORK")
+            runeIcon:SetSize(20, 20)
+            runeIcon:SetPoint("TOPRIGHT", runeNameLabel, "TOPLEFT", -4, -(pillHeight - 20) / 2)
+            runeIcon:Hide()
+            self.runeIcon = runeIcon
+        end
         -- The Connect/Disconnect toggle lives in Settings (Network
         -- section) in both appearances; the header bubble is the
         -- read-only status mirror only.

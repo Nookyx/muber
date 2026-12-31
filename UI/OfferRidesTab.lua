@@ -46,52 +46,9 @@ local function PortalTooltip(portal, learned)
     return "Toggle whether " .. portal.name .. " is included in your portal advert"
 end
 
--- The Rune of Portals bag count and the item's own icon, both read live and
--- guarded (rule 5): a missing or erroring item API reads as count 0 with no
--- icon, never an error. The count comes from the shared Services reader
--- (the rune guard reads the same value); the icon comes from the item
--- itself, so no texture path is hardcoded and the art always matches it.
-local function RuneInfo()
-    local count = ServicesMod.RuneCount()
-    local icon = nil
-    if type(C_Item) == "table" and type(C_Item.GetItemInfoInstant) == "function" then
-        -- The icon is the fifth return: itemID, itemType, itemSubType,
-        -- itemEquipLoc, icon, classID, subClassID.
-        local ok, _, _, _, _, itemIcon = pcall(C_Item.GetItemInfoInstant, ConstantsMod.RuneOfPortalsId)
-        icon = UtilMod.Plain(ok and itemIcon or nil)
-    end
-    return count, icon
-end
-
 -- Row and divider width: the content width minus the 12px side margins,
 -- the same rule as the Request a Ride list. Kept local like the other tab geometry.
 local PORTAL_LIST_WIDTH = 1228
-
--- Chain the Start offering button to the visible status text: the
--- gap is a fixed 8px from the measured text width, not from the
--- label's fixed 600px box, so a short status line pulls the button
--- in. The y offset of 0 midpoint-anchors the button to the 24px
--- status row, the same centering the other inline button/label
--- pairs in this tab use. plainText is the status line without color
--- codes; the 10px/char fallback prices the font when GetStringWidth
--- is unavailable.
-local function AnchorOnlineButton(self, plainText)
-    plainText = plainText or ""
-    local function doAnchor()
-        self.statusMeasure:SetText(plainText)
-        local width
-        if type(self.statusMeasure.GetStringWidth) == "function" then
-            width = math.ceil(self.statusMeasure:GetStringWidth())
-        else
-            width = math.ceil(10 * #plainText)
-        end
-        self.onlineButton:ClearAllPoints()
-        self.onlineButton:SetPoint("LEFT", self.portalStateLabel, "LEFT", 12 + width + 8, 0)
-    end
-    -- SetPoint is protected: refreshes that run locked defer the move
-    -- to PLAYER_REGEN_ENABLED, the same queue the window uses.
-    if UtilMod.CanMutateUI() then doAnchor() else UtilMod.AfterCombat("online-button-anchor", doAnchor) end
-end
 
 -- Built once from UI:Show() through the addTab closure, which registers
 -- the tab and returns its content frame. The Mage-only branch stays a
@@ -113,61 +70,11 @@ function UI:BuildOfferRidesTab(addTab)
         counter:Hide()
         self.tabs.offerRides.countLabel = counter
 
-        -- 600px, no word wrap: the longest state line (59 visible
-        -- characters) fits at over 10px/char, so no branch leaks right.
-        -- 24px tall, the button's height, with the text centered
-        -- vertically: the row spans -6..-30, the standard control row
-        -- top, and the button midpoint-anchors to it, so the header
-        -- band is one row, not two.
-        self.portalStateLabel = CreateLabel(portals, "Portal Service: NOT OFFERING", 12, -6, 600, "GameFontNormal")
-        self.portalStateLabel:SetHeight(24)
-        if type(self.portalStateLabel.SetJustifyV) == "function" then self.portalStateLabel:SetJustifyV("MIDDLE") end
-        self.portalStateLabel:SetWordWrap(false)
-        -- Hidden measure for the plain status text, in the label's
-        -- font. The coded label itself is not measured: the harness
-        -- GetStringWidth counts color-code characters, the client's
-        -- does not, so measuring the coded text would gap wider in
-        -- tests than in game.
-        self.statusMeasure = portals:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        self.statusMeasure:Hide()
-        self.onlineButton = CreateButton(portals, "Start offering", 12, -6, 130, 24, function()
-            -- With nothing learned and nothing selected
-            -- there is nothing to offer, so starting is refused. Stopping
-            -- stays available in every state. RefreshOfferRides disables and
-            -- dims the button in that state; this guard covers a stray
-            -- click or a stale enabled state during lockdown.
-            if not MuberXDB.online and #ServicesMod.EnabledPortals() == 0 then return end
-            ServicesMod.SetOnline(not MuberXDB.online)
-        end, "Offer or stop offering portal services. Network presence is unaffected.", modern and true or nil)
-        AnchorOnlineButton(self, "Portal Service: NOT OFFERING")
-
-        -- Rune of Portals count, top-right of the header band: the
-        -- item's own icon, a "Rune of Portals:" name label and the bag
-        -- count. The colon follows the addon's label-value convention
-        -- ("Portal Service:", "MuberXMesh Status:").
-        -- The count auto-sizes with its right edge pinned to the list's
-        -- right margin; the name label and the icon track the count's left
-        -- edge, so the [icon][name][count] block stays right-aligned at any
-        -- count. The name reads white; the count tiers by how many runes the
-        -- bag holds (RefreshOfferRides). The icon hides when the item art
-        -- cannot be resolved.
-        self.runeCountLabel = portals:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        self.runeCountLabel:SetPoint("TOPRIGHT", portals, "TOPRIGHT", -12, -6)
-        self.runeCountLabel:SetText("0")
-        local runeNameColor = modern and ThemeMod.TextPrimary() or { 1, 1, 1 }
-        self.runeCountLabel:SetTextColor(runeNameColor[1], runeNameColor[2], runeNameColor[3])
-        self.runeNameLabel = portals:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        self.runeNameLabel:SetPoint("TOPRIGHT", self.runeCountLabel, "TOPLEFT", -6, 0)
-        self.runeNameLabel:SetText("Rune of Portals:")
-        self.runeNameLabel:SetTextColor(runeNameColor[1], runeNameColor[2], runeNameColor[3])
-        self.runeIcon = portals:CreateTexture(nil, "ARTWORK")
-        self.runeIcon:SetSize(24, 24)
-        -- Every Offer Rides icon harmonizes to 24px. The icon lifts so its
-        -- optical center stays on the name label line (the lift grows with
-        -- the icon: the 18px version sat at +3, the 24px at +6, the 28px
-        -- at +8).
-        self.runeIcon:SetPoint("TOPRIGHT", self.runeNameLabel, "TOPLEFT", -4, 6)
-        self.runeIcon:Hide()
+        -- The offering status and the Rune of Portals count live in
+        -- the window's top band (the header bubble), so this tab
+        -- opens straight on the requests. The Start/Stop offering
+        -- button is built with the Driver note row at the bottom of
+        -- the offer form, where the offering is configured.
 
         -- The portal table's column headers, yellow, with a hairline
         -- divider before the first row.
@@ -511,24 +418,42 @@ function UI:BuildOfferRidesTab(addTab)
         self.noteLabel:ClearAllPoints()
         self.noteLabel:SetPoint("LEFT", self.noteEdit, "LEFT", -84, 0)
 
-        -- Inbound requests get their own section in the band under
-        -- the header band, above the offer form: requests are
-        -- time-sensitive, so a driver answers them without scrolling
-        -- past the whole form. No title row: the tab counter carries
-        -- the total and the Accepted and Pending section headers carry
-        -- the breakdown. The scroll viewport is thirteen rows
-        -- (13 * REQUEST_ROW_PITCH) starting at -46, 14px below
-        -- the separator; the separator sits 2px below the Start offering
-        -- button's bottom edge. Rows beyond the viewport scroll into
-        -- view (RefreshOfferRides sizes the scroll child to the entry count).
+        -- The Start/Stop offering button, right-aligned on the Driver
+        -- note row: the form's footer, below every portal, price,
+        -- Muber Eats and note control it acts on. The note box ends
+        -- at x 492, so the 130px button at the content's right margin
+        -- (ending at 1236, inside the Modern offer card) clears it
+        -- and every other control on the row. The top band's bubble
+        -- carries the state, so the button only carries the action.
+        self.onlineButton = CreateButton(portals, "Start offering", 12, -563, 130, 24, function()
+            -- With nothing learned and nothing selected
+            -- there is nothing to offer, so starting is refused. Stopping
+            -- stays available in every state. RefreshOfferRides disables
+            -- the button in that state; this guard covers a stray
+            -- click or a stale enabled state during lockdown.
+            if not MuberXDB.online and #ServicesMod.EnabledPortals() == 0 then return end
+            ServicesMod.SetOnline(not MuberXDB.online)
+        end, "Offer or stop offering portal services. Network presence is unaffected. Check a learned portal in the list above before starting.", modern and true or nil)
+        self.onlineButton:ClearAllPoints()
+        self.onlineButton:SetPoint("TOPRIGHT", portals, "TOPRIGHT", -12, -563)
+
+        -- Inbound requests get their own section at the top of the
+        -- tab, above the offer form: requests are time-sensitive, so
+        -- a driver answers them without scrolling past the whole
+        -- form. No title row: the tab counter carries the total and
+        -- the Accepted and Pending section headers carry the
+        -- breakdown. The scroll viewport is fourteen rows
+        -- (14 * REQUEST_ROW_PITCH) starting at -22, 6px below the
+        -- separator. Rows beyond the viewport scroll into view
+        -- (RefreshOfferRides sizes the scroll child to the entry count).
         local separator = portals:CreateTexture(nil, "ARTWORK")
         separator:SetSize(PORTAL_LIST_WIDTH, 1)
-        separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -32)
+        separator:SetPoint("TOPLEFT", portals, "TOPLEFT", 12, -16)
         local hairline = ThemeMod.Hairline()
         separator:SetColorTexture(hairline[1], hairline[2], hairline[3], hairline[4])
         self.requestSeparator = separator
         local requestScroll, requestScrollChild, requestScrollBar = WidgetsMod.CreateScrollBox(
-            portals, PORTAL_LIST_WIDTH, 13 * REQUEST_ROW_PITCH, 12, -46, REQUEST_ROW_PITCH)
+            portals, PORTAL_LIST_WIDTH, 14 * REQUEST_ROW_PITCH, 12, -22, REQUEST_ROW_PITCH)
         self.requestScroll = requestScroll
         self.requestScrollChild = requestScrollChild
         self.requestScrollBar = requestScrollBar
@@ -566,62 +491,16 @@ function UI:RefreshOfferRides()
     local function ShowWhenFree(frame)
         if UtilMod.CanMutateUI() then frame:Show() end
     end
-    local learned = #ServicesMod.EnabledPortals()
-    -- The state line carries what the beacon advertises: the count of
-    -- enabled portals, in the header band where a driver glances first.
-    local count = learned > 0 and (" (" .. learned .. (learned == 1 and " portal)" or " portals)")) or ""
-    local plain, coded
-    if MuberXDB.online and ServicesMod.RunePaused() then
-        -- Intent is on but the guard paused at zero; outranks OFFERING.
-        plain, coded = "Portal Service: PAUSED - no Rune of Portals",
-            "Portal Service: " .. ThemeMod.WarningCode() .. "PAUSED - no Rune of Portals|r"
-    elseif MuberXDB.online then
-        plain, coded = "Portal Service: OFFERING" .. count,
-            "Portal Service: " .. ThemeMod.PositiveCode() .. "OFFERING|r" .. count
-    elseif learned == 0 then
-        plain, coded = "Portal Service: NOT OFFERING (check a learned portal below)",
-            "Portal Service: " .. ThemeMod.WarningCode() .. "NOT OFFERING|r (check a learned portal below)"
-    else
-        plain, coded = "Portal Service: NOT OFFERING" .. count,
-            "Portal Service: " .. ThemeMod.NegativeCode() .. "NOT OFFERING|r" .. count
-    end
-    self.portalStateLabel:SetText(coded)
-    AnchorOnlineButton(self, plain)
+    -- The Start/Stop offering button on the Driver note row: the
+    -- header bubble carries the state, so the button only carries
+    -- the action. Disable it when there is nothing to offer:
+    -- the native disabled grey-out is the only disabled cue.
+    -- SetEnabled is lockdown-sensitive (AGENTS.md rule 6), so it
+    -- applies only outside combat and the next refresh re-applies
+    -- it. The OnClick guard is the defense either way.
     self.onlineButton:SetText(MuberXDB.online and "Stop offering" or "Start offering")
-    -- Disable the button when there is nothing to offer:
-    -- the native disabled grey-out is the only disabled
-    -- cue; the extra SetAlpha dimming is gone. SetEnabled is lockdown-
-    -- sensitive (AGENTS.md rule 6), so it applies only outside combat and the
-    -- next refresh re-applies it. The OnClick guard is the defense either way.
-    local canOffer = MuberXDB.online or learned > 0
+    local canOffer = MuberXDB.online or #ServicesMod.EnabledPortals() > 0
     if UtilMod.CanMutateUI() then self.onlineButton:SetEnabled(canOffer) end
-
-    -- The Rune of Portals count in the header: bag count between the item's
-    -- own icon and its name label, both read guarded (RuneInfo). A failed
-    -- read shows 0 with no icon. The count tiers by how many runes the bag
-    -- holds: the dusty-rose disconnect red (cc7777) at zero, so an
-    -- empty bag stands out without another word; the shared gold at 1-3;
-    -- white at 4+. Text and texture updates on the tab's own
-    -- widgets, the same surface the portal rows already refresh on.
-    local runeCount, runeIcon = RuneInfo()
-    self.runeCountLabel:SetText(tostring(runeCount))
-    if runeCount > 3 then
-        local countColor = AppearanceMod.IsModern() and ThemeMod.TextPrimary() or { 1, 1, 1 }
-        self.runeCountLabel:SetTextColor(countColor[1], countColor[2], countColor[3])
-    elseif runeCount > 0 then
-        self.runeCountLabel:SetTextColor(
-            ThemeMod.Gold()[1], ThemeMod.Gold()[2], ThemeMod.Gold()[3])
-    else
-        local negative = ThemeMod.NegativeRGB()
-        self.runeCountLabel:SetTextColor(negative[1], negative[2], negative[3])
-    end
-    if runeIcon ~= nil then
-        self.runeIcon:SetTexture(runeIcon)
-        -- Show is protected; Hide is not, so only the show defers.
-        ShowWhenFree(self.runeIcon)
-    else
-        self.runeIcon:Hide()
-    end
 
     for _, entry in ipairs(self.portalRows) do
         local portal = entry.portal

@@ -280,12 +280,7 @@ T.test("both portal tables carry yellow headers over a hairline divider", functi
     T.clean(world)
 end)
 
-T.test("the portal-row and rune icons harmonize their sizes", function()
-    -- harmonized the tab icons; settles every one of them at
-    -- the 24px band. The coin, food, water and note icons are pinned by
-    -- their own tests; this pins the two that had no geometry pin: the
-    -- portal-row icon (24px, recentered in the 32px row) and the rune icon
-    -- (24px, keeping its optical center on the label).
+T.test("the portal-row icon harmonizes and the header rune icon stays small", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -299,13 +294,15 @@ T.test("the portal-row and rune icons harmonize their sizes", function()
     T.eq(icon.points[1][4], 2, "the icon keeps its 2px left inset in the row")
     T.eq(icon.points[1][5], -2, "the icon re-centers vertically in the 28px row")
 
-    -- The rune icon: 24px, TOPRIGHT-anchored to the name label's left edge,
-    -- top 6px above it so the icon keeps its optical center (the lift grows
-    -- with the icon: 18px@+3, 24px@+6, 28px@+8).
-    T.eq(ui.runeIcon.width, 24, "the rune icon is the harmonized 24px")
+    -- The rune icon lives in the top band now: 20px so it stays inside
+    -- the 22px Classic pill height, TOPRIGHT-anchored to the name
+    -- label's left edge and centred on the pill by the
+    -- (pillHeight - 20) / 2 offset (-1 in Classic).
+    T.eq(ui.runeIcon.width, 20, "the header rune icon is 20px")
     T.eq(ui.runeIcon.points[1][1], "TOPRIGHT", "the rune icon anchors to the name label")
     T.eq(ui.runeIcon.points[1][4], -4, "the icon sits 4px left of the name label")
-    T.eq(ui.runeIcon.points[1][5], 6, "the icon top sits 6px above the name label")
+    T.eq(ui.runeIcon.points[1][5], -1, "the icon centres on the 22px Classic pill")
+    T.eq(ui.runeCountLabel.points[1][2], ui.statusPill, "the rune count pins to the bubble")
 
     T.clean(world)
 end)
@@ -315,9 +312,10 @@ T.test("every Offer Rides icon is 24px and the left column aligns", function()
     -- the smaller 24px icons with tighter spacing. The per-control tests
     -- above pin each piece; this pins the harmonization as a whole so a
     -- future edit cannot drop one icon back to a different size or margin:
-    -- all six icons at 24px, the left-column icons (portal row, coin, note)
-    -- on x=14, and the three row labels (city name, default price, driver
-    -- note) on the city-name x=48 with the portals column's 10px
+    -- all five tab icons at 24px (the rune icon lives in the top band
+    -- at 20px, pinned above), the left-column icons (portal row, coin,
+    -- note) on x=14, and the three row labels (city name, default price,
+    -- driver note) on the city-name x=48 with the portals column's 10px
     -- icon-to-label gap.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
@@ -325,9 +323,8 @@ T.test("every Offer Rides icon is 24px and the left column aligns", function()
     local ui = H.openWindow(client)
     ui:SelectTab("offerRides")
 
-    -- Size: every icon harmonized to 24px.
+    -- Size: every tab icon harmonized to 24px.
     T.eq(ui.portalRows[1].icon.width, 24, "the portal-row icon is 24px")
-    T.eq(ui.runeIcon.width, 24, "the rune icon is 24px")
     T.eq(ui.defaultPriceCoin.width, 24, "the coin icon is 24px")
     T.eq(ui.foodIcon.width, 24, "the food icon is 24px")
     T.eq(ui.waterIcon.width, 24, "the water icon is 24px")

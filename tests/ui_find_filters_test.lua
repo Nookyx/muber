@@ -137,20 +137,18 @@ T.test("the destination filter narrows the list and preselects the city", functi
     T.clean(world)
 end)
 
-T.test("the header bubble reports the network state and listing count", function()
+T.test("the header bubble reports the network state for a non-mage", function()
     local world = T.newWorld()
-    local client = world:addClient("Solo")
+    local client = world:addClient("Solo", { class = "Warrior" })
     T.settle(world)
     local ui = H.openWindow(client)
 
     local connected = client.env.MuberX.Mesh.Channel.OnNetwork()
     if connected then
-        T.ok(ui.statusPillText.text:find("Connected", 1, true),
-            "connected status shown: " .. tostring(ui.statusPillText.text))
-        T.ok(ui.statusPillText.text:find("Connected (0 drivers)", 1, true), "listing count starts at zero")
+        T.eq(ui.statusPillText.text, "Connected", "connected status shown with no offering segment")
         H.injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
         ui:Refresh()
-        T.ok(ui.statusPillText.text:find("Connected (1 drivers)", 1, true), "listing count follows the list")
+        T.eq(ui.statusPillText.text, "Connected", "the bubble carries no driver count")
     else
         T.eq(ui.statusPillText.text, "Disconnected", "disconnected status shown")
     end

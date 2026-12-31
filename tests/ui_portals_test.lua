@@ -1,4 +1,4 @@
--- Offer Rides tab tests: the offering toggle and state line, the MuberX
+-- Offer Rides tab tests: the offering toggle and bubble state, the MuberX
 -- Eats offer rows, and the separation between the Find request row and
 -- the Offer Rides offer row. Price boxes live in
 -- ui_portals_pricing_test.lua, row and band layout in
@@ -28,7 +28,7 @@ end
 -- Offer Rides tab
 -- ---------------------------------------------------------------------------
 
-T.test("the offering toggle flips the service state and its label", function()
+T.test("the offering toggle flips the service state and the bubble", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -37,41 +37,39 @@ T.test("the offering toggle flips the service state and its label", function()
 
     T.eq(ui.onlineButton.text, "Start offering")
     T.ok(ui.onlineButton.enabled, "Start offering is live while portals are learned and selected")
-    T.ok(ui.portalStateLabel.text:find("NOT OFFERING", 1, true), "state label starts NOT OFFERING")
-    T.ok(ui.portalStateLabel.text:find("cc7777", 1, true),
-        "NOT OFFERING uses the dusty rose: " .. ui.portalStateLabel.text)
+    T.eq(ui.statusPillText.text, "Connected - Not offering", "the bubble starts not offering")
     ui.onlineButton:RunScript("OnClick")
     T.eq(client.env.MuberXDB.online, true)
     T.eq(ui.onlineButton.text, "Stop offering")
-    T.ok(ui.portalStateLabel.text:find("OFFERING", 1, true) and not ui.portalStateLabel.text:find("NOT", 1, true),
-        "state label switches to OFFERING: " .. ui.portalStateLabel.text)
-    T.ok(ui.portalStateLabel.text:find("78c778", 1, true), "OFFERING uses the soft green")
+    T.eq(ui.statusPillText.text, "Connected - Offering", "the bubble switches to offering")
     ui.onlineButton:RunScript("OnClick")
     T.eq(client.env.MuberXDB.online, false)
     T.eq(ui.onlineButton.text, "Start offering")
+    T.eq(ui.statusPillText.text, "Connected - Not offering", "the bubble returns to not offering")
     T.clean(world)
 end)
 
-T.test("F7: the state line counts the enabled portals", function()
+T.test("the bubble shows the offering state without a portal count", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("offerRides")
-    T.ok(ui.portalStateLabel.text:find("(3 portals)", 1, true),
-        "the state line counts the enabled portals: " .. ui.portalStateLabel.text)
+    ui.onlineButton:RunScript("OnClick")
+    T.eq(ui.statusPillText.text, "Connected - Offering", "the bubble reads offering")
+    T.ok(not ui.statusPillText.text:find("portals", 1, true),
+        "the bubble carries no portal count: " .. ui.statusPillText.text)
     T.clean(world)
 end)
 
-T.test("the state label hints at learned portals when none are known", function()
+T.test("the offering button disables when no portal is learned", function()
     local world = T.newWorld()
     local client = world:addClient("Solo") -- no portal spells at all
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("offerRides")
 
-    T.ok(ui.portalStateLabel.text:find("check a learned portal below", 1, true),
-        "the no-learned-portals hint shows: " .. ui.portalStateLabel.text)
+    T.eq(ui.statusPillText.text, "Connected - Not offering", "the bubble reads not offering")
     -- with nothing learned and nothing selected there is nothing to
     -- offer, so the button disables; : the native disabled grey-out is
     -- the only disabled cue. The OnClick guard stays as defense on top.
