@@ -48,7 +48,7 @@ discovery, advertising and bookings over its own network channel,
 
 ## Commands
 
-`/muberx` opens the window. `/mu` is a short alias.
+`/muberx` opens the window. `/mx` is a short alias.
 
 | Command | What it does |
 | --- | --- |
