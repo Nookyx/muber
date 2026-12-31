@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: MuberX - Mage Uber
-## Notes: Independent Mage portal services with MuberXMesh discovery and whisper gossip.
+## Notes: Find a Mage to portal you anywhere - or offer your own portals for gold.
 ## IconTexture: Interface\AddOns\MuberX\Media\MuberXPortal.tga
 ## Category: Portal & Travel Services
 ## X-License: GPL-3.0-only
