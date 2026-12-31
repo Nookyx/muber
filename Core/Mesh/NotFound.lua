@@ -1,4 +1,4 @@
--- Net.NotFound
+-- Core.Mesh.NotFound
 -- Not-found correlation, chat-filter suppression and system-line diagnostics.
 -- A not-found line the client prints after a MuberX probe whisper is the only
 -- reliable signal that a probe target no longer exists: correlate it against
@@ -30,7 +30,7 @@ local lastProbeAt = -math.huge
 local suspectStreak = 0
 NotFound.suppressedNotFound = {}
 
--- Net.Discovery calls this when a probe whisper actually left, so the flow
+-- Core.Mesh.Discovery calls this when a probe whisper actually left, so the flow
 -- window above opens on a sent probe and not on a gated one.
 function NotFound.ProbeSent(at)
     lastProbeAt = at

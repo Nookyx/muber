@@ -1,4 +1,4 @@
--- Net.Discovery
+-- Core.Mesh.Discovery
 -- Known-peer rounds, direct sender tracking, bounded gossip and offline back-off.
 -- Only CHAT_MSG_ADDON's sender argument can create a directly heard peer.
 local ADDON_NAME, NS = ...
@@ -314,7 +314,7 @@ end
 -- One shared test for "this name is in an active offline cooldown":
 -- the not-found back-off record (untilAt) or the rejection record
 -- (rejectedUntil) still lies in the future. Readers: Discovery.Probe,
--- Discovery.WhisperRound and the beacon rider gate in Net.Beacons.
+-- Discovery.WhisperRound and the beacon rider gate in Core.Mesh.Beacons.
 function Discovery.IsOffline(name)
     local display = CleanName(name)
     if not display then return false end

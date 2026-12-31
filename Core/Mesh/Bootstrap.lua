@@ -1,4 +1,4 @@
--- Net.Bootstrap
+-- Core.Mesh.Bootstrap
 -- MuberX-owned seed and helper-list bootstrap. No Wuber names or privilege data.
 local ADDON_NAME, NS = ...
 NS = NS or _G.MuberX or {}

@@ -1,4 +1,4 @@
--- Net.Channel
+-- Core.Mesh.Channel
 -- MuberXMesh join, leave, slot ordering, instance pause and chat-filter
 -- installation, split out of Core.Mesh.Transport (which owns the outbox).
 -- Public state stays on the Transport table (channelID, joined,

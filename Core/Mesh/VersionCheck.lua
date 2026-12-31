@@ -1,4 +1,4 @@
--- Net.VersionCheck
+-- Core.Mesh.VersionCheck
 -- Outdated-addon warning, FDJ messaging model. Peers on MuberXMesh
 -- exchange a "V" packet carrying their addon version. Only a bare "X.Y" or
 -- "X.Y.Z" version participates: a suffixed (beta) version parses as invalid,

@@ -1,4 +1,4 @@
--- Net.Presence
+-- Core.Mesh.Presence
 -- Network participation is deliberately separate from portal-driver status.
 -- Any MuberX user can announce presence and relay peer discovery, even without portals.
 local ADDON_NAME, NS = ...

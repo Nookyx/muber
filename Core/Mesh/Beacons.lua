@@ -1,4 +1,4 @@
--- Net.Beacons
+-- Core.Mesh.Beacons
 -- MuberX adaptation of Wuber's D/X/Q beacon behaviour. Driver data is sourced
 -- only from the driver's own D beacon; Q is a discovery ping, X withdraws it.
 local ADDON_NAME, NS = ...

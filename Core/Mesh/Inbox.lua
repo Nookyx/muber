@@ -1,4 +1,4 @@
--- Net.Inbox
+-- Core.Mesh.Inbox
 -- Validates routes and dispatches incoming MuberX packets. As in Wuber, only
 -- D/X/Q/H/G/V are channel kinds; K, booking messages and the reviews
 -- (S and T) are whisper-only.

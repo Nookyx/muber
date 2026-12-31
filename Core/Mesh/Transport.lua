@@ -1,4 +1,4 @@
--- Net.Transport
+-- Core.Mesh.Transport
 -- MuberX adaptation of Wuber's transport behavior (GPL-3.0-only): one paced
 -- outbox, channel/whisper routes, priority and coalescing, throttle retries,
 -- chat-lock handling, and listen-only recovery. MuberX uses its own MuberXMesh + MUBERX.
