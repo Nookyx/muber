@@ -1,6 +1,6 @@
--- Muber test runner.
+-- MuberX test runner.
 --
--- Derives the production file list from Muber.toc (the single load-order
+-- Derives the production file list from MuberX.toc (the single load-order
 -- source of truth), loads every tests/<name>_test.lua against the offline
 -- harness, and runs the registered cases. No WoW client, network, or live
 -- Blizzard API is involved.
@@ -13,7 +13,7 @@ local scriptPath = (arg and arg[0]) or "tests/run.lua"
 local scriptDir = scriptPath:match("^(.*)[/\\][^/\\]*$") or "."
 local rootDir = scriptDir .. "/.."
 
--- Parse Muber.toc: skip directives and blanks, keep file paths in order.
+-- Parse MuberX.toc: skip directives and blanks, keep file paths in order.
 local function ParseToc(path)
     local files = {}
     local fh = assert(io.open(path, "r"), "cannot open " .. path)
@@ -48,7 +48,7 @@ local function ListTestFiles(dir)
     return files
 end
 
-local tocPath = rootDir .. "/Muber.toc"
+local tocPath = rootDir .. "/MuberX.toc"
 local tocFiles = ParseToc(tocPath)
 if #tocFiles == 0 then
     io.stderr:write("no files parsed from " .. tocPath .. "\n")

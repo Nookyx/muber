@@ -1,4 +1,4 @@
--- Build the runtime release package from Muber.toc and verify it.
+-- Build the runtime release package from MuberX.toc and verify it.
 --
 -- Usage: lua5.1 tools/package.lua [output-dir] [release-label] (default: dist)
 --
@@ -8,7 +8,7 @@
 -- derived from the TOC (the single load-order source of truth), so the
 -- whitelist has no room for anything outside the TOC.
 --
--- The zip is named Muber-<release-label>.zip. The label defaults to the
+-- The zip is named MuberX-<release-label>.zip. The label defaults to the
 -- TOC version; the release workflow passes the tag's version (e.g.
 -- <version>) so a prerelease and the final release never share a
 -- file name.
@@ -50,9 +50,9 @@ end
 -- ---------------------------------------------------------------------------
 
 local Toc = dofile(scriptDir .. "/toc.lua")
-local tocFiles, version = Toc.ParseToc(rootDir .. "/Muber.toc")
-assert(version, "Muber.toc has no ## Version: line")
-assert(#tocFiles > 0, "Muber.toc lists no files")
+local tocFiles, version = Toc.ParseToc(rootDir .. "/MuberX.toc")
+assert(version, "MuberX.toc has no ## Version: line")
+assert(#tocFiles > 0, "MuberX.toc lists no files")
 -- The seed-build switch: a dev-only file in tools/, which is never
 -- packaged. Its presence is the only thing that keeps Core/Seed.lua
 -- in a package.
@@ -68,11 +68,11 @@ if not seedBuild then
         if path ~= "Core/Seed.lua" then filtered[#filtered + 1] = path end
     end
     tocFiles = filtered
-    assert(#tocFiles > 0, "Muber.toc lists no files after stripping Core/Seed.lua")
+    assert(#tocFiles > 0, "MuberX.toc lists no files after stripping Core/Seed.lua")
 else
     local found = false
     for _, path in ipairs(tocFiles) do if path == "Core/Seed.lua" then found = true end end
-    assert(found, "tools/seed-build is present but Muber.toc does not list Core/Seed.lua")
+    assert(found, "tools/seed-build is present but MuberX.toc does not list Core/Seed.lua")
 end
 
 -- Release label used for the zip name; an empty or missing argument falls
@@ -148,7 +148,7 @@ end
 -- The game does not read zip timestamps.
 local DOS_TIME, DOS_DATE = 0x0000, 0x0021
 
--- entries: array of { name = "Muber/<path>", data = string }
+-- entries: array of { name = "MuberX/<path>", data = string }
 local function zipStore(entries)
     local parts, central = {}, {}
     local offset, count = 0, 0
@@ -258,7 +258,7 @@ local entries = {}
 -- itself, so deriving the list from tocFiles alone would drop it. A
 -- clean build ships a TOC with the Core/Seed.lua line removed, so the
 -- client never looks for a file that is not in the zip.
-local tocData = readFile(rootDir .. "/Muber.toc")
+local tocData = readFile(rootDir .. "/MuberX.toc")
 if not seedBuild then
     local lines = {}
     for line in tocData:gmatch("([^\r\n]+)") do
@@ -266,19 +266,19 @@ if not seedBuild then
     end
     tocData = table.concat(lines, "\n") .. "\n"
 end
-entries[#entries + 1] = { name = "Muber/Muber.toc", data = tocData }
+entries[#entries + 1] = { name = "MuberX/MuberX.toc", data = tocData }
 for _, path in ipairs(tocFiles) do
-    entries[#entries + 1] = { name = "Muber/" .. path, data = readFile(rootDir .. "/" .. path) }
+    entries[#entries + 1] = { name = "MuberX/" .. path, data = readFile(rootDir .. "/" .. path) }
 end
 -- Media assets are deliberately not listed in the TOC: the Forever client's
 -- TOC loader cannot open a non-Lua entry and raises "Couldn't open ..." at
 -- every login. The packager ships them explicitly instead, so the
 -- runtime SetTexture paths in Core/Constants.lua keep resolving.
-for _, path in ipairs({ "Media/MuberPortal.tga" }) do
-    entries[#entries + 1] = { name = "Muber/" .. path, data = readFile(rootDir .. "/" .. path) }
+for _, path in ipairs({ "Media/MuberXPortal.tga" }) do
+    entries[#entries + 1] = { name = "MuberX/" .. path, data = readFile(rootDir .. "/" .. path) }
 end
 for _, name in ipairs({ "README.md", "LICENSE", "NOTICE" }) do
-    entries[#entries + 1] = { name = "Muber/" .. name, data = readFile(rootDir .. "/" .. name) }
+    entries[#entries + 1] = { name = "MuberX/" .. name, data = readFile(rootDir .. "/" .. name) }
 end
 
 local expected = {}
@@ -300,7 +300,7 @@ end
 
 ensureDir(outDir)
 
-local zipPath = outDir .. "/Muber-" .. releaseLabel .. ".zip"
+local zipPath = outDir .. "/MuberX-" .. releaseLabel .. ".zip"
 local fh = assert(io.open(zipPath, "wb"))
 assert(fh:write(zipStore(entries)))
 fh:close()

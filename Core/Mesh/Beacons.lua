@@ -1,20 +1,20 @@
 -- Net.Beacons
--- Muber adaptation of Wuber's D/X/Q beacon behaviour. Driver data is sourced
+-- MuberX adaptation of Wuber's D/X/Q beacon behaviour. Driver data is sourced
 -- only from the driver's own D beacon; Q is a discovery ping, X withdraws it.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-local Beacons = NS.Module("Core.Net.Beacons", { "Core.Constants", "Core.Util", "Core.Protocol", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "Services.PortalServices" }, { "UI.MainFrame" })
-NS.Net = NS.Net or {}
-NS.Net.Beacons = Beacons
+local Beacons = NS.Module("Core.Mesh.Beacons", { "Core.Constants", "Core.Util", "Core.Protocol", "Core.Mesh.Transport", "Core.Mesh.Presence", "Core.Mesh.Discovery", "Services.PortalServices" }, { "UI.MainFrame" })
+NS.Mesh = NS.Mesh or {}
+NS.Mesh.Beacons = Beacons
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ProtocolMod = NS.Mod("Core.Protocol")
-local TransportMod = NS.Mod("Core.Net.Transport")
-local ChannelMod = NS.Mod("Core.Net.Channel")
-local PresenceMod = NS.Mod("Core.Net.Presence")
-local DiscoveryMod = NS.Mod("Core.Net.Discovery")
+local TransportMod = NS.Mod("Core.Mesh.Transport")
+local ChannelMod = NS.Mod("Core.Mesh.Channel")
+local PresenceMod = NS.Mod("Core.Mesh.Presence")
+local DiscoveryMod = NS.Mod("Core.Mesh.Discovery")
 local ServicesMod = NS.Mod("Services.PortalServices")
 local ProtocolModVersion = ConstantsMod.ProtocolVersion
 
@@ -38,7 +38,7 @@ local function Now()
 end
 
 local function IsOnlineDriver()
-    return MuberDB and MuberDB.online and UtilMod.IsMage() and #ServicesMod.EnabledPortals() > 0
+    return MuberXDB and MuberXDB.online and UtilMod.IsMage() and #ServicesMod.EnabledPortals() > 0
         and not ServicesMod.RunePaused()
 end
 
@@ -51,8 +51,8 @@ end
 -- effective-price reader: an own price rides verbatim so the raw text
 -- the driver typed reaches the rider unchanged; an empty box rides
 -- the eats default price.
-local function MuberEatsWirePrice(priceKey)
-    if not MuberDB then return "0" end
+local function MuberXEatsWirePrice(priceKey)
+    if not MuberXDB then return "0" end
     local price = ServicesMod.EatsPrice(priceKey == "foodPrice" and "food" or "water")
     if type(price) == "number" then return UtilMod.FormatGold(price) end
     if type(price) == "string" and price ~= "" then return price end
@@ -64,7 +64,7 @@ end
 -- simply does not ride, and a rider on an older beacon hides the rating in
 -- the Favorites rows instead of guessing one.
 local function RatingWire()
-    local stats = MuberDB and MuberDB.stats
+    local stats = MuberXDB and MuberXDB.stats
     local driver = stats and stats.driver
     local reviews = driver and tonumber(driver.reviewsReceived) or 0
     if reviews <= 0 then return nil end
@@ -90,13 +90,13 @@ function Beacons.BuildBeacon()
     -- fields 8/9 ride as "" placeholders so the tail slots stay contiguous
     -- (no nil holes before field 10); with nothing configured at all the
     -- beacon stays at seven fields, exactly as before.
-    local offerFood = MuberDB and MuberDB.offerFood
-    local offerWater = MuberDB and MuberDB.offerWater
-    local note = MuberDB and MuberDB.note
+    local offerFood = MuberXDB and MuberXDB.offerFood
+    local offerWater = MuberXDB and MuberXDB.offerWater
+    local note = MuberXDB and MuberXDB.note
     if type(note) ~= "string" or note == "" then note = nil end
     if offerFood or offerWater then
-        fields[8] = offerFood and MuberEatsWirePrice("foodPrice") or ""
-        fields[9] = offerWater and MuberEatsWirePrice("waterPrice") or ""
+        fields[8] = offerFood and MuberXEatsWirePrice("foodPrice") or ""
+        fields[9] = offerWater and MuberXEatsWirePrice("waterPrice") or ""
     elseif note then
         fields[8] = ""
         fields[9] = ""
@@ -115,7 +115,7 @@ function Beacons.BuildBeacon()
         -- Field 12 is the review count behind the average (additive:
         -- older clients ignore it, and a beacon without it renders the
         -- bare average as before).
-        fields[12] = tostring(tonumber(MuberDB.stats.driver.reviewsReceived) or 0)
+        fields[12] = tostring(tonumber(MuberXDB.stats.driver.reviewsReceived) or 0)
     end
     return fields
 end
@@ -218,7 +218,7 @@ function Beacons.HeardQuery(sender, fields, distribution)
         lastQueryReplyAt[key] = now
         local delay = 0.5 + math.random() * 2.5
         UtilMod.After(delay, function()
-            -- Every Muber client can confirm network presence. Only actual portal
+            -- Every MuberX client can confirm network presence. Only actual portal
             -- drivers additionally send a D service listing.
             if PresenceMod then PresenceMod.Announce(true, sender) end
             if IsOnlineDriver() then

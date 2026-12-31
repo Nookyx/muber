@@ -4,10 +4,10 @@
 local T, H = ...
 
 
-local function inject(db, rider, portalCode, price, muberEats)
+local function inject(db, rider, portalCode, price, muberxXEats)
     db.incoming[#db.incoming + 1] = {
         rider = rider, portalCode = portalCode, price = price,
-        status = "New", transport = "ADDON", muberEats = muberEats,
+        status = "New", transport = "ADDON", muberxXEats = muberxXEats,
         created = 0,
     }
 end
@@ -16,8 +16,8 @@ T.test("a 0g request renders green FREE, a paid one keeps golden gold", function
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local NS = client.env.Muber
-    local db = client.env.MuberDB
+    local NS = client.env.MuberX
+    local db = client.env.MuberXDB
     inject(db, "Free Rider", "SW", 0)
     inject(db, "Paid Rider", "IF", 5)
     local ui = H.openWindow(client)
@@ -37,8 +37,8 @@ T.test("the row shows the total gold price before the buttons", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local NS = client.env.Muber
-    local db = client.env.MuberDB
+    local NS = client.env.MuberX
+    local db = client.env.MuberXDB
     db.foodPrice = "2"
     db.waterPrice = "1"
     inject(db, "Eats Rider", "SW", 3, "FW")
@@ -66,8 +66,8 @@ T.test("a request whose total is zero shows a green FREE total", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local NS = client.env.Muber
-    local db = client.env.MuberDB
+    local NS = client.env.MuberX
+    local db = client.env.MuberXDB
     db.eatsDefaultPrice = 0
     inject(db, "Free Rider", "SW", 0, "FW")
     local ui = H.openWindow(client)
@@ -83,8 +83,8 @@ T.test("requested food and water show the driver's own prices", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local NS = client.env.Muber
-    local db = client.env.MuberDB
+    local NS = client.env.MuberX
+    local db = client.env.MuberXDB
     db.foodPrice = "2"
     db.waterPrice = "0"
     inject(db, "Eats Rider", "SW", 3, "FW")

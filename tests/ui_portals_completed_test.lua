@@ -26,8 +26,8 @@ end
 T.test("unrated completed rides sit in their own Completed group with Rate and Remove", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
-    injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "Completed")
-    injectRequest(driver.env.MuberDB, "Test B", "IF", 2, "Accepted")
+    injectRequest(driver.env.MuberXDB, "Test B", "SW", 5, "Completed")
+    injectRequest(driver.env.MuberXDB, "Test B", "IF", 2, "Accepted")
     ui:Refresh()
 
     T.eq(ui.requestSectionHeaders[1].text, "Accepted (1)", "Accepted header counts accepted rides only")
@@ -44,9 +44,9 @@ end)
 T.test("completed rides group by destination inside the Completed group", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
-    injectRequest(driver.env.MuberDB, "Alice", "SW", 5, "Completed")
-    injectRequest(driver.env.MuberDB, "Carol", "IF", 2, "Completed")
-    injectRequest(driver.env.MuberDB, "Bob", "SW", 5, "Completed")
+    injectRequest(driver.env.MuberXDB, "Alice", "SW", 5, "Completed")
+    injectRequest(driver.env.MuberXDB, "Carol", "IF", 2, "Completed")
+    injectRequest(driver.env.MuberXDB, "Bob", "SW", 5, "Completed")
     ui:Refresh()
 
     T.eq(ui.requestSectionHeaders[1].text, "Completed (3)", "all completed rides sit in one block")
@@ -62,8 +62,8 @@ end)
 T.test("rated completed rides leave the Completed group", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
-    injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "Completed", { reviewed = true, rating = 5 })
-    injectRequest(driver.env.MuberDB, "Test B", "IF", 2, "Completed", { reviewSkipped = true })
+    injectRequest(driver.env.MuberXDB, "Test B", "SW", 5, "Completed", { reviewed = true, rating = 5 })
+    injectRequest(driver.env.MuberXDB, "Test B", "IF", 2, "Completed", { reviewSkipped = true })
     ui:Refresh()
 
     T.eq(#ui.requestSectionHeaders, 0, "no Completed header for rated or skipped rides")
@@ -73,12 +73,12 @@ end)
 T.test("completing an accepted ride moves its row to the Completed group", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
-    driver.env.Muber.Services.SetOnline(true)
+    driver.env.MuberX.Services.SetOnline(true)
     T.settle(world)
     -- Book a real ride so the completion whisper lands.
-    rider.env.Muber.Services.RequestPortal("Test A", "SW")
+    rider.env.MuberX.Services.RequestPortal("Test A", "SW")
     T.settle(world)
-    driver.env.Muber.Services.ReplyToRequest(1, true)
+    driver.env.MuberX.Services.ReplyToRequest(1, true)
     T.settle(world)
     ui:Refresh()
     T.eq(ui.requestSectionHeaders[1].text, "Accepted (1)", "the ride starts under Accepted")
@@ -87,7 +87,7 @@ T.test("completing an accepted ride moves its row to the Completed group", funct
     T.settle(world)
     ui:Refresh()
 
-    T.eq(driver.env.MuberDB.incoming[1].status, "Completed", "the record completed")
+    T.eq(driver.env.MuberXDB.incoming[1].status, "Completed", "the record completed")
     T.eq(ui.requestSectionHeaders[1].text, "Completed (1)", "the row moved to the Completed group")
     T.ok(ui.requestRows[1].rateStars[1].shown and ui.requestRows[1].remove.shown,
         "the completed row carries rating stars and Remove")
@@ -97,15 +97,15 @@ end)
 T.test("rating from the inline stars marks the record reviewed and exits the Completed row", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
-    injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "Completed")
+    injectRequest(driver.env.MuberXDB, "Test B", "SW", 5, "Completed")
     ui:Refresh()
 
     ui.requestRows[1].rateStars[5]:RunScript("OnClick")
     T.settle(world)
 
-    T.eq(driver.env.MuberDB.incoming[1].reviewed, true, "the record is marked reviewed")
-    T.eq(driver.env.MuberDB.incoming[1].givenRating, 5, "the rating just given is stored separately")
-    T.eq(driver.env.MuberDB.incoming[1].rating, nil, "the request-time average is not clobbered by the rating given")
+    T.eq(driver.env.MuberXDB.incoming[1].reviewed, true, "the record is marked reviewed")
+    T.eq(driver.env.MuberXDB.incoming[1].givenRating, 5, "the rating just given is stored separately")
+    T.eq(driver.env.MuberXDB.incoming[1].rating, nil, "the request-time average is not clobbered by the rating given")
     ui:Refresh()
     T.ok(not ui.requestSectionHeaders[1].shown, "the rated row exits the Completed group")
     T.clean(world)
@@ -114,15 +114,15 @@ end)
 T.test("rating an Accepted row hides only the rating stars", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
-    injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "Accepted")
+    injectRequest(driver.env.MuberXDB, "Test B", "SW", 5, "Accepted")
     ui:Refresh()
 
     ui.requestRows[1].rateStars[4]:RunScript("OnClick")
     T.settle(world)
     ui:Refresh()
 
-    T.eq(driver.env.MuberDB.incoming[1].reviewed, true, "the record is marked reviewed")
-    T.eq(driver.env.MuberDB.incoming[1].givenRating, 4, "the rating just given is stored separately")
+    T.eq(driver.env.MuberXDB.incoming[1].reviewed, true, "the record is marked reviewed")
+    T.eq(driver.env.MuberXDB.incoming[1].givenRating, 4, "the rating just given is stored separately")
     T.ok(ui.requestRows[1].cancel.shown and ui.requestRows[1].complete.shown,
         "Cancel and Complete stay on the rated Accepted row")
     T.ok(not ui.requestRows[1].rateStars[1].shown, "only the rating stars hide")
@@ -132,8 +132,8 @@ end)
 T.test("inline rating stars sit at the far right and light up on hover", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
-    injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "Accepted", { inviteState = "failed" })
-    injectRequest(driver.env.MuberDB, "Test B", "IF", 2, "Completed")
+    injectRequest(driver.env.MuberXDB, "Test B", "SW", 5, "Accepted", { inviteState = "failed" })
+    injectRequest(driver.env.MuberXDB, "Test B", "IF", 2, "Completed")
     ui:Refresh()
 
     local accepted, completed = ui.requestRows[1], ui.requestRows[2]
@@ -152,7 +152,7 @@ T.test("inline rating stars sit at the far right and light up on hover", functio
         T.eq(row.rateStars[2].points[1][4], 4, "stars keep a 4px gap")
     end
 
-    local lit, unlit = driver.env.Muber.Constants.StarAtlasLit, driver.env.Muber.Constants.StarAtlasUnlit
+    local lit, unlit = driver.env.MuberX.Constants.StarAtlasLit, driver.env.MuberX.Constants.StarAtlasUnlit
     accepted.rateStars[3]:RunScript("OnEnter")
     T.eq(accepted.rateStars[1].starTex.atlas, lit, "hovering star 3 lights star 1")
     T.eq(accepted.rateStars[3].starTex.atlas, lit, "hovering star 3 lights star 3")
@@ -166,8 +166,8 @@ end)
 T.test("rated and skipped rows hide the rating stars", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
-    injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "Accepted", { reviewed = true, givenRating = 4 })
-    injectRequest(driver.env.MuberDB, "Test B", "IF", 2, "Accepted", { reviewSkipped = true })
+    injectRequest(driver.env.MuberXDB, "Test B", "SW", 5, "Accepted", { reviewed = true, givenRating = 4 })
+    injectRequest(driver.env.MuberXDB, "Test B", "IF", 2, "Accepted", { reviewSkipped = true })
     ui:Refresh()
 
     for _, row in ipairs(ui.requestRows) do
@@ -180,17 +180,17 @@ end)
 T.test("Remove deletes a Completed record locally and refuses other statuses", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
-    injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "Completed")
+    injectRequest(driver.env.MuberXDB, "Test B", "SW", 5, "Completed")
     ui:Refresh()
     ui.requestRows[1].remove:RunScript("OnClick")
     ui:Refresh()
-    T.eq(#driver.env.MuberDB.incoming, 0, "the completed record is removed")
+    T.eq(#driver.env.MuberXDB.incoming, 0, "the completed record is removed")
     T.ok(not ui.requestSectionHeaders[1].shown, "the Completed group is gone")
 
-    local accepted = injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "Accepted")
-    T.eq(driver.env.Muber.Services.RemoveCompletedRide(accepted), false,
+    local accepted = injectRequest(driver.env.MuberXDB, "Test B", "SW", 5, "Accepted")
+    T.eq(driver.env.MuberX.Services.RemoveCompletedRide(accepted), false,
         "Remove refuses a non-Completed record")
-    T.eq(#driver.env.MuberDB.incoming, 1, "the accepted record survives")
+    T.eq(#driver.env.MuberXDB.incoming, 1, "the accepted record survives")
     T.clean(world)
 end)
 
@@ -199,15 +199,15 @@ T.test("the inline stars rate the row's record with or without MenuUtil", functi
         local world = T.newWorld()
         local driver, rider, ui = openDriver(world)
         if dropMenu then driver.env.MenuUtil.CreateContextMenu = nil end
-        injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "Accepted")
+        injectRequest(driver.env.MuberXDB, "Test B", "SW", 5, "Accepted")
         ui:Refresh()
 
         T.eq(ui.requestRows[1].rate, nil, "there is no Rate button to fall back to")
         T.ok(ui.requestRows[1].rateStars[3].shown, "the inline stars show")
         ui.requestRows[1].rateStars[3]:RunScript("OnClick")
         T.settle(world)
-        T.eq(driver.env.MuberDB.incoming[1].reviewed, true, "the record is marked reviewed")
-        T.eq(driver.env.MuberDB.incoming[1].rating, nil, "the request-time average is not clobbered by the rating given")
+        T.eq(driver.env.MuberXDB.incoming[1].reviewed, true, "the record is marked reviewed")
+        T.eq(driver.env.MuberXDB.incoming[1].rating, nil, "the request-time average is not clobbered by the rating given")
         T.clean(world)
     end
 end)
@@ -215,10 +215,10 @@ end)
 T.test("the star pair shows on pending, accepted and completed rows", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
-    injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "New", { rating = "4.5", ratingCount = 2 })
-    injectRequest(driver.env.MuberDB, "Test B", "IF", 2, "Accepted", { rating = "3.0", ratingCount = 1 })
-    injectRequest(driver.env.MuberDB, "Test B", "UC", 1, "Completed", { rating = "2.5", ratingCount = 3 })
-    injectRequest(driver.env.MuberDB, "Test B", "SW", 1, "New")
+    injectRequest(driver.env.MuberXDB, "Test B", "SW", 5, "New", { rating = "4.5", ratingCount = 2 })
+    injectRequest(driver.env.MuberXDB, "Test B", "IF", 2, "Accepted", { rating = "3.0", ratingCount = 1 })
+    injectRequest(driver.env.MuberXDB, "Test B", "UC", 1, "Completed", { rating = "2.5", ratingCount = 3 })
+    injectRequest(driver.env.MuberXDB, "Test B", "SW", 1, "New")
     ui:Refresh()
 
     -- Display order is Accepted, Completed, then Pending.
@@ -235,7 +235,7 @@ T.test("the star pair shows on pending, accepted and completed rows", function()
     T.eq(completed.ratingText.text, "2.5/5", "the completed row shows the one-decimal average")
     T.eq(pending.ratingText.text, "4.5/5", "the pending row shows the one-decimal average")
     T.eq(unrated.ratingText.text, "No rating", "the unrated pending row explains the missing rating")
-    T.eq(unrated.ratingIcon.atlas, driver.env.Muber.Constants.StarAtlasUnlit, "an unrated rider gets the dimmed star")
+    T.eq(unrated.ratingIcon.atlas, driver.env.MuberX.Constants.StarAtlasUnlit, "an unrated rider gets the dimmed star")
     T.eq(accepted.cancel.points[1][2], accepted.ratingText, "Cancel chains past the star pair")
     T.eq(completed.remove.points[1][2], completed.ratingText, "Remove chains past the star pair")
     T.eq(pending.accept.points[1][2], pending.ratingText, "Accept chains past the star pair")
@@ -245,17 +245,17 @@ end)
 T.test("a rated accepted row blends the average with the rating just given", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
-    injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "Accepted",
+    injectRequest(driver.env.MuberXDB, "Test B", "SW", 5, "Accepted",
         { rating = "4.5", ratingCount = 2, reviewed = true, givenRating = 5 })
-    injectRequest(driver.env.MuberDB, "Test B", "IF", 2, "Accepted",
+    injectRequest(driver.env.MuberXDB, "Test B", "IF", 2, "Accepted",
         { reviewed = true, givenRating = 3 })
-    injectRequest(driver.env.MuberDB, "Test B", "UC", 1, "Accepted",
+    injectRequest(driver.env.MuberXDB, "Test B", "UC", 1, "Accepted",
         { rating = "3.0", ratingCount = 1, reviewed = true })
     ui:Refresh()
 
     T.eq(ui.requestRows[1].ratingText.text, "4.5/5 - Rated 5/5",
         "the blend keeps the decimal average and the integer rating given")
-    T.eq(ui.requestRows[1].ratingIcon.atlas, driver.env.Muber.Constants.StarAtlasLit,
+    T.eq(ui.requestRows[1].ratingIcon.atlas, driver.env.MuberX.Constants.StarAtlasLit,
         "a rated row keeps the lit star")
     T.eq(ui.requestRows[2].ratingText.text, "Rated 3/5",
         "a rating without a prior average shows only the rating given")
@@ -267,11 +267,11 @@ end)
 T.test("the star pair tooltip names the average, the missing rating, and the rating given", function()
     local world = T.newWorld()
     local driver, rider, ui = openDriver(world)
-    injectRequest(driver.env.MuberDB, "Test B", "SW", 5, "New", { rating = "4.5", ratingCount = 2 })
-    injectRequest(driver.env.MuberDB, "Test B", "IF", 2, "New")
-    injectRequest(driver.env.MuberDB, "Test B", "UC", 1, "Accepted",
+    injectRequest(driver.env.MuberXDB, "Test B", "SW", 5, "New", { rating = "4.5", ratingCount = 2 })
+    injectRequest(driver.env.MuberXDB, "Test B", "IF", 2, "New")
+    injectRequest(driver.env.MuberXDB, "Test B", "UC", 1, "Accepted",
         { rating = "4.5", ratingCount = 2, reviewed = true, givenRating = 5 })
-    injectRequest(driver.env.MuberDB, "Test B", "TB", 1, "Accepted",
+    injectRequest(driver.env.MuberXDB, "Test B", "TB", 1, "Accepted",
         { reviewed = true, givenRating = 4 })
     ui:Refresh()
 

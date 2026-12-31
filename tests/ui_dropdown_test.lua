@@ -27,7 +27,7 @@ T.test("dropdowns are native WowStyle1 buttons with a registered radio menu", fu
     T.eq(ui.themeMenuButton.template, "WowStyle1DropdownTemplate",
         "the theme button uses the shipped native template")
     T.ok(ui.themeDropdown.button.menuRegistered, "the radio menu registered with MenuUtil")
-    T.eq(#ui.themeDropdown.button.menuEntries, #client.env.Muber.Theme.Names(),
+    T.eq(#ui.themeDropdown.button.menuEntries, #client.env.MuberX.Theme.Names(),
         "one radio entry per theme")
     T.eq(ui.themeDropdown.button.menuEntries[1][1], "Dark", "the first entry is Dark alphabetically")
     T.eq(ui.themeMenuButton.text, "Default", "the button reads the saved theme")
@@ -43,7 +43,7 @@ T.test("picking a dropdown entry saves the value and re-syncs the button", funct
     local ui = H.openWindow(client)
     ui:SelectTab("settings")
     pick(ui.themeDropdown, "Midnight")
-    T.eq(client.env.MuberDB.settings.theme, "Midnight", "the pick persists")
+    T.eq(client.env.MuberXDB.settings.theme, "Midnight", "the pick persists")
     T.eq(ui.themeMenuButton.text, "Midnight", "the button label follows the pick")
     T.clean(world)
 end)
@@ -57,7 +57,7 @@ T.test("the Find price dropdown is native and its pick saves the filter", functi
         "the price button uses the native template")
     T.ok(ui.priceDropdown.button.menuRegistered, "the price radio menu registered")
     pick(ui.priceDropdown, "Free")
-    T.eq(client.env.MuberDB.settings.findPriceFilter, "Free", "the pick saves the filter")
+    T.eq(client.env.MuberXDB.settings.findPriceFilter, "Free", "the pick saves the filter")
     T.eq(ui.priceDropdown.button.text, "Free", "the button label follows the pick")
     T.clean(world)
 end)
@@ -90,7 +90,7 @@ T.test("the Find search box fires while typing and on Enter without saving it", 
     ui.findSearchEdit:SetText("thunder")
     ui.findSearchEdit:RunScript("OnEnterPressed")
     T.eq(ui.findSearchQuery, "thunder", "Enter applies the search text for this session")
-    T.eq(client.env.MuberDB.settings.findSearch, nil, "the search text is not saved")
+    T.eq(client.env.MuberXDB.settings.findSearch, nil, "the search text is not saved")
     T.clean(world)
 end)
 
@@ -103,10 +103,10 @@ T.test("the MenuUtil callback saves the pick when called as a plain function", f
     T.eq(ui.soundMenuButton.text, "Party Invite", "the sound picker starts on the default kit")
     -- MenuUtil invokes setSelected(data) as a plain function, not a method.
     ui.soundDropdown.button.menuSetSelected("READY_CHECK")
-    T.eq(client.env.MuberDB.settings.requestSoundKit, "READY_CHECK", "the callback saves the picked kit")
+    T.eq(client.env.MuberXDB.settings.requestSoundKit, "READY_CHECK", "the callback saves the picked kit")
     T.eq(ui.soundMenuButton.text, "Ready Check", "the button label follows the callback pick")
     ui.themeDropdown.button.menuSetSelected("Midnight")
-    T.eq(client.env.MuberDB.settings.theme, "Midnight", "the theme callback saves the pick")
+    T.eq(client.env.MuberXDB.settings.theme, "Midnight", "the theme callback saves the pick")
     T.eq(ui.themeMenuButton.text, "Midnight", "the theme button label follows the callback pick")
     T.clean(world)
 end)
@@ -164,7 +164,7 @@ T.test("/122: Portal Service is capitalized and there is no Accept all", functio
     ui:SelectTab("offerRides")
     T.ok(ui.portalStateLabel.text:find("Portal Service:", 1, true), "the status line reads Portal Service:")
     T.eq(ui.acceptAllButton, nil, "the Accept all button is gone")
-    T.eq(client.env.Muber.Services.BatchAcceptRequests, nil, "batch accept is gone")
+    T.eq(client.env.MuberX.Services.BatchAcceptRequests, nil, "batch accept is gone")
     T.clean(world)
 end)
 
@@ -213,7 +213,7 @@ T.test("Muber Eats carries Offer and Price headers; the away preset is gone", fu
     T.eq(ui.eatsHeaders[1].text, "Offer", "the first Muber Eats header is Offer")
     T.eq(ui.eatsHeaders[2].text, "Price", "the second Muber Eats header is Price")
     T.eq(ui.awayButton, nil, "no Away button remains")
-    T.eq(client.env.Muber.Services.ToggleAwayNote, nil, "the away preset is removed")
+    T.eq(client.env.MuberX.Services.ToggleAwayNote, nil, "the away preset is removed")
     T.clean(world)
 end)
 

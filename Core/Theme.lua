@@ -8,8 +8,8 @@
 -- alphas. Layout tokens live with the tabs and are shared by
 -- every theme.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 local Theme = NS.Module("Core.Theme", { "Core.Constants" })
 NS.Theme = Theme
@@ -108,7 +108,7 @@ end
 -- an unknown or missing value reads as Default here as well, so a
 -- corrupt save can never leave the UI token-less.
 function Theme.Current()
-    local saved = MuberDB and MuberDB.settings and MuberDB.settings.theme
+    local saved = MuberXDB and MuberXDB.settings and MuberXDB.settings.theme
     return Theme.Get(saved)
 end
 

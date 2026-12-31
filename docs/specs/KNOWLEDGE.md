@@ -10,7 +10,7 @@ House rules for this file:
   stands on its own; git history and the CHANGELOG carry the
   provenance.
 - Do not duplicate what already has a home: AGENTS.md rules, the
-  `.agents/skills/muber-addon-workflow/references/` pages (taint,
+  `.agents/skills/muberx-addon-workflow/references/` pages (taint,
   combat, secret values, testing gates), CHANGELOG. Link instead.
 - Prune entries that become obsolete or stop mattering, but never one
   that explains why something is the way it is. The file must stay
@@ -155,7 +155,7 @@ House rules for this file:
 - `C_ChatInfo.AreOutgoingAddonChatMessagesRestricted()` is true on both
   the paid and the trial account on this realm, and has no impact on
   sending: the paid account's addon whispers and channel hellos arrive
-  with the flag true. The flag is display-only (`/muber debug`); never
+  with the flag true. The flag is display-only (`/muberx debug`); never
   infer blocked sends from it. The trial restriction is account-based
   and narrower: the trial client's outgoing **addon** messages (channel
   and whisper alike) are accepted locally (`lastResult=0`) but dropped
@@ -192,7 +192,7 @@ House rules for this file:
   key, so a seed's `prices={ORG=2}` needs no quoting. ( 
   round)
 - The Forever client's TOC loader cannot open a non-Lua entry: listing a
-  media asset in Muber.toc raises "Muber.toc:36 Couldn't open
+  media asset in MuberX.toc raises "MuberX.toc:36 Couldn't open
   Interface/AddOns/Muber/Media/Star.tga" at every login, even though the
   file is a valid TGA, byte-identical in repo, zip and install, and the
   runtime SetTexture loads it fine. It is not a copy race - a clean
@@ -213,7 +213,7 @@ House rules for this file:
   rates, no error. UI:Refresh() pcall-guards the badge and the active
   tab, so any widget failure prints "Muber's <Tab> tab refresh failed:
   ..." with the tab named instead of a bare error; that diagnostic plus
-  `/muber debug` grounds any future refresh error in one report.
+  `/muberx debug` grounds any future refresh error in one report.
   (closed)
 - SOUNDKIT availability is not the fit criterion on Forever: modern kits
   (MoP and later) play fine on the Forever client - the user's criteria
@@ -272,7 +272,7 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
 - Trade-off (60s window): a manual user whisper to a name Muber probed
   within the window is hidden; the failure mode is a missing line, not
   wrong data.
-- Full investigation, the branch-by-branch `/muber debug` revisit
+- Full investigation, the branch-by-branch `/muberx debug` revisit
   playbook, and the rejected design:
   `git show 59fd533:docs/specs/13-not-found-reprobe-storm.md`.
 

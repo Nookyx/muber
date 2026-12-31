@@ -1,0 +1,45 @@
+## Interface: 16001
+## Title: MuberX - Mage Uber
+## Notes: Independent Mage portal services with MuberXMesh discovery and whisper gossip.
+## IconTexture: Interface\AddOns\MuberX\Media\MuberXPortal.tga
+## Category: Portal & Travel Services
+## X-License: GPL-3.0-only
+## Author: MuberX contributors
+## Version: 0.24.0-beta.1
+## SavedVariablesPerCharacter: MuberXDB
+
+Core/Module.lua
+Core/Constants.lua
+Core/Theme.lua
+Core/Appearance.lua
+Core/Layout.lua
+Core/Util.lua
+Core/Database.lua
+Core/Protocol.lua
+Core/Mesh/Channel.lua
+Core/Mesh/Transport.lua
+Core/Mesh/Presence.lua
+Core/Mesh/Discovery.lua
+Core/Mesh/NotFound.lua
+Core/Mesh/Bootstrap.lua
+Services/PortalServices.lua
+Services/Sounds.lua
+Services/Bookings.lua
+Core/Mesh/Beacons.lua
+Core/Mesh/VersionCheck.lua
+Core/Mesh/Inbox.lua
+Core/Mesh/Diagnostics.lua
+UI/Widgets.lua
+UI/MainFrame.lua
+UI/DriverRows.lua
+UI/RequestRidePanel.lua
+UI/RequestRideTab.lua
+UI/FavoritesTab.lua
+UI/OfferRidesTab.lua
+UI/OfferRequests.lua
+UI/StatisticsTab.lua
+UI/SettingsTab.lua
+UI/MinimapButton.lua
+Core/Commands.lua
+Core/Seed.lua
+MuberX.lua

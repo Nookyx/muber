@@ -1,7 +1,7 @@
 -- Shared utilities. Keep live game reads inside functions, not at file load.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 local Util = NS.Module("Core.Util", { "Core.Constants" })
 NS.Util = Util
@@ -47,7 +47,7 @@ end
 function Util.Print(message)
     local text = Util.Str(tostring(message or ""), 500) or ""
     if DEFAULT_CHAT_FRAME and type(DEFAULT_CHAT_FRAME.AddMessage) == "function" then
-        DEFAULT_CHAT_FRAME:AddMessage("|cff69ccf0Muber:|r " .. text)
+        DEFAULT_CHAT_FRAME:AddMessage("|cff69ccf0MuberX:|r " .. text)
     end
 end
 
@@ -87,9 +87,9 @@ function Util.After(delay, callback, label)
     if not C_Timer or type(C_Timer.After) ~= "function" or type(callback) ~= "function" then return false end
     local ok, err = pcall(C_Timer.After, delay, function()
         local ran, failure = pcall(callback)
-        if not ran then Util.Print("A scheduled " .. tostring(label or "Muber") .. " task failed: " .. tostring(failure)) end
+        if not ran then Util.Print("A scheduled " .. tostring(label or "MuberX") .. " task failed: " .. tostring(failure)) end
     end)
-    if not ok then Util.Print("Could not schedule " .. tostring(label or "Muber") .. ": " .. tostring(err)) end
+    if not ok then Util.Print("Could not schedule " .. tostring(label or "MuberX") .. ": " .. tostring(err)) end
     return ok
 end
 
@@ -271,7 +271,7 @@ function Util.ZoneName()
 end
 
 -- Combat-lockdown gate for UI mutations (frames, buttons, minimap toggles).
--- Follows the guarded pattern in Core/Net/Transport.lua: never assume the API
+-- Follows the guarded pattern in Core/Mesh/Transport.lua: never assume the API
 -- exists, and treat a failed lockdown query as "not locked" so behaviour
 -- matches the rest of the codebase.
 function Util.CanMutateUI()
@@ -287,7 +287,7 @@ end
 -- unlocked, or is stored under a key until PLAYER_REGEN_ENABLED. A
 -- repeated request for the same key collapses into one run, so a
 -- refresh storm cannot queue the same invite twice. The caller of
--- Util.FlushAfterCombat is Muber.lua's PLAYER_REGEN_ENABLED handler.
+-- Util.FlushAfterCombat is MuberX.lua's PLAYER_REGEN_ENABLED handler.
 local pendingAfterCombat = {}
 
 function Util.AfterCombat(key, fn)
@@ -339,7 +339,7 @@ end
 -- when it is empty, zero or unparseable. Both the rider's price text and
 -- the driver's green FREE marker derive from it, so the offer side can
 -- never disagree with what the rider hears.
-function Util.MuberEatsIsFree(price)
+function Util.MuberXEatsIsFree(price)
     local amount = tonumber(price)
     return not amount or amount <= 0
 end

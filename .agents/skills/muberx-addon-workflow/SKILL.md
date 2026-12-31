@@ -1,9 +1,9 @@
 ---
-name: "muber-addon-workflow"
-description: "Read before building, fixing, testing or reviewing the Muber addon (a WoW Classic Mage portal-services addon): how to prove a bug with a failing test first, what the offline fake-game harness can and cannot prove, the fix-round procedure, and the in-game proof steps for the maintainer."
+name: "muberx-addon-workflow"
+description: "Read before building, fixing, testing or reviewing the MuberX addon (a WoW Classic Mage portal-services addon): how to prove a bug with a failing test first, what the offline fake-game harness can and cannot prove, the fix-round procedure, and the in-game proof steps for the maintainer."
 ---
 
-# Muber addon workflow
+# MuberX addon workflow
 
 This file is the method. The rules for code live in `AGENTS.md` at the
 repository root.
@@ -51,7 +51,7 @@ repository root.
 0. Apply the trigger test in `AGENTS.md` §Diagnostics upkeep and
    housekeeping before coding: only when the change hits a trigger (new
    wire kind, new state, timer/retry/back-off, new traffic, or a failure
-   the UI does not surface) settle the `/muber debug` surface in the spec
+   the UI does not surface) settle the `/muberx debug` surface in the spec
    or tracker row first. Presentational work needs no decision or record.
 1. For a bug fix, reproduce the finding as a failing test against today's
    code. If no test can fail, it is not a bug yet - say so.
@@ -59,7 +59,7 @@ repository root.
    exists in the fake and in the real API surface.
 3. Make the change minimal and local. Do not fix adjacent things in the same
    change.
-4. Audit `/muber debug` in both directions, per `AGENTS.md`
+4. Audit `/muberx debug` in both directions, per `AGENTS.md`
    §Diagnostics upkeep and housekeeping: add a surface when a trigger
    applies, and delete or update any line or counter the change removes,
    changes, or feeds. Pin the result with a test.
@@ -71,19 +71,19 @@ repository root.
 
 ## 5. In-game proof (the maintainer)
 
-- Only the maintainer runs Muber in the real game. When a change needs
+- Only the maintainer runs MuberX in the real game. When a change needs
   in-game proof, give a short numbered list of exactly the steps needed, each
   with the question that step answers (e.g., "does the hello arrive on
   /reload", "is the offer whisper text correct"). The standing checklist for
   network and UI changes is `docs/VERIFICATION.md`.
 - Periodic state must survive a `/reload` without double-firing: state in
-  the summary which state lives in `MuberDB`.
+  the summary which state lives in `MuberXDB`.
 - New files in the TOC need a full game restart; other changes work with
   `/reload`. Say which in the summary.
 
 ## 6. Versions and release
 
-- Use the `muber-release` skill (`.agents/skills/muber-release/SKILL.md`):
+- Use the `muberx-release` skill (`.agents/skills/muberx-release/SKILL.md`):
   version bump, CHANGELOG section, gates, tagging, push, and `gh`
   verification. Wire-format compatibility across releases is AGENTS.md hard
   rule 13. Pre-release review prior art:
@@ -92,7 +92,7 @@ repository root.
 ## 7. Porting patterns from other addons
 
 When adapting a pattern from Wuber or another addon: read the original
-behavior, rewrite it against Muber's modules and identifiers, drop anything
+behavior, rewrite it against MuberX's modules and identifiers, drop anything
 specific to the source's infrastructure (CI, roles, localization, sites), and
 add or update a test that pins the new behavior. Do not copy harness code
-blindly - Muber's harness is smaller and covers exactly Muber's API surface.
+blindly - MuberX's harness is smaller and covers exactly MuberX's API surface.

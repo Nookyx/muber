@@ -4,8 +4,8 @@
 -- LayoutMod.CurrentGeometry() at build time, the same source
 -- UI:BuildRequestRideTab uses.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 NS.Module("UI.RequestRidePanel", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
@@ -127,14 +127,14 @@ function UI:BuildRequestRidePanel(requestRide)
     -- defense for every path a disabled button could still take.
     self.requestButton = CreateButton(requestRide, "Request Ride", 470, REQUEST_BOX_TOP - 12, 140, 26, function()
         if UI.selectedDriver and UI.selectedPortal then
-            -- The ticked muberEats ride as the request flag.
+            -- The ticked muberxXEats ride as the request flag.
             -- Only shown checks contribute (RefreshRequestRide clears a hidden
             -- check's flag), so a stale tick can never ride.
-            local muberEats
-            if UI.findFood and UI.findWater then muberEats = "FW"
-            elseif UI.findFood then muberEats = "F"
-            elseif UI.findWater then muberEats = "W" end
-            ServicesMod.RequestPortal(UI.selectedDriver, UI.selectedPortal, muberEats)
+            local muberxXEats
+            if UI.findFood and UI.findWater then muberxXEats = "FW"
+            elseif UI.findFood then muberxXEats = "F"
+            elseif UI.findWater then muberxXEats = "W" end
+            ServicesMod.RequestPortal(UI.selectedDriver, UI.selectedPortal, muberxXEats)
         end
     end, nil, true)
     self.requestButton:SetEnabled(false)
@@ -167,7 +167,7 @@ function UI:BuildRequestRidePanel(requestRide)
     self.findFoodIcon = requestRide:CreateTexture(nil, "ARTWORK")
     self.findFoodIcon:SetSize(24, 24)
     self.findFoodIcon:SetPoint("LEFT", self.foodCheck, "RIGHT", 8, 0)
-    self.findFoodIcon:SetTexture(ConstantsMod.MuberEatsIcons.Food)
+    self.findFoodIcon:SetTexture(ConstantsMod.MuberXEatsIcons.Food)
     self.findFoodLabel = CreateLabel(requestRide, "", 0, 0, 140, "GameFontHighlight")
     self.findFoodLabel:ClearAllPoints()
     self.findFoodLabel:SetPoint("LEFT", self.findFoodIcon, "RIGHT", 8, 0)
@@ -182,7 +182,7 @@ function UI:BuildRequestRidePanel(requestRide)
     self.findWaterIcon = requestRide:CreateTexture(nil, "ARTWORK")
     self.findWaterIcon:SetSize(24, 24)
     self.findWaterIcon:SetPoint("LEFT", self.waterCheck, "RIGHT", 8, 0)
-    self.findWaterIcon:SetTexture(ConstantsMod.MuberEatsIcons.Water)
+    self.findWaterIcon:SetTexture(ConstantsMod.MuberXEatsIcons.Water)
     self.findWaterLabel = CreateLabel(requestRide, "", 0, 0, 140, "GameFontHighlight")
     self.findWaterLabel:ClearAllPoints()
     self.findWaterLabel:SetPoint("LEFT", self.findWaterIcon, "RIGHT", 8, 0)
@@ -200,20 +200,20 @@ function UI:BuildRequestRidePanel(requestRide)
 
     self.outgoingInfo = CreateLabel(requestRide, "No portal requests sent.", 24, modern and -546 or -594, LIST_WIDTH, "GameFontHighlight")
     self.requestAgainButton = CreateButton(requestRide, "Request again", 1100, modern and -542 or -590, 116, 22, function()
-        local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
+        local latest = MuberXDB and MuberXDB.outgoing and MuberXDB.outgoing[1]
         -- Acts on the latest outgoing request itself, not on the Request a Ride
         -- selection: the handler reads latest.driver, so a click can
         -- never re-send to the wrong driver even when the selection
         -- has moved on or the listing has been dropped.
         if latest and latest.driver and latest.portalCode then
-            ServicesMod.RequestPortal(latest.driver, latest.portalCode, latest.muberEats)
+            ServicesMod.RequestPortal(latest.driver, latest.portalCode, latest.muberxXEats)
         end
     end, "Re-send the same request")
     self.requestAgainButton:Hide()
     -- Cancel sits 16px left of Request again (968 + 116 = 1084, then
     -- the gap), same row and height, inside the 1228-wide request box.
     self.cancelRequestButton = CreateButton(requestRide, "Cancel", 968, modern and -542 or -590, 116, 22, function()
-        local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
+        local latest = MuberXDB and MuberXDB.outgoing and MuberXDB.outgoing[1]
         -- Same latest-request rule as Request again: the handler reads
         -- latest.driver, so it withdraws exactly the request the
         -- outgoing line names, selection or not.
@@ -383,7 +383,7 @@ function UI:RefreshRequestRidePanel(selected)
         -- the soft-green FREE marker the portal prices use, so the free
         -- state never hides behind an unexplained zero.
         self.findFoodLabel:SetText("Food (" ..
-            (UtilMod.MuberEatsIsFree(selected.food) and ThemeMod.PositiveCode() .. "FREE|r"
+            (UtilMod.MuberXEatsIsFree(selected.food) and ThemeMod.PositiveCode() .. "FREE|r"
                 or UtilMod.FormatGoldText(selected.food)) .. ")")
         self.findFoodLabel:Show()
         self.foodCheck:ClearAllPoints()
@@ -404,7 +404,7 @@ function UI:RefreshRequestRidePanel(selected)
         self.waterCheck:Show()
         self.findWaterIcon:Show()
         self.findWaterLabel:SetText("Water (" ..
-            (UtilMod.MuberEatsIsFree(selected.water) and ThemeMod.PositiveCode() .. "FREE|r"
+            (UtilMod.MuberXEatsIsFree(selected.water) and ThemeMod.PositiveCode() .. "FREE|r"
                 or UtilMod.FormatGoldText(selected.water)) .. ")")
         self.findWaterLabel:Show()
         self.waterCheck:ClearAllPoints()
@@ -425,7 +425,7 @@ function UI:RefreshRequestRidePanel(selected)
     end
 
     -- Latest outgoing request, colored by status.
-    local latest = MuberDB.outgoing[1]
+    local latest = MuberXDB.outgoing[1]
     if latest then
         local portal = ConstantsMod.PortalByCode[latest.portalCode]
         local color = "|cffffffff"
@@ -464,7 +464,7 @@ function UI:RefreshRequestRidePanel(selected)
     if self.cancelRequestButton then
         -- Cancel only withdraws a live unanswered request; settled
         -- and accepted records have nothing to withdraw.
-        local latest = MuberDB and MuberDB.outgoing and MuberDB.outgoing[1]
+        local latest = MuberXDB and MuberXDB.outgoing and MuberXDB.outgoing[1]
         self.cancelRequestButton:SetShown(latest ~= nil and latest.driver ~= nil and latest.portalCode ~= nil
             and (latest.status == "Pending" or latest.status == "Queued"))
     end
@@ -476,7 +476,7 @@ function UI:RefreshRequestRidePanel(selected)
     -- defensively (validated on read, like paidAt), so a hand-crafted record
     -- can never print "Rated /5".
     local pendingRide
-    for _, candidate in ipairs(MuberDB.outgoing) do
+    for _, candidate in ipairs(MuberXDB.outgoing) do
         -- reviewSkipped: the driver was offline when the rating was
         -- sent, so the pending rating was dropped permanently.
         if (candidate.status == "Accepted" or candidate.status == "Completed") and not candidate.reviewed and not candidate.reviewSkipped then pendingRide = candidate; break end
@@ -488,7 +488,7 @@ function UI:RefreshRequestRidePanel(selected)
     -- rating on a request-box row reads as if it belonged to the
     -- ride the user is looking at now.
     local ratedRating
-    local newest = MuberDB.outgoing[1]
+    local newest = MuberXDB.outgoing[1]
     if newest and newest.reviewed and tonumber(newest.rating) then
         ratedRating = tonumber(newest.rating)
     end

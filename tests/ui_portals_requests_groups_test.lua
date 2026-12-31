@@ -23,8 +23,8 @@ T.test("requests group under Accepted and Pending headers, Accepted first", func
     local world = T.newWorld()
     local client, ui = openDriver(world)
 
-    injectRequest(client.env.MuberDB, "Pending Rider", "SW", 3, "New")
-    injectRequest(client.env.MuberDB, "Accepted Rider", "SW", 5, "Accepted")
+    injectRequest(client.env.MuberXDB, "Pending Rider", "SW", 3, "New")
+    injectRequest(client.env.MuberXDB, "Accepted Rider", "SW", 5, "Accepted")
     ui:Refresh()
 
     T.eq(#ui.requestSectionHeaders, 2, "two section headers are pooled")
@@ -46,7 +46,7 @@ T.test("a single-group requests band shows only that group's header", function()
     local world = T.newWorld()
     local client, ui = openDriver(world)
 
-    injectRequest(client.env.MuberDB, "Only Pending", "SW", 3, "New")
+    injectRequest(client.env.MuberXDB, "Only Pending", "SW", 3, "New")
     ui:Refresh()
     T.eq(#ui.requestSectionHeaders, 1, "one header is pooled for one group")
     T.eq(ui.requestSectionHeaders[1].text, "Pending (1)", "the Pending header shows alone")
@@ -58,8 +58,8 @@ T.test("accepting a request moves its row into the Accepted block", function()
     local world = T.newWorld()
     local client, ui = openDriver(world)
 
-    injectRequest(client.env.MuberDB, "First Rider", "SW", 3, "New")
-    injectRequest(client.env.MuberDB, "Second Rider", "IF", 2, "New")
+    injectRequest(client.env.MuberXDB, "First Rider", "SW", 3, "New")
+    injectRequest(client.env.MuberXDB, "Second Rider", "IF", 2, "New")
     ui:Refresh()
     ui.requestRows[1].accept:RunScript("OnClick")
     T.settle(world)
@@ -80,8 +80,8 @@ T.test("the requests scroll child extent includes the header pitches", function(
     local world = T.newWorld()
     local client, ui = openDriver(world)
 
-    injectRequest(client.env.MuberDB, "Accepted One", "SW", 3, "Accepted")
-    injectRequest(client.env.MuberDB, "Pending One", "SW", 3, "New")
+    injectRequest(client.env.MuberXDB, "Accepted One", "SW", 3, "Accepted")
+    injectRequest(client.env.MuberXDB, "Pending One", "SW", 3, "New")
     ui:Refresh()
     -- Two headers plus two rows at one 28px pitch each.
     T.eq(ui.requestScrollChild.height, 4 * 28, "the scroll child covers headers and rows")
@@ -92,9 +92,9 @@ T.test("accepted rows keep destination grouping inside the Accepted block", func
     local world = T.newWorld()
     local client, ui = openDriver(world)
 
-    injectRequest(client.env.MuberDB, "Alice", "SW", 5, "Accepted")
-    injectRequest(client.env.MuberDB, "Carol", "IF", 2, "Accepted")
-    injectRequest(client.env.MuberDB, "Bob", "SW", 5, "Accepted")
+    injectRequest(client.env.MuberXDB, "Alice", "SW", 5, "Accepted")
+    injectRequest(client.env.MuberXDB, "Carol", "IF", 2, "Accepted")
+    injectRequest(client.env.MuberXDB, "Bob", "SW", 5, "Accepted")
     ui:Refresh()
 
     T.eq(ui.requestSectionHeaders[1].text, "Accepted (3)", "all accepted rides sit in one block")

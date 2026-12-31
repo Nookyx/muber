@@ -1,21 +1,21 @@
 -- Net.NotFound
 -- Not-found correlation, chat-filter suppression and system-line diagnostics.
--- A not-found line the client prints after a Muber probe whisper is the only
+-- A not-found line the client prints after a MuberX probe whisper is the only
 -- reliable signal that a probe target no longer exists: correlate it against
 -- the recent-whisper window, suppress the display duplicate and mark the
 -- target offline. Secret-value system lines that Blizzard's filter wrapper can
--- never hide are counted here so /muber debug can tell them apart.
+-- never hide are counted here so /muberx debug can tell them apart.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-local NotFound = NS.Module("Core.Net.NotFound", { "Core.Constants", "Core.Util", "Core.Net.Transport", "Core.Net.Discovery" }, { "Services.Bookings" })
-NS.Net = NS.Net or {}
-NS.Net.NotFound = NotFound
+local NotFound = NS.Module("Core.Mesh.NotFound", { "Core.Constants", "Core.Util", "Core.Mesh.Transport", "Core.Mesh.Discovery" }, { "Services.Bookings" })
+NS.Mesh = NS.Mesh or {}
+NS.Mesh.NotFound = NotFound
 local UtilMod = NS.Mod("Core.Util")
-local TransportMod = NS.Mod("Core.Net.Transport")
+local TransportMod = NS.Mod("Core.Mesh.Transport")
 local ConstantsMod = NS.Mod("Core.Constants")
-local DiscoveryMod = NS.Mod("Core.Net.Discovery")
+local DiscoveryMod = NS.Mod("Core.Mesh.Discovery")
 
 local function Now() return UtilMod.Now() end
 local function Key(name) return UtilMod.NameKey(name) or "" end
@@ -148,12 +148,12 @@ function NotFound.OnSystemMessage(message)
     if verdict == "secret" then
         if NS.State then NS.State.secretSystemMessages = (NS.State.secretSystemMessages or 0) + 1 end
         -- A secret system line right after a
-        -- Muber whisper is a suspected (unreadable) not-found response.
+        -- MuberX whisper is a suspected (unreadable) not-found response.
         -- Blizzard's filter wrapper skips callbacks on secret arguments
         -- (canaccessvalue gate, ChatFrameFilters.lua ApplyFilter), so such
         -- a line can never be hidden addon-side and MarkOffline never runs
         -- for the peer, which then keeps being re-probed. Correlate
-        -- against the whisper window so /muber debug can tell suspected
+        -- against the whisper window so /muberx debug can tell suspected
         -- not-found responses apart from unrelated secret lines.
         if NS.State and TransportMod and type(TransportMod.recentWhispers) == "table" then
             local now = Now()
@@ -226,7 +226,7 @@ function NotFound.OnSystemMessage(message)
                         " unmatched not-found lines in a row while probing. " ..
                         "Automatic portal scans pause for " ..
                         ConstantsMod.Network.NotFoundSuspectPause ..
-                        " seconds; run /muber debug for details.")
+                        " seconds; run /muberx debug for details.")
                 end
             elseif suspectStreak ~= 0 then
                 suspectStreak = 0

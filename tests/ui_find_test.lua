@@ -7,7 +7,7 @@
 local T, H = ...
 
 
-T.test("the Find request row gates muberEats on the selected listing", function()
+T.test("the Find request row gates muberxXEats on the selected listing", function()
     local world = T.newWorld()
     local rider = world:addClient("B")
     T.settle(world)
@@ -63,14 +63,14 @@ T.test("a ticked Muber Eats rides the request and counts on both sides", functio
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("B")
     T.settle(world)
-    T.ok(driver.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.MuberX.Services.SetOnline(true))
     -- Offer food free and a priced water before the beacon goes out. The
     -- setters broadcast (the same pattern as SetPrice/SetFree): checking
     -- normalizes the empty price to free, then the price edit replaces it.
     -- Settle delivers the beacons to the rider.
-    driver.env.Muber.Services.SetMuberEats("food", true)
-    driver.env.Muber.Services.SetMuberEats("water", true)
-    driver.env.Muber.Services.SetMuberEatsPrice("water", "2")
+    driver.env.MuberX.Services.SetMuberXEats("food", true)
+    driver.env.MuberX.Services.SetMuberXEats("water", true)
+    driver.env.MuberX.Services.SetMuberXEatsPrice("water", "2")
     T.settle(world)
 
     local ui = H.openWindow(rider)
@@ -83,11 +83,11 @@ T.test("a ticked Muber Eats rides the request and counts on both sides", functio
     ui.requestButton:RunScript("OnClick")
     T.settle(world)
 
-    T.eq(rider.env.MuberDB.outgoing[1].muberEats, "FW", "the request carries both muberEats")
-    T.eq(rider.env.MuberDB.stats.rider.muberEatsRequested, 1, "the rider counter bumps on send")
-    T.eq(driver.env.MuberDB.stats.driver.muberEats, 0, "the driver counter waits for acceptance")
+    T.eq(rider.env.MuberXDB.outgoing[1].muberxXEats, "FW", "the request carries both muberxXEats")
+    T.eq(rider.env.MuberXDB.stats.rider.muberxXEatsRequested, 1, "the rider counter bumps on send")
+    T.eq(driver.env.MuberXDB.stats.driver.muberxXEats, 0, "the driver counter waits for acceptance")
 
-    -- The driver sees the muberEats on the request row and accepting
+    -- The driver sees the muberxXEats on the request row and accepting
     -- counts them alongside the portal.
     local driverUI = H.openWindow(driver)
     driverUI:SelectTab("offerRides")
@@ -96,8 +96,8 @@ T.test("a ticked Muber Eats rides the request and counts on both sides", functio
     T.ok(driverUI.requestRows[1].label.text:find("water", 1, true), "the row names the water request")
     driverUI.requestRows[1].accept:RunScript("OnClick")
     T.settle(world)
-    T.eq(driver.env.MuberDB.stats.driver.muberEats, 1, "accepting counts the Muber Eats")
-    T.eq(driver.env.MuberDB.stats.driver.portals, 1, "the portal counter still counts it")
+    T.eq(driver.env.MuberXDB.stats.driver.muberxXEats, 1, "accepting counts the Muber Eats")
+    T.eq(driver.env.MuberXDB.stats.driver.portals, 1, "the portal counter still counts it")
     T.clean(world)
 end)
 
@@ -105,7 +105,7 @@ T.test("ListingsForFinder puts the rider's zone first", function()
     local world = T.newWorld()
     local client = world:addClient("Solo") -- zone defaults to Stormwind City
     T.settle(world)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
 
     H.injectListings(client, {
         { name = "Far Mage", zone = "Thunder Bluff", prices = { SW = 1 } },
@@ -124,7 +124,7 @@ T.test("ListingsForFinder sorts by price, then name, and honors the filter", fun
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
 
     H.injectListings(client, {
         { name = "Zed", zone = "Thunder Bluff", prices = { SW = 5, IF = 2 } },
@@ -154,8 +154,8 @@ T.test("ListingsForFinder keeps expired listings out and free listings cheap", f
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local Services = client.env.Muber.Services
-    local NS = client.env.Muber
+    local Services = client.env.MuberX.Services
+    local NS = client.env.MuberX
 
     H.injectListings(client, {
         { name = "Stale", prices = { SW = 1 } },
@@ -182,14 +182,14 @@ T.test("the driver note editor commits on focus loss", function()
 
     T.ok(ui.noteEdit, "the note editor exists on Offer Rides")
     T.eq(ui.noteEdit:GetText(), "", "the editor starts with the saved note (empty)")
-    T.eq(ui.noteEdit.maxLetters, client.env.Muber.Constants.NoteMaxChars,
+    T.eq(ui.noteEdit.maxLetters, client.env.MuberX.Constants.NoteMaxChars,
         "the editor caps at the note limit")
 
     -- Commit on focus loss; lastText stays in sync so the next refresh does
     -- not treat the committed text as a stale edit.
     ui.noteEdit:SetText("Back alley teleports")
     ui.noteEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.note, "Back alley teleports", "the note commits on focus loss")
+    T.eq(client.env.MuberXDB.note, "Back alley teleports", "the note commits on focus loss")
     T.eq(ui.noteEdit.lastText, "Back alley teleports", "lastText stays in sync")
 
     -- An unchanged focus loss does not re-commit (the save print appears
@@ -208,10 +208,10 @@ T.test("the driver note editor commits on focus loss", function()
     -- An empty box clears the note.
     ui.noteEdit:SetText("")
     ui.noteEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.note, "", "an empty box clears the note")
+    T.eq(client.env.MuberXDB.note, "", "an empty box clears the note")
 
     -- A note set outside the editor resyncs the untouched box on refresh.
-    client.env.Muber.Services.SetNote("Whisper first")
+    client.env.MuberX.Services.SetNote("Whisper first")
     ui:Refresh()
     T.eq(ui.noteEdit:GetText(), "Whisper first", "the box resyncs to a new note")
     T.clean(world)
@@ -274,20 +274,20 @@ T.test("the Find row toggle adds and removes favorites", function()
         { name = "Mage Two", prices = { SW = 3 } },
     })
     local ui = H.openWindow(client)
-    local Services = client.env.Muber.Services
-    local Util = client.env.Muber.Util
+    local Services = client.env.MuberX.Services
+    local Util = client.env.MuberX.Util
     local key = Util.NameKey("Mage One")
 
     -- Rows sort by lowest price: Mage Two (3g) is row 1, Mage One (5g) row 2.
     local row = ui.driverRows[2]
     T.eq(row.driverName, "Mage One", "the second row is the dearer driver")
-    T.eq(row.favIcon.texture, client.env.Muber.Constants.FavoriteIcon,
+    T.eq(row.favIcon.texture, client.env.MuberX.Constants.FavoriteIcon,
         "the toggle carries the chocolate box icon")
     T.eq(row.favIcon.vertexColor[1], 0.4, "an unfavorite driver shows the dim tint")
 
     -- Clicking the toggle favorites the driver without selecting it.
     row.favButton:RunScript("OnClick")
-    local record = client.env.MuberDB.favorites[key]
+    local record = client.env.MuberXDB.favorites[key]
     T.ok(record, "the favorite record exists under the NameKey")
     T.eq(record.name, "Mage One", "the record carries the display name")
     T.eq(record.note, "", "the record starts with an empty note")
@@ -297,7 +297,7 @@ T.test("the Find row toggle adds and removes favorites", function()
 
     -- A second click removes it again.
     row.favButton:RunScript("OnClick")
-    T.eq(client.env.MuberDB.favorites[key], nil, "the second click removes the favorite")
+    T.eq(client.env.MuberXDB.favorites[key], nil, "the second click removes the favorite")
     T.ok(not Services.IsFavorite("Mage One"), "IsFavorite clears with the save")
 
     T.clean(world)

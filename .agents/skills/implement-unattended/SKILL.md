@@ -94,13 +94,13 @@ never grow over time.
 
 - One logical change per commit, Conventional Commits subjects per
   `AGENTS.md` §Git rules.
-- Bug fixes follow `muber-addon-workflow`: failing test first, then the
+- Bug fixes follow `muberx-addon-workflow`: failing test first, then the
   fix, then green gates. New behavior gets a test; when a debug trigger
-  applies, its `/muber debug` surface is decided before coding per
-  `muber-addon-workflow` §4 step 0, recorded in the decision log when
+  applies, its `/muberx debug` surface is decided before coding per
+  `muberx-addon-workflow` §4 step 0, recorded in the decision log when
   decided unattended.
 - Scope discipline: complete exactly the requested task. Out-of-scope
-  problems found along the way get filed as MUB tickets (`muber-issues`)
+  problems found along the way get filed as MUB tickets (`muberx-issues`)
   and left unfixed, unless they directly block the task.
 - Behavior changes get their `CHANGELOG.md` entry with the change itself,
   not at release time.
@@ -110,7 +110,7 @@ never grow over time.
 ## 4. Closing: the release
 
 "When they're done, push another release" is the standing authorization for
-this session's tag and push. Run the `muber-release` skill end to end:
+this session's tag and push. Run the `muberx-release` skill end to end:
 version bump plus CHANGELOG heading, both gates, package smoke test,
 commit, push, tag, push the tag, and verify the workflow run and the
 release asset before declaring done.

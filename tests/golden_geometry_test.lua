@@ -8,9 +8,9 @@ T.test("W-07: window shell geometry matches Layout tokens", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { class = "MAGE", faction = "Horde" })
     T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    local ui = client.env.Muber.UI
-    local layout = client.env.Muber.Layout
+    client.env.SlashCmdList.MUBERX("")
+    local ui = client.env.MuberX.UI
+    local layout = client.env.MuberX.Layout
     T.eq(ui.frame.width, layout.FrameWidth, "window width is the Layout token")
     T.eq(ui.frame.height, layout.FrameHeight, "window height is the Layout token")
     local count = #ui.tabOrder
@@ -31,9 +31,9 @@ T.test("W-07: header dividers keep the 6px gap to the first data row", function(
     local world = T.newWorld()
     local client = world:addClient("Solo", { class = "MAGE", faction = "Horde" })
     T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    local ui = client.env.Muber.UI
-    T.eq((ui.findHeaderDivider.points[1][5] - 1) - ui.driverScroll.points[1][5], client.env.Muber.Layout.HeaderGap,
+    client.env.SlashCmdList.MUBERX("")
+    local ui = client.env.MuberX.UI
+    T.eq((ui.findHeaderDivider.points[1][5] - 1) - ui.driverScroll.points[1][5], client.env.MuberX.Layout.HeaderGap,
         "Find header gap is the Layout token")
     T.clean(world)
 end)

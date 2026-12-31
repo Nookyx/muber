@@ -1,8 +1,8 @@
--- Muber static checks.
+-- MuberX static checks.
 --
 -- 1. parse: every Lua TOC file compiles (Lua 5.1 syntax); a non-Lua
 -- entry is a failure (the client cannot open it)
--- 2. toc/modules: every Lua TOC file except Core/Module.lua and Muber.lua
+-- 2. toc/modules: every Lua TOC file except Core/Module.lua and MuberX.lua
 -- declares exactly one NS.Module whose name matches its
 -- path, and every dependency appears earlier in the TOC
 -- 3. load-time API: all files run in a sandbox env; reading a live WoW API
@@ -16,7 +16,7 @@
 -- 8. pkgmeta: every top-level path is runtime content or listed under
 -- ignore: in .pkgmeta, so CurseForge automatic packaging
 -- can never ship dev-only files
--- 9. seeds: the /run seed lines in the muber-playtest skill
+-- 9. seeds: the /run seed lines in the muberx-playtest skill
 -- 10. seed gate: SeedBuild switch only on prerelease versions
 -- 11. draw layers: CreateTexture literal layers must be real draw
 -- layers (BACKGROUND/BORDER/ARTWORK/HIGHLIGHT/OVERLAY/
@@ -44,19 +44,25 @@
 -- the full session narrative lives in git history, not in the table
 -- 16. verification sections: no `## N.` section in docs/VERIFICATION.md
 -- may have every checkbox checked; an all-checked section is deleted
--- in the same commit that resolves its last row (muber-playtest §5),
+-- in the same commit that resolves its last row (muberx-playtest §5),
 -- whether or not its ticket closes
 -- 17. changelog layout: CHANGELOG.md entries are one line per bullet
 -- (no wrapped continuation lines); tools/package.lua extracts the
 -- section verbatim and the release publishes it as-is, so a wrapped
 -- entry renders as broken lines on the release page
+-- 18. debug report version line: Commands.Debug prints the installed
+-- version first (AGENTS.md §Diagnostics upkeep and housekeeping)
+-- 19. legacy brand: TOC Lua files carry no pre-rebrand identifiers
+-- (old saved-variables global, prefix, channel, slash keys, or the
+-- old Core/Net module paths), so a partial rename cannot split the
+-- network silently
 -- Usage: lua5.1 tools/check.lua (run from anywhere; paths resolve from the script)
 
 local scriptPath = (arg and arg[0]) or "tools/check.lua"
 local scriptDir = scriptPath:match("^(.*)[/\\][^/\\]*$") or "."
--- MUBER_CHECK_ROOT points the checks at a fixture tree (tests/check_selftest.lua);
+-- MUBERX_CHECK_ROOT points the checks at a fixture tree (tests/check_selftest.lua);
 -- production runs always use the repo root.
-local rootDir = os.getenv("MUBER_CHECK_ROOT") or scriptDir .. "/.."
+local rootDir = os.getenv("MUBERX_CHECK_ROOT") or scriptDir .. "/.."
 
 local failures = {}
 local warnings = {}
@@ -69,7 +75,7 @@ local function warn(fmt, ...) warnings[#warnings + 1] = string.format(fmt, ...) 
 -- ---------------------------------------------------------------------------
 
 local Toc = dofile(scriptDir .. "/toc.lua")
-local tocFiles, tocVersion, tocDuplicates = Toc.ParseToc(rootDir .. "/Muber.toc")
+local tocFiles, tocVersion, tocDuplicates = Toc.ParseToc(rootDir .. "/MuberX.toc")
 local tocSet = {}
 for index, path in ipairs(tocFiles) do tocSet[path] = index end
 for _, path in ipairs(tocDuplicates) do
@@ -77,7 +83,7 @@ for _, path in ipairs(tocDuplicates) do
 end
 
 if #tocFiles == 0 then
-    fail("no files parsed from Muber.toc")
+    fail("no files parsed from MuberX.toc")
 end
 
 -- ---------------------------------------------------------------------------
@@ -113,7 +119,7 @@ end
 -- 2. TOC vs NS.Module declarations
 -- ---------------------------------------------------------------------------
 
-local EXEMPT_MODULES = { ["Core/Module.lua"] = true, ["Muber.lua"] = true }
+local EXEMPT_MODULES = { ["Core/Module.lua"] = true, ["MuberX.lua"] = true }
 
 local function PathToModuleName(path)
     return (path:match("^(.*)%.lua$") or path):gsub("/", ".")
@@ -189,9 +195,9 @@ local FORBIDDEN = {
 }
 
 -- Bare global writes allowed at load time: the two slash-command bindings
--- and the addon namespace itself (_G.Muber = NS). SlashCmdList.MUBER is a
+-- and the addon namespace itself (_G.MuberX = NS). SlashCmdList.MUBERX is a
 -- write into a stubbed table, not a bare global write.
-local ALLOWED_WRITES = { Muber = true, SLASH_MUBER1 = true, SLASH_MUBER2 = true }
+local ALLOWED_WRITES = { MuberX = true, SLASH_MUBERX1 = true, SLASH_MUBERX2 = true }
 
 local violations = {}
 local loadErrors = {}
@@ -219,7 +225,7 @@ do
         rawset(t, key, value)
     end
 
-    -- Stubs so load-time wiring (Muber.lua's frame, Commands.lua's
+    -- Stubs so load-time wiring (MuberX.lua's frame, Commands.lua's
     -- SlashCmdList) runs without live APIs.
     rawset(env, "_G", env)
     rawset(env, "SlashCmdList", {})
@@ -234,7 +240,7 @@ do
         local chunk = chunks[i]
         if chunk then
             setfenv(chunk, env)
-            local ok, err = pcall(chunk, "Muber")
+            local ok, err = pcall(chunk, "MuberX")
             if not ok then
                 loadErrors[#loadErrors + 1] = { File = path, Err = tostring(err) }
             end
@@ -341,7 +347,7 @@ do
         if not seen[path] then
             seen[path] = true
             if not tocSet[path] then
-                fail("addon file not listed in Muber.toc: %s", path)
+                fail("addon file not listed in MuberX.toc: %s", path)
             end
         end
     end
@@ -360,11 +366,11 @@ do
         fh:close()
         local constVersion = source:match('NS%.Version%s*=%s*"([^"]+)"')
         if not tocVersion then
-            fail("Muber.toc has no ## Version: line")
+            fail("MuberX.toc has no ## Version: line")
         elseif not constVersion then
             fail("Core/Constants.lua has no NS.Version assignment")
         elseif tocVersion ~= constVersion then
-            fail("version mismatch: Muber.toc says %s but Core/Constants.lua says %s", tocVersion, constVersion)
+            fail("version mismatch: MuberX.toc says %s but Core/Constants.lua says %s", tocVersion, constVersion)
         end
     end
 end
@@ -379,7 +385,7 @@ end
 do
     local RUNTIME_TOP = {
         ["Core"] = true, ["Services"] = true, ["UI"] = true, ["Media"] = true,
-        ["Muber.toc"] = true, ["Muber.lua"] = true,
+        ["MuberX.toc"] = true, ["MuberX.lua"] = true,
         ["README.md"] = true, ["LICENSE"] = true, ["NOTICE"] = true,
         ["CHANGELOG.md"] = true, [".pkgmeta"] = true,
     }
@@ -485,7 +491,7 @@ do
                     fail("generated seed line %d does not parse as Lua 5.1: %s", index, line)
                 end
             end
-            local skillPath = rootDir .. "/.agents/skills/muber-playtest/SKILL.md"
+            local skillPath = rootDir .. "/.agents/skills/muberx-playtest/SKILL.md"
             local fh = io.open(skillPath, "r")
             if not fh then
                 fail("playtest skill not found: %s", skillPath)
@@ -509,8 +515,8 @@ do
             -- seeded state: parseable is not enough, the data itself
             -- must land (keys, zones, request combinations).
             local sandbox = setmetatable({
-                Muber = { State = { listings = {} }, UI = { Refresh = function() end } },
-                MuberDB = {},
+                MuberX = { State = { listings = {} }, UI = { Refresh = function() end } },
+                MuberXDB = {},
                 time = function() return 12345 end,
             }, { __index = _G })
             local ran = true
@@ -531,11 +537,11 @@ do
                     return module
                 end
                 local seedChunk = loadfile(rootDir .. "/Core/Seed.lua")
-                if not seedChunk or not pcall(seedChunk, "Muber", seedNS) or not seedNS.Seed then
+                if not seedChunk or not pcall(seedChunk, "MuberX", seedNS) or not seedNS.Seed then
                     fail("Core/Seed.lua did not load for seed expectation derivation")
                 else
                     local seedData = seedNS.Seed
-                    local listings = sandbox.Muber.State.listings
+                    local listings = sandbox.MuberX.State.listings
                     local count = 0
                     for _ in pairs(listings) do count = count + 1 end
                     if count ~= #seedData.Listings then
@@ -584,15 +590,15 @@ do
                         fail("seeded free-all listing price does not match Core/Seed.lua")
                     end
                     local presenceCount = 0
-                    for _ in pairs(sandbox.Muber.State.presence) do presenceCount = presenceCount + 1 end
+                    for _ in pairs(sandbox.MuberX.State.presence) do presenceCount = presenceCount + 1 end
                     if presenceCount ~= #seedData.Presence then
                         fail("seeded presence entries: %d, expected %d from Core/Seed.lua", presenceCount, #seedData.Presence)
                     end
-                    if #sandbox.MuberDB.incoming ~= #seedData.Incoming then
-                        fail("seeded incoming requests: %d, expected %d from Core/Seed.lua", #sandbox.MuberDB.incoming, #seedData.Incoming)
+                    if #sandbox.MuberXDB.incoming ~= #seedData.Incoming then
+                        fail("seeded incoming requests: %d, expected %d from Core/Seed.lua", #sandbox.MuberXDB.incoming, #seedData.Incoming)
                     end
-                    if #sandbox.MuberDB.outgoing ~= #seedData.Outgoing then
-                        fail("seeded outgoing requests: %d, expected %d from Core/Seed.lua", #sandbox.MuberDB.outgoing, #seedData.Outgoing)
+                    if #sandbox.MuberXDB.outgoing ~= #seedData.Outgoing then
+                        fail("seeded outgoing requests: %d, expected %d from Core/Seed.lua", #sandbox.MuberXDB.outgoing, #seedData.Outgoing)
                     end
                 end
             end
@@ -616,7 +622,7 @@ do
     if seedOn then
         local found = false
         for _, path in ipairs(tocFiles) do if path == "Core/Seed.lua" then found = true end end
-        if not found then fail("tools/seed-build is present but Muber.toc does not list Core/Seed.lua") end
+        if not found then fail("tools/seed-build is present but MuberX.toc does not list Core/Seed.lua") end
     end
 end
 
@@ -933,7 +939,7 @@ end
 -- closes, so the next round never re-proves it. Without this gate the
 -- section survives by inertia whenever the ticking session closes no
 -- ticket. Numbered-prose sections carry no checkboxes and stay under
--- the same rule by hand (muber-playtest §5).
+-- the same rule by hand (muberx-playtest §5).
 
 do
     local path = rootDir .. "/docs/VERIFICATION.md"
@@ -944,7 +950,7 @@ do
         local section, checked, unchecked = nil, 0, 0
         local function flush()
             if section and checked > 0 and unchecked == 0 then
-                fail("docs/VERIFICATION.md: %q is all checked (%d rows); delete the section in the same commit that resolved its last row (muber-playtest skill §5)", section, checked)
+                fail("docs/VERIFICATION.md: %q is all checked (%d rows); delete the section in the same commit that resolved its last row (muberx-playtest skill §5)", section, checked)
             end
         end
         for line in fh:lines() do
@@ -1007,8 +1013,8 @@ do
     else
         local source = fh:read("*a")
         fh:close()
-        if not source:find("Muber version:", 1, true) then
-            fail("Core/Commands.lua: Commands.Debug no longer prints the 'Muber version:' line")
+        if not source:find("MuberX version:", 1, true) then
+            fail("Core/Commands.lua: Commands.Debug no longer prints the 'MuberX version:' line")
         end
         if not source:find("ConstantsMod.Version", 1, true) then
             fail("Core/Commands.lua: the debug report no longer prints ConstantsMod.Version")
@@ -1017,10 +1023,49 @@ do
 end
 
 -- ---------------------------------------------------------------------------
+-- 19. Legacy brand: no pre-rebrand identifiers in TOC Lua files.
+-- Lua patterns have no negative lookahead, so legacy forms are matched
+-- with explicit trailing-character classes: "MuberDB" is exact,
+-- "_G.Muber[^X]" catches _G.Muber and _G.MuberDB while excluding
+-- _G.MuberX, and "SLASH_MUBER%d" catches the old keys while excluding
+-- SLASH_MUBERX1. A missed rename here re-collides with the other
+-- addon on prefix, channel, slash or saved variables.
+-- ---------------------------------------------------------------------------
+
+do
+    local legacy = {
+        { pattern = "MuberDB", label = "legacy saved-variables global MuberDB" },
+        { pattern = '"MUBER"', label = "legacy addon-message prefix \"MUBER\"" },
+        { pattern = "MuberNet", label = "legacy channel MuberNet" },
+        { pattern = "SLASH_MUBER%d", label = "legacy slash key SLASH_MUBER" },
+        { pattern = "_G%.Muber[^X]", label = "legacy namespace _G.Muber" },
+        { pattern = "SlashCmdList%.MUBER[^X]", label = "legacy handler SlashCmdList.MUBER" },
+        { pattern = "Core%.Net[^%w]", label = "legacy module path Core.Net" },
+        { pattern = "NS%.Net[^%w]", label = "legacy namespace NS.Net" },
+        { pattern = "Core/Net", label = "legacy path Core/Net" },
+        { pattern = "MuberEats", label = "legacy feature identifier MuberEats" },
+        { pattern = "muberEats", label = "legacy feature identifier muberEats" },
+    }
+    for _, path in ipairs(tocFiles) do
+        local fh = io.open(rootDir .. "/" .. path, "r")
+        if fh then
+            local source = fh:read("*a")
+            fh:close()
+            for _, entry in ipairs(legacy) do
+                if source:find(entry.pattern) then
+                    fail("legacy brand: %s still appears in %s", entry.label, path)
+                    break
+                end
+            end
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------
 -- Report
 -- ---------------------------------------------------------------------------
 
-print("Muber static checks")
+print("MuberX static checks")
 print(string.format("  files: %d in TOC", #tocFiles))
 
 if #warnings > 0 then

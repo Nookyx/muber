@@ -1,5 +1,5 @@
 -- Net.VersionCheck
--- Outdated-addon warning, FDJ messaging model. Peers on MuberNet
+-- Outdated-addon warning, FDJ messaging model. Peers on MuberXMesh
 -- exchange a "V" packet carrying their addon version. Only a bare "X.Y" or
 -- "X.Y.Z" version participates: a suffixed (beta) version parses as invalid,
 -- so such a client neither announces nor warns nor answers, and peers ignore
@@ -12,16 +12,16 @@
 -- replies, and a 3-day per-peer memory. Old clients drop the unknown kind
 -- silently, so the wire stays compatible for one release cycle.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-local VersionCheck = NS.Module("Core.Net.VersionCheck", { "Core.Constants", "Core.Util", "Core.Net.Transport", "Core.Net.Presence" })
-NS.Net = NS.Net or {}
-NS.Net.VersionCheck = VersionCheck
+local VersionCheck = NS.Module("Core.Mesh.VersionCheck", { "Core.Constants", "Core.Util", "Core.Mesh.Transport", "Core.Mesh.Presence" })
+NS.Mesh = NS.Mesh or {}
+NS.Mesh.VersionCheck = VersionCheck
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
-local TransportMod = NS.Mod("Core.Net.Transport")
-local PresenceMod = NS.Mod("Core.Net.Presence")
+local TransportMod = NS.Mod("Core.Mesh.Transport")
+local PresenceMod = NS.Mod("Core.Mesh.Presence")
 
 -- Session state: one pending jittered reply per peer, the roster size at
 -- login, and the last announcement clock. None of it is persisted; a fresh
@@ -100,15 +100,15 @@ local function ScheduleReply(peerKey)
 end
 
 local function Notify()
-    if type(MuberDB) ~= "table" then return nil end
-    if type(MuberDB.versionNotified) ~= "table" then return nil end
-    return MuberDB.versionNotified
+    if type(MuberXDB) ~= "table" then return nil end
+    if type(MuberXDB.versionNotified) ~= "table" then return nil end
+    return MuberXDB.versionNotified
 end
 
 local function Warn(peerVersion)
     -- Name the update channel instead of asking the peer for the
     -- version.
-    UtilMod.Print("Muber Version " .. tostring(peerVersion) .. " is available (you have "
+    UtilMod.Print("MuberX Version " .. tostring(peerVersion) .. " is available (you have "
         .. tostring(NS.Version) .. "). Update on CurseForge.")
 end
 
@@ -124,7 +124,7 @@ function VersionCheck.Receive(sender, fields)
     if not peerKey then return end
 
     if IsNewer(localParts, peerParts) then
-        -- The peer runs an older Muber: answer with our own version so the
+        -- The peer runs an older MuberX: answer with our own version so the
         -- outdated side can warn about us. Only the newer side answers; the
         -- older side never replies to a newer peer, so mixed-version pairs
         -- cannot ping-pong. Older peers are never recorded; only newer ones
@@ -135,7 +135,7 @@ function VersionCheck.Receive(sender, fields)
 
     if not IsNewer(peerParts, localParts) then return end
 
-    -- The peer runs a newer Muber: warn once per peer and version and
+    -- The peer runs a newer MuberX: warn once per peer and version and
     -- remember it for three days. We never answer a newer peer.
     local now = UtilMod.Now()
     local notified = Notify()

@@ -4,8 +4,8 @@
 local T = ...
 
 local function openSettings(world, client)
-    client.env.SlashCmdList.MUBER("")
-    local ui = client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    local ui = client.env.MuberX.UI
     ui:SelectTab("settings")
     return ui
 end
@@ -14,7 +14,7 @@ T.test("Appearance names, Get fallback and IsModern", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local appearance = client.env.Muber.Appearance
+    local appearance = client.env.MuberX.Appearance
     T.eq(#appearance.Names(), 2, "two appearances")
     T.eq(appearance.Names()[1], "Classic", "Classic is first")
     T.eq(appearance.Names()[2], "Modern", "Modern is second")
@@ -31,8 +31,8 @@ T.test("picker name lists are alphabetical", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local appearance = client.env.Muber.Appearance
-    local theme = client.env.Muber.Theme
+    local appearance = client.env.MuberX.Appearance
+    local theme = client.env.MuberX.Theme
     -- Exact alphabetical order, not just default-first: the accessors
     -- sort, so adding an option keeps the picker sorted.
     T.eq(appearance.Names()[1], "Classic", "appearance 1 is Classic")
@@ -56,9 +56,9 @@ T.test("fresh database carries the axis defaults", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    T.eq(client.env.MuberDB.schemaVersion, 2, "schema stamped to 2")
-    T.eq(client.env.MuberDB.settings.theme, "Default", "theme defaults to Default")
-    T.eq(client.env.MuberDB.settings.appearance, "Classic", "appearance defaults to Classic")
+    T.eq(client.env.MuberXDB.schemaVersion, 2, "schema stamped to 2")
+    T.eq(client.env.MuberXDB.settings.theme, "Default", "theme defaults to Default")
+    T.eq(client.env.MuberXDB.settings.appearance, "Classic", "appearance defaults to Classic")
     T.clean(world)
 end)
 
@@ -68,13 +68,13 @@ T.test("unknown theme and appearance values fall back to defaults", function()
         db = { settings = { theme = "Classic", appearance = "Ultraviolet" } },
     })
     T.settle(world)
-    T.eq(client.env.MuberDB.settings.theme, "Default", "unknown theme Classic falls back to Default")
+    T.eq(client.env.MuberXDB.settings.theme, "Default", "unknown theme Classic falls back to Default")
     local lightClient = world:addClient("Bob", {
         db = { settings = { theme = "Light" } },
     })
     T.settle(world)
-    T.eq(lightClient.env.MuberDB.settings.theme, "Default", "unknown theme Light falls back to Default")
-    T.eq(client.env.MuberDB.settings.appearance, "Classic", "unknown appearance falls back")
+    T.eq(lightClient.env.MuberXDB.settings.theme, "Default", "unknown theme Light falls back to Default")
+    T.eq(client.env.MuberXDB.settings.appearance, "Classic", "unknown appearance falls back")
     T.clean(world)
 end)
 
@@ -82,7 +82,7 @@ T.test("every palette carries the Modern surface tokens", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local theme = client.env.Muber.Theme
+    local theme = client.env.MuberX.Theme
     T.eq(#theme.Names(), 4, "four palettes")
     T.eq(theme.Names()[1], "Dark", "Dark is the first palette alphabetically")
     for _, name in ipairs(theme.Names()) do
@@ -106,7 +106,7 @@ T.test("Geometry returns the Default/Standard source numbers", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local g = client.env.Muber.Layout.Geometry("Classic")
+    local g = client.env.MuberX.Layout.Geometry("Classic")
     T.eq(g.ContentLeft, 14, "Classic content left")
     T.eq(g.ContentTop, -64, "Classic content top")
     T.eq(g.ContentWidth, 1252, "Classic content width")
@@ -125,7 +125,7 @@ T.test("Geometry Modern/Standard uses the flat shell numbers", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local g = client.env.Muber.Layout.Geometry("Modern")
+    local g = client.env.MuberX.Layout.Geometry("Modern")
     T.eq(g.ContentLeft, 16, "Modern content left")
     T.eq(g.ContentTop, -100, "Modern content top")
     T.eq(g.ContentWidth, 1248, "Modern content width")
@@ -145,7 +145,7 @@ T.test("Geometry returns Standard geometry per appearance, fresh each call", fun
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local layout = client.env.Muber.Layout
+    local layout = client.env.MuberX.Layout
     local default = layout.Geometry("Classic")
     T.eq(default.ContentLeft, 14, "Classic content starts at x 14")
     T.eq(default.ContentWidth, 1252, "Classic content width")
@@ -168,7 +168,7 @@ T.test("CurrentGeometry follows the saved appearance", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { settings = { appearance = "Modern" } } })
     T.settle(world)
-    local g = client.env.Muber.Layout.CurrentGeometry()
+    local g = client.env.MuberX.Layout.CurrentGeometry()
     T.eq(g.ContentLeft, 16, "saved Modern shifts the content")
     T.eq(g.ContentTop, -100, "saved Modern keeps its content top")
     T.clean(world)
@@ -193,7 +193,7 @@ T.test("picking Appearance saves and rebuilds on Settings", function()
     local ui = openSettings(world, client)
     local oldFrame = ui.frame
     ui.appearanceDropdown:select("Modern")
-    T.eq(client.env.MuberDB.settings.appearance, "Modern", "appearance pick persists")
+    T.eq(client.env.MuberXDB.settings.appearance, "Modern", "appearance pick persists")
     T.ok(ui.frame ~= oldFrame, "appearance pick rebuilds the window")
     T.eq(ui.activeTab, "settings", "rebuild stays on Settings")
     T.eq(ui.appearanceMenuButton.text, "Modern", "appearance button follows the pick")

@@ -6,8 +6,8 @@ T.test("W-13: minimap Show defers in combat and applies after", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    local mb = client.env.Muber.MinimapButton
+    client.env.SlashCmdList.MUBERX("")
+    local mb = client.env.MuberX.MinimapButton
     mb:UpdateVisibility()
     T.ok(mb.button and mb.button.shown, "button shown outside combat")
     mb.button.shown = false
@@ -24,8 +24,8 @@ T.test("W-13: portal row SetEnabled defers in combat", function()
     local world = T.newWorld()
     local client = world:addClient("Mage", { class = "MAGE", faction = "Horde" })
     T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    local ui = client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    local ui = client.env.MuberX.UI
     ui:RefreshOfferRides()
     local entry = ui.portalRows[1]
     T.ok(entry and entry.check, "portal row check exists")

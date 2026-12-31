@@ -5,7 +5,7 @@ T.test("fresh database gets defaults", function()
     local world = T.newWorld()
     local client = world:addClient("Alice")
     T.settle(world)
-    local db = client.env.MuberDB
+    local db = client.env.MuberXDB
     T.eq(db.schemaVersion, 2)
     T.eq(db.defaultPrice, 1)
     T.eq(db.stats.driver.portals, 0) -- stats root
@@ -36,15 +36,15 @@ T.test("favorite records are sanitized on Initialize", function()
         },
     } })
     T.settle(world)
-    local db = client.env.MuberDB
-    local Util = client.env.Muber.Util
+    local db = client.env.MuberXDB
+    local Util = client.env.MuberX.Util
     T.ok(db.favorites[Util.NameKey("Bob Builder")], "a valid record survives")
     T.eq(db.favorites[Util.NameKey("Bob Builder")].note, "fast teleports",
         "the note is whitespace-collapsed")
     T.eq(db.favorites.nameless, nil, "a record without a usable name is dropped")
     T.eq(db.favorites.broken, nil, "a non-table record is dropped")
     T.eq(db.favorites.good, nil, "records live under the NameKey, not the save key")
-    T.eq(#db.favorites[Util.NameKey("Cara Cave")].note, client.env.Muber.Constants.NoteMaxChars,
+    T.eq(#db.favorites[Util.NameKey("Cara Cave")].note, client.env.MuberX.Constants.NoteMaxChars,
         "an over-long note is capped, not kept")
     T.clean(world)
 end)
@@ -63,11 +63,11 @@ T.test("favorites re-key by NameKey so duplicate saves merge", function()
         },
     } })
     T.settle(world)
-    local db = client.env.MuberDB
+    local db = client.env.MuberXDB
     local count = 0
     for _ in pairs(db.favorites) do count = count + 1 end
     T.eq(count, 1, "the two key shapes of one driver merge into a single record")
-    local record = db.favorites[client.env.Muber.Util.NameKey("Kara Stormwind")]
+    local record = db.favorites[client.env.MuberX.Util.NameKey("Kara Stormwind")]
     T.ok(record, "the merged record lives under the NameKey")
     T.eq(record.note, "old note", "the merged record keeps the non-empty note")
     T.clean(world)
@@ -81,7 +81,7 @@ T.test("login resets online and expires stale requests", function()
         outgoing = { { status = "Pending", driver = "Carol D" }, { status = "Declined", driver = "Erin F" } },
     } })
     T.settle(world)
-    local db = client.env.MuberDB
+    local db = client.env.MuberXDB
     T.eq(db.online, false) -- advertising always requires an explicit action after login
     T.eq(db.incoming[1].status, "Expired")
     T.eq(db.incoming[2].status, "Accepted") -- settled requests are kept
@@ -94,6 +94,6 @@ T.test("a decimal defaultPrice survives Initialize", function()
     local world = T.newWorld()
     local client = world:addClient("Alice", { db = { defaultPrice = 0.5 } })
     T.settle(world)
-    T.eq(client.env.MuberDB.defaultPrice, 0.5, "the sub-gold default is kept")
+    T.eq(client.env.MuberXDB.defaultPrice, 0.5, "the sub-gold default is kept")
     T.clean(world)
 end)

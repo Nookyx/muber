@@ -1,15 +1,15 @@
--- Muber constants and static data.
+-- MuberX constants and static data.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 local Constants = NS.Module("Core.Constants", {})
 NS.Constants = Constants
 
-NS.Version = "0.23.0-beta.7"
-NS.ProtocolVersion = "3" -- wire field-layout gate; Inbox drops version mismatches.
-NS.AddonMessagePrefix = "MUBER" -- Intentionally distinct from Wuber's WUBER prefix.
-NS.NetworkChannel = "MuberNet" -- Muber's own hidden channel; independent from WuberNet.
+NS.Version = "0.24.0-beta.1"
+NS.ProtocolVersion = "4" -- wire field-layout gate; Inbox drops version mismatches.
+NS.AddonMessagePrefix = "MUBERX" -- Intentionally distinct from Wuber's WUBER prefix.
+NS.NetworkChannel = "MuberXMesh" -- MuberX's own hidden channel; independent from WuberNet.
 NS.ListingTTL = 150
 NS.WhisperListingTTL = 660
 NS.HeartbeatSeconds = 60
@@ -80,7 +80,7 @@ NS.Network = {
     ProbeFreshGossip = 2 * 60 * 60,
     -- Runtime calibration of the not-found correlation. When a
     -- not-found-shaped line keeps arriving that matches no recent whisper
-    -- while Muber is actively probing, the correlation is flagged suspect:
+    -- while MuberX is actively probing, the correlation is flagged suspect:
     -- probe rounds pause for NotFoundSuspectPause and a warning prints.
     -- NotFoundSuspectStreak is the consecutive unmatched-line count that
     -- trips the flag; ProbeFlowWindow is how recent a probe must be for its
@@ -197,7 +197,7 @@ NS.RemoveAtlas = "uitools-icon-close"
 -- The bundled portal art, shared by the addon list (the TOC's
 -- IconTexture), the header icon, the Offer Rides tab icon and the
 -- minimap button.
-NS.HeaderIcon = "Interface\\AddOns\\Muber\\Media\\MuberPortal.tga"
+NS.HeaderIcon = "Interface\\AddOns\\MuberX\\Media\\MuberXPortal.tga"
 
 -- Main window tab icons, all texture paths. Offer Rides uses the bundled
 -- portal art, the same file as the header icon.
@@ -214,7 +214,7 @@ NS.TabIcons = {
 -- water is inv_drink_18 (FileDataID 132805). Both texture paths were verified
 -- present in the Forever interface files; UI-only art, the wire never reads
 -- them.
-NS.MuberEatsIcons = {
+NS.MuberXEatsIcons = {
     Food = "Interface\\Icons\\INV_Misc_Food_73CinnamonRoll",
     Water = "Interface\\Icons\\inv_drink_18",
 }
@@ -263,7 +263,7 @@ NS.StarAtlasUnlit = "auctionhouse-icon-favorite-off"
 
 -- The presence freshness window in seconds for UI state queries: a presence
 -- entry older than this reads as offline. Matches the sweep window in
--- Core.Net.Presence, which prunes on the same figure.
+-- Core.Mesh.Presence, which prunes on the same figure.
 NS.PresenceTTL = 15 * 60
 
 -- The presence state circles: the Blizzard friends-status atlases the Find
@@ -376,7 +376,7 @@ NS.Defaults = {
     -- bookings and confirmed earnings; the rider side tracks requests,
     -- acceptances and spend. Per-city rows are created on first use by
     -- Services.BumpStats and sanitized by Database.Initialize; the Stats tab
-    -- reads them. The reviews and muberEats counters are fed by the
+    -- reads them. The reviews and muberxXEats counters are fed by the
     -- Muber Eats and review flows.
     stats = {
         driver = {
@@ -385,14 +385,14 @@ NS.Defaults = {
             requestsReceived = 0, -- requests that became incoming records
             reviewsReceived = 0,  -- count of star reviews received
             reviewPoints = 0,     -- sum of the star ratings behind the count
-            muberEats = 0,        -- bookings that carried food/water
+            muberxXEats = 0,        -- bookings that carried food/water
             perCity = {},         -- { [code] = { portals, gold } }
         },
         rider = {
             requests = 0,         -- outgoing portal requests sent
             accepted = 0,         -- requests that reached Accepted
             gold = 0,             -- confirmed spend
-            muberEatsRequested = 0,
+            muberxXEatsRequested = 0,
             reviewsReceived = 0,  -- count of star reviews received
             reviewPoints = 0,     -- sum of the star ratings behind the count
             perCity = {},         -- { [code] = { requests, accepted, gold } }
@@ -405,7 +405,7 @@ NS.Defaults = {
     },
     -- Per-peer memory for the outdated-addon warning: peers heard
     -- running a newer version, as { [peerKey] = { version, at } } with `at`
-    -- on the epoch clock. Core.Net.VersionCheck prunes and refreshes it on
+    -- on the epoch clock. Core.Mesh.VersionCheck prunes and refreshes it on
     -- every Initialize and login scan; Database.Initialize drops corrupt
     -- records.
     versionNotified = {},
@@ -415,7 +415,7 @@ NS.Defaults = {
     -- the SOUNDKIT it plays, one of NS.RequestSounds; responseSound
     -- chimes for a rider when their request is accepted or declined,
     -- using acceptSoundKit and declineSoundKit; autoJoin gates the
-    -- automatic MuberNet join attempts (the manual Connect/Disconnect
+    -- automatic MuberXMesh join attempts (the manual Connect/Disconnect
     -- always work); showMinimap hides the minimap button while off;
     -- autoInvite gates the invite sent with an accept (a driver-only
     -- affordance; the manual Invite button on Accepted rows works
@@ -437,8 +437,8 @@ NS.Defaults = {
     },
     network = {
         enabled = true,     -- Network presence is independent of portal-service availability.
-        peers = {},       -- Direct Muber whisper contacts, saved between sessions.
-        direct = {},      -- Muber clients heard directly on MuberNet or by whisper.
+        peers = {},       -- Direct MuberX whisper contacts, saved between sessions.
+        direct = {},      -- MuberX clients heard directly on MuberXMesh or by whisper.
         candidates = {},  -- Gossip, helper and static seed suggestions; never trusted.
         offline = {},     -- Temporary not-found back-off; not a trust state.
         bounces = {},     -- consecutive not-found bounce counts per name key.
@@ -483,7 +483,7 @@ Constants.RequestSounds = NS.RequestSounds
 Constants.DefaultRequestSoundKit = NS.DefaultRequestSoundKit
 Constants.DefaultAcceptSoundKit = NS.DefaultAcceptSoundKit
 Constants.DefaultDeclineSoundKit = NS.DefaultDeclineSoundKit
-Constants.MuberEatsIcons = NS.MuberEatsIcons
+Constants.MuberXEatsIcons = NS.MuberXEatsIcons
 Constants.StarAtlasLit = NS.StarAtlasLit
 Constants.StarAtlasUnlit = NS.StarAtlasUnlit
 Constants.CoinIcon = NS.CoinIcon

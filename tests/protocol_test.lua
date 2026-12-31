@@ -2,7 +2,7 @@
 local T = ...
 
 local function protocol(client)
-    return client.env.Muber.Protocol
+    return client.env.MuberX.Protocol
 end
 
 T.test("encode and unpack round-trip", function()

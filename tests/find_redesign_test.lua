@@ -3,15 +3,15 @@
 local T = ...
 
 local function setup(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    return client.env.MuberX.UI
 end
 
 T.test("W-16: search narrows by name and zone, case-insensitively", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local ui = setup(client)
     NS.State.listings = {}
     local function add(name, zone, price)
@@ -29,7 +29,7 @@ T.test("W-16: search narrows by name and zone, case-insensitively", function()
     ui.findSearchQuery = "elwynn"
     ui:Refresh()
     T.eq(#ui.findVisible, 1, "search by zone leaves one driver")
-    T.eq(client.env.MuberDB.settings.findSearch, nil, "the search text is runtime-only, never saved")
+    T.eq(client.env.MuberXDB.settings.findSearch, nil, "the search text is runtime-only, never saved")
     T.clean(world)
 end)
 
@@ -37,7 +37,7 @@ T.test("W-16: price filter Any, Free, and ceilings use the cheapest offer", func
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local ui = setup(client)
     NS.State.listings = {}
     local function add(name, price)
@@ -46,13 +46,13 @@ T.test("W-16: price filter Any, Free, and ceilings use the cheapest offer", func
     add("Free Mage", 0)
     add("Cheap Mage", 1)
     add("Dear Mage", 5)
-    client.env.MuberDB.settings.findPriceFilter = "Free"
+    client.env.MuberXDB.settings.findPriceFilter = "Free"
     ui:Refresh()
     T.eq(#ui.findVisible, 1, "Free keeps only the free driver")
-    client.env.MuberDB.settings.findPriceFilter = "1"
+    client.env.MuberXDB.settings.findPriceFilter = "1"
     ui:Refresh()
     T.eq(#ui.findVisible, 2, "at most 1g keeps free and cheap")
-    client.env.MuberDB.settings.findPriceFilter = "Any"
+    client.env.MuberXDB.settings.findPriceFilter = "Any"
     ui:Refresh()
     T.eq(#ui.findVisible, 3, "Any keeps all")
     T.clean(world)
@@ -62,7 +62,7 @@ T.test("the selected driver line carries no usual price", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local ui = setup(client)
     NS.State.listings = {}
     local function add(name, price)

@@ -10,7 +10,7 @@ T.test("harness strictness: CreateTexture rejects a non-layer draw layer", funct
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = client.env.Muber.UI
+    local ui = client.env.MuberX.UI
     ui:Show()
     local ok, err = pcall(function()
         ui.frame:CreateTexture(nil, "PUSHED")
@@ -28,7 +28,7 @@ T.test("harness strictness: kind gates reject wrong-kind calls generally", funct
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = client.env.Muber.UI
+    local ui = client.env.MuberX.UI
     ui:Show()
     -- A Texture has no checkbox state, a Button has no atlas, an
     -- EditBox has no pushed texture: each must error like the client,
@@ -46,7 +46,7 @@ T.test("harness strictness: SetTextColor is FontString-only, not a Button method
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = client.env.Muber.UI
+    local ui = client.env.MuberX.UI
     ui:Show()
     local button = ui.tabs.requestRide.button
     local ok = pcall(function() button:SetTextColor(1, 1, 1) end)
@@ -71,7 +71,7 @@ T.test("harness strictness: combat lockdown rejects protected mutations, Hide ex
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = client.env.Muber.UI
+    local ui = client.env.MuberX.UI
     ui:Show()
     client.env.SetInCombatLockdownForTests(true)
     local frame = client.env.CreateFrame("Frame", nil, ui.frame)
@@ -93,7 +93,7 @@ T.test("harness strictness: CreateFontString rejects a non-layer draw layer", fu
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local ui = client.env.Muber.UI
+    local ui = client.env.MuberX.UI
     ui:Show()
     local ok, err = pcall(function()
         ui.frame:CreateFontString(nil, "PUSHED")

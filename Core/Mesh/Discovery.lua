@@ -2,15 +2,15 @@
 -- Known-peer rounds, direct sender tracking, bounded gossip and offline back-off.
 -- Only CHAT_MSG_ADDON's sender argument can create a directly heard peer.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-local Discovery = NS.Module("Core.Net.Discovery", { "Core.Constants", "Core.Util", "Core.Database", "Core.Protocol", "Core.Net.Transport", "Core.Net.Presence" }, { "UI.MainFrame", "Core.Net.NotFound" })
-NS.Net = NS.Net or {}
-NS.Net.Discovery = Discovery
+local Discovery = NS.Module("Core.Mesh.Discovery", { "Core.Constants", "Core.Util", "Core.Database", "Core.Protocol", "Core.Mesh.Transport", "Core.Mesh.Presence" }, { "UI.MainFrame", "Core.Mesh.NotFound" })
+NS.Mesh = NS.Mesh or {}
+NS.Mesh.Discovery = Discovery
 local UtilMod = NS.Mod("Core.Util")
 local ProtocolMod = NS.Mod("Core.Protocol")
-local TransportMod = NS.Mod("Core.Net.Transport")
+local TransportMod = NS.Mod("Core.Mesh.Transport")
 local ConstantsMod = NS.Mod("Core.Constants")
 
 local qHistory = {}
@@ -36,8 +36,8 @@ local function BestSource(sources, fallback)
 end
 
 local function NetworkTables()
-    MuberDB.network = MuberDB.network or {}
-    local network = MuberDB.network
+    MuberXDB.network = MuberXDB.network or {}
+    local network = MuberXDB.network
     network.peers = type(network.peers) == "table" and network.peers or {}
     network.direct = type(network.direct) == "table" and network.direct or {}
     network.candidates = type(network.candidates) == "table" and network.candidates or {}
@@ -50,8 +50,8 @@ end
 -- the escalating cooldown survives the offline record expiring or being
 -- cleaned. Entry shape: { n = consecutive bounces, at = last bounce time }.
 local function BounceTable()
-    MuberDB.network = MuberDB.network or {}
-    local network = MuberDB.network
+    MuberXDB.network = MuberXDB.network or {}
+    local network = MuberXDB.network
     network.bounces = type(network.bounces) == "table" and network.bounces or {}
     return network.bounces
 end
@@ -426,7 +426,7 @@ function Discovery.Probe(name, force, address, source)
         record.lastQueryAt = now
         record.tries = (record.tries or 0) + 1
         qHistory[#qHistory + 1] = now
-        NS.Mod("Core.Net.NotFound").ProbeSent(now) -- opens the flow window for the suspect streak.
+        NS.Mod("Core.Mesh.NotFound").ProbeSent(now) -- opens the flow window for the suspect streak.
     end
     return ok
 end
@@ -474,10 +474,10 @@ local function KnownForRound(scope)
 end
 
 function Discovery.WhisperRound(scope, force)
-    if not MuberDB or TransportMod.cantSend then return 0 end
+    if not MuberXDB or TransportMod.cantSend then return 0 end
     local now = Now()
     -- While the suspect flag is armed, automatic rounds pause and
-    -- send nothing; a forced scan (the player's own /muber scan) still
+    -- send nothing; a forced scan (the player's own /muberx scan) still
     -- answers. The check runs before lastRoundAt is set, so the first round
     -- after the pause fires immediately.
     if not force and NS.State and (NS.State.notFoundSuspectUntil or 0) > now then return 0 end
@@ -525,7 +525,7 @@ end
 
 local function GossipNames(exceptName)
     -- Gossip is built ONLY from names in direct, populated by the actual event
-    -- sender of a valid MUBER packet. Helper/seed/gossip suggestions never leak.
+    -- sender of a valid MUBERX packet. Helper/seed/gossip suggestions never leak.
     local _, direct = NetworkTables()
     local now, except, seen, entries = Now(), Key(exceptName), {}, {}
     for key, entry in pairs(direct) do
@@ -672,7 +672,7 @@ local function ExpireSilentCandidates(now)
 end
 
 function Discovery.Maintain()
-    if not MuberDB then return end
+    if not MuberXDB then return end
     local peers, direct, candidates, offline, drivers = SanitizeTables()
     PruneTable(peers, ConstantsMod.Network.MaxPeers, ConstantsMod.Network.PeerTTL, "seenAt")
     PruneTable(direct, ConstantsMod.Network.MaxDirect, ConstantsMod.Network.PeerTTL, "seenAt")
@@ -690,7 +690,7 @@ function Discovery.Maintain()
     ExpireSilentCandidates(now)
     if now - lastMaintainAt >= 15 then
         lastMaintainAt = now
-        local open = NS.Mod("Core.Net.Presence").IsEnabled()
+        local open = NS.Mod("Core.Mesh.Presence").IsEnabled()
         local interval = open and ConstantsMod.Network.MaintainOpenInterval or ConstantsMod.Network.MaintainClosedInterval
         if now - lastRoundAt >= interval then Discovery.WhisperRound(open and "full" or "core", false) end
     end

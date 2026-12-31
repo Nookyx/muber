@@ -1,4 +1,4 @@
--- Offer Rides tab tests: the offering toggle and state line, the Muber
+-- Offer Rides tab tests: the offering toggle and state line, the MuberX
 -- Eats offer rows, and the separation between the Find request row and
 -- the Offer Rides offer row. Price boxes live in
 -- ui_portals_pricing_test.lua, row and band layout in
@@ -11,8 +11,8 @@ local T, H = ...
 -- Own-faction portals in Constants order (Alliance: SW, IF, DN).
 local function ownPortals(client)
     local result = {}
-    for _, portal in ipairs(client.env.Muber.Portals) do
-        if portal.faction == client.env.Muber.Util.Faction() then result[#result + 1] = portal end
+    for _, portal in ipairs(client.env.MuberX.Portals) do
+        if portal.faction == client.env.MuberX.Util.Faction() then result[#result + 1] = portal end
     end
     return result
 end
@@ -41,13 +41,13 @@ T.test("the offering toggle flips the service state and its label", function()
     T.ok(ui.portalStateLabel.text:find("cc7777", 1, true),
         "NOT OFFERING uses the dusty rose: " .. ui.portalStateLabel.text)
     ui.onlineButton:RunScript("OnClick")
-    T.eq(client.env.MuberDB.online, true)
+    T.eq(client.env.MuberXDB.online, true)
     T.eq(ui.onlineButton.text, "Stop offering")
     T.ok(ui.portalStateLabel.text:find("OFFERING", 1, true) and not ui.portalStateLabel.text:find("NOT", 1, true),
         "state label switches to OFFERING: " .. ui.portalStateLabel.text)
     T.ok(ui.portalStateLabel.text:find("78c778", 1, true), "OFFERING uses the soft green")
     ui.onlineButton:RunScript("OnClick")
-    T.eq(client.env.MuberDB.online, false)
+    T.eq(client.env.MuberXDB.online, false)
     T.eq(ui.onlineButton.text, "Start offering")
     T.clean(world)
 end)
@@ -79,7 +79,7 @@ T.test("the state label hints at learned portals when none are known", function(
     T.ok(ui.onlineButton.alpha == nil or ui.onlineButton.alpha == 1,
         "the disabled button keeps the native grey-out, no alpha dimming")
     ui.onlineButton:RunScript("OnClick")
-    T.eq(client.env.MuberDB.online, false, "the disabled button refuses the click as defense")
+    T.eq(client.env.MuberXDB.online, false, "the disabled button refuses the click as defense")
     T.eq(ui.onlineButton.text, "Start offering", "the refused click leaves the label alone")
     T.clean(world)
 end)
@@ -115,8 +115,8 @@ T.test("Offer Rides Muber Eats rows offer food and water with a price", function
     -- default price (1g), so the "g" suffix stays and no FREE marker
     -- shows. A 0 eats default swaps in the green FREE marker.
     ui.offerFoodCheck:RunScript("OnClick")
-    T.eq(driver.env.MuberDB.offerFood, true, "checking offers food")
-    T.eq(driver.env.MuberDB.foodPrice, "", "an empty box stays empty and uses the default")
+    T.eq(driver.env.MuberXDB.offerFood, true, "checking offers food")
+    T.eq(driver.env.MuberXDB.foodPrice, "", "an empty box stays empty and uses the default")
     T.eq(ui.offerFoodCheck:GetChecked(), true, "the refresh re-syncs the check")
     T.eq(ui.foodFreeLabel.shown, false, "a default-priced offer shows no FREE marker")
     T.eq(ui.foodGLabel.shown, true, "the g suffix stays for a default-priced offer")
@@ -132,7 +132,7 @@ T.test("Offer Rides Muber Eats rows offer food and water with a price", function
     -- priced offer returns the "g" suffix.
     ui.foodEdit:SetText("5")
     ui.foodEdit:RunScript("OnEditFocusLost")
-    T.eq(driver.env.MuberDB.foodPrice, "5", "the typed price commits")
+    T.eq(driver.env.MuberXDB.foodPrice, "5", "the typed price commits")
     T.eq(ui.foodEdit.lastText, "5", "lastText stays in sync")
     T.eq(ui.foodFreeLabel.shown, false, "the FREE marker hides for a priced offer")
     T.eq(ui.foodGLabel.shown, true, "the g suffix returns for a priced offer")
@@ -141,23 +141,23 @@ T.test("Offer Rides Muber Eats rows offer food and water with a price", function
     -- restores it unchanged. The FREE marker only ever rides a standing
     -- offer, so it stays hidden while withdrawn.
     ui.offerFoodCheck:RunScript("OnClick")
-    T.eq(driver.env.MuberDB.offerFood, false, "unchecking withdraws the offer")
-    T.eq(driver.env.MuberDB.foodPrice, "5", "the price string survives")
+    T.eq(driver.env.MuberXDB.offerFood, false, "unchecking withdraws the offer")
+    T.eq(driver.env.MuberXDB.foodPrice, "5", "the price string survives")
     T.eq(ui.foodFreeLabel.shown, false, "the FREE marker hides with the withdrawn offer")
     ui.offerFoodCheck:RunScript("OnClick")
-    T.eq(driver.env.MuberDB.offerFood, true, "rechecking restores the offer")
-    T.eq(driver.env.MuberDB.foodPrice, "5", "the restored offer keeps its price")
+    T.eq(driver.env.MuberXDB.offerFood, true, "rechecking restores the offer")
+    T.eq(driver.env.MuberXDB.foodPrice, "5", "the restored offer keeps its price")
     T.eq(ui.foodFreeLabel.shown, false, "the restored priced offer shows no FREE marker")
 
     -- The water mirrors with its own switch and box.
     ui.offerWaterCheck:RunScript("OnClick")
-    T.eq(driver.env.MuberDB.offerWater, true, "checking offers water")
-    T.eq(driver.env.MuberDB.waterPrice, "", "an empty water box stays empty and uses the default")
+    T.eq(driver.env.MuberXDB.offerWater, true, "checking offers water")
+    T.eq(driver.env.MuberXDB.waterPrice, "", "an empty water box stays empty and uses the default")
     T.eq(ui.waterFreeLabel.shown, false, "a default-priced water offer shows no FREE marker")
     T.eq(ui.waterGLabel.shown, true, "the water g suffix stays for a default-priced offer")
     ui.waterEdit:SetText("2.5")
     ui.waterEdit:RunScript("OnEditFocusLost")
-    T.eq(driver.env.MuberDB.waterPrice, "2.5", "the raw price text stores")
+    T.eq(driver.env.MuberXDB.waterPrice, "2.5", "the raw price text stores")
     T.eq(ui.waterFreeLabel.shown, false, "the water FREE marker hides for a priced offer")
     T.clean(world)
 end)
@@ -191,7 +191,7 @@ T.test("the Find request row and the Offer Rides offer row own separate widgets"
     T.eq(ui.findWaterIcon.shown, false, "the Find water icon stays hidden with no selection")
 
     -- The show branch drives the Find widgets: a selected listing that offers
-    -- both muberEats shows the Find icons and price labels and leaves the
+    -- both muberxXEats shows the Find icons and price labels and leaves the
     -- offer row visible.
     H.injectListings(driver, { { name = "Mage One", prices = { SW = 5 }, food = "0", water = "2" } })
     ui:Refresh()

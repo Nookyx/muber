@@ -1,6 +1,6 @@
--- Offline harness for Muber's test suite.
+-- Offline harness for MuberX's test suite.
 --
--- Fakes the WoW Forever environment Muber actually touches: one client env per
+-- Fakes the WoW Forever environment MuberX actually touches: one client env per
 -- simulated player, frames and controls, a C_Timer pump, C_ChatInfo addon
 -- messages with validation and delivery, and the small channel API surface
 -- Transport uses. Nothing here talks to a real client or network.

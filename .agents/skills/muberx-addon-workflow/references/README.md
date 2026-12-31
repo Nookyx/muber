@@ -1,20 +1,20 @@
 # References
 
 External reference docs, copied verbatim. They are reading material, not
-Muber rules — `AGENTS.md` at the repository root remains the single source of
+MuberX rules — `AGENTS.md` at the repository root remains the single source of
 truth. Pointers from the steering files:
 
 - `taint-and-combat.md` — measured taint and combat-lockdown behavior on the
   live WoW Forever client; backs the lockdown deferral pattern in
-  `Core/Net/Transport.lua`.
+  `Core/Mesh/Transport.lua`.
 - `secret-values.md` — measured behavior of secret values (aura cooldowns,
   and friends); backs the "confirm before use" guard rule for modern APIs.
-- `review-checklist.md` — a pre-release review gate matching Muber's release
+- `review-checklist.md` — a pre-release review gate matching MuberX's release
   checklist.
 - `testing-gates.md` — offline gate methodology, including the `check_addon.py`
-  and `stub.lua` prior art for Muber's future `tools/check.lua` /
+  and `stub.lua` prior art for MuberX's future `tools/check.lua` /
   `tests/run.lua` harness. (Those two paths refer to the upstream repo, not
-  to Muber.)
+  to MuberX.)
 
 ## Attribution
 
@@ -47,6 +47,6 @@ Upstream is MIT-licensed:
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
 
-Muber itself is GPL-3.0-only (see the repository `LICENSE` and `NOTICE`); the
+MuberX itself is GPL-3.0-only (see the repository `LICENSE` and `NOTICE`); the
 MIT-licensed reference docs here remain documentation and are not linked into
 the addon at runtime.

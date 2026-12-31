@@ -15,7 +15,7 @@ T.test("the rate label names the seeded accepted driver", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.Muber.Seed.Apply()
+    client.env.MuberX.Seed.Apply()
     T.eq(ui.rateLabel.text, "Rate Vyr Keth:", "the label names the latest accepted driver")
     T.clean(world)
 end)
@@ -25,7 +25,7 @@ T.test("with several accepted rides the label names the newest unrated one, then
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.MuberDB.outgoing = {
+    client.env.MuberXDB.outgoing = {
         ride("Test A", "Accepted"),
         ride("Test B", "Accepted"),
     }
@@ -33,7 +33,7 @@ T.test("with several accepted rides the label names the newest unrated one, then
     T.eq(ui.rateLabel.text, "Rate Test A:", "the newest unrated ride leads")
     ui.rateStars[4]:RunScript("OnClick")
     T.settle(world)
-    T.eq(client.env.MuberDB.outgoing[1].reviewed, true, "the newest ride is rated first")
+    T.eq(client.env.MuberXDB.outgoing[1].reviewed, true, "the newest ride is rated first")
     T.eq(ui.rateLabel.text, "Rate Test B:", "the label advances to the next unrated ride")
     T.ok(ui.rateStars[1].shown, "the stars stay up for the next ride")
     T.clean(world)
@@ -44,7 +44,7 @@ T.test("a newer pending ride does not hide which accepted ride is rateable", fun
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.MuberDB.outgoing = {
+    client.env.MuberXDB.outgoing = {
         ride("Test Pending", "Pending"),
         ride("Test Accepted", "Accepted"),
     }
@@ -59,7 +59,7 @@ T.test("a newer request hides a rated older ride: the Rated state describes the 
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.MuberDB.outgoing = {
+    client.env.MuberXDB.outgoing = {
         ride("Test Pending", "Pending"),
         ride("Test Rated", "Accepted", true, 3),
     }
@@ -75,7 +75,7 @@ T.test("a declined latest ride hides a rated older ride too", function()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.MuberDB.outgoing = {
+    client.env.MuberXDB.outgoing = {
         ride("Test Declined", "Declined"),
         ride("Test Rated", "Accepted", true, 4),
     }

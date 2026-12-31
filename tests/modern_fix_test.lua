@@ -12,8 +12,8 @@ local function openModern(world, name, opts)
     opts.db.settings.appearance = "Modern"
     local client = world:addClient(name or "Solo", opts)
     T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    return client, client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    return client, client.env.MuberX.UI
 end
 
 T.test("Modern buttons color their text by contrast against the dimmed fill", function()
@@ -28,7 +28,7 @@ end)
 T.test("Modern tab and pill text use TextPrimary", function()
     local world = T.newWorld()
     local client, ui = openModern(world, "Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
-    local primary = client.env.Muber.Theme.TextPrimary()
+    local primary = client.env.MuberX.Theme.TextPrimary()
     T.eq(ui.tabs.requestRide.button.labelText.textColor[1], primary[1], "tab label uses TextPrimary")
     T.eq(ui.statusPillText.textColor[1], primary[1], "status pill text uses TextPrimary")
     T.clean(world)

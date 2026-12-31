@@ -1,17 +1,17 @@
 -- Net.Bootstrap
--- Muber-owned seed and helper-list bootstrap. No Wuber names or privilege data.
+-- MuberX-owned seed and helper-list bootstrap. No Wuber names or privilege data.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-local Bootstrap = NS.Module("Core.Net.Bootstrap", { "Core.Constants", "Core.Util", "Core.Net.Discovery" })
-NS.Net = NS.Net or {}
-NS.Net.Bootstrap = Bootstrap
+local Bootstrap = NS.Module("Core.Mesh.Bootstrap", { "Core.Constants", "Core.Util", "Core.Mesh.Discovery" })
+NS.Mesh = NS.Mesh or {}
+NS.Mesh.Bootstrap = Bootstrap
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
-local DiscoveryMod = NS.Mod("Core.Net.Discovery")
+local DiscoveryMod = NS.Mod("Core.Mesh.Discovery")
 
--- These lists are intentionally empty until Muber volunteers are verified and
+-- These lists are intentionally empty until MuberX volunteers are verified and
 -- added by a maintainer. A seed is only a whisper candidate, never a trusted peer.
 local STATIC_SEEDS = {
     Alliance = {},
@@ -55,9 +55,9 @@ function Bootstrap.Initialize()
         if add(name, "SEED") then seedCount = seedCount + 1 end
     end
 
-    -- Optional seed registry is Muber-owned and grants no privileges. The
-    -- candidate must answer a MUBER whisper before it becomes a verified peer.
-    local seedNames, seedMade = ValidHelperData(rawget(_G, "MuberSeedData"), faction, ruleset, now)
+    -- Optional seed registry is MuberX-owned and grants no privileges. The
+    -- candidate must answer a MUBERX whisper before it becomes a verified peer.
+    local seedNames, seedMade = ValidHelperData(rawget(_G, "MuberXSeedData"), faction, ruleset, now)
     if seedNames then
         local seedLimit = math.min(#seedNames, ConstantsMod.Network.HelperSeedLimit)
         for index = 1, seedLimit do
@@ -67,7 +67,7 @@ function Bootstrap.Initialize()
     end
 
     -- Optional helper list uses the same bounded schema and trust boundary.
-    local helperNames, helperMade = ValidHelperData(rawget(_G, "MuberHelperData"), faction, ruleset, now)
+    local helperNames, helperMade = ValidHelperData(rawget(_G, "MuberXHelperData"), faction, ruleset, now)
     if helperNames then
         local helperLimit = math.min(#helperNames, ConstantsMod.Network.HelperSeedLimit)
         for index = 1, helperLimit do

@@ -10,7 +10,7 @@ T.test("a database without stats initializes to zeroed stats", function()
     local client = world:addClient("Solo", { db = { online = true } })
     T.settle(world)
 
-    local stats = client.env.MuberDB.stats
+    local stats = client.env.MuberXDB.stats
     T.ok(stats, "the stats root exists after initialization")
     T.eq(stats.driver.portals, 0, "driver counters start at zero")
     T.eq(stats.driver.gold, 0)
@@ -31,7 +31,7 @@ T.test("corrupt stats counters and unknown per-city codes are cleaned", function
     } })
     T.settle(world)
 
-    local stats = client.env.MuberDB.stats
+    local stats = client.env.MuberXDB.stats
     T.eq(stats.driver.portals, 0, "a non-numeric counter falls back to zero")
     T.eq(stats.driver.gold, 0, "a negative counter falls back to zero")
     T.eq(stats.driver.perCity.SW.portals, 0, "a corrupt per-city counter falls back to zero")
@@ -46,11 +46,11 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
     local client = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS, db = {
         stats = {
             driver = {
-                portals = 3, gold = 2.5, requestsReceived = 4, reviewsReceived = 2, reviewPoints = 7, muberEats = 1,
+                portals = 3, gold = 2.5, requestsReceived = 4, reviewsReceived = 2, reviewPoints = 7, muberxXEats = 1,
                 perCity = { SW = { portals = 2, gold = 2 }, IF = { portals = 1, gold = 0.5 } },
             },
             rider = {
-                requests = 5, accepted = 3, gold = 4, muberEatsRequested = 2,
+                requests = 5, accepted = 3, gold = 4, muberxXEatsRequested = 2,
                 perCity = { SW = { requests = 4, accepted = 2, gold = 3 } },
             },
         },
@@ -88,39 +88,39 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
 
     local driverText = statsText("driver")
     T.ok(driverText:find("Rides given: 3", 1, true), driverText)
-    T.ok(driverText:find("Gold earned: " .. client.env.Muber.Constants.GoldCode .. "2.50g", 1, true),
+    T.ok(driverText:find("Gold earned: " .. client.env.MuberX.Constants.GoldCode .. "2.50g", 1, true),
         "the earned amount rides in the shared gold: " .. driverText)
-    T.ok(driverText:find("Average gold earned per ride: " .. client.env.Muber.Constants.GoldCode .. "0.83g", 1, true),
+    T.ok(driverText:find("Average gold earned per ride: " .. client.env.MuberX.Constants.GoldCode .. "0.83g", 1, true),
         "the driver average is confirmed gold over rides given: " .. driverText)
     T.ok(driverText:find("Reviews received: 2 (avg 3.5/5)", 1, true), driverText)
     T.ok(driverText:find("Muber Eats served: 1", 1, true), driverText)
     T.ok(driverText:find("Requests received: 4", 1, true), driverText)
     T.ok(driverText:find("Request acceptance rate: 75%", 1, true), driverText)
     T.ok(driverText:find("Per city:", 1, true), driverText)
-    T.ok(driverText:find("Stormwind: 2 portals, " .. client.env.Muber.Constants.GoldCode .. "2g", 1, true),
+    T.ok(driverText:find("Stormwind: 2 portals, " .. client.env.MuberX.Constants.GoldCode .. "2g", 1, true),
         "the per-city gold tail rides in the shared gold")
-    T.ok(driverText:find("Ironforge: 1 portal, " .. client.env.Muber.Constants.GoldCode .. "0.50g", 1, true),
+    T.ok(driverText:find("Ironforge: 1 portal, " .. client.env.MuberX.Constants.GoldCode .. "0.50g", 1, true),
         driverText)
     -- the city table lists every own-faction city, always, so a
     -- city without data still shows its zero row.
-    T.ok(driverText:find("Darnassus: 0 portals, " .. client.env.Muber.Constants.GoldCode .. "0g", 1, true),
+    T.ok(driverText:find("Darnassus: 0 portals, " .. client.env.MuberX.Constants.GoldCode .. "0g", 1, true),
         driverText)
     T.ok(not driverText:find("As a Driver", 1, true), "the side title is no longer a pool row")
 
     local riderText = statsText("rider")
     T.ok(riderText:find("Rides taken: 3", 1, true), riderText)
-    T.ok(riderText:find("Gold spent: " .. client.env.Muber.Constants.GoldCode .. "4g", 1, true),
+    T.ok(riderText:find("Gold spent: " .. client.env.MuberX.Constants.GoldCode .. "4g", 1, true),
         "the spent amount rides in the shared gold: " .. riderText)
-    T.ok(riderText:find("Average gold spent per ride: " .. client.env.Muber.Constants.GoldCode .. "1.33g", 1, true),
+    T.ok(riderText:find("Average gold spent per ride: " .. client.env.MuberX.Constants.GoldCode .. "1.33g", 1, true),
         "the rider average is confirmed gold over rides taken: " .. riderText)
     T.ok(riderText:find("Reviews received: 0", 1, true), riderText)
     T.ok(riderText:find("Muber Eats requested: 2", 1, true), riderText)
     T.ok(riderText:find("Requests sent: 5", 1, true), riderText)
     T.ok(riderText:find("Request acceptance rate: 60%", 1, true), riderText)
     T.ok(riderText:find("Per city:", 1, true), riderText)
-    T.ok(riderText:find("Stormwind: 4 requests, 2 accepted, " .. client.env.Muber.Constants.GoldCode .. "3g", 1, true),
+    T.ok(riderText:find("Stormwind: 4 requests, 2 accepted, " .. client.env.MuberX.Constants.GoldCode .. "3g", 1, true),
         riderText)
-    T.ok(riderText:find("Ironforge: 0 requests, 0 accepted, " .. client.env.Muber.Constants.GoldCode .. "0g", 1, true),
+    T.ok(riderText:find("Ironforge: 0 requests, 0 accepted, " .. client.env.MuberX.Constants.GoldCode .. "0g", 1, true),
         riderText)
     T.ok(not riderText:find("As a Rider", 1, true), "the rider title is no longer a pool row")
 
@@ -131,7 +131,7 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
     -- star), 5 Muber Eats (conjured food), 6 requests (sealed
     -- letter), 7 acceptance rate (note). Then the subheader and
     -- the city rows.
-    local Icons = client.env.Muber.Constants
+    local Icons = client.env.MuberX.Constants
     T.eq(ui.statsIcons.driver[1].texture, Icons.HeaderIcon,
         "the driver rides row carries the bundled portal art")
     T.eq(ui.statsIcons.driver[1].atlas, nil, "the rides row draws no atlas")
@@ -140,7 +140,7 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
     T.eq(ui.statsIcons.driver[3].texture, Icons.Coin01Icon, "the average-gold row carries the coin_01 icon")
     T.eq(ui.statsIcons.driver[4].atlas, Icons.StarAtlasLit, "the reviews row carries the lit Auction House star")
     T.eq(ui.statsIcons.driver[4].texture, nil, "the reviews row draws no texture")
-    T.eq(ui.statsIcons.driver[5].texture, Icons.MuberEatsIcons.Food,
+    T.eq(ui.statsIcons.driver[5].texture, Icons.MuberXEatsIcons.Food,
         "the Muber Eats row carries the conjured-food icon")
     T.eq(ui.statsIcons.driver[6].texture, Icons.RequestIcon, "the requests row carries the sealed-letter icon")
     T.eq(ui.statsIcons.driver[7].texture, Icons.Note01Icon, "the acceptance-rate row carries the note_01 icon")
@@ -158,7 +158,7 @@ T.test("the stats tab renders driver and rider tables from the counters (/)", fu
     T.eq(ui.statsIcons.rider[3].texture, Icons.Coin01Icon, "the average-gold row carries the coin_01 icon")
     T.eq(ui.statsIcons.rider[4].atlas, Icons.StarAtlasLit, "the rider reviews row carries the lit Auction House star")
     T.eq(ui.statsIcons.rider[4].texture, nil, "the rider reviews row draws no texture")
-    T.eq(ui.statsIcons.rider[5].texture, Icons.MuberEatsIcons.Food,
+    T.eq(ui.statsIcons.rider[5].texture, Icons.MuberXEatsIcons.Food,
         "the rider Muber Eats row carries the conjured-food icon")
     T.eq(ui.statsIcons.rider[6].texture, Icons.RequestIcon, "the requests row carries the sealed-letter icon")
     T.eq(ui.statsIcons.rider[7].texture, Icons.Note01Icon, "the acceptance-rate row carries the note_01 icon")
@@ -193,7 +193,7 @@ T.test(" v2: the city table is faction-specific", function()
     end
 
     local driverText = statsText("driver")
-    local gold = client.env.Muber.Constants.GoldCode
+    local gold = client.env.MuberX.Constants.GoldCode
     T.ok(driverText:find("Orgrimmar: 2 portals, " .. gold .. "2g", 1, true), driverText)
     T.ok(driverText:find("Undercity: 0 portals, " .. gold .. "0g", 1, true), driverText)
     T.ok(driverText:find("Thunder Bluff: 0 portals, " .. gold .. "0g", 1, true), driverText)
@@ -209,7 +209,7 @@ T.test(" v2: the city table is faction-specific", function()
 
     -- The bundled portal art fronts the rides row for both factions,
     -- matching the rider column's rides row.
-    T.eq(ui.statsIcons.driver[1].texture, client.env.Muber.Constants.HeaderIcon,
+    T.eq(ui.statsIcons.driver[1].texture, client.env.MuberX.Constants.HeaderIcon,
         "the bundled portal art fronts the rides row")
     T.clean(world)
 end)
@@ -266,7 +266,7 @@ T.test("F9: Stats shows average gold per ride on both sides and the request acce
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local db = client.env.MuberDB
+    local db = client.env.MuberXDB
     db.stats.driver.portals = 4
     db.stats.driver.gold = 10
     db.stats.rider.requests = 4
@@ -306,12 +306,12 @@ T.test("derived rows stay on their matched rows with no rides or requests", func
     T.clean(world)
 end)
 
-T.test("Stats shows ride history but no On Muber directory entries", function()
+T.test("Stats shows ride history but no On MuberX directory entries", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local NS = client.env.Muber
-    local db = client.env.MuberDB
+    local NS = client.env.MuberX
+    local db = client.env.MuberXDB
     NS.State.presence = { seedmage1 = { name = "Seed Mage 1", zone = "Thunder Bluff", level = 60, seen = NS.Util.Now() } }
     db.outgoing = { { driver = "Seed Mage 2", portalCode = "UC", price = 3, status = "Accepted", created = NS.Util.Now() } }
     local ui = H.openWindow(client)
@@ -322,7 +322,7 @@ T.test("Stats shows ride history but no On Muber directory entries", function()
         if label.shown then joined = joined .. "\n" .. label.text end
     end
     T.ok(joined:find("Ride: Seed Mage 2", 1, true), "ride history still renders")
-    T.ok(not joined:find("On Muber", 1, true), "no On Muber directory entries render")
+    T.ok(not joined:find("On MuberX", 1, true), "no On MuberX directory entries render")
     T.clean(world)
 end)
 
@@ -330,9 +330,9 @@ T.test("a non-driver sees no driver column and a full-width rider column", funct
     local world = T.newWorld()
     local client = world:addClient("G", { class = "Warrior", faction = "Alliance", db = {
         stats = {
-            driver = { portals = 9, gold = 9, reviewsReceived = 9, reviewPoints = 45, muberEats = 9 },
+            driver = { portals = 9, gold = 9, reviewsReceived = 9, reviewPoints = 45, muberxXEats = 9 },
             rider = {
-                requests = 5, accepted = 3, gold = 4, muberEatsRequested = 2,
+                requests = 5, accepted = 3, gold = 4, muberxXEatsRequested = 2,
                 perCity = { SW = { requests = 4, accepted = 2, gold = 3 } },
             },
         },
@@ -340,7 +340,7 @@ T.test("a non-driver sees no driver column and a full-width rider column", funct
     T.settle(world)
     local ok, today = pcall(os.date, "%Y-%m-%d")
     if ok then
-        client.env.MuberDB.statsByDay = { [today] = {
+        client.env.MuberXDB.statsByDay = { [today] = {
             ["driver.portals"] = 3, ["driver.gold"] = 7, ["rider.requests"] = 2 } }
     end
     local ui = H.openWindow(client)
@@ -401,7 +401,7 @@ T.test("a driver who has never driven still sees the zeroed driver column", func
     T.settle(world)
     local ok, today = pcall(os.date, "%Y-%m-%d")
     if ok then
-        client.env.MuberDB.statsByDay = { [today] = {
+        client.env.MuberXDB.statsByDay = { [today] = {
             ["driver.portals"] = 0, ["driver.gold"] = 0, ["rider.requests"] = 0 } }
     end
     local ui = H.openWindow(client)

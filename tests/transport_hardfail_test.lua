@@ -4,21 +4,21 @@
 local T = ...
 
 local function sendWhisper(client, kind)
-    return client.env.Muber.Transport.SendWhisper("Test B", { kind, "1", "SW" }, "test:" .. kind .. ":" .. tostring(math.random()))
+    return client.env.MuberX.Transport.SendWhisper("Test B", { kind, "1", "SW" }, "test:" .. kind .. ":" .. tostring(math.random()))
 end
 
 T.test("W-04: three unhandled failures inside 60 seconds trip listen-only", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    T.eq(client.env.Muber.Transport.hardFails, 0, "healthy login traffic leaves no failures")
+    T.eq(client.env.MuberX.Transport.hardFails, 0, "healthy login traffic leaves no failures")
     client.env.SetSendResultForTests(9)
     sendWhisper(client, "H")
     sendWhisper(client, "H")
-    T.ok(not client.env.Muber.Transport.cantSend, "two failures do not trip")
+    T.ok(not client.env.MuberX.Transport.cantSend, "two failures do not trip")
     sendWhisper(client, "H")
-    T.ok(client.env.Muber.Transport.cantSend, "three failures trip listen-only")
-    T.eq(client.env.Muber.Transport.hardFails, 3, "window count is three")
+    T.ok(client.env.MuberX.Transport.cantSend, "three failures trip listen-only")
+    T.eq(client.env.MuberX.Transport.hardFails, 3, "window count is three")
     T.clean(world)
 end)
 
@@ -27,8 +27,8 @@ T.test("W-04: result 12 (TargetOffline) never counts as a hard failure", functio
     local client = world:addClient("Solo", { sendResult = 12 })
     T.settle(world)
     for _ = 1, 5 do sendWhisper(client, "R") end
-    T.ok(not client.env.Muber.Transport.cantSend, "TargetOffline is a route result, not an account failure")
-    T.eq(client.env.Muber.Transport.hardFails, 0, "no hard failures recorded")
+    T.ok(not client.env.MuberX.Transport.cantSend, "TargetOffline is a route result, not an account failure")
+    T.eq(client.env.MuberX.Transport.hardFails, 0, "no hard failures recorded")
     T.clean(world)
 end)
 
@@ -36,7 +36,7 @@ T.test("W-04: on cantSend the flush drops only priority 3 background traffic", f
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local transport = client.env.Muber.Transport
+    local transport = client.env.MuberX.Transport
     -- Trip listen-only, then simulate the probe coming due.
     client.env.SetSendResultForTests(9)
     sendWhisper(client, "H")

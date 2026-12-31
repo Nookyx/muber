@@ -17,16 +17,16 @@ H.ALLIANCE_MAGE_SPELLS = { 10059, 11416, 11419 } -- Portal: SW, IF, DN
 
 -- Open the main window for an already-created client.
 function H.openWindow(client)
-    client.env.SlashCmdList.MUBER("")
-    return client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    return client.env.MuberX.UI
 end
 
 -- Create a client, settle, and open its window.
 function H.openWindowClient(world, name, opts)
     local client = world:addClient(name or "Solo", opts or {})
     H.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    return client, client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    return client, client.env.MuberX.UI
 end
 
 -- Create a client with a saved appearance, settle, and open its
@@ -38,8 +38,8 @@ function H.openAppearance(world, appearance, opts)
     opts.db.settings.appearance = appearance
     local client = world:addClient("Solo", opts)
     H.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    return client, client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    return client, client.env.MuberX.UI
 end
 
 -- Inject listings directly (the beacon path is covered by the
@@ -47,7 +47,7 @@ end
 -- scenario starts clean; each needs a fresh `seen` so TTL
 -- pruning keeps them.
 function H.injectListings(client, listings)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local Util = NS.Util
     NS.State.listings = {}
     for _, listing in ipairs(listings) do
@@ -63,11 +63,11 @@ end
 -- Seed two accepted incoming bookings at the given price, ready
 -- for the money-watch payment matching tests.
 function H.seedBooking(client, price)
-    client.env.MuberDB.incoming = {
+    client.env.MuberXDB.incoming = {
         { rider = "Rider One", portalCode = "SW", price = price, status = "Accepted" },
         { rider = "Rider Two", portalCode = "IF", price = 5, status = "Accepted" },
     }
-    client.env.Muber.Services.WatchMoneyReset()
+    client.env.MuberX.Services.WatchMoneyReset()
 end
 
 return H

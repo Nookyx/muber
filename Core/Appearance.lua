@@ -5,8 +5,8 @@
 -- and the saved choice is sanitized by Database.Initialize against
 -- Names() the same way the theme is.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 local Appearance = NS.Module("Core.Appearance", { "Core.Constants" })
 NS.Appearance = Appearance
@@ -35,7 +35,7 @@ function Appearance.Get(name)
 end
 
 function Appearance.Current()
-    local saved = MuberDB and MuberDB.settings and MuberDB.settings.appearance
+    local saved = MuberXDB and MuberXDB.settings and MuberXDB.settings.appearance
     return Appearance.Get(saved)
 end
 
@@ -57,7 +57,7 @@ function Appearance.ClassicBackgroundNames()
 end
 
 function Appearance.ClassicBackground()
-    local saved = MuberDB and MuberDB.settings and MuberDB.settings.classicBackground
+    local saved = MuberXDB and MuberXDB.settings and MuberXDB.settings.classicBackground
     for _, name in ipairs(ClassicBackgrounds) do
         if name == saved then return name end
     end

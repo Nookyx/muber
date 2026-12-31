@@ -1,13 +1,13 @@
 -- Minimap button: a toggle for the main window. Created on PLAYER_LOGIN and
 -- draggable; the position is a per-character angle in degrees around the
--- minimap edge (0 = east, 90 = up), saved in MuberDB.minimap. Muber always
+-- minimap edge (0 = east, 90 = up), saved in MuberXDB.minimap. MuberX always
 -- draws and drags its own button and never depends on LibStub/LibDBIcon or any
 -- other addon (hard rule 3: dependency-free); the FDJ background/icon/ring
 -- composition, the LibDBIcon-style press shrink, glow and placement recipes
 -- below mirror the shipped addons by reference only, nothing is loaded.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 local MinimapButton = NS.Module("UI.MinimapButton", { "Core.Constants", "Core.Util", "UI.MainFrame" })
 NS.MinimapButton = MinimapButton
@@ -31,10 +31,10 @@ end
 
 local function ShowTooltip(button)
     GameTooltip:SetOwner(button, "ANCHOR_LEFT")
-    GameTooltip:SetText("Muber - Mage Uber", 1, 1, 1, 1, true)
-    GameTooltip:AddLine(MuberDB and MuberDB.online and "Offering portals - click to open" or "Not offering - click to open", 0.8, 0.8, 0.8, 1)
+    GameTooltip:SetText("MuberX - Mage Uber", 1, 1, 1, 1, true)
+    GameTooltip:AddLine(MuberXDB and MuberXDB.online and "Offering portals - click to open" or "Not offering - click to open", 0.8, 0.8, 0.8, 1)
     local pending, accepted = 0, 0
-    for _, request in ipairs(MuberDB and MuberDB.outgoing or {}) do
+    for _, request in ipairs(MuberXDB and MuberXDB.outgoing or {}) do
         if request.status == "Pending" or request.status == "Queued" then
             pending = pending + 1
         elseif request.status == "Accepted" then
@@ -55,7 +55,7 @@ end
 -- or Completed). Both badges draw at their badge size, never at
 -- either atlas's natural size, which would cover the button and
 -- leak past the ring; the checkmark anchors 2px left of center
--- for optical centering, the clock stays centered. The state is derived from MuberDB.outgoing on every
+-- for optical centering, the clock stays centered. The state is derived from MuberXDB.outgoing on every
 -- Refresh, so a completion or cancel clears the badge with no extra
 -- bookkeeping. Refresh runs from UI:Refresh before its lockdown
 -- deferral, so the badge mutation gates on CanMutateUI and defers
@@ -64,7 +64,7 @@ function MinimapButton:Refresh()
     local badge = self.badge
     if not badge then return end
     local pending, accepted = false, false
-    for _, request in ipairs(MuberDB and MuberDB.outgoing or {}) do
+    for _, request in ipairs(MuberXDB and MuberXDB.outgoing or {}) do
         if request.status == "Pending" or request.status == "Queued" then
             pending = true
         elseif request.status == "Accepted" then
@@ -108,14 +108,14 @@ end
 -- The saved angle in degrees, normalized into [0, 360). Corrupt or missing
 -- values fall back to the default.
 function MinimapButton:SavedAngle()
-    local db = MuberDB and MuberDB.minimap
+    local db = MuberXDB and MuberXDB.minimap
     local angle = db and UtilMod.Num(db.minimapPos, 0, 360)
     return angle and (angle % 360) or layout.DefaultAngle
 end
 
 -- The press shrink, LibDBIcon-1.0's held-button behavior (its
 -- UpdateCoord draws an inset coord region at idle and the raw region while
--- held, so the held icon renders slightly smaller). Muber's icon is drawn
+-- held, so the held icon renders slightly smaller). MuberX's icon is drawn
 -- with SetTexture, which fills the texture with the whole image and
 -- leaves no room to zoom back out, so the same visible effect comes from the
 -- texture size: layout.IconSize at idle, layout.PressedIconSize while held.
@@ -170,18 +170,18 @@ end
 -- return it, or nil when the angle cannot be computed.
 local function SaveCursorAngle()
     local angle = MinimapButton:CursorAngle()
-    if angle and MuberDB and MuberDB.minimap then
-        MuberDB.minimap.minimapPos = angle
+    if angle and MuberXDB and MuberXDB.minimap then
+        MuberXDB.minimap.minimapPos = angle
     end
     return angle
 end
 
--- Restore the default angle (the /muber minimap reset command): the DB is
+-- Restore the default angle (the /muberx minimap reset command): the DB is
 -- written first, then the own button is re-anchored (gated on CanMutateUI
 -- because SetPoint is lockdown-sensitive, rule 6).
 function MinimapButton:ResetPosition()
-    if MuberDB and MuberDB.minimap then
-        MuberDB.minimap.minimapPos = layout.DefaultAngle
+    if MuberXDB and MuberXDB.minimap then
+        MuberXDB.minimap.minimapPos = layout.DefaultAngle
     end
     if self.button and UtilMod.CanMutateUI() then
         self:ApplyPosition(layout.DefaultAngle)
@@ -195,7 +195,7 @@ end
 -- other UI change here. Hiding never destroys the frame: the saved drag
 -- angle survives, and showing again restores the button as it was.
 function MinimapButton:UpdateVisibility()
-    local settings = MuberDB and MuberDB.settings
+    local settings = MuberXDB and MuberXDB.settings
     local show = not settings or settings.showMinimap ~= false
     if not show then
         if self.button and UtilMod.CanMutateUI() then self.button:Hide() end
@@ -214,7 +214,7 @@ function MinimapButton:Ensure()
     -- MinimapButtonButton) only list minimap buttons whose frame has a name;
     -- an unnamed frame is invisible to them. The name is a plain string
     -- argument, not a Lua global.
-    local button = CreateFrame("Button", "MuberMinimapButton", Minimap)
+    local button = CreateFrame("Button", "MuberXMinimapButton", Minimap)
     -- 31x31, the ForeverDungeonJournal button size; the copied ring
     -- offsets below are tuned for it.
     button:SetSize(31, 31)
@@ -265,7 +265,7 @@ function MinimapButton:Ensure()
     -- the hole, so the x offset is -2, which centers the hole to within
     -- 0.2px. The ring inherits the button's strata and is not itself
     -- clickable.
-    local border = button:CreateTexture("MuberMinimapBorder", "OVERLAY")
+    local border = button:CreateTexture("MuberXMinimapBorder", "OVERLAY")
     border:SetSize(54, 54)
     border:SetPoint("TOPLEFT", button, "TOPLEFT", -2, 1)
     border:SetTexture(136430)

@@ -1,9 +1,9 @@
 ---
-name: "muber-issues"
+name: "muberx-issues"
 description: "Use when the user files an issue (new feature, bug, or design question) or follows up on one: assigning MUB ticket ids, maintaining the docs/specs/ISSUES.md tracker, writing analysis specs, and closing issues on user confirmation."
 ---
 
-# Muber issue workflow
+# MuberX issue workflow
 
 The method for issues: features, bugs, and design questions the user files.
 The overview lives in `docs/specs/README.md`; the code rules live in
@@ -55,7 +55,7 @@ The overview lives in `docs/specs/README.md`; the code rules live in
   `CHANGELOG.md` or `KNOWLEDGE.md`. For a spec-less issue the row carries
   the minimum design facts needed to confirm the fix in game (for example
   the user-visible whisper text), not the implementation narrative.
-- Fixes follow the `muber-addon-workflow` skill: a failing test first for
+- Fixes follow the `muberx-addon-workflow` skill: a failing test first for
   bugs, both gates green before the row moves on.
 
 ## 2. Analysis specs
@@ -79,7 +79,7 @@ The overview lives in `docs/specs/README.md`; the code rules live in
   confirmed, design (decided, or options with a recommendation and a rate),
   test plan, gates. When a debug trigger applies (see `AGENTS.md`
   §Diagnostics upkeep and housekeeping), the spec also carries a debug
-  plan: what `/muber debug` will show, plus any housekeeping for lines
+  plan: what `/muberx debug` will show, plus any housekeeping for lines
   whose feature is removed or changed. No trigger means no debug plan:
   no line is the default. Implementation must not require re-analyzing
   the project.
@@ -111,7 +111,7 @@ The overview lives in `docs/specs/README.md`; the code rules live in
   5. Delete the ticket's proof rows from the live `docs/VERIFICATION.md`
      (and the whole checklist section when its last unchecked row is
      resolved; section deletion follows the all-checked rule in
-     `muber-playtest` §5 and `tools/check.lua` check 16, and does not
+     `muberx-playtest` §5 and `tools/check.lua` check 16, and does not
      itself close the ticket).
      Do not write history files: git history retains the deleted text,
      the results table records the session outcome, and durable

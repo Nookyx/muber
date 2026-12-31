@@ -1,8 +1,8 @@
-# Muber issue workflow
+# MuberX issue workflow
 
 Overview of how issues (new features, bugs, and design questions) are
-handled. The full method is the `muber-issues` agent skill
-(`.agents/skills/muber-issues/SKILL.md`); AGENTS.md applies in full.
+handled. The full method is the `muberx-issues` agent skill
+(`.agents/skills/muberx-issues/SKILL.md`); AGENTS.md applies in full.
 
 - Every filed issue gets a unique ticket id (sequential, of the form
   `MUB-<number>`) that the agent assigns. Ids are the primary key: never

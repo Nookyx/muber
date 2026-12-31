@@ -1,14 +1,14 @@
 -- Playtest seed injector for the SavedVariables file.
 --
 -- Usage:
--- lua5.1 tools/seed.lua <path-to-Muber.lua> [seed|clean]
+-- lua5.1 tools/seed.lua <path-to-MuberX.lua> [seed|clean]
 --
 -- The client must be fully closed: WoW writes SavedVariables on logout,
 -- so editing the file while the client runs gets overwritten.
 --
 -- Every invocation starts from a clean file: the existing file is backed
 -- up to <path>.bak and replaced wholesale, never merged. "clean" writes
--- an empty MuberDB (Database.Initialize deep-merges the defaults over
+-- an empty MuberXDB (Database.Initialize deep-merges the defaults over
 -- it on login). "seed" (the default) writes only the seeded fields
 -- (favorites, stats, statsByDay); every other key
 -- falls back to the Defaults merge, so stale state from a previous
@@ -26,7 +26,7 @@
 local path = arg and arg[1]
 local mode = (arg and arg[2]) or "seed"
 if not path then
-    io.stderr:write("usage: lua5.1 tools/seed.lua <path-to-Muber.lua> [seed|clean]\n")
+    io.stderr:write("usage: lua5.1 tools/seed.lua <path-to-MuberX.lua> [seed|clean]\n")
     os.exit(1)
 end
 if mode ~= "seed" and mode ~= "clean" then
@@ -86,7 +86,7 @@ local function serialize(value, indent)
     return "{\n" .. table.concat(parts, ",\n") .. ",\n" .. indent .. "}"
 end
 
--- The standard playtest seed set (see the muber-playtest skill). Keys are
+-- The standard playtest seed set (see the muberx-playtest skill). Keys are
 -- NameKey values: lowercase, spaces and hyphens stripped.
 local function seedDatabase()
     return {
@@ -102,7 +102,7 @@ local function seedDatabase()
         },
         stats = {
             driver = {
-                portals = 12, gold = 34, requestsReceived = 16, reviewsReceived = 3, reviewPoints = 13, muberEats = 5,
+                portals = 12, gold = 34, requestsReceived = 16, reviewsReceived = 3, reviewPoints = 13, muberxXEats = 5,
                 perCity = {
                     ORG = { portals = 5, gold = 14 },
                     UC = { portals = 4, gold = 12 },
@@ -110,7 +110,7 @@ local function seedDatabase()
                 },
             },
             rider = {
-                requests = 4, accepted = 2, gold = 9, muberEatsRequested = 3,
+                requests = 4, accepted = 2, gold = 9, muberxXEatsRequested = 3,
                 reviewsReceived = 2, reviewPoints = 9,
                 perCity = {
                     ORG = { requests = 2, accepted = 1, gold = 4 },
@@ -138,8 +138,8 @@ if readFile(path) then
     print("backed up existing file to " .. path .. ".bak")
 end
 
-local data = mode == "clean" and "MuberDB = {}\n"
-    or ("MuberDB = " .. serialize(seedDatabase(), "") .. "\n")
+local data = mode == "clean" and "MuberXDB = {}\n"
+    or ("MuberXDB = " .. serialize(seedDatabase(), "") .. "\n")
 writeFile(path, data)
 
 -- The written file must parse as Lua; a broken SV would be silently

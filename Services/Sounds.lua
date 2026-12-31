@@ -3,8 +3,8 @@
 -- re-exports these entry points so existing callers keep using
 -- NS.Services.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 local Sounds = NS.Module("Services.Sounds", { "Core.Constants", "Core.Util" })
 NS.Sounds = Sounds
@@ -21,7 +21,7 @@ local ConstantsMod = NS.Mod("Core.Constants")
 -- list: a missing, corrupt or unknown choice falls back to the given
 -- default, so a bad save can never silence a chime.
 local function ResolveSoundKit(field, fallback)
-    local settings = MuberDB and MuberDB.settings
+    local settings = MuberXDB and MuberXDB.settings
     local kit = settings and settings[field]
     if type(kit) == "string" then
         for _, entry in ipairs(ConstantsMod.RequestSounds or {}) do
@@ -60,7 +60,7 @@ local function PlayForDriver(kit)
 end
 
 function Sounds.PlayRequestSound()
-    local settings = MuberDB and MuberDB.settings
+    local settings = MuberXDB and MuberXDB.settings
     if not settings or not settings.requestSound then return false end
     return PlayForDriver(Sounds.ResolveRequestSoundKit())
 end
@@ -76,7 +76,7 @@ end
 -- "Accepted", the decline kit on "Declined". Any other status stays
 -- silent. Riders are any class, so this path has no Mage gate.
 function Sounds.PlayResponseSound(status)
-    local settings = MuberDB and MuberDB.settings
+    local settings = MuberXDB and MuberXDB.settings
     if not settings or not settings.responseSound then return false end
     if status == "Accepted" then return PlaySoundKit(Sounds.ResolveAcceptSoundKit()) end
     if status == "Declined" then return PlaySoundKit(Sounds.ResolveDeclineSoundKit()) end

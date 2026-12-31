@@ -35,7 +35,7 @@ end)
 T.test("Modern Favorites rows use the remove icon, not a text button", function()
     local world = T.newWorld()
     local client, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
-    client.env.Muber.Services.ToggleFavorite("Zed Archer")
+    client.env.MuberX.Services.ToggleFavorite("Zed Archer")
     ui:SelectTab("favorites")
     local row = ui.favRows[1]
     T.ok(row.removeIcon, "Modern favorites rows carry the remove icon")

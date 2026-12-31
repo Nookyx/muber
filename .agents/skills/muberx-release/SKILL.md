@@ -1,9 +1,9 @@
 ---
-name: "muber-release"
-description: "Use when releasing or pre-releasing Muber, including local releases: version bump, CHANGELOG section, gates, package smoke test, tagging, pushing, and verifying the GitHub release workflow and CurseForge import with gh. Local releases build with seeds, install into the local client, and never push; publishing a confirmed local release tags the current HEAD. The tag-triggered workflow is the publisher; this skill is the cockpit around it."
+name: "muberx-release"
+description: "Use when releasing or pre-releasing MuberX, including local releases: version bump, CHANGELOG section, gates, package smoke test, tagging, pushing, and verifying the GitHub release workflow and CurseForge import with gh. Local releases build with seeds, install into the local client, and never push; publishing a confirmed local release tags the current HEAD. The tag-triggered workflow is the publisher; this skill is the cockpit around it."
 ---
 
-# Muber release
+# MuberX release
 
 Two paths, and they are not interchangeable:
 
@@ -32,7 +32,7 @@ is broken and the maintainer explicitly approves the fallback.
   `main`; it never touches `gh` or SSH. The checks below apply to a
   published release only.
 - `git status` clean, on `main`, and `main` contains everything to ship.
-- `gh auth status` succeeds and `gh api repos/Nookyx/muber --jq .full_name`
+- `gh auth status` succeeds and `gh api repos/Nookyx/muberx --jq .full_name`
   returns the repository (gh covers the API and release verification).
 - Git transport is SSH (§3 carries the full procedure): confirm now that
   `ssh-add -l` lists the maintainer's key; if it does not, get the key
@@ -107,7 +107,7 @@ and a mixed delta takes the highest kind. The agent decides on its
 own only when both the kind and the fit are unambiguous; otherwise
 it asks, with the options rated against the maintainer's goals.
 
-1. Bump `## Version:` in `Muber.toc` and `NS.Version` in `Core/Constants.lua`
+1. Bump `## Version:` in `MuberX.toc` and `NS.Version` in `Core/Constants.lua`
    together, in the same commit - check 7 of `tools/check.lua` enforces the
    sync and fails if only one moved. Never reuse a released number. During
    prereleases both carry the full suffix (Policy B: `<version>-beta.1`, not
@@ -166,16 +166,16 @@ span.
 ## 2. Package smoke test
 
 ```bash
-lua5.1 tools/package.lua dist                  # final: dist/Muber-<version>.zip
+lua5.1 tools/package.lua dist                  # final: dist/MuberX-<version>.zip
 lua5.1 tools/package.lua dist <version>    # prerelease label
 ```
 
-- The zip is named `Muber-<label>.zip`; an empty or missing label falls back
+- The zip is named `MuberX-<label>.zip`; an empty or missing label falls back
   to the TOC version. The packer self-verifies (`unzip -t` plus exact
   entry-list equality); a failure there is a packaging bug, not a release to
   retry blindly.
-- Spot-check `unzip -l dist/Muber-<label>.zip` (expect the number of
-  TOC-listed files plus 4: Muber.toc itself, README.md, LICENSE, NOTICE;
+- Spot-check `unzip -l dist/MuberX-<label>.zip` (expect the number of
+  TOC-listed files plus 4: MuberX.toc itself, README.md, LICENSE, NOTICE;
   that is 21 entries with the current 17-file TOC) and
   `cat dist/release-notes.md` (the intended section, nothing from other
   versions). Read `release-notes.md` as a player would: it is the text
@@ -195,7 +195,7 @@ env var or a TOC switch for it, and never commit the switch.
    empty file; `tools/` is never packaged).
 2. Build the seed zip: `lua5.1 tools/package.lua dist <version>` -
    the output ends with `[SEED BUILD]` and carries one extra entry,
-   `Muber/Core/Seed.lua`.
+   `MuberX/Core/Seed.lua`.
 3. Delete the switch file (`rm tools/seed-build`) once the zip is
    installed, so the tree returns to the clean default. The switch
    file is untracked, so the GitHub workflow never sees it.
@@ -231,24 +231,24 @@ user test it without anything leaving the machine.
    `lua5.1 tools/package.lua dist` (label defaults to the TOC
    version). Seeds are always on for a local release; do not ask.
    Confirm the `[SEED BUILD]` output and the extra
-   `Muber/Core/Seed.lua` entry in `unzip -l`.
-4. Install into the local client per the muber-playtest skill §1
+   `MuberX/Core/Seed.lua` entry in `unzip -l`.
+4. Install into the local client per the muberx-playtest skill §1
    (local-release path): unzip to a temp folder, replace the
-   installed `Muber` folder wholesale, verify `Muber.toc`,
+   installed `MuberX` folder wholesale, verify `MuberX.toc`,
    `Core/Seed.lua` and the TOC's Lua files are present.
 5. Set the auto-seed flag, with the client fully closed (a running
    client clobbers SavedVariables edits on logout; check with
    `cmd.exe /c tasklist /FI "IMAGENAME eq Wow.exe"` or ask):
-   `lua5.1 tools/seed.lua "<_forever_>/WTF/Account/SHOXOR/93/Tinks-Ashbourne/SavedVariables/Muber.lua" seed`.
+   `lua5.1 tools/seed.lua "<_forever_>/WTF/Account/SHOXOR/93/Tinks-Ashbourne/SavedVariables/MuberX.lua" seed`.
    The flag (`playtestSeed = true`) makes `Core/Seed.lua` apply the
    seed once on next login. Installing the zip alone never sets it,
    so skipping this step leaves the local release unseeded. If the
    client is open, do not run the tool: tell the user to close it
-   and re-run the install, or refresh in-game with `/muber seed`.
+   and re-run the install, or refresh in-game with `/muberx seed`.
 6. Delete the switch file (`rm tools/seed-build`).
 7. Do not tag, do not push, do not run `gh`. Report back: the
    version installed, that seeds are on (and whether the flag step
-   ran or `/muber seed` is needed instead), and always the reload
+   ran or `/muberx seed` is needed instead), and always the reload
    decision with its reason: a full client restart is required
    when the TOC file set changed since the last installed build
    (a file added or removed, including `Core/Seed.lua` appearing or
@@ -309,7 +309,7 @@ from the tag; re-push `main` to catch it up.
   re-pointed before pushing: `git tag -f vX.Y.Z HEAD`. That is safe only
   while the tag is unpushed; once pushed, follow §6 instead.
 
-Pushing: `origin` is the SSH remote `git@github.com:Nookyx/muber.git`,
+Pushing: `origin` is the SSH remote `git@github.com:Nookyx/muberx.git`,
 authenticated by the ssh-agent holding the maintainer's key. `~/.ssh/config`
 pins github.com to `~/.ssh/id_ed25519` (`IdentitiesOnly yes`) and GitHub's
 host keys are already in `known_hosts`. Check the agent before pushing:
@@ -334,7 +334,7 @@ gh release view <tag> --json tagName,name,isPrerelease,assets \
   --jq '{tag:.tagName,name,isPrerelease,assets:[.assets[].name]}'
 ```
 
-Expect exactly one asset `Muber-<version[-suffix]>.zip`; `isPrerelease` is
+Expect exactly one asset `MuberX-<version[-suffix]>.zip`; `isPrerelease` is
 true only for suffixed tags. CurseForge imports the release through its
 webhook automatically - there is no step here. If the file never appears on
 CurseForge, the cause is CurseForge-side (project Settings → Webhooks).
@@ -347,11 +347,11 @@ a real release:
 ```bash
 gh workflow run release.yml                  # workflow_dispatch
 gh run watch <run-id> --exit-status
-gh run download <run-id> -n Muber-package    # the zip, without publishing
+gh run download <run-id> -n MuberX-package    # the zip, without publishing
 ```
 
 Manual runs skip the tag check and the publish step and upload the zip as
-the `Muber-package` artifact.
+the `MuberX-package` artifact.
 
 ## 6. Retrying a failed release
 
@@ -381,7 +381,7 @@ maintainer's approval.
 - The workflow is the single publisher. Never `gh release create` from this
   machine unless the maintainer explicitly approves it as an emergency
   fallback; if approved, mirror the workflow exactly: zip
-  `dist/Muber-<tag-version>.zip`, `--prerelease` for suffixed tags, the
+  `dist/MuberX-<tag-version>.zip`, `--prerelease` for suffixed tags, the
   CHANGELOG section as the notes file.
 - Never tag a commit that predates a workflow fix (§3).
 - Never bump only one of TOC / `NS.Version`, and never ship a version

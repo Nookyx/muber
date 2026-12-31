@@ -9,7 +9,7 @@ T.test("the seeded short name keeps the label on one line with the stars right a
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.Muber.Seed.Apply()
+    client.env.MuberX.Seed.Apply()
     T.eq(ui.rateLabel.text, "Rate Vyr Keth:", "the latest accepted ride is the short name")
     T.eq(ui.rateLabel.wordWrap, false, "the rate label never wraps")
     T.eq(ui.rateLabel:GetWidth(), math.ceil(ui.rateLabel:GetStringWidth()) + 4, "the label width is the measured string width plus padding")
@@ -25,7 +25,7 @@ T.test("a maximum-length name shifts the stars right, still one line", function(
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS, sendResult = 12 })
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.Muber.Seed.Apply()
+    client.env.MuberX.Seed.Apply()
     ui.rateStars[4]:RunScript("OnClick")
     T.settle(world)
     T.eq(ui.rateLabel.text, "Rate Threlvastrin Dunquorathen:", "the 25-char name leads after the short one drops")
@@ -41,7 +41,7 @@ T.test("the Rated label chains off the reset label width", function()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.MuberDB.outgoing = { { driver = "Test A", whisperAddress = "Test A", portalCode = "SW",
+    client.env.MuberXDB.outgoing = { { driver = "Test A", whisperAddress = "Test A", portalCode = "SW",
         price = 1, status = "Accepted", reviewed = true, rating = 3, created = 0 } }
     ui:Refresh()
     T.eq(ui.rateLabel.text, "Rate the ride:", "the label resets for the rated state")

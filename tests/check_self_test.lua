@@ -1,7 +1,7 @@
 -- Negative tests for tools/check.lua: every check that claims to
 -- catch a class of breakage must actually fail on a fixture that
 -- carries it. Each fixture root is a minimal project; the runner
--- points check.lua at it through MUBER_CHECK_ROOT and asserts a
+-- points check.lua at it through MUBERX_CHECK_ROOT and asserts a
 -- non-zero exit plus the expected diagnostic. Fixture roots fail
 -- other checks too (no pkgmeta, snapshot, seed tooling), which is
 -- fine: only the targeted diagnostic is asserted.
@@ -13,7 +13,7 @@ local T = ...
 local function runCheck(fixture)
     local rootDir = T.rootDir
     local cmd = string.format(
-        'MUBER_CHECK_ROOT=%q lua5.1 %q 2>&1; echo "EXIT:$?"',
+        'MUBERX_CHECK_ROOT=%q lua5.1 %q 2>&1; echo "EXIT:$?"',
         rootDir .. "/tests/check_fixtures/" .. fixture,
         rootDir .. "/tools/check.lua")
     local pipe = assert(io.popen(cmd))
@@ -64,4 +64,8 @@ end)
 
 T.test("check.lua catches a wrapped CHANGELOG entry", function()
     expectFailure("wrapped", "wrapped changelog entry")
+end)
+
+T.test("check.lua catches legacy brand identifiers", function()
+    expectFailure("legacy", "legacy brand")
 end)

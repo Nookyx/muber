@@ -31,7 +31,7 @@ T.test("Find headers are shipped list headers, expanded by default", function()
     T.eq(header.isCollapsible, true, "the header is collapsible")
     T.eq(header.height, 25, "the header control is the profession template's 25px")
     T.eq(header.CollapseButton.Icon.atlas, "common-button-list-minus", "an expanded header shows the minus atlas")
-    T.eq(header.ButtonText.textColor[1], client.env.Muber.Constants.GoldColor[1], "the header title keeps the gold convention")
+    T.eq(header.ButtonText.textColor[1], client.env.MuberX.Constants.GoldColor[1], "the header title keeps the gold convention")
     T.eq(header.ButtonText.fontObject, "GameFontNormal", "the header title uses the column-header font")
     T.eq(header.normalFontObject, "GameFontNormal", "the normal font object uses the column-header font")
     T.eq(header.highlightFontObject, "GameFontNormal", "hover keeps the column-header font instead of the template default")
@@ -92,8 +92,8 @@ end
 T.test("Offer Rides headers collapse independently", function()
     local world = T.newWorld()
     local client, ui = openDriver(world)
-    injectRequest(client.env.MuberDB, "Pending Rider", "SW", 3, "New")
-    injectRequest(client.env.MuberDB, "Accepted Rider", "SW", 5, "Accepted")
+    injectRequest(client.env.MuberXDB, "Pending Rider", "SW", 3, "New")
+    injectRequest(client.env.MuberXDB, "Accepted Rider", "SW", 5, "Accepted")
     ui:Refresh()
     local accepted, pending = ui.requestSectionHeaders[1], ui.requestSectionHeaders[2]
     T.eq(accepted.kind, "Button", "the Accepted header is a button")
@@ -115,8 +115,8 @@ T.test("Modern headers are flat, not the Blizzard list-header template", functio
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { settings = { appearance = "Modern" } } })
     T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    local ui = client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    local ui = client.env.MuberX.UI
     injectFind(client)
     ui:Refresh()
     local header = ui.findSectionHeaders[1]

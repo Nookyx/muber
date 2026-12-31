@@ -1,7 +1,7 @@
--- Bounded MUBER protocol codec. Every addon message stays within 250 bytes.
+-- Bounded MUBERX protocol codec. Every addon message stays within 250 bytes.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 local Protocol = NS.Module("Core.Protocol", { "Core.Constants", "Core.Util" })
 NS.Protocol = Protocol

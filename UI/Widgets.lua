@@ -4,8 +4,8 @@
 -- script wrapper: no UI state, no business logic, no live WoW reads at
 -- load time.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 local Widgets = NS.Module("UI.Widgets", { "Core.Constants", "Core.Util", "Core.Theme", "Core.Appearance", "Services.PortalServices" })
 local UtilMod = NS.Mod("Core.Util")
@@ -22,7 +22,7 @@ local function modern()
     return AppearanceMod.IsModern()
 end
 
--- Wrap a click handler so a runtime error inside it prints a Muber line
+-- Wrap a click handler so a runtime error inside it prints a MuberX line
 -- instead of surfacing as a Lua error mid-interaction. Every OnClick,
 -- OnEnter and script callback in the UI goes through this.
 function Widgets.SafeClick(callback)
@@ -530,7 +530,7 @@ end
 function Widgets.CreateDropdown(parent, anchor, gap, y, width, options, getKey, setKey, tooltip, opts)
     opts = opts or {}
     dropdownCounter = dropdownCounter + 1
-    local button = CreateFrame("DropdownButton", "MuberDropdown" .. dropdownCounter, parent, "WowStyle1DropdownTemplate")
+    local button = CreateFrame("DropdownButton", "MuberXDropdown" .. dropdownCounter, parent, "WowStyle1DropdownTemplate")
     button:SetSize(width, 25)
     if opts.position then
         button:SetPoint("TOPLEFT", parent, "TOPLEFT", opts.position[1], opts.position[2])

@@ -7,7 +7,7 @@ local function driverAndRider(world)
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("B")
     T.settle(world)
-    T.ok(driver.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.MuberX.Services.SetOnline(true))
     T.settle(world)
     return driver, rider
 end
@@ -15,11 +15,11 @@ end
 T.test("W-01: accept in combat defers the invite until PLAYER_REGEN_ENABLED", function()
     local world = T.newWorld()
     local driver, rider = driverAndRider(world)
-    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.ok(rider.env.MuberX.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
 
     driver.env.SetInCombatLockdownForTests(true)
-    T.ok(driver.env.Muber.Services.ReplyToRequest(1, true))
+    T.ok(driver.env.MuberX.Services.ReplyToRequest(1, true))
     T.settle(world)
     T.eq(#(driver.invites or {}), 0, "no invite fires during combat lockdown")
 
@@ -34,9 +34,9 @@ end)
 T.test("W-01: accept out of combat still invites immediately", function()
     local world = T.newWorld()
     local driver, rider = driverAndRider(world)
-    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.ok(rider.env.MuberX.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
-    T.ok(driver.env.Muber.Services.ReplyToRequest(1, true))
+    T.ok(driver.env.MuberX.Services.ReplyToRequest(1, true))
     T.settle(world)
     T.eq(#(driver.invites or {}), 1, "out-of-combat accept invites at once")
     T.clean(world)
@@ -46,9 +46,9 @@ T.test("W-02: HideChannel defers in combat and StatusText has no channel side ef
     local world = T.newWorld()
     local client = world:addClient("Solo", { class = "MAGE", faction = "Horde" })
     T.settle(world)
-    local transport = client.env.Muber.Transport
-    local channel = client.env.Muber.Net.Channel
-    T.ok(channel.CheckChannel(true), "joins MuberNet out of combat")
+    local transport = client.env.MuberX.Transport
+    local channel = client.env.MuberX.Mesh.Channel
+    T.ok(channel.CheckChannel(true), "joins MuberXMesh out of combat")
     T.settle(world)
     client.env.SetInCombatLockdownForTests(true)
     local before = #(client.removedChannels or {})
@@ -65,8 +65,8 @@ T.test("W-03: RequestRefresh coalesces a burst into one refresh", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { class = "MAGE", faction = "Horde" })
     T.settle(world)
-    local ui = client.env.Muber.UI
-    client.env.SlashCmdList.MUBER("")
+    local ui = client.env.MuberX.UI
+    client.env.SlashCmdList.MUBERX("")
     local runs = 0
     local original = ui.RefreshRequestRide
     ui.RefreshRequestRide = function(self) runs = runs + 1 return original(self) end
@@ -83,8 +83,8 @@ T.test("W-03: Refresh in combat defers the full tab refresh until combat ends", 
     local world = T.newWorld()
     local client = world:addClient("Solo", { class = "MAGE", faction = "Horde" })
     T.settle(world)
-    local ui = client.env.Muber.UI
-    client.env.SlashCmdList.MUBER("")
+    local ui = client.env.MuberX.UI
+    client.env.SlashCmdList.MUBERX("")
     local runs = 0
     local original = ui.RefreshRequestRide
     ui.RefreshRequestRide = function(self) runs = runs + 1 return original(self) end
@@ -103,7 +103,7 @@ T.test("W-01: repeated AfterCombat requests for one key collapse into one run", 
     local client = world:addClient("Solo", { class = "MAGE", faction = "Horde" })
     T.settle(world)
     local runs = 0
-    local util = client.env.Muber.Util
+    local util = client.env.MuberX.Util
     client.env.SetInCombatLockdownForTests(true)
     util.AfterCombat("invite:testb", function() runs = runs + 1 end)
     util.AfterCombat("invite:testb", function() runs = runs + 1 end)
@@ -117,12 +117,12 @@ T.test("packet handlers coalesce through RequestRefresh instead of refreshing pe
     local world = T.newWorld()
     local client = world:addClient("Solo", { class = "MAGE", faction = "Horde" })
     T.settle(world)
-    local ui = client.env.Muber.UI
-    client.env.SlashCmdList.MUBER("")
+    local ui = client.env.MuberX.UI
+    client.env.SlashCmdList.MUBERX("")
     local runs = 0
     local original = ui.RefreshRequestRide
     ui.RefreshRequestRide = function(self) runs = runs + 1 return original(self) end
-    local presence = client.env.Muber.Net.Presence
+    local presence = client.env.MuberX.Mesh.Presence
     for _, sender in ipairs({ "Peer One", "Peer Two", "Peer Three" }) do
         T.ok(presence.Receive(sender, { "H", "1", "H", "", "", "", "1" }, "CHANNEL"))
     end

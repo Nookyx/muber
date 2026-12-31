@@ -204,7 +204,7 @@ T.test("bounds: a Offer Rides request row cancel stays inside its row", function
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.MuberDB.incoming = {
+    client.env.MuberXDB.incoming = {
         { rider = "Rider One", portalCode = "SW", price = 1, status = "Accepted", created = 0 },
     }
     ui:SelectTab("offerRides")
@@ -223,7 +223,7 @@ T.test("bounds: a completed request row rate and remove stay inside the row", fu
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.MuberDB.incoming = {
+    client.env.MuberXDB.incoming = {
         { rider = "Rider One", portalCode = "SW", price = 1, status = "Completed", created = 0 },
     }
     ui:SelectTab("offerRides")
@@ -241,7 +241,7 @@ T.test("bounds: inline rate stars and Remove stay inside a completed row", funct
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.MuberDB.incoming = {
+    client.env.MuberXDB.incoming = {
         { rider = "Rider One", portalCode = "SW", price = 1, status = "Completed", created = 0 },
     }
     ui:SelectTab("offerRides")
@@ -262,7 +262,7 @@ T.test("bounds: a request row name button stays inside its row and clear of the 
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.MuberDB.incoming = {
+    client.env.MuberXDB.incoming = {
         { rider = "Rider One", portalCode = "SW", price = 1, status = "Accepted", created = 0 },
         { rider = "Rider Two", portalCode = "IF", price = 2, status = "New", created = 0 },
     }
@@ -283,7 +283,7 @@ T.test("bounds: a pending request row star pair stays inside its row and clear o
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.MuberDB.incoming = {
+    client.env.MuberXDB.incoming = {
         { rider = "Rider One", portalCode = "SW", price = 1, status = "New", rating = "4.5", ratingCount = 2, created = 0 },
         { rider = "Rider Two", portalCode = "IF", price = 2, status = "New", created = 0 },
     }
@@ -315,7 +315,7 @@ T.test("bounds: a worst-case accepted row star pair stays inside its row and cle
     -- Longest name and the full Accepted button set; eats text is
     -- covered arithmetically, since the harness counts colour
     -- codes as glyphs and inflates the measured label.
-    client.env.MuberDB.incoming = {
+    client.env.MuberXDB.incoming = {
         { rider = "Threlvastrin Dunquorathen", portalCode = "TB", price = 9.99,
           status = "Accepted", rating = "4.5", ratingCount = 2, created = 0 },
     }

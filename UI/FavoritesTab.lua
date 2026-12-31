@@ -8,8 +8,8 @@
 -- the wire. Services.PortalServices owns the writes (ToggleFavorite,
 -- SetFavoriteNote) and this file owns the presentation.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 NS.Module("UI.FavoritesTab", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
@@ -328,7 +328,7 @@ function UI:RefreshFavorites()
     -- Alphabetical by display name: pairs() order is not stable, and the
     -- list must not reshuffle under the user between refreshes.
     local list = {}
-    for _, record in pairs(MuberDB.favorites or {}) do
+    for _, record in pairs(MuberXDB.favorites or {}) do
         list[#list + 1] = record
     end
     table.sort(list, function(a, b) return (a.name or "") < (b.name or "") end)

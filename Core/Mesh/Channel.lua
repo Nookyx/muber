@@ -1,23 +1,23 @@
 -- Net.Channel
--- MuberNet join, leave, slot ordering, instance pause and chat-filter
--- installation, split out of Core.Net.Transport (which owns the outbox).
+-- MuberXMesh join, leave, slot ordering, instance pause and chat-filter
+-- installation, split out of Core.Mesh.Transport (which owns the outbox).
 -- Public state stays on the Transport table (channelID, joined,
 -- disconnected, instancePaused, warned, prefixRegistered,
 -- filtersInstalled and its counters); callers use Channel directly
--- (NS.Net.Channel). Channel reaches Transport lazily through
+-- (NS.Mesh.Channel). Channel reaches Transport lazily through
 -- NS.Modules because Transport hard-depends on Channel, not the
 -- other way round.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-local Channel = NS.Module("Core.Net.Channel", { "Core.Constants", "Core.Util" }, { "Core.Net.Transport", "Core.Net.Beacons", "Core.Net.Presence", "Core.Net.Discovery", "UI.MainFrame", "Services.PortalServices", "Core.Net.NotFound" })
-NS.Net = NS.Net or {}
-NS.Net.Channel = Channel
+local Channel = NS.Module("Core.Mesh.Channel", { "Core.Constants", "Core.Util" }, { "Core.Mesh.Transport", "Core.Mesh.Beacons", "Core.Mesh.Presence", "Core.Mesh.Discovery", "UI.MainFrame", "Services.PortalServices", "Core.Mesh.NotFound" })
+NS.Mesh = NS.Mesh or {}
+NS.Mesh.Channel = Channel
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 
-local function T() return NS.Modules and NS.Modules["Core.Net.Transport"] end
+local function T() return NS.Modules and NS.Modules["Core.Mesh.Transport"] end
 
 local wasOn, waitSince, lastJoinTry = false, nil, -100
 local joinFails = 0
@@ -142,9 +142,9 @@ local function OnJoined()
     T().joined = true
     T().warned = false
     NS.State.channelOthersAt = nil
-    NS.Mod("Core.Net.Beacons").OnChannelJoined()
-    NS.Mod("Core.Net.Presence").OnChannelJoined()
-    NS.Mod("Core.Net.Discovery").OnChannelJoined()
+    NS.Mod("Core.Mesh.Beacons").OnChannelJoined()
+    NS.Mod("Core.Mesh.Presence").OnChannelJoined()
+    NS.Mod("Core.Mesh.Discovery").OnChannelJoined()
     NS.Mod("UI.MainFrame"):RequestRefresh()
 end
 
@@ -155,7 +155,7 @@ end
 -- goes through the gate. Missing or corrupt settings default to on, the
 -- same coercion Database.Initialize applies.
 function Channel.AutoJoinEnabled()
-    local settings = MuberDB and MuberDB.settings
+    local settings = MuberXDB and MuberXDB.settings
     return not settings or settings.autoJoin ~= false
 end
 
@@ -179,7 +179,7 @@ function Channel.CheckChannel(tryJoin)
         wasOn = false
         NS.Mod("UI.MainFrame"):RequestRefresh()
     end
-    -- An explicit disconnect keeps the client off MuberNet until the
+    -- An explicit disconnect keeps the client off MuberXMesh until the
     -- user asks to re-join (Channel.Reconnect). Without this guard the
     -- 5s maintenance ticker's CheckChannel(true), and SendChannel's join
     -- retry, would silently re-join behind the user's back.
@@ -208,7 +208,7 @@ function Channel.CheckChannel(tryJoin)
             joinFails = joinFails + 1
                 if joinFails >= 2 and not T().warned then
                 T().warned = true
-                UtilMod.Print("Couldn't join MuberNet. Whisper discovery remains available; channel visibility may be limited.")
+                UtilMod.Print("Couldn't join MuberXMesh. Whisper discovery remains available; channel visibility may be limited.")
             end
         end
     end, "channel join check")
@@ -219,7 +219,7 @@ function Channel.RefreshChannel()
     return Channel.CheckChannel(false) and T().channelID or nil
 end
 
--- Leave MuberNet for real. Stopping only advertising and presence is not
+-- Leave MuberXMesh for real. Stopping only advertising and presence is not
 -- enough: the client stays joined to the channel and the status indicator
 -- keeps showing "Connected". The try-leave
 -- covers both name shapes the client accepts (bare name and the "N. "
@@ -259,9 +259,9 @@ end
 
 -- The instance pause. Inside a party instance, raid or battleground
 -- the portal service is meaningless and every packet is noise, so all
--- traffic is gated while the client stays joined to MuberNet. The flag is
+-- traffic is gated while the client stays joined to MuberXMesh. The flag is
 -- runtime state: it never overwrites T().disconnected (manual) or
--- MuberDB.online (advertising), and resume only auto-rejoins when the user
+-- MuberXDB.online (advertising), and resume only auto-rejoins when the user
 -- has not manually disconnected. IsInInstance is type-checked because the
 -- client may not expose it; unknown kinds do not pause, because the request
 -- covers dungeons, raids and battlegrounds (party/raid/pvp) only.
@@ -290,8 +290,8 @@ function Channel.EvaluateInstancePause()
         if not T().disconnected then
             Channel.CheckChannel(Channel.AutoJoinEnabled())
         end
-        NS.Mod("Core.Net.Presence").Announce(true)
-        if MuberDB and MuberDB.online then
+        NS.Mod("Core.Mesh.Presence").Announce(true)
+        if MuberXDB and MuberXDB.online then
             NS.Mod("Services.PortalServices").BroadcastListing(true)
         end
         NS.Mod("UI.MainFrame"):RequestRefresh()
@@ -333,10 +333,10 @@ local function ChannelFilter(frame, event, text, author, language, channelString
 end
 local function AddonNotFoundFilter(frame, event, message, ...)
     -- This callback is intentionally read-only: WoW may invoke a chat filter
-    -- once per chat frame. Only suppress a line matching a recent Muber
+    -- once per chat frame. Only suppress a line matching a recent MuberX
     -- addon whisper; ordinary player-generated not-found messages stay visible.
     local ok, hide = pcall(function()
-        local notFound = NS.Mod("Core.Net.NotFound")
+        local notFound = NS.Mod("Core.Mesh.NotFound")
         return notFound and type(notFound.ShouldSuppressNotFoundMessage) == "function" and
             notFound.ShouldSuppressNotFoundMessage(message) == true
     end)

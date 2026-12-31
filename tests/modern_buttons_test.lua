@@ -12,7 +12,7 @@ T.test("Modern buttons carry a Border outline so they read on any fill", functio
     T.eq(#ui.scanButton.borderStrips, 4, "four outline strips per button")
     T.eq(ui.scanButton.borderStrips[1].height, 1, "top strip is 1px tall")
     T.eq(ui.scanButton.borderStrips[1].width, ui.scanButton.width, "top strip spans the button")
-    local border = client.env.Muber.Theme.Border()
+    local border = client.env.MuberX.Theme.Border()
     T.eq(ui.scanButton.borderStrips[1].colorTexture[1], border[1], "outline uses the Border token")
     T.clean(world)
 end)
@@ -36,8 +36,8 @@ T.test("the disabled primary state is a distinct ghost", function()
         spells = H.ALLIANCE_MAGE_SPELLS,
         db = { settings = { appearance = "Modern", theme = "Midnight" } },
     })
-    local border = client.env.Muber.Theme.Border()
-    local dim = client.env.Muber.Theme.DimRGB()
+    local border = client.env.MuberX.Theme.Border()
+    local dim = client.env.MuberX.Theme.DimRGB()
     local disabled = ui.requestButton:GetDisabledTexture()
     T.ok(math.abs(disabled.colorTexture[1] - border[1]) < 0.01, "disabled fill is the Border color")
     T.eq(disabled.colorTexture[4], 0.25, "disabled fill is translucent")
@@ -52,7 +52,7 @@ end)
 T.test("Accept and Decline sit inside their request row", function()
     local world = T.newWorld()
     local client, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
-    client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
+    client.env.MuberXDB.incoming[#client.env.MuberXDB.incoming + 1] = {
         rider = "Test B", portalCode = "SW", price = 5, status = "New", created = 0,
     }
     ui:Refresh()

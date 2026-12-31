@@ -2,7 +2,7 @@
 --
 -- The release zip is the artifact players install: WoW only lists a folder
 -- as an addon when it finds <AddonName>.toc inside it, so the packaged zip
--- must contain Muber/Muber.toc at its root, next to every file the TOC
+-- must contain MuberX/MuberX.toc at its root, next to every file the TOC
 -- lists. These tests run the real packager (tools/package.lua) into a
 -- scratch directory and inspect the zip it produces.
 
@@ -25,7 +25,7 @@ local function packageAndListEntries(label)
     T.ok(output:find("packaged version", 1, true),
         "packager did not succeed: " .. output)
 
-    local zipPath = outDir .. "/Muber-" .. label .. ".zip"
+    local zipPath = outDir .. "/MuberX-" .. label .. ".zip"
     pipe = assert(io.popen(string.format("unzip -Z1 %q 2>&1", zipPath)))
     local names = {}
     for line in pipe:lines() do
@@ -40,21 +40,21 @@ end
 
 T.test("release zip contains the TOC at the addon root", function()
     local names = packageAndListEntries("0.0.0-test")
-    T.ok(names["Muber/Muber.toc"],
-        "Muber/Muber.toc is missing from the release zip; "
+    T.ok(names["MuberX/MuberX.toc"],
+        "MuberX/MuberX.toc is missing from the release zip; "
         .. "the client would not list the addon at all")
 end)
 
-T.test("release zip contains every TOC-listed file under Muber/, minus the seed module", function()
+T.test("release zip contains every TOC-listed file under MuberX/, minus the seed module", function()
     -- Clean builds strip Core/Seed.lua (and its TOC line): the seed
     -- module ships only in seed builds, never in a published release.
     local names = packageAndListEntries("0.0.0-test")
     for _, path in ipairs(T.tocFiles) do
         if path ~= "Core/Seed.lua" then
-            T.ok(names["Muber/" .. path], "missing from release zip: Muber/" .. path)
+            T.ok(names["MuberX/" .. path], "missing from release zip: MuberX/" .. path)
         end
     end
-    T.ok(not names["Muber/Core/Seed.lua"], "a clean release zip never carries Core/Seed.lua")
+    T.ok(not names["MuberX/Core/Seed.lua"], "a clean release zip never carries Core/Seed.lua")
 end)
 
 T.test("the packaged TOC of a clean build omits Core/Seed.lua", function()
@@ -68,7 +68,7 @@ T.test("the packaged TOC of a clean build omits Core/Seed.lua", function()
     local output = pipe:read("*a")
     pipe:close()
     T.ok(output:find("packaged version", 1, true), "packager did not succeed: " .. output)
-    pipe = assert(io.popen(string.format("unzip -p %q Muber/Muber.toc 2>&1", outDir .. "/Muber-0.0.0-test.zip")))
+    pipe = assert(io.popen(string.format("unzip -p %q MuberX/MuberX.toc 2>&1", outDir .. "/MuberX-0.0.0-test.zip")))
     local toc = pipe:read("*a")
     pipe:close()
     os.execute(string.format("rm -rf %q %q", scratch, outDir))
@@ -80,25 +80,25 @@ T.test("release zip contains the bundled media assets", function()
     -- client's TOC loader cannot open a non-Lua entry), so the zip
     -- must carry the portal art.
     local names = packageAndListEntries("0.0.0-test")
-    T.ok(not names["Muber/Media/Star.tga"], "the rating star is an atlas now; Star.tga must not ship")
-    T.ok(not names["Muber/Media/Remove.tga"], "the remove icon is an atlas now; Remove.tga must not ship")
-    T.ok(names["Muber/Media/MuberPortal.tga"],
-        "Media/MuberPortal.tga is missing from the release zip; the header and addon-list icon would not render")
+    T.ok(not names["MuberX/Media/Star.tga"], "the rating star is an atlas now; Star.tga must not ship")
+    T.ok(not names["MuberX/Media/Remove.tga"], "the remove icon is an atlas now; Remove.tga must not ship")
+    T.ok(names["MuberX/Media/MuberXPortal.tga"],
+        "Media/MuberXPortal.tga is missing from the release zip; the header and addon-list icon would not render")
 end)
 
 T.test("release zip contains nothing outside the runtime set", function()
     local names = packageAndListEntries("0.0.0-test")
     local expected = {
-        ["Muber/Muber.toc"] = true,
-        ["Muber/README.md"] = true,
-        ["Muber/LICENSE"] = true,
-        ["Muber/NOTICE"] = true,
+        ["MuberX/MuberX.toc"] = true,
+        ["MuberX/README.md"] = true,
+        ["MuberX/LICENSE"] = true,
+        ["MuberX/NOTICE"] = true,
     }
     for _, path in ipairs(T.tocFiles) do
-        if path ~= "Core/Seed.lua" then expected["Muber/" .. path] = true end
+        if path ~= "Core/Seed.lua" then expected["MuberX/" .. path] = true end
     end
     -- Media assets ship through the packager's explicit list, not the TOC.
-    expected["Muber/Media/MuberPortal.tga"] = true
+    expected["MuberX/Media/MuberXPortal.tga"] = true
     for name in pairs(names) do
         T.ok(expected[name], "unexpected file in release zip: " .. name)
     end
@@ -121,7 +121,7 @@ end
 T.test("a seed build keeps Core/Seed.lua for a prerelease version", function()
     withSeedBuildSwitch(function()
         local names = packageAndListEntries("0.0.0-test")
-        T.ok(names["Muber/Core/Seed.lua"], "a seed build carries Core/Seed.lua")
+        T.ok(names["MuberX/Core/Seed.lua"], "a seed build carries Core/Seed.lua")
     end)
 end)
 

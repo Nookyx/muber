@@ -1,20 +1,20 @@
-# Muber - Mage Uber
+# MuberX - Mage Uber
 
 Mage portal services for WoW Forever: find a Mage offering portals, or
 advertise your own at your price.
 
-Muber connects Mages who need portals with Mages who cast them. Whether
+MuberX connects Mages who need portals with Mages who cast them. Whether
 you are a Mage without a portal spell stuck in a zone, or a Mage who
-wants to earn gold casting portals for others, Muber handles the
+wants to earn gold casting portals for others, MuberX handles the
 discovery, advertising and bookings over its own network channel,
-`MuberNet`.
+`MuberXMesh`.
 
 ## Find a portal
 
 - Browse every online driver: name, zone, destination icons, prices and rating stars.
 - Drivers are grouped "In your zone" first, then "Elsewhere", and sorted by Cheapest, Highest rated or Name. A "Favorites first" toggle pins your favorites to the top of each group.
 - Filter by destination with one click, search by name or zone, cap the price (Any, Free, up to 1g, up to 2g), show only drivers in your zone, or set a minimum star rating.
-- Request a portal in one click. Your client whispers the driver ("Hey, a Muber ride to Stormwind, please? 1g."), the driver accepts with one click and whispers back ("Hey, your Muber ride to Stormwind is confirmed, 1g. Join my party, and I will get you there."). Both agreements are plain chat whispers, so everyone in the conversation can read them.
+- Request a portal in one click. Your client whispers the driver ("Hey, a MuberX ride to Stormwind, please? 1g."), the driver accepts with one click and whispers back ("Hey, your MuberX ride to Stormwind is confirmed, 1g. Join my party, and I will get you there."). Both agreements are plain chat whispers, so everyone in the conversation can read them.
 - Add conjured food and water to a request, cancel a pending request, and mark the ride as paid once it is done.
 - Rate the driver 1 to 5 stars after a ride, and keep your favorite drivers in the Favorites tab with a personal note.
 
@@ -30,10 +30,10 @@ discovery, advertising and bookings over its own network channel,
 
 ## Network
 
-- Muber joins `MuberNet` automatically on login. No setup, no accounts, no seed lists: discovery runs over the channel and verified whispers.
+- MuberX joins `MuberXMesh` automatically on login. No setup, no accounts, no seed lists: discovery runs over the channel and verified whispers.
 - Presence and offering are separate controls: stay discoverable without advertising, or leave the network entirely with one button.
 - Version warnings keep the network on current builds.
-- All traffic is paced and bounded, and every addon message stays within 250 bytes. Muber never floods chat.
+- All traffic is paced and bounded, and every addon message stays within 250 bytes. MuberX never floods chat.
 
 ## Statistics
 
@@ -44,35 +44,35 @@ discovery, advertising and bookings over its own network channel,
 - Modern and Classic appearances, with a shared look for every tab.
 - Draggable minimap button with a position saved per character.
 - Combat-safe: window and offer actions are gated during combat lockdown.
-- Dependency-free and GPL-3.0 licensed. Muber does not depend on Wuber or any other addon.
+- Dependency-free and GPL-3.0 licensed. MuberX does not depend on Wuber or any other addon.
 
 ## Commands
 
-`/muber` opens the window. `/mu` is a short alias.
+`/muberx` opens the window. `/mu` is a short alias.
 
 | Command | What it does |
 | --- | --- |
-| `/muber help` | Show all commands |
-| `/muber on` / `/muber off` | Start or stop offering portals (the network stays connected) |
-| `/muber connect` | Rejoin the network after a disconnect |
-| `/muber disconnect` | Leave the network |
-| `/muber scan` | Refresh `MuberNet` and known whisper contacts |
-| `/muber status` | Show network and offering status |
-| `/muber peers` | Show verified contacts, drivers and unverified suggestions by source |
-| `/muber price <gold>` / `/muber price <destination> <gold>` | Set a price for all portals, or for one destination |
-| `/muber free` / `/muber paid` | Offer everything free, or restore saved prices |
-| `/muber dest <destination>` | Toggle one portal on or off |
-| `/muber accept <number>` / `/muber decline <number>` | Answer a pending request by its number |
-| `/muber minimap reset` | Restore the default minimap button position |
-| `/muber test` | Run a single-client network self-test |
-| `/muber debug` | Print network and diagnostics information |
+| `/muberx help` | Show all commands |
+| `/muberx on` / `/muberx off` | Start or stop offering portals (the network stays connected) |
+| `/muberx connect` | Rejoin the network after a disconnect |
+| `/muberx disconnect` | Leave the network |
+| `/muberx scan` | Refresh `MuberXMesh` and known whisper contacts |
+| `/muberx status` | Show network and offering status |
+| `/muberx peers` | Show verified contacts, drivers and unverified suggestions by source |
+| `/muberx price <gold>` / `/muberx price <destination> <gold>` | Set a price for all portals, or for one destination |
+| `/muberx free` / `/muberx paid` | Offer everything free, or restore saved prices |
+| `/muberx dest <destination>` | Toggle one portal on or off |
+| `/muberx accept <number>` / `/muberx decline <number>` | Answer a pending request by its number |
+| `/muberx minimap reset` | Restore the default minimap button position |
+| `/muberx test` | Run a single-client network self-test |
+| `/muberx debug` | Print network and diagnostics information |
 
 Destinations: Stormwind, Ironforge, Darnassus, Orgrimmar, Undercity,
 Thunder Bluff.
 
 ## A note on trust
 
-Muber never automates your character. It does not cast portals,
+MuberX never automates your character. It does not cast portals,
 invite, trade or move gold; the booking is a whispered agreement, and
 the cast and the payment stay in your hands.
 

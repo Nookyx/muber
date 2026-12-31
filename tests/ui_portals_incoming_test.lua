@@ -34,15 +34,15 @@ T.test("incoming requests live in their own section under the separator", functi
 
     -- One pending request: the row appears under the Pending header with
     -- a live Accept handler (wired per refresh, never by a stale index).
-    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
+    injectRequest(client.env.MuberXDB, "Test B", "SW", 5)
     ui:Refresh()
     T.eq(ui.requestSectionHeaders[1].text, "Pending (1)", "the Pending header counts the request")
     T.ok(ui.requestRows[1].shown, "the request row appears")
     T.ok(ui.requestRows[1].label.text:find("Test B", 1, true), "the row names the rider")
     T.ok(ui.requestRows[1].label.text:find("|cff3FC7EB", 1, true), "the rider name rides in driver blue")
     -- A Muber Eats-flagged request names the food and water on its row.
-    client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
-        rider = "Test C", portalCode = "IF", price = 0, status = "New", created = 0, muberEats = "FW",
+    client.env.MuberXDB.incoming[#client.env.MuberXDB.incoming + 1] = {
+        rider = "Test C", portalCode = "IF", price = 0, status = "New", created = 0, muberxXEats = "FW",
     }
     ui:Refresh()
     T.eq(ui.requestSectionHeaders[1].text, "Pending (2)", "the Pending header counts both requests")
@@ -63,7 +63,7 @@ T.test("the request row centres its text and buttons on the 22px row", function(
     T.settle(world)
     local ui = H.openWindow(client)
     ui:SelectTab("offerRides")
-    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
+    injectRequest(client.env.MuberXDB, "Test B", "SW", 5)
     ui:Refresh()
 
     local row = ui.requestRows[1]
@@ -105,8 +105,8 @@ T.test("Requests fills the band below a full-width separator", function()
     T.eq(ui.requestSeparator.width, 1228, "the separator is full width")
     T.eq(ui.requestScroll.points[1][5], -46, "the scroll viewport starts below the separator")
     T.eq(ui.requestScroll.height, 13 * 28, "the viewport holds thirteen rows")
-    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
-    injectRequest(client.env.MuberDB, "Test C", "SW", 5)
+    injectRequest(client.env.MuberXDB, "Test B", "SW", 5)
+    injectRequest(client.env.MuberXDB, "Test C", "SW", 5)
     ui:Refresh()
     T.eq(ui.requestRows[1].points[1][5], -28, "the first row sits one pitch below the Pending header")
     T.eq(ui.requestRows[2].points[1][5], -56, "the rows keep the 28px pitch")
@@ -121,7 +121,7 @@ T.test("requests beyond the viewport render as real rows, not a collapse line", 
     ui:SelectTab("offerRides")
 
     for index = 1, 14 do
-        injectRequest(client.env.MuberDB, "Customer " .. index, "SW", 5)
+        injectRequest(client.env.MuberXDB, "Customer " .. index, "SW", 5)
     end
     ui:Refresh()
     T.eq(ui.requestSectionHeaders[1].text, "Pending (14)", "the Pending header counts all fourteen")
@@ -133,8 +133,8 @@ T.test("requests beyond the viewport render as real rows, not a collapse line", 
     end
 
     -- Declining two shrinks the list back to twelve: the rows stay real.
-    client.env.MuberDB.incoming[13].status = "Declined"
-    client.env.MuberDB.incoming[14].status = "Declined"
+    client.env.MuberXDB.incoming[13].status = "Declined"
+    client.env.MuberXDB.incoming[14].status = "Declined"
     ui:Refresh()
     T.eq(ui.requestSectionHeaders[1].text, "Pending (12)", "the Pending header recounts the twelve")
     T.ok(ui.requestRows[12].accept.shown, "the twelfth row shows Accept again")
@@ -157,7 +157,7 @@ T.test("the request row mage name whispers on left click and opens a Whisper men
     local ui = H.openWindow(client)
     ui:SelectTab("offerRides")
 
-    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
+    injectRequest(client.env.MuberXDB, "Test B", "SW", 5)
     ui:Refresh()
     local row = ui.requestRows[1]
     T.ok(row.nameButton, "a pending request row carries a mage-name button")
@@ -209,7 +209,7 @@ T.test("the request row mage name whispers on left click and opens a Whisper men
 
     -- Accepted rows keep the hit area on the name, at the line's
     -- left edge like pending rows (no prefix anymore).
-    client.env.MuberDB.incoming[1].status = "Accepted"
+    client.env.MuberXDB.incoming[1].status = "Accepted"
     ui:Refresh()
     row = ui.requestRows[1]
     T.eq(row.nameButton.points[1][4], 0, "an accepted row's name starts at the line's left edge")

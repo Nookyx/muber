@@ -8,15 +8,15 @@ local T, H = ...
 
 local function ownPortals(client)
     local result = {}
-    for _, portal in ipairs(client.env.Muber.Portals) do
-        if portal.faction == client.env.Muber.Util.Faction() then result[#result + 1] = portal end
+    for _, portal in ipairs(client.env.MuberX.Portals) do
+        if portal.faction == client.env.MuberX.Util.Faction() then result[#result + 1] = portal end
     end
     return result
 end
 
 T.test("portal rows carry icons, offer checks and explain unlearned portals", function()
     -- Forever's UICheckButtonTemplate is pure art: no OnClick script and no
-    -- auto-toggle. Production computes the next state from MuberDB and the
+    -- auto-toggle. Production computes the next state from MuberXDB and the
     -- refresh re-syncs the widget. Unlearned rows show a grey name plus a
     -- separate "(unlearned)" marker and hide the price box; the check stays
     -- visible but disabled (native grey-out, per Button:SetEnabled which
@@ -80,10 +80,10 @@ T.test("portal rows carry icons, offer checks and explain unlearned portals", fu
 
     -- Toggling the offer check writes the DB and stays in sync on refresh.
     sw.check:RunScript("OnClick")
-    T.eq(learner.env.MuberDB.destinations.SW, false, "unchecking clears the destination")
+    T.eq(learner.env.MuberXDB.destinations.SW, false, "unchecking clears the destination")
     T.ok(not sw.check:GetChecked(), "the check reflects the DB")
     sw.check:RunScript("OnClick")
-    T.eq(learner.env.MuberDB.destinations.SW, true, "rechecking enables the destination")
+    T.eq(learner.env.MuberXDB.destinations.SW, true, "rechecking enables the destination")
     T.ok(sw.check:GetChecked(), "the check reflects the DB again")
     T.clean(world)
 end)
@@ -123,8 +123,8 @@ T.test("the offer rows sit in the right column beside the portal rows", function
     -- The food row aligns with the first portal row (top -447); the water
     -- row sits one 34px pitch below it. moved the label into the
     -- header band (level with Portal / Offer / Price at -424).
-    T.eq(ui.muberEatsLabel.points[1][4], 634, "the Muber Eats label heads the right column")
-    T.eq(ui.muberEatsLabel.points[1][5], -424, "the label sits in the header band")
+    T.eq(ui.muberxXEatsLabel.points[1][4], 634, "the Muber Eats label heads the right column")
+    T.eq(ui.muberxXEatsLabel.points[1][5], -424, "the label sits in the header band")
     T.eq(ui.foodIcon.points[1][4], 634, "the food offer icon starts the right column")
     T.eq(ui.foodIcon.points[1][5], -447, "the food icon re-centers on the first portal row")
     T.eq(ui.foodIcon.width, 24, "the food offer icon is the harmonized 24px size")
@@ -168,8 +168,8 @@ T.test("the offer rows sit in the right column beside the portal rows", function
 
     -- The offer icons carry the Muber Eats textures (symbolic: the picks
     -- live in Constants so the UI cannot drift from them).
-    T.eq(ui.foodIcon.texture, driver.env.Muber.Constants.MuberEatsIcons.Food, "the food icon uses the food texture")
-    T.eq(ui.waterIcon.texture, driver.env.Muber.Constants.MuberEatsIcons.Water, "the water icon uses the water texture")
+    T.eq(ui.foodIcon.texture, driver.env.MuberX.Constants.MuberXEatsIcons.Food, "the food icon uses the food texture")
+    T.eq(ui.waterIcon.texture, driver.env.MuberX.Constants.MuberXEatsIcons.Water, "the water icon uses the water texture")
     T.clean(world)
 end)
 
@@ -211,7 +211,7 @@ T.test("the driver note row carries its icon and a cap-sized field", function()
     T.eq(ui.noteIcon.points[1][4], 14, "the note icon aligns with the coin and portal icons")
     T.eq(ui.noteIcon.points[1][5], -563, "the note icon re-centers on the note row")
     T.eq(ui.noteIcon.width, 24, "the note icon is the harmonized 24px size")
-    T.eq(ui.noteIcon.texture, client.env.Muber.Constants.NoteIcon, "the icon uses the NoteIcon texture")
+    T.eq(ui.noteIcon.texture, client.env.MuberX.Constants.NoteIcon, "the icon uses the NoteIcon texture")
 
     local labelPoint = ui.noteLabel.points[1]
     T.eq(labelPoint[1], "LEFT", "the label anchors on its left edge")

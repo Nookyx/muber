@@ -43,7 +43,7 @@ T.test("the Start offering button keeps a fixed 8px gap from the visible status 
     T.ok(T.rect(ui.onlineButton).right < T.rect(ui.runeIcon).left, "the button stays left of the Rune block at the longest line")
 
     -- Short state: OFFERING pulls the button in by the text difference.
-    client.env.MuberDB.online = true
+    client.env.MuberXDB.online = true
     ui:Refresh()
     T.eq(ui.portalStateLabel.text:find("OFFERING", 1, true) and true or false, true, "the status reads OFFERING")
     T.eq(ui.onlineButton.points[1][4], expectedX(), "the gap stays 8px past the short status line")

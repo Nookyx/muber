@@ -3,8 +3,8 @@
 -- literals. Layout tokens are shared by every theme; themes change
 -- color and alpha only.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 local Layout = NS.Module("Core.Layout", { "Core.Constants", "Core.Appearance" })
 NS.Layout = Layout

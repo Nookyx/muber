@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.0-beta.1
+
+- Muber is now MuberX: the addon has been renamed because another addon already uses the Muber name, and you need to install fresh, since the old and new builds no longer see each other on the network.
+- Delete the old Muber folder before installing MuberX, and use the new `/muberx` command (short form `/mx`); your prices, favorites, notes and settings start fresh under the new name.
+- Everything else works as before: request portals from drivers, offer portals at your own price, add food and water with Muber Eats, and rate rides.
+
 ## 0.23.0-beta.7
 
 - Internal cleanup only: no player-visible changes in this release.

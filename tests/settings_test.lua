@@ -14,21 +14,21 @@ T.test("accepting a request invites the requester", function()
     local rider = world:addClient("B")
     T.settle(world)
 
-    T.ok(driver.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.MuberX.Services.SetOnline(true))
     T.settle(world)
-    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.ok(rider.env.MuberX.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
 
     -- Accept: the invite carries the requester's full name.
-    T.ok(driver.env.Muber.Services.ReplyToRequest(1, true))
+    T.ok(driver.env.MuberX.Services.ReplyToRequest(1, true))
     T.settle(world)
     T.eq(#driver.invites, 1, "the accept invited once")
     T.eq(driver.invites[1], "Test B", "the invite names the requester")
 
     -- Decline sends no invite.
-    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "IF"))
+    T.ok(rider.env.MuberX.Services.RequestPortal("Test A", "IF"))
     T.settle(world)
-    T.ok(driver.env.Muber.Services.ReplyToRequest(1, false))
+    T.ok(driver.env.MuberX.Services.ReplyToRequest(1, false))
     T.settle(world)
     T.eq(#driver.invites, 1, "the decline invited nobody")
     T.clean(world)
@@ -43,19 +43,19 @@ T.test("accepting a request plays no chime for the driver", function()
     local rider = world:addClient("B")
     T.settle(world)
 
-    T.ok(driver.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.MuberX.Services.SetOnline(true))
     T.settle(world)
-    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.ok(rider.env.MuberX.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
     T.ok(driver.sounds and #driver.sounds >= 1, "the request chime played")
 
     -- The driver's own accept is silent: only the incoming request
     -- chimes for the driver (the rider hears the response chime).
     driver.sounds = {}
-    T.ok(driver.env.Muber.Services.ReplyToRequest(1, true))
+    T.ok(driver.env.MuberX.Services.ReplyToRequest(1, true))
     T.settle(world)
     T.eq(#driver.sounds, 0, "the accept played no sound")
-    T.eq(driver.env.Muber.Services.PlayAcceptSound, nil, "no accept-sound entry point")
+    T.eq(driver.env.MuberX.Services.PlayAcceptSound, nil, "no accept-sound entry point")
     T.clean(world)
 end)
 
@@ -65,9 +65,9 @@ T.test("a new request chimes for the driver and the switch silences it", functio
     local rider = world:addClient("B")
     T.settle(world)
 
-    T.ok(driver.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.MuberX.Services.SetOnline(true))
     T.settle(world)
-    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.ok(rider.env.MuberX.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
 
     -- The default setting is on: the new request played the invite chime.
@@ -75,8 +75,8 @@ T.test("a new request chimes for the driver and the switch silences it", functio
         "the request chime played")
 
     -- Switch off: the next request stays silent.
-    driver.env.MuberDB.settings.requestSound = false
-    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "IF"))
+    driver.env.MuberXDB.settings.requestSound = false
+    T.ok(rider.env.MuberX.Services.RequestPortal("Test A", "IF"))
     T.settle(world)
     T.eq(#driver.sounds, 1, "no chime while the switch is off")
     T.clean(world)
@@ -87,20 +87,20 @@ T.test("the saved kit chimes and an unknown kit falls back to the default", func
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("B")
     T.settle(world)
-    T.ok(driver.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.MuberX.Services.SetOnline(true))
     T.settle(world)
 
     -- The picked kit chimes instead of the default invite.
-    driver.env.MuberDB.settings.requestSoundKit = "READY_CHECK"
-    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
+    driver.env.MuberXDB.settings.requestSoundKit = "READY_CHECK"
+    T.ok(rider.env.MuberX.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
     T.eq(driver.sounds[#driver.sounds], driver.env.SOUNDKIT.READY_CHECK,
         "the picked kit chimes for the new request")
 
     -- A kit missing from the client (or a corrupt choice) falls back to the
     -- default invite chime rather than silencing the request.
-    driver.env.MuberDB.settings.requestSoundKit = "NOT_A_KIT"
-    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "IF"))
+    driver.env.MuberXDB.settings.requestSoundKit = "NOT_A_KIT"
+    T.ok(rider.env.MuberX.Services.RequestPortal("Test A", "IF"))
     T.settle(world)
     T.eq(driver.sounds[#driver.sounds], driver.env.SOUNDKIT.IG_PLAYER_INVITE,
         "an unknown kit falls back to the default invite chime")
@@ -114,14 +114,14 @@ T.test("the Play audition ignores the switch and the non-driver refusal holds", 
 
     -- The audition plays even with the request sound switched off: hearing
     -- a candidate is how the player chooses it.
-    driver.env.MuberDB.settings.requestSound = false
-    T.ok(driver.env.Muber.Services.PlaySoundTest("MAP_PING"),
+    driver.env.MuberXDB.settings.requestSound = false
+    T.ok(driver.env.MuberX.Services.PlaySoundTest("MAP_PING"),
         "the audition plays with the switch off")
     T.eq(driver.sounds[#driver.sounds], driver.env.SOUNDKIT.MAP_PING,
         "the auditioned kit played")
 
     -- With no explicit kit the audition plays the resolved saved kit.
-    T.ok(driver.env.Muber.Services.PlaySoundTest(),
+    T.ok(driver.env.MuberX.Services.PlaySoundTest(),
         "the audition plays the saved kit")
     T.eq(driver.sounds[#driver.sounds], driver.env.SOUNDKIT.IG_PLAYER_INVITE,
         "the saved default kit played")
@@ -129,9 +129,9 @@ T.test("the Play audition ignores the switch and the non-driver refusal holds", 
     -- The non-driver refusals cover the audition too.
     local warrior = world:addClient("W", { class = "Warrior" })
     T.settle(world)
-    T.eq(warrior.env.Muber.Services.PlayRequestSound(), false,
+    T.eq(warrior.env.MuberX.Services.PlayRequestSound(), false,
         "PlayRequestSound refuses for a non-driver")
-    T.eq(warrior.env.Muber.Services.PlaySoundTest("READY_CHECK"), false,
+    T.eq(warrior.env.MuberX.Services.PlaySoundTest("READY_CHECK"), false,
         "PlaySoundTest refuses for a non-driver")
     T.eq(warrior.sounds, nil, "no sound was played")
     T.clean(world)
@@ -145,33 +145,33 @@ T.test("the auto-join switch gates the automatic joins, manual connect still wor
     local client = world:addClient("Solo", { db = { settings = { autoJoin = false } } })
     T.settle(world)
 
-    -- Login ran, but with the switch off nothing joined MuberNet.
+    -- Login ran, but with the switch off nothing joined MuberXMesh.
     local joined = false
     for _, entry in ipairs(client.channelList) do
-        if entry[2] == "MuberNet" then joined = true end
+        if entry[2] == "MuberXMesh" then joined = true end
     end
     T.eq(joined, false, "no automatic join with the switch off")
-    T.ok(not client.env.Muber.Transport.joined, "Transport reports not joined")
+    T.ok(not client.env.MuberX.Transport.joined, "Transport reports not joined")
 
     -- The manual connect still joins.
-    T.ok(client.env.Muber.Net.Channel.Reconnect(), "the manual connect joins")
+    T.ok(client.env.MuberX.Mesh.Channel.Reconnect(), "the manual connect joins")
     joined = false
     for _, entry in ipairs(client.channelList) do
-        if entry[2] == "MuberNet" then joined = true end
+        if entry[2] == "MuberXMesh" then joined = true end
     end
     T.eq(joined, true, "the channel is joined after the manual connect")
     T.clean(world)
 end)
 
-T.test("the default client auto-joins MuberNet on login", function()
+T.test("the default client auto-joins MuberXMesh on login", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
     local joined = false
     for _, entry in ipairs(client.channelList) do
-        if entry[2] == "MuberNet" then joined = true end
+        if entry[2] == "MuberXMesh" then joined = true end
     end
-    T.eq(joined, true, "the default settings join MuberNet at login")
+    T.eq(joined, true, "the default settings join MuberXMesh at login")
     T.clean(world)
 end)
 
@@ -184,19 +184,19 @@ T.test("the minimap switch hides and shows the button", function()
     T.settle(world)
 
     -- The switch was off at login: no button was created at all.
-    T.eq(client.env.Muber.MinimapButton.button, nil, "no button with the switch off")
+    T.eq(client.env.MuberX.MinimapButton.button, nil, "no button with the switch off")
 
     -- Toggling the switch on creates and shows it.
-    client.env.MuberDB.settings.showMinimap = true
-    client.env.Muber.MinimapButton:UpdateVisibility()
-    T.ok(client.env.Muber.MinimapButton.button, "the button appears when switched on")
-    T.eq(client.env.Muber.MinimapButton.button.shown, true, "the button is shown")
+    client.env.MuberXDB.settings.showMinimap = true
+    client.env.MuberX.MinimapButton:UpdateVisibility()
+    T.ok(client.env.MuberX.MinimapButton.button, "the button appears when switched on")
+    T.eq(client.env.MuberX.MinimapButton.button.shown, true, "the button is shown")
 
     -- Toggling off hides it again without destroying the frame.
-    client.env.MuberDB.settings.showMinimap = false
-    client.env.Muber.MinimapButton:UpdateVisibility()
-    T.ok(client.env.Muber.MinimapButton.button, "the button frame survives hiding")
-    T.eq(client.env.Muber.MinimapButton.button.shown, false, "the button hides when switched off")
+    client.env.MuberXDB.settings.showMinimap = false
+    client.env.MuberX.MinimapButton:UpdateVisibility()
+    T.ok(client.env.MuberX.MinimapButton.button, "the button frame survives hiding")
+    T.eq(client.env.MuberX.MinimapButton.button.shown, false, "the button hides when switched off")
     T.clean(world)
 end)
 
@@ -207,7 +207,7 @@ T.test("settings default on and keep an explicit off", function()
     local world = T.newWorld()
     local fresh = world:addClient("Fresh")
     T.settle(world)
-    local settings = fresh.env.MuberDB.settings
+    local settings = fresh.env.MuberXDB.settings
     T.eq(settings.requestSound, true, "requestSound defaults on")
     T.eq(settings.autoJoin, true, "autoJoin defaults on")
     T.eq(settings.showMinimap, true, "showMinimap defaults on")
@@ -218,7 +218,7 @@ T.test("settings default on and keep an explicit off", function()
     local world2 = T.newWorld()
     local saved = world2:addClient("Saved", { db = { settings = { autoJoin = false } } })
     T.settle(world2)
-    local settings2 = saved.env.MuberDB.settings
+    local settings2 = saved.env.MuberXDB.settings
     T.eq(settings2.autoJoin, false, "an explicit off survives Initialize")
     T.eq(settings2.requestSound, true, "a missing switch falls back to on")
     T.eq(settings2.showMinimap, true, "a missing switch falls back to on")
@@ -232,19 +232,19 @@ T.test("settings default on and keep an explicit off", function()
     local world3 = T.newWorld()
     local kit = world3:addClient("Kit", { db = { settings = { requestSoundKit = "MAP_PING" } } })
     T.settle(world3)
-    T.eq(kit.env.MuberDB.settings.requestSoundKit, "MAP_PING",
+    T.eq(kit.env.MuberXDB.settings.requestSoundKit, "MAP_PING",
         "a grounded kit survives Initialize")
 
     local world4 = T.newWorld()
     local corrupt = world4:addClient("Corrupt", { db = { settings = { requestSoundKit = "NOT_A_KIT" } } })
     T.settle(world4)
-    T.eq(corrupt.env.MuberDB.settings.requestSoundKit, "IG_PLAYER_INVITE",
+    T.eq(corrupt.env.MuberXDB.settings.requestSoundKit, "IG_PLAYER_INVITE",
         "an unknown kit falls back to the default")
 
     local world5 = T.newWorld()
     local nonString = world5:addClient("NonString", { db = { settings = { requestSoundKit = 42 } } })
     T.settle(world5)
-    T.eq(nonString.env.MuberDB.settings.requestSoundKit, "IG_PLAYER_INVITE",
+    T.eq(nonString.env.MuberXDB.settings.requestSoundKit, "IG_PLAYER_INVITE",
         "a non-string kit falls back to the default")
     T.clean(world3)
     T.clean(world4)
@@ -260,7 +260,7 @@ T.test("the sound list is the curated era-appropriate notification set", functio
     local world = T.newWorld()
     local client = world:addClient("A")
     T.settle(world)
-    local kits = client.env.Muber.Constants.RequestSounds
+    local kits = client.env.MuberX.Constants.RequestSounds
 
     -- The exact curated list, in alphabetical popup order.
     local expected = {
@@ -305,7 +305,7 @@ T.test("the sound list is the curated era-appropriate notification set", functio
     end
 
     -- The default remains in the list, in its alphabetical position.
-    T.eq(client.env.Muber.Constants.DefaultRequestSoundKit, "IG_PLAYER_INVITE",
+    T.eq(client.env.MuberX.Constants.DefaultRequestSoundKit, "IG_PLAYER_INVITE",
         "the default kit is the party invite")
     T.ok(present["IG_PLAYER_INVITE"], "the default kit is in the popup list")
     T.clean(world)
@@ -315,17 +315,17 @@ T.test("the picker defaults are unchanged by alphabetical ordering", function()
     local world = T.newWorld()
     local client = world:addClient("A")
     T.settle(world)
-    local settings = client.env.MuberDB.settings
+    local settings = client.env.MuberXDB.settings
     T.eq(settings.theme, "Default", "theme defaults to Default")
     T.eq(settings.appearance, "Classic", "appearance defaults to Classic")
-    T.eq(client.env.Muber.Appearance.Current(), "Classic", "Appearance.Current defaults to Classic")
-    T.eq(client.env.Muber.Appearance.ClassicBackground(), "Rock", "frame background defaults to Rock")
+    T.eq(client.env.MuberX.Appearance.Current(), "Classic", "Appearance.Current defaults to Classic")
+    T.eq(client.env.MuberX.Appearance.ClassicBackground(), "Rock", "frame background defaults to Rock")
     T.eq(settings.requestSoundKit, "IG_PLAYER_INVITE", "request sound defaults to Party Invite")
     T.eq(settings.acceptSoundKit, "IG_QUEST_LIST_COMPLETE", "accept sound defaults to Quest Complete")
     T.eq(settings.declineSoundKit, "IG_QUEST_LOG_ABANDON_QUEST", "decline sound defaults to Quest Abandoned")
-    T.eq(client.env.Muber.Services.ResolveRequestSoundKit(), "IG_PLAYER_INVITE", "request resolver defaults to Party Invite")
-    T.eq(client.env.Muber.Services.ResolveAcceptSoundKit(), "IG_QUEST_LIST_COMPLETE", "accept resolver defaults to Quest Complete")
-    T.eq(client.env.Muber.Services.ResolveDeclineSoundKit(), "IG_QUEST_LOG_ABANDON_QUEST", "decline resolver defaults to Quest Abandoned")
+    T.eq(client.env.MuberX.Services.ResolveRequestSoundKit(), "IG_PLAYER_INVITE", "request resolver defaults to Party Invite")
+    T.eq(client.env.MuberX.Services.ResolveAcceptSoundKit(), "IG_QUEST_LIST_COMPLETE", "accept resolver defaults to Quest Complete")
+    T.eq(client.env.MuberX.Services.ResolveDeclineSoundKit(), "IG_QUEST_LOG_ABANDON_QUEST", "decline resolver defaults to Quest Abandoned")
     T.clean(world)
 end)
 
@@ -350,14 +350,14 @@ T.test("the Settings tab carries the three switches", function()
 
     -- Clicking a check writes the setting and applies it.
     ui.showMinimapCheck:GetScript("OnClick")(ui.showMinimapCheck)
-    T.eq(client.env.MuberDB.settings.showMinimap, false, "the click persisted the off state")
-    T.eq(client.env.Muber.MinimapButton.button.shown, false, "the click hid the minimap button")
+    T.eq(client.env.MuberXDB.settings.showMinimap, false, "the click persisted the off state")
+    T.eq(client.env.MuberX.MinimapButton.button.shown, false, "the click hid the minimap button")
     ui.showMinimapCheck:GetScript("OnClick")(ui.showMinimapCheck)
-    T.eq(client.env.MuberDB.settings.showMinimap, true, "the second click persisted the on state")
-    T.eq(client.env.Muber.MinimapButton.button.shown, true, "the button shows again")
+    T.eq(client.env.MuberXDB.settings.showMinimap, true, "the second click persisted the on state")
+    T.eq(client.env.MuberX.MinimapButton.button.shown, true, "the button shows again")
 
     ui.autoJoinCheck:GetScript("OnClick")(ui.autoJoinCheck)
-    T.eq(client.env.MuberDB.settings.autoJoin, false, "the auto-join click persisted")
+    T.eq(client.env.MuberXDB.settings.autoJoin, false, "the auto-join click persisted")
     T.clean(world)
 end)
 
@@ -378,7 +378,7 @@ T.test("the sound picker offers the kit menu, the popup and the Play audition", 
     T.ok(ui.soundPlayButton, "the Play audition button exists")
 
     -- The radio menu carries every grounded kit, in Constants order.
-    local kits = client.env.Muber.Constants.RequestSounds
+    local kits = client.env.MuberX.Constants.RequestSounds
     T.ok(ui.soundDropdown.button.menuRegistered, "the kit radio menu registered")
     T.eq(#ui.soundDropdown.button.menuEntries, #kits, "the menu lists every grounded kit")
     T.eq(ui.soundDropdown.button.menuEntries[1][1], "Alarm 1", "the first entry is the alphabetically first kit")
@@ -387,7 +387,7 @@ T.test("the sound picker offers the kit menu, the popup and the Play audition", 
     -- Picking an entry persists it, auditions it and moves the button
     -- label; the Menu manager closes the menu on the pick.
     ui.soundDropdown:select("READY_CHECK")
-    T.eq(client.env.MuberDB.settings.requestSoundKit, "READY_CHECK",
+    T.eq(client.env.MuberXDB.settings.requestSoundKit, "READY_CHECK",
         "the pick persisted the kit")
     T.eq(client.sounds[#client.sounds], client.env.SOUNDKIT.READY_CHECK,
         "the pick auditioned the picked kit")
@@ -396,7 +396,7 @@ T.test("the sound picker offers the kit menu, the popup and the Play audition", 
 
     -- The Play button auditions the saved kit even with the switch off.
     client.sounds = {}
-    client.env.MuberDB.settings.requestSound = false
+    client.env.MuberXDB.settings.requestSound = false
     ui.soundPlayButton:GetScript("OnClick")(ui.soundPlayButton)
     T.eq(#client.sounds, 1, "Play auditioned exactly one kit")
     T.eq(client.sounds[1], client.env.SOUNDKIT.READY_CHECK,
@@ -498,20 +498,20 @@ T.test("response kit picks persist and audition for a non-driver", function()
     ui:SelectTab("settings")
 
     ui.acceptSoundDropdown:select("READY_CHECK")
-    T.eq(client.env.MuberDB.settings.acceptSoundKit, "READY_CHECK",
+    T.eq(client.env.MuberXDB.settings.acceptSoundKit, "READY_CHECK",
         "the accept pick persisted")
     T.eq(client.sounds[#client.sounds], client.env.SOUNDKIT.READY_CHECK,
         "the accept pick auditioned")
 
     ui.declineSoundDropdown:select("MAP_PING")
-    T.eq(client.env.MuberDB.settings.declineSoundKit, "MAP_PING",
+    T.eq(client.env.MuberXDB.settings.declineSoundKit, "MAP_PING",
         "the decline pick persisted")
     T.eq(client.sounds[#client.sounds], client.env.SOUNDKIT.MAP_PING,
         "the decline pick auditioned")
 
     -- Play auditions the saved kit even with the switch off.
     client.sounds = {}
-    client.env.MuberDB.settings.responseSound = false
+    client.env.MuberXDB.settings.responseSound = false
     ui.acceptSoundPlayButton:GetScript("OnClick")(ui.acceptSoundPlayButton)
     T.eq(#client.sounds, 1, "accept Play auditioned exactly one kit")
     T.eq(client.sounds[1], client.env.SOUNDKIT.READY_CHECK,

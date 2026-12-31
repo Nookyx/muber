@@ -4,10 +4,10 @@
 
 local T, H = ...
 
-local function injectRequest(db, rider, portalCode, price, muberEats)
+local function injectRequest(db, rider, portalCode, price, muberxXEats)
     db.incoming[#db.incoming + 1] = {
         rider = rider, portalCode = portalCode, price = price or 0,
-        status = "New", created = 0, muberEats = muberEats,
+        status = "New", created = 0, muberxXEats = muberxXEats,
     }
 end
 
@@ -35,9 +35,9 @@ T.test("accepted rides stay visible, grouped by destination with price and eats"
     local world = T.newWorld()
     local client, ui = openDriver(world)
 
-    injectRequest(client.env.MuberDB, "Alice", "SW", 5, "FW")
-    injectRequest(client.env.MuberDB, "Carol", "IF", 2)
-    injectRequest(client.env.MuberDB, "Bob", "SW", 5, "F")
+    injectRequest(client.env.MuberXDB, "Alice", "SW", 5, "FW")
+    injectRequest(client.env.MuberXDB, "Carol", "IF", 2)
+    injectRequest(client.env.MuberXDB, "Bob", "SW", 5, "F")
     ui:Refresh()
 
     T.ok(acceptFirstPending(ui, world), "the first request accepts")
@@ -49,7 +49,7 @@ T.test("accepted rides stay visible, grouped by destination with price and eats"
     T.ok(acceptFirstPending(ui, world), "the third request accepts")
     ui:Refresh()
 
-    T.eq(#client.env.Muber.Services.ActiveIncoming(), 3, "the active reader returns all accepted rides")
+    T.eq(#client.env.MuberX.Services.ActiveIncoming(), 3, "the active reader returns all accepted rides")
     T.eq(ui.requestSectionHeaders[1].text, "Accepted (3)", "all three rides sit under the Accepted header")
 
     -- Grouped by destination: the two Stormwind riders sit together,
@@ -77,7 +77,7 @@ T.test("accepted rides stay visible, grouped by destination with price and eats"
 
     -- The snapshot froze the amounts promised on accept.
     local byName = {}
-    for _, request in ipairs(client.env.MuberDB.incoming) do byName[request.rider] = request end
+    for _, request in ipairs(client.env.MuberXDB.incoming) do byName[request.rider] = request end
     T.eq(byName.Alice.acceptedTotal, 7, "Alice's snapshot total is portal plus food plus water")
     T.eq(byName.Bob.acceptedTotal, 6, "Bob's snapshot total is portal plus food")
     T.eq(byName.Carol.acceptedTotal, 2, "Carol's snapshot total is the portal price")
@@ -87,12 +87,12 @@ end)
 T.test("the accepted snapshot survives a later eats price change", function()
     local world = T.newWorld()
     local client, ui = openDriver(world)
-    injectRequest(client.env.MuberDB, "Alice", "SW", 5, "FW")
+    injectRequest(client.env.MuberXDB, "Alice", "SW", 5, "FW")
     T.ok(acceptFirstPending(ui, world), "the request accepts")
     ui:Refresh()
     T.ok(ui.requestRows[1].label.text:find("Total:", 1, true) and ui.requestRows[1].label.text:find("7g", 1, true), "the line totals 7g at acceptance prices")
 
-    client.env.MuberDB.eatsDefaultPrice = 9
+    client.env.MuberXDB.eatsDefaultPrice = 9
     ui:Refresh()
     T.ok(ui.requestRows[1].label.text:find("Total:", 1, true) and ui.requestRows[1].label.text:find("7g", 1, true), "a later eats price change does not move the snapshot total")
     T.ok(ui.requestRows[1].label.text:find("1g", 1, true), "the snapshot eats prices still show")
@@ -102,10 +102,10 @@ end)
 T.test("an accepted record without a snapshot falls back to live eats pricing", function()
     local world = T.newWorld()
     local client, ui = openDriver(world)
-    client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
-        rider = "Legacy", portalCode = "SW", price = 5, status = "Accepted", muberEats = "FW",
+    client.env.MuberXDB.incoming[#client.env.MuberXDB.incoming + 1] = {
+        rider = "Legacy", portalCode = "SW", price = 5, status = "Accepted", muberxXEats = "FW",
     }
-    client.env.MuberDB.eatsDefaultPrice = 3
+    client.env.MuberXDB.eatsDefaultPrice = 3
     ui:Refresh()
     T.ok(ui.requestRows[1].label.text:find("Legacy", 1, true), "the legacy accepted line shows")
     T.ok(ui.requestRows[1].label.text:find("Total:", 1, true) and ui.requestRows[1].label.text:find("11g", 1, true), "live pricing totals portal plus both eats")
@@ -115,8 +115,8 @@ end)
 T.test("bounds: accepted lines stay inside the content and disjoint from neighbours", function()
     local world = T.newWorld()
     local client, ui = openDriver(world)
-    injectRequest(client.env.MuberDB, "Alice", "SW", 5, "FW")
-    injectRequest(client.env.MuberDB, "Carol", "IF", 2)
+    injectRequest(client.env.MuberXDB, "Alice", "SW", 5, "FW")
+    injectRequest(client.env.MuberXDB, "Carol", "IF", 2)
     T.ok(acceptFirstPending(ui, world), "the first request accepts")
     T.ok(acceptFirstPending(ui, world), "the second request accepts")
     ui:Refresh()

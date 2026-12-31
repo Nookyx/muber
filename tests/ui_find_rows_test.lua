@@ -22,7 +22,7 @@ T.test("listing rows show name, zone, portal icons and prices", function()
 
     -- SW = 5g, IF = FREE, DN not offered.
     T.ok(row.cells[1].icon.shown, "first portal cell visible")
-    T.eq(row.cells[1].icon.texture, client.env.Muber.PortalByCode.SW.icon, "SW icon shown")
+    T.eq(row.cells[1].icon.texture, client.env.MuberX.PortalByCode.SW.icon, "SW icon shown")
     T.ok(row.cells[1].price.text:find("5g", 1, true), "SW price shown")
     T.ok(row.cells[2].price.text:find("FREE", 1, true), "a 0 price renders as FREE")
     T.ok(row.cells[2].price.text:find("78c778", 1, true), "the FREE price uses the soft green")
@@ -81,7 +81,7 @@ T.test("the portal icons carry a city-name hover tooltip", function()
     row.cells[1].hover:RunScript("OnEnter")
     local tip = client.env.GameTooltip.text or ""
     T.ok(tip:find("Stormwind", 1, true), "the first portal icon tooltip names Stormwind")
-    T.eq(row.cells[1].icon.texture, client.env.Muber.PortalByCode.SW.icon, "the icon shows the SW art")
+    T.eq(row.cells[1].icon.texture, client.env.MuberX.PortalByCode.SW.icon, "the icon shows the SW art")
 
     row.cells[2].hover:RunScript("OnEnter")
     tip = client.env.GameTooltip.text or ""

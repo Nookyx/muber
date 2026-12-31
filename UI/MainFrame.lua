@@ -1,4 +1,4 @@
--- Main Muber window: the tabbed shell. This file owns the frame, the tab
+-- Main MuberX window: the tabbed shell. This file owns the frame, the tab
 -- strip and its full-width layout pass, the tab dispatch (SelectTab,
 -- Refresh, RefreshBadge) and the minimap wiring. Each tab's build and
 -- refresh live in its own file (UI/RequestRideTab.lua, UI/FavoritesTab.lua,
@@ -7,8 +7,8 @@
 -- callbacks delegate to Services/Transport; no business logic lives here.
 
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 local UI = NS.Module("UI.MainFrame", { "Core.Constants", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "UI.Widgets" })
 NS.UI = UI
@@ -245,7 +245,7 @@ function UI:Refresh()
 
     local ok, err = pcall(self.RefreshBadge, self)
     if not ok then
-        UtilMod.Print("Muber's tab counter refresh failed: " .. tostring(err))
+        UtilMod.Print("MuberX's tab counter refresh failed: " .. tostring(err))
     end
     -- Refresh EVERY built tab, not just the active one: a mutator event (or
     -- a seed script's trailing Refresh) must leave every tab current, so a
@@ -259,7 +259,7 @@ function UI:Refresh()
         if tab then
             ok, err = pcall(self[tab.method], self)
             if not ok then
-                UtilMod.Print("Muber's " .. tab.name .. " tab refresh failed: " .. tostring(err))
+                UtilMod.Print("MuberX's " .. tab.name .. " tab refresh failed: " .. tostring(err))
             end
         end
     end
@@ -437,7 +437,7 @@ function UI:Show()
     -- Opening builds and shows frames, which lockdown blocks: defer it
     -- to combat end and say so, instead of failing silently.
     if not UtilMod.CanMutateUI() then
-        UtilMod.Print("Muber will open when combat ends.")
+        UtilMod.Print("MuberX will open when combat ends.")
         UtilMod.AfterCombat("show", function() self:Show() end)
         return
     end
@@ -455,7 +455,7 @@ function UI:Show()
             -- Plain frame, no Blizzard template: an opaque Surface fill,
             -- a SurfaceBar header bar with a 1px Border foot, and the
             -- flat status pill and x button built below.
-            frame = CreateFrame("Frame", "MuberMainFrame" .. frameCounter, UIParent)
+            frame = CreateFrame("Frame", "MuberXMainFrame" .. frameCounter, UIParent)
         else
             -- Plain frame: BuildClassicSkin composes the background,
             -- border and portrait from shipped pieces. The frame
@@ -463,7 +463,7 @@ function UI:Show()
             -- frames covered the panel; DIALOG below sits above addon
             -- frames and their own raised strata, matching the Blizzard
             -- popup layer the window should not hide under.
-            frame = CreateFrame("Frame", "MuberMainFrame" .. frameCounter, UIParent)
+            frame = CreateFrame("Frame", "MuberXMainFrame" .. frameCounter, UIParent)
             BuildClassicSkin(frame)
             TintClassicSkin(frame)
         end
@@ -529,7 +529,7 @@ function UI:Show()
         if modern then
             BuildPortalPortrait(frame, ThemeMod.Border(), true)
         end
-        title:SetText("Muber - Mage Uber")
+        title:SetText("MuberX - Mage Uber")
         self.titleText = title
         -- Status bubble: the single connection indicator for both
         -- appearances, top right, with the presence dot inside it.
@@ -588,14 +588,14 @@ function UI:Show()
                 -- Closing hides a plain non-secure frame, which is not a
                 -- protected call: allowed even in combat lockdown.
                 frame:Hide()
-            end, "Close the Muber window")
+            end, "Close the MuberX window")
         end
 
         -- The composed Classic skin ships its own CloseButton
         -- (UIPanelCloseButtonDefaultAnchors: RedButton-Exit art, sized
         -- and TOPRIGHT-anchored by its own OnLoad mixin). The addon
         -- wires the button: OnClick is replaced with the combat-gated
-        -- hide - the template default calls HideUIPanel, which Muber's
+        -- hide - the template default calls HideUIPanel, which MuberX's
         -- plain frame is not registered with and which carries no
         -- lockdown gate - and the button's own anchors and art stay as
         -- the template placed them. The guard keeps this safe on
@@ -608,7 +608,7 @@ function UI:Show()
                     -- a protected call: allowed even in combat lockdown.
                     frame:Hide()
                 end))
-                SetControlTooltip(closeButton, "Close the Muber window")
+                SetControlTooltip(closeButton, "Close the MuberX window")
             end
             self.closeButton = closeButton
         end

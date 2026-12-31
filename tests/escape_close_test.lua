@@ -17,8 +17,8 @@ T.test("shown main window is registered in UISpecialFrames for ESC", function()
     local driver = world:addClient("M", { spells = { 10059, 11416, 11419 } })
     T.settle(world)
 
-    driver.env.SlashCmdList.MUBER("")
-    local ui = driver.env.Muber.UI
+    driver.env.SlashCmdList.MUBERX("")
+    local ui = driver.env.MuberX.UI
     T.ok(ui.frame and ui.frame:IsShown(), "window is shown")
     T.eq(countRegistered(driver.env, ui.frame:GetName()), 1,
         "frame name registered exactly once for ESC")
@@ -30,10 +30,10 @@ T.test("re-showing the window does not duplicate the ESC registration", function
     local driver = world:addClient("M", { spells = { 10059, 11416, 11419 } })
     T.settle(world)
 
-    driver.env.SlashCmdList.MUBER("")
-    local ui = driver.env.Muber.UI
+    driver.env.SlashCmdList.MUBERX("")
+    local ui = driver.env.MuberX.UI
     ui.frame:Hide()
-    driver.env.SlashCmdList.MUBER("")
+    driver.env.SlashCmdList.MUBERX("")
     T.ok(ui.frame:IsShown(), "window re-shown")
     T.eq(countRegistered(driver.env, ui.frame:GetName()), 1,
         "ESC registration stays single after a hide and re-show")

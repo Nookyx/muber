@@ -31,7 +31,7 @@ T.test("Classic defaults to the rock background, portrait border and portal port
     T.eq(ui.frame.portraitRing.colorTexture[1], 0, "the Classic disc is a solid black disc")
     T.eq(ui.frame.portraitBg.colorTexture[1], 0, "the portrait background is black")
     T.eq(ui.frame.portraitBg.colorTexture[4], 1, "the portrait background is opaque")
-    T.eq(ui.frame.portraitIcon.texture, client.env.Muber.Constants.HeaderIcon, "the portrait shows the portal art")
+    T.eq(ui.frame.portraitIcon.texture, client.env.MuberX.Constants.HeaderIcon, "the portrait shows the portal art")
     T.eq(ui.frame.portraitIcon.width, 54, "the portal icon fills most of the portrait circle")
     T.eq(ui.frame.portraitIcon.points[1][1], "TOPLEFT", "the portal icon anchors top-left like the template portrait")
     T.eq(ui.frame.portraitIcon.points[1][4], 4, "the portal icon is inset 4px in the portrait")
@@ -96,9 +96,9 @@ end)
 T.test("Flat keeps the shipped panel color and alpha, pinned below the portrait", function()
     local world = T.newWorld()
     local client, ui = openClassic(world, H.ALLIANCE_MAGE_SPELLS)
-    client.env.MuberDB.settings.classicBackground = "Flat"
-    client.env.Muber.UI:Rebuild()
-    ui = client.env.Muber.UI
+    client.env.MuberXDB.settings.classicBackground = "Flat"
+    client.env.MuberX.UI:Rebuild()
+    ui = client.env.MuberX.UI
     T.ok(ui.frame.classicFlatPanel, "Flat builds the flat panel")
     T.ok(ui.frame.classicFlatPanel.TopSection, "the flat panel ships its fill piece")
     T.eq(ui.frame.classicFlatPanel.TopSection.colorTexture[1], 0.08, "the flat panel fill takes the shipped base color under the Default theme")
@@ -113,9 +113,9 @@ end)
 T.test("Rock tiles after its points are set and builds no flat panel", function()
     local world = T.newWorld()
     local client, ui = openClassic(world, H.ALLIANCE_MAGE_SPELLS)
-    client.env.MuberDB.settings.classicBackground = "Rock"
-    client.env.Muber.UI:Rebuild()
-    ui = client.env.Muber.UI
+    client.env.MuberXDB.settings.classicBackground = "Rock"
+    client.env.MuberX.UI:Rebuild()
+    ui = client.env.MuberX.UI
     T.eq(ui.frame.classicBg.texture, "Interface\\FrameGeneral\\UI-Background-Rock", "Rock fills with the rock texture")
     T.eq(ui.frame.classicBg.horizTile, true, "the rock tiles horizontally, never stretches")
     T.eq(ui.frame.classicBg.vertTile, true, "the rock tiles vertically, never stretches")
@@ -129,9 +129,9 @@ end)
 T.test("Marble tiles the marble and keeps the portrait border", function()
     local world = T.newWorld()
     local client, ui = openClassic(world, H.ALLIANCE_MAGE_SPELLS)
-    client.env.MuberDB.settings.classicBackground = "Marble"
-    client.env.Muber.UI:Rebuild()
-    ui = client.env.Muber.UI
+    client.env.MuberXDB.settings.classicBackground = "Marble"
+    client.env.MuberX.UI:Rebuild()
+    ui = client.env.MuberX.UI
     T.eq(ui.frame.classicBg.texture, "Interface\\FrameGeneral\\UI-Background-Marble", "Marble fills with the marble texture")
     T.eq(ui.frame.classicBg.horizTile, true, "the marble tiles, never stretches")
     T.eq(ui.frame.classicBg.tileSetAfterPoints, true, "the tile flags set after the points")
@@ -164,10 +164,10 @@ T.test("Modern carries the same portal disc with a flat ring, no textured border
     T.eq(ui.frame.portraitFrame.points[1][4], -11, "the Modern portrait moves left so its circle covers the corner")
     T.eq(ui.frame.portraitFrame.points[1][5], 13, "the Modern portrait moves up so its circle covers the corner")
     T.eq(ui.frame.portraitIcon.layer, "OVERLAY", "the portal icon draws above the black disc")
-    local border = client.env.Muber.Theme.Border()
+    local border = client.env.MuberX.Theme.Border()
     T.eq(ui.frame.portraitRing.colorTexture[1], border[1], "the Modern ring wears the flat Border token")
     T.eq(ui.frame.portraitBg.colorTexture[1], 0, "the Modern disc interior is black")
-    T.eq(ui.frame.portraitIcon.texture, client.env.Muber.Constants.HeaderIcon, "the Modern portrait shows the portal art")
+    T.eq(ui.frame.portraitIcon.texture, client.env.MuberX.Constants.HeaderIcon, "the Modern portrait shows the portal art")
     T.eq(ui.frame.portraitIcon.width, 54, "the Modern portal icon fills most of the circle")
     T.eq(ui.frame.portraitIcon.masks[1].points[1][2], ui.frame.portraitIcon, "the Modern icon mask anchors to the icon itself")
     T.eq(ui.headerIcon, nil, "Modern carries no separate header icon")
@@ -177,7 +177,7 @@ end)
 T.test("An unknown saved classic background falls back to the default", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
-    client.env.MuberDB = { settings = { classicBackground = "Bogus" } }
+    client.env.MuberXDB = { settings = { classicBackground = "Bogus" } }
     T.settle(world)
     local ui = H.openWindow(client)
     T.eq(ui.frame.classicBg.texture, "Interface\\FrameGeneral\\UI-Background-Rock", "a corrupt background falls back to Rock")

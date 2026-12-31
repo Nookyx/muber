@@ -18,13 +18,13 @@ T.test("food and water ride as extra cells after the portal cells", function()
     T.ok(row.cells[5].icon.shown, "the water cell shows")
     T.eq(row.cells[4].icon.points[1][4], 448 + 3 * 62, "food takes the fourth cell")
     T.eq(row.cells[5].icon.points[1][4], 448 + 4 * 62, "water takes the fifth cell")
-    local gold = client.env.Muber.Constants.GoldCode
+    local gold = client.env.MuberX.Constants.GoldCode
     T.eq(row.cells[4].price.text, gold .. "2g|r", "food carries its price in gold")
-    T.eq(row.cells[5].price.text, client.env.Muber.Theme.PositiveCode() .. "FREE|r",
+    T.eq(row.cells[5].price.text, client.env.MuberX.Theme.PositiveCode() .. "FREE|r",
         "a zero-priced water renders FREE")
-    T.eq(row.cells[4].icon.texture, client.env.Muber.Constants.MuberEatsIcons.Food,
+    T.eq(row.cells[4].icon.texture, client.env.MuberX.Constants.MuberXEatsIcons.Food,
         "the food cell uses the food icon")
-    T.eq(row.cells[5].icon.texture, client.env.Muber.Constants.MuberEatsIcons.Water,
+    T.eq(row.cells[5].icon.texture, client.env.MuberX.Constants.MuberXEatsIcons.Water,
         "the water cell uses the water icon")
 
     -- Hovering an eats cell names the service, like portal cells name cities.
@@ -48,7 +48,7 @@ T.test("eats cells pack into the first free slots", function()
     local row = ui.driverRows[1]
     T.ok(row.cells[1].icon.shown, "the portal cell shows")
     T.ok(row.cells[2].icon.shown, "water packs into the first free cell")
-    T.eq(row.cells[2].icon.texture, client.env.Muber.Constants.MuberEatsIcons.Water,
+    T.eq(row.cells[2].icon.texture, client.env.MuberX.Constants.MuberXEatsIcons.Water,
         "the packed cell is the water icon")
     T.ok(not row.cells[3].icon.shown, "no third cell without an offer")
 

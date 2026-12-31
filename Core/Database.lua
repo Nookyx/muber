@@ -2,8 +2,8 @@
 -- stamped with the current schema version. A future schema bump adds its
 -- migration here; there are no legacy migrations yet.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 local Database = NS.Module("Core.Database", { "Core.Constants", "Core.Util" })
 NS.Database = Database
@@ -20,12 +20,12 @@ end
 -- so a corrupt save can never feed the Stats tab. Runs on every Initialize,
 -- old saves included; the field lists mirror NS.Defaults.stats.
 local StatsShape = {
-    driver = { counters = { "portals", "gold", "requestsReceived", "reviewsReceived", "reviewPoints", "muberEats" }, cityFields = { "portals", "gold" } },
-    rider = { counters = { "requests", "accepted", "gold", "muberEatsRequested", "reviewsReceived", "reviewPoints" }, cityFields = { "requests", "accepted", "gold" } },
+    driver = { counters = { "portals", "gold", "requestsReceived", "reviewsReceived", "reviewPoints", "muberxXEats" }, cityFields = { "portals", "gold" } },
+    rider = { counters = { "requests", "accepted", "gold", "muberxXEatsRequested", "reviewsReceived", "reviewPoints" }, cityFields = { "requests", "accepted", "gold" } },
 }
 
 local function SanitizeStats()
-    local stats = EnsureTable(MuberDB, "stats")
+    local stats = EnsureTable(MuberXDB, "stats")
     for name, shape in pairs(StatsShape) do
         local section = EnsureTable(stats, name)
         for _, field in ipairs(shape.counters) do
@@ -45,14 +45,14 @@ local function SanitizeStats()
 end
 
 function Database.Initialize()
-    local old = type(MuberDB) == "table" and MuberDB or {}
+    local old = type(MuberXDB) == "table" and MuberXDB or {}
 
-    MuberDB = UtilMod.CopyDefaults(ConstantsMod.Defaults, old)
-    EnsureTable(MuberDB, "prices")
-    EnsureTable(MuberDB, "destinations")
-    EnsureTable(MuberDB, "incoming")
-    EnsureTable(MuberDB, "outgoing")
-    local network = EnsureTable(MuberDB, "network")
+    MuberXDB = UtilMod.CopyDefaults(ConstantsMod.Defaults, old)
+    EnsureTable(MuberXDB, "prices")
+    EnsureTable(MuberXDB, "destinations")
+    EnsureTable(MuberXDB, "incoming")
+    EnsureTable(MuberXDB, "outgoing")
+    local network = EnsureTable(MuberXDB, "network")
     if network.enabled == nil then network.enabled = true end
     EnsureTable(network, "peers")
     EnsureTable(network, "direct")
@@ -67,7 +67,7 @@ function Database.Initialize()
     -- Constants.RequestSounds kits; a missing, corrupt or unknown choice
     -- falls back to the default invite chime so a bad save can never
     -- silence the request sound.
-    local settings = EnsureTable(MuberDB, "settings")
+    local settings = EnsureTable(MuberXDB, "settings")
     for _, field in ipairs({ "requestSound", "responseSound", "autoJoin", "showMinimap", "autoInvite", "runeGuard" }) do
         settings[field] = (settings[field] == nil) and true or not not settings[field]
     end
@@ -96,32 +96,32 @@ function Database.Initialize()
     -- Minimap button position: sanitize the saved angle so a
     -- corrupt or out-of-range value can never break placement; fall back to
     -- the default. Normalize into [0, 360).
-    local minimap = EnsureTable(MuberDB, "minimap")
+    local minimap = EnsureTable(MuberXDB, "minimap")
     local angle = UtilMod.Num(minimap.minimapPos, 0, 360)
     minimap.minimapPos = angle and (angle % 360) or ConstantsMod.MinimapLayout.DefaultAngle
 
     -- The Muber Eats offer switches and prices. The
     -- booleans coerce; the price strings survive only as sanitized gold text
     -- (empty stays empty: it means "free when offered").
-    MuberDB.offerFood = not not MuberDB.offerFood
-    MuberDB.offerWater = not not MuberDB.offerWater
-    MuberDB.foodPrice = UtilMod.SanitizeGoldText(MuberDB.foodPrice)
-    MuberDB.waterPrice = UtilMod.SanitizeGoldText(MuberDB.waterPrice)
+    MuberXDB.offerFood = not not MuberXDB.offerFood
+    MuberXDB.offerWater = not not MuberXDB.offerWater
+    MuberXDB.foodPrice = UtilMod.SanitizeGoldText(MuberXDB.foodPrice)
+    MuberXDB.waterPrice = UtilMod.SanitizeGoldText(MuberXDB.waterPrice)
     -- The Muber Eats default price and free switch, sanitized
     -- like the portal default. An empty own-price box falls back to the
     -- default; the free switch stashes the previous default so unchecking
     -- restores it. The stash fields survive only while their switch is on.
-    MuberDB.eatsDefaultPrice = UtilMod.ClampGold(MuberDB.eatsDefaultPrice, 1)
-    MuberDB.eatsFree = not not MuberDB.eatsFree
-    if MuberDB.eatsFreeStashDefaultPrice ~= nil then
-        MuberDB.eatsFreeStashDefaultPrice = UtilMod.ClampGold(MuberDB.eatsFreeStashDefaultPrice, 1)
+    MuberXDB.eatsDefaultPrice = UtilMod.ClampGold(MuberXDB.eatsDefaultPrice, 1)
+    MuberXDB.eatsFree = not not MuberXDB.eatsFree
+    if MuberXDB.eatsFreeStashDefaultPrice ~= nil then
+        MuberXDB.eatsFreeStashDefaultPrice = UtilMod.ClampGold(MuberXDB.eatsFreeStashDefaultPrice, 1)
     end
 
     -- The driver note. SanitizeNote is the single cap
     -- writer (whitespace collapse, the NoteMaxChars limit); a corrupt or
     -- over-long saved note normalizes to the shape a typed one would have.
     -- Runs on every Initialize, old saves included.
-    MuberDB.note = UtilMod.SanitizeNote(MuberDB.note)
+    MuberXDB.note = UtilMod.SanitizeNote(MuberXDB.note)
 
     -- Favorite drivers. Local-only records
     -- { name = string, note = string } keyed by NameKey; a record without a
@@ -132,7 +132,7 @@ function Database.Initialize()
     -- writes are one record; two records for one driver would show two
     -- rows and a toggle that could not remove the first. Duplicates merge,
     -- keeping a non-empty note.
-    local oldFavorites = EnsureTable(MuberDB, "favorites")
+    local oldFavorites = EnsureTable(MuberXDB, "favorites")
     local favorites = {}
     for _, record in pairs(oldFavorites) do
         if type(record) == "table" and type(record.name) == "string" then
@@ -146,12 +146,12 @@ function Database.Initialize()
             end
         end
     end
-    MuberDB.favorites = favorites
+    MuberXDB.favorites = favorites
 
     -- The outdated-addon warning's per-peer memory.
     -- Records are { version = string, at = epoch number }; anything else is
     -- dropped so a corrupt save can never feed VersionCheck.
-    local versionNotified = EnsureTable(MuberDB, "versionNotified")
+    local versionNotified = EnsureTable(MuberXDB, "versionNotified")
     for peerKey, record in pairs(versionNotified) do
         if type(record) ~= "table" or type(record.version) ~= "string" or type(record.at) ~= "number" then
             versionNotified[peerKey] = nil
@@ -160,20 +160,20 @@ function Database.Initialize()
 
     SanitizeStats()
 
-    MuberDB.defaultPrice = UtilMod.ClampGold(MuberDB.defaultPrice, 1)
-    MuberDB.free = not not MuberDB.free
-    if MuberDB.freeStashDefaultPrice ~= nil then
-        MuberDB.freeStashDefaultPrice = UtilMod.ClampGold(MuberDB.freeStashDefaultPrice, 1)
+    MuberXDB.defaultPrice = UtilMod.ClampGold(MuberXDB.defaultPrice, 1)
+    MuberXDB.free = not not MuberXDB.free
+    if MuberXDB.freeStashDefaultPrice ~= nil then
+        MuberXDB.freeStashDefaultPrice = UtilMod.ClampGold(MuberXDB.freeStashDefaultPrice, 1)
     end
-    MuberDB.online = false -- Advertising always requires an explicit action after login.
-    MuberDB.schemaVersion = ConstantsMod.Defaults.schemaVersion
+    MuberXDB.online = false -- Advertising always requires an explicit action after login.
+    MuberXDB.schemaVersion = ConstantsMod.Defaults.schemaVersion
 
     -- Unanswered requests do not survive a login: incoming "New" and
     -- outgoing "Pending" records expire, settled ones are kept.
-    for _, request in ipairs(MuberDB.incoming) do
+    for _, request in ipairs(MuberXDB.incoming) do
         if type(request) == "table" and request.status == "New" then request.status = "Expired" end
     end
-    for _, request in ipairs(MuberDB.outgoing) do
+    for _, request in ipairs(MuberXDB.outgoing) do
         if type(request) == "table" and request.status == "Pending" then request.status = "Expired" end
     end
 
@@ -189,7 +189,7 @@ function Database.Initialize()
     --   selfEchoStats, channelOthersAt, offlineEvents - Inbox
     --   diagnostics counters and last-seen stamps
     --   inviteFailures, lastInviteFailure - Bookings invite outcome
-    --   counters reported by /muber debug
+    --   counters reported by /muberx debug
     --   secretSystemMessages, secretNotFoundSuspected,
     --   systemMessagesSeen, notFoundPatternUnmatched,
     --   notFoundExtractFailed, notFoundWhisperMissing,
@@ -233,5 +233,5 @@ function Database.Initialize()
         incomingTerminal = 0, incomingOpen = 0,
         outgoingDead = 0, outgoingRated = 0, outgoingUnrated = 0, outgoingLive = 0,
     }
-    return MuberDB
+    return MuberXDB
 end

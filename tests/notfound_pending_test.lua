@@ -18,11 +18,11 @@ T.test("a not-found reply settles the Pending request to Expired with an explana
     local world = T.newWorld()
     local client = world:addClient("Rider", { faction = "Horde" })
     T.settle(world)
-    local NS = client.env.Muber
-    local db = client.env.MuberDB
+    local NS = client.env.MuberX
+    local db = client.env.MuberXDB
     H.injectListings(client, { { name = "Threlvastrin Dunquorathen", zone = "Stranglethorn Vale", prices = { TB = 0 } } })
     local ui = H.openWindow(client)
-    T.ok(client.env.Muber.Services.RequestPortal("Threlvastrin Dunquorathen", "TB"), "the request is accepted")
+    T.ok(client.env.MuberX.Services.RequestPortal("Threlvastrin Dunquorathen", "TB"), "the request is accepted")
     T.eq(db.outgoing[1].status, "Pending", "the accepted whisper marks the request Pending")
     ui.selectedDriver = "Threlvastrin Dunquorathen"
     ui:Refresh()
@@ -44,11 +44,11 @@ T.test("settlement hides Cancel at once, without waiting for the coalesced refre
     local world = T.newWorld()
     local client = world:addClient("Rider", { faction = "Horde" })
     T.settle(world)
-    local NS = client.env.Muber
-    local db = client.env.MuberDB
+    local NS = client.env.MuberX
+    local db = client.env.MuberXDB
     H.injectListings(client, { { name = "Threlvastrin Dunquorathen", zone = "Stranglethorn Vale", prices = { TB = 0 } } })
     local ui = H.openWindow(client)
-    T.ok(client.env.Muber.Services.RequestPortal("Threlvastrin Dunquorathen", "TB"), "the request is accepted")
+    T.ok(client.env.MuberX.Services.RequestPortal("Threlvastrin Dunquorathen", "TB"), "the request is accepted")
     T.eq(db.outgoing[1].status, "Pending", "the accepted whisper marks the request Pending")
     T.ok(ui.cancelRequestButton.shown, "Cancel shows while the request is Pending")
     -- One 0.1s step flushes the not-found delivery but not the 0.2s

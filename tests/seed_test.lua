@@ -1,5 +1,5 @@
 -- Playtest seed builds: Core/Seed.lua applies the seeded state, the
--- SavedVariables flag auto-seeds on login, and /muber seed re-applies
+-- SavedVariables flag auto-seeds on login, and /muberx seed re-applies
 -- it (listings expire with the listing TTL). Clean builds strip
 -- Core/Seed.lua from the zip (tools/package.lua), so this module is
 -- only ever loaded in seed builds.
@@ -21,7 +21,7 @@ local function SeedCounts()
     local sandbox = setmetatable({ _G = nil }, { __index = _G })
     sandbox._G = sandbox
     setfenv(chunk, sandbox)
-    chunk("Muber", seedNS)
+    chunk("MuberX", seedNS)
     return #seedNS.Seed.Listings, #seedNS.Seed.Presence, #seedNS.Seed.Incoming, #seedNS.Seed.Outgoing
 end
 
@@ -30,7 +30,7 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     T.ok(NS.Seed, "the seed module loads")
     T.ok(NS.Seed.Apply(), "Apply succeeds")
 
@@ -55,29 +55,29 @@ T.test("Seed.Apply populates listings, presence and pending requests", function(
     local presenceCount = 0
     for _ in pairs(NS.State.presence) do presenceCount = presenceCount + 1 end
     T.eq(presenceCount, presenceCountExpected, "seeded presence count matches Core/Seed.lua")
-    T.eq(#client.env.MuberDB.incoming, incomingCount, "seeded incoming count matches Core/Seed.lua")
-    local maxRow = client.env.MuberDB.incoming[7]
+    T.eq(#client.env.MuberXDB.incoming, incomingCount, "seeded incoming count matches Core/Seed.lua")
+    local maxRow = client.env.MuberXDB.incoming[7]
     T.eq(maxRow.rider, "Threlvastrin Dunquorathen", "the worst-case row uses the 25-char name cap")
     T.eq(maxRow.portalCode, "TB", "the worst-case row targets Thunder Bluff")
     T.eq(maxRow.price, 9.99, "the worst-case row uses the 9.99g price cap")
-    T.eq(maxRow.muberEats, "FW", "the worst-case row requests both eats")
+    T.eq(maxRow.muberxXEats, "FW", "the worst-case row requests both eats")
     -- The pending star pair needs both shapes in one pass: some
     -- riders carry a request-time average, some carry none.
     local rated, unrated = 0, 0
-    for _, row in ipairs(client.env.MuberDB.incoming) do
+    for _, row in ipairs(client.env.MuberXDB.incoming) do
         if row.rating then rated = rated + 1 else unrated = unrated + 1 end
     end
     T.ok(rated > 0, "some seeded incoming riders carry a rating")
     T.ok(unrated > 0, "some seeded incoming riders carry no rating")
-    T.eq(client.env.MuberDB.incoming[1].rating, "4.5", "the first seeded rider carries a one-decimal average")
-    T.eq(client.env.MuberDB.incoming[1].ratingCount, 2, "the first seeded rider carries a rating count")
-    T.eq(client.env.MuberDB.incoming[2].rating, nil, "the second seeded rider carries no rating")
-    T.eq(#client.env.MuberDB.outgoing, outgoingCount, "seeded outgoing count matches Core/Seed.lua")
-    T.eq(client.env.MuberDB.outgoing[1].status, "Pending", "the latest outgoing request is pending, so the Latest request line and the Cancel button agree")
-    T.eq(client.env.MuberDB.outgoing[1].driver, "Zevkarin Thunvel", "the pending ride targets the seeded Zevkarin Thunvel listing")
-    T.eq(client.env.MuberDB.outgoing[2].status, "Accepted", "an accepted ride waits behind the pending one")
-    T.eq(client.env.MuberDB.outgoing[3].status, "Accepted", "a second accepted ride waits behind that")
-    T.eq(client.env.MuberDB.outgoing[4].status, "Accepted", "a third accepted ride waits behind that")
+    T.eq(client.env.MuberXDB.incoming[1].rating, "4.5", "the first seeded rider carries a one-decimal average")
+    T.eq(client.env.MuberXDB.incoming[1].ratingCount, 2, "the first seeded rider carries a rating count")
+    T.eq(client.env.MuberXDB.incoming[2].rating, nil, "the second seeded rider carries no rating")
+    T.eq(#client.env.MuberXDB.outgoing, outgoingCount, "seeded outgoing count matches Core/Seed.lua")
+    T.eq(client.env.MuberXDB.outgoing[1].status, "Pending", "the latest outgoing request is pending, so the Latest request line and the Cancel button agree")
+    T.eq(client.env.MuberXDB.outgoing[1].driver, "Zevkarin Thunvel", "the pending ride targets the seeded Zevkarin Thunvel listing")
+    T.eq(client.env.MuberXDB.outgoing[2].status, "Accepted", "an accepted ride waits behind the pending one")
+    T.eq(client.env.MuberXDB.outgoing[3].status, "Accepted", "a second accepted ride waits behind that")
+    T.eq(client.env.MuberXDB.outgoing[4].status, "Accepted", "a third accepted ride waits behind that")
     T.clean(world)
 end)
 
@@ -85,15 +85,15 @@ T.test("seeded eats requests carry a quote that survives a default price change"
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    T.ok(client.env.Muber.Seed.Apply(), "Apply succeeds")
+    T.ok(client.env.MuberX.Seed.Apply(), "Apply succeeds")
 
-    local foodRow = client.env.MuberDB.incoming[3]
-    T.eq(foodRow.muberEats, "F", "the third seeded request books food")
+    local foodRow = client.env.MuberXDB.incoming[3]
+    T.eq(foodRow.muberxXEats, "F", "the third seeded request books food")
     T.eq(foodRow.quotedEatsPrices and foodRow.quotedEatsPrices.food, 9.99, "the seeded food request quotes the 9.99g default")
-    T.eq(client.env.MuberDB.incoming[5].quotedEatsPrices and client.env.MuberDB.incoming[5].quotedEatsPrices.water, 9.99, "the seeded both-eats request quotes water too")
+    T.eq(client.env.MuberXDB.incoming[5].quotedEatsPrices and client.env.MuberXDB.incoming[5].quotedEatsPrices.water, 9.99, "the seeded both-eats request quotes water too")
 
     -- Setting the default free must not move a seeded pending row.
-    client.env.MuberDB.eatsDefaultPrice = 0
+    client.env.MuberXDB.eatsDefaultPrice = 0
     local ui = H.openWindow(client)
     ui:SelectTab("offerRides")
     ui:Refresh()
@@ -108,10 +108,10 @@ T.test("the playtestSeed flag auto-seeds on login and clears itself", function()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS, db = { playtestSeed = true } })
     T.settle(world)
     local count = 0
-    for _ in pairs(client.env.Muber.State.listings) do count = count + 1 end
+    for _ in pairs(client.env.MuberX.State.listings) do count = count + 1 end
     T.eq(count, 15, "login with the flag seeds the listings")
-    T.eq(#client.env.MuberDB.incoming, 14, "login with the flag seeds the incoming requests")
-    T.eq(client.env.MuberDB.playtestSeed, false, "the flag clears so a reload does not re-seed")
+    T.eq(#client.env.MuberXDB.incoming, 14, "login with the flag seeds the incoming requests")
+    T.eq(client.env.MuberXDB.playtestSeed, false, "the flag clears so a reload does not re-seed")
     T.clean(world)
 end)
 
@@ -131,7 +131,7 @@ local function SeedData()
     local sandbox = setmetatable({ _G = nil }, { __index = _G })
     sandbox._G = sandbox
     setfenv(chunk, sandbox)
-    chunk("Muber", seedNS)
+    chunk("MuberX", seedNS)
     return seedNS.Seed
 end
 
@@ -175,16 +175,16 @@ T.test("every seeded name is a Title Case First Last within the 25-char cap", fu
     T.eq(#data.Listings[1].name, 25, "the everything listing carries the 25-char maximum")
 end)
 
-T.test("/muber seed re-applies the seed after the listings expire", function()
+T.test("/muberx seed re-applies the seed after the listings expire", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    client.env.Muber.State.listings = {}
-    client.env.MuberDB.incoming = {}
-    client.env.SlashCmdList.MUBER("seed")
+    client.env.MuberX.State.listings = {}
+    client.env.MuberXDB.incoming = {}
+    client.env.SlashCmdList.MUBERX("seed")
     local count = 0
-    for _ in pairs(client.env.Muber.State.listings) do count = count + 1 end
+    for _ in pairs(client.env.MuberX.State.listings) do count = count + 1 end
     T.eq(count, 15, "the command restores the listings")
-    T.eq(#client.env.MuberDB.incoming, 14, "the command restores the incoming requests")
+    T.eq(#client.env.MuberXDB.incoming, 14, "the command restores the incoming requests")
     T.clean(world)
 end)

@@ -10,7 +10,7 @@
 --
 -- tools/seed.lua writes playtestSeed = true into the SavedVariables;
 -- this module applies the seed once on PLAYER_LOGIN when the flag
--- is set, and /muber seed (handled by the wrapper below) re-applies
+-- is set, and /muberx seed (handled by the wrapper below) re-applies
 -- it at any time, since seeded listings expire with the listing
 -- TTL. The /run lines in tools/seedlines.lua render this same data
 -- for clean builds.
@@ -27,8 +27,8 @@
 -- its dependencies lazily so tools/seedlines.lua can load this
 -- file with a stub namespace to render the /run lines.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 local Seed = NS.Module("Core.Seed", {})
 NS.Seed = Seed
@@ -91,25 +91,25 @@ Seed.Incoming = {
     -- "No rating" in one seed pass.
     { rider = "Dralvex Thorgal", portalCode = "ORG", price = 3, rating = "4.5", ratingCount = 2 },
     { rider = "Kethrya Duvornis", portalCode = "UC", price = 0 },
-    { rider = "Vorgathen Kilrenna", portalCode = "TB", price = 3, muberEats = "F", rating = "3.0", ratingCount = 1 },
-    { rider = "Ishvelyn Dunrakia", portalCode = "ORG", price = 3, muberEats = "W", rating = "5.0", ratingCount = 4 },
-    { rider = "Zelthara Vornik", portalCode = "TB", price = 0, muberEats = "FW" },
-    { rider = "Morthakin Vesskari", portalCode = "UC", price = 5, muberEats = "FW", rating = "2.5", ratingCount = 3 },
+    { rider = "Vorgathen Kilrenna", portalCode = "TB", price = 3, muberxXEats = "F", rating = "3.0", ratingCount = 1 },
+    { rider = "Ishvelyn Dunrakia", portalCode = "ORG", price = 3, muberxXEats = "W", rating = "5.0", ratingCount = 4 },
+    { rider = "Zelthara Vornik", portalCode = "TB", price = 0, muberxXEats = "FW" },
+    { rider = "Morthakin Vesskari", portalCode = "UC", price = 5, muberxXEats = "FW", rating = "2.5", ratingCount = 3 },
     -- The worst-case row: 25-char rider, Thunder Bluff, portal
     -- price at the 9.99g cap, both eats requested. With the seed's
     -- eats prices at the cap this renders the longest possible row
     -- (92 chars, Total: 29.97g) so the fixed button x can be judged.
-    { rider = "Threlvastrin Dunquorathen", portalCode = "TB", price = 9.99, muberEats = "FW" },
+    { rider = "Threlvastrin Dunquorathen", portalCode = "TB", price = 9.99, muberxXEats = "FW" },
     -- Extra pending requests past the scroll viewport: with fourteen
     -- pending, the band scrolls, so the scroll layout can be judged
     -- in playtests.
     { rider = "Rokvethen Quarrin", portalCode = "ORG", price = 1, rating = "4.0", ratingCount = 2 },
-    { rider = "Pellvathen Marrenna", portalCode = "UC", price = 2, muberEats = "F" },
-    { rider = "Quinvelyn Ashkarin", portalCode = "TB", price = 0, muberEats = "W", rating = "1.5", ratingCount = 2 },
-    { rider = "Rilfoxen Varnetha", portalCode = "ORG", price = 4, muberEats = "FW" },
+    { rider = "Pellvathen Marrenna", portalCode = "UC", price = 2, muberxXEats = "F" },
+    { rider = "Quinvelyn Ashkarin", portalCode = "TB", price = 0, muberxXEats = "W", rating = "1.5", ratingCount = 2 },
+    { rider = "Rilfoxen Varnetha", portalCode = "ORG", price = 4, muberxXEats = "FW" },
     { rider = "Sorenkha Haldora", portalCode = "UC", price = 3, rating = "4.8", ratingCount = 5 },
-    { rider = "Tamsvethen Corvelin", portalCode = "TB", price = 5, muberEats = "F" },
-    { rider = "Uldrikyn Fenvaris", portalCode = "ORG", price = 0, muberEats = "FW", rating = "3.5", ratingCount = 2 },
+    { rider = "Tamsvethen Corvelin", portalCode = "TB", price = 5, muberxXEats = "F" },
+    { rider = "Uldrikyn Fenvaris", portalCode = "ORG", price = 0, muberxXEats = "FW", rating = "3.5", ratingCount = 2 },
 }
 
 -- Latest first (outgoing[1] is the newest): the Pending request to
@@ -149,11 +149,11 @@ Seed.Outgoing = {
 }
 
 -- Apply the seed set to the runtime state: listings and presence in
--- NS.State, pending incoming and outgoing requests in MuberDB.
+-- NS.State, pending incoming and outgoing requests in MuberXDB.
 -- Fresh tables each time, so re-applying replaces expired state
 -- instead of accumulating it.
 function Seed.Apply()
-    if not MuberDB or not NS.State then return false end
+    if not MuberXDB or not NS.State then return false end
     local UtilMod = NS.Mod("Core.Util")
     local now = UtilMod.Now()
     local listings = {}
@@ -185,16 +185,16 @@ function Seed.Apply()
         if entry.rating then
             record.rating, record.ratingCount = entry.rating, entry.ratingCount
         end
-        if entry.muberEats then
-            record.muberEats = entry.muberEats
+        if entry.muberxXEats then
+            record.muberxXEats = entry.muberxXEats
             local quote = {}
-            if entry.muberEats:find("F", 1, true) then quote.food = Seed.EatsQuote.food end
-            if entry.muberEats:find("W", 1, true) then quote.water = Seed.EatsQuote.water end
+            if entry.muberxXEats:find("F", 1, true) then quote.food = Seed.EatsQuote.food end
+            if entry.muberxXEats:find("W", 1, true) then quote.water = Seed.EatsQuote.water end
             record.quotedEatsPrices = quote
         end
         incoming[#incoming + 1] = record
     end
-    MuberDB.incoming = incoming
+    MuberXDB.incoming = incoming
     local outgoing = {}
     for _, entry in ipairs(Seed.Outgoing) do
         local record = {
@@ -205,17 +205,17 @@ function Seed.Apply()
         if entry.reviewed then record.reviewed, record.rating = true, entry.rating end
         outgoing[#outgoing + 1] = record
     end
-    MuberDB.outgoing = outgoing
+    MuberXDB.outgoing = outgoing
     if NS.UI then NS.UI:Refresh() end
     UtilMod.Print("Playtest seed applied: " .. #Seed.Listings .. " listings, " ..
         #Seed.Incoming .. " incoming requests, " .. #Seed.Outgoing ..
-        " outgoing requests. /muber seed re-applies it.")
+        " outgoing requests. /muberx seed re-applies it.")
     return true
 end
 
 -- Auto-seed once on login when tools/seed.lua set the flag. The
 -- flag clears first, so a later /reload does not re-seed; only
--- /muber seed (or a fresh tools/seed.lua run) applies it again.
+-- /muberx seed (or a fresh tools/seed.lua run) applies it again.
 -- PLAYER_LOGIN, not ADDON_LOADED: Database.Initialize must run
 -- first so the flag and the expired-request cleanup are settled.
 if type(CreateFrame) == "function" then
@@ -223,19 +223,19 @@ if type(CreateFrame) == "function" then
     seedFrame:RegisterEvent("PLAYER_LOGIN")
     seedFrame:SetScript("OnEvent", function(_, event)
         if event ~= "PLAYER_LOGIN" then return end
-        if MuberDB and MuberDB.playtestSeed then
-            MuberDB.playtestSeed = false
+        if MuberXDB and MuberXDB.playtestSeed then
+            MuberXDB.playtestSeed = false
             Seed.Apply()
         end
     end)
 end
 
--- /muber seed re-applies the seed. Wrapping the dispatch set by
+-- /muberx seed re-applies the seed. Wrapping the dispatch set by
 -- Core/Commands.lua (which loads before this file) keeps the seed
 -- command out of production code entirely.
-if type(SlashCmdList) == "table" and type(SlashCmdList.MUBER) == "function" then
-    local previous = SlashCmdList.MUBER
-    SlashCmdList.MUBER = function(input)
+if type(SlashCmdList) == "table" and type(SlashCmdList.MUBERX) == "function" then
+    local previous = SlashCmdList.MUBERX
+    SlashCmdList.MUBERX = function(input)
         local command = tostring(input or ""):match("^(%S*)")
         if command and command:lower() == "seed" then
             Seed.Apply()

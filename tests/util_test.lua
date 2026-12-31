@@ -9,7 +9,7 @@ T.test("a Forever-split name yields the full-name key and no realm", function()
     local client = world:addClient("Split", { playerName = "Tinks Ashbourne", nameSplit = true, region = "EU" })
     T.settle(world)
 
-    local util = client.env.Muber.Util
+    local util = client.env.MuberX.Util
     T.eq(util.PlayerKey(), "tinksashbourne")
     T.ok(util.IsPlayerName("Tinks Ashbourne"), "the full name is recognized as the player")
     T.ok(util.IsPlayerName("Tinks"), "the first name alone is recognized as the player")
@@ -25,7 +25,7 @@ T.test("a realm-carrying client still reports its realm and no region", function
     local client = world:addClient("Realm")
     T.settle(world)
 
-    local util = client.env.Muber.Util
+    local util = client.env.MuberX.Util
     T.eq(util.RealmName(), "Testrealm")
     T.eq(util.RegionName(), nil)
     T.eq(util.PlayerKey(), "testrealm")
@@ -40,7 +40,7 @@ T.test("ClampGold keeps two decimals and clamps the range", function()
     local client = world:addClient("Solo")
     T.settle(world)
 
-    local util = client.env.Muber.Util
+    local util = client.env.MuberX.Util
     T.eq(util.ClampGold(5), 5, "whole gold stays whole")
     T.eq(util.ClampGold(0.5), 0.5, "a sub-gold price survives")
     T.eq(util.ClampGold("0.50"), 0.5, "a numeric string parses")
@@ -60,7 +60,7 @@ T.test("FormatGold renders integers plainly and fractions with two decimals", fu
     local client = world:addClient("Solo")
     T.settle(world)
 
-    local util = client.env.Muber.Util
+    local util = client.env.MuberX.Util
     T.eq(util.FormatGold(0), "0")
     T.eq(util.FormatGold(5), "5")
     T.eq(util.FormatGold(1234), "1234")
@@ -78,11 +78,11 @@ T.test("the Muber Eats price rule reads free for empty, zero or unparseable pric
     local client = world:addClient("Solo")
     T.settle(world)
 
-    local util = client.env.Muber.Util
-    T.ok(util.MuberEatsIsFree(""), "an empty price reads free")
-    T.ok(util.MuberEatsIsFree(0), "zero reads free")
-    T.ok(util.MuberEatsIsFree("abc"), "an unparseable price reads free")
-    T.ok(not util.MuberEatsIsFree(5), "a real price is not free")
+    local util = client.env.MuberX.Util
+    T.ok(util.MuberXEatsIsFree(""), "an empty price reads free")
+    T.ok(util.MuberXEatsIsFree(0), "zero reads free")
+    T.ok(util.MuberXEatsIsFree("abc"), "an unparseable price reads free")
+    T.ok(not util.MuberXEatsIsFree(5), "a real price is not free")
     T.clean(world)
 end)
 
@@ -91,7 +91,7 @@ T.test("SanitizeGoldText keeps digits and one dot, at most two decimals", functi
     local client = world:addClient("Solo")
     T.settle(world)
 
-    local util = client.env.Muber.Util
+    local util = client.env.MuberX.Util
     T.eq(util.SanitizeGoldText("0,50"), "0.50", "a comma decimal normalizes to a dot")
     T.eq(util.SanitizeGoldText("0.50"), "0.50", "a clean decimal passes through")
     T.eq(util.SanitizeGoldText("0..5"), "0.5", "only the first dot survives")
@@ -114,7 +114,7 @@ T.test("the zone name truncates at the cap and never errors on an overlong zone"
     T.ok(#longZone > 48, "the fixture zone is longer than the cap")
     local client = world:addClient("Solo", { zone = longZone })
     T.settle(world)
-    local util = client.env.Muber.Util
+    local util = client.env.MuberX.Util
     T.eq(util.ZoneName(), longZone:sub(1, 48), "the zone truncates to the cap")
     T.eq(#util.ZoneName(), 48, "the truncated zone is exactly the cap long")
     T.clean(world)

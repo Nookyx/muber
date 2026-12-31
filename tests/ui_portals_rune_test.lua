@@ -24,7 +24,7 @@ T.test("the Offer Rides header shows the Rune of Portals bag count and icon", fu
         "the name label reads white")
     -- tiers the count: 1-3 runes read in the shared gold, the
     -- "plenty in reserve" band.
-    local gold = client.env.Muber.Constants.GoldColor
+    local gold = client.env.MuberX.Constants.GoldColor
     T.eq(ui.runeCountLabel.textColor[1], gold[1], "a 1-3 count reads the gold red")
     T.eq(ui.runeCountLabel.textColor[2], gold[2], "a 1-3 count reads the gold green")
     T.eq(ui.runeCountLabel.textColor[3], gold[3], "a 1-3 count reads the gold blue")

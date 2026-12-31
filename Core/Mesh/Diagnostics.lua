@@ -1,18 +1,18 @@
 -- Network diagnostics. Local API acceptance is not remote delivery proof.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-local Diagnostics = NS.Module("Core.Net.Diagnostics", { "Core.Util", "Core.Protocol", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Bootstrap" })
-NS.Net = NS.Net or {}
-NS.Net.Diagnostics = Diagnostics
+local Diagnostics = NS.Module("Core.Mesh.Diagnostics", { "Core.Util", "Core.Protocol", "Core.Mesh.Transport", "Core.Mesh.Presence", "Core.Mesh.Discovery", "Core.Mesh.Bootstrap" })
+NS.Mesh = NS.Mesh or {}
+NS.Mesh.Diagnostics = Diagnostics
 local UtilMod = NS.Mod("Core.Util")
 local ProtocolMod = NS.Mod("Core.Protocol")
-local TransportMod = NS.Mod("Core.Net.Transport")
-local ChannelMod = NS.Mod("Core.Net.Channel")
-local PresenceMod = NS.Mod("Core.Net.Presence")
-local DiscoveryMod = NS.Mod("Core.Net.Discovery")
-local BootstrapMod = NS.Mod("Core.Net.Bootstrap")
+local TransportMod = NS.Mod("Core.Mesh.Transport")
+local ChannelMod = NS.Mod("Core.Mesh.Channel")
+local PresenceMod = NS.Mod("Core.Mesh.Presence")
+local DiscoveryMod = NS.Mod("Core.Mesh.Discovery")
+local BootstrapMod = NS.Mod("Core.Mesh.Bootstrap")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ProtocolModVersion = ConstantsMod.ProtocolVersion
 
@@ -56,7 +56,7 @@ end
 -- the last failure reason. Pure read; the counters live in NS.State
 -- and reset on login like the other session diagnostics.
 function Diagnostics.ReportInvites()
-    local settings = type(MuberDB) == "table" and MuberDB.settings or nil
+    local settings = type(MuberXDB) == "table" and MuberXDB.settings or nil
     local enabled = not (settings and settings.autoInvite == false)
     local failures = tonumber(NS.State and NS.State.inviteFailures) or 0
     local last = NS.State and NS.State.lastInviteFailure
@@ -91,8 +91,8 @@ end
 -- with the other session state. No persistent counter exists: the
 -- cap notices and this report are the only cap visibility.
 function Diagnostics.ReportRequestLists()
-    local incoming = type(MuberDB) == "table" and MuberDB.incoming or {}
-    local outgoing = type(MuberDB) == "table" and MuberDB.outgoing or {}
+    local incoming = type(MuberXDB) == "table" and MuberXDB.incoming or {}
+    local outgoing = type(MuberXDB) == "table" and MuberXDB.outgoing or {}
     local incomingOpen, outgoingOpen = 0, 0
     for _, request in ipairs(incoming) do
         if request.status == "New" or request.status == "Accepted" or
@@ -115,15 +115,15 @@ function Diagnostics.ReportRequestLists()
 end
 
 -- The secret-line counters live here so both the network self-test report
--- and /muber debug print them.
+-- and /muberx debug print them.
 function Diagnostics.ReportSecretLines()
     -- The totals and the ring buffer below show what CHAT_MSG_SYSTEM
     -- actually delivered: delivered lines (secret or not), the secret
     -- verdicts, and the last recorded lines with their verdict and, when
     -- plain, a short excerpt.
-    UtilMod.Print("System chat lines delivered to Muber: " .. tostring(NS.State and NS.State.systemMessagesSeen or 0))
+    UtilMod.Print("System chat lines delivered to MuberX: " .. tostring(NS.State and NS.State.systemMessagesSeen or 0))
     UtilMod.Print("Unreadable (secret) system chat lines seen: " .. tostring(NS.State and NS.State.secretSystemMessages or 0))
-    UtilMod.Print("Secret system lines right after a Muber whisper (suspected not-found): " .. tostring(NS.State and NS.State.secretNotFoundSuspected or 0))
+    UtilMod.Print("Secret system lines right after a MuberX whisper (suspected not-found): " .. tostring(NS.State and NS.State.secretNotFoundSuspected or 0))
     UtilMod.Print("Not-found-shaped lines with no matching recent whisper: " .. tostring(NS.State and NS.State.notFoundPatternUnmatched or 0))
     -- Why the line matched nothing. One playtest pins the cause:
     -- extract failure means unknown wording/quotes, missing means no whisper
@@ -162,7 +162,7 @@ function Diagnostics.ReportPeers()
     local offline = discovery.Offline()
     local contactKeys, shown = {}, 0
 
-    UtilMod.Print(string.format("Muber directory: %d verified whisper contact(s), %d direct client(s), %d portal driver(s).",
+    UtilMod.Print(string.format("MuberX directory: %d verified whisper contact(s), %d direct client(s), %d portal driver(s).",
         #contacts, #direct, #drivers))
     shown = shown + PrintEntries("Verified whisper contact", contacts, "seenAt", 8)
     for _, entry in ipairs(contacts) do contactKeys[entry.key] = true end
@@ -171,7 +171,7 @@ function Diagnostics.ReportPeers()
     for _, entry in ipairs(direct) do
         if not contactKeys[entry.key] then directOnly[#directOnly + 1] = entry end
     end
-    shown = shown + PrintEntries("Direct Muber client", directOnly, "seenAt", 8,
+    shown = shown + PrintEntries("Direct MuberX client", directOnly, "seenAt", 8,
         function(entry) return " via " .. tostring(entry.via or "?") end)
     shown = shown + PrintEntries("Portal driver", drivers, "seenAt", 8)
     shown = shown + PrintEntries("Gossip suggestion (unverified)", gossip, "suggestedAt", 5,
@@ -186,7 +186,7 @@ function Diagnostics.ReportPeers()
     local bootstrap = BootstrapMod and BootstrapMod.Info() or {}
     UtilMod.Print(string.format("Bootstrap: %d helper name(s), %d static seed(s); no seed is trusted before a reply.",
         bootstrap.count or 0, BootstrapMod and BootstrapMod.StaticSeedCount() or 0))
-    if shown == 0 then UtilMod.Print("No other Muber clients or discovery suggestions are currently known.") end
+    if shown == 0 then UtilMod.Print("No other MuberX clients or discovery suggestions are currently known.") end
 
     local echoes = NS.State and NS.State.selfEchoStats or {}
     local echoRoutes = echoes.byRoute or {}
@@ -211,13 +211,13 @@ function Diagnostics.Run()
         local queued = TransportMod.QueueLength() - queueBefore
         UtilMod.Print("Network self-test:")
         UtilMod.Print("Local protocol round-trip: " .. (localOK and "PASS" or "FAIL"))
-        UtilMod.Print("Addon prefix MUBER: " .. (prefixOK and "registered" or "NOT REGISTERED"))
+        UtilMod.Print("Addon prefix MUBERX: " .. (prefixOK and "registered" or "NOT REGISTERED"))
         UtilMod.Print(string.format("Chat filters: %s (attempts %d, failures %d%s)",
             TransportMod.filtersInstalled and "installed" or "NOT INSTALLED",
             TransportMod.filterInstallAttempts or 0, TransportMod.filterInstallFailures or 0,
             TransportMod.lastFilterError and ("; last error: " .. tostring(TransportMod.lastFilterError)) or ""))
         Diagnostics.ReportSecretLines()
-        UtilMod.Print("MuberNet: " .. (joined and "joined" or "not joined"))
+        UtilMod.Print("MuberXMesh: " .. (joined and "joined" or "not joined"))
         if sentDelta > 0 then
             UtilMod.Print("Outgoing API: accepted " .. sentDelta .. " addon message(s). This confirms local API acceptance, not remote receipt.")
         elseif queued > 0 then
@@ -227,7 +227,7 @@ function Diagnostics.Run()
         else
             UtilMod.Print("Outgoing API: no message accepted (" .. tostring(reason or TransportMod.lastError or "route unavailable") .. ").")
         end
-        UtilMod.Print("Valid incoming Muber packets this session: " .. tostring(NS.State.validAddonMessages or 0))
+        UtilMod.Print("Valid incoming MuberX packets this session: " .. tostring(NS.State.validAddonMessages or 0))
         Diagnostics.ReportInbound()
         UtilMod.Print("Outgoing API acceptance is local only; remote incoming packets prove that another client reached you.")
     end

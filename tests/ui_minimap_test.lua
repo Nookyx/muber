@@ -12,7 +12,7 @@ local function near(a, b)
 end
 
 local function expectedOffset(client, angle)
-    local layout = client.env.Muber.MinimapLayout
+    local layout = client.env.MuberX.MinimapLayout
     local w = client.env.Minimap:GetWidth() / 2 + layout.Radius
     local h = client.env.Minimap:GetHeight() / 2 + layout.Radius
     local rad = math.rad(angle)
@@ -29,26 +29,26 @@ T.test("minimap button uses the bundled portal texture anchored to the Minimap a
     local horde = world:addClient("H", { faction = "Horde" })
     T.settle(world)
 
-    local aButton = alliance.env.Muber.MinimapButton.button
+    local aButton = alliance.env.MuberX.MinimapButton.button
     T.ok(aButton, "alliance client has a minimap button")
-    local aIcon = alliance.env.Muber.MinimapButton.icon
+    local aIcon = alliance.env.MuberX.MinimapButton.icon
     T.ok(aIcon, "the icon child exists")
-    T.eq(aIcon.texture, alliance.env.Muber.Constants.HeaderIcon,
+    T.eq(aIcon.texture, alliance.env.MuberX.Constants.HeaderIcon,
         "the icon draws the bundled portal texture, not a faction atlas")
     T.eq(aIcon.atlas, nil, "the icon draws no atlas")
     T.eq(aButton.normalAtlas, nil, "the button itself draws no atlas art")
-    T.eq(alliance.env.Muber.MinimapLayout.DefaultAngle, 225,
+    T.eq(alliance.env.MuberX.MinimapLayout.DefaultAngle, 225,
         ": the default angle is bottom-left, not the old top-right 45")
     T.eq(aButton.points[1][1], "CENTER")
     T.eq(aButton.points[1][2], alliance.env.Minimap, "anchored to the Minimap frame")
     T.eq(aButton.points[1][3], "CENTER")
-    local defaultAngle = alliance.env.Muber.MinimapLayout.DefaultAngle
+    local defaultAngle = alliance.env.MuberX.MinimapLayout.DefaultAngle
     local ex, ey = expectedOffset(alliance, defaultAngle)
     T.ok(near(aButton.points[1][4], ex) and near(aButton.points[1][5], ey),
         "first-run button sits at the default angle (" .. defaultAngle .. ")")
 
-    local hIcon = horde.env.Muber.MinimapButton.icon
-    T.eq(hIcon.texture, horde.env.Muber.Constants.HeaderIcon,
+    local hIcon = horde.env.MuberX.MinimapButton.icon
+    T.eq(hIcon.texture, horde.env.MuberX.Constants.HeaderIcon,
         "the Horde client draws the same bundled portal texture")
     T.eq(hIcon.atlas, nil, "the Horde icon draws no faction atlas")
     T.clean(world)
@@ -66,7 +66,7 @@ T.test("the minimap button uses the FDJ background/icon/ring composition", funct
     local client = world:addClient("Solo")
     T.settle(world)
 
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local button = NS.MinimapButton.button
     T.eq(button.width, 31, "the button stays 31px, the FDJ recipe size")
     T.eq(button.height, 31, "the button stays 31px, the FDJ recipe size")
@@ -95,7 +95,7 @@ T.test("the minimap button uses the FDJ background/icon/ring composition", funct
     T.clean(world)
 end)
 
--- the press shrink, LibDBIcon-1.0's held-button behavior. Muber's
+-- the press shrink, LibDBIcon-1.0's held-button behavior. MuberX's
 -- icon is drawn with SetAtlas (whole atlas cell), which leaves no room for
 -- LibDBIcon's zoom-out coord recipe, so the shrink comes from the texture
 -- size: IconSize idle, PressedIconSize held. Texture:SetSize is a region
@@ -107,7 +107,7 @@ T.test("the minimap icon shrinks while the mouse button is held", function()
     local client = world:addClient("Solo")
     T.settle(world)
 
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local button = NS.MinimapButton.button
     local icon = NS.MinimapButton.icon
     local idle = NS.MinimapLayout.IconSize
@@ -141,7 +141,7 @@ T.test("the icon still draws when Texture:SetAtlas is missing", function()
     local client = world:addClient("Solo")
     T.settle(world)
 
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local button = NS.MinimapButton.button
     T.ok(button, "the button is still created")
     local icon = NS.MinimapButton.icon
@@ -151,7 +151,7 @@ T.test("the icon still draws when Texture:SetAtlas is missing", function()
     T.eq(button.normalAtlas, nil, "no fallback atlas art is needed")
     T.eq(icon.width, 20, "the icon keeps its layout size")
     T.ok(NS.MinimapButton.background, "the background disc still exists")
-    T.ok(client.controls["MuberMinimapBorder"], "the ring still exists")
+    T.ok(client.controls["MuberXMinimapBorder"], "the ring still exists")
     T.clean(world)
 end)
 
@@ -166,11 +166,11 @@ T.test("the own minimap button carries the classic tracking border ring", functi
     local client = world:addClient("Solo")
     T.settle(world)
 
-    local button = client.env.Muber.MinimapButton.button
+    local button = client.env.MuberX.MinimapButton.button
     T.ok(button, "the own-button path created a button")
     T.eq(button.width, 31, "the button is 31px wide, the FDJ recipe size")
     T.eq(button.height, 31, "the button is 31px tall, the FDJ recipe size")
-    local border = client.controls["MuberMinimapBorder"]
+    local border = client.controls["MuberXMinimapBorder"]
     T.ok(border, "a named border texture exists")
     T.eq(border.texture, 136430, "the border is the MiniMap-TrackingBorder art (FileDataID 136430)")
     T.eq(border.width, 54, "the border is 54px wide, the FDJ recipe size")
@@ -194,8 +194,8 @@ T.test("a saved minimap angle survives Database.Initialize and re-anchors the bu
     local client = world:addClient("Solo", { db = { minimap = { minimapPos = 270 } } })
     T.settle(world)
 
-    T.eq(client.env.MuberDB.minimap.minimapPos, 270, "saved angle preserved through Initialize")
-    local button = client.env.Muber.MinimapButton.button
+    T.eq(client.env.MuberXDB.minimap.minimapPos, 270, "saved angle preserved through Initialize")
+    local button = client.env.MuberX.MinimapButton.button
     local ex, ey = expectedOffset(client, 270)
     T.ok(near(button.points[1][4], ex) and near(button.points[1][5], ey),
         "button anchored at the saved angle")
@@ -208,13 +208,13 @@ T.test("a database without a minimap table initializes cleanly", function()
     local client = world:addClient("Solo", { db = { online = true } })
     T.settle(world)
 
-    T.eq(client.env.MuberDB.minimap.minimapPos,
-        client.env.Muber.MinimapLayout.DefaultAngle, "default angle filled in")
-    T.ok(client.env.Muber.MinimapButton.button, "button still created after initialization")
+    T.eq(client.env.MuberXDB.minimap.minimapPos,
+        client.env.MuberX.MinimapLayout.DefaultAngle, "default angle filled in")
+    T.ok(client.env.MuberX.MinimapButton.button, "button still created after initialization")
     -- A save without the Muber Eats keys gets the defaults instead of nils.
-    T.eq(client.env.MuberDB.offerFood, false, "food offer defaults to off")
-    T.eq(client.env.MuberDB.foodPrice, "", "food price defaults to empty (free)")
-    T.eq(client.env.MuberDB.waterPrice, "", "water price defaults to empty (free)")
+    T.eq(client.env.MuberXDB.offerFood, false, "food offer defaults to off")
+    T.eq(client.env.MuberXDB.foodPrice, "", "food price defaults to empty (free)")
+    T.eq(client.env.MuberXDB.waterPrice, "", "water price defaults to empty (free)")
     T.clean(world)
 end)
 
@@ -222,26 +222,26 @@ T.test("a corrupt or out-of-range saved angle falls back to the default", functi
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { minimap = { minimapPos = "banana" } } })
     T.settle(world)
-    T.eq(client.env.MuberDB.minimap.minimapPos,
-        client.env.Muber.MinimapLayout.DefaultAngle, "non-numeric angle replaced")
+    T.eq(client.env.MuberXDB.minimap.minimapPos,
+        client.env.MuberX.MinimapLayout.DefaultAngle, "non-numeric angle replaced")
 
     local world2 = T.newWorld()
     local client2 = world2:addClient("Solo", { db = { minimap = { minimapPos = 400 } } })
     T.settle(world2)
-    T.eq(client2.env.MuberDB.minimap.minimapPos,
-        client2.env.Muber.MinimapLayout.DefaultAngle, "out-of-range angle replaced")
+    T.eq(client2.env.MuberXDB.minimap.minimapPos,
+        client2.env.MuberX.MinimapLayout.DefaultAngle, "out-of-range angle replaced")
     T.clean(world)
     T.clean(world2)
 end)
 
-T.test("/muber minimap reset restores the default angle and re-anchors the button", function()
+T.test("/muberx minimap reset restores the default angle and re-anchors the button", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { minimap = { minimapPos = 270 } } })
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local button = NS.MinimapButton.button
 
-    client.env.SlashCmdList.MUBER("minimap reset")
+    client.env.SlashCmdList.MUBERX("minimap reset")
     T.eq(NS.MinimapButton:SavedAngle(), NS.MinimapLayout.DefaultAngle, "angle reset in the DB")
     local ex, ey = expectedOffset(client, NS.MinimapLayout.DefaultAngle)
     T.ok(near(button.points[1][4], ex) and near(button.points[1][5], ey),
@@ -250,12 +250,12 @@ T.test("/muber minimap reset restores the default angle and re-anchors the butto
     -- Bare "minimap" is usage help, not a reset: if it reset, the erroring
     -- stub below would surface as a "Command failed" chat line.
     NS.MinimapButton.ResetPosition = function() error("must not reset on bare usage") end
-    client.env.SlashCmdList.MUBER("minimap")
+    client.env.SlashCmdList.MUBERX("minimap")
     local failed = false
     for _, text in ipairs(client.chatTexts) do
         if text:find("Command failed", 1, true) then failed = true end
     end
-    T.ok(not failed, "bare /muber minimap does not reset")
+    T.ok(not failed, "bare /muberx minimap does not reset")
     T.clean(world)
 end)
 
@@ -263,7 +263,7 @@ T.test("dragging the minimap button saves the cursor angle and re-anchors", func
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local button = NS.MinimapButton.button
 
     -- Cursor directly north of the minimap center: atan2(100, 0) = 90 degrees.
@@ -287,7 +287,7 @@ T.test("minimap drag saves the angle but never re-anchors during lockdown", func
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local button = NS.MinimapButton.button
     local pointCount = #button.points
 
@@ -308,14 +308,14 @@ T.test("minimap drag saves the angle but never re-anchors during lockdown", func
     T.clean(world)
 end)
 
--- regression: Muber must not rely on LibStub/LibDBIcon-1.0 being loaded
+-- regression: MuberX must not rely on LibStub/LibDBIcon-1.0 being loaded
 -- by another addon. The old code probed LibStub inside Ensure() and, when it
 -- found LibDBIcon-1.0, handed the button to that library instead of drawing its
--- own. That cross-addon dependency is gone: Muber always draws its own button
+-- own. That cross-addon dependency is gone: MuberX always draws its own button
 -- and never calls LibStub at all. A recording fake LibStub that would hand back
 -- a usable library pins the removal.
 
-T.test("Muber never probes for LibStub/LibDBIcon", function()
+T.test("MuberX never probes for LibStub/LibDBIcon", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     -- Installed between addClient (file load) and settle (PLAYER_LOGIN runs
@@ -330,7 +330,7 @@ T.test("Muber never probes for LibStub/LibDBIcon", function()
         return fakeLib
     end
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
 
     T.ok(NS.MinimapButton.button, "the own button is always drawn")
     T.eq(calls, 0, "LibStub is never called")
@@ -340,14 +340,14 @@ end)
 
 T.test("own minimap button is named so button managers can list it", function()
     -- Beta.7 playtest: MinimapButtonButton only lists minimap
-    -- buttons whose frame has a non-nil name; Muber's own button was created
+    -- buttons whose frame has a non-nil name; MuberX's own button was created
     -- unnamed and never appeared in the manager. Naming the frame makes it
     -- listable. Fails before the fix (the frame is unnamed).
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local button = client.env.Muber.MinimapButton.button
-    T.eq(button:GetName(), "MuberMinimapButton", "own button carries a manager-visible name")
+    local button = client.env.MuberX.MinimapButton.button
+    T.eq(button:GetName(), "MuberXMinimapButton", "own button carries a manager-visible name")
     T.clean(world)
 end)
 
@@ -355,8 +355,8 @@ T.test("minimap button toggles the window: close in combat, deferred open", func
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local ui = client.env.Muber.UI
-    local button = client.env.Muber.MinimapButton.button
+    local ui = client.env.MuberX.UI
+    local button = client.env.MuberX.MinimapButton.button
 
     button:RunScript("OnClick")
     T.ok(ui.frame:IsShown(), "click opens the window")
@@ -380,14 +380,14 @@ T.test("minimap icon stays fully visible in both online states", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local button = client.env.Muber.MinimapButton.button
+    local button = client.env.MuberX.MinimapButton.button
 
-    T.eq(client.env.MuberDB.online, false)
-    client.env.Muber.Services.SetOnline(true)
-    T.eq(client.env.MuberDB.online, true)
+    T.eq(client.env.MuberXDB.online, false)
+    client.env.MuberX.Services.SetOnline(true)
+    T.eq(client.env.MuberXDB.online, true)
     T.ok(button.alpha == nil or button.alpha == 1, "fully visible while offering")
-    client.env.Muber.Services.SetOnline(false)
-    T.eq(client.env.MuberDB.online, false)
+    client.env.MuberX.Services.SetOnline(false)
+    T.eq(client.env.MuberXDB.online, false)
     T.ok(button.alpha == nil or button.alpha == 1, "fully visible while not offering")
     T.clean(world)
 end)
@@ -403,14 +403,14 @@ T.test("minimap Refresh runs without error and no longer dims the icon", functio
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local button = NS.MinimapButton.button
     T.ok(button, "minimap button exists")
 
     -- Direct call, not through any pcall-wrapped path: an error propagates.
     NS.MinimapButton:Refresh()
     T.ok(button.alpha == nil or button.alpha == 1, "no dimming after direct refresh")
-    client.env.MuberDB.online = true
+    client.env.MuberXDB.online = true
     NS.MinimapButton:Refresh()
     T.ok(button.alpha == nil or button.alpha == 1, "no dimming while offering")
     T.clean(world)
@@ -427,7 +427,7 @@ T.test("own minimap button escapes the LOW minimap cluster (LibDBIcon recipe)", 
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local button = client.env.Muber.MinimapButton.button
+    local button = client.env.MuberX.MinimapButton.button
     T.ok(button, "own button exists without LibStub")
     T.eq(button.strata, "HIGH", "own button escapes the LOW cluster strata")
     T.eq(button.level, 8, "own button uses the LibDBIcon level")
@@ -438,38 +438,38 @@ end)
 -- Response badge: pending and accepted state on the minimap button.
 
 local function badgeState(client)
-    client.env.Muber.MinimapButton:Refresh()
-    return client.env.Muber.MinimapButton.badge
+    client.env.MuberX.MinimapButton:Refresh()
+    return client.env.MuberX.MinimapButton.badge
 end
 
 T.test("the minimap badge shows pending, then accepted, then hides on completion", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local db = client.env.MuberDB
-    local badge = client.env.Muber.MinimapButton.badge
+    local db = client.env.MuberXDB
+    local badge = client.env.MuberX.MinimapButton.badge
     T.ok(badge, "the badge texture exists")
     T.eq(badge.points[1][1], "CENTER", "the badge centers on the button like the checkmark")
-    T.eq(badge.points[1][2], client.env.Muber.MinimapButton.button,
+    T.eq(badge.points[1][2], client.env.MuberX.MinimapButton.button,
         "the badge anchors to the button")
     T.eq(badge.shown, false, "no badge with no outgoing records")
 
     db.outgoing = { { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending", created = 0 } }
     badgeState(client)
     T.eq(badge.shown, true, "pending shows the badge")
-    T.eq(badge.atlas, client.env.Muber.MinimapLayout.PendingAtlas, "pending wears the clock atlas")
+    T.eq(badge.atlas, client.env.MuberX.MinimapLayout.PendingAtlas, "pending wears the clock atlas")
     T.eq(badge.vertexColor[1], 1, "pending is amber")
     T.eq(badge.vertexColor[2], 0.82, "pending keeps the amber green")
-    T.eq(badge.width, client.env.Muber.MinimapLayout.BadgeSize, "pending stays at badge size")
-    T.eq(badge.height, client.env.Muber.MinimapLayout.BadgeSize, "pending stays at badge height")
+    T.eq(badge.width, client.env.MuberX.MinimapLayout.BadgeSize, "pending stays at badge size")
+    T.eq(badge.height, client.env.MuberX.MinimapLayout.BadgeSize, "pending stays at badge height")
 
     db.outgoing[1].status = "Accepted"
     badgeState(client)
     T.eq(badge.shown, true, "accepted keeps the badge")
-    T.eq(badge.atlas, client.env.Muber.MinimapLayout.AcceptedAtlas, "accepted wears the checkmark atlas")
+    T.eq(badge.atlas, client.env.MuberX.MinimapLayout.AcceptedAtlas, "accepted wears the checkmark atlas")
     T.eq(badge.vertexColor[2], 1, "accepted is green")
-    T.eq(badge.width, client.env.Muber.MinimapLayout.AcceptedBadgeSize, "accepted draws at its larger badge size")
-    T.eq(badge.height, client.env.Muber.MinimapLayout.AcceptedBadgeSize, "accepted draws at its larger badge height")
+    T.eq(badge.width, client.env.MuberX.MinimapLayout.AcceptedBadgeSize, "accepted draws at its larger badge size")
+    T.eq(badge.height, client.env.MuberX.MinimapLayout.AcceptedBadgeSize, "accepted draws at its larger badge height")
 
     -- Completion moves the record to Completed: the badge clears
     -- with no extra state.
@@ -483,8 +483,8 @@ T.test("the accepted checkmark sits 2px left of center, the pending clock center
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local db = client.env.MuberDB
-    local badge = client.env.Muber.MinimapButton.badge
+    local db = client.env.MuberXDB
+    local badge = client.env.MuberX.MinimapButton.badge
 
     db.outgoing = { { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending", created = 0 } }
     badgeState(client)
@@ -505,22 +505,22 @@ T.test("accepted wins over pending and decline or cancel hides the badge", funct
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local db = client.env.MuberDB
-    local badge = client.env.Muber.MinimapButton.badge
+    local db = client.env.MuberXDB
+    local badge = client.env.MuberX.MinimapButton.badge
 
     db.outgoing = {
         { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending", created = 0 },
         { driver = "Al Bo", portalCode = "UC", price = 3, status = "Accepted", created = 0 },
     }
     badgeState(client)
-    T.eq(badge.atlas, client.env.Muber.MinimapLayout.AcceptedAtlas,
+    T.eq(badge.atlas, client.env.MuberX.MinimapLayout.AcceptedAtlas,
         "accepted takes precedence over pending")
 
     db.outgoing[2].status = "Declined"
     badgeState(client)
-    T.eq(badge.atlas, client.env.Muber.MinimapLayout.PendingAtlas,
+    T.eq(badge.atlas, client.env.MuberX.MinimapLayout.PendingAtlas,
         "declining the accepted ride falls back to the pending clock")
-    T.eq(badge.width, client.env.Muber.MinimapLayout.BadgeSize,
+    T.eq(badge.width, client.env.MuberX.MinimapLayout.BadgeSize,
         "falling back from the accepted atlas resets the badge size")
 
     db.outgoing[1].status = "Cancelled"
@@ -533,12 +533,12 @@ T.test("the minimap tooltip counts pending and accepted rides", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    client.env.MuberDB.outgoing = {
+    client.env.MuberXDB.outgoing = {
         { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending", created = 0 },
         { driver = "Al Bo", portalCode = "UC", price = 3, status = "Accepted", created = 0 },
     }
-    client.env.Muber.MinimapButton:Refresh()
-    local button = client.env.Muber.MinimapButton.button
+    client.env.MuberX.MinimapButton:Refresh()
+    local button = client.env.MuberX.MinimapButton.button
     button:GetScript("OnEnter")(button)
     local parts = {}
     for _, line in ipairs((client.env.GameTooltip and client.env.GameTooltip.lines) or {}) do
@@ -554,7 +554,7 @@ T.test("emptying the outgoing list hides the badge and clears the tooltip counts
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local db = client.env.MuberDB
+    local db = client.env.MuberXDB
     db.outgoing = {
         { driver = "Seed Mage 1", portalCode = "ORG", price = 2, status = "Pending", created = 0 },
         { driver = "Al Bo", portalCode = "UC", price = 3, status = "Accepted", created = 0 },
@@ -565,7 +565,7 @@ T.test("emptying the outgoing list hides the badge and clears the tooltip counts
     db.outgoing = {}
     badge = badgeState(client)
     T.eq(badge.shown, false, "badge hides once every outgoing record is gone")
-    local button = client.env.Muber.MinimapButton.button
+    local button = client.env.MuberX.MinimapButton.button
     button:GetScript("OnEnter")(button)
     local parts = {}
     for _, line in ipairs((client.env.GameTooltip and client.env.GameTooltip.lines) or {}) do

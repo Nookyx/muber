@@ -13,8 +13,8 @@ local function openModern(world, name, opts)
     opts.db.settings.appearance = "Modern"
     local client = world:addClient(name or "Solo", opts)
     T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    return client, client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    return client, client.env.MuberX.UI
 end
 
 T.test(" Phase 2: Modern shell is a plain frame with pill and flat x", function()
@@ -55,8 +55,8 @@ T.test(" Phase 2: Classic shell carries the status bubble too", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    local ui = client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    local ui = client.env.MuberX.UI
     T.ok(ui.statusPill, "Classic shell carries the status bubble")
     T.ok(ui.statusDot, "Classic bubble carries the presence dot")
     T.ok(ui.connectButton, "Classic shell carries the connect toggle")
@@ -80,7 +80,7 @@ T.test(" Phase 2: Modern Find uses the single filter row", function()
     T.eq(ui.requestBox.fill.points[1][5], -406, "Modern request card starts at tab -406")
     T.eq(ui.requestBox.fill.height, 196, "Modern request card is 196 tall")
     T.eq(ui.requestButton.normalTexture, 130871, "Request Portal uses the white8x8 state asset")
-    local accent = client.env.Muber.Theme.Accent()
+    local accent = client.env.MuberX.Theme.Accent()
     T.ok(math.abs(ui.requestButton:GetNormalTexture().colorTexture[1] - accent[1] * 0.45) < 0.01, "primary button fills dimmed Accent")
     T.eq(ui.requestButton:GetHighlightTexture().colorTexture[4], 0.45, "flat hover tints toward Accent at 0.45")
     T.eq(ui.requestButton:GetPushedTexture().colorTexture[4], 0.65, "flat pushed tints toward Accent at 0.65")
@@ -114,13 +114,13 @@ end)
 T.test(" Phase 2: Modern Find row pitch matches Classic (30, 26 tall)", function()
     local world = T.newWorld()
     local driver = world:addClient("Mage", { spells = H.ALLIANCE_MAGE_SPELLS })
-    driver.env.MuberDB = driver.env.MuberDB or {}
+    driver.env.MuberXDB = driver.env.MuberXDB or {}
     T.settle(world)
     local client, ui = openModern(world, "Solo")
     -- A listing row is created on refresh; drive one listing in via the
     -- seed-free path: refresh with no listings still leaves no rows, so
     -- assert the geometry constants the build read instead.
-    local geo = client.env.Muber.Layout.CurrentGeometry()
+    local geo = client.env.MuberX.Layout.CurrentGeometry()
     T.eq(geo.FindRowPitch, 30, "Modern Find pitch matches Classic")
     T.eq(geo.FindRowHeight, 26, "Modern Find row height matches Classic")
     T.eq(geo.FindViewport, 305, "Modern Find viewport is 305")

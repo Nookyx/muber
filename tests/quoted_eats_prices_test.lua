@@ -10,28 +10,28 @@ T.test("a request quotes the listing's eats prices, frozen against later price c
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("B")
     T.settle(world)
-    local driverServices = driver.env.Muber.Services
+    local driverServices = driver.env.MuberX.Services
     T.ok(driverServices.SetOnline(true))
-    driverServices.SetMuberEats("food", true)
-    driverServices.SetMuberEats("water", true)
-    driverServices.SetMuberEatsPrice("food", "2")
-    driverServices.SetMuberEatsPrice("water", "1")
+    driverServices.SetMuberXEats("food", true)
+    driverServices.SetMuberXEats("water", true)
+    driverServices.SetMuberXEatsPrice("food", "2")
+    driverServices.SetMuberXEatsPrice("water", "1")
     T.settle(world)
 
-    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW", "FW"))
+    T.ok(rider.env.MuberX.Services.RequestPortal("Test A", "SW", "FW"))
     T.settle(world)
-    local incoming = driver.env.MuberDB.incoming[1]
-    T.eq(incoming.muberEats, "FW", "the incoming record carries the eats flag")
+    local incoming = driver.env.MuberXDB.incoming[1]
+    T.eq(incoming.muberxXEats, "FW", "the incoming record carries the eats flag")
     T.eq(incoming.quotedEatsPrices and incoming.quotedEatsPrices.food, 2, "the incoming record quotes the food price")
     T.eq(incoming.quotedEatsPrices and incoming.quotedEatsPrices.water, 1, "the incoming record quotes the water price")
-    T.eq(rider.env.MuberDB.outgoing[1].quotedEatsPrices and rider.env.MuberDB.outgoing[1].quotedEatsPrices.food, 2, "the outgoing record quotes the food price")
+    T.eq(rider.env.MuberXDB.outgoing[1].quotedEatsPrices and rider.env.MuberXDB.outgoing[1].quotedEatsPrices.food, 2, "the outgoing record quotes the food price")
 
     -- The driver retunes eats prices after the request lands.
-    driverServices.SetMuberEatsPrice("food", "9")
-    driverServices.SetMuberEatsPrice("water", "8")
+    driverServices.SetMuberXEatsPrice("food", "9")
+    driverServices.SetMuberXEatsPrice("water", "8")
     T.settle(world)
-    T.eq(driver.env.MuberDB.incoming[1].quotedEatsPrices.food, 2, "the quoted food price survives the retune")
-    T.eq(driver.env.MuberDB.incoming[1].quotedEatsPrices.water, 1, "the quoted water price survives the retune")
+    T.eq(driver.env.MuberXDB.incoming[1].quotedEatsPrices.food, 2, "the quoted food price survives the retune")
+    T.eq(driver.env.MuberXDB.incoming[1].quotedEatsPrices.water, 1, "the quoted water price survives the retune")
 
     local ui = H.openWindow(driver)
     ui:SelectTab("offerRides")
@@ -44,7 +44,7 @@ T.test("a request quotes the listing's eats prices, frozen against later price c
     T.ok(driverServices.ReplyToRequest(1, true))
     T.settle(world)
     T.ok(driver.plainChats[1].text:find("4g", 1, true), "the accept whisper states the quoted total, not the retuned one")
-    T.eq(driver.env.MuberDB.incoming[1].acceptedTotal, 4, "the acceptance snapshot freezes the quoted total")
+    T.eq(driver.env.MuberXDB.incoming[1].acceptedTotal, 4, "the acceptance snapshot freezes the quoted total")
     T.clean(world)
 end)
 
@@ -53,23 +53,23 @@ T.test("the eats default price quotes too: setting it free after the request doe
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("B")
     T.settle(world)
-    local driverServices = driver.env.Muber.Services
+    local driverServices = driver.env.MuberX.Services
     T.ok(driverServices.SetOnline(true))
     -- Empty own price boxes: both eats ride the 1g default.
-    driverServices.SetMuberEats("food", true)
-    driverServices.SetMuberEats("water", true)
+    driverServices.SetMuberXEats("food", true)
+    driverServices.SetMuberXEats("water", true)
     T.settle(world)
 
-    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW", "FW"))
+    T.ok(rider.env.MuberX.Services.RequestPortal("Test A", "SW", "FW"))
     T.settle(world)
-    T.eq(driver.env.MuberDB.incoming[1].quotedEatsPrices.food, 1, "the default food price quotes onto the record")
-    T.eq(driver.env.MuberDB.incoming[1].quotedEatsPrices.water, 1, "the default water price quotes onto the record")
+    T.eq(driver.env.MuberXDB.incoming[1].quotedEatsPrices.food, 1, "the default food price quotes onto the record")
+    T.eq(driver.env.MuberXDB.incoming[1].quotedEatsPrices.water, 1, "the default water price quotes onto the record")
 
     -- The driver makes the default free after the request lands.
     driverServices.SetEatsFree(true)
     T.settle(world)
-    T.eq(driver.env.MuberDB.eatsDefaultPrice, 0, "the default is now free")
-    T.eq(driver.env.MuberDB.incoming[1].quotedEatsPrices.food, 1, "the quote survives the free switch")
+    T.eq(driver.env.MuberXDB.eatsDefaultPrice, 0, "the default is now free")
+    T.eq(driver.env.MuberXDB.incoming[1].quotedEatsPrices.food, 1, "the quote survives the free switch")
 
     local ui = H.openWindow(driver)
     ui:SelectTab("offerRides")
@@ -90,18 +90,18 @@ T.test("a portal price change after the request does not move the pending row", 
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("B")
     T.settle(world)
-    local driverServices = driver.env.Muber.Services
+    local driverServices = driver.env.MuberX.Services
     T.ok(driverServices.SetOnline(true))
     T.ok(driverServices.SetPrice("SW", 5))
     T.settle(world)
 
-    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.ok(rider.env.MuberX.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
-    T.eq(driver.env.MuberDB.incoming[1].price, 5, "the incoming record stores the price at request time")
+    T.eq(driver.env.MuberXDB.incoming[1].price, 5, "the incoming record stores the price at request time")
 
     T.ok(driverServices.SetPrice("SW", 9))
     T.settle(world)
-    T.eq(driver.env.MuberDB.incoming[1].price, 5, "the stored portal price survives the retune")
+    T.eq(driver.env.MuberXDB.incoming[1].price, 5, "the stored portal price survives the retune")
 
     local ui = H.openWindow(driver)
     ui:SelectTab("offerRides")
@@ -117,10 +117,10 @@ T.test("a plain request carries no quoted eats prices", function()
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("B")
     T.settle(world)
-    T.ok(driver.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.MuberX.Services.SetOnline(true))
     T.settle(world)
-    T.ok(rider.env.Muber.Services.RequestPortal("Test A", "SW"))
+    T.ok(rider.env.MuberX.Services.RequestPortal("Test A", "SW"))
     T.settle(world)
-    T.eq(driver.env.MuberDB.incoming[1].quotedEatsPrices, nil, "no eats flag means no quote")
+    T.eq(driver.env.MuberXDB.incoming[1].quotedEatsPrices, nil, "no eats flag means no quote")
     T.clean(world)
 end)

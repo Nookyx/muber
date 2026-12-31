@@ -98,7 +98,7 @@ local function NewClient(world, name, opts)
     local env = client.env
     setmetatable(env, { __index = _G })
     env._G = env
-    env.Muber = nil
+    env.MuberX = nil
     world.clients[name] = client
 
     -- Chat frame surface.
@@ -598,7 +598,7 @@ local function NewClient(world, name, opts)
     -- Chat/channel API. All addon sends go through C_ChatInfo.SendAddonMessage.
     local registeredPrefixes = {}
 
-    -- Whisper addresses may be bare names or carry a realm suffix; Muber's
+    -- Whisper addresses may be bare names or carry a realm suffix; MuberX's
     -- CleanPlayerName only accepts "First Last", so match leniently.
     local function NameMatches(playerName, address)
         local cleaned = string.lower(tostring(address or "")):gsub("%s*%-.*$", "")
@@ -848,7 +848,7 @@ local function NewClient(world, name, opts)
         if list[b] then list[b][1] = b end
     end
 
-    -- Misc globals Muber may touch.
+    -- Misc globals MuberX may touch.
     function env.GetSpellName(spellID)
         for _, id in ipairs(client.knownSpells) do
             if id == tonumber(spellID) then return "Portal: " .. id end
@@ -857,7 +857,7 @@ local function NewClient(world, name, opts)
     end
     function env.GetSpellLink(spellID)
         for _, id in ipairs(client.knownSpells) do
-            if id == tonumber(spellID) then return "|Hspell:" .. id .. ":Muber|hPortal " .. id .. "|h" end
+            if id == tonumber(spellID) then return "|Hspell:" .. id .. ":MuberX|hPortal " .. id .. "|h" end
         end
         return nil
     end
@@ -989,7 +989,7 @@ function H.clientMeta:chatFilterSuppresses(event, ...)
 end
 
 -- Simulate a client-generated system line (e.g. a not-found message from the
--- player's own whisper) without a Muber whisper behind it.
+-- player's own whisper) without a MuberX whisper behind it.
 function H.clientMeta:systemText(text)
     self.world.pendingDeliveries = self.world.pendingDeliveries or {}
     self.world.pendingDeliveries[#self.world.pendingDeliveries + 1] = {

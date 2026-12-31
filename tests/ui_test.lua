@@ -21,7 +21,7 @@ T.test("the Offer Rides tab carries the bundled portal texture", function()
     local ui = H.openWindow(driver)
     local icon = ui.tabs.offerRides.button.icon
     T.ok(icon, "the Offer Rides tab button carries an icon")
-    T.eq(icon.texture, driver.env.Muber.Constants.HeaderIcon,
+    T.eq(icon.texture, driver.env.MuberX.Constants.HeaderIcon,
         "the tab icon is the bundled portal texture")
     T.eq(icon.atlas, nil, "the tab icon draws no faction atlas")
     T.clean(world)
@@ -63,8 +63,8 @@ T.test("drivers get five tabs and non-drivers get four, with no offering side", 
     T.eq(gruntUI.activeTab, "requestRide", "SelectTab on a missing tab changes nothing")
 
     -- The non-driver SetOnline guard still prints its message.
-    grunt.env.Muber.Services.SetOnline(true)
-    T.eq(grunt.env.MuberDB.online, false, "a non-driver cannot turn advertising on")
+    grunt.env.MuberX.Services.SetOnline(true)
+    T.eq(grunt.env.MuberXDB.online, false, "a non-driver cannot turn advertising on")
     local guardMessage = false
     for _, text in ipairs(world:visibleTexts("G")) do
         if text:find("Portal advertising is Mage-only", 1, true) then guardMessage = true end
@@ -187,19 +187,19 @@ T.test("combat lockdown blocks tab switches silently", function()
     T.clean(world)
 end)
 
-T.test("the Find status row toggle leaves and rejoins MuberNet", function()
+T.test("the Find status row toggle leaves and rejoins MuberXMesh", function()
     -- Beta.8 playtest: leaving and re-joining the network was slash-command
     -- only, and the toggle lived on the Network tab. The toggle now
     -- sits on the Find status row as Connect/Disconnect, mirroring
-    -- /muber disconnect and /muber connect: leave goes silent and stops
+    -- /muberx disconnect and /muberx connect: leave goes silent and stops
     -- offering, rejoin restores presence but not offering (the Offer Rides
     -- toggle owns that). The Network tab keeps the self-test and help only.
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     NS.Services.SetOnline(true)
-    T.eq(client.env.MuberDB.online, true, "the driver starts offering")
+    T.eq(client.env.MuberXDB.online, true, "the driver starts offering")
 
     local ui = H.openWindow(client)
     local button = ui.connectButton
@@ -214,8 +214,8 @@ T.test("the Find status row toggle leaves and rejoins MuberNet", function()
     T.ok(tip:find("offering", 1, true), "the tooltip explains the offering split")
 
     button:RunScript("OnClick")
-    T.ok(not NS.Net.Channel.OnNetwork(), "the toggle leaves MuberNet")
-    T.eq(client.env.MuberDB.online, false, "leaving stops portal offering")
+    T.ok(not NS.Mesh.Channel.OnNetwork(), "the toggle leaves MuberXMesh")
+    T.eq(client.env.MuberXDB.online, false, "leaving stops portal offering")
     T.eq(button.text, "Connect", "off the network the toggle offers to connect")
     button:RunScript("OnEnter")
     tip = client.env.GameTooltip.text or ""
@@ -223,12 +223,12 @@ T.test("the Find status row toggle leaves and rejoins MuberNet", function()
 
     -- The 5s maintenance ticker must not silently re-join while disconnected.
     T.settle(world)
-    T.ok(not NS.Net.Channel.OnNetwork(), "the ticker does not re-join after the toggle leave")
+    T.ok(not NS.Mesh.Channel.OnNetwork(), "the ticker does not re-join after the toggle leave")
 
     button:RunScript("OnClick")
-    T.ok(NS.Net.Channel.OnNetwork(), "the toggle rejoins MuberNet")
+    T.ok(NS.Mesh.Channel.OnNetwork(), "the toggle rejoins MuberXMesh")
     T.eq(button.text, "Disconnect", "the label flips back after rejoining")
-    T.eq(client.env.MuberDB.online, false, "rejoining does not restart offering; that stays on Offer Rides")
+    T.eq(client.env.MuberXDB.online, false, "rejoining does not restart offering; that stays on Offer Rides")
     T.clean(world)
 end)
 
@@ -241,7 +241,7 @@ T.test("table headers carry the status font size and the shared gold", function(
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local ui = H.openWindow(client)
 
     T.ok(NS.Constants.GoldColor, "the shared gold constant exists")
@@ -275,7 +275,7 @@ T.test("every table divider leaves a 6px gap before the first data row", functio
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(client)
-    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
+    injectRequest(client.env.MuberXDB, "Test B", "SW", 5)
     ui:Refresh()
 
     local findDivider = ui.findHeaderDivider.points[1][5]
@@ -305,7 +305,7 @@ T.test("selectable data rows light up under the mouse", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local ui = H.openWindow(client)
 
     H.injectListings(client, { { name = "Thankfulday", prices = { SW = 0, IF = 20, DN = 50 } } })
@@ -317,7 +317,7 @@ T.test("selectable data rows light up under the mouse", function()
     row:RunScript("OnLeave")
     T.ok(not row.highlightTex.shown, "the driver row highlight hides on leave")
 
-    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
+    injectRequest(client.env.MuberXDB, "Test B", "SW", 5)
     ui:Refresh()
     local requestRow = ui.requestRows[1]
     T.ok(requestRow.mouseEnabled, "the request row takes the mouse")
@@ -361,16 +361,16 @@ T.test("the Help tooltip explains the commands and the manual sentence leaves th
 
     T.ok(ui.networkFooter, "the Network tab stores the footer handle")
     T.ok(ui.versionLabel, "the Diagnostics section stores a version label handle")
-    T.eq(ui.versionLabel.text, "Installed version: " .. client.env.Muber.Constants.Version, "the version label reads the installed version")
+    T.eq(ui.versionLabel.text, "Installed version: " .. client.env.MuberX.Constants.Version, "the version label reads the installed version")
     T.ok(ui.versionLabel.points[1][5] > ui.networkFooter.points[1][5], "the version label sits above the footer")
     T.ok(not ui.networkFooter.text:find("remain manual", 1, true),
         "the manual sentence left the footer")
-    T.ok(ui.networkFooter.text:find("second Muber client", 1, true),
+    T.ok(ui.networkFooter.text:find("second MuberX client", 1, true),
         "the footer keeps the network concepts")
     T.clean(world)
 end)
 
-T.test("the Diagnostics Debug button runs the /muber debug report", function()
+T.test("the Diagnostics Debug button runs the /muberx debug report", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
@@ -387,11 +387,11 @@ T.test("the Diagnostics Debug button runs the /muber debug report", function()
     for _, text in ipairs(world:visibleTexts()) do
         if text:find("Realm identity:", 1, true) then seen = true end
     end
-    T.ok(seen, "clicking Debug prints the same realm identity line as /muber debug")
+    T.ok(seen, "clicking Debug prints the same realm identity line as /muberx debug")
 
     ui.debugButton:RunScript("OnEnter")
     local tip = client.env.GameTooltip.text or ""
-    T.ok(tip:find("/muber debug", 1, true), "the Debug tooltip names the slash command it runs: " .. tip)
+    T.ok(tip:find("/muberx debug", 1, true), "the Debug tooltip names the slash command it runs: " .. tip)
     T.clean(world)
 end)
 
@@ -461,7 +461,7 @@ T.test("the window content spans the full width", function()
 
     -- Request rows: the label widens and Accept/Decline shift right, inside
     -- the row.
-    injectRequest(driver.env.MuberDB, "Test B", "SW", 5)
+    injectRequest(driver.env.MuberXDB, "Test B", "SW", 5)
     ui:Refresh()
     -- the request label is sized to its measured text and the answer
     -- buttons anchor to its right edge, so they travel with the text
@@ -494,12 +494,12 @@ T.test("the Offer Rides tab carries a gold (N) counter with the total request co
     T.ok(counter, "the counter exists")
     T.ok(not counter.shown, "no counter with zero requests")
 
-    injectRequest(client.env.MuberDB, "Test B", "SW", 5)
+    injectRequest(client.env.MuberXDB, "Test B", "SW", 5)
     ui:Refresh()
     T.ok(counter.shown, "counter appears with a pending request")
     T.eq(tostring(counter.text), "(1)", "counter counts one pending request")
 
-    injectRequest(client.env.MuberDB, "Test C", "IF", 0)
+    injectRequest(client.env.MuberXDB, "Test C", "IF", 0)
     ui:Refresh()
     T.eq(tostring(counter.text), "(2)", "counter counts two pending requests")
 
@@ -507,7 +507,7 @@ T.test("the Offer Rides tab carries a gold (N) counter with the total request co
     -- and payment, so the tab counts accepted plus pending. (The accept
     -- flow itself is covered end-to-end by the two-client round-trip
     -- test; here we only need the DB state to change.)
-    local pending = client.env.Muber.Services.PendingIncoming()
+    local pending = client.env.MuberX.Services.PendingIncoming()
     pending[1].status = "Accepted"
     ui:Refresh()
     T.eq(tostring(counter.text), "(2)", "counter keeps the total after one request is answered")
@@ -549,7 +549,7 @@ T.test("the window shows the template's close button, not a duplicate", function
 end)
 
 T.test("main frame sits above other addon frames (DIALOG strata)", function()
-    -- Beta.5 playtest: other addons covered the Muber frame because
+    -- Beta.5 playtest: other addons covered the MuberX frame because
     -- it inherited the default MEDIUM strata. The resize batch
     -- raises it one more step: DIALOG puts it above addon frames that also
     -- climbed to HIGH, below only Blizzard's FULLSCREEN and TOOLTIP layers.
@@ -572,7 +572,7 @@ T.test("a failing minimap refresh cannot take down the panel refresh", function(
     H.injectListings(client, { { name = "Test A", prices = { SW = 5 } } })
     ui:Refresh()
 
-    local minimap = client.env.Muber.MinimapButton
+    local minimap = client.env.MuberX.MinimapButton
     local original = minimap.Refresh
     minimap.Refresh = function() error("simulated widget failure") end
     local ok = pcall(function() ui:Refresh() end)

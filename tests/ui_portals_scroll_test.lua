@@ -22,7 +22,7 @@ end
 T.test("requests scroll: fourteen pending all get rows and the wheel reaches the last", function()
     local world = T.newWorld()
     local client, ui = openPortals(world)
-    for index = 1, 14 do injectRequest(client.env.MuberDB, "Customer " .. index) end
+    for index = 1, 14 do injectRequest(client.env.MuberXDB, "Customer " .. index) end
     ui:Refresh()
 
     T.eq(ui.requestSectionHeaders[1].text, "Pending (14)", "the Pending header counts all fourteen")
@@ -52,8 +52,8 @@ end)
 T.test("requests scroll: accepted lines count toward the scroll range", function()
     local world = T.newWorld()
     local client, ui = openPortals(world)
-    for index = 1, 3 do injectRequest(client.env.MuberDB, "Accepted " .. index, "Accepted") end
-    for index = 1, 12 do injectRequest(client.env.MuberDB, "Pending " .. index) end
+    for index = 1, 3 do injectRequest(client.env.MuberXDB, "Accepted " .. index, "Accepted") end
+    for index = 1, 12 do injectRequest(client.env.MuberXDB, "Pending " .. index) end
     ui:Refresh()
 
     T.eq(ui.requestSectionHeaders[2].text, "Pending (12)", "the Pending header counts the twelve below the Accepted block")
@@ -67,13 +67,13 @@ end)
 T.test("requests scroll: shrinking the list clamps the offset and hides spare rows", function()
     local world = T.newWorld()
     local client, ui = openPortals(world)
-    for index = 1, 14 do injectRequest(client.env.MuberDB, "Customer " .. index) end
+    for index = 1, 14 do injectRequest(client.env.MuberXDB, "Customer " .. index) end
     ui:Refresh()
     ui.requestScroll:SetScrollPercentage(1)
     T.ok(ui.requestScroll:GetDerivedScrollOffset() > 0, "the list is scrolled down")
 
-    client.env.MuberDB.incoming[1].status = "Declined"
-    client.env.MuberDB.incoming[2].status = "Declined"
+    client.env.MuberXDB.incoming[1].status = "Declined"
+    client.env.MuberXDB.incoming[2].status = "Declined"
     ui:Refresh()
     T.eq(ui.requestScroll:GetDerivedScrollOffset(), 0, "offset clamps to zero when the shrunken list fits")
     T.eq(ui.requestScroll:GetDerivedScrollRange(), 0, "twelve rows plus the Pending header fill the 13-row viewport")

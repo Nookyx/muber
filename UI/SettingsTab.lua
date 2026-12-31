@@ -1,4 +1,4 @@
--- Settings tab: the MuberNet status lines, the persisted settings
+-- Settings tab: the MuberXMesh status lines, the persisted settings
 -- switches, the network self-test and the help footer. Split out of
 -- UI/MainFrame.lua so each tab owns its build and refresh in one file;
 -- the methods live on the UI table (NS.UI) so the Refresh dispatch and
@@ -7,20 +7,20 @@
 -- header bubble is the read-only status mirror).
 
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-NS.Module("UI.SettingsTab", { "Core.Constants", "Core.Layout", "Core.Theme", "Core.Appearance", "Services.PortalServices", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Diagnostics", "UI.Widgets", "UI.MainFrame" }, { "Core.Commands" })
+NS.Module("UI.SettingsTab", { "Core.Constants", "Core.Layout", "Core.Theme", "Core.Appearance", "Services.PortalServices", "Core.Mesh.Transport", "Core.Mesh.Presence", "Core.Mesh.Discovery", "Core.Mesh.Diagnostics", "UI.Widgets", "UI.MainFrame" }, { "Core.Commands" })
 local ConstantsMod = NS.Mod("Core.Constants")
 local LayoutMod = NS.Mod("Core.Layout")
 local ThemeMod = NS.Mod("Core.Theme")
 local AppearanceMod = NS.Mod("Core.Appearance")
 local ServicesMod = NS.Mod("Services.PortalServices")
-local TransportMod = NS.Mod("Core.Net.Transport")
-local ChannelMod = NS.Mod("Core.Net.Channel")
-local PresenceMod = NS.Mod("Core.Net.Presence")
-local DiscoveryMod = NS.Mod("Core.Net.Discovery")
-local DiagnosticsMod = NS.Mod("Core.Net.Diagnostics")
+local TransportMod = NS.Mod("Core.Mesh.Transport")
+local ChannelMod = NS.Mod("Core.Mesh.Channel")
+local PresenceMod = NS.Mod("Core.Mesh.Presence")
+local DiscoveryMod = NS.Mod("Core.Mesh.Discovery")
+local DiagnosticsMod = NS.Mod("Core.Mesh.Diagnostics")
 local WidgetsMod = NS.Mod("UI.Widgets")
 local UI = NS.UI
 local CreateLabel = WidgetsMod.CreateLabel
@@ -40,7 +40,7 @@ local SETTINGS_WIDTH = 1228
 local SOUND_ITEM_W, SOUND_ITEM_PAD = 160, 4
 
 -- The settings switches (schema 18) persist per character in
--- MuberDB.settings; Database.Initialize coerces every value to a
+-- MuberXDB.settings; Database.Initialize coerces every value to a
 -- boolean, so the refresh reads them with a plain ~= false test. The
 -- rows are 28px apart; the sound switch and its kit picker are
 -- driver-only affordances, so a non-mage never reserves their space and
@@ -98,7 +98,7 @@ function UI:BuildSettingsTab(addTab)
     -- The settings switches. Each row is a checkbox with its label
     -- anchored LEFT to the checkbox's RIGHT edge so the vertical centers
     -- match (the Offer Rides free-portals pattern). The handlers write
-    -- MuberDB.settings and let the refresh sync the check states; the
+    -- MuberXDB.settings and let the refresh sync the check states; the
     -- minimap switch also applies its visibility immediately, and the
     -- auto-join switch joins at once when turned on (turning it off
     -- leaves an existing join alone - the switch gates automatic joins,
@@ -111,7 +111,7 @@ function UI:BuildSettingsTab(addTab)
         self.requestSoundCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
         self.requestSoundCheck:SetPoint("TOPLEFT", settings, "TOPLEFT", 14, y)
         self.requestSoundCheck:SetScript("OnClick", SafeClick(function()
-            MuberDB.settings.requestSound = not MuberDB.settings.requestSound
+            MuberXDB.settings.requestSound = not MuberXDB.settings.requestSound
             if NS.UI then NS.UI:Refresh() end
         end))
         SetControlTooltip(self.requestSoundCheck, "Play a chime whenever a new portal request arrives, using the sound chosen below. Drivers only; the sound plays through your own client.")
@@ -143,7 +143,7 @@ function UI:BuildSettingsTab(addTab)
     self.responseSoundCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
     self.responseSoundCheck:SetPoint("TOPLEFT", settings, "TOPLEFT", 14, y)
     self.responseSoundCheck:SetScript("OnClick", SafeClick(function()
-        MuberDB.settings.responseSound = not MuberDB.settings.responseSound
+        MuberXDB.settings.responseSound = not MuberXDB.settings.responseSound
         if NS.UI then NS.UI:Refresh() end
     end))
     SetControlTooltip(self.responseSoundCheck, "Play a sound when a driver accepts or declines your portal request, using the sounds chosen below. The sound plays through your own client.")
@@ -173,14 +173,14 @@ function UI:BuildSettingsTab(addTab)
     self.autoJoinCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
     self.autoJoinCheck:SetPoint("TOPLEFT", settings, "TOPLEFT", 14, y)
     self.autoJoinCheck:SetScript("OnClick", SafeClick(function()
-        MuberDB.settings.autoJoin = not MuberDB.settings.autoJoin
-        -- Apply at once: on joins MuberNet now; off keeps an existing
+        MuberXDB.settings.autoJoin = not MuberXDB.settings.autoJoin
+        -- Apply at once: on joins MuberXMesh now; off keeps an existing
         -- join and only stops the automatic attempts.
-        ChannelMod.CheckChannel(MuberDB.settings.autoJoin)
+        ChannelMod.CheckChannel(MuberXDB.settings.autoJoin)
         if NS.UI then NS.UI:Refresh() end
     end))
-    SetControlTooltip(self.autoJoinCheck, "Join MuberNet automatically when you log in. With this off, use the Connect button above (or /muber connect) to join yourself.")
-    local autoJoinLabel = CreateLabel(settings, "Automatically join MuberNet on login", 42, y + 2, 560, "GameFontHighlight")
+    SetControlTooltip(self.autoJoinCheck, "Join MuberXMesh automatically when you log in. With this off, use the Connect button above (or /muberx connect) to join yourself.")
+    local autoJoinLabel = CreateLabel(settings, "Automatically join MuberXMesh on login", 42, y + 2, 560, "GameFontHighlight")
     autoJoinLabel:ClearAllPoints()
     autoJoinLabel:SetPoint("LEFT", self.autoJoinCheck, "RIGHT", 4, 0)
     y = y - SETTINGS_ROW_PITCH
@@ -189,7 +189,7 @@ function UI:BuildSettingsTab(addTab)
     self.showMinimapCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
     self.showMinimapCheck:SetPoint("TOPLEFT", settings, "TOPLEFT", 14, y)
     self.showMinimapCheck:SetScript("OnClick", SafeClick(function()
-        MuberDB.settings.showMinimap = not MuberDB.settings.showMinimap
+        MuberXDB.settings.showMinimap = not MuberXDB.settings.showMinimap
         if NS.MinimapButton then NS.MinimapButton:UpdateVisibility() end
         if NS.UI then NS.UI:Refresh() end
     end))
@@ -204,13 +204,13 @@ function UI:BuildSettingsTab(addTab)
         self.runeGuardCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
         self.runeGuardCheck:SetPoint("TOPLEFT", settings, "TOPLEFT", 14, y)
         self.runeGuardCheck:SetScript("OnClick", SafeClick(function()
-            MuberDB.settings.runeGuard = not MuberDB.settings.runeGuard
+            MuberXDB.settings.runeGuard = not MuberXDB.settings.runeGuard
             -- Apply at once: turning it off resumes a paused driver,
             -- turning it on pauses one already at zero.
             ServicesMod.EvaluateRuneGuard()
             if NS.UI then NS.UI:Refresh() end
         end))
-        SetControlTooltip(self.runeGuardCheck, "Pause portal advertising when you have no Runes of Portals, so riders are not sent to a driver who cannot cast. You stay connected to MuberNet. Offering resumes automatically when you buy more runes, and you are warned once when your count drops to 3 or fewer. Turn this off to keep advertising with no runes.")
+        SetControlTooltip(self.runeGuardCheck, "Pause portal advertising when you have no Runes of Portals, so riders are not sent to a driver who cannot cast. You stay connected to MuberXMesh. Offering resumes automatically when you buy more runes, and you are warned once when your count drops to 3 or fewer. Turn this off to keep advertising with no runes.")
         local runeGuardLabel = CreateLabel(settings, "Pause offering when out of Runes of Portals", 42, y + 2, 560, "GameFontHighlight")
         runeGuardLabel:ClearAllPoints()
         runeGuardLabel:SetPoint("LEFT", self.runeGuardCheck, "RIGHT", 4, 0)
@@ -220,7 +220,7 @@ function UI:BuildSettingsTab(addTab)
         self.autoInviteCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
         self.autoInviteCheck:SetPoint("TOPLEFT", settings, "TOPLEFT", 14, y)
         self.autoInviteCheck:SetScript("OnClick", SafeClick(function()
-            MuberDB.settings.autoInvite = not MuberDB.settings.autoInvite
+            MuberXDB.settings.autoInvite = not MuberXDB.settings.autoInvite
             if NS.UI then NS.UI:Refresh() end
         end))
         SetControlTooltip(self.autoInviteCheck, "Invite a rider to your party when you accept their request. With this off, accept still sends the terms whisper but no invite goes out; use the Invite button on the Accepted row to invite by hand. Casting remains manual.")
@@ -275,7 +275,7 @@ function UI:BuildSettingsTab(addTab)
         "Show the slash-command help in chat: window, connect, pricing, scan, peers and status commands.")
     -- 8px right of Help (130 + 80), same row and height as its neighbours.
     self.debugButton = CreateButton(settings, "Debug", 218, y, 80, 26, function() NS.Mod("Core.Commands").Debug() end,
-        "Print the diagnostic report in chat: version, realm and region, discovery, presence and transport counters. The same report as /muber debug.")
+        "Print the diagnostic report in chat: version, realm and region, discovery, presence and transport counters. The same report as /muberx debug.")
 
     -- The installed version first, directly under the Diagnostics
     -- buttons, then the grey presence explanation below it. The
@@ -289,7 +289,7 @@ function UI:BuildSettingsTab(addTab)
     -- manual." sentence to the bottom of the Request a Ride tab, where a rider reads
     -- it right after the request flow.
     local footer = CreateLabel(settings,
-        "Muber network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second Muber client is required to confirm remote delivery.",
+        "MuberX network presence is separate from portal advertising: you can connect and help peer discovery without knowing any Portal spells. A Network Test checks local protocol handling and outgoing API acceptance; a second MuberX client is required to confirm remote delivery.",
         12, y - 56, SETTINGS_WIDTH, "GameFontDisable")
     footer:SetWordWrap(true)
     self.networkFooter = footer
@@ -340,7 +340,7 @@ end
 
 -- The theme menu: the native WowStyle1 dropdown in UI/Widgets.lua,
 -- one radio row per built-in theme. Picking one saves
--- MuberDB.settings.theme and rebuilds the window (UI:Rebuild),
+-- MuberXDB.settings.theme and rebuilds the window (UI:Rebuild),
 -- because build-time colors cannot repaint through a plain refresh.
 -- One builder for the Settings dropdowns: the native WowStyle1
 -- menu, the button, and the label repositioning that pairs the
@@ -377,7 +377,7 @@ function UI:BuildThemePopup(settings, x, y)
     end
     self:BuildSettingsDropdown(settings, x, y, 200, options,
         function()
-            local saved = MuberDB and MuberDB.settings and MuberDB.settings.theme
+            local saved = MuberXDB and MuberXDB.settings and MuberXDB.settings.theme
             for _, name in ipairs(ThemeMod.Names()) do
                 if name == saved then return saved end
             end
@@ -385,7 +385,7 @@ function UI:BuildThemePopup(settings, x, y)
             -- explicitly rather than taken as the first entry.
             return "Default"
         end,
-        function(name) MuberDB.settings.theme = name; UI:Rebuild() end,
+        function(name) MuberXDB.settings.theme = name; UI:Rebuild() end,
         "Themes change colors only",
         "themeDropdown", "themeMenuButton", "themeLabel")
 end
@@ -395,7 +395,7 @@ function UI:UpdateThemePopup()
 end
 
 -- The appearance menu: one radio row per appearance. Picking one
--- saves MuberDB.settings.appearance and rebuilds the window
+-- saves MuberXDB.settings.appearance and rebuilds the window
 -- (UI:Rebuild), because build-time skin cannot repaint through a
 -- plain refresh.
 function UI:BuildAppearancePopup(settings, x, y)
@@ -405,7 +405,7 @@ function UI:BuildAppearancePopup(settings, x, y)
     end
     self:BuildSettingsDropdown(settings, x, y, 200, options,
         function() return AppearanceMod.Current() end,
-        function(name) MuberDB.settings.appearance = name; UI:Rebuild() end,
+        function(name) MuberXDB.settings.appearance = name; UI:Rebuild() end,
         "Modern is the flat skin; Classic keeps the Blizzard skin. Themes work with either",
         "appearanceDropdown", "appearanceMenuButton", "appearanceLabel")
 end
@@ -424,7 +424,7 @@ function UI:BuildClassicBackgroundPopup(settings, x, y)
     end
     self:BuildSettingsDropdown(settings, x, y, 200, options,
         function() return AppearanceMod.ClassicBackground() end,
-        function(name) MuberDB.settings.classicBackground = name; UI:Rebuild() end,
+        function(name) MuberXDB.settings.classicBackground = name; UI:Rebuild() end,
         "Rock and Marble tile; Flat is the panel fill",
         "classicBackgroundDropdown", "classicBackgroundMenuButton", "classicBackgroundLabel")
 end
@@ -454,7 +454,7 @@ function UI:BuildSoundPopup(settings, x, y)
     BuildKitPopup(self, settings, x, y, "soundDropdown", "soundMenuButton",
         function() return ServicesMod.ResolveRequestSoundKit() end,
         function(kit)
-            MuberDB.settings.requestSoundKit = kit
+            MuberXDB.settings.requestSoundKit = kit
             ServicesMod.PlaySoundTest(kit)
         end,
         "Chime for new requests")
@@ -464,7 +464,7 @@ function UI:BuildAcceptSoundPopup(settings, x, y)
     BuildKitPopup(self, settings, x, y, "acceptSoundDropdown", "acceptSoundMenuButton",
         function() return ServicesMod.ResolveAcceptSoundKit() end,
         function(kit)
-            MuberDB.settings.acceptSoundKit = kit
+            MuberXDB.settings.acceptSoundKit = kit
             ServicesMod.PlayResponseSoundTest(kit)
         end,
         "Chime when accepted",
@@ -475,7 +475,7 @@ function UI:BuildDeclineSoundPopup(settings, x, y)
     BuildKitPopup(self, settings, x, y, "declineSoundDropdown", "declineSoundMenuButton",
         function() return ServicesMod.ResolveDeclineSoundKit() end,
         function(kit)
-            MuberDB.settings.declineSoundKit = kit
+            MuberXDB.settings.declineSoundKit = kit
             ServicesMod.PlayResponseSoundTest(kit)
         end,
         "Chime when declined",
@@ -504,7 +504,7 @@ function UI:RefreshSettings()
     -- Sync the check states from the saved settings; the handlers write
     -- the database and this reads it back, so the checks and the saved
     -- state can never drift apart.
-    local settings = MuberDB and MuberDB.settings
+    local settings = MuberXDB and MuberXDB.settings
     if self.requestSoundCheck then
         self.requestSoundCheck:SetChecked(not settings or settings.requestSound ~= false)
         -- The picker follows the same saved state: the menu label and the

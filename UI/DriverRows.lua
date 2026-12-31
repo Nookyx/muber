@@ -5,8 +5,8 @@
 -- from LayoutMod.CurrentGeometry() at creation time, the same
 -- source UI:BuildRequestRideTab reads at build time.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 local DriverRows = NS.Module("UI.DriverRows", { "Core.Constants", "Core.Layout", "Core.Util", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
@@ -44,7 +44,7 @@ function DriverRows.TruncateNote(note)
     return note:sub(1, NOTE_COL_MAX_CHARS - 3) .. "..."
 end
 
--- Select a driver: a fresh selection starts with no portal and no Muber
+-- Select a driver: a fresh selection starts with no portal and no MuberX
 -- Eats checked, except that an active destination filter preselects its
 -- city when the listing offers it (the filter is an explicit choice,
 -- however the driver was picked).

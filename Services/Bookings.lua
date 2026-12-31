@@ -3,26 +3,26 @@
 -- around a booking. PortalServices re-exports these entry points so
 -- existing callers keep using NS.Services.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-local Bookings = NS.Module("Services.Bookings", { "Core.Constants", "Core.Util", "Core.Net.Transport", "Services.PortalServices", "Services.Sounds" }, { "UI.MainFrame" })
+local Bookings = NS.Module("Services.Bookings", { "Core.Constants", "Core.Util", "Core.Mesh.Transport", "Services.PortalServices", "Services.Sounds" }, { "UI.MainFrame" })
 NS.Bookings = Bookings
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
-local TransportMod = NS.Mod("Core.Net.Transport")
+local TransportMod = NS.Mod("Core.Mesh.Transport")
 local PortalServicesMod = NS.Mod("Services.PortalServices")
 local SoundsMod = NS.Mod("Services.Sounds")
 
 
 -- All addon protocol traffic uses the shared throttled addon-message outbox;
--- Muber never carries protocol data in a normal chat line or a text-encoded
+-- MuberX never carries protocol data in a normal chat line or a text-encoded
 -- booking. The only plain-chat sends are the courtesy whispers.
 local function SendBookingReply(target, fields, onDone)
     return TransportMod.SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":" .. fields[1], onDone)
 end
 
--- The plain-chat sends Muber makes are the courtesy whispers
+-- The plain-chat sends MuberX makes are the courtesy whispers
 -- around a booking: the request and accept agreement notes, the
 -- payment confirmation, decline and cancel whispers, and the
 -- invite-failure whispers. The booking protocol itself stays on
@@ -42,11 +42,11 @@ end
 -- so the rider hears one number that matches the request row. The
 -- caller supplies the eats prices: the rider reads the listing's
 -- advertised food/water, the driver reads its own EatsPrice.
-local function RequestTotal(portalPrice, muberEats, foodPrice, waterPrice)
+local function RequestTotal(portalPrice, muberxXEats, foodPrice, waterPrice)
     local total = tonumber(portalPrice) or 0
-    if muberEats then
-        if muberEats:find("F", 1, true) then total = total + (tonumber(foodPrice) or 0) end
-        if muberEats:find("W", 1, true) then total = total + (tonumber(waterPrice) or 0) end
+    if muberxXEats then
+        if muberxXEats:find("F", 1, true) then total = total + (tonumber(foodPrice) or 0) end
+        if muberxXEats:find("W", 1, true) then total = total + (tonumber(waterPrice) or 0) end
     end
     return total
 end
@@ -56,11 +56,11 @@ local function PortalName(portalCode)
     return portal and portal.name or portalCode
 end
 
-local function BookedEats(muberEats)
+local function BookedEats(muberxXEats)
     local kinds = {}
-    if type(muberEats) == "string" then
-        if muberEats:find("F", 1, true) then kinds[#kinds + 1] = "food" end
-        if muberEats:find("W", 1, true) then kinds[#kinds + 1] = "water" end
+    if type(muberxXEats) == "string" then
+        if muberxXEats:find("F", 1, true) then kinds[#kinds + 1] = "food" end
+        if muberxXEats:find("W", 1, true) then kinds[#kinds + 1] = "water" end
     end
     return kinds
 end
@@ -70,24 +70,24 @@ end
 -- says "free portal", never a free ride, and a mixed pair names the
 -- paid eat first, then "and free" plus the other. The bare total is
 -- the agreed total (portal plus booked eats) in every case.
-local function AgreementNote(kind, portalName, portalPrice, muberEats, foodPrice, waterPrice)
-    local gold = UtilMod.FormatGold(RequestTotal(portalPrice, muberEats, foodPrice, waterPrice)) .. "g"
+local function AgreementNote(kind, portalName, portalPrice, muberxXEats, foodPrice, waterPrice)
+    local gold = UtilMod.FormatGold(RequestTotal(portalPrice, muberxXEats, foodPrice, waterPrice)) .. "g"
     local portalFree = (tonumber(portalPrice) or 0) <= 0
-    local kinds = BookedEats(muberEats)
+    local kinds = BookedEats(muberxXEats)
     if #kinds == 0 then
         if kind == "request" then
-            if portalFree then return "Hey, a free Muber ride to " .. portalName .. ", please?" end
-            return "Hey, a Muber ride to " .. portalName .. ", please? " .. gold .. "."
+            if portalFree then return "Hey, a free MuberX ride to " .. portalName .. ", please?" end
+            return "Hey, a MuberX ride to " .. portalName .. ", please? " .. gold .. "."
         end
         if portalFree then
-            return "Hey, your free Muber ride to " .. portalName .. " is confirmed. Join my party, and I will get you there."
+            return "Hey, your free MuberX ride to " .. portalName .. " is confirmed. Join my party, and I will get you there."
         end
-        return "Hey, your Muber ride to " .. portalName .. " is confirmed, " .. gold .. ". Join my party, and I will get you there."
+        return "Hey, your MuberX ride to " .. portalName .. " is confirmed, " .. gold .. ". Join my party, and I will get you there."
     end
     local prices = { food = foodPrice, water = waterPrice }
     local freeCount, paidKind, freeKind = 0, nil, nil
     for _, eat in ipairs(kinds) do
-        if UtilMod.MuberEatsIsFree(prices[eat]) then
+        if UtilMod.MuberXEatsIsFree(prices[eat]) then
             freeCount = freeCount + 1
             freeKind = eat
         else
@@ -98,36 +98,36 @@ local function AgreementNote(kind, portalName, portalPrice, muberEats, foodPrice
     if #kinds > 1 then phrase = kinds[1] .. " and " .. kinds[2] end
     if freeCount == #kinds then
         if kind == "request" then
-            if portalFree then return "Hey, a Muber ride to " .. portalName .. ", plus " .. phrase .. ". All free, thank you <3" end
-            return "Hey, a Muber ride to " .. portalName .. ", plus free " .. phrase .. ". " .. gold .. " for the portal."
+            if portalFree then return "Hey, a MuberX ride to " .. portalName .. ", plus " .. phrase .. ". All free, thank you <3" end
+            return "Hey, a MuberX ride to " .. portalName .. ", plus free " .. phrase .. ". " .. gold .. " for the portal."
         end
         if portalFree then
-            return "Hey, your Muber ride to " .. portalName .. " is confirmed, plus " .. phrase .. ", all free. Join my party, and I will get you there."
+            return "Hey, your MuberX ride to " .. portalName .. " is confirmed, plus " .. phrase .. ", all free. Join my party, and I will get you there."
         end
-        return "Hey, your Muber ride to " .. portalName .. " is confirmed, plus free " .. phrase .. ", " .. gold .. ". Join my party, and I will get you there."
+        return "Hey, your MuberX ride to " .. portalName .. " is confirmed, plus free " .. phrase .. ", " .. gold .. ". Join my party, and I will get you there."
     end
     if freeCount == 0 then
         if kind == "request" then
             if portalFree then
-                return "Hey, a Muber ride to " .. portalName .. ", free portal, plus " .. phrase .. ", please? " .. gold .. "."
+                return "Hey, a MuberX ride to " .. portalName .. ", free portal, plus " .. phrase .. ", please? " .. gold .. "."
             end
-            return "Hey, a Muber ride to " .. portalName .. ", plus " .. phrase .. ", please? " .. gold .. "."
+            return "Hey, a MuberX ride to " .. portalName .. ", plus " .. phrase .. ", please? " .. gold .. "."
         end
         if portalFree then
-            return "Hey, your Muber ride to " .. portalName .. " is confirmed, free portal, plus " .. phrase .. ", " .. gold .. ". Join my party, and I will get you there."
+            return "Hey, your MuberX ride to " .. portalName .. " is confirmed, free portal, plus " .. phrase .. ", " .. gold .. ". Join my party, and I will get you there."
         end
-        return "Hey, your Muber ride to " .. portalName .. " is confirmed, plus " .. phrase .. ", " .. gold .. ". Join my party, and I will get you there."
+        return "Hey, your MuberX ride to " .. portalName .. " is confirmed, plus " .. phrase .. ", " .. gold .. ". Join my party, and I will get you there."
     end
     if kind == "request" then
         if portalFree then
-            return "Hey, a Muber ride to " .. portalName .. ", free portal, plus " .. paidKind .. ", and free " .. freeKind .. ". " .. gold .. "."
+            return "Hey, a MuberX ride to " .. portalName .. ", free portal, plus " .. paidKind .. ", and free " .. freeKind .. ". " .. gold .. "."
         end
-        return "Hey, a Muber ride to " .. portalName .. ", plus " .. paidKind .. ", and free " .. freeKind .. ". " .. gold .. "."
+        return "Hey, a MuberX ride to " .. portalName .. ", plus " .. paidKind .. ", and free " .. freeKind .. ". " .. gold .. "."
     end
     if portalFree then
-        return "Hey, your Muber ride to " .. portalName .. " is confirmed, free portal, plus " .. paidKind .. ", and free " .. freeKind .. ", " .. gold .. ". Join my party, and I will get you there."
+        return "Hey, your MuberX ride to " .. portalName .. " is confirmed, free portal, plus " .. paidKind .. ", and free " .. freeKind .. ", " .. gold .. ". Join my party, and I will get you there."
     end
-    return "Hey, your Muber ride to " .. portalName .. " is confirmed, plus " .. paidKind .. ", and free " .. freeKind .. ", " .. gold .. ". Join my party, and I will get you there."
+    return "Hey, your MuberX ride to " .. portalName .. " is confirmed, plus " .. paidKind .. ", and free " .. freeKind .. ", " .. gold .. ". Join my party, and I will get you there."
 end
 
 local function DeclineWhisperText(code, portalName)
@@ -449,15 +449,15 @@ end
 local function TrimIncoming()
     local function terminalCount()
         local count = 0
-        for _, request in ipairs(MuberDB.incoming) do
+        for _, request in ipairs(MuberXDB.incoming) do
             if IsTerminalIncoming(request) then count = count + 1 end
         end
         return count
     end
     while terminalCount() > ConstantsMod.RequestLimit do
-        for index = #MuberDB.incoming, 1, -1 do
-            if IsTerminalIncoming(MuberDB.incoming[index]) then
-                table.remove(MuberDB.incoming, index)
+        for index = #MuberXDB.incoming, 1, -1 do
+            if IsTerminalIncoming(MuberXDB.incoming[index]) then
+                table.remove(MuberXDB.incoming, index)
                 EvictionCount("incomingTerminal")
                 break
             end
@@ -465,16 +465,16 @@ local function TrimIncoming()
     end
     local function openCount()
         local count = 0
-        for _, request in ipairs(MuberDB.incoming) do
+        for _, request in ipairs(MuberXDB.incoming) do
             if IsOpenIncoming(request) then count = count + 1 end
         end
         return count
     end
     while openCount() > ConstantsMod.LiveIncomingLimit do
-        for index = #MuberDB.incoming, 1, -1 do
-            if IsOpenIncoming(MuberDB.incoming[index]) then
-                local request = MuberDB.incoming[index]
-                table.remove(MuberDB.incoming, index)
+        for index = #MuberXDB.incoming, 1, -1 do
+            if IsOpenIncoming(MuberXDB.incoming[index]) then
+                local request = MuberXDB.incoming[index]
+                table.remove(MuberXDB.incoming, index)
                 EvictionCount("incomingOpen")
                 local rider = UtilMod.ShortName(request.rider)
                 local portal = PortalDisplayName(request.portalCode)
@@ -483,7 +483,7 @@ local function TrimIncoming()
                         ", is no longer on your list. The list keeps the 100 most recent open requests, so ask " .. rider .. " to request again.")
                 elseif request.status == "Accepted" then
                     UtilMod.Print("The oldest accepted ride, from " .. rider .. " to " .. portal ..
-                        ", is no longer on your list. The list keeps the 100 most recent open requests, so you cannot cast the portal for it from Muber.")
+                        ", is no longer on your list. The list keeps the 100 most recent open requests, so you cannot cast the portal for it from MuberX.")
                 else
                     UtilMod.Print("The oldest finished ride, from " .. rider .. " to " .. portal ..
                         ", is no longer on your list. The list keeps the 100 most recent open requests; this ride will stay unrated.")
@@ -512,14 +512,14 @@ local function OutgoingEvictionClass(request)
 end
 
 local function TrimOutgoing()
-    while #MuberDB.outgoing > ConstantsMod.RequestLimit do
+    while #MuberXDB.outgoing > ConstantsMod.RequestLimit do
         local evicted
         for class = 1, 4 do
-            for index = #MuberDB.outgoing, 1, -1 do
-                local recordClass, field = OutgoingEvictionClass(MuberDB.outgoing[index])
+            for index = #MuberXDB.outgoing, 1, -1 do
+                local recordClass, field = OutgoingEvictionClass(MuberXDB.outgoing[index])
                 if recordClass == class then
-                    evicted = MuberDB.outgoing[index]
-                    table.remove(MuberDB.outgoing, index)
+                    evicted = MuberXDB.outgoing[index]
+                    table.remove(MuberXDB.outgoing, index)
                     EvictionCount(field)
                     break
                 end
@@ -535,7 +535,7 @@ local function TrimOutgoing()
                     ", is no longer in your history. Your history keeps the latest 50 requests; this ride will stay unrated.")
             elseif evicted.status == "Accepted" then
                 UtilMod.Print("The oldest accepted ride, to " .. driver .. " for " .. portal ..
-                    ", is no longer in your history. Your history keeps the latest 50 requests; you can no longer rate this driver from Muber.")
+                    ", is no longer in your history. Your history keeps the latest 50 requests; you can no longer rate this driver from MuberX.")
             else
                 UtilMod.Print("The oldest open request, to " .. driver .. " for " .. portal ..
                     ", is no longer in your history. Your history keeps the latest 50 requests; the driver may still reply, but you will not see it here.")
@@ -547,10 +547,10 @@ end
 local function CheckCapNotices()
     if type(NS.State) ~= "table" then return end
     local incomingOpen, outgoingOpen = 0, 0
-    for _, request in ipairs(MuberDB.incoming) do
+    for _, request in ipairs(MuberXDB.incoming) do
         if IsOpenIncoming(request) then incomingOpen = incomingOpen + 1 end
     end
-    for _, request in ipairs(MuberDB.outgoing) do
+    for _, request in ipairs(MuberXDB.outgoing) do
         if request.status == "Queued" or request.status == "Pending" or request.status == "Accepted" then
             outgoingOpen = outgoingOpen + 1
         end
@@ -581,7 +581,7 @@ end
 
 local function FindIncoming(sender, portalCode)
     local senderKey = UtilMod.NameKey(sender)
-    for _, request in ipairs(MuberDB.incoming) do
+    for _, request in ipairs(MuberXDB.incoming) do
         if UtilMod.NameKey(request.rider) == senderKey and
             request.portalCode == portalCode and request.status == "New" then return request end
     end
@@ -606,14 +606,14 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
     -- Field 6 carries the rider's Muber Eats request ("F", "W" or
     -- "FW"); anything else (absent, empty, malformed) means nothing requested,
     -- so a bad flag can never sink the request itself.
-    local muberEats = fields[6]
-    if muberEats ~= "F" and muberEats ~= "W" and muberEats ~= "FW" then muberEats = nil end
+    local muberxXEats = fields[6]
+    if muberxXEats ~= "F" and muberxXEats ~= "W" and muberxXEats ~= "FW" then muberxXEats = nil end
     -- Fields 7/8 quote the listing's advertised food/water prices at
     -- request time, so the pending row and the accept total use what
     -- the rider was quoted, not the driver's later eats prices. A
     -- malformed or absent field falls back per kind to the live price.
     local quotedEatsPrices
-    if muberEats then
+    if muberxXEats then
         local food, water = tonumber(fields[7]), tonumber(fields[8])
         if food or water then quotedEatsPrices = { food = food, water = water } end
     end
@@ -636,7 +636,7 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
         SendUnavailable(sender, portalCode, "Destination not available for your faction")
         return false
     end
-    if not UtilMod.IsMage() or not MuberDB.online then
+    if not UtilMod.IsMage() or not MuberXDB.online then
         SendUnavailable(sender, portalCode, "Driver is offline")
         return false
     end
@@ -645,7 +645,7 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
     -- the grace window, and the accept path has no rune check. The
     -- stamp below bounds the hold; ExpireStaleRequests declines it
     -- if the driver is still paused when the window closes.
-    if not MuberDB.destinations[portalCode] or PortalServicesMod.IsPortalLearned(portal) == false then
+    if not MuberXDB.destinations[portalCode] or PortalServicesMod.IsPortalLearned(portal) == false then
         SendUnavailable(sender, portalCode, "Portal not listed")
         return false
     end
@@ -665,8 +665,8 @@ local function HandleIncomingRequest(sender, fields, requestTransport)
     end
     if FindIncoming(sender, portalCode) then return true end
 
-    table.insert(MuberDB.incoming, 1, {
-        rider = sender, portalCode = portalCode, price = price, muberEats = muberEats,
+    table.insert(MuberXDB.incoming, 1, {
+        rider = sender, portalCode = portalCode, price = price, muberxXEats = muberxXEats,
         quotedEatsPrices = quotedEatsPrices, rating = riderRating, ratingCount = riderRatingCount,
         status = "New", transport = requestTransport or "ADDON", created = now,
         runeHoldUntil = PortalServicesMod.RunePaused() and (now + ConstantsMod.RuneHoldSeconds) or nil,
@@ -723,7 +723,7 @@ local function DeclineDisplay(reason)
 end
 
 local function UpdateOutgoing(sender, status, portalCode, reason)
-    for _, request in ipairs(MuberDB.outgoing) do
+    for _, request in ipairs(MuberXDB.outgoing) do
         if SamePlayer(request.driver, sender) and request.portalCode == portalCode and
             (request.status == "Pending" or request.status == "Queued") then
             request.status, request.response, request.updated = status, reason, UtilMod.Now()
@@ -773,9 +773,9 @@ local function AgreedTotal(request)
     if type(request.acceptedTotal) == "number" then return request.acceptedTotal end
     local total = tonumber(request.price) or 0
     local quoted = type(request.quotedEatsPrices) == "table" and request.quotedEatsPrices or nil
-    if type(request.muberEats) == "string" then
-        if request.muberEats:find("F", 1, true) then total = total + (tonumber(quoted and quoted.food) or 0) end
-        if request.muberEats:find("W", 1, true) then total = total + (tonumber(quoted and quoted.water) or 0) end
+    if type(request.muberxXEats) == "string" then
+        if request.muberxXEats:find("F", 1, true) then total = total + (tonumber(quoted and quoted.food) or 0) end
+        if request.muberxXEats:find("W", 1, true) then total = total + (tonumber(quoted and quoted.water) or 0) end
     end
     return total
 end
@@ -806,22 +806,22 @@ end
 -- Match received gold (copper) against a plausibly-paying accepted
 -- booking, mark it, and whisper the rider a confirmation.
 local function RecordPaymentReceived(copper)
-    if type(MuberDB) ~= "table" then return end
-    local request = BestPaymentMatch(MuberDB.incoming, copper)
+    if type(MuberXDB) ~= "table" then return end
+    local request = BestPaymentMatch(MuberXDB.incoming, copper)
     if not request then return end
     request.paidAt = UtilMod.Now()
     local gold = copper / 10000
     PortalServicesMod.BumpStats("driver", "gold", request.portalCode, gold)
     ChatWhisper(request.rider, "Hey, got your " .. UtilMod.FormatGold(gold) ..
-        "g for " .. PortalName(request.portalCode) .. ". Thank you <3 Enjoy your Muber ride and safe travels!")
+        "g for " .. PortalName(request.portalCode) .. ". Thank you <3 Enjoy your MuberX ride and safe travels!")
 end
 
 -- Mark the rider's own spend against the most plausibly-paying
 -- accepted booking they have not paid for yet. Bookkeeping only;
 -- no wire traffic.
 local function RecordPaymentSent(copper)
-    if type(MuberDB) ~= "table" then return end
-    local request = BestPaymentMatch(MuberDB.outgoing, copper)
+    if type(MuberXDB) ~= "table" then return end
+    local request = BestPaymentMatch(MuberXDB.outgoing, copper)
     if not request then return end
     request.paidAt = UtilMod.Now()
     PortalServicesMod.BumpStats("rider", "gold", request.portalCode, copper / 10000)
@@ -851,7 +851,7 @@ function Bookings.OnPlayerMoney()
 end
 
 function Bookings.HasPendingOutgoing(sender, portalCode)
-    for _, request in ipairs(MuberDB and MuberDB.outgoing or {}) do
+    for _, request in ipairs(MuberXDB and MuberXDB.outgoing or {}) do
         if SamePlayer(request.driver, sender) and request.portalCode == portalCode and
             (request.status == "Pending" or request.status == "Queued") then
             return true
@@ -867,9 +867,9 @@ end
 -- existing booking after stopping advertising, a rune pause, or a
 -- disconnect. Only this not-found path expires records.
 function Bookings.SettleOutgoingNotFound(address)
-    if not MuberDB or type(MuberDB.outgoing) ~= "table" then return 0 end
+    if not MuberXDB or type(MuberXDB.outgoing) ~= "table" then return 0 end
     local now, settled = UtilMod.Now(), 0
-    for _, request in ipairs(MuberDB.outgoing) do
+    for _, request in ipairs(MuberXDB.outgoing) do
         if (request.status == "Pending" or request.status == "Queued")
             and (SamePlayer(request.driver, address) or SamePlayer(request.whisperAddress, address)) then
             request.status, request.updated = "Expired", now
@@ -895,11 +895,11 @@ end
 -- the driver. The Inbox gate for C uses this; the handler below applies
 -- the same live-only rule before changing any record.
 function Bookings.HasCancellableBooking(sender, portalCode)
-    for _, request in ipairs(MuberDB and MuberDB.incoming or {}) do
+    for _, request in ipairs(MuberXDB and MuberXDB.incoming or {}) do
         if SamePlayer(request.rider, sender) and request.portalCode == portalCode
             and request.status == "New" then return true end
     end
-    for _, request in ipairs(MuberDB and MuberDB.outgoing or {}) do
+    for _, request in ipairs(MuberXDB and MuberXDB.outgoing or {}) do
         if SamePlayer(request.driver, sender) and request.portalCode == portalCode
             and request.status == "Accepted" then return true end
     end
@@ -911,7 +911,7 @@ end
 -- handler below applies the same live-only rule before changing
 -- any record.
 function Bookings.HasCompletableBooking(sender, portalCode)
-    for _, request in ipairs(MuberDB and MuberDB.outgoing or {}) do
+    for _, request in ipairs(MuberXDB and MuberXDB.outgoing or {}) do
         if SamePlayer(request.driver, sender) and request.portalCode == portalCode
             and request.status == "Accepted" then return true end
     end
@@ -922,7 +922,7 @@ end
 -- trusted: a driver's completion matches an Accepted outgoing
 -- record. Anything else is a stale or spoofed packet and is ignored.
 local function HandleComplete(sender, portalCode)
-    for _, request in ipairs(MuberDB.outgoing) do
+    for _, request in ipairs(MuberXDB.outgoing) do
         if SamePlayer(request.driver, sender) and request.portalCode == portalCode
             and request.status == "Accepted" then
             request.status, request.updated = "Completed", UtilMod.Now()
@@ -939,7 +939,7 @@ end
 -- matches an Accepted outgoing record. Anything else is a stale or
 -- spoofed packet and is ignored.
 local function HandleCancel(sender, portalCode)
-    for _, request in ipairs(MuberDB.incoming) do
+    for _, request in ipairs(MuberXDB.incoming) do
         if SamePlayer(request.rider, sender) and request.portalCode == portalCode
             and request.status == "New" then
             request.status, request.updated = "Cancelled", UtilMod.Now()
@@ -948,7 +948,7 @@ local function HandleCancel(sender, portalCode)
             return true
         end
     end
-    for _, request in ipairs(MuberDB.outgoing) do
+    for _, request in ipairs(MuberXDB.outgoing) do
         if SamePlayer(request.driver, sender) and request.portalCode == portalCode
             and request.status == "Accepted" then
             request.status, request.updated = "Cancelled", UtilMod.Now()
@@ -980,7 +980,7 @@ end
 -- cancel whisper is delivered, mirroring ReplyToRequest: a queued or
 -- refused send leaves the request live for a retry.
 function Bookings.CancelOutgoingRequest(driver, portalCode)
-    for _, request in ipairs(MuberDB.outgoing) do
+    for _, request in ipairs(MuberXDB.outgoing) do
         if SamePlayer(request.driver, driver) and request.portalCode == portalCode
             and (request.status == "Pending" or request.status == "Queued") then
             local sent = SendBookingReply(driver, { "C", ConstantsMod.ProtocolVersion, portalCode }, function()
@@ -1008,7 +1008,7 @@ function Bookings.CancelIncomingRide(requestOrIndex)
         request = requestOrIndex
     else
         local wanted, seen = tonumber(requestOrIndex) or 0, 0
-        for _, candidate in ipairs(MuberDB.incoming) do
+        for _, candidate in ipairs(MuberXDB.incoming) do
             if candidate.status == "Accepted" then
                 seen = seen + 1
                 if seen == wanted then request = candidate; break end
@@ -1042,7 +1042,7 @@ function Bookings.CompleteIncomingRide(requestOrIndex)
         request = requestOrIndex
     else
         local wanted, seen = tonumber(requestOrIndex) or 0, 0
-        for _, candidate in ipairs(MuberDB.incoming) do
+        for _, candidate in ipairs(MuberXDB.incoming) do
             if candidate.status == "Accepted" then
                 seen = seen + 1
                 if seen == wanted then request = candidate; break end
@@ -1073,9 +1073,9 @@ end
 -- rating opportunity.
 function Bookings.RemoveCompletedRide(request)
     if type(request) ~= "table" or request.status ~= "Completed" then return false end
-    for index, candidate in ipairs(MuberDB.incoming or {}) do
+    for index, candidate in ipairs(MuberXDB.incoming or {}) do
         if candidate == request then
-            table.remove(MuberDB.incoming, index)
+            table.remove(MuberXDB.incoming, index)
             NS.Mod("UI.MainFrame"):RequestRefresh()
             return true
         end
@@ -1092,7 +1092,7 @@ end
 -- passed since updated (falling back to created), iterating
 -- backwards; Completed records never TTL-delete.
 function Bookings.ExpireStaleRequests()
-    if not MuberDB then return 0 end
+    if not MuberXDB then return 0 end
     local now, changed = UtilMod.Now(), 0
     -- Grace hold: a request that arrived while the rune guard was
     -- paused declines with the runes reason if the driver is still
@@ -1101,7 +1101,7 @@ function Bookings.ExpireStaleRequests()
     -- inside the window clears the stamp and the request accepts
     -- normally. A failed send leaves the record New for the next
     -- maintenance pass.
-    for _, request in ipairs(MuberDB.incoming) do
+    for _, request in ipairs(MuberXDB.incoming) do
         if request.status == "New" and type(request.runeHoldUntil) == "number"
             and now >= request.runeHoldUntil then
             if PortalServicesMod.RunePaused() then
@@ -1119,14 +1119,14 @@ function Bookings.ExpireStaleRequests()
             end
         end
     end
-    for _, request in ipairs(MuberDB.incoming) do
+    for _, request in ipairs(MuberXDB.incoming) do
         if request.status == "New" and type(request.created) == "number"
             and now - request.created > ConstantsMod.RequestTTL then
             request.status, request.updated = "Expired", now
             changed = changed + 1
         end
     end
-    for _, request in ipairs(MuberDB.outgoing) do
+    for _, request in ipairs(MuberXDB.outgoing) do
         if (request.status == "Pending" or request.status == "Queued")
             and type(request.created) == "number" and now - request.created > ConstantsMod.RequestTTL then
             request.status, request.updated = "Expired", now
@@ -1145,7 +1145,7 @@ function Bookings.ExpireStaleRequests()
         return nil
     end
     for _, listName in ipairs({ "incoming", "outgoing" }) do
-        local list = MuberDB[listName]
+        local list = MuberXDB[listName]
         if type(list) == "table" then
             for index = #list, 1, -1 do
                 local stamp = staleTerminalStamp(list[index])
@@ -1168,7 +1168,7 @@ end
 -- the one-decimal average and the review count, or nil when the
 -- rider has no reviews yet. Reads the rider stats counters only.
 local function RiderRatingWire()
-    local stats = type(MuberDB) == "table" and MuberDB.stats or nil
+    local stats = type(MuberXDB) == "table" and MuberXDB.stats or nil
     local rider = type(stats) == "table" and stats.rider or nil
     local count = tonumber(rider and rider.reviewsReceived) or 0
     local points = tonumber(rider and rider.reviewPoints) or 0
@@ -1178,7 +1178,7 @@ local function RiderRatingWire()
     return string.format("%.1f", average), tostring(math.floor(count))
 end
 
-function Bookings.RequestPortal(driver, portalCode, muberEats)
+function Bookings.RequestPortal(driver, portalCode, muberxXEats)
     local portal = ConstantsMod.PortalByCode[portalCode]
     local driverKey = UtilMod.NameKey(driver)
     local listing = driverKey and NS.State.listings[driverKey]
@@ -1200,14 +1200,14 @@ function Bookings.RequestPortal(driver, portalCode, muberEats)
     -- The flag rides as wire field 6, only when something is requested
     -- ("F", "W" or "FW"); anything else is ignored so a malformed flag can
     -- never sink the portal request itself.
-    if muberEats ~= "F" and muberEats ~= "W" and muberEats ~= "FW" then muberEats = nil end
+    if muberxXEats ~= "F" and muberxXEats ~= "W" and muberxXEats ~= "FW" then muberxXEats = nil end
     local price = UtilMod.ClampGold(listing.prices[portalCode])
     local fields = { "R", ConstantsMod.ProtocolVersion, portalCode, tostring(price), UtilMod.FactionCode() }
     -- Quote the listing's advertised eats prices in fields 7/8 so the
     -- driver prices the pending row from the quote, not its settings.
     local quotedEatsPrices
-    if muberEats then
-        fields[6] = muberEats
+    if muberxXEats then
+        fields[6] = muberxXEats
         fields[7] = listing.food or ""
         fields[8] = listing.water or ""
         local food, water = tonumber(listing.food), tonumber(listing.water)
@@ -1219,7 +1219,7 @@ function Bookings.RequestPortal(driver, portalCode, muberEats)
     -- contiguous for the receiver's parse.
     local average, count = RiderRatingWire()
     if average then
-        if not muberEats then fields[6], fields[7], fields[8] = "", "", "" end
+        if not muberxXEats then fields[6], fields[7], fields[8] = "", "", "" end
         fields[9], fields[10] = average, count
     end
     local target = listing.whisperAddress or listing.name
@@ -1230,24 +1230,24 @@ function Bookings.RequestPortal(driver, portalCode, muberEats)
     -- the delivery callback synchronously.
     local request = {
         driver = listing.name, whisperAddress = target, portalCode = portalCode, price = price, transport = "ADDON",
-        muberEats = muberEats, quotedEatsPrices = quotedEatsPrices, status = "Queued", created = UtilMod.Now(),
+        muberxXEats = muberxXEats, quotedEatsPrices = quotedEatsPrices, status = "Queued", created = UtilMod.Now(),
     }
-    table.insert(MuberDB.outgoing, 1, request)
+    table.insert(MuberXDB.outgoing, 1, request)
     TrimRequests()
     local function dropQueuedRecord()
-        for index, candidate in ipairs(MuberDB.outgoing) do
-            if candidate == request then table.remove(MuberDB.outgoing, index) break end
+        for index, candidate in ipairs(MuberXDB.outgoing) do
+            if candidate == request then table.remove(MuberXDB.outgoing, index) break end
         end
     end
     local sent = TransportMod.SendWhisper(target, fields, "booking:" .. UtilMod.NameKey(target) .. ":R", function()
         request.status, request.updated = "Pending", UtilMod.Now()
         PortalServicesMod.BumpStats("rider", "requests", portalCode)
-        if muberEats then PortalServicesMod.BumpStats("rider", "muberEatsRequested", portalCode) end
+        if muberxXEats then PortalServicesMod.BumpStats("rider", "muberxXEatsRequested", portalCode) end
         UtilMod.Print("Portal request sent to " .. UtilMod.ShortName(driver) .. ".")
         -- A short friendly note so the driver knows the destination and
         -- the total the requester pays (portal plus requested eats).
         -- Plain chat, never the booking path.
-        ChatWhisper(target, AgreementNote("request", portal.name, price, muberEats, listing.food, listing.water))
+        ChatWhisper(target, AgreementNote("request", portal.name, price, muberxXEats, listing.food, listing.water))
         NS.Mod("UI.MainFrame"):Refresh()
     end, function(reason)
         dropQueuedRecord()
@@ -1257,7 +1257,7 @@ function Bookings.RequestPortal(driver, portalCode, muberEats)
     end)
     if not sent then
         dropQueuedRecord()
-        UtilMod.Print("Portal request could not be sent through Muber's addon-message outbox. Try again when addon messaging is available.")
+        UtilMod.Print("Portal request could not be sent through MuberX's addon-message outbox. Try again when addon messaging is available.")
         return false
     end
     NS.Mod("UI.MainFrame"):Refresh()
@@ -1270,7 +1270,7 @@ function Bookings.ReplyToRequest(requestOrIndex, accept, reasonCode)
         request = requestOrIndex
     else
         local wanted, pending = tonumber(requestOrIndex) or 0, 0
-        for _, candidate in ipairs(MuberDB.incoming) do
+        for _, candidate in ipairs(MuberXDB.incoming) do
             if candidate.status == "New" then
                 pending = pending + 1
                 if pending == wanted then request = candidate; break end
@@ -1289,7 +1289,7 @@ function Bookings.ReplyToRequest(requestOrIndex, accept, reasonCode)
     -- The booking state advances only when the reply is actually
     -- accepted by the client (delivery callback), never on enqueue:
     -- a queued accept is still a pending request until it goes out.
-    local rider, portalCode, price, muberEats = request.rider, request.portalCode, request.price, request.muberEats
+    local rider, portalCode, price, muberxXEats = request.rider, request.portalCode, request.price, request.muberxXEats
     local sent = SendBookingReply(request.rider, fields, function()
         request.status = accept and "Accepted" or "Declined"
         request.responseTransport, request.updated = "ADDON", UtilMod.Now()
@@ -1297,7 +1297,7 @@ function Bookings.ReplyToRequest(requestOrIndex, accept, reasonCode)
             PortalServicesMod.BumpStats("driver", "portals", portalCode)
             -- A booking that carried a Muber Eats request also counts
             -- as a Muber Eats served; a plain booking counts as the portal only.
-            if muberEats then PortalServicesMod.BumpStats("driver", "muberEats", portalCode) end
+            if muberxXEats then PortalServicesMod.BumpStats("driver", "muberxXEats", portalCode) end
             -- A short friendly reply with the destination and the total
             -- the requester pays (portal plus requested eats). Plain
             -- chat, never the booking path.
@@ -1308,11 +1308,11 @@ function Bookings.ReplyToRequest(requestOrIndex, accept, reasonCode)
             end
             local foodPrice, waterPrice = eatsPriceFor("food"), eatsPriceFor("water")
             local portal = ConstantsMod.PortalByCode[portalCode]
-            ChatWhisper(rider, AgreementNote("accept", portal and portal.name or portalCode, price, muberEats, foodPrice, waterPrice))
+            ChatWhisper(rider, AgreementNote("accept", portal and portal.name or portalCode, price, muberxXEats, foodPrice, waterPrice))
             -- Freeze the promised amount on the record: Offer Rides shows
             -- accepted lines from this snapshot, so a later eats price
             -- change cannot move what this rider was told to pay.
-            request.acceptedTotal = RequestTotal(price, muberEats, foodPrice, waterPrice)
+            request.acceptedTotal = RequestTotal(price, muberxXEats, foodPrice, waterPrice)
             request.acceptedEatsPrices = { food = tonumber(foodPrice) or 0, water = tonumber(waterPrice) or 0 }
             -- The invite rides with the accept, after the confirmation
             -- whisper, so the rider gets the invite and the terms together.
@@ -1320,7 +1320,7 @@ function Bookings.ReplyToRequest(requestOrIndex, accept, reasonCode)
             -- invite is deferred, and a refused invite must not be claimed.
             -- With autoInvite off no attempt goes out; the record marks
             -- "off" so the Accepted row shows the manual Invite button.
-            local settings = MuberDB and MuberDB.settings
+            local settings = MuberXDB and MuberXDB.settings
             if settings and settings.autoInvite == false then
                 request.inviteState = "off"
                 UtilMod.Print("Accepted " .. UtilMod.ShortName(rider) .. "; auto-invite is off, invite them manually. Casting remains manual.")
@@ -1357,7 +1357,7 @@ function Bookings.SendReview(rating)
     if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return false end
     rating = math.floor(rating)
     local request
-    for _, candidate in ipairs(MuberDB.outgoing) do
+    for _, candidate in ipairs(MuberXDB.outgoing) do
         if (candidate.status == "Accepted" or candidate.status == "Completed") and not candidate.reviewed and not candidate.reviewSkipped then request = candidate; break end
     end
     if not request then return false end
@@ -1380,7 +1380,7 @@ function Bookings.SendReview(rating)
         end
     end)
     if not sent then
-        UtilMod.Print("Rating could not be sent through Muber's addon-message outbox. Try again when addon messaging is available.")
+        UtilMod.Print("Rating could not be sent through MuberX's addon-message outbox. Try again when addon messaging is available.")
         return false
     end
     return true
@@ -1397,7 +1397,7 @@ function Bookings.HandleReview(sender, fields)
     local rating = tonumber(fields[3])
     if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return end
     rating = math.floor(rating)
-    for _, request in ipairs(MuberDB.incoming) do
+    for _, request in ipairs(MuberXDB.incoming) do
         if (request.status == "Accepted" or request.status == "Completed") and not request.ratedByRider and SamePlayer(request.rider, sender) then
             request.ratedByRider, request.receivedRating = true, rating
             PortalServicesMod.BumpStats("driver", "reviewsReceived", request.portalCode)
@@ -1414,7 +1414,7 @@ end
 -- so the ride leaves the rate queue instead of blocking every
 -- newer ride behind it.
 function Bookings.SkipReview()
-    for _, request in ipairs(MuberDB.outgoing) do
+    for _, request in ipairs(MuberXDB.outgoing) do
         if (request.status == "Accepted" or request.status == "Completed") and not request.reviewed and not request.reviewSkipped then
             request.reviewSkipped = true
             NS.Mod("UI.MainFrame"):Refresh()
@@ -1427,7 +1427,7 @@ end
 -- Skip every unreviewed Accepted/Completed outgoing ride at once.
 function Bookings.SkipAllReviews()
     local changed = false
-    for _, request in ipairs(MuberDB.outgoing) do
+    for _, request in ipairs(MuberXDB.outgoing) do
         if (request.status == "Accepted" or request.status == "Completed") and not request.reviewed and not request.reviewSkipped then
             request.reviewSkipped = true
             changed = true
@@ -1468,7 +1468,7 @@ function Bookings.SendRiderReview(request, rating)
         end
     end)
     if not sent then
-        UtilMod.Print("Rating could not be sent through Muber's addon-message outbox. Try again when addon messaging is available.")
+        UtilMod.Print("Rating could not be sent through MuberX's addon-message outbox. Try again when addon messaging is available.")
         return false
     end
     return true
@@ -1484,7 +1484,7 @@ function Bookings.HandleRiderReview(sender, fields)
     local rating = tonumber(fields[3])
     if not rating or rating ~= math.floor(rating) or rating < 1 or rating > 5 then return end
     rating = math.floor(rating)
-    for _, request in ipairs(MuberDB.outgoing) do
+    for _, request in ipairs(MuberXDB.outgoing) do
         if (request.status == "Accepted" or request.status == "Completed") and not request.ratedByDriver and SamePlayer(request.driver, sender) then
             request.ratedByDriver, request.receivedRating = true, rating
             PortalServicesMod.BumpStats("rider", "reviewsReceived")

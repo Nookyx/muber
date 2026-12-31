@@ -39,9 +39,9 @@ T.test("selecting a row shows the portal check list, unchecked until a portal is
     -- The request button sends with the destination; removed the tip
     -- rider, so the request carries the listing's IF price (3).
     ui.requestButton:RunScript("OnClick")
-    T.eq(#client.env.MuberDB.outgoing, 1, "an outgoing request was recorded")
-    T.eq(client.env.MuberDB.outgoing[1].portalCode, "IF", "the request carries the chosen destination")
-    T.eq(client.env.MuberDB.outgoing[1].price, 3, "the request carries the listed price")
+    T.eq(#client.env.MuberXDB.outgoing, 1, "an outgoing request was recorded")
+    T.eq(client.env.MuberXDB.outgoing[1].portalCode, "IF", "the request carries the chosen destination")
+    T.eq(client.env.MuberXDB.outgoing[1].price, 3, "the request carries the listed price")
     T.ok(ui.outgoingInfo.text:find("Latest request", 1, true), "the latest-request line updates")
     T.ok(ui.outgoingInfo.text:find("|cff3FC7EB", 1, true), "the line carries the driver blue name")
     T.ok(ui.outgoingInfo.text:find("Ironforge", 1, true), "the line names the destination")
@@ -49,10 +49,10 @@ T.test("selecting a row shows the portal check list, unchecked until a portal is
 
     -- color round: the outgoing request status follows the calm
     -- palette (soft green accepted, dusty rose declined).
-    client.env.MuberDB.outgoing[1].status = "Accepted"
+    client.env.MuberXDB.outgoing[1].status = "Accepted"
     ui:Refresh()
     T.ok(ui.outgoingInfo.text:find("78c778", 1, true), "Accepted shows the soft green status")
-    client.env.MuberDB.outgoing[1].status = "Declined"
+    client.env.MuberXDB.outgoing[1].status = "Declined"
     ui:Refresh()
     T.ok(ui.outgoingInfo.text:find("cc7777", 1, true), "Declined shows the dusty rose status")
     T.clean(world)
@@ -76,7 +76,7 @@ T.test("the Request Portal button stays visible but disabled until a portal is c
     T.ok(not ui.requestButton.shown, "Request Portal stays hidden with no selection")
     T.eq(ui.requestButton.enabled, false, "Request Portal is disabled with no selection")
     ui.requestButton:RunScript("OnClick")
-    T.eq(#client.env.MuberDB.outgoing, 0, "the guard refuses the click as defense")
+    T.eq(#client.env.MuberXDB.outgoing, 0, "the guard refuses the click as defense")
 
     -- Selecting a driver alone still leaves the button disabled: portals
     -- start unchecked and only a checked portal enables it.
@@ -90,7 +90,7 @@ T.test("the Request Portal button stays visible but disabled until a portal is c
     ui.requestPortalRows[1].check:RunScript("OnClick")
     T.eq(ui.requestButton.enabled, true, "checking a portal enables the button")
     ui.requestButton:RunScript("OnClick")
-    T.eq(#client.env.MuberDB.outgoing, 1, "the enabled button sends the request")
+    T.eq(#client.env.MuberXDB.outgoing, 1, "the enabled button sends the request")
     T.clean(world)
 end)
 
@@ -99,7 +99,7 @@ T.test("an expired or filtered-out selection clears itself", function()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = H.openWindow(client)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
 
     H.injectListings(client, { { name = "Test A", prices = { SW = 5, IF = 3 } } })
     ui:Refresh()
@@ -168,7 +168,7 @@ T.test("driver rows list peers and a request round-trips through the window", fu
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("B")
     T.settle(world)
-    driver.env.Muber.Services.SetOnline(true)
+    driver.env.MuberX.Services.SetOnline(true)
     T.settle(world)
 
     -- The rider opens the window and sees the driver listed.
@@ -185,7 +185,7 @@ T.test("driver rows list peers and a request round-trips through the window", fu
     T.eq(ui.selectedPortal, "SW")
     ui.requestButton:RunScript("OnClick")
     T.settle(world)
-    T.eq(#driver.env.MuberDB.incoming, 1, "driver received the request")
+    T.eq(#driver.env.MuberXDB.incoming, 1, "driver received the request")
 
     -- The driver opens the window: the request waits on the Offer Rides tab.
     local driverUI = H.openWindow(driver)
@@ -198,7 +198,7 @@ T.test("driver rows list peers and a request round-trips through the window", fu
     T.ok(requestRow.label.text:find("1g", 1, true), "request row shows the claimed price")
     requestRow.accept:RunScript("OnClick")
     T.settle(world)
-    T.eq(rider.env.MuberDB.outgoing[1].status, "Accepted")
+    T.eq(rider.env.MuberXDB.outgoing[1].status, "Accepted")
     T.clean(world)
 end)
 

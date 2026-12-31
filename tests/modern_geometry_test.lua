@@ -44,7 +44,7 @@ T.test("Modern Find geometry tokens equal Classic row metrics", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { settings = { appearance = "Modern" } } })
     T.settle(world)
-    local Layout = client.env.Muber.Layout
+    local Layout = client.env.MuberX.Layout
     local modern = Layout.Geometry("Modern")
     local classic = Layout.Geometry("Classic")
     T.eq(modern.FindRowPitch, classic.FindRowPitch, "Modern row pitch equals Classic")
@@ -59,8 +59,8 @@ end)
 T.test("Modern secondary buttons contrast against the card fill", function()
     local world = T.newWorld()
     local client, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
-    local surface = client.env.Muber.Theme.Surface()
-    local raised = client.env.Muber.Theme.SurfaceRaised()
+    local surface = client.env.MuberX.Theme.Surface()
+    local raised = client.env.MuberX.Theme.SurfaceRaised()
     T.ok(math.abs(ui.scanButton:GetNormalTexture().colorTexture[1] - surface[1] * 0.55) < 0.01,
         "secondary button normal fill is dimmed Surface, not the card's SurfaceRaised")
     T.ok(surface[1] ~= raised[1] or surface[2] ~= raised[2] or surface[3] ~= raised[3],

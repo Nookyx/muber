@@ -1,4 +1,4 @@
-# Muber Agent Guide
+# MuberX Agent Guide
 
 This file is the single steering document for all coding agents working in this
 repository (Qwen4/OpenCode, or anything else). There is intentionally one file,
@@ -6,14 +6,14 @@ not per-agent duplicates: read it fully before changing code.
 
 ## Product behavior
 
-- MUBER is a Mage portal/teleport services addon for WoW Forever (Interface
+- MUBERX is a Mage portal/teleport services addon for WoW Forever (Interface
   16001; Classic content on the modern Midnight-engine client), published
   under GPL-3.0-only.
-- MUBER is an independent addon. It must not read, write, depend on, or
-  coordinate with Wuber at runtime. The MUBER wire prefix, hidden channel
-  (`MuberNet`), and saved variables (`MuberDB`) are deliberately distinct from
+- MUBERX is an independent addon. It must not read, write, depend on, or
+  coordinate with Wuber at runtime. The MUBERX wire prefix, hidden channel
+  (`MuberXMesh`), and saved variables (`MuberXDB`) are deliberately distinct from
   Wuber's (`WUBER`, `WuberNet`, `WuberDB`).
-- MUBER whispers gossip, offers, and booking traffic through the player's own
+- MUBERX whispers gossip, offers, and booking traffic through the player's own
   client; it never automates the player.
 - The addon must remain playable under combat lockdown. While locked, it must
   not create, show, raise, move, resize, anchor, or otherwise modify
@@ -27,27 +27,27 @@ not per-agent duplicates: read it fully before changing code.
 
 | Path | Role |
 | --- | --- |
-| `Muber.toc` | Interface, saved variables, and load order. The TOC is the single load-order source of truth; tests and tools read it. |
+| `MuberX.toc` | Interface, saved variables, and load order. The TOC is the single load-order source of truth; tests and tools read it. |
 | `Core/Module.lua` | Tiny dependency registry (`NS.Module` / `NS.Mod`). |
 | `Core/Constants.lua` | Constants: network pacing/cooldown budgets, listing TTLs, heartbeats, portals, DB defaults. |
 | `Core/Util.lua` | Shared sanitizers and helpers. |
-| `Core/Database.lua` | `MuberDB` defaults and shape sanitization. |
-| `Core/Seed.lua` | Playtest seed data and the `/muber seed` applicator; seed builds only. Fully self-contained (own login frame and slash wrapper), so production files carry no seed references. `tools/package.lua` strips it and its TOC line unless the dev-only `tools/seed-build` switch file exists, and hard-fails a seed build for a non-prerelease version. |
-| `Core/Protocol.lua` | MUBER codec; every addon message stays within 250 bytes. |
-| `Core/Net/Transport.lua` | Outbox pacing, channel checks, whisper traffic; channel slot swaps and chat/whisper sends gate on lockdown, and `HideChannel` defers via `Util.AfterCombat`. |
-| `Core/Net/Channel.lua` | Channel join/leave and channel slot swaps; the slot swap gates on `Util.CanMutateUI()` and the boot-time clock via `Util.BootTime`. Every automatic join gates on `AutoJoinEnabled`; only an explicit user `Reconnect` is ungated. |
-| `Core/Net/Presence.lua` | Hello/goodbye, heartbeats, offline tracking. |
-| `Core/Net/Discovery.lua` | Production discovery pipeline (drivers, riders, queries). |
-| `Core/Net/NotFound.lua` | Not-found correlation, chat-filter suppression and system-line diagnostics. |
-| `Core/Net/Bootstrap.lua` | First-load bootstrap and channel join. |
+| `Core/Database.lua` | `MuberXDB` defaults and shape sanitization. |
+| `Core/Seed.lua` | Playtest seed data and the `/muberx seed` applicator; seed builds only. Fully self-contained (own login frame and slash wrapper), so production files carry no seed references. `tools/package.lua` strips it and its TOC line unless the dev-only `tools/seed-build` switch file exists, and hard-fails a seed build for a non-prerelease version. |
+| `Core/Protocol.lua` | MUBERX codec; every addon message stays within 250 bytes. |
+| `Core/Mesh/Transport.lua` | Outbox pacing, channel checks, whisper traffic; channel slot swaps and chat/whisper sends gate on lockdown, and `HideChannel` defers via `Util.AfterCombat`. |
+| `Core/Mesh/Channel.lua` | Channel join/leave and channel slot swaps; the slot swap gates on `Util.CanMutateUI()` and the boot-time clock via `Util.BootTime`. Every automatic join gates on `AutoJoinEnabled`; only an explicit user `Reconnect` is ungated. |
+| `Core/Mesh/Presence.lua` | Hello/goodbye, heartbeats, offline tracking. |
+| `Core/Mesh/Discovery.lua` | Production discovery pipeline (drivers, riders, queries). |
+| `Core/Mesh/NotFound.lua` | Not-found correlation, chat-filter suppression and system-line diagnostics. |
+| `Core/Mesh/Bootstrap.lua` | First-load bootstrap and channel join. |
 | `Services/PortalServices.lua` | Learned spells, offers, listings, bookings. |
-| `Core/Net/Beacons.lua` | Periodic beacon traffic. |
-| `Core/Net/Inbox.lua` | Incoming MUBER packet routing. |
-| `Core/Net/Diagnostics.lua` | Debug dumps and counters. |
+| `Core/Mesh/Beacons.lua` | Periodic beacon traffic. |
+| `Core/Mesh/Inbox.lua` | Incoming MUBERX packet routing. |
+| `Core/Mesh/Diagnostics.lua` | Debug dumps and counters. |
 | `UI/MainFrame.lua` | The window shell and tab strip; each tab lives in its own `UI/*Tab.lua` file; network events call `UI:RequestRefresh()` (coalesced, defers the tab pass in combat) while direct `UI:Refresh()` callers stay synchronous outside combat. |
 | `UI/MinimapButton.lua` | The minimap button: toggles the main window, drags with a per-character saved position; always draws its own button, no LibDBIcon dependency. |
 | `Core/Commands.lua` | Slash commands. |
-| `Muber.lua` | Lifecycle and event wiring; handlers protected at the boundary. |
+| `MuberX.lua` | Lifecycle and event wiring; handlers protected at the boundary. |
 | `tests/harness.lua` | Fake WoW environment (Lua 5.1 only, no WoW client); assembled from the `tests/harness_*.lua` part files. |
 | `tests/run.lua` | Test runner. |
 | `tools/check.lua` | Static checks: parse, TOC vs modules, load-time API access, global writes, sizes, coverage, version sync, pkgmeta. |
@@ -57,10 +57,10 @@ not per-agent duplicates: read it fully before changing code.
 | `docs/specs/` | Issue workflow docs: README (overview), `ISSUES.md` (live tracker), `MUB-*` analysis specs, `KNOWLEDGE.md` grounded facts (dev-only). |
 | `docs/archive/` | Retired: no history files. Closed proof sections and decision-log entries are deleted on close; git history retains them and `docs/specs/KNOWLEDGE.md` holds the durable facts. Do not recreate it. |
 | `docs/VERIFICATION.md` | The maintainer's in-game verification checklist for network and UI changes. |
-| `.agents/skills/muber-addon-workflow/` | Agent workflow skill and copied external references (see its `references/README.md` for attribution). |
-| `.agents/skills/muber-release/` | Release cockpit skill: version bump, gates, tagging, push, and `gh` verification around the release workflow. |
-| `.agents/skills/muber-issues/` | Issue intake and tracking: MUB ticket ids, the `ISSUES.md` tracker, analysis specs, and the user-confirmed resolution gate. |
-| `.agents/skills/muber-playtest/` | Playtest cockpit: the "what can I verify now" writeup from the tracker and the verification checklist, the standing client constraints, taking results back, and obsolete-row pruning. |
+| `.agents/skills/muberx-addon-workflow/` | Agent workflow skill and copied external references (see its `references/README.md` for attribution). |
+| `.agents/skills/muberx-release/` | Release cockpit skill: version bump, gates, tagging, push, and `gh` verification around the release workflow. |
+| `.agents/skills/muberx-issues/` | Issue intake and tracking: MUB ticket ids, the `ISSUES.md` tracker, analysis specs, and the user-confirmed resolution gate. |
+| `.agents/skills/muberx-playtest/` | Playtest cockpit: the "what can I verify now" writeup from the tracker and the verification checklist, the standing client constraints, taking results back, and obsolete-row pruning. |
 | `.agents/skills/implement-unattended/` | Unattended sessions: the user's standing authorization to decide instead of ask, the decision log at `docs/DECISIONS.md`, and the close-with-release contract. |
 
 ## Local WoW Forever install (reference)
@@ -75,8 +75,8 @@ reference material for feature implementations: read how a shipped addon
 builds a minimap button, a tooltip, or a settings row instead of guessing
 (ForeverDungeonJournal's composition is the precedent). They are
 read-only references: never modify them, never depend on
-them at runtime (the Muber independence rule applies as it does to Wuber),
-and never copy their code into Muber.
+them at runtime (the MuberX independence rule applies as it does to Wuber),
+and never copy their code into MuberX.
 
 The `wow` MCP server does not auto-detect this install: its default probes
 are plain Windows roots. Its local-file tools (model/creature/texture/map
@@ -114,7 +114,7 @@ the local-file tools default to the first install found - retail - so pass
    shipped form cannot do for the job. The classic `UIDropDownMenu`
    API does exist on WoW Forever (Blizzard_SharedXML loads its Mainline
    file), but its template is CharacterCreate glue art over three
-   shared single-column lists; the Muber dropdowns instead use
+   shared single-column lists; the MuberX dropdowns instead use
    Blizzard's native `WowStyle1DropdownTemplate` with a `MenuUtil`
    radio menu (`UI/Widgets.lua` `Widgets.CreateDropdown`), and every
    optional API is guarded with a type check per rule 5. Verify
@@ -130,26 +130,26 @@ the local-file tools default to the first install found - retail - so pass
    tab pass in combat and network events go through the coalescing
    `UI:RequestRefresh()`, but individual tab code is not gated. The
    lockdown deferrals are `Util.AfterCombat` (`Core/Util.lua`, flushed on
-   `PLAYER_REGEN_ENABLED`), `Core/Net/Transport.lua` (channel slot swaps
+   `PLAYER_REGEN_ENABLED`), `Core/Mesh/Transport.lua` (channel slot swaps
    behind `InCombatLockdown()`, chat/whisper sends behind
    `C_ChatInfo.InChatMessagingLockdown()`, `HideChannel` via the
    after-combat queue), and `Util.CanMutateUI()` gates at the few
    `SetEnabled`/`Show` sites; follow those patterns for any new
    lockdown-sensitive call. Measured client behavior
    and diagnostics (taintLog, `ADDON_ACTION_BLOCKED`): see
-   `.agents/skills/muber-addon-workflow/references/taint-and-combat.md`.
+   `.agents/skills/muberx-addon-workflow/references/taint-and-combat.md`.
 7. If aura data is ever needed, prefer modern `C_UnitAuras` / `AuraUtil`
    helpers over legacy `UnitAura` index polling, and confirm each function
    exists on the supported client before use (guard with a type check, as in
    rule 5). Measured secret-value behavior on the live client: see
-   `.agents/skills/muber-addon-workflow/references/secret-values.md`.
-8. Keep MUBER independent from Wuber. Do not import Wuber code or identifiers,
+   `.agents/skills/muberx-addon-workflow/references/secret-values.md`.
+8. Keep MUBERX independent from Wuber. Do not import Wuber code or identifiers,
    and do not add runtime references to Wuber.
 9. Keep addon messages within 250 bytes; the codec in `Core/Protocol.lua`
    enforces this.
 10. Respect the network pacing/cooldown constants in `Core/Constants.lua`
     (`NS.Network`). Do not add timers or traffic that ignore them.
-11. Never write em dashes (U+2014) in any Muber text: code, comments,
+11. Never write em dashes (U+2014) in any MuberX text: code, comments,
     docs, specs, changelogs, skills, or agent instructions. Use a
     regular dash (hyphen) or rephrase. There is no automated scan for
     this; every agent enforces the rule by writing correct text.
@@ -183,7 +183,7 @@ the local-file tools default to the first install found - retail - so pass
 18. Feedback iterations on an existing MUB ticket update that ticket's
     tracker row and analysis spec; never file a new ticket for a
     follow-up on an existing one. A new id is only for a distinct problem
-    or feature no live ticket covers (see the `muber-issues` skill, §0).
+    or feature no live ticket covers (see the `muberx-issues` skill, §0).
 19. The harness must reject what the client rejects. A permissive fake
     turns a client-only crash into a green test suite (the Modern
     `CreateTexture` "PUSHED" layer and `Button:SetTextColor` crashes
@@ -205,7 +205,7 @@ the local-file tools default to the first install found - retail - so pass
     Tracking docs may keep ticket ids and full version strings
     (`<base>-<channel>.<number>`) only; partial strings stay banned
     there too. The two live version values (`## Version:` in
-    `Muber.toc` and `NS.Version` in `Core/Constants.lua`) and test
+    `MuberX.toc` and `NS.Version` in `Core/Constants.lua`) and test
     fixtures that exercise version parsing are data, not references,
     and stay. Comments state only a constraint or rationale the code
     cannot show (lockdown, wire, client quirk): never narrate a
@@ -229,15 +229,15 @@ the local-file tools default to the first install found - retail - so pass
     a real player; keep at least one 25-char name (12 + 1 + 12) in the
     seed so the maximum is exercised. `tools/check.lua` enforces the
     decidable shape and `tests/seed_test.lua` pins it from the seed
-    data; the `muber-playtest` skill carries the same rules.
+    data; the `muberx-playtest` skill carries the same rules.
 
 ## Module rules
 
 - Every file after `Core/Module.lua` declares its module via
   `NS.Module("Path.From.Toc", { "dependencies" })` with load-time dependencies
   that match the TOC order. `Core/Module.lua` itself never declares a module.
-- Files receive `ADDON_NAME, NS` via `...` and fall back to `_G.Muber`.
-- Add new files to `Muber.toc` after their dependencies; do not maintain a
+- Files receive `ADDON_NAME, NS` via `...` and fall back to `_G.MuberX`.
+- Add new files to `MuberX.toc` after their dependencies; do not maintain a
   second load-order list.
 - Keep files under the size gate: `tools/check.lua` warns at 900 lines and
   fails at 1600, for TOC files and `tests/*.lua` alike. The response to a
@@ -245,7 +245,7 @@ the local-file tools default to the first install found - retail - so pass
   raise the cap.
 - Namespace everything through the module table. Do not create new globals;
   `tools/check.lua` fails the build on new global writes.
-- Keep saved variables under `MuberDB` (SavedVariablesPerCharacter). Use
+- Keep saved variables under `MuberXDB` (SavedVariablesPerCharacter). Use
   `Core/Database.lua` defaults for new fields.
 - Comments carry the "why" (functional constraints, design rationale,
   measured client behavior), not the "when/which-ticket/which-version."
@@ -320,17 +320,17 @@ the local-file tools default to the first install found - retail - so pass
   `tests/run.lua` rejects duplicate test names.
 - Do not add test-only branches to production code.
 - Gate methodology prior art (offline checks, negative tests, stub harness):
-  see `.agents/skills/muber-addon-workflow/references/testing-gates.md`.
+  see `.agents/skills/muberx-addon-workflow/references/testing-gates.md`.
 
 ## Diagnostics upkeep and housekeeping
 
-- `/muber debug` (`Commands.Debug`, with `Core/Net/Diagnostics.lua` reports)
+- `/muberx debug` (`Commands.Debug`, with `Core/Mesh/Diagnostics.lua` reports)
   is the single diagnostic report, shared by the Settings Diagnostics Debug
   button. Its first line always carries the installed version and protocol
   version: a bug report without them cannot be matched to a build.
 - Trigger test (upkeep): a debug surface is required only when the
   feature adds at least one of: a new wire kind or field; new `NS.State`
-  or `MuberDB` state; a background timer, retry, back-off, pause or
+  or `MuberXDB` state; a background timer, retry, back-off, pause or
   throttle; new channel or whisper traffic; or a failure, threshold,
   queue or eviction the UI does not already surface. Presentational work
   (layout, copy, color, sorting or filtering data already visible, input
@@ -367,7 +367,7 @@ Work falls into two tiers; no tier skips the release, both gates, or a
   process: failing test first for bug fixes, a test for every new
   behavior, both gates after each row, one Conventional Commits commit
   per row, and in-game proof where the harness cannot decide. When a
-  debug trigger applies, the `/muber debug` surface is decided before the
+  debug trigger applies, the `/muberx debug` surface is decided before the
   first commit and lands with the feature.
 
 Verification is batched by proof shape, not by ticket: single-client UI
@@ -380,15 +380,15 @@ release, so a release playtest covers many tickets at once.
 lua5.1 tools/check.lua              # static checks
 lua5.1 tests/run.lua                # all tests
 lua5.1 tests/run.lua "<filter>"     # tests whose file name contains the filter
-lua5.1 tools/package.lua [label]    # build dist/Muber-<label>.zip; label defaults to the TOC version
+lua5.1 tools/package.lua [label]    # build dist/MuberX-<label>.zip; label defaults to the TOC version
 ```
 
 Both gates must pass before a change is considered done. `tests/run.lua` derives
-its file list from `Muber.toc`, so a file missing from the TOC is never tested.
+its file list from `MuberX.toc`, so a file missing from the TOC is never tested.
 
 ## Release process
 
-Releases are tag-triggered; follow the `muber-release` agent skill for every
+Releases are tag-triggered; follow the `muberx-release` agent skill for every
 step. Two invariants always hold: never bump a version without its
 `CHANGELOG.md` section, and never re-cut a published tag (a new prerelease
 for the same base version takes the next suffix number).
@@ -410,7 +410,7 @@ for the same base version takes the next suffix number).
   commit and the specs.
 - Do not commit generated artifacts or anything under a local scratch
   directory.
-- Git transport is SSH: `origin` is `git@github.com:Nookyx/muber.git`. If
+- Git transport is SSH: `origin` is `git@github.com:Nookyx/muberx.git`. If
   the ssh-agent holds no key (`ssh-add -l` lists nothing), ask the user to
-  load it via their `sshkey` alias before pushing; the `muber-release`
+  load it via their `sshkey` alias before pushing; the `muberx-release`
   skill §3 carries the full push procedure.

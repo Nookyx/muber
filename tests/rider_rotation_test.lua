@@ -8,9 +8,9 @@ T.test("W-09: rider heartbeats rotate past the first 24 names", function()
     local world = T.newWorld()
     local driver = world:addClient("Beacon", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    T.ok(driver.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.MuberX.Services.SetOnline(true))
     T.settle(world)
-    local Beacons = driver.env.Muber.Net.Beacons
+    local Beacons = driver.env.MuberX.Mesh.Beacons
     local names = {}
     for index = 1, 30 do
         local name = string.format("Rider%02d Test", index)

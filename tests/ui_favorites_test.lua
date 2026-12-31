@@ -8,14 +8,14 @@ T.test("the Favorites tab lists, notes and removes favorites", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local Services = client.env.Muber.Services
-    local Util = client.env.Muber.Util
+    local Services = client.env.MuberX.Services
+    local Util = client.env.MuberX.Util
     Services.ToggleFavorite("Zed Archer")
     Services.ToggleFavorite("Abel Stone")
     local ui = H.openWindow(client)
 
-    T.eq(client.env.Muber.Constants.TabIcons.Favorites.Texture,
-        client.env.Muber.Constants.FavoriteIcon, "the tab icon is the chocolate box")
+    T.eq(client.env.MuberX.Constants.TabIcons.Favorites.Texture,
+        client.env.MuberX.Constants.FavoriteIcon, "the tab icon is the chocolate box")
 
     -- The empty state hides once a favorite exists.
     ui:SelectTab("favorites")
@@ -32,14 +32,14 @@ T.test("the Favorites tab lists, notes and removes favorites", function()
     -- The note editor commits on focus loss and keeps lastText in sync.
     rows[1].noteEdit:SetText("Always at the tavern")
     rows[1].noteEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.favorites[Util.NameKey("Abel Stone")].note,
+    T.eq(client.env.MuberXDB.favorites[Util.NameKey("Abel Stone")].note,
         "Always at the tavern", "the favorite note commits")
     T.eq(rows[1].noteEdit.lastText, "Always at the tavern", "lastText stays in sync")
 
     -- Removing from the Favorites tab drops the record; the empty label
     -- returns only when the list empties.
     rows[2].removeButton:RunScript("OnClick")
-    T.eq(client.env.MuberDB.favorites[Util.NameKey("Zed Archer")], nil,
+    T.eq(client.env.MuberXDB.favorites[Util.NameKey("Zed Archer")], nil,
         "the remove button drops the favorite")
     T.eq(rows[1].shown, true, "the remaining row stays visible")
     T.eq(rows[2].shown, false, "the removed row hides")
@@ -53,11 +53,11 @@ T.test("SetFavoriteNote refuses a driver that is not a favorite", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
     T.eq(Services.SetFavoriteNote("Nobody", "text"), false, "no record, no note")
     Services.ToggleFavorite("Real Driver")
     T.eq(Services.SetFavoriteNote("Real Driver", "ok"), true, "a favorite takes its note")
-    T.eq(client.env.MuberDB.favorites[client.env.Muber.Util.NameKey("Real Driver")].note,
+    T.eq(client.env.MuberXDB.favorites[client.env.MuberX.Util.NameKey("Real Driver")].note,
         "ok", "the note lands on the record")
     T.clean(world)
 end)
@@ -70,7 +70,7 @@ T.test("a mutator Refresh repaints every tab, not just the active one", function
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
     local ui = H.openWindow(client)
     ui:SelectTab("requestRide")
 
@@ -93,7 +93,7 @@ T.test("the favorites list scrolls and clamps like the Find list", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
     for index = 1, 30 do Services.ToggleFavorite("Fav Driver " .. index) end
     local ui = H.openWindow(client)
     ui:SelectTab("favorites")
@@ -132,11 +132,11 @@ T.test("the remove icon draws the close atlas tinted red", function()
     local client = world:addClient("Solo")
     T.settle(world)
     local ui = H.openWindow(client)
-    client.env.Muber.Services.ToggleFavorite("Zed Archer")
+    client.env.MuberX.Services.ToggleFavorite("Zed Archer")
     ui:SelectTab("favorites")
     local icon = ui.favRows[1].removeIcon
     T.eq(icon.atlas, "uitools-icon-close", "the remove icon draws the shared close X")
-    local negative = client.env.Muber.Theme.NegativeRGB()
+    local negative = client.env.MuberX.Theme.NegativeRGB()
     T.eq(icon.vertexColor[1], negative[1], "the close X tints with the theme negative red")
     T.eq(icon.vertexColor[2], negative[2], "the close X tints with the theme negative red")
     T.eq(icon.vertexColor[3], negative[3], "the close X tints with the theme negative red")
@@ -156,7 +156,7 @@ T.test("the Favorites tab is a table with a remove icon column", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    client.env.Muber.Services.ToggleFavorite("Zed Archer")
+    client.env.MuberX.Services.ToggleFavorite("Zed Archer")
     local ui = H.openWindow(client)
     ui:SelectTab("favorites")
 
@@ -221,13 +221,13 @@ T.test("the Favorites tab is a table with a remove icon column", function()
     T.eq(remove.points[1][5], -11, "and centered in the two-line row")
     T.eq(ui.favHeaders[4].points[1][4] - 12, remove.points[1][4],
         "the Remove header and the icon share one x")
-    T.eq(row.removeIcon.atlas, client.env.Muber.Constants.RemoveAtlas,
+    T.eq(row.removeIcon.atlas, client.env.MuberX.Constants.RemoveAtlas,
         "the icon is the shared UI-tools close X")
     T.eq(row.removeIcon.texture, nil, "the remove icon draws no texture")
 
     -- The icon still removes the favorite.
     remove:RunScript("OnClick")
-    T.eq(client.env.MuberDB.favorites[client.env.Muber.Util.NameKey("Zed Archer")], nil,
+    T.eq(client.env.MuberXDB.favorites[client.env.MuberX.Util.NameKey("Zed Archer")], nil,
         "the remove icon removes the favorite")
     T.clean(world)
 end)
@@ -236,10 +236,10 @@ T.test("FavoriteState reads offering, online and rating from the live tables", f
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local Services = client.env.Muber.Services
-    local Util = client.env.Muber.Util
-    local Constants = client.env.Muber.Constants
-    local NS = client.env.Muber
+    local Services = client.env.MuberX.Services
+    local Util = client.env.MuberX.Util
+    local Constants = client.env.MuberX.Constants
+    local NS = client.env.MuberX
 
     -- Nothing known: offline, not offering, no zone, no rating.
     local state = Services.FavoriteState("Nobody")
@@ -291,9 +291,9 @@ T.test(" v2: the two-line driver block shows presence, location, rating and offe
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local Services = client.env.Muber.Services
-    local Util = client.env.Muber.Util
-    local NS = client.env.Muber
+    local Services = client.env.MuberX.Services
+    local Util = client.env.MuberX.Util
+    local NS = client.env.MuberX
     Services.ToggleFavorite("Zed Archer")   -- fresh listing: offering
     Services.ToggleFavorite("Abel Stone")   -- fresh presence only: online
     Services.ToggleFavorite("Kara Vane")    -- nothing known: offline
@@ -333,7 +333,7 @@ T.test(" v2: the two-line driver block shows presence, location, rating and offe
     T.eq(zed.ratingText.points[1][2], zed.ratingIcon, "the rating text anchors to the star icon")
     T.eq(zed.ratingText.points[1][5], 0, "the rating text centres on the star")
     T.eq(zed.ratingText.text, "4.5", "the rating renders to one decimal")
-    T.eq(zed.ratingIcon.atlas, client.env.Muber.Constants.StarAtlasLit, "the rating star is the lit Auction House cell")
+    T.eq(zed.ratingIcon.atlas, client.env.MuberX.Constants.StarAtlasLit, "the rating star is the lit Auction House cell")
     T.eq(zed.ratingIcon.texture, nil, "the rating star draws no texture")
     T.eq(zed.ratingText.textColor[1], 1, "the rated text renders white")
     T.eq(zed.zoneText.textColor[1], 1, "the grounded zone renders white")
@@ -350,7 +350,7 @@ T.test(" v2: the two-line driver block shows presence, location, rating and offe
     T.ok(abel.zoneText.shown, "the zone shows while online")
     T.eq(abel.zoneText.textColor[1], 1, "the grounded zone renders white")
     T.ok(abel.ratingIcon.shown, "the no-rating row still shows the star")
-    T.eq(abel.ratingIcon.atlas, client.env.Muber.Constants.StarAtlasUnlit, "the no-rating star is the off cell")
+    T.eq(abel.ratingIcon.atlas, client.env.MuberX.Constants.StarAtlasUnlit, "the no-rating star is the off cell")
     T.ok(abel.ratingText.shown, "the no-rating row still shows text")
     T.eq(abel.ratingText.text, "No rating", "the online row without a rating reads No rating")
     T.eq(abel.ratingText.textColor[1], NS.Theme.DimRGB()[1], "the no-rating label uses the palette grey (F4)")
@@ -365,7 +365,7 @@ T.test(" v2: the two-line driver block shows presence, location, rating and offe
     T.eq(kara.zoneText.text, "Unknown", "the offline zone reads Unknown")
     T.eq(kara.zoneText.textColor[1], NS.Theme.DimRGB()[1], "the Unknown zone uses the palette grey (F4)")
     T.ok(kara.ratingIcon.shown, "the offline row still shows the star")
-    T.eq(kara.ratingIcon.atlas, client.env.Muber.Constants.StarAtlasUnlit, "the offline star is the off cell")
+    T.eq(kara.ratingIcon.atlas, client.env.MuberX.Constants.StarAtlasUnlit, "the offline star is the off cell")
     T.ok(kara.ratingText.shown, "the offline row still shows the rating line")
     T.eq(kara.ratingText.text, "Unknown", "the offline rating reads Unknown")
     T.eq(kara.ratingText.textColor[1], NS.Theme.DimRGB()[1], "the Unknown rating uses the palette grey (F4)")
@@ -391,7 +391,7 @@ T.test(" v3: the driver block aligns, divides and reads offline in red", functio
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
     Services.ToggleFavorite("Zed Archer")
     Services.ToggleFavorite("Abel Stone")
     Services.ToggleFavorite("Kara Vane")
@@ -430,9 +430,9 @@ T.test(" v3: the driver block aligns, divides and reads offline in red", functio
     T.ok(not ui.favRows[3].divider.shown, "the last block carries no divider")
 
     -- The offline circle is the red DND state, shared with the Find status.
-    T.eq(client.env.Muber.Constants.PresenceDots.Offline, "friends-status-busy",
+    T.eq(client.env.MuberX.Constants.PresenceDots.Offline, "friends-status-busy",
         "the offline atlas is the red DND circle")
-    T.eq(kara.presenceDot.atlas, client.env.Muber.Constants.PresenceDots.Offline,
+    T.eq(kara.presenceDot.atlas, client.env.MuberX.Constants.PresenceDots.Offline,
         "the offline row draws the shared red circle")
     T.clean(world)
 end)
@@ -444,7 +444,7 @@ T.test("clicking a favorite's name opens a whisper", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local whispered = nil
     client.env.ChatFrameUtil = { SendTell = function(name) whispered = name end }
 
@@ -477,7 +477,7 @@ T.test("right-clicking a favorite's name opens a Whisper popup; left click whisp
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local whispered = nil
     client.env.ChatFrameUtil = { SendTell = function(name) whispered = name end }
 
@@ -516,8 +516,8 @@ T.test("F4: offline rating placeholders stay on line one in the palette grey", f
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local NS = client.env.Muber
-    client.env.Muber.Services.ToggleFavorite("Abel Stone") -- nothing known: offline
+    local NS = client.env.MuberX
+    client.env.MuberX.Services.ToggleFavorite("Abel Stone") -- nothing known: offline
     local ui = H.openWindow(client)
     ui:SelectTab("favorites")
     local row = ui.favRows[1]
@@ -550,7 +550,7 @@ T.test("Favorites filters by name, online, offering and rating", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local NS = client.env.Muber
+    local NS = client.env.MuberX
     local Services, Util = NS.Services, NS.Util
     for _, name in ipairs({ "Ava Online", "Bryn Offering", "Cleo Presence", "Dorn Offline" }) do
         Services.ToggleFavorite(name)

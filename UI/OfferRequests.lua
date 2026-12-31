@@ -7,8 +7,8 @@
 -- owns the combat-deferred show helper.
 
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 NS.Module("UI.OfferRequests", { "Core.Constants", "Core.Theme", "Core.Util", "Services.PortalServices", "UI.Widgets", "UI.MainFrame", "UI.OfferRidesTab" })
 local UtilMod = NS.Mod("Core.Util")
@@ -267,7 +267,7 @@ function UI:RefreshOfferRidesRequests(ShowWhenFree)
         -- A free portal price renders green FREE, not a golden 0g;
         -- a paid one keeps the shared gold.
         local priceText
-        if UtilMod.MuberEatsIsFree(request.price or 0) then
+        if UtilMod.MuberXEatsIsFree(request.price or 0) then
             priceText = ThemeMod.PositiveCode() .. "FREE|r"
         else
             priceText = UtilMod.FormatGoldText(request.price or 0)
@@ -278,27 +278,27 @@ function UI:RefreshOfferRidesRequests(ShowWhenFree)
         -- portal price.
         local function eatsText(kind, label)
             local price = eatsPriceFor(kind)
-            if UtilMod.MuberEatsIsFree(price) then
+            if UtilMod.MuberXEatsIsFree(price) then
                 return " + " .. label .. " " .. ThemeMod.PositiveCode() .. "FREE|r"
             end
             return " + " .. label .. " " .. UtilMod.FormatGoldText(tonumber(price))
         end
-        local muberEatsNote = ""
+        local muberxXEatsNote = ""
         local total = snapshotted and request.acceptedTotal or (request.price or 0)
-        if request.muberEats then
-            if request.muberEats:find("F", 1, true) then
-                muberEatsNote = muberEatsNote .. eatsText("food", "food")
+        if request.muberxXEats then
+            if request.muberxXEats:find("F", 1, true) then
+                muberxXEatsNote = muberxXEatsNote .. eatsText("food", "food")
                 if not snapshotted then total = total + (tonumber(eatsPriceFor("food")) or 0) end
             end
-            if request.muberEats:find("W", 1, true) then
-                muberEatsNote = muberEatsNote .. eatsText("water", "water")
+            if request.muberxXEats:find("W", 1, true) then
+                muberxXEatsNote = muberxXEatsNote .. eatsText("water", "water")
                 if not snapshotted then total = total + (tonumber(eatsPriceFor("water")) or 0) end
             end
         end
         -- The total (portal plus requested eats) closes the row. A
         -- zero total renders green FREE like every other free price.
         local totalText
-        if UtilMod.MuberEatsIsFree(total) then
+        if UtilMod.MuberXEatsIsFree(total) then
             totalText = "  Total: " .. ThemeMod.PositiveCode() .. "FREE|r"
         else
             totalText = "  Total: " .. UtilMod.FormatGoldText(total)
@@ -318,7 +318,7 @@ function UI:RefreshOfferRidesRequests(ShowWhenFree)
         -- list name.
         return ThemeMod.MageCode() .. UtilMod.ShortName(request.rider) .. "|r  to " ..
             (portal and portal.name or request.portalCode) .. "  " ..
-            priceText .. muberEatsNote .. totalText .. paymentText
+            priceText .. muberxXEatsNote .. totalText .. paymentText
     end
 
     -- Section headers pool (three groups at most), like the Request a Ride

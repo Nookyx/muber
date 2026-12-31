@@ -5,18 +5,18 @@
 -- other tab's methods.
 
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-NS.Module("UI.RequestRideTab", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "Core.Net.Transport", "UI.Widgets", "UI.MainFrame" })
+NS.Module("UI.RequestRideTab", { "Core.Constants", "Core.Theme", "Core.Layout", "Core.Appearance", "Core.Util", "Services.PortalServices", "Core.Mesh.Transport", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ThemeMod = NS.Mod("Core.Theme")
 local LayoutMod = NS.Mod("Core.Layout")
 local AppearanceMod = NS.Mod("Core.Appearance")
 local ServicesMod = NS.Mod("Services.PortalServices")
-local TransportMod = NS.Mod("Core.Net.Transport")
-local ChannelMod = NS.Mod("Core.Net.Channel")
+local TransportMod = NS.Mod("Core.Mesh.Transport")
+local ChannelMod = NS.Mod("Core.Mesh.Channel")
 local WidgetsMod = NS.Mod("UI.Widgets")
 local DriverRowsMod = NS.Mod("UI.DriverRows")
 local UI = NS.UI
@@ -196,7 +196,7 @@ function UI:BuildRequestRideTab(addTab)
         -- Filter row, chained right of the city buttons on one 24px
         -- line: the search field, the price dropdown, the here-only
         -- checkbox and the rating dropdown. The price filter persists
-        -- in MuberDB.settings (findPriceFilter); the search text, the
+        -- in MuberXDB.settings (findPriceFilter); the search text, the
         -- checkbox and rating are runtime-only, so the window always
         -- opens with a clear search.
         self.findSearchEdit = WidgetsMod.CreateSearchBox(requestRide, 200, "Name or zone", function(self)
@@ -214,8 +214,8 @@ function UI:BuildRequestRideTab(addTab)
         priceLabel:SetPoint("TOP", requestRide, "TOP", 0, -12)
         self.priceDropdown = WidgetsMod.CreateDropdown(requestRide, priceLabel, 6, -6, 110,
             { { key = "Any", label = "Any" }, { key = "Free", label = "Free" }, { key = "1", label = "<=1g" }, { key = "2", label = "<=2g" } },
-            function() return (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any" end,
-            function(key) MuberDB.settings.findPriceFilter = key; UI:Refresh() end,
+            function() return (MuberXDB and MuberXDB.settings and MuberXDB.settings.findPriceFilter) or "Any" end,
+            function(key) MuberXDB.settings.findPriceFilter = key; UI:Refresh() end,
             "Price: Any, Free, or at most 1g / 2g")
 
         -- In-your-zone-only toggle: hides the Elsewhere group entirely.
@@ -249,15 +249,15 @@ function UI:BuildRequestRideTab(addTab)
         -- plus 4px of extra air): the ordering
         -- controls, kept apart from the filters above because they never
         -- remove rows. The Sort dropdown picks the order inside each zone
-        -- group and persists in MuberDB.settings (findSort); Favorites
+        -- group and persists in MuberXDB.settings (findSort); Favorites
         -- first is its companion ordering toggle, still runtime-only.
         self.sortLabel = AddHeader(requestRide, "Sort:", 12, -44, nil)
         self.sortLabel:SetHeight(14)
         self.sortDropdown = WidgetsMod.CreateDropdown(requestRide, self.sortLabel, 6, -38, 130,
             { { key = "Cheapest", label = "Cheapest" }, { key = "Highest rated", label = "Highest rated" }, { key = "Name", label = "Name" } },
-            function() return (MuberDB and MuberDB.settings and MuberDB.settings.findSort) or "Cheapest" end,
+            function() return (MuberXDB and MuberXDB.settings and MuberXDB.settings.findSort) or "Cheapest" end,
             function(key)
-                if MuberDB and MuberDB.settings then MuberDB.settings.findSort = key end
+                if MuberXDB and MuberXDB.settings then MuberXDB.settings.findSort = key end
                 UI:Refresh()
             end,
             "Sort Drivers within each zone group: cheapest price, highest average rating, or name.")
@@ -360,11 +360,11 @@ function UI:RefreshRequestRide()
         if ChannelMod.OnNetwork() then
             self.connectButton:SetText("Disconnect")
             SetControlTooltip(self.connectButton,
-                "Disconnect from MuberNet: stop all Muber traffic and stop offering portals. Reconnect here; offering restarts only from Offer Rides.")
+                "Disconnect from MuberXMesh: stop all MuberX traffic and stop offering portals. Reconnect here; offering restarts only from Offer Rides.")
         else
             self.connectButton:SetText("Connect")
             SetControlTooltip(self.connectButton,
-                "Connect to MuberNet: resume presence and discovery traffic. Offering stays off until you restart it on Offer Rides.")
+                "Connect to MuberXMesh: resume presence and discovery traffic. Offering stays off until you restart it on Offer Rides.")
         end
     end
 
@@ -380,7 +380,7 @@ function UI:RefreshRequestRide()
     -- locally, and the sorted result renders as two sections:
     -- "In your zone" (the player's zone) then "Elsewhere".
     local drivers = ServicesMod.ListingsForFinder(self.findFilter,
-        (MuberDB and MuberDB.settings and MuberDB.settings.findSort) or "Cheapest")
+        (MuberXDB and MuberXDB.settings and MuberXDB.settings.findSort) or "Cheapest")
     local playerZone = UtilMod.ZoneName()
     if self.findHereOnly then
         local kept = {}
@@ -418,7 +418,7 @@ function UI:RefreshRequestRide()
     end
     -- Price filter: Any / Free / at most 1g / at most 2g. Against the
     -- filtered city when one is selected, else the cheapest offer.
-    local priceFilter = (MuberDB and MuberDB.settings and MuberDB.settings.findPriceFilter) or "Any"
+    local priceFilter = (MuberXDB and MuberXDB.settings and MuberXDB.settings.findPriceFilter) or "Any"
     if priceFilter ~= "Any" then
         local limit = priceFilter == "Free" and 0 or tonumber(priceFilter)
         local kept = {}
@@ -547,7 +547,7 @@ function UI:RefreshRequestRide()
                 cell.icon:Show()
                 cell.hover:Show()
                 SetControlTooltip(cell.hover, tooltip)
-                if UtilMod.MuberEatsIsFree(price) then
+                if UtilMod.MuberXEatsIsFree(price) then
                     cell.price:SetText(ThemeMod.PositiveCode() .. "FREE|r")
                 else
                     cell.price:SetText(UtilMod.FormatGoldText(price))
@@ -561,10 +561,10 @@ function UI:RefreshRequestRide()
                 end
             end
             if listing.food ~= nil then
-                FillCell(ConstantsMod.MuberEatsIcons.Food, "Food", listing.food)
+                FillCell(ConstantsMod.MuberXEatsIcons.Food, "Food", listing.food)
             end
             if listing.water ~= nil then
-                FillCell(ConstantsMod.MuberEatsIcons.Water, "Water", listing.water)
+                FillCell(ConstantsMod.MuberXEatsIcons.Water, "Water", listing.water)
             end
             for index = slot + 1, #row.cells do
                 row.cells[index].icon:Hide()

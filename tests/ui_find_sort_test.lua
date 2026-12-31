@@ -14,7 +14,7 @@ T.test("ListingsForFinder keeps the here-first cheapest order by default", funct
     local world = T.newWorld()
     local client = world:addClient("Solo") -- zone: Stormwind City
     T.settle(world)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
 
     H.injectListings(client, {
         { name = "Away Cheap", zone = "Thunder Bluff", prices = { SW = 1 } },
@@ -37,7 +37,7 @@ T.test("ListingsForFinder Highest rated orders by rating inside each zone group"
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
 
     H.injectListings(client, {
         { name = "Here Low", zone = "Stormwind City", prices = { SW = 1 }, rating = 3 },
@@ -60,7 +60,7 @@ T.test("Highest rated ties break by price, never by rating count", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
 
     H.injectListings(client, {
         { name = "Veteran", zone = "Stormwind City", prices = { SW = 5 }, rating = 4.5, ratingCount = 10 },
@@ -77,7 +77,7 @@ T.test("ListingsForFinder Name orders by name key inside each zone group", funct
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
 
     H.injectListings(client, {
         { name = "Zed", zone = "Stormwind City", prices = { SW = 1 }, rating = 5 },
@@ -98,7 +98,7 @@ T.test("ListingsForFinder Cheapest uses the filtered city's price", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
 
     H.injectListings(client, {
         { name = "Zed", zone = "Thunder Bluff", prices = { SW = 5, IF = 2 } },
@@ -128,13 +128,13 @@ T.test("the Sort dropdown saves the choice and reorders the visible list", funct
     T.eq(ui.findVisible[2], "Alpha", "the dearer driver follows")
 
     ui.sortDropdown:select("Highest rated")
-    T.eq(client.env.MuberDB.settings.findSort, "Highest rated", "the pick persists")
+    T.eq(client.env.MuberXDB.settings.findSort, "Highest rated", "the pick persists")
     T.eq(ui.sortDropdown.button.text, "Highest rated", "the button label follows the pick")
     T.eq(ui.findVisible[1], "Alpha", "the highest-rated driver moves first")
     T.eq(ui.findVisible[2], "Bravo", "the lower-rated driver follows")
 
     ui.sortDropdown:select("Name")
-    T.eq(client.env.MuberDB.settings.findSort, "Name", "the Name pick persists")
+    T.eq(client.env.MuberXDB.settings.findSort, "Name", "the Name pick persists")
     T.eq(ui.findVisible[1], "Alpha", "name order puts Alpha first")
     T.eq(ui.findVisible[2], "Bravo", "name order puts Bravo second")
     T.clean(world)
@@ -145,7 +145,7 @@ T.test("favorites-first stays inside the zone groups on the second row", functio
     local client = world:addClient("Solo") -- zone: Stormwind City
     T.settle(world)
     local ui = H.openWindow(client)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
 
     H.injectListings(client, {
         { name = "Here Plain", zone = "Stormwind City", prices = { SW = 1 } },
@@ -234,7 +234,7 @@ T.test("a corrupt saved sort choice sanitizes to Cheapest", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { db = { settings = { findSort = "Nearest" } } })
     T.settle(world)
-    T.eq(client.env.MuberDB.settings.findSort, "Cheapest", "an unknown saved sort falls back")
+    T.eq(client.env.MuberXDB.settings.findSort, "Cheapest", "an unknown saved sort falls back")
     local ui = H.openWindow(client)
     T.eq(ui.sortDropdown.button.text, "Cheapest", "the dropdown shows the fallback")
     T.clean(world)

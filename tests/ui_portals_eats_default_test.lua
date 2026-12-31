@@ -9,8 +9,8 @@ T.test("checking free portals sets the default price to 0 and restores it", func
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local Services = client.env.Muber.Services
-    local db = client.env.MuberDB
+    local Services = client.env.MuberX.Services
+    local db = client.env.MuberXDB
 
     T.eq(db.eatsDefaultPrice, 1, "the eats default price starts at 1")
     T.eq(db.eatsFree, false, "eats free mode starts off")
@@ -32,9 +32,9 @@ T.test("EatsPrice falls back to the eats default, the wire follows", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local Services = client.env.Muber.Services
-    local Beacons = client.env.Muber.Net.Beacons
-    local db = client.env.MuberDB
+    local Services = client.env.MuberX.Services
+    local Beacons = client.env.MuberX.Mesh.Beacons
+    local db = client.env.MuberXDB
 
     db.foodPrice = "2"
     T.eq(Services.EatsPrice("food"), "2", "an own food price wins over the default")
@@ -46,8 +46,8 @@ T.test("EatsPrice falls back to the eats default, the wire follows", function()
     db.waterPrice = "0"
     T.eq(Services.EatsPrice("water"), "0", "an own free water price reads through")
 
-    Services.SetMuberEats("food", true)
-    Services.SetMuberEats("water", true)
+    Services.SetMuberXEats("food", true)
+    Services.SetMuberXEats("water", true)
     local beacon = Beacons.BuildBeacon()
     T.ok(beacon, "an online driver with offers builds a beacon")
     T.eq(beacon[8], "3", "the food field rides the eats default, not 0")
@@ -59,7 +59,7 @@ T.test("the default-price row shows FREE at 0 and the free check drives the fiel
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local db = client.env.MuberDB
+    local db = client.env.MuberXDB
     local ui = H.openWindow(client)
     ui:SelectTab("offerRides")
 
@@ -90,8 +90,8 @@ T.test("the Muber Eats default/free line mirrors the portal line", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local Services = client.env.Muber.Services
-    local db = client.env.MuberDB
+    local Services = client.env.MuberX.Services
+    local db = client.env.MuberXDB
     local ui = H.openWindow(client)
     ui:SelectTab("offerRides")
 
@@ -108,7 +108,7 @@ T.test("the Muber Eats default/free line mirrors the portal line", function()
     -- An empty food price falls back to the eats default: at default 0
     -- the offer reads free even with the box empty.
     Services.SetEatsFree(true)
-    Services.SetMuberEats("food", true)
+    Services.SetMuberXEats("food", true)
     ui:Refresh()
     T.ok(ui.foodFreeLabel.shown, "an empty food price reads free at a 0 eats default")
     T.ok(not ui.foodGLabel.shown, "the food g yields to FREE at a 0 eats default")

@@ -1,23 +1,23 @@
 -- Net.Inbox
--- Validates routes and dispatches incoming Muber packets. As in Wuber, only
+-- Validates routes and dispatches incoming MuberX packets. As in Wuber, only
 -- D/X/Q/H/G/V are channel kinds; K, booking messages and the reviews
 -- (S and T) are whisper-only.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-local Inbox = NS.Module("Core.Net.Inbox", { "Core.Util", "Core.Protocol", "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Beacons", "Services.PortalServices", "Core.Net.VersionCheck" })
-NS.Net = NS.Net or {}
-NS.Net.Inbox = Inbox
+local Inbox = NS.Module("Core.Mesh.Inbox", { "Core.Util", "Core.Protocol", "Core.Mesh.Presence", "Core.Mesh.Discovery", "Core.Mesh.Beacons", "Services.PortalServices", "Core.Mesh.VersionCheck" })
+NS.Mesh = NS.Mesh or {}
+NS.Mesh.Inbox = Inbox
 local UtilMod = NS.Mod("Core.Util")
 local ProtocolMod = NS.Mod("Core.Protocol")
-local PresenceMod = NS.Mod("Core.Net.Presence")
-local DiscoveryMod = NS.Mod("Core.Net.Discovery")
-local BeaconsMod = NS.Mod("Core.Net.Beacons")
+local PresenceMod = NS.Mod("Core.Mesh.Presence")
+local DiscoveryMod = NS.Mod("Core.Mesh.Discovery")
+local BeaconsMod = NS.Mod("Core.Mesh.Beacons")
 local ServicesMod = NS.Mod("Services.PortalServices")
-local VersionCheckMod = NS.Mod("Core.Net.VersionCheck")
-local TransportMod = NS.Mod("Core.Net.Transport")
-local ChannelMod = NS.Mod("Core.Net.Channel")
+local VersionCheckMod = NS.Mod("Core.Mesh.VersionCheck")
+local TransportMod = NS.Mod("Core.Mesh.Transport")
+local ChannelMod = NS.Mod("Core.Mesh.Channel")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ProtocolModVersion = ConstantsMod.ProtocolVersion
 
@@ -136,7 +136,7 @@ function Inbox.OnAddonMessage(prefix, message, distribution, sender, target, zon
         -- Only the CHAT_MSG_ADDON sender is used as the contact identity.
         DiscoveryMod.OnWhisperContact(sender)
     elseif kind ~= "G" then
-        -- Every valid event sender is direct evidence of a Muber client.
+        -- Every valid event sender is direct evidence of a MuberX client.
         -- It is not a verified whisper contact unless the route is WHISPER.
         DiscoveryMod.RememberDirect(sender, sender, "CHANNEL", kind)
     end

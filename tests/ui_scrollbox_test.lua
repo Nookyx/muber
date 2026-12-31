@@ -60,7 +60,7 @@ T.test("scrollbox: Favorites bar follows fit and overflow", function()
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
     for index = 1, 30 do Services.ToggleFavorite("Fav Driver " .. index) end
     local ui = H.openWindow(client)
     ui:SelectTab("favorites")
@@ -85,7 +85,7 @@ T.test("scrollbox: requests wheel reaches the end and shrinking clamps the offse
     local ui = H.openWindow(client)
     ui:SelectTab("offerRides")
     for index = 1, 14 do
-        client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
+        client.env.MuberXDB.incoming[#client.env.MuberXDB.incoming + 1] = {
             rider = "Customer " .. index, portalCode = "SW", price = 5,
             status = "New", created = 0,
         }
@@ -97,8 +97,8 @@ T.test("scrollbox: requests wheel reaches the end and shrinking clamps the offse
     wheelToEnd(ui.requestScroll)
     T.eq(ui.requestScroll:GetScrollPercentage(), 1, "the wheel reaches the last request")
 
-    client.env.MuberDB.incoming[1].status = "Declined"
-    client.env.MuberDB.incoming[2].status = "Declined"
+    client.env.MuberXDB.incoming[1].status = "Declined"
+    client.env.MuberXDB.incoming[2].status = "Declined"
     ui:Refresh()
     T.eq(ui.requestScroll:GetDerivedScrollRange(), 0, "twelve rows plus the header fill the 13-row viewport")
     T.eq(ui.requestScroll:GetDerivedScrollOffset(), 0, "the offset clamps to zero when the list fits")

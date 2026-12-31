@@ -1,17 +1,17 @@
 -- Net.Presence
 -- Network participation is deliberately separate from portal-driver status.
--- Any Muber user can announce presence and relay peer discovery, even without portals.
+-- Any MuberX user can announce presence and relay peer discovery, even without portals.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-local Presence = NS.Module("Core.Net.Presence", { "Core.Constants", "Core.Util", "Core.Database", "Core.Net.Transport" }, { "Core.Net.Discovery", "UI.MainFrame" })
-NS.Net = NS.Net or {}
-NS.Net.Presence = Presence
+local Presence = NS.Module("Core.Mesh.Presence", { "Core.Constants", "Core.Util", "Core.Database", "Core.Mesh.Transport" }, { "Core.Mesh.Discovery", "UI.MainFrame" })
+NS.Mesh = NS.Mesh or {}
+NS.Mesh.Presence = Presence
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
-local TransportMod = NS.Mod("Core.Net.Transport")
-local ChannelMod = NS.Mod("Core.Net.Channel")
+local TransportMod = NS.Mod("Core.Mesh.Transport")
+local ChannelMod = NS.Mod("Core.Mesh.Channel")
 
 -- H presence heartbeats run on their own cadence, distinct from
 -- the D-beacon HeartbeatSeconds (60): presence is a low-frequency
@@ -41,7 +41,7 @@ local function BuildHello(active)
 end
 
 function Presence.IsEnabled()
-    return MuberDB and MuberDB.network and MuberDB.network.enabled ~= false
+    return MuberXDB and MuberXDB.network and MuberXDB.network.enabled ~= false
 end
 
 function Presence.Announce(force, target)
@@ -62,13 +62,13 @@ function Presence.Announce(force, target)
     elseif ChannelMod.OnNetwork() then
         ok, reason = TransportMod.SendChannel(fields, "channel:H", markSent)
     else
-        ok, reason = false, "not joined to MuberNet"
+        ok, reason = false, "not joined to MuberXMesh"
     end
     return ok, reason
 end
 
 function Presence.SendGoodbye()
-    if not MuberDB or not MuberDB.network then return false end
+    if not MuberXDB or not MuberXDB.network then return false end
     local fields = { "G", ConstantsMod.ProtocolVersion, UtilMod.FactionCode() }
     local sent = 0
     if ChannelMod.OnNetwork() and TransportMod.SendChannel(fields, "channel:G") then sent = sent + 1 end
@@ -78,7 +78,7 @@ function Presence.SendGoodbye()
     -- keeps the freshest contacts and the cap below never drops a fresh one
     -- in favour of a stale one.
     local now = Now()
-    local peers = NS.Mod("Core.Net.Discovery").ListPeers(false)
+    local peers = NS.Mod("Core.Mesh.Discovery").ListPeers(false)
     local targets = {}
     for _, entry in ipairs(peers) do
         if now - (entry.seenAt or 0) <= ConstantsMod.Network.GoodbyeFresh then
@@ -95,16 +95,16 @@ function Presence.SendGoodbye()
 end
 
 function Presence.SetEnabled(enabled)
-    if not MuberDB or not MuberDB.network then return false end
+    if not MuberXDB or not MuberXDB.network then return false end
     enabled = not not enabled
     if enabled then
-        MuberDB.network.enabled = true
+        MuberXDB.network.enabled = true
         local ok = Presence.Announce(true)
         return true, ok
     end
 
     if Presence.IsEnabled() then Presence.SendGoodbye() end
-    MuberDB.network.enabled = false
+    MuberXDB.network.enabled = false
     return true
 end
 
@@ -113,7 +113,7 @@ function Presence.Receive(sender, fields, distribution)
     local active = fields[7] == "1" -- only an explicit "1" is active; a short hello is malformed, not online
     if not active then
         if NS.State and NS.State.presence then NS.State.presence[UtilMod.NameKey(sender)] = nil end
-        NS.Mod("Core.Net.Discovery").ForgetDirect(sender)
+        NS.Mod("Core.Mesh.Discovery").ForgetDirect(sender)
         NS.Mod("UI.MainFrame"):RequestRefresh()
         return true
     end
@@ -130,10 +130,10 @@ function Presence.Receive(sender, fields, distribution)
     NS.State.presence = NS.State.presence or {}
     NS.State.presence[UtilMod.NameKey(sender)] = entry
 
-    -- The event sender is direct evidence of a Muber client. CHANNEL presence
+    -- The event sender is direct evidence of a MuberX client. CHANNEL presence
     -- is direct but not a verified whisper contact; WHISPER contacts are marked
     -- verified by Inbox before this handler runs.
-    NS.Mod("Core.Net.Discovery").RememberDirect(sender, sender, distribution, "H")
+    NS.Mod("Core.Mesh.Discovery").RememberDirect(sender, sender, distribution, "H")
     NS.Mod("UI.MainFrame"):RequestRefresh()
     return true
 end
@@ -143,7 +143,7 @@ function Presence.ReceiveGoodbye(sender, fields)
     local key = UtilMod.NameKey(sender)
     if NS.State and NS.State.presence then NS.State.presence[key] = nil end
     if NS.State and NS.State.listings then NS.State.listings[key] = nil end
-    local discovery = NS.Mod("Core.Net.Discovery")
+    local discovery = NS.Mod("Core.Mesh.Discovery")
     discovery.ForgetDirect(sender)
     discovery.ForgetDriver(sender)
     NS.Mod("UI.MainFrame"):RequestRefresh()
@@ -165,7 +165,7 @@ function Presence.Tick()
         nextHelloDue = Now() + PRESENCE_HEARTBEAT_SECONDS + math.random(0, PRESENCE_HEARTBEAT_JITTER)
     end
 
-    -- Keep only recent observed Muber clients in the transient presence table.
+    -- Keep only recent observed MuberX clients in the transient presence table.
     if NS.State and NS.State.presence then
         for key, entry in pairs(NS.State.presence) do
             if Now() - (entry.seen or 0) > ConstantsMod.PresenceTTL then NS.State.presence[key] = nil end
@@ -179,5 +179,5 @@ function Presence.StatusText()
     for _, entry in pairs((NS.State and NS.State.presence) or {}) do
         if now - (entry.seen or 0) <= ConstantsMod.PresenceTTL then count = count + 1 end
     end
-    return string.format("presence enabled; %d other Muber client(s) heard recently", count)
+    return string.format("presence enabled; %d other MuberX client(s) heard recently", count)
 end

@@ -4,8 +4,8 @@
 -- and the tests see them like every other tab's methods.
 
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
 NS.Module("UI.StatisticsTab", { "Core.Constants", "Core.Theme", "Core.Appearance", "Core.Util", "UI.Widgets", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
@@ -213,7 +213,7 @@ function UI:BuildStatisticsTab(addTab)
 end
 
 function UI:RefreshStatistics()
-    local stats = (type(MuberDB) == "table" and MuberDB.stats) or {}
+    local stats = (type(MuberXDB) == "table" and MuberXDB.stats) or {}
     local driver = stats.driver or {}
     local rider = stats.rider or {}
     local faction = UtilMod.Faction()
@@ -229,8 +229,8 @@ function UI:RefreshStatistics()
     }
     driverLines[#driverLines + 1] = AverageLine("Average gold earned per ride:", driver.gold, driver.portals)
     driverLines[#driverLines + 1] = ReviewsLine(driver.reviewsReceived, driver.reviewPoints)
-    driverLines[#driverLines + 1] = { text = "Muber Eats served: " .. StatsCount(driver.muberEats),
-        icon = ConstantsMod.MuberEatsIcons.Food }
+    driverLines[#driverLines + 1] = { text = "Muber Eats served: " .. StatsCount(driver.muberxXEats),
+        icon = ConstantsMod.MuberXEatsIcons.Food }
     driverLines[#driverLines + 1] = { text = "Requests received: " .. StatsCount(driver.requestsReceived),
         icon = ConstantsMod.RequestIcon }
     driverLines[#driverLines + 1] = AcceptanceLine(driver.portals, driver.requestsReceived)
@@ -263,8 +263,8 @@ function UI:RefreshStatistics()
     }
     riderLines[#riderLines + 1] = AverageLine("Average gold spent per ride:", rider.gold, rider.accepted)
     riderLines[#riderLines + 1] = ReviewsLine(rider.reviewsReceived, rider.reviewPoints)
-    riderLines[#riderLines + 1] = { text = "Muber Eats requested: " .. StatsCount(rider.muberEatsRequested),
-        icon = ConstantsMod.MuberEatsIcons.Food }
+    riderLines[#riderLines + 1] = { text = "Muber Eats requested: " .. StatsCount(rider.muberxXEatsRequested),
+        icon = ConstantsMod.MuberXEatsIcons.Food }
     riderLines[#riderLines + 1] = { text = "Requests sent: " .. StatsCount(rider.requests),
         icon = ConstantsMod.RequestIcon }
     riderLines[#riderLines + 1] = AcceptanceLine(rider.accepted, rider.requests)
@@ -350,9 +350,9 @@ function UI:RefreshStatistics()
 
     -- Ride history, newest first.
     local extraLines = {}
-    if type(MuberDB) == "table" and type(os) == "table" and type(os.date) == "function" then
+    if type(MuberXDB) == "table" and type(os) == "table" and type(os.date) == "function" then
         local ok, today = pcall(os.date, "%Y-%m-%d")
-        local bucket = ok and MuberDB.statsByDay and MuberDB.statsByDay[today]
+        local bucket = ok and MuberXDB.statsByDay and MuberXDB.statsByDay[today]
         if bucket then
             if self.statsShowDriver then
                 extraLines[#extraLines + 1] = "Today: " .. tostring(bucket["driver.portals"] or 0) ..
@@ -364,7 +364,7 @@ function UI:RefreshStatistics()
             end
         end
     end
-    for _, request in ipairs((type(MuberDB) == "table" and MuberDB.outgoing) or {}) do
+    for _, request in ipairs((type(MuberXDB) == "table" and MuberXDB.outgoing) or {}) do
         if #extraLines >= #(self.statsExtraLines or {}) then break end
         local portal = ConstantsMod.PortalByCode[request.portalCode]
         extraLines[#extraLines + 1] = "Ride: " .. tostring(request.driver or "?") .. " - " ..

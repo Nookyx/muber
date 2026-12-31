@@ -1,19 +1,19 @@
 -- Mage portal service logic: learned spells, offers and listings.
 -- Booking flow lives in Services/Bookings.lua and request sounds in
 -- Services/Sounds.lua; both are re-exported here. Network
--- transport/discovery lives in Core/Net and is not coupled to the UI.
+-- transport/discovery lives in Core/Mesh and is not coupled to the UI.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-local Services = NS.Module("Services.PortalServices", { "Core.Constants", "Core.Util", "Core.Database", "Core.Protocol", "Core.Net.Transport", "Core.Net.Presence", "Core.Net.Discovery" }, { "Core.Net.Beacons", "UI.MainFrame" })
+local Services = NS.Module("Services.PortalServices", { "Core.Constants", "Core.Util", "Core.Database", "Core.Protocol", "Core.Mesh.Transport", "Core.Mesh.Presence", "Core.Mesh.Discovery" }, { "Core.Mesh.Beacons", "UI.MainFrame" })
 NS.Services = Services
 local UtilMod = NS.Mod("Core.Util")
 local ConstantsMod = NS.Mod("Core.Constants")
 local ProtocolMod = NS.Mod("Core.Protocol")
-local ChannelMod = NS.Mod("Core.Net.Channel")
-local PresenceMod = NS.Mod("Core.Net.Presence")
-local DiscoveryMod = NS.Mod("Core.Net.Discovery")
+local ChannelMod = NS.Mod("Core.Mesh.Channel")
+local PresenceMod = NS.Mod("Core.Mesh.Presence")
+local DiscoveryMod = NS.Mod("Core.Mesh.Discovery")
 
 local function IsSpellLearned(spellID)
     local spellBook = C_SpellBook
@@ -30,10 +30,10 @@ local function IsSpellLearned(spellID)
 end
 
 function Services.InitializeLearnedPortals()
-    if not MuberDB or not UtilMod.IsMage() then return end
+    if not MuberXDB or not UtilMod.IsMage() then return end
     for _, portal in ipairs(ConstantsMod.Portals) do
-        if portal.faction == UtilMod.Faction() and MuberDB.destinations[portal.code] == nil then
-            if IsSpellLearned(portal.spellID) == true then MuberDB.destinations[portal.code] = true end
+        if portal.faction == UtilMod.Faction() and MuberXDB.destinations[portal.code] == nil then
+            if IsSpellLearned(portal.spellID) == true then MuberXDB.destinations[portal.code] = true end
         end
     end
 end
@@ -45,9 +45,9 @@ end
 
 function Services.EnabledPortals()
     local enabled = {}
-    if not MuberDB then return enabled end
+    if not MuberXDB then return enabled end
     for _, portal in ipairs(ConstantsMod.Portals) do
-        if portal.faction == UtilMod.Faction() and MuberDB.destinations[portal.code] then
+        if portal.faction == UtilMod.Faction() and MuberXDB.destinations[portal.code] then
             if IsSpellLearned(portal.spellID) ~= false then enabled[#enabled + 1] = portal end
         end
     end
@@ -56,7 +56,7 @@ end
 
 -- The rune-aware offering guard. A Portal cast consumes one Rune
 -- of Portals, so advertising with an empty bag takes requests the
--- driver cannot fulfill. The guard is runtime-only: MuberDB.online
+-- driver cannot fulfill. The guard is runtime-only: MuberXDB.online
 -- stays the driver's intent, and the paused flag only suppresses
 -- advertising (beacons and new requests) while the bag holds zero
 -- runes. The single persisted switch is settings.runeGuard.
@@ -78,8 +78,8 @@ function Services.RuneCount()
 end
 
 function Services.RuneGuardEnabled()
-    if not MuberDB or type(MuberDB.settings) ~= "table" then return true end
-    return MuberDB.settings.runeGuard ~= false
+    if not MuberXDB or type(MuberXDB.settings) ~= "table" then return true end
+    return MuberXDB.settings.runeGuard ~= false
 end
 
 function Services.RunePaused()
@@ -103,8 +103,8 @@ end
 -- restock resumes. Called on BAG_UPDATE, on starting offering, on
 -- login refresh, and when the opt-out switch changes.
 function Services.EvaluateRuneGuard()
-    if not MuberDB then return end
-    if not Services.RuneGuardEnabled() or not UtilMod.IsMage() or not MuberDB.online
+    if not MuberXDB then return end
+    if not Services.RuneGuardEnabled() or not UtilMod.IsMage() or not MuberXDB.online
         or #Services.EnabledPortals() == 0 then
         local wasPaused = runePaused
         ResetRuneGuard()
@@ -140,10 +140,10 @@ function Services.EvaluateRuneGuard()
 end
 
 function Services.PortalPrice(portalCode)
-    if MuberDB.free then return 0 end
-    local price = MuberDB.prices[portalCode]
-    if price == nil then price = MuberDB.defaultPrice end
-    return UtilMod.ClampGold(price, MuberDB.defaultPrice)
+    if MuberXDB.free then return 0 end
+    local price = MuberXDB.prices[portalCode]
+    if price == nil then price = MuberXDB.defaultPrice end
+    return UtilMod.ClampGold(price, MuberXDB.defaultPrice)
 end
 
 function Services.PortalSummary()
@@ -172,8 +172,8 @@ end
 -- the per-city row are created on first use, so the Stats tab never has to
 -- defend against a missing table; unknown portal codes are ignored.
 function Services.BumpStats(sectionName, field, portalCode, amount)
-    if type(MuberDB) ~= "table" then return end
-    local stats = MuberDB.stats
+    if type(MuberXDB) ~= "table" then return end
+    local stats = MuberXDB.stats
     if type(stats) ~= "table" then return end
     amount = tonumber(amount) or 1
     local section = stats[sectionName]
@@ -184,8 +184,8 @@ function Services.BumpStats(sectionName, field, portalCode, amount)
     if type(os) == "table" and type(os.date) == "function" then
         local ok, day = pcall(os.date, "%Y-%m-%d")
         if ok and type(day) == "string" then
-            local byDay = type(MuberDB.statsByDay) == "table" and MuberDB.statsByDay or {}
-            MuberDB.statsByDay = byDay
+            local byDay = type(MuberXDB.statsByDay) == "table" and MuberXDB.statsByDay or {}
+            MuberXDB.statsByDay = byDay
             local bucket = type(byDay[day]) == "table" and byDay[day] or {}
             byDay[day] = bucket
             bucket[sectionName .. "." .. field] = (tonumber(bucket[sectionName .. "." .. field]) or 0) + amount
@@ -207,18 +207,18 @@ function Services.BumpStats(sectionName, field, portalCode, amount)
 end
 
 function Services.BroadcastListing(quiet, channelOnly)
-    if not MuberDB or not MuberDB.online or not UtilMod.IsMage() or Services.RunePaused() then return false end
-    local ok, reason = NS.Mod("Core.Net.Beacons").SendBeacon(true, channelOnly)
+    if not MuberXDB or not MuberXDB.online or not UtilMod.IsMage() or Services.RunePaused() then return false end
+    local ok, reason = NS.Mod("Core.Mesh.Beacons").SendBeacon(true, channelOnly)
     if not ok and not quiet then
-        UtilMod.Print("Muber couldn't send its portal beacon: " .. tostring(reason or "no route is available") .. ".")
+        UtilMod.Print("MuberX couldn't send its portal beacon: " .. tostring(reason or "no route is available") .. ".")
     end
     return ok, reason
 end
 
 function Services.BroadcastOffline(quiet, reason)
-    if not MuberDB then return false end
-    local ok = NS.Mod("Core.Net.Beacons").SendOffline(reason)
-    if not ok and not quiet then UtilMod.Print("Muber couldn't send an offline beacon; listings will expire automatically.") end
+    if not MuberXDB then return false end
+    local ok = NS.Mod("Core.Mesh.Beacons").SendOffline(reason)
+    if not ok and not quiet then UtilMod.Print("MuberX couldn't send an offline beacon; listings will expire automatically.") end
     return ok
 end
 
@@ -229,17 +229,17 @@ function Services.ScanForDrivers()
     end
     -- Keep valid current drivers until they expire; scan adds fresh results instead
     -- of briefly emptying the directory while the network replies arrive.
-    local channelOK = NS.Mod("Core.Net.Beacons").PingChannel(true)
+    local channelOK = NS.Mod("Core.Mesh.Beacons").PingChannel(true)
     local knownPeers = DiscoveryMod.QueryKnown()
 
     if channelOK and knownPeers > 0 then
-        UtilMod.Print("Scanning MuberNet and refreshing " .. knownPeers .. " saved whisper contact(s).")
+        UtilMod.Print("Scanning MuberXMesh and refreshing " .. knownPeers .. " saved whisper contact(s).")
     elseif channelOK then
-        UtilMod.Print("Scanning MuberNet. Whisper discovery and peer gossip will refresh the Driver directory.")
+        UtilMod.Print("Scanning MuberXMesh. Whisper discovery and peer gossip will refresh the Driver directory.")
     elseif knownPeers > 0 then
-        UtilMod.Print("MuberNet is not joined; refreshing " .. knownPeers .. " known whisper contact(s).")
+        UtilMod.Print("MuberXMesh is not joined; refreshing " .. knownPeers .. " known whisper contact(s).")
     else
-        UtilMod.Print("MuberNet is not joined and no known whisper contacts are due for a refresh. Muber keeps retrying the channel automatically.")
+        UtilMod.Print("MuberXMesh is not joined and no known whisper contacts are due for a refresh. MuberX keeps retrying the channel automatically.")
     end
     NS.Mod("UI.MainFrame"):Refresh()
     return channelOK or knownPeers > 0
@@ -299,28 +299,28 @@ end
 
 function Services.SetOnline(enabled)
     if enabled then
-        -- /muber on (or the Start offering button) also re-joins
-        -- MuberNet after an explicit /muber disconnect. Reconnect is a
+        -- /muberx on (or the Start offering button) also re-joins
+        -- MuberXMesh after an explicit /muberx disconnect. Reconnect is a
         -- no-op when the client is already on the channel.
         ChannelMod.Reconnect()
-        -- Being connected to the Muber network does not require having portals.
+        -- Being connected to the MuberX network does not require having portals.
         -- The network peer can help discovery even before learning Portal spells.
         local _, presenceAnnounced = PresenceMod.SetEnabled(true)
-        local networkMessage = presenceAnnounced and "Muber presence announced." or "Muber presence enabled; it will announce when a network route is available."
+        local networkMessage = presenceAnnounced and "MuberX presence announced." or "MuberX presence enabled; it will announce when a network route is available."
         if not UtilMod.IsMage() then
-            MuberDB.online = false
+            MuberXDB.online = false
             UtilMod.Print(networkMessage .. " Portal advertising is Mage-only; you can still find drivers and participate in peer discovery.")
             NS.Mod("UI.MainFrame"):Refresh()
             return true
         end
         if #Services.EnabledPortals() == 0 then
-            MuberDB.online = false
+            MuberXDB.online = false
             UtilMod.Print(networkMessage .. " No learned portal spells are enabled, so you're a network peer but not listed as a portal driver.")
             NS.Mod("UI.MainFrame"):Refresh()
             return true
         end
 
-        MuberDB.online = true
+        MuberXDB.online = true
         -- Fresh start: any guard state from a previous offering
         -- session is stale. Evaluate against the live bag before
         -- advertising, so starting at zero pauses instead of
@@ -331,30 +331,30 @@ function Services.SetOnline(enabled)
         if not Services.RunePaused() then
             local ok, reason = Services.BroadcastListing(true)
             if ok then
-                UtilMod.Print("You're online and advertising portals. Muber network presence and peer discovery are active.")
+                UtilMod.Print("You're online and advertising portals. MuberX network presence and peer discovery are active.")
             else
-                UtilMod.Print("Portal service is enabled. Muber will advertise when a network route becomes available. " .. tostring(reason or ""))
+                UtilMod.Print("Portal service is enabled. MuberX will advertise when a network route becomes available. " .. tostring(reason or ""))
             end
         end
     else
-        if MuberDB.online then Services.BroadcastOffline(true, "OFF") end
-        MuberDB.online = false
+        if MuberXDB.online then Services.BroadcastOffline(true, "OFF") end
+        MuberXDB.online = false
         ResetRuneGuard()
-        UtilMod.Print("Portal advertising stopped. Your Muber network connection remains active, so you can still find portals.")
+        UtilMod.Print("Portal advertising stopped. Your MuberX network connection remains active, so you can still find portals.")
     end
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
 
 function Services.Disconnect()
-    if MuberDB.online then Services.BroadcastOffline(true, "OFF") end
-    MuberDB.online = false
+    if MuberXDB.online then Services.BroadcastOffline(true, "OFF") end
+    MuberXDB.online = false
     PresenceMod.SetEnabled(false)
     -- Leave the channel too, so the status indicator drops to
-    -- offline and the client stops seeing MuberNet traffic. /muber on
+    -- offline and the client stops seeing MuberXMesh traffic. /muberx on
     -- re-joins (Services.SetOnline calls Channel.Reconnect).
     ChannelMod.Disconnect()
-    UtilMod.Print("Disconnected from the Muber network. Type /muber on to re-join and offer portals.")
+    UtilMod.Print("Disconnected from the MuberX network. Type /muberx on to re-join and offer portals.")
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
@@ -366,11 +366,11 @@ function Services.SetDestination(portalCode, enabled)
         UtilMod.Print("You haven't learned Portal: " .. portal.name .. ". It won't be advertised.")
         return false
     end
-    MuberDB.destinations[portalCode] = not not enabled
-    if MuberDB.online then
+    MuberXDB.destinations[portalCode] = not not enabled
+    if MuberXDB.online then
         if #Services.EnabledPortals() == 0 then
             Services.BroadcastOffline(true, "OFF")
-            MuberDB.online = false
+            MuberXDB.online = false
             UtilMod.Print("No portals remain enabled; you've been taken offline.")
         else
             Services.BroadcastListing(true)
@@ -397,25 +397,25 @@ function Services.SetPrice(portalCode, amount)
     local price = ValidateGoldPrice(amount)
     if not price then return false end
     if portalCode and ConstantsMod.PortalByCode[portalCode] then
-        MuberDB.prices[portalCode] = price
+        MuberXDB.prices[portalCode] = price
         UtilMod.Print(ConstantsMod.PortalByCode[portalCode].name .. " price set to " .. UtilMod.FormatGold(price) .. "g.")
     else
-        MuberDB.defaultPrice = price
+        MuberXDB.defaultPrice = price
         UtilMod.Print("Default portal price set to " .. UtilMod.FormatGold(price) .. "g.")
     end
-    if MuberDB.online then Services.BroadcastListing(true) end
+    if MuberXDB.online then Services.BroadcastListing(true) end
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
 
 -- Drop a portal's own price so it falls back to the default again.
--- The UI never writes MuberDB.prices itself; this is the only reset path.
+-- The UI never writes MuberXDB.prices itself; this is the only reset path.
 function Services.ResetPrice(portalCode)
     if not portalCode or not ConstantsMod.PortalByCode[portalCode] then return false end
-    MuberDB.prices[portalCode] = nil
+    MuberXDB.prices[portalCode] = nil
     UtilMod.Print(ConstantsMod.PortalByCode[portalCode].name .. " price reset to the default (" ..
-        UtilMod.FormatGold(MuberDB.defaultPrice) .. "g).")
-    if MuberDB.online then Services.BroadcastListing(true) end
+        UtilMod.FormatGold(MuberXDB.defaultPrice) .. "g).")
+    if MuberXDB.online then Services.BroadcastListing(true) end
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
@@ -428,15 +428,15 @@ end
 -- included); unchecking restores the stash or the 1g default.
 local function SetFreeSwitch(enabled, switchKey, stashKey, priceKey, onText, offText)
     local enabled = not not enabled
-    if enabled and not MuberDB[switchKey] then
-        MuberDB[stashKey] = MuberDB[priceKey]
-        MuberDB[priceKey] = 0
-    elseif not enabled and MuberDB[switchKey] then
-        MuberDB[priceKey] = MuberDB[stashKey] or 1
-        MuberDB[stashKey] = nil
+    if enabled and not MuberXDB[switchKey] then
+        MuberXDB[stashKey] = MuberXDB[priceKey]
+        MuberXDB[priceKey] = 0
+    elseif not enabled and MuberXDB[switchKey] then
+        MuberXDB[priceKey] = MuberXDB[stashKey] or 1
+        MuberXDB[stashKey] = nil
     end
-    MuberDB[switchKey] = enabled
-    if MuberDB.online then Services.BroadcastListing(true) end
+    MuberXDB[switchKey] = enabled
+    if MuberXDB.online then Services.BroadcastListing(true) end
     UtilMod.Print(enabled and onText or offText)
     NS.Mod("UI.MainFrame"):Refresh()
 end
@@ -462,9 +462,9 @@ end
 function Services.EatsPrice(kind)
     local priceKey = EatsKeys(kind)
     if not priceKey then return nil end
-    local own = MuberDB[priceKey]
+    local own = MuberXDB[priceKey]
     if type(own) == "string" and own ~= "" then return own end
-    return MuberDB.eatsDefaultPrice
+    return MuberXDB.eatsDefaultPrice
 end
 
 -- The Muber Eats default price: the fallback for an empty own-price
@@ -472,9 +472,9 @@ end
 function Services.SetEatsDefaultPrice(text)
     local price = ValidateGoldPrice(text)
     if not price then return false end
-    MuberDB.eatsDefaultPrice = price
-    UtilMod.Print("Default Muber Eats price set to " .. UtilMod.FormatGold(MuberDB.eatsDefaultPrice) .. "g.")
-    if MuberDB.online then Services.BroadcastListing(true) end
+    MuberXDB.eatsDefaultPrice = price
+    UtilMod.Print("Default Muber Eats price set to " .. UtilMod.FormatGold(MuberXDB.eatsDefaultPrice) .. "g.")
+    if MuberXDB.online then Services.BroadcastListing(true) end
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
@@ -492,12 +492,12 @@ end
 -- unchecking keeps the price string for the next check. The beacon
 -- tail carries the offers; riders request them per booking through
 -- RequestPortal's Muber Eats flag.
-function Services.SetMuberEats(kind, offered)
+function Services.SetMuberXEats(kind, offered)
     local _, offerKey, label = EatsKeys(kind)
     if not offerKey then return false end
-    MuberDB[offerKey] = not not offered
-    if MuberDB.online then Services.BroadcastListing(true) end
-    UtilMod.Print(MuberDB[offerKey] and (label .. " will be offered with the portal service.")
+    MuberXDB[offerKey] = not not offered
+    if MuberXDB.online then Services.BroadcastListing(true) end
+    UtilMod.Print(MuberXDB[offerKey] and (label .. " will be offered with the portal service.")
         or (label .. " offer withdrawn."))
     NS.Mod("UI.MainFrame"):Refresh()
     return true
@@ -506,11 +506,11 @@ end
 -- The Muber Eats offer price. The raw sanitized text stores (not a
 -- FormatGold rendering), so "2.5" never becomes "2.50"; an empty box means
 -- free and the wire renders it as "0" when the offer stands.
-function Services.SetMuberEatsPrice(kind, text)
+function Services.SetMuberXEatsPrice(kind, text)
     local priceKey = EatsKeys(kind)
     if not priceKey then return false end
-    MuberDB[priceKey] = UtilMod.SanitizeGoldText(text)
-    if MuberDB.online then Services.BroadcastListing(true) end
+    MuberXDB[priceKey] = UtilMod.SanitizeGoldText(text)
+    if MuberXDB.online then Services.BroadcastListing(true) end
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
@@ -521,10 +521,10 @@ end
 -- field 10; an empty note rides nothing. Returns false only if the DB is
 -- missing (should never happen after Initialize).
 function Services.SetNote(text)
-    if not MuberDB then return false end
-    MuberDB.note = UtilMod.SanitizeNote(text)
-    if MuberDB.online then Services.BroadcastListing(true) end
-    UtilMod.Print(MuberDB.note ~= "" and "Driver note saved." or "Driver note cleared.")
+    if not MuberXDB then return false end
+    MuberXDB.note = UtilMod.SanitizeNote(text)
+    if MuberXDB.online then Services.BroadcastListing(true) end
+    UtilMod.Print(MuberXDB.note ~= "" and "Driver note saved." or "Driver note cleared.")
     NS.Mod("UI.MainFrame"):Refresh()
     return true
 end
@@ -535,18 +535,18 @@ end
 -- both the Find-tab row toggle and the Favorites tab's remove button.
 function Services.IsFavorite(name)
     local key = name and UtilMod.NameKey(name)
-    return not not (key and MuberDB and MuberDB.favorites and MuberDB.favorites[key])
+    return not not (key and MuberXDB and MuberXDB.favorites and MuberXDB.favorites[key])
 end
 
 function Services.ToggleFavorite(name)
-    if not MuberDB or not name or name == "" then return false end
+    if not MuberXDB or not name or name == "" then return false end
     local key = UtilMod.NameKey(name)
     if not key then return false end
-    if MuberDB.favorites[key] then
-        MuberDB.favorites[key] = nil
+    if MuberXDB.favorites[key] then
+        MuberXDB.favorites[key] = nil
         UtilMod.Print("Removed " .. name .. " from your favorites.")
     else
-        MuberDB.favorites[key] = { name = name, note = "" }
+        MuberXDB.favorites[key] = { name = name, note = "" }
         UtilMod.Print("Added " .. name .. " to your favorites.")
     end
     NS.Mod("UI.MainFrame"):Refresh()
@@ -557,9 +557,9 @@ end
 -- global driver note. Returns false when the driver is not a favorite (the
 -- note has nowhere to live) or the DB is missing.
 function Services.SetFavoriteNote(name, text)
-    if not MuberDB then return false end
+    if not MuberXDB then return false end
     local key = name and UtilMod.NameKey(name)
-    local record = key and MuberDB.favorites[key]
+    local record = key and MuberXDB.favorites[key]
     if not record then return false end
     record.note = UtilMod.SanitizeNote(text)
     NS.Mod("UI.MainFrame"):Refresh()
@@ -671,7 +671,7 @@ end
 
 function Services.PendingIncoming()
     local result = {}
-    for _, request in ipairs(MuberDB.incoming or {}) do
+    for _, request in ipairs(MuberXDB.incoming or {}) do
         if request.status == "New" then result[#result + 1] = request end
     end
     return result
@@ -681,7 +681,7 @@ end
 -- completion moves them on; the reader mirrors PendingIncoming.
 function Services.ActiveIncoming()
     local result = {}
-    for _, request in ipairs(MuberDB.incoming or {}) do
+    for _, request in ipairs(MuberXDB.incoming or {}) do
         if request.status == "Accepted" then result[#result + 1] = request end
     end
     return result
@@ -692,7 +692,7 @@ end
 -- surface, so the Completed group only shows these.
 function Services.CompletedIncoming()
     local result = {}
-    for _, request in ipairs(MuberDB.incoming or {}) do
+    for _, request in ipairs(MuberXDB.incoming or {}) do
         if request.status == "Completed" and not request.reviewed and not request.reviewSkipped then
             result[#result + 1] = request
         end
@@ -743,8 +743,8 @@ function Services.HasPendingOutgoing(sender, portalCode)
     return NS.Mod("Services.Bookings").HasPendingOutgoing(sender, portalCode)
 end
 
-function Services.RequestPortal(driver, portalCode, muberEats)
-    return NS.Mod("Services.Bookings").RequestPortal(driver, portalCode, muberEats)
+function Services.RequestPortal(driver, portalCode, muberxXEats)
+    return NS.Mod("Services.Bookings").RequestPortal(driver, portalCode, muberxXEats)
 end
 
 function Services.ReplyToRequest(requestOrIndex, accept, reasonCode)

@@ -15,7 +15,7 @@ T.test("the Filter row left-aligns with the table headers", function()
     local driver = world:addClient("M", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
     local ui = H.openWindow(driver)
-    local NS = driver.env.Muber
+    local NS = driver.env.MuberX
     local factionCount = 0
     for _, portal in ipairs(NS.Portals) do
         if portal.faction == NS.Util.Faction() then factionCount = factionCount + 1 end
@@ -143,7 +143,7 @@ T.test("the header bubble reports the network state and listing count", function
     T.settle(world)
     local ui = H.openWindow(client)
 
-    local connected = client.env.Muber.Net.Channel.OnNetwork()
+    local connected = client.env.MuberX.Mesh.Channel.OnNetwork()
     if connected then
         T.ok(ui.statusPillText.text:find("Connected", 1, true),
             "connected status shown: " .. tostring(ui.statusPillText.text))
@@ -155,17 +155,17 @@ T.test("the header bubble reports the network state and listing count", function
         T.eq(ui.statusPillText.text, "Disconnected", "disconnected status shown")
     end
     local expectedAtlas = connected
-        and client.env.Muber.Constants.PresenceDots.Online
-        or client.env.Muber.Constants.PresenceDots.Offline
+        and client.env.MuberX.Constants.PresenceDots.Online
+        or client.env.MuberX.Constants.PresenceDots.Offline
     T.eq(ui.statusDot.atlas, expectedAtlas, "the indicator is the Blizzard presence circle")
     T.ok(not ui.statusDot.colorTexture, "the indicator is not tinted with a raw color")
 
     for index, entry in ipairs(client.channelList) do
-        if entry[2] == client.env.Muber.NetworkChannel then client.channelList[index] = nil end
+        if entry[2] == client.env.MuberX.NetworkChannel then client.channelList[index] = nil end
     end
     ui:Refresh()
     T.eq(ui.statusPillText.text, "Disconnected", "the offline bubble reads Disconnected")
-    T.eq(ui.statusDot.atlas, client.env.Muber.Constants.PresenceDots.Offline,
+    T.eq(ui.statusDot.atlas, client.env.MuberX.Constants.PresenceDots.Offline,
         "the offline indicator is the shared red circle")
     T.clean(world)
 end)

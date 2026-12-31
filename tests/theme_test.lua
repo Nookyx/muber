@@ -7,11 +7,11 @@ T.test("W-06: Default tokens equal today's literals and every theme resolves", f
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local theme = client.env.Muber.Theme
+    local theme = client.env.MuberX.Theme
     local classic = theme.Get("Default")
     T.eq(classic.Positive, "78c778", "Default positive is the shipped green")
     T.eq(classic.Negative, "cc7777", "Default negative is the shipped dusty rose")
-    T.eq(classic.Gold, client.env.Muber.Constants.GoldColor, "Default gold is the shared gold")
+    T.eq(classic.Gold, client.env.MuberX.Constants.GoldColor, "Default gold is the shared gold")
     for _, name in ipairs(theme.Names()) do
         local tokens = theme.Get(name)
         for _, key in ipairs({ "Gold", "Mage", "Positive", "Negative", "Warning", "Dim", "Hairline", "PanelFill", "Hover", "WindowTint", "InsetTint", "BorderTint", "PanelBorder", "RowFill" }) do
@@ -26,7 +26,7 @@ T.test("every hex color token is exactly six digits, so |cff codes never leak", 
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local theme = client.env.Muber.Theme
+    local theme = client.env.MuberX.Theme
     for _, name in ipairs(theme.Names()) do
         local tokens = theme.Get(name)
         for _, key in ipairs({ "Mage", "Positive", "Negative", "Warning", "Dim" }) do
@@ -44,7 +44,7 @@ T.test("W-06: a corrupt saved theme falls back to Default on Initialize", functi
     local world = T.newWorld()
     local client = world:addClient("Alice", { db = { settings = { theme = "Rainbow" } } })
     T.settle(world)
-    T.eq(client.env.MuberDB.settings.theme, "Default", "unknown saved theme sanitized")
+    T.eq(client.env.MuberXDB.settings.theme, "Default", "unknown saved theme sanitized")
     T.clean(world)
 end)
 
@@ -52,12 +52,12 @@ T.test("W-06: the theme dropdown saves the pick and repaints the menu label", fu
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    local ui = client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    local ui = client.env.MuberX.UI
     T.ok(ui.themeMenuButton, "theme menu button exists")
     T.eq(ui.themeMenuButton.text, "Default", "menu reads the saved theme")
     ui.themeDropdown:select("Midnight")
-    T.eq(client.env.MuberDB.settings.theme, "Midnight", "pick persists")
+    T.eq(client.env.MuberXDB.settings.theme, "Midnight", "pick persists")
     T.eq(ui.themeMenuButton.text, "Midnight", "menu label follows the pick")
     T.clean(world)
 end)
@@ -66,12 +66,12 @@ T.test("F5: picking a theme rebuilds the window and stays on Settings", function
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    local ui = client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    local ui = client.env.MuberX.UI
     ui:SelectTab("settings")
     local oldFrame = ui.frame
     ui.themeDropdown:select("Midnight")
-    T.eq(client.env.MuberDB.settings.theme, "Midnight", "the choice saves")
+    T.eq(client.env.MuberXDB.settings.theme, "Midnight", "the choice saves")
     T.ok(ui.frame ~= oldFrame, "the window frame is rebuilt, not just refreshed")
     T.eq(ui.activeTab, "settings", "the rebuild returns to the Settings tab")
     T.ok(ui.themeMenuButton.text:find("Midnight", 1, true), "the menu button reads the new theme")
@@ -82,9 +82,9 @@ T.test("a theme pick tints the window frame art, not just dividers", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    client.env.MuberDB.settings.classicBackground = "Flat"
-    client.env.SlashCmdList.MUBER("")
-    local ui = client.env.Muber.UI
+    client.env.MuberXDB.settings.classicBackground = "Flat"
+    client.env.SlashCmdList.MUBERX("")
+    local ui = client.env.MuberX.UI
     -- The flat panel multiplies the theme window tint over the
     -- shipped base color (fixture 0.08 grey at 0.9 alpha) and keeps
     -- the shipped alpha.
@@ -105,7 +105,7 @@ T.test("themes carry panel and row-fill tokens; Default backs rows in a dark neu
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    local theme = client.env.Muber.Theme
+    local theme = client.env.MuberX.Theme
     local classic = theme.Get("Default")
     T.eq(classic.PanelFill[4], 0.45, "Default panel fill backs the select-a-driver box at its original alpha")
     T.eq(classic.PanelFill[1], 0, "Default panel fill is a dark neutral")
@@ -129,14 +129,14 @@ T.test("the window carries a shadow texture", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    local ui = client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    local ui = client.env.MuberX.UI
     T.ok(ui.shadowTex, "the window carries a shadow texture")
     T.eq(ui.shadowTex.colorTexture[1], 0, "the shadow is black")
     T.eq(ui.shadowTex.colorTexture[4], 0.35, "the shadow sits at 0.35 alpha")
     ui:SelectTab("settings")
     ui.themeDropdown:select("Midnight")
-    T.eq(client.env.Muber.Theme.MageCode(), "|cff7fb8ff", "Midnight driver names take the themed blue")
+    T.eq(client.env.MuberX.Theme.MageCode(), "|cff7fb8ff", "Midnight driver names take the themed blue")
     T.clean(world)
 end)
 
@@ -144,12 +144,12 @@ T.test("boxed panels fill and border through the theme, rows fill through RowFil
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    client.env.SlashCmdList.MUBER("")
-    local ui = client.env.Muber.UI
+    client.env.SlashCmdList.MUBERX("")
+    local ui = client.env.MuberX.UI
     T.ok(ui.requestBox.fill, "Default boxed panels carry a backfill")
     T.eq(ui.requestBox.fill.colorTexture[4], 0.45, "Default fills the request box at its original alpha")
     ui:SelectTab("offerRides")
-    client.env.MuberDB.incoming[#client.env.MuberDB.incoming + 1] = {
+    client.env.MuberXDB.incoming[#client.env.MuberXDB.incoming + 1] = {
         rider = "Test B", portalCode = "SW", price = 5, status = "New", created = 0,
     }
     ui:Refresh()
@@ -169,16 +169,16 @@ T.test("the Modern portrait frame carries the bundled portal icon in a flat ring
     local world = T.newWorld()
     local client, ui = H.openAppearance(world, "Modern")
     T.ok(ui.frame.portraitIcon, "the header carries the portrait icon")
-    T.eq(ui.frame.portraitIcon.texture, "Interface\\AddOns\\Muber\\Media\\MuberPortal.tga",
-        "the portrait icon is the bundled MuberPortal art")
-    T.eq(ui.frame.portraitIcon.texture, client.env.Muber.Constants.HeaderIcon, "the portrait icon uses the shared HeaderIcon constant")
+    T.eq(ui.frame.portraitIcon.texture, "Interface\\AddOns\\MuberX\\Media\\MuberXPortal.tga",
+        "the portrait icon is the bundled MuberXPortal art")
+    T.eq(ui.frame.portraitIcon.texture, client.env.MuberX.Constants.HeaderIcon, "the portrait icon uses the shared HeaderIcon constant")
     T.eq(ui.frame.portraitIcon.atlas, nil, "the portrait icon draws no atlas")
     T.eq(ui.frame.portraitIcon.width, 54, "the portrait icon fills most of the disc")
     T.eq(ui.frame.portraitIcon.height, 54, "the portrait icon fills most of the disc")
-    local border = client.env.Muber.Theme.Border()
+    local border = client.env.MuberX.Theme.Border()
     T.eq(ui.frame.portraitRing.colorTexture[1], border[1], "the Modern disc ring wears the flat Border token")
     T.eq(ui.frame.portraitBg.colorTexture[1], 0, "the Modern disc interior is black")
     T.eq(ui.frame.portraitIcon.masks[1].points[1][2], ui.frame.portraitIcon, "the Modern icon clips to a circle of its own size")
-    T.eq(ui.titleText.text, "Muber - Mage Uber", "the title text is unchanged")
+    T.eq(ui.titleText.text, "MuberX - Mage Uber", "the title text is unchanged")
     T.clean(world)
 end)

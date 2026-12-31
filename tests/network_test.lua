@@ -1,10 +1,10 @@
--- Network shell: channel join, chat filters, /muber debug, the offline
+-- Network shell: channel join, chat filters, /muberx debug, the offline
 -- beacon, goodbye and disconnect behavior. Everything runs through the
 -- module boundary.
 local T, H = ...
 
 
-T.test("clients join MuberNet automatically", function()
+T.test("clients join MuberXMesh automatically", function()
     local world = T.newWorld()
     local driver = world:addClient("A")
     local peer = world:addClient("B")
@@ -12,16 +12,16 @@ T.test("clients join MuberNet automatically", function()
 
     for _, client in ipairs({ driver, peer }) do
         T.eq(#client.channelList, 3, "three channels joined")
-        T.eq(client.channelList[3][2], "MuberNet")
+        T.eq(client.channelList[3][2], "MuberXMesh")
         -- The hidden channel is distinct from Wuber's.
-        T.eq(client.env.Muber.NetworkChannel, "MuberNet")
-        T.eq(client.env.Muber.AddonMessagePrefix, "MUBER")
+        T.eq(client.env.MuberX.NetworkChannel, "MuberXMesh")
+        T.eq(client.env.MuberX.AddonMessagePrefix, "MUBERX")
     end
     T.clean(world)
 end)
 
-T.test("/muber debug prints the secret not-found counters", function()
-    -- The two secret counters must print inside the /muber debug branch, not
+T.test("/muberx debug prints the secret not-found counters", function()
+    -- The two secret counters must print inside the /muberx debug branch, not
     -- only in the Network self-test report.
     local world = T.newWorld()
     local client = world:addClient("Solo")
@@ -29,9 +29,9 @@ T.test("/muber debug prints the secret not-found counters", function()
 
     client:systemSecretText("Some unreadable system line.")
     T.settle(world)
-    T.ok((client.env.Muber.State.secretSystemMessages or 0) >= 1, "secret line counted")
+    T.ok((client.env.MuberX.State.secretSystemMessages or 0) >= 1, "secret line counted")
 
-    client.env.SlashCmdList.MUBER("debug")
+    client.env.SlashCmdList.MUBERX("debug")
     local secretSeen, suspected = false, false
     for _, text in ipairs(world:visibleTexts("Solo")) do
         if text:find("Unreadable (secret) system chat lines seen:", 1, true) then
@@ -40,8 +40,8 @@ T.test("/muber debug prints the secret not-found counters", function()
         end
         if text:find("suspected not-found", 1, true) then suspected = true end
     end
-    T.ok(secretSeen, "secret line counter printed by /muber debug")
-    T.ok(suspected, "suspected not-found counter printed by /muber debug")
+    T.ok(secretSeen, "secret line counter printed by /muberx debug")
+    T.ok(suspected, "suspected not-found counter printed by /muberx debug")
     T.clean(world)
 end)
 
@@ -52,7 +52,7 @@ T.test("InstallFilters retries from the maintenance ticker after a failure", fun
     local client = world:addClient("Flaky", { chatFiltersThrow = true })
     T.settle(world)
 
-    local Transport = client.env.Muber.Transport
+    local Transport = client.env.MuberX.Transport
     T.eq(Transport.filtersInstalled, false, "not installed while the API throws")
     T.ok(Transport.filterInstallAttempts >= 1, "install attempted")
     T.ok(Transport.filterInstallFailures >= 1, "failure counted")
@@ -74,7 +74,7 @@ T.test("InstallFilters survives a client without the filter API", function()
     local client = world:addClient("Ancient", { noChatFilters = true })
     T.settle(world)
 
-    local Transport = client.env.Muber.Transport
+    local Transport = client.env.MuberX.Transport
     T.eq(Transport.filtersInstalled, false, "not installed without the API")
     T.ok(Transport.filterInstallFailures >= 1, "missing API counted as a failure")
     T.clean(world)
@@ -86,16 +86,16 @@ T.test("offline beacon removes the listing", function()
     local rider = world:addClient("B")
     T.settle(world)
 
-    driver.env.Muber.Services.SetOnline(true)
+    driver.env.MuberX.Services.SetOnline(true)
     T.settle(world)
-    T.ok(rider.env.Muber.State.listings.testa, "listing present before offline")
+    T.ok(rider.env.MuberX.State.listings.testa, "listing present before offline")
 
     -- Going offline broadcasts X and clears the local online flag.
-    driver.env.Muber.Services.SetOnline(false)
+    driver.env.MuberX.Services.SetOnline(false)
     T.settle(world)
 
-    T.eq(driver.env.MuberDB.online, false)
-    T.eq(rider.env.Muber.State.listings.testa, nil)
+    T.eq(driver.env.MuberXDB.online, false)
+    T.eq(rider.env.MuberX.State.listings.testa, nil)
     T.clean(world)
 end)
 
@@ -109,12 +109,12 @@ T.test("beacon whispers to a gone rider stop after one not-found", function()
     local world = T.newWorld()
     local driver = world:addClient("Beacon", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    T.ok(driver.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.MuberX.Services.SetOnline(true))
     T.settle(world)
 
     -- "Gone Rider" is not a client in the world, so the harness answers every
     -- whisper to it with a not-found line: the response the fix keys on.
-    local Beacons = driver.env.Muber.Net.Beacons
+    local Beacons = driver.env.MuberX.Mesh.Beacons
     Beacons.HeardQuery("Gone Rider", { "Q", "1", "A", "" }, "WHISPER")
     T.settle(world)
 
@@ -130,14 +130,14 @@ T.test("beacon whispers to a gone rider stop after one not-found", function()
         return count
     end
     T.eq(beaconsTo("Gone Rider"), 1, "the query reply beacon went out once")
-    T.ok(driver.env.MuberDB.network.offline.gonerider, "the not-found line took the rider offline")
+    T.ok(driver.env.MuberXDB.network.offline.gonerider, "the not-found line took the rider offline")
 
     -- The heartbeats fit several rounds in 300 s. Before the fix each one
     -- re-whispered the gone rider; after the fix the offline record suppresses
     -- all of them and the rider is dropped from the table.
     world:advance(300)
     T.eq(beaconsTo("Gone Rider"), 1, "no beacon whisper while the rider is offline")
-    T.ok(not driver.env.Muber.State.riders.gonerider, "the gone rider was dropped from the rider table")
+    T.ok(not driver.env.MuberX.State.riders.gonerider, "the gone rider was dropped from the rider table")
     T.clean(world)
 end)
 
@@ -151,26 +151,26 @@ T.test("a rider's goodbye removes it from the rider table", function()
     local driver = world:addClient("Beacon", { spells = H.ALLIANCE_MAGE_SPELLS })
     local rider = world:addClient("Rider")
     T.settle(world)
-    T.ok(driver.env.Muber.Services.SetOnline(true))
+    T.ok(driver.env.MuberX.Services.SetOnline(true))
     T.settle(world)
 
     -- The rider queries the driver by whisper; the driver records it.
     -- Set up the inbound query at the Beacons boundary: Probe refuses a
     -- peer heard on the channel recently, which the driver's hello
     -- already did, so the whisper leg is exercised directly here.
-    driver.env.Muber.Net.Beacons.HeardQuery("Test Rider", { "Q", "1", "A" }, "WHISPER")
+    driver.env.MuberX.Mesh.Beacons.HeardQuery("Test Rider", { "Q", "1", "A" }, "WHISPER")
     T.settle(world)
-    T.ok(driver.env.Muber.State.riders.testrider, "the querying client is recorded as a rider")
+    T.ok(driver.env.MuberX.State.riders.testrider, "the querying client is recorded as a rider")
 
     -- The rider turns presence off; its goodbye must also forget the rider.
-    T.ok(rider.env.Muber.Net.Presence.SetEnabled(false))
+    T.ok(rider.env.MuberX.Mesh.Presence.SetEnabled(false))
     T.settle(world)
-    T.ok(not driver.env.Muber.State.riders.testrider, "the goodbye forgot the rider")
+    T.ok(not driver.env.MuberX.State.riders.testrider, "the goodbye forgot the rider")
     T.clean(world)
 end)
 
 T.test("goodbye whispers skip contacts not heard from recently", function()
-    -- /muber disconnect once whispered a goodbye to every saved contact
+    -- /muberx disconnect once whispered a goodbye to every saved contact
     -- filtered only by the 14-day PeerTTL, so a contact saved in an earlier
     -- session and not heard from since login earned a not-found line. A
     -- contact gets a goodbye whisper only when it whispered us within
@@ -179,10 +179,10 @@ T.test("goodbye whispers skip contacts not heard from recently", function()
     local client = world:addClient("Leaver")
     T.settle(world)
 
-    local Discovery = client.env.Muber.Net.Discovery
-    local Presence = client.env.Muber.Net.Presence
-    local Util = client.env.Muber.Util
-    local peers = client.env.MuberDB.network.peers
+    local Discovery = client.env.MuberX.Mesh.Discovery
+    local Presence = client.env.MuberX.Mesh.Presence
+    local Util = client.env.MuberX.Util
+    local peers = client.env.MuberXDB.network.peers
 
     T.ok(Discovery.RememberPeer("Fresh Pal", "Fresh Pal", "WHISPER"), "fresh contact seeded")
     T.ok(Discovery.RememberPeer("Stale Pal", "Stale Pal", "WHISPER"), "stale contact seeded")
@@ -196,7 +196,7 @@ T.test("goodbye whispers skip contacts not heard from recently", function()
     T.settle(world)
 
     -- Pack format is "K~V~..."; count G goodbye whispers only. The channel G
-    -- (when the client is on MuberNet) is CHANNEL distribution and stays out.
+    -- (when the client is on MuberXMesh) is CHANNEL distribution and stays out.
     local function goodbyesTo(name)
         local count = 0
         for _, sent in ipairs(client.sent) do
@@ -210,23 +210,23 @@ T.test("goodbye whispers skip contacts not heard from recently", function()
     T.eq(goodbyesTo("Stale Pal"), 0, "the stale contact is not whispered")
     T.clean(world)
 end)
-T.test("disconnect leaves MuberNet and /muber on rejoins", function()
+T.test("disconnect leaves MuberXMesh and /muberx on rejoins", function()
     local world = T.newWorld()
     local client = world:addClient("Solo")
     T.settle(world)
-    T.ok(client.env.Muber.Net.Channel.OnNetwork(), "the client starts on MuberNet")
+    T.ok(client.env.MuberX.Mesh.Channel.OnNetwork(), "the client starts on MuberXMesh")
 
-    client.env.Muber.Services.Disconnect()
-    T.ok(not client.env.Muber.Net.Channel.OnNetwork(), "disconnect leaves MuberNet")
-    T.eq(#client.channelList, 2, "the MuberNet channel entry is removed")
+    client.env.MuberX.Services.Disconnect()
+    T.ok(not client.env.MuberX.Mesh.Channel.OnNetwork(), "disconnect leaves MuberXMesh")
+    T.eq(#client.channelList, 2, "the MuberXMesh channel entry is removed")
 
     -- The 5s maintenance ticker must not silently re-join while disconnected.
     T.settle(world)
-    T.ok(not client.env.Muber.Net.Channel.OnNetwork(), "the ticker does not re-join while disconnected")
+    T.ok(not client.env.MuberX.Mesh.Channel.OnNetwork(), "the ticker does not re-join while disconnected")
 
-    -- /muber on re-joins through the normal join path.
-    client.env.SlashCmdList.MUBER("on")
+    -- /muberx on re-joins through the normal join path.
+    client.env.SlashCmdList.MUBERX("on")
     T.settle(world)
-    T.ok(client.env.Muber.Net.Channel.OnNetwork(), "/muber on re-joins MuberNet")
+    T.ok(client.env.MuberX.Mesh.Channel.OnNetwork(), "/muberx on re-joins MuberXMesh")
     T.clean(world)
 end)

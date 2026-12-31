@@ -1,6 +1,6 @@
-# Muber In-Game Verification Checklist
+# MuberX In-Game Verification Checklist
 
-Manual verification steps for MUBER on **WoW Forever** (Interface 16001, Classic
+Manual verification steps for MUBERX on **WoW Forever** (Interface 16001, Classic
 content on the modern Midnight-engine client). Run through this after any change
 to networking, protocol, or UI code.
 
@@ -8,7 +8,7 @@ Proof rows leave the live checklist as they are confirmed: rows for
 closed tickets are deleted (git history retains them) and a section
 whose last unchecked row is resolved is deleted in the same commit,
 whether or not its ticket closes; durable facts move to
-`docs/specs/KNOWLEDGE.md` (per the `muber-issues` skill §3). The live
+`docs/specs/KNOWLEDGE.md` (per the `muberx-issues` skill §3). The live
 checklist holds only items still awaiting a session. The results table
 at the bottom records each session's outcome.
 
@@ -18,7 +18,7 @@ references original section numbers for past sessions.
 
 Recommended setup:
 
-- **Client A**: a Mage (or any character) with Muber loaded.
+- **Client A**: a Mage (or any character) with MuberX loaded.
 - **Client B**: a second character/account, ideally also a Mage, in the same
   party/raid or nearby so channel/addon-whisper delivery is realistic.
 - **Client C** (optional): a non-Mage alt for negative tests.
@@ -41,14 +41,14 @@ The A->B addon whisper was received ungrouped and grouped on
 are dropped server-side and never reach A, so visibility is one-way:
 B hears A directly, A hears B by channel only.
 
-- [x] After load, `/muber status` shows the addon is on the MuberNet channel.
+- [x] After load, `/muberx status` shows the addon is on the MuberXMesh channel.
       (confirmed.)
-- [x] `/muber peers` lists self only (no bogus entries).
+- [x] `/muberx peers` lists self only (no bogus entries).
       (confirmed.)
 - [x] On B, after A sends a targeted addon whisper to Noken Token
       (the `Presence.Announce(true, "Noken Token")` probe), A appears
       listed as a **verified whisper contact**, not just a direct
-      client via channel. A plain `/muber peers` alone only shows the
+      client via channel. A plain `/muberx peers` alone only shows the
       channel route; it does not prove whisper verification.
       (confirmed: "1 verified whisper contact(s)", Tinks Ashbourne
       via WHISPER.)
@@ -58,8 +58,8 @@ B hears A directly, A hears B by channel only.
 - [ ] A third client joining later appears for existing clients without a
       `/reload` on either side. Needs a third client in the setup (B
       cannot serve as one: its channel sends are dropped too).
-- [x] `/muber disconnect` removes the client from the network (others drop it
-      from peers after the presence timeout); `/muber on` rejoins cleanly.
+- [x] `/muberx disconnect` removes the client from the network (others drop it
+      from peers after the presence timeout); `/muberx on` rejoins cleanly.
       (confirmed; re-confirmed on with MUB-21.)
 
 ## 3. Offer/price lifecycle (single client, Offer Rides tab)
@@ -69,7 +69,7 @@ learnable at 40), so every item below needs a learned portal.
 
 - [x] The SetDestination click guard still refuses any stray click on an
       unlearned row and prints the guidance line. (confirmed on the seed build.)
-- [ ] `/muber price 5000` → the default price box shows 5000; portals without
+- [ ] `/muberx price 5000` → the default price box shows 5000; portals without
       their own price show the grey default number and a "default" label.
 - [ ] Type a price into a portal's box and press Enter → the number turns
       white and the listing advertises that price (the MUB-40 batch removed
@@ -79,13 +79,13 @@ learnable at 40), so every item below needs a learned portal.
 - [ ] Check "Free portals (all prices 0)" → the price boxes hide behind a
       green FREE label and the listing advertises 0; unchecking restores the
       boxes.
-- [ ] `/muber free` / `/muber paid` → the free checkbox and the listings
+- [ ] `/muberx free` / `/muberx paid` → the free checkbox and the listings
       follow the same state.
-- [ ] `/muber dest Stormwind` (and each other supported destination) → the
+- [ ] `/muberx dest Stormwind` (and each other supported destination) → the
       row's offer check reflects the destination (and vice versa).
 - [ ] "Start offering" / "Stop offering" → the state label switches between
-      OFFERING and NOT OFFERING; `/muber off` keeps the network connected
-      (`/muber status` still shows connected) and other clients stop receiving
+      OFFERING and NOT OFFERING; `/muberx off` keeps the network connected
+      (`/muberx status` still shows connected) and other clients stop receiving
       this client's portal beacons; "Start offering" resumes.
 
 ## 4. Two-client portal flow (A = requester, B = driver)
@@ -95,7 +95,7 @@ direct-whisper and invite portion is now provable with roles reversed
 (A as driver accepting a seeded incoming request naming Humpdy Dumpdy;
 see section 35); the portal-open legs still need a driver with a
 learned portal. The Find filter-row geometry and city-filter narrowing
-legs below are testable on A alone with seeded listings (`/muber seed`).
+legs below are testable on A alone with seeded listings (`/muberx seed`).
 
 - [ ] B offers portals ("Start offering" on the Offer Rides tab, at least one
       destination checked, a price set).
@@ -111,17 +111,17 @@ legs below are testable on A alone with seeded listings (`/muber seed`).
       marks the choice), optionally sets the offer, and clicks Request (or
       uses the request flow) → B receives the request and the Offer Rides tab
       badge counts it.
-- [ ] `/muber accept <number>` on B → A gets the portal; A's portal actually
+- [ ] `/muberx accept <number>` on B → A gets the portal; A's portal actually
       opens/teleports correctly on the Forever client (Classic destination
       behavior - verify each supported destination at least once: Stormwind,
       Ironforge, Darnassus, Orgrimmar, Undercity, Thunder Bluff).
-- [ ] `/muber decline <number>` on B → A is told the request was declined; no
+- [ ] `/muberx decline <number>` on B → A is told the request was declined; no
       portal opens.
 - [ ] **Sender-of-event identity**: with both A and B offering, B requests from
       A - the portal that opens must be **A's** (A's destination/price), never
       B's own or a spoofed third party's.
 - [ ] Price shown to A matches B's current advertised price after B changes it
-      with `/muber price` (update propagates without relogging).
+      with `/muberx price` (update propagates without relogging).
 
 ## 5. Negative tests (driver-only beacons, untrusted senders)
 
@@ -134,7 +134,7 @@ channel sends are dropped server-side and it has no learned portal).
       driver.
 - [ ] Requests/beacons appearing to come from a character not in B's verified
       contacts are treated as **unverified suggestions** only - they never
-      auto-populate the trusted portal list (check `/muber peers` source
+      auto-populate the trusted portal list (check `/muberx peers` source
       labels: verified contacts, direct clients, drivers, unverified
       suggestions).
 
@@ -144,13 +144,13 @@ Items 2-4 need several peers or a channel rejection, which the test setup
 blocks.
 
 - [ ] With several peers connected, watch that D beacons are coalesced (no
-      per-peer message floods) and `/muber status` shows sends succeeding with
+      per-peer message floods) and `/muberx status` shows sends succeeding with
       drops/hard-fails at 0.
 - [ ] If a channel send is ever rejected (`cantSend` set), the transport falls
       back to whispers for known contacts and recovers when the channel works
       again - observable as WHISPER route counters increasing in status.
 - [ ] (MUB-4) As a driver, have a second client query you by whisper, then
-      log that client out: after the first not-found line, `/muber debug` shows
+      log that client out: after the first not-found line, `/muberx debug` shows
       at most one beacon whisper to the gone rider. A rider that sends a
       goodbye instead is dropped immediately and never beaconed again.
       Blocked: the rider query must arrive as an addon whisper (B->A is
@@ -160,7 +160,7 @@ blocks.
 ## 12. MUB-32..36 features (payment direct whisper, stats, refreshments, reviews, driver note)
 
 Walk the features on the local 0.23.0-beta.5 seed build (install per
-the muber-playtest skill §1, then restart the client once). Client constraints as before: A is a level 38 Mage
+the muberx-playtest skill §1, then restart the client once). Client constraints as before: A is a level 38 Mage
 with no portal spells learned (portals become learnable at 40, so the
 driver legs that need a learned portal stay blocked); B is a trial account
 whose outgoing addon messages never reach A (A->B addon traffic and
@@ -269,24 +269,24 @@ any session since
 
 1. MUB-71 pause engages inside an instance. Before entering, open Find a
    Portal and note the status line (the normal Connected/Disconnected
-   reading) and the `sent=` number in `/muber debug`. Enter any dungeon or
+   reading) and the `sent=` number in `/muberx debug`. Enter any dungeon or
    battleground available at your level (every kind - party dungeon, raid,
    battleground - shows the same line). Inside, the status line flips to
    the yellow away dot plus "Paused - Disabled in Instances" in yellow,
    with no chat print on entry (by design), and the Connect/Disconnect
    toggle still reads "Disconnect" because the client stays joined.
 2. MUB-71 silence while paused. Stay inside past the 60s heartbeat and the
-   discovery round (a couple of minutes is enough). No Muber addon
-   whispers or channel messages appear in chat while inside. Run `/muber debug` again:
+   discovery round (a couple of minutes is enough). No MuberX addon
+   whispers or channel messages appear in chat while inside. Run `/muberx debug` again:
    the `sent=` number (and both the channel and addon-whisper sub-counters) is
    unchanged from the pre-entry value.
 3. MUB-71 resume on leaving. Leave the instance. The status line returns
-   to the normal reading and traffic resumes: a fresh `/muber debug` shows
+   to the normal reading and traffic resumes: a fresh `/muberx debug` shows
    `sent=` climbing again (heartbeat/discovery), and the listing re-appears
    to peers once one is broadcast (the re-list leg needs a learned portal
    or a seeded listing, so on client A alone verify the status flip and
    the counter restart only).
-4. MUB-71 manual disconnect wins over auto-resume. `/muber disconnect`,
+4. MUB-71 manual disconnect wins over auto-resume. `/muberx disconnect`,
    enter an instance (the status line shows Paused even while manually
    disconnected), then leave: the status returns to "Disconnected", not
    "Connected" - the pause never overrides the manual disconnect.
@@ -300,8 +300,8 @@ while B's outgoing addon messages never reach A and A has
 no portal spells. Every item below was implemented and proven offline
 (harness tests); this section is the in-game confirmation only.
 
-1. MUB-94 (W-04) hard-fail window. If `/muber debug` ever shows
-   `LISTEN-ONLY` (`cantSend`), confirm Muber keeps listening and retries
+1. MUB-94 (W-04) hard-fail window. If `/muberx debug` ever shows
+   `LISTEN-ONLY` (`cantSend`), confirm MuberX keeps listening and retries
    after the probe interval instead of dropping the channel. Forcing a
    server rejection (result codes 5/7/12 are exempt from the window) is
    not possible single-client; that sub-leg stays offline-proven only.
@@ -325,7 +325,7 @@ no portal spells. Every item below was implemented and proven offline
 
 - [x] Rider cancels a pending request from the Request a Ride tab: the
       rider's latest request reads `Cancelled`. (confirmed on
-      0.23.0-beta.5: `/muber seed`, Cancel the Pending Zevkarin
+      0.23.0-beta.5: `/muberx seed`, Cancel the Pending Zevkarin
       Thunvel row.) The driver's pending row disappearing still
       needs a request that actually arrived on the driver, which
       needs a B->A addon packet.
@@ -348,14 +348,14 @@ no portal spells. Every item below was implemented and proven offline
       and destination prints "You already have a pending request ..."
       and sends nothing. (observed during the MUB-100 throttle probe.)
 - [ ] Two-client offline legs: request from a live driver, then the
-      driver runs `/muber off` - the listing drops, the rider gets the
+      driver runs `/muberx off` - the listing drops, the rider gets the
       "stopped offering portals" line, but the request stays `Pending`
       with Cancel available. Blocked: the driver's withdrawal packet
       never reaches the rider (B->A addon traffic is dropped), and
       neither client can offer a listing.
 - [x] Request again after a decline: confirmed on 0.23.0-beta.6.
-      Request again acts only on `MuberDB.outgoing[1]`, so the test
-      seeds a Declined row first (after `/muber seed` for listings),
+      Request again acts only on `MuberXDB.outgoing[1]`, so the test
+      seeds a Declined row first (after `/muberx seed` for listings),
       clicks Request again, and the request re-sends; it then
       expires at once because the seeded driver is not playing,
       which is the expected not-found settlement.
@@ -429,7 +429,7 @@ the single-client legs cover the guard itself.
 ## 35. Auto-invite failures and setting (MUB-156, pending in-game)
 
 A is the driver. Paste the seeded incoming line on A each time (New
-incoming records expire on login), then accept with `/muber accept 1`
+incoming records expire on login), then accept with `/muberx accept 1`
 or the Accept button. The accept path needs no learned portal; B is
 Humpdy Dumpdy. Each leg needs a fresh seeded request.
 
@@ -471,3 +471,17 @@ Humpdy Dumpdy. Each leg needs a fresh seeded request.
 - [x] Settings: the auto-invite row appears for a Mage on Classic
       and Modern and every theme, and Settings scrolls with the
       footer reachable. (confirmed.)
+
+## 36. Rebrand proof: MuberX (0.24.0-beta.1, local seed build)
+
+The rebrand is a hard network cut: the old build and MuberX never see each
+other, and saved variables start fresh. Single-client legs first; both
+clients need the rebranded install before the two-client legs mean anything.
+
+- [ ] AddOns list shows `MuberX - Mage Uber` and no `Muber` entry. Proves the old folder is gone and the new TOC loads.
+- [ ] On login the load print says `Type /muberx to open the window`, and `/muberx` opens the window; `/muber` does nothing. Proves the slash rename.
+- [ ] `/muberx debug` first line reads `MuberX version:` with protocol 4, `Addon prefix MUBERX: registered`, and `MuberXMesh: joined`. Proves wire identity.
+- [ ] With the client closed, `SavedVariables/MuberX.lua` exists and contains `MuberXDB`; `SavedVariables/Muber.lua` is untouched or absent. Proves the persistence cut.
+- [ ] Offer Rides still shows `Muber Eats` (display unchanged) under the `MuberX` window title; a request whisper reads `a MuberX ride`. Proves the feature rename end to end.
+- [ ] A and B discover each other over `MuberXMesh` and complete a request, accept and payment-confirmation flow with `MuberX` whisper copy. Proves the new network works.
+- [ ] A client still on the old build, if available, sees no listings from the new build and vice versa. Proves the isolation cut (expected: silence, not an error).

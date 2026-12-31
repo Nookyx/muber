@@ -20,7 +20,7 @@ function H.worldMeta:addClient(name, opts)
             local chunk, err = loadfile(full)
             if not chunk then error("failed to load " .. full .. ": " .. tostring(err)) end
             setfenv(chunk, client.env)
-            local ok, loadErr = pcall(chunk, "Muber")
+            local ok, loadErr = pcall(chunk, "MuberX")
             if not ok then
                 error("failed to run " .. path .. " in " .. name .. ": " .. tostring(loadErr))
             end
@@ -28,11 +28,11 @@ function H.worldMeta:addClient(name, opts)
     end
 
     -- Pre-seed SavedVariables for initialization tests. Database.Initialize runs
-    -- on ADDON_LOADED and reads MuberDB from the client env.
-    if opts.db ~= nil then client.env.MuberDB = opts.db end
+    -- on ADDON_LOADED and reads MuberXDB from the client env.
+    if opts.db ~= nil then client.env.MuberXDB = opts.db end
 
     -- Init events. ADDON_LOADED gates on the addon name string.
-    self:queueEvent(client, "ADDON_LOADED", "Muber")
+    self:queueEvent(client, "ADDON_LOADED", "MuberX")
     self:queueEvent(client, "PLAYER_LOGIN")
     self:queueEvent(client, "PLAYER_ENTERING_WORLD")
 

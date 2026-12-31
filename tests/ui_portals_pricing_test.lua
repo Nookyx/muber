@@ -22,7 +22,7 @@ T.test("price boxes show the default state, own prices and the reset path", func
     T.eq(sw.lastLabelButton, nil, "the row carries no last-price click target")
 
     -- Default state: grey number, grey "default" label.
-    T.eq(client.env.MuberDB.prices.SW, nil, "no own price starts")
+    T.eq(client.env.MuberXDB.prices.SW, nil, "no own price starts")
     T.eq(sw.priceEdit:GetText(), "1", "the box prefills the effective price")
     T.eq(sw.priceEdit.textColor[1], 136 / 255, "default price renders grey")
     T.ok(sw.defaultLabel.shown, "the default label shows")
@@ -37,17 +37,17 @@ T.test("price boxes show the default state, own prices and the reset path", func
     -- OnEditFocusLost, so one commit path covers both).
     sw.priceEdit:SetText("7")
     sw.priceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.prices.SW, 7, "the edit commits on focus loss")
+    T.eq(client.env.MuberXDB.prices.SW, 7, "the edit commits on focus loss")
     T.eq(sw.priceEdit.textColor[1], 1, "own price renders white")
     T.ok(not sw.defaultLabel.shown, "the default label hides")
 
     -- An empty box means "back to default": the only reset path now.
     sw.priceEdit:SetText("9")
     sw.priceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.prices.SW, 9, "second price commits")
+    T.eq(client.env.MuberXDB.prices.SW, 9, "second price commits")
     sw.priceEdit:SetText("")
     sw.priceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.prices.SW, nil, "the empty box resets to the default")
+    T.eq(client.env.MuberXDB.prices.SW, nil, "the empty box resets to the default")
     T.eq(sw.priceEdit:GetText(), "1", "the box resyncs to the default price")
     T.ok(sw.defaultLabel.shown, "the default label returns")
     T.clean(world)
@@ -69,14 +69,14 @@ T.test("the price box filters input to a decimal gold amount", function()
 
     sw.priceEdit:SetText("0.50")
     sw.priceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.prices.SW, 0.5, "the decimal price commits")
+    T.eq(client.env.MuberXDB.prices.SW, 0.5, "the decimal price commits")
 
     -- The default price box carries the same filter.
     ui.defaultPriceEdit:SetText("2,25")
     ui.defaultPriceEdit:RunScript("OnTextChanged", true)
     T.eq(ui.defaultPriceEdit:GetText(), "2.25", "a comma decimal normalizes")
     ui.defaultPriceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.defaultPrice, 2.25, "the decimal default commits")
+    T.eq(client.env.MuberXDB.defaultPrice, 2.25, "the decimal default commits")
 
     -- Display sites render the decimal in the shared gold: a listing at
     -- 0.5g shows "0.50g" on its driver cell and destination button
@@ -85,7 +85,7 @@ T.test("the price box filters input to a decimal gold amount", function()
     H.injectListings(client, { { name = "Test A", prices = { SW = 0.5 } } })
     ui:Refresh()
     ui.driverRows[1]:RunScript("OnClick")
-    local gold = client.env.Muber.Constants.GoldCode
+    local gold = client.env.MuberX.Constants.GoldCode
     T.eq(ui.driverRows[1].cells[1].price.text, gold .. "0.50g|r", "the driver cell renders two decimals in gold")
     T.eq(ui.requestPortalRows[1].label.text, "Stormwind (" .. gold .. "0.50g|r)", "the portal row renders two decimals in gold")
     T.clean(world)
@@ -98,17 +98,17 @@ T.test("the default price box commits the new default on focus loss", function()
     local ui = H.openWindow(client)
     ui:SelectTab("offerRides")
 
-    T.eq(client.env.MuberDB.defaultPrice, 1, "default price starts at 1")
+    T.eq(client.env.MuberXDB.defaultPrice, 1, "default price starts at 1")
     ui.defaultPriceEdit:SetText("2")
     ui.defaultPriceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.defaultPrice, 2, "the default price box commits")
+    T.eq(client.env.MuberXDB.defaultPrice, 2, "the default price box commits")
 
     -- A portal with its own price ignores the new default.
-    client.env.Muber.Services.SetPrice("SW", 5)
+    client.env.MuberX.Services.SetPrice("SW", 5)
     ui.defaultPriceEdit:SetText("3")
     ui.defaultPriceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.Muber.Services.PortalPrice("SW"), 5, "the own price wins over the default")
-    T.eq(client.env.Muber.Services.PortalPrice("IF"), 3, "other portals follow the new default")
+    T.eq(client.env.MuberX.Services.PortalPrice("SW"), 5, "the own price wins over the default")
+    T.eq(client.env.MuberX.Services.PortalPrice("IF"), 3, "other portals follow the new default")
     T.clean(world)
 end)
 
@@ -126,19 +126,19 @@ T.test("the Set default button is gone and focus loss still commits", function()
     ui:SelectTab("offerRides")
 
     T.eq(ui.defaultPriceButton, nil, "the Set default button is gone")
-    T.eq(client.env.MuberDB.defaultPrice, 1, "default price starts at 1")
+    T.eq(client.env.MuberXDB.defaultPrice, 1, "default price starts at 1")
 
     -- The box still commits on focus loss (Enter clears focus, which fires
     -- the same handler).
     ui.defaultPriceEdit:SetText("2")
     ui.defaultPriceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.defaultPrice, 2, "focus loss still commits")
+    T.eq(client.env.MuberXDB.defaultPrice, 2, "focus loss still commits")
     T.eq(ui.defaultPriceEdit.lastText, "2", "lastText follows the committed text")
 
     -- An over-cap amount is refused and lastText stays put.
     ui.defaultPriceEdit:SetText("9999999")
     ui.defaultPriceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.defaultPrice, 2, "an over-cap amount is refused")
+    T.eq(client.env.MuberXDB.defaultPrice, 2, "an over-cap amount is refused")
     T.eq(ui.defaultPriceEdit.lastText, "2", "lastText survives a refused commit")
     T.clean(world)
 end)
@@ -208,16 +208,16 @@ T.test("the free checkbox hides the price boxes behind a green FREE label", func
     T.ok(not sw.freeLabel.shown, "no FREE label while paid")
 
     ui.freeCheck:RunScript("OnClick")
-    T.eq(client.env.MuberDB.free, true, "the click turns free mode on")
+    T.eq(client.env.MuberXDB.free, true, "the click turns free mode on")
     T.ok(ui.freeCheck:GetChecked(), "the check reflects the DB")
     T.ok(sw.priceEdit.shown, "the price box stays editable in free mode")
     T.ok(not sw.gLabel.shown, "the g suffix yields to FREE in free mode")
     T.ok(sw.freeLabel.shown, "the FREE label shows")
     T.ok(sw.freeLabel.text:find("FREE", 1, true), "the FREE label reads FREE")
-    T.eq(client.env.Muber.Services.PortalPrice("SW"), 0, "every price reads 0 in free mode")
+    T.eq(client.env.MuberX.Services.PortalPrice("SW"), 0, "every price reads 0 in free mode")
 
     ui.freeCheck:RunScript("OnClick")
-    T.eq(client.env.MuberDB.free, false, "the click turns free mode off")
+    T.eq(client.env.MuberXDB.free, false, "the click turns free mode off")
     T.ok(not ui.freeCheck:GetChecked(), "the check unchecks")
     T.ok(sw.priceEdit.shown, "price boxes return")
     T.ok(not sw.freeLabel.shown, "the FREE label hides")
@@ -283,7 +283,7 @@ T.test("every gold g renders in the shared gold triple", function()
     local ui = H.openWindow(client)
     ui:SelectTab("offerRides")
 
-    local gold = client.env.Muber.Constants.GoldColor
+    local gold = client.env.MuberX.Constants.GoldColor
     local gLabels = { ui.defaultPriceGLabel, ui.foodGLabel, ui.waterGLabel }
     for _, row in ipairs(ui.portalRows) do
         gLabels[#gLabels + 1] = row.gLabel
@@ -302,13 +302,13 @@ T.test("ResetPrice clears one portal's own price and rejects unknown codes", fun
     local world = T.newWorld()
     local client = world:addClient("Solo", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local Services = client.env.Muber.Services
+    local Services = client.env.MuberX.Services
 
     Services.SetPrice("SW", 7)
-    T.eq(client.env.MuberDB.prices.SW, 7, "the own price is set")
+    T.eq(client.env.MuberXDB.prices.SW, 7, "the own price is set")
     T.ok(Services.ResetPrice("SW"), "reset reports success")
-    T.eq(client.env.MuberDB.prices.SW, nil, "the own price is gone")
-    T.eq(Services.PortalPrice("SW"), client.env.MuberDB.defaultPrice, "the price falls back to the default")
+    T.eq(client.env.MuberXDB.prices.SW, nil, "the own price is gone")
+    T.eq(Services.PortalPrice("SW"), client.env.MuberXDB.defaultPrice, "the price falls back to the default")
 
     local printed = false
     for _, text in ipairs(client.chatTexts) do
@@ -333,7 +333,7 @@ T.test("a portal priced at 0 shows FREE in the g suffix's place, undimmed", func
     -- number is not dimmed.
     ui.portalRows[1].priceEdit:SetText("0")
     ui.portalRows[1].priceEdit:RunScript("OnEditFocusLost")
-    T.eq(client.env.MuberDB.prices.SW, 0, "the zero price commits")
+    T.eq(client.env.MuberXDB.prices.SW, 0, "the zero price commits")
     T.ok(sw.priceEdit.shown, "the price box stays editable at 0")
     T.ok(sw.freeLabel.shown, "the FREE marker shows at price 0")
     T.ok(not sw.gLabel.shown, "the g suffix yields to FREE at price 0")

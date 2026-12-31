@@ -1,5 +1,5 @@
--- The instance pause. Inside a dungeon, raid or battleground Muber
--- sends and receives nothing; the client stays joined to MuberNet and the
+-- The instance pause. Inside a dungeon, raid or battleground MuberX
+-- sends and receives nothing; the client stays joined to MuberXMesh and the
 -- pause is runtime state only. Everything runs through the module boundary.
 local T, H = ...
 
@@ -24,7 +24,7 @@ T.test("pausing inside an instance refuses channel and whisper sends", function(
     local world = T.newWorld()
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local transport = driver.env.Muber.Transport
+    local transport = driver.env.MuberX.Transport
 
     enterInstance(world, driver, "pvp")
     T.ok(transport.instancePaused, "the pause flag is set")
@@ -46,7 +46,7 @@ T.test("pausing drops the outbox so queued packets cannot leak", function()
     -- Chat-messaging lockdown holds the outbox flush, so packets pile up.
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS, chatMessagingLocked = true })
     T.settle(world)
-    local transport = driver.env.Muber.Transport
+    local transport = driver.env.MuberX.Transport
     T.ok(transport.QueueLength() >= 1, "the join hello is queued while locked")
 
     transport.SendChannel({ "H" })
@@ -65,18 +65,18 @@ T.test("the paused inbox processes no incoming packets", function()
     T.settle(world)
 
     enterInstance(world, rider, "raid")
-    local processed = rider.env.Muber.State.validAddonMessages or 0
+    local processed = rider.env.MuberX.State.validAddonMessages or 0
     local delivered = #rider.received
 
     -- The driver goes online; the listing beacon reaches the paused rider's
     -- client but must not be processed into state.
-    driver.env.Muber.Services.SetOnline(true)
+    driver.env.MuberX.Services.SetOnline(true)
     T.settle(world)
 
     T.ok(#rider.received > delivered, "the client still receives the packets")
-    T.eq(rider.env.Muber.State.validAddonMessages or 0, processed,
+    T.eq(rider.env.MuberX.State.validAddonMessages or 0, processed,
         "the paused inbox processed nothing")
-    T.eq(next(rider.env.Muber.State.listings or {}), nil,
+    T.eq(next(rider.env.MuberX.State.listings or {}), nil,
         "no listing was recorded while paused")
     T.clean(world)
 end)
@@ -86,9 +86,9 @@ T.test("the maintenance ticker stays silent while paused", function()
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local peer = world:addClient("B")
     T.settle(world)
-    driver.env.Muber.Services.SetOnline(true)
+    driver.env.MuberX.Services.SetOnline(true)
     T.settle(world)
-    local transport = driver.env.Muber.Transport
+    local transport = driver.env.MuberX.Transport
 
     -- Count only the peer's receipts from the driver: channel messages echo
     -- back to their sender, as the client does, so the raw count also
@@ -119,10 +119,10 @@ T.test("leaving the instance resumes traffic and re-lists the driver", function(
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     local peer = world:addClient("B")
     T.settle(world)
-    driver.env.Muber.Services.SetOnline(true)
+    driver.env.MuberX.Services.SetOnline(true)
     T.settle(world)
-    local transport = driver.env.Muber.Transport
-    local peerState = peer.env.Muber.State
+    local transport = driver.env.MuberX.Transport
+    local peerState = peer.env.MuberX.State
 
     enterInstance(world, driver, "party")
     -- The peer's listing of the driver expires while the pause is silent.
@@ -134,7 +134,7 @@ T.test("leaving the instance resumes traffic and re-lists the driver", function(
 
     T.eq(transport.instancePaused, false, "the pause cleared")
     T.ok(transport.sent > sentBefore, "the resume announced and re-broadcast")
-    T.eq(driver.env.MuberDB.online, true, "the advertising flag was untouched")
+    T.eq(driver.env.MuberXDB.online, true, "the advertising flag was untouched")
     T.ok(peerState.listings and peerState.listings.testa, "the listing is back on the peer")
     T.clean(world)
 end)
@@ -143,8 +143,8 @@ T.test("a manual disconnect survives the pause resume", function()
     local world = T.newWorld()
     local driver = world:addClient("A", { spells = H.ALLIANCE_MAGE_SPELLS })
     T.settle(world)
-    local transport = driver.env.Muber.Transport
-    driver.env.Muber.Net.Channel.Disconnect()
+    local transport = driver.env.MuberX.Transport
+    driver.env.MuberX.Mesh.Channel.Disconnect()
     T.eq(transport.disconnected, true, "the manual disconnect holds")
 
     enterInstance(world, driver, "pvp")
@@ -153,7 +153,7 @@ T.test("a manual disconnect survives the pause resume", function()
 
     T.eq(transport.instancePaused, false, "the pause cleared")
     T.eq(transport.disconnected, true, "the manual disconnect still holds")
-    T.eq(driver.env.Muber.Net.Channel.OnNetwork(), false, "no re-join behind the user's back")
+    T.eq(driver.env.MuberX.Mesh.Channel.OnNetwork(), false, "no re-join behind the user's back")
     T.clean(world)
 end)
 
@@ -179,7 +179,7 @@ T.test("the pause only engages for known kinds and needs the API", function()
     local world = T.newWorld()
     local driver = world:addClient("A")
     T.settle(world)
-    local transport = driver.env.Muber.Transport
+    local transport = driver.env.MuberX.Transport
 
     -- An unknown instance kind does not pause: the request covers dungeons,
     -- raids and battlegrounds (party/raid/pvp) only.

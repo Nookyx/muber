@@ -19,9 +19,9 @@ T.test("a Classic Find build after a Modern build keeps its own row top", functi
     T.eq(ui.requestPortalRows[1].check.points[1][5], -450, "Modern portal rows start at -450")
     -- Rebuild as Classic (appearance switch): the row top must reset,
     -- not leak the Modern value above the Classic box top (-454).
-    client.env.MuberDB.settings.appearance = "Classic"
-    client.env.Muber.UI:Rebuild()
-    local rebuilt = client.env.Muber.UI
+    client.env.MuberXDB.settings.appearance = "Classic"
+    client.env.MuberX.UI:Rebuild()
+    local rebuilt = client.env.MuberX.UI
     T.eq(rebuilt.requestPortalRows[1].check.points[1][5], -498, "Classic portal rows start at -498 after a Modern build")
     T.eq(rebuilt.foodCheck.points[1][5], -498, "Classic Muber Eats checks start at -498 after a Modern build")
     T.clean(world)

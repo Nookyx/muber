@@ -1,16 +1,16 @@
 -- Net.Transport
--- Muber adaptation of Wuber's transport behavior (GPL-3.0-only): one paced
+-- MuberX adaptation of Wuber's transport behavior (GPL-3.0-only): one paced
 -- outbox, channel/whisper routes, priority and coalescing, throttle retries,
--- chat-lock handling, and listen-only recovery. Muber uses its own MuberNet + MUBER.
+-- chat-lock handling, and listen-only recovery. MuberX uses its own MuberXMesh + MUBERX.
 local ADDON_NAME, NS = ...
-NS = NS or _G.Muber or {}
-_G.Muber = NS
+NS = NS or _G.MuberX or {}
+_G.MuberX = NS
 
-local Transport = NS.Module("Core.Net.Transport", { "Core.Constants", "Core.Util", "Core.Protocol", "Core.Net.Channel" }, { "Core.Net.Presence", "Core.Net.Discovery", "Core.Net.Beacons", "UI.MainFrame" })
+local Transport = NS.Module("Core.Mesh.Transport", { "Core.Constants", "Core.Util", "Core.Protocol", "Core.Mesh.Channel" }, { "Core.Mesh.Presence", "Core.Mesh.Discovery", "Core.Mesh.Beacons", "UI.MainFrame" })
 local UtilMod = NS.Mod("Core.Util")
 local ProtocolMod = NS.Mod("Core.Protocol")
 local ConstantsMod = NS.Mod("Core.Constants")
-local ChannelMod = NS.Mod("Core.Net.Channel")
+local ChannelMod = NS.Mod("Core.Mesh.Channel")
 Transport.channelName = ConstantsMod.NetworkChannel
 Transport.channelID = nil
 Transport.prefixRegistered = false
@@ -35,8 +35,8 @@ Transport.filterInstallFailures = 0
 Transport.lastFilterError = nil
 NS.Transport = Transport
 
--- Channel ownership lives in Core.Net.Channel; callers use
--- ChannelMod (NS.Net.Channel) directly, no re-export facade.
+-- Channel ownership lives in Core.Mesh.Channel; callers use
+-- ChannelMod (NS.Mesh.Channel) directly, no re-export facade.
 local queue, tokens, lastRefill = {}, 4, nil
 
 -- Drop every queued item. Channel calls this on instance pause;
@@ -74,7 +74,7 @@ function Transport.RegisterPrefix()
     end
     local ok, result = pcall(api, ConstantsMod.AddonMessagePrefix)
     if not ok then
-        UtilMod.Print("Could not register Muber's addon prefix: " .. tostring(result))
+        UtilMod.Print("Could not register MuberX's addon prefix: " .. tostring(result))
         return false
     end
     local enum = Enum and Enum.RegisterAddonMessagePrefixResult
@@ -87,7 +87,7 @@ function Transport.RegisterPrefix()
             already = checkOK and value == true
         end
         if not already then
-            UtilMod.Print("Muber couldn't register its addon-message prefix (" .. tostring(result) .. ").")
+            UtilMod.Print("MuberX couldn't register its addon-message prefix (" .. tostring(result) .. ").")
             return false
         end
     end
@@ -121,7 +121,7 @@ local function HardFailure(reason, code)
     Transport.probeAt = now + CANT_SEND_PROBE
     if not Transport.warnedCantSend then
         Transport.warnedCantSend = true
-        UtilMod.Print("Addon messages are currently failing. Muber will keep listening and retry after its probe interval.")
+        UtilMod.Print("Addon messages are currently failing. MuberX will keep listening and retry after its probe interval.")
     end
 end
 
@@ -162,8 +162,8 @@ local function SendRaw(distribution, target, payload)
         return true, "SendAddonMessage unavailable" -- terminal, not a transient queue retry
     end
     if not Transport.prefixRegistered then
-        HardFailure("Muber prefix is not registered")
-        return true, "Muber prefix is not registered"
+        HardFailure("MuberX prefix is not registered")
+        return true, "MuberX prefix is not registered"
     end
     if IsLocked() then
         holdUntil = math.max(holdUntil, Now() + 2)
@@ -201,7 +201,7 @@ local function SendRaw(distribution, target, payload)
         if Transport.cantSend then
             Transport.cantSend = false
             Transport.warnedCantSend = false
-            UtilMod.Print("Addon messaging is working again; Muber has left listen-only mode.")
+            UtilMod.Print("Addon messaging is working again; MuberX has left listen-only mode.")
         end
         return true, "accepted"
     end
@@ -260,7 +260,7 @@ local function Transmit(item)
         target = ChannelMod.ResolveChannel() -- channel number may change between enqueue and send
         if not target then
             Transport.dropped = Transport.dropped + 1
-            return true, "not joined to MuberNet"
+            return true, "not joined to MuberXMesh"
         end
     end
     return SendRaw(item.distribution, target, item.payload)
@@ -371,7 +371,7 @@ function Transport.SendChannel(fields, key, onDone, onFail)
     local payload, reason = ProtocolMod.Pack(fields)
     if not payload then return false, reason end
     if not ChannelMod.ResolveChannel() then ChannelMod.CheckChannel(ChannelMod.AutoJoinEnabled()) end
-    if not ChannelMod.ResolveChannel() then return false, "not joined to MuberNet" end
+    if not ChannelMod.ResolveChannel() then return false, "not joined to MuberXMesh" end
     return Enqueue("CHANNEL", nil, payload, key, fields[1], onDone, onFail)
 end
 
