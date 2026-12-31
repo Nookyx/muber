@@ -425,7 +425,7 @@ T.test("F8: Settings carries gold section headers at the normal row pitch", func
     local ui = H.openWindow(client)
     ui:SelectTab("settings")
     local headers = ui.settingsSectionHeaders
-    T.eq(headers.Network.text, "Network", "the Network section heads the status lines")
+    T.eq(headers.Network.text, "Network", "the Network section heads the connection controls")
     T.eq(headers.Behavior.text, "Behavior", "the Behavior section heads the switches")
     T.eq(headers.Appearance.text, "Appearance", "the Appearance section heads the theme picker")
     T.eq(headers.Diagnostics.text, "Diagnostics", "the Diagnostics section heads the test buttons")
@@ -434,8 +434,8 @@ T.test("F8: Settings carries gold section headers at the normal row pitch", func
     -- The popup draws at FULLSCREEN_DIALOG strata and closes on
     -- click-away, so the next row keeps the normal 28px pitch. The
     -- response rows sit between the request picker and auto-join.
-    T.eq(ui.autoJoinCheck.points[1][5], ui.declineSoundMenuButton.points[1][5] - 28,
-        "the auto-join row follows the decline picker at one row pitch")
+    T.eq(ui.autoJoinCheck.points[1][5], ui.connectButton.points[1][5] - 32,
+        "the auto-join row follows the Connect button, 8px below its 24px height")
     T.eq(headers.Diagnostics.points[1][5], ui.themeButtonY - 36,
         "the Diagnostics heading sits one section gap below the Theme row")
     T.clean(world)
@@ -485,8 +485,8 @@ T.test("the response pickers sit on indented subrows under the toggle", function
         "the accept picker sits one row pitch below the toggle")
     T.eq(ui.acceptSoundMenuButton.points[1][5] - ui.declineSoundMenuButton.points[1][5], 28,
         "the decline picker sits one row pitch below the accept picker")
-    T.eq(ui.declineSoundMenuButton.points[1][5] - ui.autoJoinCheck.points[1][5], 28,
-        "auto-join follows the decline picker at one row pitch")
+    T.eq(ui.declineSoundMenuButton.points[1][5] - ui.showMinimapCheck.points[1][5], 28,
+        "the minimap switch follows the decline picker at one row pitch")
     T.clean(world)
 end)
 

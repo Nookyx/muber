@@ -75,8 +75,8 @@ T.test("the Settings card starts above the Network header", function()
     local world = T.newWorld()
     local _, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("settings")
-    T.eq(ui.settingsCard.fill.points[1][5], -4, "the card starts 8px above the Network header")
-    T.ok(ui.settingsCard.fill.points[1][5] > ui.settingsSectionHeaders.Network.points[1][5],
-        "the Network header sits inside the card")
+    T.eq(ui.settingsCard.fill.points[1][5], -4, "the card starts 8px above the first header")
+    T.ok(ui.settingsCard.fill.points[1][5] > ui.settingsSectionHeaders.Behavior.points[1][5],
+        "the first header sits inside the card")
     T.clean(world)
 end)

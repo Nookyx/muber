@@ -27,14 +27,18 @@ T.test("a Classic Find build after a Modern build keeps its own row top", functi
     T.clean(world)
 end)
 
-T.test("Settings leaves a gap between the Connect button and the status lines", function()
+T.test("Settings keeps the status lines inside Diagnostics, above the test buttons", function()
     local world = T.newWorld()
     local _, ui = H.openAppearance(world, "Classic", { spells = H.ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("settings")
-    T.eq(ui.connectButton.points[1][5], -32, "the Connect button leads the Network section")
-    T.eq(ui.networkLines[1].points[1][5], -64, "the first status line sits 8px below the button")
-    T.eq(ui.networkLines[1].points[1][5] - (ui.connectButton.points[1][5] - ui.connectButton.height), -8,
-        "an 8px gap separates the button from the first line")
+    T.eq(ui.connectButton.points[1][5], ui.settingsSectionHeaders.Network.points[1][5] - 20,
+        "the Connect button leads the Network section, 20px below its header")
+    T.eq(ui.networkLines[1].points[1][5], ui.settingsSectionHeaders.Diagnostics.points[1][5] - 20,
+        "the first status line sits 20px below the Diagnostics header")
+    T.eq(ui.networkLines[2].points[1][5] - ui.networkLines[1].points[1][5], -24,
+        "the status lines step down at a 24px pitch")
+    T.eq(ui.networkTestButton.points[1][5] - ui.networkLines[3].points[1][5], -24,
+        "the Diagnostics buttons follow the last status line at one pitch")
     T.clean(world)
 end)
 

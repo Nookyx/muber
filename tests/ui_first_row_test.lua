@@ -23,7 +23,7 @@ T.test("every tab's first row starts at the same y", function()
     T.eq(ui.favFilterLabel.height, 14, "the Favorites Filters label shares the Request a Ride tab's header height")
     T.eq(ui.favSearchEdit.points[2][5], -6, "Favorites first control row")
     T.eq(ui.statsHeaders.driver.points[1][5], -12, "Statistics first header row")
-    T.eq(ui.settingsSectionHeaders.Network.points[1][5], -12, "Settings first header row")
+    T.eq(ui.settingsSectionHeaders.Behavior.points[1][5], -12, "Settings first header row")
     T.clean(world)
 end)
 

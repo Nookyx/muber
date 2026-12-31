@@ -69,7 +69,8 @@ T.test("both appearances carry the header status bubble and connect toggle", fun
         T.ok(ui.statusPillText, appearance .. " bubble carries text")
         T.ok(ui.statusDot, appearance .. " bubble carries the presence dot")
         T.ok(ui.connectButton, appearance .. " Settings carries the connect toggle")
-        T.eq(ui.connectButton.points[1][5], -32, "the toggle leads the Network section")
+        T.eq(ui.connectButton.points[1][5], ui.settingsSectionHeaders.Network.points[1][5] - 20,
+        "the toggle leads the Network section, 20px below its header")
         T.eq(ui.statusText, nil, appearance .. " Find status row is gone")
         T.eq(ui.muberxNetLabel, nil, appearance .. " Find status label is gone")
         T.clean(world)

@@ -21,9 +21,9 @@ T.test("Modern Settings card pads the Network header and the version label", fun
     local _, ui = H.openAppearance(world, "Modern", { spells = H.ALLIANCE_MAGE_SPELLS })
     ui:SelectTab("settings")
     local cardTop = ui.settingsCard.fill.points[1][5]
-    T.eq(cardTop, -4, "the card starts 8px above the Network header")
-    T.ok(cardTop > ui.settingsSectionHeaders.Network.points[1][5],
-        "the Network header sits inside the card")
+    T.eq(cardTop, -4, "the card starts 8px above the first header")
+    T.ok(cardTop > ui.settingsSectionHeaders.Behavior.points[1][5],
+        "the first header sits inside the card")
     local cardBottom = cardTop - ui.settingsCard.fill.height
     T.ok(cardBottom < ui.versionLabel.points[1][5] - 14,
         "the card ends below the version label with clearance")

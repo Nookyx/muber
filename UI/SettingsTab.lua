@@ -58,8 +58,8 @@ function UI:BuildSettingsTab(addTab)
     local settings = addTab("settings", "Settings", tabIcons.settings)
     -- The whole tab scrolls: every control below anchors to the
     -- scroll child at the same relative coordinates it used to use
-    -- on the content frame, so the y-chain is unchanged and future
-    -- rows need no space reclaiming. The viewport fills the content
+    -- on the content frame, so the layout cursor is unchanged and
+    -- future rows need no space reclaiming. The viewport fills the content
     -- height for the appearance; the child is sized to the final
     -- extent at the end of the build.
     local geo = LayoutMod.CurrentGeometry()
@@ -68,44 +68,38 @@ function UI:BuildSettingsTab(addTab)
     self.settingsScroll = settingsScroll
     self.settingsScrollChild = settingsScrollChild
     settings = settingsScrollChild
-    -- Gold section headers, like the other tabs' table headers: Network,
-    -- Behavior, Appearance, Diagnostics. Each header owns its band and
-    -- the rows under it step down from the header by one row pitch, and
-    -- each header sits one row pitch below the last row above it.
+    -- Gold section headers, like the other tabs' table headers, in
+    -- day-to-day order: Behavior first (the switches users touch),
+    -- then Network (connect, auto-join), then Appearance, and
+    -- Diagnostics always last. Layout is a cursor, not a chain of
+    -- absolute offsets: y is the top of the next row to place, each
+    -- row advances it by its pitch, and sectionHeader places a heading
+    -- one section gap below the last row, then steps the cursor one
+    -- bottom gap below the heading. Reordering a section is moving
+    -- its block; adding a row is one advance, not new arithmetic.
     -- Section gaps: 36px of top spacing separates a heading from the
     -- previous section, 20px of bottom spacing keeps the heading close
-    -- to its first row. The Network header has no previous section.
+    -- to its first row.
     local SECTION_TOP_GAP, SECTION_BOTTOM_GAP = 36, 20
     self.settingsSectionHeaders = {}
-    local networkHeaderY = -12
-    self.settingsSectionHeaders.Network = AddHeader(settings, "Network", 12, networkHeaderY, SETTINGS_WIDTH)
-    -- The Connect/Disconnect toggle leads the Network section; the
-    -- three status lines step down below it, one row pitch each.
-    self.connectButton = CreateButton(settings, "Connect", 12, -32, 130, 24, function()
-        if ChannelMod.OnNetwork() then
-            NS.Mod("Core.Commands").Disconnect()
-        else
-            NS.Mod("Core.Commands").Connect()
-        end
-    end)
-    -- 8px of breathing room below the 24px Connect button (-32..-56)
-    -- so the status lines do not sit flush against it.
-    self.networkLines = {}
-    for index = 1, 3 do
-        self.networkLines[index] = CreateLabel(settings, "", 12, -12 - SECTION_BOTTOM_GAP - 24 - 8 - (index - 1) * 24, SETTINGS_WIDTH, "GameFontHighlight")
+    local y = -12
+    local firstHeader = true
+    local function sectionHeader(key, text)
+        -- After the first header, y already sits one row pitch below
+        -- the last row, so the heading takes the remaining difference.
+        local headerY = firstHeader and y or y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH)
+        firstHeader = false
+        self.settingsSectionHeaders[key] = AddHeader(settings, text, 12, headerY, SETTINGS_WIDTH)
+        y = headerY - SECTION_BOTTOM_GAP
+        return headerY
     end
+    local firstHeaderY = sectionHeader("Behavior", "Behavior")
 
     -- The settings switches. Each row is a checkbox with its label
     -- anchored LEFT to the checkbox's RIGHT edge so the vertical centers
     -- match (the Offer Rides free-portals pattern). The handlers write
     -- MuberXDB.settings and let the refresh sync the check states; the
-    -- minimap switch also applies its visibility immediately, and the
-    -- auto-join switch joins at once when turned on (turning it off
-    -- leaves an existing join alone - the switch gates automatic joins,
-    -- it is not a disconnect).
-    local behaviorHeaderY = -12 - SECTION_BOTTOM_GAP - 3 * 24 - 8 - SECTION_TOP_GAP
-    self.settingsSectionHeaders.Behavior = AddHeader(settings, "Behavior", 12, behaviorHeaderY, SETTINGS_WIDTH)
-    local y = -12 - SECTION_BOTTOM_GAP - 3 * 24 - 8 - SECTION_TOP_GAP - SECTION_BOTTOM_GAP
+    -- minimap switch also applies its visibility immediately.
     if UtilMod.IsMage() then
         self.requestSoundCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
         self.requestSoundCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
@@ -169,22 +163,6 @@ function UI:BuildSettingsTab(addTab)
     end)
     y = y - SETTINGS_ROW_PITCH
 
-    self.autoJoinCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
-    self.autoJoinCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
-    self.autoJoinCheck:SetPoint("TOPLEFT", settings, "TOPLEFT", 14, y)
-    self.autoJoinCheck:SetScript("OnClick", SafeClick(function()
-        MuberXDB.settings.autoJoin = not MuberXDB.settings.autoJoin
-        -- Apply at once: on joins MuberXMesh now; off keeps an existing
-        -- join and only stops the automatic attempts.
-        ChannelMod.CheckChannel(MuberXDB.settings.autoJoin)
-        if NS.UI then NS.UI:Refresh() end
-    end))
-    SetControlTooltip(self.autoJoinCheck, "Join MuberXMesh automatically when you log in. With this off, use the Connect button above (or /muberx connect) to join yourself.")
-    local autoJoinLabel = CreateLabel(settings, "Automatically join MuberXMesh on login", 42, y + 2, 560, "GameFontHighlight")
-    autoJoinLabel:ClearAllPoints()
-    autoJoinLabel:SetPoint("LEFT", self.autoJoinCheck, "RIGHT", 4, 0)
-    y = y - SETTINGS_ROW_PITCH
-
     self.showMinimapCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
     self.showMinimapCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
     self.showMinimapCheck:SetPoint("TOPLEFT", settings, "TOPLEFT", 14, y)
@@ -230,11 +208,36 @@ function UI:BuildSettingsTab(addTab)
         y = y - SETTINGS_ROW_PITCH
     end
 
-    -- y already stepped one row pitch below the last switch row; the
-    -- heading needs SECTION_TOP_GAP below it, so step the difference.
-    local appearanceHeaderY = y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH)
-    self.settingsSectionHeaders.Appearance = AddHeader(settings, "Appearance", 12, appearanceHeaderY, SETTINGS_WIDTH)
-    y = y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH) - SECTION_BOTTOM_GAP
+    -- The connection controls: the Connect/Disconnect toggle, then
+    -- the auto-join switch (a network control, kept with them rather
+    -- than among the Behavior switches).
+    sectionHeader("Network", "Network")
+    self.connectButton = CreateButton(settings, "Connect", 12, y, 130, 24, function()
+        if ChannelMod.OnNetwork() then
+            NS.Mod("Core.Commands").Disconnect()
+        else
+            NS.Mod("Core.Commands").Connect()
+        end
+    end)
+    -- 8px of breathing room below the 24px Connect button.
+    y = y - 32
+    self.autoJoinCheck = CreateFrame("CheckButton", nil, settings, "UICheckButtonTemplate")
+    self.autoJoinCheck:SetSize(SETTINGS_CHECK_SIZE, SETTINGS_CHECK_SIZE)
+    self.autoJoinCheck:SetPoint("TOPLEFT", settings, "TOPLEFT", 14, y)
+    self.autoJoinCheck:SetScript("OnClick", SafeClick(function()
+        MuberXDB.settings.autoJoin = not MuberXDB.settings.autoJoin
+        -- Apply at once: on joins MuberXMesh now; off keeps an existing
+        -- join and only stops the automatic attempts.
+        ChannelMod.CheckChannel(MuberXDB.settings.autoJoin)
+        if NS.UI then NS.UI:Refresh() end
+    end))
+    SetControlTooltip(self.autoJoinCheck, "Join MuberXMesh automatically when you log in. With this off, use the Connect button above (or /muberx connect) to join yourself.")
+    local autoJoinLabel = CreateLabel(settings, "Automatically join MuberXMesh on login", 42, y + 2, 560, "GameFontHighlight")
+    autoJoinLabel:ClearAllPoints()
+    autoJoinLabel:SetPoint("LEFT", self.autoJoinCheck, "RIGHT", 4, 0)
+    y = y - SETTINGS_ROW_PITCH
+
+    sectionHeader("Appearance", "Appearance")
     -- Appearance picker: the menu button reads the saved
     -- appearance and toggles a menu of Classic and Modern. The button
     -- sits at x 120 so its label, anchored 108px left of it, starts
@@ -261,14 +264,17 @@ function UI:BuildSettingsTab(addTab)
     -- anchors to the button there, once the button exists.
     self.themeLabel = CreateLabel(settings, "Theme", 14, y + 2, 42, "GameFontHighlight")
     y = y - SETTINGS_ROW_PITCH
-    -- y already stepped one row pitch below the Theme row; the
-    -- heading needs SECTION_TOP_GAP below it, so step the difference,
-    -- exactly like the Appearance heading above.
-    local diagnosticsHeaderY = y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH)
-    self.settingsSectionHeaders.Diagnostics = AddHeader(settings, "Diagnostics", 12, diagnosticsHeaderY, SETTINGS_WIDTH)
-    -- The buttons and the footer sit below the heading, whatever
-    -- its count was.
-    y = y - (SECTION_TOP_GAP - SETTINGS_ROW_PITCH) - SECTION_BOTTOM_GAP
+    sectionHeader("Diagnostics", "Diagnostics")
+    -- The three status lines are readouts (presence, transport,
+    -- discovery), so they live here with the other diagnostic tools
+    -- rather than above the switches. 24px pitch, like the row pitch
+    -- their labels breathe at.
+    self.networkLines = {}
+    for index = 1, 3 do
+        self.networkLines[index] = CreateLabel(settings, "", 12, y, SETTINGS_WIDTH, "GameFontHighlight")
+        y = y - 24
+    end
+    -- The buttons and the footer sit below the status lines.
     self.networkTestButton = CreateButton(settings, "Network Test", 12, y, 110, 26, function() DiagnosticsMod.Run() end,
         "Run the local network self-test.")
     self.networkHelpButton = CreateButton(settings, "Help", 130, y, 80, 26, function() NS.Mod("Core.Commands").Help() end,
@@ -314,7 +320,7 @@ function UI:BuildSettingsTab(addTab)
         self:BuildClassicBackgroundPopup(settings, self.classicBackgroundButtonX, self.classicBackgroundButtonY)
     end
     if AppearanceMod.IsModern() then
-        -- One raised card for the whole tab: 8px above the Network
+        -- One raised card for the whole tab: 8px above the first
         -- header so the heading sits clearly inside it (the header
         -- is only 12px below the content top, so the card stays
         -- inside the content frame), ending 32px below the footer
@@ -327,7 +333,7 @@ function UI:BuildSettingsTab(addTab)
         -- CreateBoxedPanel takes a positive height measured
         -- downward from the top. The card fits the scroll child
         -- (SETTINGS_WIDTH wide) with a 4px inset on each side.
-        local cardTop = networkHeaderY + 8
+        local cardTop = firstHeaderY + 8
         local cardBottom = y - 88
         self.settingsCard = WidgetsMod.CreateBoxedPanel(settings, 4, cardTop, SETTINGS_WIDTH - 8, cardTop - cardBottom, nil)
     end

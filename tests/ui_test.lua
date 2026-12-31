@@ -443,7 +443,8 @@ T.test("the window content spans the full width", function()
     T.eq(ui.statusPillText.points[1][2], ui.statusDot, "the bubble text chains right of the dot")
     T.eq(ui.connectButton.points[1][1], "TOPLEFT", "the toggle anchors to the Settings content")
     T.eq(ui.connectButton.points[1][4], 12, "the toggle sits on the left margin")
-    T.eq(ui.connectButton.points[1][5], -32, "the toggle leads the Network section")
+    T.eq(ui.connectButton.points[1][5], ui.settingsSectionHeaders.Network.points[1][5] - 20,
+        "the toggle leads the Network section, 20px below its header")
 
     -- Find list: the scroll area, the rows and the columns reach the margin.
     T.eq(ui.driverScroll.width, 1228, "the driver list spans the content width")

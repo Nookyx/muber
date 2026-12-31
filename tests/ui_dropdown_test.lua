@@ -134,13 +134,13 @@ T.test("Settings Theme label centers on the dropdown and section spacing is one 
     T.eq(ui.themeLabel.points[1][2], ui.themeMenuButton, "the Theme label anchors to the dropdown button")
     T.eq(ui.themeLabel.points[1][5], 0, "the Theme label rides the button's vertical center, no hand-computed font offset")
     local headers = ui.settingsSectionHeaders
-    T.eq(headers.Network.points[1][5], -12, "the Network header stays at the top")
-    T.eq(headers.Network.points[1][5] - ui.networkLines[1].points[1][5], 52,
-        "the first network line sits below the header, the Connect button row and its 8px gap")
-    T.eq(ui.networkLines[3].points[1][5] - headers.Behavior.points[1][5], 36,
-        "the Behavior header sits 36px below the last network line, separated from the previous section")
-    T.eq(ui.autoInviteCheck.points[1][5] - headers.Appearance.points[1][5], 36,
-        "the Appearance header sits 36px below the last switch row")
+    T.eq(headers.Behavior.points[1][5], -12, "the Behavior header stays at the top")
+    T.eq(headers.Network.points[1][5] - ui.autoInviteCheck.points[1][5], -36,
+        "the Network header sits 36px below the last Behavior switch")
+    T.eq(headers.Diagnostics.points[1][5] - ui.networkLines[1].points[1][5], 20,
+        "the first status line sits 20px below the Diagnostics header")
+    T.eq(ui.autoJoinCheck.points[1][5] - headers.Appearance.points[1][5], 36,
+        "the Appearance header sits 36px below the last Network row")
     T.eq(ui.showMinimapCheck.points[1][5] - ui.runeGuardCheck.points[1][5], 28,
         "the rune-guard row follows the minimap switch at one row pitch")
     T.eq(ui.runeGuardCheck.points[1][5] - ui.autoInviteCheck.points[1][5], 28,
@@ -151,8 +151,8 @@ T.test("Settings Theme label centers on the dropdown and section spacing is one 
         "the Classic background row sits between the appearance and theme rows")
     T.eq(ui.themeMenuButton.points[1][5] - headers.Diagnostics.points[1][5], 36,
         "the Diagnostics header sits one section gap below the theme row, like the other sections")
-    T.eq(headers.Diagnostics.points[1][5] - ui.networkTestButton.points[1][5], 20,
-        "the Diagnostics buttons sit 20px below their header")
+    T.eq(headers.Diagnostics.points[1][5] - ui.networkTestButton.points[1][5], 92,
+        "the Diagnostics buttons sit below the header and its three status lines")
     T.clean(world)
 end)
 
