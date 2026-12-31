@@ -44,7 +44,7 @@ discovery, advertising and bookings over its own network channel,
 - Modern and Classic appearances, with a shared look for every tab.
 - Draggable minimap button with a position saved per character.
 - Combat-safe: window and offer actions are gated during combat lockdown.
-- Dependency-free and GPL-3.0 licensed. MuberX does not depend on Wuber or any other addon.
+- Dependency-free and GPL-3.0 licensed. MuberX does not depend on Wuber or any other addon, and it is not affiliated with the other Muber addons.
 
 ## Commands
 
