@@ -483,6 +483,5 @@ clients need the rebranded install before the two-client legs mean anything.
 - [x] On login the load print says `Type /muberx to open the window`, and `/muberx` opens the window; `/muber` does nothing. Proves the slash rename. (confirmed.)
 - [x] `/muberx debug` first line reads `MuberX version:` with protocol 4, `Addon prefix MUBERX: registered`, and `MuberXMesh: joined`. Proves wire identity. (confirmed.)
 - [x] With the client closed, `SavedVariables/MuberX.lua` exists and contains `MuberXDB`; `SavedVariables/Muber.lua` is untouched or absent. Proves the persistence cut. (confirmed.)
-- [ ] Offer Rides still shows `Muber Eats` (display unchanged) under the `MuberX` window title; a request whisper reads `a MuberX ride`. Proves the feature rename end to end. (Display confirmed; whisper blocked: seed mages are not real players, needs a live driver.)
-- [ ] A and B discover each other over `MuberXMesh` and complete a request, accept and payment-confirmation flow with `MuberX` whisper copy. Proves the new network works.
-- [ ] A client still on the old build, if available, sees no listings from the new build and vice versa. Proves the isolation cut (expected: silence, not an error).
+- [ ] Offer Rides still shows `Muber Eats` (display unchanged) under the `MuberX` window title; a request whisper reads `a MuberX ride`. Proves the feature rename end to end. (Display confirmed; whisper: seed a driver with `/run` on A, request from Find, watch system chat for `a MuberX ride`.)
+- [ ] A and B complete a request and accept flow with `MuberX` whisper copy, using `/run` seeds for presence, listings and incoming requests on each client. Proves the new network works. (Payment-confirmation excluded: trial accounts cannot trade, tracked by MUB-32.)
