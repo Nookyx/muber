@@ -102,7 +102,7 @@ function UI:BuildOfferRidesTab(addTab)
     self.requestRows = {}
     local modern = AppearanceMod.IsModern()
     if UtilMod.IsMage() then
-        local portals = addTab("offerRides", "Offer Rides", tabIcons.MyPortals)
+        local portals = addTab("offerRides", "Offer Rides", tabIcons.offerRides)
 
         -- Gold "(N)" pending-request counter, beside the tab label:
         -- the red corner badge read as an error state. RefreshBadge (the

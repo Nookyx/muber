@@ -14,7 +14,7 @@ T.test("the Favorites tab lists, notes and removes favorites", function()
     Services.ToggleFavorite("Abel Stone")
     local ui = H.openWindow(client)
 
-    T.eq(client.env.MuberX.Constants.TabIcons.Favorites.Texture,
+    T.eq(client.env.MuberX.Constants.TabIcons.favorites.Texture,
         client.env.MuberX.Constants.FavoriteIcon, "the tab icon is the chocolate box")
 
     -- The empty state hides once a favorite exists.

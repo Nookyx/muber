@@ -209,10 +209,10 @@ end
 -- Built once from UI:Show() after the Offer Rides tab, so the strip order
 -- stays find, portals, favorites, stats, network. addTab is the
 -- Show() closure that registers the tab and returns its content frame; the
--- icon resolves through ConstantsMod.TabIcons.Favorites like the other tabs'.
+-- icon resolves through ConstantsMod.TabIcons.favorites like the other tabs'.
 function UI:BuildFavoritesTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
-    local favorites = addTab("favorites", "Favorites", tabIcons.Favorites)
+    local favorites = addTab("favorites", "Favorites", tabIcons.favorites)
     -- Geometry for this appearance, read once at build time.
     local modern = AppearanceMod.IsModern()
     local geo = LayoutMod.CurrentGeometry()

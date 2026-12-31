@@ -202,11 +202,11 @@ NS.HeaderIcon = "Interface\\AddOns\\MuberX\\Media\\MuberXPortal.tga"
 -- Main window tab icons, all texture paths. Offer Rides uses the bundled
 -- portal art, the same file as the header icon.
 NS.TabIcons = {
-    Find = { Texture = "Interface\\Icons\\INV_Misc_Map_01" },
-    Network = { Texture = "Interface\\Icons\\INV_Misc_Gear_01" },
-    MyPortals = { Texture = NS.HeaderIcon },
-    Stats = { Texture = "Interface\\Icons\\INV_Misc_Note_01" }, -- note
-    Favorites = { Texture = NS.FavoriteIcon }, -- chocolate box
+    requestRide = { Texture = "Interface\\Icons\\INV_Misc_Map_01" },
+    settings = { Texture = "Interface\\Icons\\INV_Misc_Gear_01" },
+    offerRides = { Texture = NS.HeaderIcon },
+    statistics = { Texture = "Interface\\Icons\\INV_Misc_Note_01" }, -- note
+    favorites = { Texture = NS.FavoriteIcon }, -- chocolate box
 }
 
 -- Muber Eats icons: the highest-level conjured food and water a mage can

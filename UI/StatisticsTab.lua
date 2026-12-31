@@ -102,7 +102,7 @@ function UI:BuildStatisticsTab(addTab)
     -- pool is fixed and RefreshStatistics shows or hides each label and coin
     -- as the row list changes. The tab sits ahead of Network; the tab id
     -- stays "statistics", so selection and refresh dispatch are unchanged.
-    local stats = addTab("statistics", "Statistics", tabIcons.Stats)
+    local stats = addTab("statistics", "Statistics", tabIcons.statistics)
     local modern = AppearanceMod.IsModern()
     local headerY, dividerY, firstRowY, linePitch = modern and -24 or -12, modern and -40 or -28, modern and -48 or -35, STATS_LINE_PITCH
 

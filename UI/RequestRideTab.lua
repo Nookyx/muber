@@ -111,7 +111,7 @@ local CONTENT_WIDTH = 1252
 -- the tab and returns its content frame.
 function UI:BuildRequestRideTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
-    local requestRide = addTab("requestRide", "Request a Ride", tabIcons.Find)
+    local requestRide = addTab("requestRide", "Request a Ride", tabIcons.requestRide)
     self.requestRideFrame = requestRide
     -- Geometry for this appearance, read once at build time. Modern
     -- widens the list, grows the rows and moves the request card to a

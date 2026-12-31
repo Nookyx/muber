@@ -55,7 +55,7 @@ function UI:BuildSettingsTab(addTab)
     local tabIcons = ConstantsMod.TabIcons
     -- The taller window lets the status lines breathe (24px pitch) and
     -- pushes the buttons and footer paragraph down with them.
-    local settings = addTab("settings", "Settings", tabIcons.Network)
+    local settings = addTab("settings", "Settings", tabIcons.settings)
     -- The whole tab scrolls: every control below anchors to the
     -- scroll child at the same relative coordinates it used to use
     -- on the content frame, so the y-chain is unchanged and future
