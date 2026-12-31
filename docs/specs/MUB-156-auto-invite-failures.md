@@ -54,7 +54,7 @@ section of Settings, with enough room on every theme and appearance.
   confirmation in some cases (for example a party converting to a
   raid). The current code never confirms a prompt, so that outcome
   is unobserved.
-- There is no auto-invite setting. `MuberDB.settings` sanitizes
+- There is no auto-invite setting. `MuberXDB.settings` sanitizes
   `requestSound`, `responseSound`, `autoJoin`, `showMinimap` and
   `runeGuard` (`Core/Database.lua:70-73`, defaults in
   `Core/Constants.lua:414-427`). The Behavior rows are built in
@@ -144,7 +144,7 @@ them adds nothing the driver does not already see.
 
 ### Setting
 
-- New `MuberDB.settings.autoInvite`, default `true`, sanitized in the
+- New `MuberXDB.settings.autoInvite`, default `true`, sanitized in the
   same boolean list as the other switches. Old saves get `true` from
   the missing-value rule; no schema version change, no wire change.
 - Behavior row, mage-only (only drivers invite), after the rune
@@ -222,7 +222,7 @@ them adds nothing the driver does not already see.
 ### Test plan
 
 - Setting defaults on, sanitizes corrupt values, toggling the
-  checkbox writes `MuberDB.settings.autoInvite` and refresh syncs
+  checkbox writes `MuberXDB.settings.autoInvite` and refresh syncs
   the check; the row builds for a Mage and not for a non-Mage.
 - Auto-invite off: accept sends no invite and prints the manual
   wording. On: current behaviour preserved.

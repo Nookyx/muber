@@ -6,11 +6,11 @@ While the player is inside a party instance (dungeon), a raid instance, or a
 battleground, Muber must not send or receive any network traffic: no channel
 packets, no whispers, no heartbeats, no beacons, no discovery rounds, no
 booking or review handling. The requester floated "maybe even force leave
-MuberNet". When the player leaves the instance, Muber resumes.
+MuberXMesh". When the player leaves the instance, Muber resumes.
 
 Both design decisions are resolved (user):
 
-1. Mechanism: gate traffic in code, stay joined to MuberNet (Option 1).
+1. Mechanism: gate traffic in code, stay joined to MuberXMesh (Option 1).
    No chat print on pause entry.
 2. Transparency: the Find status line only: "Paused - Disabled in
    Instances" with the yellow away dot (never the red offline one), no
@@ -47,7 +47,7 @@ anyway), so the pause narrows no real use case.
     (`Transport.lua:267-287`) really leaves the channel via
     `LeaveChannelByName` and `CheckChannel` refuses to rejoin while set
     (`Transport.lua:222`).
-  - `MuberDB.online` - the advertising flag
+  - `MuberXDB.online` - the advertising flag
     (`Services.SetOnline`/`BroadcastListing`, `PortalServices.lua:448-485`,
     `194-195`). `Services.Disconnect` (`PortalServices.lua:487-498`) is the
     full manual-off flow (offline beacon, `online=false`, presence off,
@@ -100,18 +100,18 @@ Option 1 (RECOMMENDED): gate traffic in code, stay joined to the channel.
     `OnChannelEvent` (the `CheckChannel(true)` on zone events) is gated.
 - Resume on exit: clear the flag; if not `Transport.disconnected`,
   `CheckChannel(AutoJoinEnabled())`; `Presence.Announce(true)`; if
-  `MuberDB.online`, `Services.BroadcastListing(true)` (the listing expired
+  `MuberXDB.online`, `Services.BroadcastListing(true)` (the listing expired
   on peers); UI refresh.
 - Rating 9/10: fully satisfies "no send/receive" with zero channel churn,
   instant resume, and no join-fail warning risk inside a BG.
 
-Option 2: also leave MuberNet on pause (the requester's "force leave").
+Option 2: also leave MuberXMesh on pause (the requester's "force leave").
 
 - Reuse the `Transport.Disconnect` leave machinery on pause entry; rejoin
   on resume.
 - Rating 6/10: stricter "genuinely off the network" semantics, but adds
   churn: roughly 3s rejoin on exit, join-fail counter and the "Couldn't
-  join MuberNet" warning risk inside a BG, and the Inbox gate already
+  join MuberXMesh" warning risk inside a BG, and the Inbox gate already
   prevents processing any channel packet that arrives while joined. Only
   worth it if the user wants the client truly off the channel, not just
   silent.
@@ -145,9 +145,9 @@ Status-line width: the paused string must fit `STATUS_VALUE_WIDTH = 230`
 ## State interactions (must hold)
 
 - The pause is orthogonal to `Transport.disconnected` (manual) and
-  `MuberDB.online` (advertising). The pause never overwrites either.
+  `MuberXDB.online` (advertising). The pause never overwrites either.
   Resume only auto-rejoins when the user has not manually disconnected.
-- The pause does not change `MuberDB.online`; a paused driver is still
+- The pause does not change `MuberXDB.online`; a paused driver is still
   "online" in DB terms, so resume re-broadcasts the listing.
 - No wire change (`ProtocolVersion` stays 1); no SavedVariables/schema
   change (the flag is runtime state) unless a settings toggle is chosen.

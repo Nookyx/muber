@@ -54,7 +54,7 @@ beacon and request hits it.
   correlates a "No player named ... is currently playing." line
   against `Transport.recentWhispers` (60s window), suppresses the
   line, and calls `Discovery.MarkOffline`, which drops the listing
-  and presence. It never touches `MuberDB.outgoing` and prints no
+  and presence. It never touches `MuberXDB.outgoing` and prints no
   addon chat line. Secret-value system lines skip `MarkOffline`
   entirely (`NotFound.lua:148-168`). The rider sees the listing vanish
   and a still-`Pending` latest request.
@@ -164,7 +164,7 @@ Portals"). Settling on `X` would expire a request the driver can
 still fulfil, and the rider cannot distinguish a temporary rune
 pause from a deliberate `/muberx off` because `X` carries only the
 faction field. `G` is likewise not proof a request is unfulfillable:
-the driver's `MuberDB.incoming` survives a disconnect, and they can
+the driver's `MuberXDB.incoming` survives a disconnect, and they can
 rejoin and accept. Only the not-found line is proof of
 non-delivery, so only it settles. What `X`/`G` should do instead is
 explain themselves: an optional additive trailing reason field on

@@ -25,7 +25,7 @@ The byte math confirms the pivot was the right call:
 
 ## Design (revised)
 
-- `MuberDB.note` only (default `""`, max 64 chars), sanitized in
+- `MuberXDB.note` only (default `""`, max 64 chars), sanitized in
   `Database.Initialize` like the MUB-34 refreshment keys. Schema bump
   15 -> 16 (new root key). No `cityNotes`.
 - Offer Rides tab gains a notes section with ONE global-note edit box,
@@ -100,7 +100,7 @@ field injects directly; commit precedent at `:880-899`:
 `ClearFocus` is a no-op, `SetMaxLetters`/`SetAutoFocus` supported at
 `harness.lua:175-176`):
 
-- Offer Rides: `ui.noteEdit` initial text equals `MuberDB.note`;
+- Offer Rides: `ui.noteEdit` initial text equals `MuberXDB.note`;
   commit-on-focus-loss with changed text calls `Services.SetNote` (DB
   updates, `noteEdit.lastText` resyncs); unchanged text does not commit;
   the edit box declares `maxLetters == ConstantsMod.NoteMaxChars` (the
@@ -129,10 +129,10 @@ Run: `lua5.1 tests/run.lua` -> the new tests and pins FAIL (red first).
   constants; if Util has no Constants reference, reference
   `NS.NoteMaxChars` directly - Constants loads first per the TOC).
 - `Core/Database.lua`: after the MUB-34 pass (`:91-94`), add
-  `MuberDB.note = UtilMod.SanitizeNote(MuberDB.note)` with a MUB-36
+  `MuberXDB.note = UtilMod.SanitizeNote(MuberXDB.note)` with a MUB-36
   comment (runs on every Initialize, old saves included).
 - `Core/Net/Beacons.lua` `BuildBeacon` (`:51-70`): replace the tail with
-  - read `note = MuberDB and MuberDB.note`; `nil` it when not a string
+  - read `note = MuberXDB and MuberXDB.note`; `nil` it when not a string
     or `""`;
   - `if offerFood or offerDrink then fields[9]/[10] as today
     elseif note then fields[9] = ""; fields[10] = "" end` (placeholders
@@ -145,8 +145,8 @@ Run: `lua5.1 tests/run.lua` -> the new tests and pins FAIL (red first).
     the replaced listing table `note = (type(note) == "string" and
     note ~= "") and note or nil,` (mirrors the food/drink lines).
   - New `Services.SetNote(text)` after `SetRefreshmentPrice` (`:557`),
-    SetRefreshmentPrice template: `MuberDB.note =
-    UtilMod.SanitizeNote(text)`; `if MuberDB.online then
+    SetRefreshmentPrice template: `MuberXDB.note =
+    UtilMod.SanitizeNote(text)`; `if MuberXDB.online then
     Services.BroadcastListing(true) end`; print "Driver note saved." or
     "Driver note cleared."; `NS.Mod("UI.MainFrame"):Refresh()`; return
     true.
@@ -178,7 +178,7 @@ green.
 - Offer Rides tab (build `:1113-1346`):
   - Note row after the drink row (drink ends -316): label "Driver note"
     at (12, -324, w72, GameFontNormalSmall); `self.noteEdit =
-    CreateTextEditBox(portals, 320, MuberDB.note, tooltip, commit)`
+    CreateTextEditBox(portals, 320, MuberXDB.note, tooltip, commit)`
     anchored (96, -322), commit = `if ServicesMod.SetNote(text) then
     self.lastText = text end`. Row ends -346.
   - Requests section moves down (fixes the pre-existing MUB-34
@@ -188,7 +188,7 @@ green.
     -494, last ends -516, inside the -524 content bottom.
   - `RefreshOfferRides`: resync `noteEdit` with the typing-guard pattern
     (`if edit.lastText == nil or edit:GetText() == edit.lastText then
-    edit:SetText(MuberDB.note) end`) wherever the price edits resync.
+    edit:SetText(MuberXDB.note) end`) wherever the price edits resync.
     CHECK the exact resync block (MainFrame ~`:566-744`, not yet read).
 - CHECK no existing field named `noteText`/`noteEdit`/`noteLabel`
   collides (grep MainFrame for "note").
@@ -250,7 +250,7 @@ Run: `lua5.1 tests/run.lua "ui"` -> green.
   (`PortalServices.lua:342-350`), so cleared notes/offers disappear on
   the next beacon without extra code.
 - Mutator template (`SetRefreshmentPrice`, `:544-557`): sanitize ->
-  `if MuberDB.online then Services.BroadcastListing(true) end` ->
+  `if MuberXDB.online then Services.BroadcastListing(true) end` ->
   Refresh -> return true.
 - Database sanitize passes run on every Initialize and stamp
   `schemaVersion` at `:119`; the MUB-34 pass (`:91-94`) is the template.

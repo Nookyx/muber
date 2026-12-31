@@ -83,6 +83,6 @@ Keep tests short (`tests/network_test.lua`), failing before the fix:
 
 ## Decisions
 
-- Riders heard on MuberNet recently keep getting their whisper beacon; this
+- Riders heard on MuberXMesh recently keep getting their whisper beacon; this
   ticket only stops whispers to riders who are gone (user decision
   ). Riders exist for clients the channel may not reach.

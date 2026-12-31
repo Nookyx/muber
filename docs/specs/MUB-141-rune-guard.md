@@ -29,16 +29,16 @@ the guard.
 - `Services.SetOnline` (`Services/PortalServices.lua:205-242`) gates
   advertising only on being a Mage with an enabled, learned portal.
   `Beacons.IsOnlineProvider` (`Core/Net/Beacons.lua:40-42`) gates every
-  beacon on `MuberDB.online`, Mage, and enabled portals.
+  beacon on `MuberXDB.online`, Mage, and enabled portals.
 - Incoming requests are refused only on faction, portal availability,
-  and `not MuberDB.online` (`Services/Bookings.lua:118-126`).
+  and `not MuberXDB.online` (`Services/Bookings.lua:118-126`).
   `Bookings.ReplyToRequest` has no online gate, so accepting an
   existing request works regardless of advertising state.
 - No `BAG_UPDATE` handler exists; `Muber.lua:7-14` registers the event
-  list. `MuberDB.online` is forced false on every login
+  list. `MuberXDB.online` is forced false on every login
   (`Core/Database.lua:164`), so offering always starts by an explicit
   action after login.
-- Settings switches live in `MuberDB.settings`, sanitized as booleans
+- Settings switches live in `MuberXDB.settings`, sanitized as booleans
   in `Core/Database.lua:70-73` and built as `UICheckButtonTemplate`
   rows in the Behavior section of `UI/SettingsTab.lua`.
 - The status line is `portalStateLabel`, built at `UI/OfferRidesTab.lua:135`
@@ -51,7 +51,7 @@ the guard.
 
 - Runtime-only guard state in `Services`: a paused flag and the last
   rune band (`high` > 3, `low` 1-3, `zero`). Nothing is saved; the only
-  persisted addition is `MuberDB.settings.runeGuard`, default true,
+  persisted addition is `MuberXDB.settings.runeGuard`, default true,
   sanitized with the other boolean switches.
 - One shared count reader, `Services.RuneCount()`, guarded exactly like
   `RuneInfo` (pcall, `Util.Plain`, missing API reads 0 for display).

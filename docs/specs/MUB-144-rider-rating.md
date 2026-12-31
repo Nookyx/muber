@@ -104,12 +104,12 @@ There are two packets, and no change to presence.
    - unlike the rider side, where the rate row scans both
    `Accepted` and `Completed` outgoing rides
    (`UI/RequestRidePanel.lua:456-466`). The record itself
-   survives completion in `MuberDB.incoming` (only trimmed past
+   survives completion in `MuberXDB.incoming` (only trimmed past
    `RequestLimit` on insert), so the data predicate can match
    `Completed` rides; the UI surface cannot. The asymmetry
    with the Request a Ride tab is structural, not a data difference:
    the rider's rate row is a separate section below the
-   request box that scans `MuberDB.outgoing`, so it still
+   request box that scans `MuberXDB.outgoing`, so it still
    shows after the driver completes the ride and flips the
    outgoing record to `Completed`
    (`Services/Bookings.lua:348-352`). The driver's requests,
@@ -372,7 +372,7 @@ the newest unreviewed `Accepted`/`Completed` outgoing ride
 and offers no way past it, so unrated rides queue up
 indefinitely. The treatment mirrors the driver-side Rate and
 Remove row, with one difference: skip flags the record
-instead of deleting it, because `MuberDB.outgoing` is the
+instead of deleting it, because `MuberXDB.outgoing` is the
 rider's history (Stats Ride History and the latest-request
 line read it), whereas incoming terminal records have no
 history tab.
