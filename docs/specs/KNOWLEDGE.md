@@ -365,6 +365,10 @@ freshness gate and SILENT/NO_REPLY budgets, not from the window.
   deleted on close (git history retains the text), durable facts move
   here, and `docs/DECISIONS.md` holds only the current cycle. No
   history files are written. ( decision, DECISIONS.md)
+- Renaming a CurseForge project (same Project ID) and publishing a new
+  root folder: the CurseForge client offers the update to existing
+  installs and replaces the old addon folder rather than leaving both
+  (confirmed on the 0.24.0-beta.1 update from 0.23.0-beta.7).
 - The MuberX rebrand guards (`tests/identity_test.lua`, `tools/check.lua`
   check 19, `tests/check_fixtures/legacy/` and its self-test case) exist
   only to prove the network cut while old clients still matter. Remove
