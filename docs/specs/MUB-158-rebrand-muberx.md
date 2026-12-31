@@ -1032,3 +1032,26 @@ line prints the old brand. `NS.State` counters are untouched.
   historical changelog entries (section 4.6).
 - No migration of the other addons' players, and no support
   for dual installs.
+
+## 10. Cleanup at the next minor
+
+The rebrand guards below exist only to prove the cut and to
+catch a partial rename while old clients still matter. Remove
+them all in one commit at the first version bump to a minor
+greater than 0.24.0, any suffix included (for example
+0.25.0-beta.1). The durable behavior coverage stays: the
+slash-presence, channel/prefix, and defaults assertions in
+`tests/module_test.lua`, `tests/network_test.lua` and
+`tests/database_test.lua`, and the history docs (CHANGELOG,
+closed specs, VERIFICATION results table). `docs/VERIFICATION.md`
+section 36 is proof, not guard: its rows are deleted as they
+are confirmed and the section goes with its last row.
+
+- `tests/identity_test.lua` (the whole file: wire constants,
+  slash absence, TOC directives, protocol gate, clean break).
+- `tools/check.lua` check 19 (the legacy-brand do-block and
+  its header-list entry).
+- `tests/check_fixtures/legacy/` (the `MuberX.toc` and
+  `Core/Bad.lua` fixture tree).
+- The `check.lua catches legacy brand identifiers` case in
+  `tests/check_self_test.lua`.
